@@ -539,7 +539,7 @@ class WooRequestIntakeTest extends TestCase {
 		}
 
 		self::assertSame(
-			'https://gemeente.test/index.php/apps/opencatalogi/publication/' . self::PUB_A,
+			'https://gemeente.test/index.php/apps/opencatalogi/publications/publication/' . self::PUB_A,
 			$objects[0]['objectUrl']
 		);
 		self::assertSame(['publication' => self::PUB_A, 'attachment' => null], json_decode($objects[0]['objectIdentification'], true));

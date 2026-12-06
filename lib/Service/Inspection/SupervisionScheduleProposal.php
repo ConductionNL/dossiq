@@ -30,7 +30,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/supervision-plan-page/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-3
  */
 
 declare(strict_types=1);
@@ -44,7 +44,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
 /**
  * Propose dates per category from risk frequency and capacity.
  *
- * @spec openspec/changes/supervision-plan-page/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-3
  */
 final class SupervisionScheduleProposal {
 
@@ -61,7 +61,7 @@ final class SupervisionScheduleProposal {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-3
 	 */
 	public function __construct(
 		private readonly SupervisionPlanProgress $progress,
@@ -79,7 +79,7 @@ final class SupervisionScheduleProposal {
 	 *
 	 * @return array<string, mixed> The dates per category, the hours asked and available, and whether anything was cut.
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-3
 	 */
 	public function propose(array $plan, array $categories, string $from=''): array {
 		$start    = $this->firstDay(from: $from);
@@ -158,7 +158,7 @@ final class SupervisionScheduleProposal {
 	 * @return float The hours.
 	 */
 	private function hoursOf(array $category, int $count): float {
-		return $count * max(0.0, (float)($category['hoursPerInspection'] ?? 0));
+		return (float)$count * max(0.0, (float)($category['hoursPerInspection'] ?? 0));
 	}//end hoursOf()
 
 	/**
@@ -171,12 +171,12 @@ final class SupervisionScheduleProposal {
 	 * @return array<string, mixed> The category's proposal, with its first and last visit date ('' when none) so a
 	 *                              table row can say the span without reading the visits.
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-3
 	 */
 	private function categoryProposal(array $category, float $share, array $workdays): array {
 		$visits = [];
 		foreach ($this->profiles(category: $category) as $profile => $count) {
-			$visits = array_merge($visits, array_fill(0, (int)floor($count * $share), $profile));
+			$visits = array_merge($visits, array_fill(0, (int)floor((float)$count * $share), $profile));
 		}
 
 		$dated = [];
@@ -217,7 +217,7 @@ final class SupervisionScheduleProposal {
 		foreach (self::PROFILES as $profile) {
 			foreach ($rows as $row) {
 				if (is_array($row) === true && ($row['profile'] ?? '') === $profile) {
-					$visits = max(0, (int)($row['objects'] ?? 0)) * max(0.0, (float)($row['visitsPerYear'] ?? 0));
+					$visits = (float)max(0, (int)($row['objects'] ?? 0)) * max(0.0, (float)($row['visitsPerYear'] ?? 0));
 					$counts[$profile] = ($counts[$profile] ?? 0) + (int)ceil($visits);
 				}
 			}

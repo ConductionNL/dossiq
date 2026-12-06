@@ -31,6 +31,7 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Refuses a `wooDocumentAssessment` write that sets a verdict on an in-scope document with unseen required pages.
@@ -76,6 +77,7 @@ class PagesSeenGuard implements IEventListener {
 	 *
 	 * @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent === true || $event instanceof ObjectUpdatingEvent === true) {
 			$this->inspect(event: $event);

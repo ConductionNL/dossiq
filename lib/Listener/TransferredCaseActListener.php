@@ -39,6 +39,7 @@ use OCP\Comments\CommentsEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IUserSession;
+use Override;
 
 /**
  * Hands each act on a case to the follow of a transfer that handed it over.
@@ -100,6 +101,7 @@ class TransferredCaseActListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/federated-case-collaboration/spec.md#requirement-a-transfer-hands-the-case-over-and-the-sender-follows-its-activity-req-crs-42
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		[$caseId, $act] = $this->actOnCase(event: $event);
 		if ($caseId === '' || $act === '') {

@@ -15,7 +15,7 @@ import { describe, expect, it } from 'vitest'
 const ROOT = path.resolve(__dirname, '../..')
 const readJson = (...parts) => JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
 const page = readJson('src', 'menu-layout.simple.json').pages.find((entry) => entry.id === 'CaseTypeDetail')
-const nl = readJson('l10n', 'nl.json').translations
+const nl = readJson('l10n', 'source', 'nl.json').translations
 
 describe('the case type status pill', () => {
 	it('names the version and whether it is published', () => {

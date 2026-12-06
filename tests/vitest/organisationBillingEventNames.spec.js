@@ -27,7 +27,7 @@ const ROOT = path.resolve(__dirname, '../..')
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
 const config = read('src/manifest.d/67-environment-organisations.json').pages.find((entry) => entry.id === 'EnvironmentOrganisationDetail').config
 const schemas = read('lib/Settings/dossiq_register.json').components.schemas
-const nl = read('l10n/nl.json').translations
+const nl = read('l10n/source/nl.json').translations
 const column = (widgetId, key) => config.widgets.find((widget) => widget.id === widgetId).content.columns.find((col) => col.key === key)
 
 describe('billing event names (DqTenant)', () => {

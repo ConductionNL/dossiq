@@ -66,6 +66,7 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Answers integriq's offer of a received message.
@@ -140,6 +141,7 @@ class MessageReceivedListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/case-email-integration/spec.md
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		// Integriq raises this from its own background work, with nobody
 		// signed in, and OpenRegister refuses a write from nobody. A

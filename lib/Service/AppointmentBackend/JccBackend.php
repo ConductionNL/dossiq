@@ -26,6 +26,7 @@ namespace OCA\Dossiq\Service\AppointmentBackend;
 
 use OCP\Http\Client\IClientService;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * JCC Afspraken API backend for appointment scheduling.
@@ -63,6 +64,7 @@ class JccBackend extends RestAppointmentBackend {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
+	#[Override]
 	public function getTimeslots(string $productId, string $locationId, string $date): array {
 		return $this->getJson(
 			url: $this->apiUrl . '/timeslots',
@@ -82,6 +84,7 @@ class JccBackend extends RestAppointmentBackend {
 	 *
 	 * @return array<string, string>
 	 */
+	#[Override]
 	protected function authHeaders(): array {
 		return ['Authorization' => 'Bearer ' . $this->apiKey];
 	}//end authHeaders()
@@ -91,6 +94,7 @@ class JccBackend extends RestAppointmentBackend {
 	 *
 	 * @return string
 	 */
+	#[Override]
 	protected function vendor(): string {
 		return 'JCC';
 	}//end vendor()
@@ -105,6 +109,7 @@ class JccBackend extends RestAppointmentBackend {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
+	#[Override]
 	public function rescheduleAppointment(string $externalId, string $newDateTime): array {
 		$this->cancelAppointment(externalId: $externalId);
 		return $this->bookAppointment(data: ['dateTime' => $newDateTime, 'externalId' => $externalId]);

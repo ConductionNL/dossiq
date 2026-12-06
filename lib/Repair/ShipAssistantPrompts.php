@@ -17,7 +17,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#requirement-dossiq-ships-an-initial-prompt-library-and-stops-owning-it-req-aic-06
+ * @spec openspec/specs/ai-features-on-the-case/spec.md#requirement-dossiq-ships-an-initial-prompt-library-and-stops-owning-it-req-aic-06
  */
 
 declare(strict_types=1);
@@ -31,6 +31,7 @@ use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Container\ContainerInterface;
 use Throwable;
+use Override;
 
 /**
  * Hands the prompts dossiq wants offered on a case to hermiq's library, once
@@ -47,7 +48,7 @@ use Throwable;
  * NON-FATAL. Without hermiq, or with a hermiq that has no library, the step
  * says so and stops: an upgrade must not fail on an optional sibling.
  *
- * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#requirement-dossiq-ships-an-initial-prompt-library-and-stops-owning-it-req-aic-06
+ * @spec openspec/specs/ai-features-on-the-case/spec.md#requirement-dossiq-ships-an-initial-prompt-library-and-stops-owning-it-req-aic-06
  */
 class ShipAssistantPrompts implements IRepairStep {
 	use RunsUnderSystemIdentity;
@@ -83,8 +84,9 @@ class ShipAssistantPrompts implements IRepairStep {
 	 *
 	 * @return string The name shown during upgrade.
 	 *
-	 * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#requirement-dossiq-ships-an-initial-prompt-library-and-stops-owning-it-req-aic-06
+	 * @spec openspec/specs/ai-features-on-the-case/spec.md#requirement-dossiq-ships-an-initial-prompt-library-and-stops-owning-it-req-aic-06
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Ship the initial assistant prompt library into hermiq';
 	}//end getName()
@@ -96,8 +98,9 @@ class ShipAssistantPrompts implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#scenario-an-edited-prompt-is-not-overwritten-by-dossiq
+	 * @spec openspec/specs/ai-features-on-the-case/spec.md#scenario-an-edited-prompt-is-not-overwritten-by-dossiq
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		$library = $this->promptLibrary(output: $output);
 		if ($library === null) {
@@ -174,7 +177,7 @@ class ShipAssistantPrompts implements IRepairStep {
 	 *
 	 * @return array<int, array<string, mixed>> The prompts, or an empty list when the file is unreadable.
 	 *
-	 * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#requirement-dossiq-ships-an-initial-prompt-library-and-stops-owning-it-req-aic-06
+	 * @spec openspec/specs/ai-features-on-the-case/spec.md#requirement-dossiq-ships-an-initial-prompt-library-and-stops-owning-it-req-aic-06
 	 */
 	public function shippedPrompts(): array {
 		$file = ($this->libraryFile ?? __DIR__ . '/../Settings/assistant-prompts.json');

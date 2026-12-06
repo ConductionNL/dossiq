@@ -30,7 +30,7 @@ use OCA\Dossiq\Controller\Support\PublicationActs;
 use OCA\Dossiq\Controller\Support\DecisionAssembly;
 use OCA\Dossiq\Controller\Support\CaseChangeGate;
 use OCA\Dossiq\Controller\Support\AssessmentActs;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Tests\Support\DeclaredCaseAccess;
 use OCA\Dossiq\Service\Cases\HandlerActsAsSystem;
 use OCA\Dossiq\Service\CaseFieldWriter;
 use OCA\Dossiq\Service\DeadlineExtensionService;
@@ -74,9 +74,8 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Controller\Support\PublicationActs
  * @uses \OCA\Dossiq\Controller\Support\RedactionAssistActs
  * @uses \OCA\Dossiq\Controller\Support\TermExtensionActs
- * @uses \OCA\Dossiq\Service\Notification\DeadlineWarningNotice
  * @uses \OCA\Dossiq\Service\Support\LetterDays
- * @uses \OCA\Dossiq\Service\CaseAccessGuard
+ * @uses \OCA\Dossiq\Tests\Support\DeclaredCaseAccess
  * @uses \OCA\Dossiq\Service\Notification\RequesterNoticeSender
  * @uses \OCA\Dossiq\Service\Notification\CaseNoticeLog
  * @uses \OCA\Dossiq\Service\Notification\PortalInboxChannel
@@ -101,6 +100,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\WorkingDayCalculator
  * @uses \OCA\Dossiq\Service\Term\CaseDeadlineMirror
  * @uses \OCA\Dossiq\Service\Term\TermDefinitions
+ * @uses \OCA\Dossiq\Service\Term\TermDefinitionReadings
  * @uses \OCA\Dossiq\Service\Term\TermEndRoll
  * @uses \OCA\Dossiq\Service\Term\TermInstanceStore
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
@@ -201,8 +201,6 @@ class WOOAssessmentControllerExtensionNoticeTest extends TestCase {
 		}
 
 		$deadlines = new DisclosureDeadlineService(
-			settingsService: $settings,
-			notificationManager: $this->createMock(INotificationManager::class),
 			logger: $logger,
 			dates: $this->caseDates(),
 			definitions: new TermDefinitions(settingsService: $settings, logger: $logger, timer: $timer),
@@ -228,7 +226,7 @@ class WOOAssessmentControllerExtensionNoticeTest extends TestCase {
 				'publicationService' => $this->createMock(originalClassName: OutcomePublisher::class),
 				'anonymisationAssist' => $this->createMock(originalClassName: DisclosureAnonymisationAssistService::class),
 				'userSession' => $session,
-				'caseAccessGuard' => new CaseAccessGuard(settingsService: $settings, groupManager: $groups, logger: $logger),
+				'caseAccessGuard' => new DeclaredCaseAccess(settingsService: $settings, groupManager: $groups),
 				'logger' => $logger,
 				'l10n' => $this->createMock(originalClassName: IL10N::class),
 				'handlerActs' => $this->createMock(originalClassName: HandlerActsAsSystem::class),

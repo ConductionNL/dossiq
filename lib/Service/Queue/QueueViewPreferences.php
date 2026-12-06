@@ -39,6 +39,7 @@ use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\QueueViewPreferencesInterface;
 use OCP\Config\IUserConfig;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * The reader's own view settings for their queue.
@@ -119,6 +120,7 @@ class QueueViewPreferences implements QueueViewPreferencesInterface {
 	 *
 	 * @spec openspec/specs/my-work/spec.md
 	 */
+	#[Override]
 	public function setGroupBy(string $userId, string $groupBy): string {
 		if (in_array($groupBy, self::GROUPINGS, true) === false) {
 			$groupBy = 'source';
@@ -161,6 +163,7 @@ class QueueViewPreferences implements QueueViewPreferencesInterface {
 	 *
 	 * @spec openspec/specs/my-work/spec.md
 	 */
+	#[Override]
 	public function hideForToday(string $userId, string $group, string $today): array {
 		$stored = $this->storedHidden(userId: $userId);
 		$stored[$group] = $today;
@@ -183,6 +186,7 @@ class QueueViewPreferences implements QueueViewPreferencesInterface {
 	 *
 	 * @spec openspec/specs/my-work/spec.md
 	 */
+	#[Override]
 	public function showAgain(string $userId, string $group, string $today): array {
 		$stored = $this->storedHidden(userId: $userId);
 		unset($stored[$group]);
@@ -219,7 +223,7 @@ class QueueViewPreferences implements QueueViewPreferencesInterface {
 	 *
 	 * @spec openspec/specs/my-work/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function storedHidden(string $userId): array {
 		try {

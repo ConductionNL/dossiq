@@ -1,0 +1,25 @@
+{
+  "_note": "case-organisation-public-name (helper-portaliq-1 NOTE 5 Dec 03:56Z, board rijkshuisstijl/PtOverview): a resident whose cases sit with more than one organisation reads, on each case row and over the open case, which organisation handles it ('Ministerie van Voorbeeldzaken', 'Dienst Voorbeeldregelingen', 'Gemeente Zuiddrecht'). A plain string a person writes, never an OIN or RSIN (those are competentAuthority and sourceOrganisation); on the citizen case fields, so portaliq can put '{organisationPublicName} · ' in front of a line and leave the part out when it is empty. case moves to 1.78.0 so an existing instance re-imports the schema. 1.78.1: searched like competentAuthority, by the start of the name (matchType prefix, inputControl text), as case-search-declares-its-fields asks of every filterable case property.",
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V."
+  },
+  "components": {
+    "schemas": {
+      "case": {
+        "version": "1.78.1",
+        "properties": {
+          "organisationPublicName": {
+            "type": "string",
+            "maxLength": 255,
+            "title": "Handling organisation",
+            "description": "The name of the organisation that handles this case, as the resident reads it on the portal (Gemeente Zuiddrecht, Dienst Voorbeeldregelingen). Shown in front of the case on the resident's overview and over the open case. Leave it empty when the portal names a single organisation itself. Never a number: the authority's OIN belongs in Competent authority.",
+            "visible": false,
+            "matchType": "prefix",
+            "inputControl": "text"
+          }
+        }
+      }
+    }
+  }
+}

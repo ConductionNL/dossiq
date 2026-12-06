@@ -49,6 +49,7 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Reads Mail accounts and messages for the case matcher.
@@ -78,6 +79,7 @@ class MailMessageSource implements MailMessageSourceInterface {
 	 *
 	 * @spec openspec/specs/email-case-matching/spec.md
 	 */
+	#[Override]
 	public function accountsOf(string $userId): array {
 		if ($userId === '') {
 			return [];
@@ -141,6 +143,7 @@ class MailMessageSource implements MailMessageSourceInterface {
 	 *
 	 * @spec openspec/specs/email-case-matching/spec.md
 	 */
+	#[Override]
 	public function ownsAccount(int $accountId, string $userId): bool {
 		if ($accountId <= 0 || $userId === '') {
 			return false;

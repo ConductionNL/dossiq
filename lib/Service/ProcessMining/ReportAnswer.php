@@ -23,6 +23,7 @@ namespace OCA\Dossiq\Service\ProcessMining;
 use OCA\Dossiq\Kernel\Contracts\ReportAnswerInterface;
 use OCA\Dossiq\Service\Csv\CsvWriter;
 use OCP\IL10N;
+use Override;
 
 /**
  * Shapes a report as JSON, whole or narrowed to one view, or as the days per
@@ -56,6 +57,7 @@ final class ReportAnswer implements ReportAnswerInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-07-14-process-mining-bottlenecks/tasks.md#T02
 	 */
+	#[Override]
 	public function json(array $report, mixed $view): array {
 		if (is_string($view) === true && $view !== '') {
 			return [
@@ -80,6 +82,7 @@ final class ReportAnswer implements ReportAnswerInterface {
 	 *
 	 * @spec openspec/specs/procesanalyse-csv/spec.md#requirement-the-days-per-phase-download-as-csv
 	 */
+	#[Override]
 	public function csv(array $report, string $statistic): string {
 		$matrix = (array)($report['phaseDays'][$statistic] ?? []);
 		$none = $this->l10n->t('none');

@@ -23,7 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Lifecycle;
 
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCP\IL10N;
 use OCP\IUserManager;
 
@@ -51,14 +51,14 @@ class CaseClaimRule {
 	/**
 	 * Constructor.
 	 *
-	 * @param CaseAccessGuardInterface|null $access Whether the caller may act on the case, not only read it.
+	 * @param CaseAccessQuestionInterface|null $access Whether the caller may act on the case, not only read it.
 	 * @param IUserManager|null             $users  Resolves the caller's uid to the user the guard asks about.
 	 * @param IL10N|null                    $l10n   Translates the sentence; without it the sentence is English.
 	 *
 	 * @spec openspec/specs/case-page/spec.md#requirement-a-case-type-declares-its-transition-buttons
 	 */
 	public function __construct(
-		private readonly ?CaseAccessGuardInterface $access=null,
+		private readonly ?CaseAccessQuestionInterface $access=null,
 		private readonly ?IUserManager $users=null,
 		private readonly ?IL10N $l10n=null,
 	) {
@@ -117,7 +117,7 @@ class CaseClaimRule {
 
 		$user = $this->users->get($userId);
 
-		return $user !== null && $this->access->hasCaseMutationAccess(caseId: $caseId, user: $user) === true;
+		return $user !== null && $this->access->allowsHandle(caseId: $caseId, user: $user) === true;
 	}//end callerMayAct()
 
 	/**

@@ -52,7 +52,7 @@ function declaredRules() {
 
 const labels = notificationLabels()
 const rules = declaredRules()
-const nl = readJson('l10n', 'nl.json').translations
+const nl = readJson('l10n', 'source', 'nl.json').translations
 
 describe('dossiq notification labels', () => {
 	it('finds the declared rules, which is the control', () => {

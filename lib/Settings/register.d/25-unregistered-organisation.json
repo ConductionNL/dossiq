@@ -9,7 +9,8 @@
             "unregisteredOrganisation": {
                 "slug": "unregisteredOrganisation",
                 "icon": "Domain",
-                "version": "1.0.0",
+                "version": "1.0.1",
+                "searchable": false,
                 "x-schema-org": "schema:Organization",
                 "x-zgw-equivalent": "Rol betrokkene niet_natuurlijk_persoon",
                 "title": "Organisation without a registry entry",

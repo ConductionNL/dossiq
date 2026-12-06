@@ -21,6 +21,7 @@ use OCA\Dossiq\Kernel\Contracts\AiOversightDelegationServiceInterface;
 use OCP\EventDispatcher\IEventDispatcher;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Delegates human-oversight decisions on AI suggestions to hermiq.
@@ -39,7 +40,7 @@ use Throwable;
  * a functional one, so a failure is reported to the caller and the caller keeps
  * its local copy.
  *
- * @spec openspec/changes/page-topology-cleanup/specs/ai-oversight-surface/spec.md
+ * @spec openspec/specs/ai-oversight-surface/spec.md
  */
 class AiOversightDelegationService implements AiOversightDelegationServiceInterface {
 
@@ -88,8 +89,9 @@ class AiOversightDelegationService implements AiOversightDelegationServiceInterf
 	 *
 	 * @return boolean True when hermiq recorded it; false when hermiq is absent or refused.
 	 *
-	 * @spec openspec/changes/page-topology-cleanup/specs/ai-oversight-surface/spec.md
+	 * @spec openspec/specs/ai-oversight-surface/spec.md
 	 */
+	#[Override]
 	public function delegate(array $entry): bool {
 		$userAction = (string)($entry['userAction'] ?? '');
 		if (isset(self::ACTION_MAP[$userAction]) === false) {

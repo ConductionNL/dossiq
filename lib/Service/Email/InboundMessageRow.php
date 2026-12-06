@@ -23,7 +23,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/specs/inbound-mail-filters/spec.md
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
 
 declare(strict_types=1);
@@ -47,7 +47,7 @@ final class InboundMessageRow {
 	 * @return InboundMessage The message.
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function message(array $row, int $accountId = 0, string $mailbox = ''): InboundMessage {
 		return new InboundMessage(

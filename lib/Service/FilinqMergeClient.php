@@ -32,6 +32,7 @@ use OCA\Dossiq\Kernel\Contracts\FilinqMergeClientInterface;
 use OCA\Dossiq\Support\FleetAppId;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
+use Override;
 
 /**
  * Hands a case's files to filinq's merge.
@@ -72,6 +73,7 @@ class FilinqMergeClient implements FilinqMergeClientInterface {
 	 *
 	 * @spec openspec/specs/documents-merge-pdf/spec.md#requirement-a-cases-documents-are-merged-into-one-pdf-by-filinq
 	 */
+	#[Override]
 	public function merge(array $fileIds, string $name, string $caseId): array {
 		$service = FleetAppId::getService($this->container, 'filinq', self::MERGE_SERVICE);
 		if ($service === null) {

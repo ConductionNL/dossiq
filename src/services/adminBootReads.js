@@ -8,7 +8,7 @@
  * for its own first load, so a load starts no burst of settings GETs
  * (PERF-HANDOFF, admin-settings-tabs 2.3).
  *
- * @spec openspec/changes/admin-settings-tabs/tasks.md
+ * @spec openspec/changes/archive/2026-12-04-admin-settings-tabs/tasks.md
  */
 
 import { loadState } from '@nextcloud/initial-state'
@@ -21,7 +21,7 @@ export const SETTINGS_PATH = '/apps/dossiq/api/settings'
  * form sent none.
  *
  * @return {Record<string, unknown>} The body per path.
- * @spec openspec/changes/admin-settings-tabs/tasks.md
+ * @spec openspec/changes/archive/2026-12-04-admin-settings-tabs/tasks.md
  */
 export function adminBootReads() {
 	let reads

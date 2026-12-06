@@ -185,7 +185,7 @@ class TenantOrganisationResolver {
 	 *
 	 * @spec openspec/changes/tenancy-onto-openregister-organisation/specs/tenant-organisation-boundary/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function findOrganisation(string $uuid): ?object {
 		$mapper = $this->getOrganisationMapper();

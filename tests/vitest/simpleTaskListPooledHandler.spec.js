@@ -15,7 +15,7 @@ import { describe, expect, it } from 'vitest'
 const ROOT = path.resolve(__dirname, '../..')
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
 const tasks = read('src/menu-layout.simple.json').pages.find((entry) => entry.id === 'Tasks').config
-const nl = read('l10n/nl.json').translations
+const nl = read('l10n/source/nl.json').translations
 
 describe('simple profile task list (DqTasks) handler column', () => {
 	const handler = tasks.columns.find((entry) => entry.key === 'assignee')

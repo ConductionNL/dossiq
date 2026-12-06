@@ -37,7 +37,7 @@ use OCA\OpenRegister\BulkAction\BulkActionResult;
  * private: its four static named constructors are the only way to build one,
  * by OpenRegister's design. This class is the single place dossiq calls them.
  *
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
 final class BulkOutcome {
 
@@ -48,7 +48,7 @@ final class BulkOutcome {
 	 *
 	 * @return BulkActionResult The applied outcome.
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function applied(?string $reason = null): BulkActionResult {
 		return BulkActionResult::applied(reason: $reason);
@@ -61,7 +61,7 @@ final class BulkOutcome {
 	 *
 	 * @return BulkActionResult The skipped outcome.
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function skipped(string $reason): BulkActionResult {
 		return BulkActionResult::skipped(reason: $reason);
@@ -74,7 +74,7 @@ final class BulkOutcome {
 	 *
 	 * @return BulkActionResult The refused outcome.
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function refused(string $rule): BulkActionResult {
 		return BulkActionResult::refused(rule: $rule);
@@ -87,7 +87,7 @@ final class BulkOutcome {
 	 *
 	 * @return BulkActionResult The failed outcome.
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function failed(string $message): BulkActionResult {
 		return BulkActionResult::failed(message: $message);

@@ -26,6 +26,7 @@ use OCA\Dossiq\Service\CaseDocuments\DocumentJoinHoming;
 use OCA\Dossiq\Service\Zgw\ZrcStatusEffects;
 use OCA\Dossiq\Service\ZgwMappingService;
 use OCA\Dossiq\Service\ZgwService;
+use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\OpenRegister\Exception\HookStoppedException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -35,6 +36,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
+use OCA\Dossiq\Tests\Support\ZrcControllerOver;
 
 /**
  * A store whose find and delete answers each test sets.
@@ -77,6 +80,10 @@ final class ZrcDestroyStore {
 }//end class
 
 final class ZrcDestroyCaseTest extends TestCase {
+
+	use StubsObjectStoreBridge;
+
+	use StubsZgwServiceParts;
 	private const CASE_UUID = 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee';
 
 	private ZrcDestroyStore $store;
@@ -108,20 +115,18 @@ final class ZrcDestroyCaseTest extends TestCase {
 		$mappingService->method('getMapping')->willReturn(null);
 
 		$zgwService = $this->createMock(ZgwService::class);
-		$zgwService->method('validateJwtAuth')->willReturn(null);
-		$zgwService->method('consumerHasScope')->willReturnCallback(
+		$this->authOf($zgwService)->method('refusal')->willReturn(null);
+		$this->authOf($zgwService)->method('hasScope')->willReturnCallback(
 			fn (mixed $request, string $component, string $scope): bool => ($this->scopes[$scope] ?? false)
 		);
-		$zgwService->method('getObjectService')->willReturnCallback(fn (): ?object => $this->storeAvailable === true ? $this->store : null);
-		$zgwService->method('getZgwMappingService')->willReturn($mappingService);
-		$zgwService->method('getLogger')->willReturn($this->createMock(LoggerInterface::class));
+		$this->bridgeOf($zgwService)->method('objectService')->willReturnCallback(fn (): ?object => $this->storeAvailable === true ? $this->store : null);
 		$zgwService->method('loadMappingConfig')->willReturnCallback(
 			fn (): ?array => $this->mapped === true ? ['sourceRegister' => '12', 'sourceSchema' => '34'] : null
 		);
-		$zgwService->method('unavailableResponse')->willReturn(new JSONResponse(['detail' => 'unavailable'], Http::STATUS_SERVICE_UNAVAILABLE));
-		$zgwService->method('mappingNotFoundResponse')->willReturn(new JSONResponse(['detail' => 'no mapping'], Http::STATUS_NOT_FOUND));
-		$zgwService->method('buildBaseUrl')->willReturn('https://example.test/zaken');
-		$zgwService->method('publishNotification')->willReturnCallback(
+		$this->answersOf($zgwService)->method('unavailable')->willReturn(new JSONResponse(['detail' => 'unavailable'], Http::STATUS_SERVICE_UNAVAILABLE));
+		$this->answersOf($zgwService)->method('mappingNotFound')->willReturn(new JSONResponse(['detail' => 'no mapping'], Http::STATUS_NOT_FOUND));
+		$this->partsOf($zgwService)->method('baseUrl')->willReturn('https://example.test/zaken');
+		$this->notificationsOf($zgwService)->method('publish')->willReturnCallback(
 			function (string $api, string $resource, string $url, string $action): void {
 				$this->published[] = $action . ' ' . $url;
 			}
@@ -135,13 +140,16 @@ final class ZrcDestroyCaseTest extends TestCase {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
-		$controller = new ZrcController(
+		$controller = ZrcControllerOver::build(
 			request: $this->createMock(IRequest::class),
 			zgwService: $zgwService,
 			l10n: $l10n,
 			caseRelationService: $relations,
 			statusEffects: $this->createMock(ZrcStatusEffects::class),
 			joinHoming: $this->createMock(DocumentJoinHoming::class),
+			mappings: $mappingService,
+			logger: $this->createMock(LoggerInterface::class),
+			openRegister: $this->bridgeOf($zgwService)
 		);
 
 		return $controller->destroy(resource: 'zaken', uuid: self::CASE_UUID);

@@ -39,6 +39,7 @@ use Psr\Log\NullLogger;
  *
  * @covers \OCA\Dossiq\Service\TermKind
  * @covers \OCA\Dossiq\Service\CaseTermsService
+ * @uses \OCA\Dossiq\Service\Term\TermDefinitionReadings
  * @uses \OCA\Dossiq\Service\Term\TermsByKind
  * @covers \OCA\Dossiq\Service\Term\CaseTermSources
  * @uses \OCA\Dossiq\Exception\RefusedException
@@ -211,7 +212,7 @@ class TermijnKindTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testAnUnknownKindIsShownToTheCitizenAsStatutory(): void {
 		self::assertSame(

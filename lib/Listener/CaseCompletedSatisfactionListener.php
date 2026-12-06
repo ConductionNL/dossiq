@@ -44,6 +44,7 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Hand a case that just closed to pipelinq's satisfaction loop.
@@ -101,6 +102,7 @@ class CaseCompletedSatisfactionListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectUpdatedEvent) === false) {
 			return;
@@ -211,7 +213,7 @@ class CaseCompletedSatisfactionListener implements IEventListener {
 	 *
 	 * @return string The id, or the empty string.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function reference(mixed $value): string {
 		return (new ReferenceId())->idOf(value: $value);

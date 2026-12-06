@@ -38,6 +38,7 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
+use Override;
 
 /**
  * Seed the demo caseload.
@@ -69,6 +70,7 @@ class SeedDemoCaseloadCommand extends Command {
 	 *
 	 * @spec openspec/specs/dossiq-app-scaffold/spec.md
 	 */
+	#[Override]
 	protected function configure(): void {
 		$this->setName(name: 'dossiq:demo:seed')
 			->setDescription('Seed a demo caseload of cases and tasks, so the dashboard has something to show.')
@@ -90,6 +92,7 @@ class SeedDemoCaseloadCommand extends Command {
 	 *
 	 * @spec openspec/specs/dossiq-app-scaffold/spec.md
 	 */
+	#[Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		// OpenRegister enforces RBAC on saveObject against the current user.
 		// occ runs with no session ("Anonymous"), which lacks create rights on

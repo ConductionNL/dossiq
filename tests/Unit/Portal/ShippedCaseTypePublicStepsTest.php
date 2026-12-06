@@ -47,11 +47,11 @@ class ShippedCaseTypePublicStepsTest extends TestCase {
 		'@ref:omgevingsvergunning'             => ['Received', 'In progress', 'Decision', 'Completed'],
 		'@ref:subsidieaanvraag'                => ['Received', 'In progress', 'Decision', 'Completed'],
 		'@ref:klacht-behandeling'              => ['Received', 'In progress', 'Completed'],
-		'@ref:melding-openbare-ruimte'         => ['Ontvangen', 'In behandeling', 'Afgehandeld'],
+		'@ref:melding-openbare-ruimte'         => ['Ontvangen', 'In behandeling', 'Afgerond'],
 		// 58-case-type-versions: v2's Veiligheidstoets folds into the status
 		// after it, so both versions read as the same three steps.
-		'c4e7e000-0000-4000-a000-000000000101' => ['Ontvangen', 'In behandeling', 'Afgehandeld'],
-		'c4e7e000-0000-4000-a000-000000000102' => ['Ontvangen', 'In behandeling', 'Afgehandeld'],
+		'c4e7e000-0000-4000-a000-000000000101' => ['Ontvangen', 'In behandeling', 'Afgerond'],
+		'c4e7e000-0000-4000-a000-000000000102' => ['Ontvangen', 'In behandeling', 'Afgerond'],
 		// 81-woo-verzoek: eight internal statuses, five public steps.
 		'3c0f5a00-0000-4000-a000-00000000a001' => ['Received', 'In progress', 'Decision', 'Decision taken', 'Completed'],
 		// 46-demo-cases-english, in the language that file declares.

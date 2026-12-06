@@ -18,7 +18,7 @@ vi.mock('@nextcloud/dialogs', () => ({ showWarning: vi.fn(), showSuccess: vi.fn(
 vi.mock('@nextcloud/event-bus', () => ({ emit: vi.fn() }))
 
 const CaseLifecycleMenuDialog = (await import('../../src/dialogs/CaseLifecycleMenuDialog.vue')).default
-const nl = (await import('../../l10n/nl.json')).default.translations
+const nl = (await import('../../l10n/source/nl.json')).default.translations
 const { label } = CaseLifecycleMenuDialog.methods
 
 /**

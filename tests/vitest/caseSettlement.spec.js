@@ -46,8 +46,8 @@ const overview = page.widgets.find((widget) => widget.id === 'case-panels').cont
 	.tabs[0].widgetIds
 const grant = readJson('lib', 'Settings', 'packages', 'subsidie', 'case-type.json').caseType
 const routes = fs.readFileSync(path.join(ROOT, 'appinfo', 'routes.php'), 'utf8')
-const en = readJson('l10n', 'en.json').translations
-const nl = readJson('l10n', 'nl.json').translations
+const en = readJson('l10n', 'source', 'en.json').translations
+const nl = readJson('l10n', 'source', 'nl.json').translations
 
 describe('the settlement on a grant case', () => {
 	it("reads the case's settlements from a route that exists", () => {

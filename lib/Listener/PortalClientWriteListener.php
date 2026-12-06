@@ -48,6 +48,7 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Tells the handler about a resident's write in the portal.
@@ -88,6 +89,7 @@ class PortalClientWriteListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if (method_exists($event, 'getCaseId') === false || method_exists($event, 'getAct') === false) {
 			return;

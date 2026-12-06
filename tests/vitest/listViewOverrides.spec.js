@@ -165,7 +165,7 @@ describe('no case-type-specific pages or menu entries', () => {
 		}
 	})
 
-	// @spec openspec/changes/page-topology-cleanup/specs/decision-making-surface/spec.md
+	// @spec openspec/specs/decision-making-surface/spec.md
 	it('keeps no committee entry or page (decidiq administers them) and Objects in the Cases part of it', () => {
 		expect(manifest.menu.map((item) => item.id)).not.toContain('BezwaarCommitteesMenu')
 		expect(manifest.pages.map((page) => page.id)).not.toContain('BezwaarCommittees')

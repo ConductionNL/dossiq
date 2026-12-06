@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -30,15 +30,19 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller\Support;
 
 use OCA\Dossiq\Kernel\Contracts\CaseRelationServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
+use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use OCA\Dossiq\Service\Zgw\ZgwRequestParts;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
+use Psr\Log\LoggerInterface;
 
 /**
  * Builds and keeps the parts that read or check one zaak.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class ZrcCaseParts {
 
@@ -64,13 +68,6 @@ class ZrcCaseParts {
 	private ?ZrcCaseReadAccess $caseReadAccess = null;
 
 	/**
-	 * The DRC document links, built on first use.
-	 *
-	 * @var ZrcDocumentLinkSync|null
-	 */
-	private ?ZrcDocumentLinkSync $documentLinks = null;
-
-	/**
 	 * The permission denied answer, built on first use.
 	 *
 	 * @var ZrcPermissionDenied|null
@@ -84,24 +81,50 @@ class ZrcCaseParts {
 	 * @param IRequest                     $request             The incoming request (the write paths use it too).
 	 * @param IL10N                        $l10n                The localization service.
 	 * @param CaseRelationServiceInterface $caseRelationService The guarded case relation service.
+	 * @param ZgwMappingServiceInterface   $mappings            The ZGW mapping configurations, by resource key.
+	 * @param LoggerInterface              $logger              Where a failure of a zaak part is written.
+	 * @param OpenRegisterBridge $openRegister Reaches OpenRegister's object store (null without OpenRegister).
 	 */
 	public function __construct(
 		public readonly ZgwServiceInterface $zgwService,
 		public readonly IRequest $request,
-		private readonly IL10N $l10n,
-		private readonly CaseRelationServiceInterface $caseRelationService,
+		public readonly IL10N $l10n,
+		public readonly CaseRelationServiceInterface $caseRelationService,
+		public readonly ZgwMappingServiceInterface $mappings,
+		public readonly LoggerInterface $logger,
+		public readonly OpenRegisterBridge $openRegister,
 	) {
 	}//end __construct()
+
+	/**
+	 * The uuid in the request path, else the injected one: a body "uuid" can override controller args.
+	 *
+	 * @param string $uuid The controller-injected uuid.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
+	 */
+	public function pathUuid(string $uuid): string {
+		return (new ZgwRequestParts())->pathUuid(request: $this->request, uuid: $uuid);
+	}//end pathUuid()
 
 	/**
 	 * The zaak body checks.
 	 *
 	 * @return ZrcCaseBodyChecks
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function bodyChecks(): ZrcCaseBodyChecks {
-		return $this->bodyChecks ??= new ZrcCaseBodyChecks(zgwService: $this->zgwService, request: $this->request, l10n: $this->l10n);
+		return $this->bodyChecks ??= new ZrcCaseBodyChecks(
+			zgwService: $this->zgwService,
+			request: $this->request,
+			l10n: $this->l10n,
+			mappings: $this->mappings,
+			logger: $this->logger,
+			openRegister: $this->openRegister
+		);
 	}//end bodyChecks()
 
 	/**
@@ -109,7 +132,7 @@ class ZrcCaseParts {
 	 *
 	 * @return ZrcRelatedCases
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function relatedCases(): ZrcRelatedCases {
 		return $this->relatedCases ??= new ZrcRelatedCases(
@@ -124,49 +147,24 @@ class ZrcCaseParts {
 	 *
 	 * @return ZrcCaseReadAccess
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function caseReadAccess(): ZrcCaseReadAccess {
 		return $this->caseReadAccess ??= new ZrcCaseReadAccess(
 			zgwService: $this->zgwService,
 			request: $this->request,
-			denied: fn (): JSONResponse => $this->deniedResponse()
+			denied: fn (): JSONResponse => $this->deniedResponse(),
+			logger: $this->logger,
+			openRegister: $this->openRegister
 		);
 	}//end caseReadAccess()
-
-	/**
-	 * The DRC document links.
-	 *
-	 * @return ZrcDocumentLinkSync
-	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
-	 */
-	public function documentLinks(): ZrcDocumentLinkSync {
-		return $this->documentLinks ??= new ZrcDocumentLinkSync(zgwService: $this->zgwService, request: $this->request, l10n: $this->l10n);
-	}//end documentLinks()
-
-	/**
-	 * A new zaak delete, for the destroy path that is built once.
-	 *
-	 * @return ZrcCaseRemoval
-	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
-	 */
-	public function caseRemoval(): ZrcCaseRemoval {
-		return new ZrcCaseRemoval(
-			zgwService: $this->zgwService,
-			request: $this->request,
-			l10n: $this->l10n,
-			caseRelationService: $this->caseRelationService
-		);
-	}//end caseRemoval()
 
 	/**
 	 * The 403 answer for a consumer that lacks a scope or may not read the zaak.
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function deniedResponse(): JSONResponse {
 		$this->permissionDenied ??= new ZrcPermissionDenied(l10n: $this->l10n);

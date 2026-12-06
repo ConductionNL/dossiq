@@ -39,6 +39,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * Allowed and refused outcomes of every applicatie endpoint.
@@ -49,6 +50,8 @@ use RuntimeException;
  * @covers \OCA\Dossiq\Controller\Support\ApplicatieRepresentation
  */
 class AcControllerCharacterisationTest extends TestCase {
+
+	use StubsZgwServiceParts;
 
 	/**
 	 * The shared ZGW service.
@@ -132,16 +135,15 @@ class AcControllerCharacterisationTest extends TestCase {
 		);
 
 		$this->zgwService = $this->createMock(ZgwService::class);
-		$this->zgwService->method('validateJwtAuth')->willReturnCallback(fn () => $this->authError);
-		$this->zgwService->method('consumerHasScope')->willReturnCallback(
+		$this->authOf($this->zgwService)->method('refusal')->willReturnCallback(fn () => $this->authError);
+		$this->authOf($this->zgwService)->method('hasScope')->willReturnCallback(
 			fn ($request, string $component, string $scope) => in_array($scope, $this->heldScopes, true)
 		);
-		$this->zgwService->method('getConsumerMapper')->willReturnCallback(
+		$this->authOf($this->zgwService)->method('consumers')->willReturnCallback(
 			fn () => ($this->mapperAvailable === true ? $this->mapper : null)
 		);
-		$this->zgwService->method('getRequestBody')->willReturnCallback(fn () => $this->body);
-		$this->zgwService->method('buildBaseUrl')->willReturn('https://host/autorisaties/v1/applicaties');
-		$this->zgwService->method('getLogger')->willReturn($this->logger);
+		$this->partsOf($this->zgwService)->method('body')->willReturnCallback(fn () => $this->body);
+		$this->partsOf($this->zgwService)->method('baseUrl')->willReturn('https://host/autorisaties/v1/applicaties');
 	}//end setUp()
 
 	/**
@@ -153,7 +155,7 @@ class AcControllerCharacterisationTest extends TestCase {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(fn (string $text) => 'T:' . $text);
 
-		return new AcController('dossiq', $this->request, $this->zgwService, $l10n);
+		return new AcController('dossiq', $this->request, $this->zgwService, $l10n, $this->logger);
 	}//end controller()
 
 	/**
@@ -774,7 +776,7 @@ class AcControllerCharacterisationTest extends TestCase {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getHeader')->willReturn('Bearer not-a-jwt');
 		$l10n = $this->createMock(IL10N::class);
-		$controller = new AcController('dossiq', $request, $this->zgwService, $l10n);
+		$controller = new AcController('dossiq', $request, $this->zgwService, $l10n, $this->logger);
 
 		$this->assertSame(
 			'Consumer onbekend heeft scope ac.verwijderen niet.',

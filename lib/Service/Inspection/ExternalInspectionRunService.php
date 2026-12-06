@@ -48,6 +48,7 @@ use OCA\OpenRegister\Exception\TaskConflictException;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
+use Override;
 
 /**
  * Assigns external inspection runs and completes them for their portal subject.
@@ -160,6 +161,7 @@ class ExternalInspectionRunService implements ExternalInspectionRunInterface {
 	 *
 	 * @spec openspec/changes/inspection-checklists-onto-task/design.md
 	 */
+	#[Override]
 	public function assign(string $caseId, string $templateId, string $inspectorRef, array $payload, string $actor): array {
 		$ref = $this->subjectRef(value: $inspectorRef);
 		if ($ref === null) {
@@ -196,6 +198,7 @@ class ExternalInspectionRunService implements ExternalInspectionRunInterface {
 	 *
 	 * @spec openspec/changes/inspection-checklists-onto-task/design.md
 	 */
+	#[Override]
 	public function complete(array $claims, string $taskId, array $payload): array {
 		$ref = $this->subjectRef(value: (string)($claims['sub'] ?? ''));
 		if ($ref === null) {

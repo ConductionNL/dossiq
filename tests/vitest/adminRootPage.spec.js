@@ -38,6 +38,7 @@ vi.mock('../../src/views/settings/tabs/ChecklistTemplatesTab.vue', () => comp('I
 vi.mock('../../src/views/settings/tabs/DeadlineDefinitionsTab.vue', () => comp('J'))
 vi.mock('../../src/views/settings/tabs/DelegationMatrixTab.vue', () => comp('K'))
 vi.mock('../../src/views/settings/tabs/FirstRunTab.vue', () => comp('L'))
+vi.mock('../../src/views/settings/tabs/PlanCategoriesSettings.vue', () => comp('Q'))
 vi.mock('../../src/views/settings/tabs/PrerequisitesTab.vue', () => comp('M'))
 vi.mock('../../src/views/settings/tabs/SearchIndexTab.vue', () => comp('N'))
 vi.mock('../../src/views/settings/tabs/TenantOnboardingTab.vue', () => comp('O'))

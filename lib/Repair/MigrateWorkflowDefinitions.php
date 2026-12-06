@@ -30,6 +30,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Repair;
 
 use OCA\Dossiq\Kernel\AppIdentity;
+use OCA\Dossiq\Kernel\Contracts\JsonEncodedStringPropertiesInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\WorkflowDefinitionServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\WorkflowLifecycleGuardInterface;
@@ -65,6 +66,7 @@ class MigrateWorkflowDefinitions implements IRepairStep {
 	 * @param WorkflowDefinitionServiceInterface $workflowService The workflow definition service
 	 * @param LoggerInterface $logger The logger interface
 	 * @param WorkflowLifecycleGuardInterface $lifecycle Says whether a stored definition is a draft.
+	 * @param JsonEncodedStringPropertiesInterface $jsonProperties Restores the declared string shape of JSON-encoded properties before a write.
 	 * @param BackfilledTemplateShape $shape Builds the steps and transitions of a basis template from the ordered status types.
 	 * @param BackfilledTemplateLabels $labels Names a basis template, and heals one stored as "Array".
 	 */
@@ -73,6 +75,7 @@ class MigrateWorkflowDefinitions implements IRepairStep {
 		private WorkflowDefinitionServiceInterface $workflowService,
 		private LoggerInterface $logger,
 		private readonly WorkflowLifecycleGuardInterface $lifecycle,
+		private readonly JsonEncodedStringPropertiesInterface $jsonProperties,
 		private readonly BackfilledTemplateShape $shape = new BackfilledTemplateShape(),
 		private readonly BackfilledTemplateLabels $labels = new BackfilledTemplateLabels(),
 	) {
@@ -224,7 +227,7 @@ class MigrateWorkflowDefinitions implements IRepairStep {
 	 *
 	 * @return string|null The new id ('' when the store answers none), or null when the save failed.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function saveTemplate(BackfillTarget $target, array $template): ?string {
 		try {
@@ -256,7 +259,7 @@ class MigrateWorkflowDefinitions implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-translatable-titles-read-as-text/specs/case-types/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function healBackfilled(BackfillTarget $target, BackfillCaseType $caseType): void {
 		$statuses = null;
@@ -307,7 +310,7 @@ class MigrateWorkflowDefinitions implements IRepairStep {
 	 *
 	 * @return array<string, array<string, mixed>> The statuses.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function statusesById(BackfillTarget $target, string $caseTypeId): array {
 		try {
@@ -336,7 +339,7 @@ class MigrateWorkflowDefinitions implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function pinCaseType(BackfillTarget $target, BackfillCaseType $caseType): void {
 		try {
@@ -399,7 +402,7 @@ class MigrateWorkflowDefinitions implements IRepairStep {
 	 *
 	 * @return array<int, array<string, mixed>> The statuses.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function orderedStatuses(BackfillTarget $target, string $caseTypeId): array {
 		try {
@@ -461,19 +464,22 @@ class MigrateWorkflowDefinitions implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function pinOpenCases(BackfillTarget $target, BackfillCaseType $caseType): void {
 		foreach ($this->unpinnedCases(target: $target, caseTypeId: $caseType->id) as $case) {
 			try {
 				$target->save(
 					schema: $target->schemas->cases,
-					object: $this->withPin(
-						row: $case,
-						pin: [
+					// A stored case may hold a JSON-encoded property as an array (an
+					// example set writes statusHistory that way); the schema wants a string.
+					object: $this->jsonProperties->mergeForWrite(
+						stored: $this->withPin(row: $case, pin: []),
+						updates: [
 							'workflowTemplate' => $caseType->templateId,
 							'workflowVersion' => 1,
-						]
+						],
+						schemaSlug: 'case'
 					),
 					uuid: (string)$case['id']
 				);

@@ -1947,7 +1947,9 @@ OC.L10N.register(
         "Selecteer invoegpositie": "Einfügeposition auswählen",
         "Selecteer type": "Typ auswählen",
         "Selecteer zaaktype": "Falltyp auswählen",
-        "Verplicht": "Erforderlich"
+        "Verplicht": "Erforderlich",
+        "You may not do this on this case.": "Du darfst das bei diesem Vorgang nicht tun.",
+        "Could not check whether you may do this now.": "Es konnte nicht geprüft werden, ob du das jetzt tun darfst."
     },
     "nplurals=2; plural=(n != 1);"
 )

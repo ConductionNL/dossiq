@@ -29,3 +29,12 @@ A saved form is a case in status `draft`. Receipt-time listeners (term start, ac
 ## Amendment to intake-says-when-the-term-starts, D-5
 
 D-5 now reads: the screen shows the four values the submit response returns, because the case exists before the response does. The decision behind it is Q-dossiq-L1-4, answered by decision 179. The option "say that start and deadline follow later" is no longer needed.
+
+## What each delta spec covers
+
+Moved here from the head of each delta spec, where archive would drop it.
+
+- `burger-notifications`: a case that comes in through a Nextcloud Forms form owes an acknowledgement of receipt by default (decision 236).
+- `case-intake-destination`: dossiq case schema, intake listeners, portal actions, case-type publishing. Implements hydra `form-submits-into-its-destination-object` for dossiq.
+- `leaf-integrations`: the Nextcloud Forms intake follows the one start date rule and goes through the form submit (decisions 181 and 218).
+- `zaakportaal-mijngemeente`: the portal's bezwaar and klacht filings open a case directly (decision 179).

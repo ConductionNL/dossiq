@@ -72,7 +72,7 @@ describe('resolveOverviewSections', () => {
 describe('the procedure case types', () => {
 	const types = [
 		read('lib', 'Settings', 'packages', 'subsidie', 'case-type.json').caseType,
-		read('lib', 'Settings', 'packages', 'aanbesteding', 'case-type.json').caseType,
+		read('lib', 'Settings', 'packages', 'aanbesteding', 'case-type.json').caseType.find((row) => row.title === 'Aanbesteding'),
 		read('lib', 'Settings', 'dossiq_register.json').components.objects.find((row) => (row.title?.nl ?? row.title) === 'Klacht behandeling'),
 	]
 

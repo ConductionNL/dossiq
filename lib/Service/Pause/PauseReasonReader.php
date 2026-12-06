@@ -43,6 +43,7 @@ use OCA\Dossiq\Kernel\Contracts\PauseReasonReaderInterface;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\Dossiq\Service\TermDeclarationReader;
+use Override;
 
 /**
  * The reasons a case type allows a term to be suspended for (REQ-TERM-011).
@@ -138,6 +139,7 @@ class PauseReasonReader implements PauseReasonReaderInterface {
 	 *
 	 * @spec openspec/specs/termijn-pause-extension/spec.md
 	 */
+	#[Override]
 	public function caseTypeForCase(string $caseId): array {
 		$context = $this->declarations->caseContext(caseId: $caseId);
 		if ($context['caseType'] === '') {

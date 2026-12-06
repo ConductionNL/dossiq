@@ -42,6 +42,7 @@ use OCA\Dossiq\Service\Transitions\ActionHandlerInterface;
 use OCA\Dossiq\Service\Transitions\ActionHandlerRegistry;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Reads, checks and runs the effects a task declared.
@@ -88,6 +89,7 @@ class TaskEffects implements TaskEffectsInterface {
 	 *
 	 * @spec openspec/specs/task-management/spec.md
 	 */
+	#[Override]
 	public function declaredOn(array $task): array {
 		return $this->typedEffects(effects: $this->rawEffects(task: $task));
 	}//end declaredOn()
@@ -190,7 +192,19 @@ class TaskEffects implements TaskEffectsInterface {
 	 *
 	 * @spec openspec/specs/task-management/spec.md
 	 */
+	#[Override]
 	public function run(array $effects, array $case, array $context): array {
+		if ($effects !== []) {
+			// Deprecated for one release (OpenRegister object-actions-declared-and-run
+			// D-9): the work belongs in the steps of a declared case action the
+			// task names as `completionAction`. Logged so an instance sees which
+			// task still relies on it before the registry path is removed.
+			$this->logger->warning(
+				'Dossiq: task effects[] are deprecated; declare a case action and name it as the task\'s completionAction',
+				['task' => (string)($context['taskId'] ?? ''), 'effects' => array_column($effects, 'type')]
+			);
+		}
+
 		$results = [];
 		foreach ($effects as $effect) {
 			$results[] = $this->runOne(run: new EffectRun(effect: $effect, case: $case, context: $context));

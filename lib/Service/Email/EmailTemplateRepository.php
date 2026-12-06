@@ -43,6 +43,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use RuntimeException;
+use Override;
 
 /**
  * OpenRegister persistence for emailTemplate records and their cases.
@@ -104,6 +105,7 @@ class EmailTemplateRepository implements EmailTemplateRepositoryInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-case-email-integration/tasks.md#T04
 	 */
+	#[Override]
 	public function saveTemplate(array $payload): array {
 		$objectService = $this->settingsService->getObjectService();
 		if ($objectService === null) {

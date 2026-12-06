@@ -53,6 +53,7 @@ use OCA\Dossiq\Service\Zgw\SchemaFilter;
 use OCP\IAppConfig;
 use OCP\IL10N;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Dashboard KPI aggregation.
@@ -114,7 +115,7 @@ class KpiAggregationService implements KpiAggregationServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private IAppConfig $appConfig,
@@ -137,6 +138,7 @@ class KpiAggregationService implements KpiAggregationServiceInterface {
 	 *
 	 * @spec openspec/specs/dashboard/spec.md#REQ-DASH-001
 	 */
+	#[Override]
 	public function computeKpis(string $userId): array {
 		$ids = $this->ids();
 		if ($ids === null) {
@@ -347,7 +349,7 @@ class KpiAggregationService implements KpiAggregationServiceInterface {
 	 *
 	 * @return int The count, or 0 when OpenRegister cannot answer.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function countCases(array $ids, array $filters): int {
 		$schema = $ids['case'];
@@ -388,7 +390,7 @@ class KpiAggregationService implements KpiAggregationServiceInterface {
 	 *
 	 * @return array<int, array> The rows, as plain arrays.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function rows(array $ids, SchemaFilter $query): array {
 		$schema = $query->schema;
@@ -575,7 +577,7 @@ class KpiAggregationService implements KpiAggregationServiceInterface {
 	 *
 	 * @spec openspec/specs/werkvoorraad-intelligent-queue/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function withAllTranslations(callable $read): array {
 		$language = $this->openRegister->languageService();

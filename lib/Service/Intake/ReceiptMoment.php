@@ -268,7 +268,7 @@ class ReceiptMoment {
 	 *
 	 * @return array<string, mixed>|null The array, or null.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function serialised(mixed $object): ?array {
 		return (new SerialisedResult())->rowOf(value: $object);

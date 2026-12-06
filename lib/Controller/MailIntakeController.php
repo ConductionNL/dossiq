@@ -57,7 +57,7 @@ use OCP\IRequest;
  * @psalm-suppress UnusedClass
  *
  * @spec openspec/specs/inbound-mail-filters/spec.md
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  *
  * @SuppressWarnings(PHPMD.BooleanArgumentFlag) — `junk` is one endpoint because a
  *  correction is one act in both directions, and the request body carries the
@@ -76,7 +76,7 @@ class MailIntakeController extends Controller {
 	 * @param ForwardActs      $forward    Forward and move.
 	 * @param FilingChoices    $choices    The Link to case dialog's choices, run after a filing by hand.
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function __construct(
 		IRequest $request,
@@ -98,7 +98,7 @@ class MailIntakeController extends Controller {
 	 * @return JSONResponse The entries, or 403 when the caller lacks the intake role.
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	#[NoAdminRequired]
 	public function index(string $sender = '', string $outcome = ''): JSONResponse {
@@ -118,7 +118,7 @@ class MailIntakeController extends Controller {
 	 * @return JSONResponse The entry, 403 without the intake role, 404 when it is gone.
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	#[NoAdminRequired]
 	public function show(string $entryId): JSONResponse {
@@ -142,7 +142,7 @@ class MailIntakeController extends Controller {
 	 * @return JSONResponse What the released message became.
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	#[NoAdminRequired]
 	public function release(string $entryId): JSONResponse {
@@ -167,7 +167,7 @@ class MailIntakeController extends Controller {
 	 * @return JSONResponse What the corrected message became.
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	#[NoAdminRequired]
 	public function junk(string $entryId, bool $junk = false): JSONResponse {
@@ -193,7 +193,7 @@ class MailIntakeController extends Controller {
 	 * @return JSONResponse Whether it was sent.
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	#[NoAdminRequired]
 	public function bounce(string $entryId, string $address = '', string $reason = ''): JSONResponse {
@@ -215,7 +215,7 @@ class MailIntakeController extends Controller {
 	 * @return JSONResponse Whether the mail server confirmed it.
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	#[NoAdminRequired]
 	public function move(string $entryId, string $target = '', string $note = ''): JSONResponse {
@@ -243,7 +243,7 @@ class MailIntakeController extends Controller {
 	 * knowledge before this act existed.
 	 *
 	 * TWO GUARDS, not one. The intake role says who may work the log at all;
-	 * `CaseAccessGuard` says whether THIS caller may see THIS case. Without
+	 * `CaseAccessQuestion` says whether THIS caller may see THIS case. Without
 	 * the second, anyone with the intake role could file a message onto any
 	 * case id they cared to guess, and the case would then show a message from
 	 * a citizen to a handler who may not read it.
@@ -261,7 +261,7 @@ class MailIntakeController extends Controller {
 	 * @return JSONResponse What happened.
 	 *
 	 * @spec openspec/specs/case-email-integration/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	#[NoAdminRequired]
 	public function fileOnCase(

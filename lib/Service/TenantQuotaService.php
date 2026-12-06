@@ -378,7 +378,7 @@ class TenantQuotaService implements TenantQuotaServiceInterface {
 			return $this->exceededDecision(enforcement: $enforcement);
 		}
 
-		return $this->allowDecision(softHit: $next >= (int)floor((int)$limit * ($warningPct / 100)));
+		return $this->allowDecision(softHit: $next >= (int)floor((float)(int)$limit * ((float)$warningPct / 100.0)));
 	}//end decide()
 
 	/**

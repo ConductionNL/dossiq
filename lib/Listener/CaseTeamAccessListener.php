@@ -41,6 +41,7 @@ use OCA\Dossiq\Listener\Support\ReadsSavedEntity;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 
 /**
  * Re-projects the handling team rules when a case type row is saved.
@@ -73,6 +74,7 @@ class CaseTeamAccessListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/case-access-control/spec.md
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		$entity = $this->savedEntity(event: $event);
 		if ($entity === null || $this->isCaseType(entity: $entity) === false) {

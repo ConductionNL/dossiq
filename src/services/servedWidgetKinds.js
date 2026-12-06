@@ -99,6 +99,26 @@ export function kindName(id) {
 }
 
 /**
+ * The kind a served widget component names: `Cn<Kind>Widget` (or `Cn<Kind>`)
+ * is kind `<kind>`, so `CnMapWidget` is `map` and `CnMetroLineWidget` is
+ * `metro-line` (competitor-parity 15.1b).
+ *
+ * @param {string} component The served component name.
+ * @return {string|null} The kind, or null when the name is none of the kinds.
+ */
+export function servedComponentKind(component) {
+	if (typeof component !== 'string') {
+		return null
+	}
+	const bare = component.trim().replace(/^Cn(?=[A-Z])/, '').replace(/Widget$/, '')
+	if (bare === '') {
+		return null
+	}
+	const kind = kindName(bare)
+	return kind !== 'custom' && Object.hasOwn(CASE_PAGE_WIDGET_KINDS, kind) ? kind : null
+}
+
+/**
  * The case page widget one served widget renders as.
  *
  * @param {{id: string, config?: object}} served The served widget.

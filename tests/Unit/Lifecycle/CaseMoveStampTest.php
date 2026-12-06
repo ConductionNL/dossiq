@@ -1,0 +1,129 @@
+<?php
+
+/**
+ * Unit tests for CaseMoveStamp.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Dossiq\Tests\Unit\Lifecycle;
+
+use OCA\Dossiq\Lifecycle\CaseMoveNotes;
+use OCA\Dossiq\Lifecycle\CaseMoveStamp;
+use OCA\Dossiq\Service\Transitions\CaseDeclarations;
+use OCA\Dossiq\Service\Transitions\CaseMoveLedger;
+use OCA\OpenRegister\Lifecycle\LifecycleActionContext;
+use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * CaseMoveStamp writes a moving case's closing fields and declared stamps onto the payload.
+ */
+class CaseMoveStampTest extends TestCase {
+
+	private CaseMoveLedger&MockObject $ledger;
+
+	private CaseDeclarations&MockObject $declarations;
+
+	protected function setUp(): void {
+		$this->ledger = $this->createMock(CaseMoveLedger::class);
+		$this->declarations = $this->createMock(CaseDeclarations::class);
+	}
+
+	private function context(array $after, array $before): LifecycleActionContext {
+		return new LifecycleActionContext(objectData: $after, previousData: $before, parameters: [], actionName: CaseMoveStamp::class);
+	}
+
+	/**
+	 * A move to another status is closed by the ledger and then stamped, with the chosen result type.
+	 */
+	public function testMoveIsClosedThenStamped(): void {
+		$after = ['id' => 'case-1', 'status' => 'st-afgehandeld', 'resultType' => 'rt-verleend'];
+		$this->ledger->expects($this->once())->method('close')
+			->with(['id' => 'case-1', 'status' => 'st-afgehandeld'], 'case-1', 'st-afgehandeld', 'rt-verleend')
+			->willReturn(['id' => 'case-1', 'status' => 'st-afgehandeld', 'endDate' => '2026-12-06']);
+		$this->declarations->expects($this->once())->method('stamp')
+			->with(['id' => 'case-1', 'status' => 'st-afgehandeld', 'endDate' => '2026-12-06'], 'st-afgehandeld')
+			->willReturnCallback(static fn (array $case): array => $case + ['stamped' => true]);
+
+		$saved = (new CaseMoveStamp(ledger: $this->ledger, declarations: $this->declarations))
+			->execute(context: $this->context(after: $after, before: ['id' => 'case-1', 'status' => 'st-behandeling']));
+
+		$this->assertSame(['id' => 'case-1', 'status' => 'st-afgehandeld', 'endDate' => '2026-12-06', 'stamped' => true], $saved);
+	}
+
+	/**
+	 * Without a result type the ledger gets null, and the case id is read from the stored object's @self.
+	 */
+	public function testNoResultTypeAndIdFromStoredObject(): void {
+		$this->ledger->expects($this->once())->method('close')
+			->with(['status' => 'st-behandeling'], 'case-7', 'st-behandeling', null)
+			->willReturnArgument(0);
+		$this->declarations->method('stamp')->willReturnArgument(0);
+
+		(new CaseMoveStamp(ledger: $this->ledger, declarations: $this->declarations))
+			->execute(context: $this->context(after: ['status' => 'st-behandeling', 'resultType' => ''], before: ['@self' => ['id' => 'case-7'], 'status' => 'st-ontvangen']));
+	}
+
+	/**
+	 * A save that does not change the status is not stamped, and the result type input is never stored.
+	 */
+	public function testUnchangedStatusIsLeftAlone(): void {
+		$this->ledger->expects($this->never())->method('close');
+		$this->declarations->expects($this->never())->method('stamp');
+
+		$saved = (new CaseMoveStamp(ledger: $this->ledger, declarations: $this->declarations))
+			->execute(context: $this->context(after: ['id' => 'case-1', 'status' => 'st-ontvangen', 'resultType' => 'rt-x', 'title' => 'Dakkapel'], before: ['id' => 'case-1', 'status' => 'st-ontvangen']));
+
+		$this->assertSame(['id' => 'case-1', 'status' => 'st-ontvangen', 'title' => 'Dakkapel'], $saved);
+	}
+
+	/**
+	 * stamp() closes then stamps with what the engine hands it, the same as the save path.
+	 */
+	public function testStampClosesThenStampsWithTheGivenFields(): void {
+		$this->ledger->expects($this->once())->method('close')
+			->with(['status' => 'st-afgehandeld'], 'case-9', 'st-afgehandeld', 'rt-toegekend')
+			->willReturn(['status' => 'st-afgehandeld', 'result' => 'rt-toegekend']);
+		$this->declarations->expects($this->once())->method('stamp')
+			->with(['status' => 'st-afgehandeld', 'result' => 'rt-toegekend'], 'st-afgehandeld')
+			->willReturn(['status' => 'st-afgehandeld', 'result' => 'rt-toegekend', 'stamped' => true]);
+
+		$saved = (new CaseMoveStamp(ledger: $this->ledger, declarations: $this->declarations))
+			->stamp(case: ['status' => 'st-afgehandeld'], caseId: 'case-9', toStatus: 'st-afgehandeld', resultTypeId: 'rt-toegekend');
+
+		$this->assertTrue($saved['stamped']);
+	}
+
+	/**
+	 * The move's comment is kept for the status record and never stored on the case.
+	 */
+	public function testCommentIsKeptForTheRecordAndNotStored(): void {
+		$this->ledger->method('close')->willReturnArgument(0);
+		$this->declarations->method('stamp')->willReturnArgument(0);
+		$notes = new CaseMoveNotes();
+
+		$saved = (new CaseMoveStamp(ledger: $this->ledger, declarations: $this->declarations, notes: $notes))
+			->execute(context: $this->context(after: ['id' => 'case-1', 'status' => 'st-behandeling', 'moveComment' => 'Dossier is compleet'], before: ['id' => 'case-1', 'status' => 'st-ontvangen']));
+
+		$this->assertSame(['id' => 'case-1', 'status' => 'st-behandeling'], $saved);
+		$this->assertSame('Dossier is compleet', $notes->take(caseId: 'case-1'));
+		$this->assertNull($notes->take(caseId: 'case-1'));
+	}
+
+	/**
+	 * A save that does not move the case keeps no comment, and still never stores it.
+	 */
+	public function testNoMoveKeepsNoComment(): void {
+		$notes = new CaseMoveNotes();
+
+		$saved = (new CaseMoveStamp(ledger: $this->ledger, declarations: $this->declarations, notes: $notes))
+			->execute(context: $this->context(after: ['id' => 'case-1', 'status' => 'st-ontvangen', 'moveComment' => 'x'], before: ['id' => 'case-1', 'status' => 'st-ontvangen']));
+
+		$this->assertSame(['id' => 'case-1', 'status' => 'st-ontvangen'], $saved);
+		$this->assertNull($notes->take(caseId: 'case-1'));
+	}
+}

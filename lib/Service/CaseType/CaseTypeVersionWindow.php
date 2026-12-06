@@ -46,6 +46,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Utility\ITimeFactory;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Opens a version's validity window, and closes the one it replaces.
@@ -214,6 +215,7 @@ class CaseTypeVersionWindow implements CaseTypeVersionWindowInterface {
 	 *
 	 * @spec openspec/specs/zaaktype-versioning/spec.md
 	 */
+	#[Override]
 	public function deprecate(string $caseTypeId): array {
 		$caseType = $this->store->readCaseType(caseTypeId: $caseTypeId);
 

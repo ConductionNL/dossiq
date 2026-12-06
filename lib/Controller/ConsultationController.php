@@ -165,12 +165,16 @@ class ConsultationController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
+	 * A request never says it was answered outside: only the case link's
+	 * collect does (advice-onto-task 4.5), so that key is dropped here.
+	 *
 	 * @spec openspec/changes/archive/2026-06-13-consultation-management/tasks.md#TASK-CN-04
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-an-external-advice-answered-outside-closes-its-task-req-adv-task-07
 	 */
 	public function submitResponse(string $id): JSONResponse {
 		return $this->authorizedChange(id: $id, change: fn (array $data): array => $this->consultationService->submitResponse(
 			consultationId: $id,
-			response: $data,
+			response: array_diff_key($data, ['answeredOutside' => true]),
 		));
 	}//end submitResponse()
 

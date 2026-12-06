@@ -167,7 +167,7 @@ class CaseDocumentsControllerCoverageTest extends TestCase {
 		$this->writes->expects($this->once())->method('refusedWrite')
 			->with($this->user, $id)->willReturn(null);
 		$this->reader->expects($this->once())->method('guardReadable')
-			->with($this->user, $id)->willReturn(null);
+			->with($id)->willReturn(null);
 	}//end allowWrite()
 
 	/**

@@ -1,8 +1,3 @@
-# zaakportaal-mijngemeente Delta: a-request-form-opens-the-case-at-once
-
-**Status**: draft
-**Scope**: the portal's bezwaar and klacht filings open a case directly (decision 179).
-
 ## MODIFIED Requirements
 
 ### Requirement: Bezwaar (objection) filing within legal deadline

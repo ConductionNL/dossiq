@@ -34,7 +34,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/vth-cases-run-end-to-end
+ * @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use OCA\Dossiq\Service\Support\DescribesValues;
 /**
  * Reads and checks a package's `adminTab` declaration.
  *
- * @spec openspec/changes/vth-cases-run-end-to-end
+ * @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end
  */
 class PackageAdminTab {
 
@@ -81,7 +81,7 @@ class PackageAdminTab {
 	 *
 	 * @return array<int, string> One message per problem.
 	 *
-	 * @spec openspec/changes/vth-cases-run-end-to-end
+	 * @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end
 	 */
 	public function errors(mixed $adminTab): array {
 		if ($adminTab === null) {
@@ -107,7 +107,7 @@ class PackageAdminTab {
 	 *
 	 * @return array<int, string> One message per problem.
 	 *
-	 * @spec openspec/changes/vth-cases-run-end-to-end
+	 * @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end
 	 */
 	private function listErrors(mixed $lists): array {
 		if (is_array($lists) === false || $lists === [] || array_is_list($lists) === false) {
@@ -134,7 +134,7 @@ class PackageAdminTab {
 	 *                                                              manifest declares none or a
 	 *                                                              malformed one.
 	 *
-	 * @spec openspec/changes/vth-cases-run-end-to-end
+	 * @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end
 	 */
 	public function parse(array $manifest): ?array {
 		$adminTab = ($manifest[self::KEY] ?? null);

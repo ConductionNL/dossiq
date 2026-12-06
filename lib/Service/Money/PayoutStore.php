@@ -25,7 +25,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/specs/payout/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -48,7 +48,7 @@ final class PayoutStore {
 	 * Constructor.
 	 *
 	 * @param SettingsService $settingsService The object service, the register and the schema keys.
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
@@ -68,7 +68,7 @@ final class PayoutStore {
 	 * @throws RuntimeException When the store is not configured, the calculation is missing or has nothing payable.
 	 *
 	 * @spec openspec/specs/payout/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function payableAmount(string $calculationId): int {
 		[$objectService, $register, $bSchema] = $this->configured(
@@ -101,7 +101,7 @@ final class PayoutStore {
 	 * @throws RuntimeException When the store is not configured, the lookup fails or the reference is unknown.
 	 *
 	 * @spec openspec/specs/payout/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function byReference(string $reference): array {
 		$rows = $this->withReference(payouts: $this->payouts(), reference: $reference);
@@ -128,7 +128,7 @@ final class PayoutStore {
 	 * @throws RuntimeException When the store is not configured or the save fails.
 	 *
 	 * @spec openspec/specs/payout/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function save(array $row): array {
 		$store = $this->payouts();
@@ -151,7 +151,7 @@ final class PayoutStore {
 	 * @return MoneyStore The payout schema of the register.
 	 *
 	 * @throws RuntimeException When the store or the payout schema is not configured.
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function payouts(): MoneyStore {
 		[$objectService, $register, $uSchema] = $this->configured(schemaKeys: [MoneyConfigKeys::PAYOUT_SCHEMA]);
@@ -167,7 +167,7 @@ final class PayoutStore {
 	 * @return array<int, mixed> The object service, the register, then one schema per key.
 	 *
 	 * @throws RuntimeException When the store or a schema is not configured.
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function configured(array $schemaKeys): array {
 		$objectService = $this->settingsService->getObjectService();
@@ -192,7 +192,7 @@ final class PayoutStore {
 	 * @return array<string, mixed>|null The calculation, or null when there is none.
 	 *
 	 * @throws RuntimeException When the lookup fails.
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function calculation(MoneyStore $amounts, string $calculationId): ?array {
 		try {
@@ -216,7 +216,7 @@ final class PayoutStore {
 	 * @return array<int, mixed> The rows.
 	 *
 	 * @throws RuntimeException When the lookup fails.
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function withReference(MoneyStore $payouts, string $reference): array {
 		try {

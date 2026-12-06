@@ -17,25 +17,25 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller\Support;
 
+use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
+use OCA\Dossiq\Service\Zgw\MappedObjectCalls;
 use OCA\Dossiq\Service\Zgw\ZgwSearchScope;
 use OCA\Dossiq\Service\Zgw\ZgwSearchScopes;
 use OCA\Dossiq\Support\NormalisesObjectRows;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
+use Psr\Log\LoggerInterface;
 
 /**
  * Keeps the DRC's ObjectInformatieObjecten in step with the zaak's ZaakInformatieObjecten.
@@ -47,7 +47,7 @@ use OCP\IRequest;
  * mapping cannot be searched: that delete is refused (409), since it would
  * leave every OIO of the zaak behind.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class ZrcDocumentLinkSync {
 	use NormalisesObjectRows;
@@ -58,11 +58,17 @@ class ZrcDocumentLinkSync {
 	 * @param ZgwServiceInterface $zgwService The shared ZGW service.
 	 * @param IRequest            $request    The request, for the zaak URL.
 	 * @param IL10N               $l10n       The translations, for the refused zaak delete.
+	 * @param ZgwMappingServiceInterface $mappings The ZGW mapping configurations, by resource key.
+	 * @param LoggerInterface $logger Where a failure is written.
+	 * @param OpenRegisterBridge $openRegister Reaches OpenRegister's object store (null without OpenRegister).
 	 */
 	public function __construct(
 		private readonly ZgwServiceInterface $zgwService,
 		private readonly IRequest $request,
 		private readonly IL10N $l10n,
+		private readonly ZgwMappingServiceInterface $mappings,
+		private readonly LoggerInterface $logger,
+		private readonly OpenRegisterBridge $openRegister,
 	) {
 	}//end __construct()
 
@@ -74,7 +80,7 @@ class ZrcDocumentLinkSync {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function syncCreateObjectInformatieObject(string $caseUrl, string $ioUrl): void {
 		if ($caseUrl === '' || $ioUrl === '') {
@@ -84,7 +90,7 @@ class ZrcDocumentLinkSync {
 		try {
 			$this->createObjectInformatieObject(caseUrl: $caseUrl, ioUrl: $ioUrl);
 		} catch (\Throwable $e) {
-			$this->zgwService->getLogger()->warning(
+			$this->logger->warning(
 				'zrc-005a: Failed to create ObjectInformatieObject: ' . $e->getMessage()
 			);
 		}//end try
@@ -100,12 +106,12 @@ class ZrcDocumentLinkSync {
 	 *
 	 * @throws \Throwable When mapping or saving fails.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function createObjectInformatieObject(string $caseUrl, string $ioUrl): void {
-		$oioConfig = $this->zgwService->getZgwMappingService()->getMapping('objectinformatieobject');
+		$oioConfig = $this->mappings->getMapping('objectinformatieobject');
 		if ($oioConfig === null) {
-			$this->zgwService->getLogger()->debug(
+			$this->logger->debug(
 				'zrc-005a: objectinformatieobject mapping not configured'
 			);
 			return;
@@ -113,15 +119,13 @@ class ZrcDocumentLinkSync {
 
 		$englishData = $this->oioEnglishData(oioConfig: $oioConfig, caseUrl: $caseUrl, ioUrl: $ioUrl);
 
-		$this->zgwService->getObjectService()->saveObject(
-			object: $englishData,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(
-					register: $oioConfig['sourceRegister'],
-					schema: $oioConfig['sourceSchema']
-				))
+		(new MappedObjectCalls())->save(
+			objectService: $this->openRegister->objectService(),
+			data: $englishData,
+			mapping: $oioConfig
 		);
 
-		$this->zgwService->getLogger()->info(
+		$this->logger->info(
 			'zrc-005a: Created ObjectInformatieObject for zaak/io sync'
 		);
 	}//end createObjectInformatieObject()
@@ -135,7 +139,7 @@ class ZrcDocumentLinkSync {
 	 *
 	 * @return array The object to save.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function oioEnglishData(array $oioConfig, string $caseUrl, string $ioUrl): array {
 		$oioData = [
@@ -144,19 +148,10 @@ class ZrcDocumentLinkSync {
 			'informatieobject' => $ioUrl,
 		];
 
-		$inboundMapping = $this->zgwService->createInboundMapping(mappingConfig: $oioConfig);
-		$englishData = $this->zgwService->applyInboundMapping(
+		return $this->zgwService->fieldMapping()->inboundFor(
 			body: $oioData,
-			mapping: $inboundMapping,
 			mappingConfig: $oioConfig
 		);
-
-		// @phpstan-ignore-next-line — defensive guard: applyInboundMapping may change
-		if (is_array($englishData) === false) {
-			$englishData = $oioData;
-		}
-
-		return $englishData;
 	}//end oioEnglishData()
 
 	/**
@@ -166,13 +161,13 @@ class ZrcDocumentLinkSync {
 	 *
 	 * @return array|null The zaakUrl and ioUrl, or null if not found
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function getZioDataForOioSync(string $uuid): ?array {
 		try {
 			return $this->readZioDataForOioSync(uuid: $uuid);
 		} catch (\Throwable $e) {
-			$this->zgwService->getLogger()->debug(
+			$this->logger->debug(
 				'zrc-005b: Could not get ZIO data for OIO sync: ' . $e->getMessage()
 			);
 			return null;
@@ -188,7 +183,7 @@ class ZrcDocumentLinkSync {
 	 *
 	 * @throws \Throwable When the ZaakInformatieObject cannot be read.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function readZioDataForOioSync(string $uuid): ?array {
 		$zioConfig = $this->zgwService->loadMappingConfig('zaken', 'zaakinformatieobjecten');
@@ -196,9 +191,10 @@ class ZrcDocumentLinkSync {
 			return null;
 		}
 
-		$zioObj = $this->zgwService->getObjectService()->find(
-			$uuid,
-			new ObjectFindOptions(register: $zioConfig['sourceRegister'], schema: $zioConfig['sourceSchema'])
+		$zioObj = (new MappedObjectCalls())->find(
+			objectService: $this->openRegister->objectService(),
+			uuid: $uuid,
+			mapping: $zioConfig
 		);
 		$zioData = $this->objectToArray(row: $zioObj);
 
@@ -212,7 +208,7 @@ class ZrcDocumentLinkSync {
 	 *
 	 * @return array|null The zaakUrl and ioUrl.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function zioLinkUrls(array $zioData): ?array {
 		// The ZIO stores 'case' as a UUID (format: uuid with $ref) and
@@ -226,7 +222,7 @@ class ZrcDocumentLinkSync {
 		}
 
 		// Build zaak URL from the UUID (case field stores UUID).
-		$caseBaseUrl = $this->zgwService->buildBaseUrl($this->request, 'zaken', 'zaken');
+		$caseBaseUrl = $this->zgwService->requestParts()->baseUrl($this->request, 'zaken', 'zaken');
 
 		return [
 			'zaakUrl' => $caseBaseUrl . '/' . $zaakUuid,
@@ -242,13 +238,13 @@ class ZrcDocumentLinkSync {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function syncDeleteObjectInformatieObject(string $caseUrl, string $ioUrl): void {
 		try {
 			$this->deleteObjectInformatieObjects(caseUrl: $caseUrl, ioUrl: $ioUrl);
 		} catch (\Throwable $e) {
-			$this->zgwService->getLogger()->warning(
+			$this->logger->warning(
 				'zrc-005b: Failed to delete ObjectInformatieObject: ' . $e->getMessage()
 			);
 		}//end try
@@ -264,10 +260,10 @@ class ZrcDocumentLinkSync {
 	 *
 	 * @throws \Throwable When searching or deleting fails.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function deleteObjectInformatieObjects(string $caseUrl, string $ioUrl): void {
-		$oioConfig = $this->zgwService->getZgwMappingService()->getMapping('objectinformatieobject');
+		$oioConfig = $this->mappings->getMapping('objectinformatieobject');
 		if ($oioConfig === null) {
 			return;
 		}
@@ -294,7 +290,7 @@ class ZrcDocumentLinkSync {
 	 *
 	 * @return ZgwSearchScope|null
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function oioDeleteScope(array $oioConfig, string $ioUrl): ?ZgwSearchScope {
 		// An unsearchable scope answers with an empty page and no error
@@ -302,7 +298,7 @@ class ZrcDocumentLinkSync {
 		// delete" and leaves the DRC link behind. Name it instead.
 		$oioScope = $this->searchScopeOf(mappingConfig: $oioConfig);
 		if ($oioScope === null) {
-			$this->zgwService->getLogger()->error(
+			$this->logger->error(
 				'zrc-005b: objectinformatieobject mapping has no searchable register/schema, '
 				. 'so the OIO for ' . $ioUrl . ' is being left behind as an orphan'
 			);
@@ -319,7 +315,7 @@ class ZrcDocumentLinkSync {
 	 *
 	 * @return ZgwSearchScope|null
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function searchScopeOf(?array $mappingConfig): ?ZgwSearchScope {
 		return (new ZgwSearchScopes())->ofMapping(mappingConfig: $mappingConfig);
@@ -336,23 +332,23 @@ class ZrcDocumentLinkSync {
 	 *
 	 * @throws \Throwable When searching or deleting fails.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function deleteMatchingOios(ZgwSearchScope $oioScope, string $caseUrl, string $ioUrl): void {
-		$query = $this->zgwService->getObjectService()->buildSearchQuery(
+		$query = $this->openRegister->objectService()->buildSearchQuery(
 			requestParams: ['object' => $caseUrl, 'document' => $ioUrl],
 			register: $oioScope->register,
 			schema: $oioScope->schema
 		);
-		$result = $this->zgwService->getObjectService()->searchObjectsPaginated(query: $query);
+		$result = $this->openRegister->objectService()->searchObjectsPaginated(query: $query);
 
 		foreach (($result['results'] ?? []) as $oioObj) {
 			$oioData = $this->objectToArray(row: $oioObj);
 
 			$oioUuid = $oioData['id'] ?? ($oioData['@self']['id'] ?? '');
 			if ($oioUuid !== '') {
-				$this->zgwService->getObjectService()->deleteObject(new ObjectDeletion(uuid: $oioUuid));
-				$this->zgwService->getLogger()->info(
+				(new MappedObjectCalls())->delete(objectService: $this->openRegister->objectService(), uuid: $oioUuid);
+				$this->logger->info(
 					'zrc-005b: Deleted ObjectInformatieObject ' . $oioUuid
 				);
 			}
@@ -371,10 +367,10 @@ class ZrcDocumentLinkSync {
 	 *
 	 * @return JSONResponse|null The refusal, or null when the delete may go on
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function syncDeleteOiosBeforeCaseDelete(string $uuid): ?JSONResponse {
-		$zioConfig = $this->zgwService->getZgwMappingService()->getMapping('zaakinformatieobject');
+		$zioConfig = $this->mappings->getMapping('zaakinformatieobject');
 		$zioScope = $this->searchScopeOf(mappingConfig: $zioConfig);
 		if ($zioConfig !== null && $zioScope === null) {
 			return $this->unsearchableZioRefusal(uuid: $uuid);
@@ -402,10 +398,10 @@ class ZrcDocumentLinkSync {
 	 *
 	 * @return JSONResponse The 409.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function unsearchableZioRefusal(string $uuid): JSONResponse {
-		$this->zgwService->getLogger()->error(
+		$this->logger->error(
 			'zrc-023: refusing to delete zaak ' . $uuid
 			. ': the zaakinformatieobject mapping has no searchable register/schema, '
 			. 'so linked OIOs in DRC cannot be sync-deleted'
@@ -431,10 +427,10 @@ class ZrcDocumentLinkSync {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function syncDeleteOiosOfCase(string $uuid, ZgwSearchScope $zioScope): void {
-		$objectService = $this->zgwService->getObjectService();
+		$objectService = $this->openRegister->objectService();
 		try {
 			$page = 1;
 			do {
@@ -452,7 +448,7 @@ class ZrcDocumentLinkSync {
 				$hasMore = count($objects) === 100;
 			} while ($hasMore === true);
 		} catch (\Throwable $e) {
-			$this->zgwService->getLogger()->warning(
+			$this->logger->warning(
 				'zrc-023: Failed to sync-delete OIOs for zaak ' . $uuid . ': ' . $e->getMessage()
 			);
 		}//end try
@@ -465,7 +461,7 @@ class ZrcDocumentLinkSync {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function syncDeleteOioOfZio(mixed $zio): void {
 		$data = $this->objectToArray(row: $zio);

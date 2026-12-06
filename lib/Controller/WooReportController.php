@@ -62,7 +62,7 @@ class WooReportController extends Controller {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		IRequest $request,
@@ -161,7 +161,7 @@ class WooReportController extends Controller {
 	 * @return JSONResponse|DataDownloadResponse
 	 *
 	 * @spec openspec/specs/woo-review-reports/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function recordedThroughput(IUser $user): JSONResponse|DataDownloadResponse {
 		$scope = $this->reads->scope(

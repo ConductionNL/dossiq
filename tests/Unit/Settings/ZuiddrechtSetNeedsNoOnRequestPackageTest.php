@@ -31,6 +31,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
 use PHPUnit\Framework\TestCase;
+use OCA\Dossiq\Tests\Support\AuthoredText;
 
 /**
  * No lookup of the Zuiddrecht set depends on an on-request package.
@@ -62,7 +63,7 @@ class ZuiddrechtSetNeedsNoOnRequestPackageTest extends TestCase {
 			}
 
 			foreach ((array)($caseType['roleTypes'] ?? []) as $roleType) {
-				$name = (string)($roleType['name'] ?? '');
+				$name = AuthoredText::plain($roleType['name'] ?? '');
 				if ($name !== '' && isset($always['roleType'][$name]) === false) {
 					$onRequest['roleType'][$name] = true;
 				}

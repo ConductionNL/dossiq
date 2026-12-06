@@ -55,6 +55,7 @@ use OCA\Dossiq\Service\CaseTypeStore;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\CaseRecordAccess;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * What a move to another version would change, and the move itself.
@@ -62,7 +63,7 @@ use Psr\Log\LoggerInterface;
  * @psalm-suppress UnusedClass
  *
  * @spec openspec/specs/zaaktype-versioning/spec.md
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
 class CaseVersionMove implements CaseVersionMoveInterface {
 
@@ -122,6 +123,7 @@ class CaseVersionMove implements CaseVersionMoveInterface {
 	 *
 	 * @spec openspec/specs/zaaktype-versioning/spec.md
 	 */
+	#[Override]
 	public function options(string $caseId): array {
 		$case = $this->readCase(caseId: $caseId);
 		$caseTypeId = $this->store->referenceId(value: ($case['caseType'] ?? ''));
@@ -159,6 +161,7 @@ class CaseVersionMove implements CaseVersionMoveInterface {
 	 *
 	 * @spec openspec/specs/zaaktype-versioning/spec.md
 	 */
+	#[Override]
 	public function preview(string $caseId, string $targetCaseTypeId): array {
 		$case = $this->readCase(caseId: $caseId);
 		$sourceId = $this->store->referenceId(value: ($case['caseType'] ?? ''));
@@ -197,6 +200,7 @@ class CaseVersionMove implements CaseVersionMoveInterface {
 	 *
 	 * @spec openspec/specs/zaaktype-versioning/spec.md
 	 */
+	#[Override]
 	public function move(string $caseId, string $targetCaseTypeId, string $reason, string $actorUid): array {
 		$reason = $this->requiredReason(reason: $reason);
 		$preview = $this->movablePreview(caseId: $caseId, targetCaseTypeId: $targetCaseTypeId);

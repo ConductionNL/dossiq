@@ -43,6 +43,7 @@ use OCA\Dossiq\Kernel\Contracts\FilterPipelineInterface;
 use OCA\Dossiq\Service\Email\InboundMessage;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Runs the named filters in their declared order.
@@ -96,6 +97,7 @@ class FilterPipeline implements FilterPipelineInterface {
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
+	#[Override]
 	public function declaredOrder(): array {
 		return array_map(
 			static function (InboundMailFilter $filter): string {

@@ -33,9 +33,11 @@ declare(strict_types=1);
 namespace OCA\Dossiq\AppInfo;
 
 use OCA\Dossiq\AppInfo\Registrar\BootRegistrar;
+use OCA\Dossiq\AppInfo\Registrar\PlatformHookRegistrar;
 use OCA\Dossiq\AppInfo\Registrar\WiringRegistrar;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Mcp\DossiqScannableServices;
+use OCA\Dossiq\Service\ContractBindings;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
@@ -87,7 +89,7 @@ class Application extends App implements IBootstrap {
 	 *
 	 * @spec openspec/specs/beschikking-generatie/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function register(IRegistrationContext $context): void {
 
@@ -107,11 +109,10 @@ class Application extends App implements IBootstrap {
 			'OCA\OpenRegister\Service\ObjectService'
 		);
 
-		// The background jobs write as an account an admin picks, never as
-		// Anonymous and never with RBAC off; the overview says when none is set.
-		$context->registerSetupCheck(\OCA\Dossiq\SetupCheck\BackgroundServiceAccountCheck::class);
 		// Says when no DSO verzoek becomes a case.
 		$context->registerSetupCheck(\OCA\Dossiq\SetupCheck\DsoIntakeCheck::class);
+		// The account-facing setup checks and the unified search provider.
+		(new PlatformHookRegistrar())->register(context: $context);
 		// Tells the sync frame's conflict card that the resolve endpoint is there.
 		$context->registerCapability(\OCA\Dossiq\Capabilities::class);
 
@@ -126,11 +127,12 @@ class Application extends App implements IBootstrap {
 			DossiqScannableServices::class
 		);
 
-		// Cases in the top bar's unified search, from any app.
-		$context->registerSearchProvider(\OCA\Dossiq\Search\CaseSearchProvider::class);
-
 		// App config keys read with a default, such as the top bar's search words.
 		$context->registerConfigLexicon(ConfigLexicon::class);
+
+		// The Kernel contracts are aliased when the first one is loaded, not here:
+		// this method runs on every request of every app (see ContractBindings).
+		(new ContractBindings())->register(context: $context, container: $this->getContainer());
 
 		// The lifecycle, service, component contract and listener registrars, in that order.
 		(new WiringRegistrar())->register(context: $context);

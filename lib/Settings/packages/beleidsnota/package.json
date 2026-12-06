@@ -2,11 +2,11 @@
   "id": "beleidsnota",
   "title": "Beleidsnota",
   "summary": "Case type for a policy note from first draft to adoption: draft, internal alignment, legal review, decision.",
-  "version": "1.1.0",
+  "version": "1.7.0",
   "requires": [],
   "parts": [
     "case-type"
   ],
   "install": "on-request",
-  "description": "One generic case type for writing and adopting a policy note: Opstellen, Interne afstemming, Juridische toets, Ter besluitvorming, Vastgesteld, with step progress. Term P56D, extension P28D. Roles for the commissioner, the writer, consulted parties and the decision maker. Installed on request: occ dossiq:package:install beleidsnota. The case type, statuses, roles and results carry Dutch and English, so each reader gets their own language."
+  "description": "One generic case type for writing and adopting a policy note: Opstellen, Interne afstemming, Juridische toets, Ter besluitvorming, Vastgesteld, with step progress. Term P56D, extension P28D. Roles for the commissioner, the writer, consulted parties and the decision maker. The Nota document type names a starting document (documents/Nota.docx), so the writer makes the note from the case and it opens in the office editor. Installed on request: occ dossiq:package:install beleidsnota. The case type, statuses, roles and results carry Dutch and English, so each reader gets their own language. The note's header offers Terug naar opsteller, Paraaf met opmerking and Paraaf zetten (English: Back to the writer, Initial with a remark, Initial) to the signer whose turn it is on the sign-off route decidiq holds: each records that signer's act on their step and the route walks on to the next signer; the note keeps its status. The note's body lists its documents under Documenten, with Document toevoegen opening the Files tab. Above it, Parafen shows the sign-off route decidiq holds for the note: each signer in order, when they signed or since when the step waits, and their remark (no decidiq or no route: the card says the note is not on a route)."
 }

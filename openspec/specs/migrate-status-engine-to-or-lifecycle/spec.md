@@ -46,7 +46,7 @@ The `bezwaar` schema MUST declare its AWB objection state machine via an
 match the `bezwaar-lifecycle` spec, using the schema's existing status enum
 values verbatim. The `hoorzitting_overslaan` transition MUST require
 `OCA\Dossiq\Lifecycle\HoorzittingAfzienGuard`; the `beslissen` transition MUST
-require `OCA\Dossiq\Lifecycle\BezwaarDeadlineGuard`.
+require `OCA\Dossiq\Lifecycle\TermNotExceededGuard` (the generic term guard, `one-term-capability` REQ-TERM-ONE-03).
 
 #### Scenario: All AWB bezwaar transitions are declared
 
@@ -80,7 +80,7 @@ require `OCA\Dossiq\Lifecycle\BezwaarDeadlineGuard`.
 
 ### Requirement: PHP Guard Classes Implement the OR Lifecycle Guard Interface
 
-Each dossiq guard class MUST implement `OCA\OpenRegister\Lifecycle\LifecycleGuardInterface::check()`, live under `lib/Lifecycle/`, and be read-only. The guards `VoorstelSubmitGuard`, `HoorzittingAfzienGuard`, and `BezwaarDeadlineGuard` MUST NOT mutate the object or call `ObjectService::saveObject()`.
+Each dossiq guard class MUST implement `OCA\OpenRegister\Lifecycle\LifecycleGuardInterface::check()`, live under `lib/Lifecycle/`, and be read-only. The guards `VoorstelSubmitGuard`, `HoorzittingAfzienGuard`, and `TermNotExceededGuard` MUST NOT mutate the object or call `ObjectService::saveObject()`.
 
 #### Scenario: Guards are read-only precondition checkers
 

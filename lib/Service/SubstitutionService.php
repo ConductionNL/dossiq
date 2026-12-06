@@ -45,6 +45,7 @@ use OCA\Dossiq\Service\Substitution\SubstitutionValidator;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use Override;
 
 /**
  * Resolves vervanging/waarneming substitutions and the workload they route.
@@ -105,6 +106,7 @@ class SubstitutionService implements SubstitutionServiceInterface {
 	 *
 	 * @spec openspec/specs/handler-vervanging-waarneming/spec.md
 	 */
+	#[Override]
 	public function create(
 		string $absentee,
 		string $substitute,
@@ -213,6 +215,7 @@ class SubstitutionService implements SubstitutionServiceInterface {
 	 *
 	 * @spec openspec/specs/handler-vervanging-waarneming/spec.md
 	 */
+	#[Override]
 	public function revoke(string $id): ?array {
 		[$objectService, $register, $schema] = $this->requireContext();
 		$existing = $this->findObjectAsArray(objectService: $objectService, register: $register, schema: $schema, id: $id);
@@ -424,6 +427,7 @@ class SubstitutionService implements SubstitutionServiceInterface {
 	 *
 	 * @spec openspec/specs/handler-vervanging-waarneming/spec.md
 	 */
+	#[Override]
 	public function getSubstitutedWorkFor(string $userId, ?DateTimeImmutable $date = null): array {
 		return $this->workResolver->resolve(
 			subs: $this->getActiveSubstitutionsFor(userId: $userId, date: $date)

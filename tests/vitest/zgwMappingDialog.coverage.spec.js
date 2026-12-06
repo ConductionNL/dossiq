@@ -38,6 +38,7 @@ vi.mock('@nextcloud/vue', () => ({
 		template: '<input :aria-label="label" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" />',
 	},
 }))
+vi.mock('@conduction/nextcloud-vue', async (importOriginal) => ({ ...(await importOriginal()), CnDialog: { ...(await import('@nextcloud/vue')).NcDialog, name: 'CnDialog' } }))
 
 const { default: ZgwMappingDialog } = await import('../../src/dialogs/ZgwMappingDialog.vue')
 

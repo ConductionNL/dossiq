@@ -140,7 +140,7 @@ class BackfilledTemplateShape {
 	 * @return array<int, array<string, mixed>> The statuses, in order.
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-translatable-titles-read-as-text/specs/case-types/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function ordered(array $statuses): array {
 		usort(

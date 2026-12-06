@@ -13,7 +13,7 @@
  * error texts. The two failure answers are routed, so the texts are checked
  * without a second account or a broken server.
  *
- * @spec openspec/changes/case-access-card-lists-team-and-group-grants/specs/case-page/spec.md#requirement-the-toegang-card-lists-the-teams-and-groups-that-can-open-the-case
+ * @spec openspec/changes/archive/2026-12-04-case-access-card-lists-team-and-group-grants/specs/case-page/spec.md#requirement-the-toegang-card-lists-the-teams-and-groups-that-can-open-the-case
  */
 
 import type { APIRequestContext, Page } from '@playwright/test'

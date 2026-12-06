@@ -22,7 +22,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/specs/case-management/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use OCA\Dossiq\Service\Support\LanguageMapText;
  * Reads status rows: their ids, which are final, and their process order.
  *
  * @spec openspec/specs/case-management/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class StatusRows {
 
@@ -60,7 +60,7 @@ final class StatusRows {
 	 * @return string The status id.
 	 *
 	 * @spec openspec/specs/case-management/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function namedTerminal(array $terminal, string $named): string {
 		foreach ($terminal as $row) {
@@ -84,7 +84,7 @@ final class StatusRows {
 	 * @return list<string> The skipped phase names, in process order.
 	 *
 	 * @spec openspec/specs/case-management/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function skippedNames(array $rows, string $fromStatus, string $toStatus): array {
 		usort($rows, fn (array $left, array $right): int => $this->orderOf(row: $left) <=> $this->orderOf(row: $right));
@@ -118,7 +118,7 @@ final class StatusRows {
 	 * @return bool True when it carries isFinal.
 	 *
 	 * @spec openspec/specs/case-management/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function isFinal(array $row): bool {
 		return in_array(($row['isFinal'] ?? false), [true, 1, '1', 'true'], true);

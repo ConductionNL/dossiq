@@ -36,16 +36,14 @@ use OCA\Dossiq\Controller\Support\GuardsZgwRequests;
 use OCA\Dossiq\Controller\Support\ZrcCaseParts;
 use OCA\Dossiq\Controller\Support\ZrcWriteParts;
 use OCA\Dossiq\Kernel\AppIdentity;
-use OCA\Dossiq\Kernel\Contracts\CaseRelationServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\DocumentJoinHomingInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\ZrcStatusEffectsInterface;
+use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Support\MapsZgwRows;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\IL10N;
 use OCP\IRequest;
+use Psr\Log\LoggerInterface;
 
 /**
  * ZRC (Zaken Register) Controller
@@ -69,36 +67,20 @@ class ZrcController extends ZgwController {
 	private const ZGW_API = 'zaken';
 
 	/**
-	 * The parts that read or check one zaak, built on first use.
-	 *
-	 * @var ZrcCaseParts|null
-	 */
-	private ?ZrcCaseParts $caseParts = null;
-
-	/**
-	 * The paths that change a zaak or a sub-resource, built on first use.
-	 *
-	 * @var ZrcWriteParts|null
-	 */
-	private ?ZrcWriteParts $writeParts = null;
-
-	/**
 	 * Constructor.
 	 *
-	 * @param IRequest $request The incoming request
-	 * @param ZgwServiceInterface $zgwService The shared ZGW service
-	 * @param IL10N $l10n The localization service
-	 * @param CaseRelationServiceInterface $caseRelationService Typed peer-relation service
-	 * @param ZrcStatusEffectsInterface $statusEffects What a new status or resultaat does to its zaak
-	 * @param DocumentJoinHomingInterface $joinHoming Refuses a join to a case without a folder, and moves the file into it
+	 * @param IRequest            $request      The incoming request
+	 * @param ZgwServiceInterface $zgwService   The shared ZGW service
+	 * @param ZrcWriteParts       $writeParts   The paths that change a zaak, over the parts that read or check one.
+	 * @param LoggerInterface     $logger       Where a failure of a zaak part is written.
+	 * @param OpenRegisterBridge  $openRegister Reaches OpenRegister's object store (null without OpenRegister).
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly ZgwServiceInterface $zgwService,
-		private readonly IL10N $l10n,
-		private readonly CaseRelationServiceInterface $caseRelationService,
-		private readonly ZrcStatusEffectsInterface $statusEffects,
-		private readonly DocumentJoinHomingInterface $joinHoming,
+		private readonly ZrcWriteParts $writeParts,
+		private readonly LoggerInterface $logger,
+		private readonly OpenRegisterBridge $openRegister,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -130,10 +112,10 @@ class ZrcController extends ZgwController {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function listOf(string $resource): JSONResponse {
-		$response = $this->zgwService->handleIndex($this->request, self::ZGW_API, $resource);
+		$response = $this->zgwService->resources()->index($this->request, self::ZGW_API, $resource);
 
 		// Zrc-006a: Filter zaken results based on consumer's vertrouwelijkheidaanduiding.
 		if ($resource === 'zaken' && $response->getStatus() === Http::STATUS_OK) {
@@ -171,7 +153,7 @@ class ZrcController extends ZgwController {
 
 		$mappingConfig = $this->zgwService->loadMappingConfig(self::ZGW_API, $resource);
 		if ($mappingConfig === null) {
-			return $this->zgwService->mappingNotFoundResponse(self::ZGW_API, $resource);
+			return $this->zgwService->errorAnswers()->mappingNotFound(self::ZGW_API, $resource);
 		}
 
 		try {
@@ -213,12 +195,12 @@ class ZrcController extends ZgwController {
 			$requiredScope = 'zaken.aanmaken';
 		}
 
-		if ($this->zgwService->consumerHasScope($this->request, 'zrc', $requiredScope) === false) {
+		if ($this->zgwService->callerAuth()->hasScope($this->request, 'zrc', $requiredScope) === false) {
 			return $this->permissionDeniedResponse();
 		}
 
-		if ($this->zgwService->getObjectService() === null) {
-			return $this->zgwService->unavailableResponse();
+		if ($this->openRegister->objectService() === null) {
+			return $this->zgwService->errorAnswers()->unavailable();
 		}
 
 		return null;
@@ -240,7 +222,7 @@ class ZrcController extends ZgwController {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_READ, period: 60)]
 	public function show(string $resource, string $uuid): JSONResponse {
@@ -249,7 +231,7 @@ class ZrcController extends ZgwController {
 			return $refusal;
 		}
 
-		$response = $this->zgwService->handleShow($this->request, self::ZGW_API, $resource, $uuid);
+		$response = $this->zgwService->resources()->show($this->request, self::ZGW_API, $resource, $uuid);
 
 		// Related-case-linking: populate relevanteAndereZaken from relatedCases.
 		if ($resource === 'zaken' && $response->getStatus() === Http::STATUS_OK) {
@@ -302,7 +284,7 @@ class ZrcController extends ZgwController {
 	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_WRITE, period: 60)]
 	public function update(string $resource, string $uuid): JSONResponse {
 		// Resolve UUID from URL path — body "uuid" can override controller args.
-		$uuid = $this->zgwService->resolvePathUuid($this->request, $uuid);
+		$uuid = $this->caseParts()->pathUuid(uuid: $uuid);
 
 		$refusal = $this->updateRefusal(resource: $resource);
 		if ($refusal !== null) {
@@ -319,7 +301,7 @@ class ZrcController extends ZgwController {
 	 *
 	 * @return JSONResponse|null The refusal, or null when the update may go on
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function updateRefusal(string $resource): ?JSONResponse {
 		$authError = $this->requireValidJwt();
@@ -328,7 +310,7 @@ class ZrcController extends ZgwController {
 		}
 
 		// C3: Gate updates and patches on zrc.bijwerken scope.
-		if ($this->zgwService->consumerHasScope($this->request, 'zrc', 'zaken.bijwerken') === false) {
+		if ($this->zgwService->callerAuth()->hasScope($this->request, 'zrc', 'zaken.bijwerken') === false) {
 			return $this->permissionDeniedResponse();
 		}
 
@@ -361,7 +343,7 @@ class ZrcController extends ZgwController {
 	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_WRITE, period: 60)]
 	public function patch(string $resource, string $uuid): JSONResponse {
 		// Resolve UUID from URL path — body "uuid" can override controller args.
-		$uuid = $this->zgwService->resolvePathUuid($this->request, $uuid);
+		$uuid = $this->caseParts()->pathUuid(uuid: $uuid);
 
 		$refusal = $this->updateRefusal(resource: $resource);
 		if ($refusal !== null) {
@@ -389,7 +371,7 @@ class ZrcController extends ZgwController {
 	 * @CORS
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_WRITE, period: 60)]
 	public function destroy(string $resource, string $uuid): JSONResponse {
@@ -484,33 +466,24 @@ class ZrcController extends ZgwController {
 	}//end permissionDeniedResponse()
 
 	/**
-	 * The parts that read or check one zaak, built on first use.
+	 * The parts that read or check one zaak.
 	 *
 	 * @return ZrcCaseParts
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function caseParts(): ZrcCaseParts {
-		return $this->caseParts ??= new ZrcCaseParts(
-			zgwService: $this->zgwService,
-			request: $this->request,
-			l10n: $this->l10n,
-			caseRelationService: $this->caseRelationService
-		);
+		return $this->writeParts->caseParts();
 	}//end caseParts()
 
 	/**
-	 * The paths that change a zaak or a sub-resource, built on first use.
+	 * The paths that change a zaak or a sub-resource.
 	 *
 	 * @return ZrcWriteParts
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function writeParts(): ZrcWriteParts {
-		return $this->writeParts ??= new ZrcWriteParts(
-			caseParts: $this->caseParts(),
-			statusEffects: $this->statusEffects,
-			joinHoming: $this->joinHoming
-		);
+		return $this->writeParts;
 	}//end writeParts()
 }//end class

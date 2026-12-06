@@ -5,7 +5,7 @@
  * Board DqVthSettings' last band: the package's flows with version, state and
  * the act each offers, and the checklist the phone preview shows.
  *
- * @spec openspec/changes/vth-cases-run-end-to-end
+ * @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end
  */
 
 import { describe, expect, it } from 'vitest'

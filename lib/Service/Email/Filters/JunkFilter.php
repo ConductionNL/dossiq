@@ -33,6 +33,7 @@ namespace OCA\Dossiq\Service\Email\Filters;
 
 use OCA\Dossiq\Service\Email\InboundMessage;
 use OCA\Dossiq\Service\Email\JunkRules;
+use Override;
 
 /**
  * Quarantines a message a readable rule calls junk.
@@ -65,6 +66,7 @@ class JunkFilter implements InboundMailFilter {
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
+	#[Override]
 	public function name(): string {
 		return self::NAME;
 	}//end name()
@@ -76,6 +78,7 @@ class JunkFilter implements InboundMailFilter {
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
+	#[Override]
 	public function order(): int {
 		return 60;
 	}//end order()
@@ -89,6 +92,7 @@ class JunkFilter implements InboundMailFilter {
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
+	#[Override]
 	public function decide(InboundMessage $message): FilterVerdict {
 		$rule = $this->rules->matching(message: $message);
 		if ($rule === null) {

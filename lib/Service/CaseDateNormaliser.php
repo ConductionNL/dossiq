@@ -36,6 +36,7 @@ use OCA\Dossiq\Service\Term\DayCount;
 use OCP\AppFramework\Utility\ITimeFactory;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * One rule for what a case date is, and one answer to which zone it is in.
@@ -146,6 +147,7 @@ class CaseDateNormaliser implements CaseDateNormaliserInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[Override]
 	public function timeZone(): DateTimeZone {
 		if ($this->zone !== null) {
 			return $this->zone;
@@ -182,6 +184,7 @@ class CaseDateNormaliser implements CaseDateNormaliserInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[Override]
 	public function parse(mixed $value, string $field): DateTimeImmutable {
 		$parsed = $this->tryParse(value: $value);
 		if ($parsed === null) {
@@ -208,6 +211,7 @@ class CaseDateNormaliser implements CaseDateNormaliserInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[Override]
 	public function tryParse(mixed $value): ?DateTimeImmutable {
 		$zone = $this->timeZone();
 		if ($value instanceof DateTimeInterface === true) {
@@ -279,6 +283,7 @@ class CaseDateNormaliser implements CaseDateNormaliserInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[Override]
 	public function toCalendarDate(mixed $value, string $field): string {
 		return $this->parse(value: $value, field: $field)->format(format: 'Y-m-d');
 	}//end toCalendarDate()
@@ -292,6 +297,7 @@ class CaseDateNormaliser implements CaseDateNormaliserInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[Override]
 	public function toCalendarDateOrNull(mixed $value): ?string {
 		return $this->tryParse(value: $value)?->format(format: 'Y-m-d');
 	}//end toCalendarDateOrNull()
@@ -326,6 +332,7 @@ class CaseDateNormaliser implements CaseDateNormaliserInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[Override]
 	public function now(): DateTimeImmutable {
 		return $this->time->now()->setTimezone($this->timeZone());
 	}//end now()
@@ -363,6 +370,7 @@ class CaseDateNormaliser implements CaseDateNormaliserInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[Override]
 	public function todayAsCalendarDate(): string {
 		return $this->now()->format('Y-m-d');
 	}//end todayAsCalendarDate()
@@ -391,6 +399,7 @@ class CaseDateNormaliser implements CaseDateNormaliserInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[Override]
 	public function formatMoment(DateTimeInterface $moment): string {
 		return DateTimeImmutable::createFromInterface($moment)
 			->setTimezone($this->timeZone())

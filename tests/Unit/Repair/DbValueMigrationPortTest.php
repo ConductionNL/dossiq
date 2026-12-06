@@ -238,4 +238,43 @@ class DbValueMigrationPortTest extends TestCase {
 			actual: $logged
 		);
 	}//end testAFailingRewriteIsLoggedAndCountsNothing()
+
+	/**
+	 * A value longer than the column holds is in no row of it, so it is not
+	 * rewritten: PostgreSQL refuses to bind it to a shorter column (a ZGW
+	 * catalogue's five-letter domain beside the advice register's domain).
+	 *
+	 * @return void
+	 */
+	public function testAValueLongerThanTheColumnIsNotRewritten(): void {
+		$result    = $this->createMock(originalClassName: IResult::class);
+		$statement = $this->createMock(originalClassName: IPreparedStatement::class);
+		$statement->method('execute')->willReturn(value: $result);
+		$statement->method('fetchAll')->willReturn(
+			value: [
+				['column_name' => 'domain', 'character_maximum_length' => 5],
+				['column_name' => 'status', 'character_maximum_length' => null],
+			]
+		);
+		$calls = [];
+		$db    = $this->createMock(originalClassName: IDBConnection::class);
+		$db->method('prepare')->willReturn(value: $statement);
+		$db->method('getDatabasePlatform')->willReturn(value: $this->quotingPlatform());
+		$db->method('executeStatement')->willReturnCallback(
+			callback: static function (string $sql, array $params) use (&$calls): int {
+				$calls[] = $params;
+				return 1;
+			}
+		);
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->never())->method('warning');
+
+		$port = new DbValueMigrationPort(db: $db, logger: $logger, decisions: new RenameDutchValueDecisions());
+		$this->assertSame(expected: ['domain', 'status'], actual: $port->columnsOf(table: 'oc_openregister_table_28_128'));
+
+		$this->assertSame(expected: 0, actual: $port->rewrite(table: 'oc_openregister_table_28_128', column: 'domain', old: 'sociaal_domein', new: 'social_domain'));
+		$this->assertSame(expected: 1, actual: $port->rewrite(table: 'oc_openregister_table_28_128', column: 'domain', old: 'ZDRT', new: 'ZD'));
+		$this->assertSame(expected: 1, actual: $port->rewrite(table: 'oc_openregister_table_28_128', column: 'status', old: 'a_long_dutch_value', new: 'long'));
+		$this->assertSame(expected: [['ZD', 'ZDRT'], ['long', 'a_long_dutch_value']], actual: $calls);
+	}//end testAValueLongerThanTheColumnIsNotRewritten()
 }//end class

@@ -59,6 +59,7 @@ use OCP\IL10N;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\Dossiq\Service\Lifecycle\ProcessOwnedStatusRule;
+use OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff;
 
 /**
  * Maps dossiq's transitions onto OpenRegister's published actions.
@@ -78,6 +79,8 @@ use OCA\Dossiq\Service\Lifecycle\ProcessOwnedStatusRule;
  * @uses   \OCA\Dossiq\Service\Money\CasePaymentState
  */
 class CaseActionProviderTest extends TestCase {
+
+	use \OCA\Dossiq\Tests\Support\MovesThroughFakeOpenRegister;
 	use MakesStatusDeclarations;
 	use MakesTransitionDeclarations;
 
@@ -405,7 +408,7 @@ class CaseActionProviderTest extends TestCase {
 			],
 		);
 
-		$engine = new StatusTransitionService(
+		$engine = $this->fakeOpenRegister()->bindTo(new StatusTransitionService(
 			templateLoader: $templateLoader,
 			guardRegistry: $guardRegistry,
 			authorizer: $this->createMock(TransitionAuthorizer::class),
@@ -430,7 +433,8 @@ class CaseActionProviderTest extends TestCase {
 				dispatcher: $this->createMock(SideEffectDispatcher::class),
 				logger: $this->createMock(LoggerInterface::class),
 			),
-		);
+			openRegister: new OpenRegisterMoveHandoff(moves: $this->fakeOpenRegister(), notes: $this->fakeOpenRegister()->notes),
+		));
 
 		$provider = new CaseActionProvider(
 			transitionEngine: $engine,

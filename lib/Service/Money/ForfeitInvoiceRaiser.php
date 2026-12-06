@@ -45,6 +45,7 @@ use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCP\IL10N;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Raises the invoice for a forfeited enforcement act.
@@ -84,6 +85,7 @@ class ForfeitInvoiceRaiser implements ForfeitInvoiceRaiserInterface {
 	 *
 	 * @spec openspec/specs/case-money-is-configuration/spec.md (REQ-DQM-005)
 	 */
+	#[Override]
 	public function raise(array $action): ?string {
 		$run = $this->forfeitRun(action: $action);
 		if (($run->caseType['forfeitRaisesInvoice'] ?? false) !== true) {

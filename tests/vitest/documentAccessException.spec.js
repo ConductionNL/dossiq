@@ -53,6 +53,9 @@ function control(name) {
 		},
 	})
 }
+vi.mock('@conduction/nextcloud-vue', () => ({
+	CnDialog: control('CnDialog'),
+}))
 vi.mock('@nextcloud/vue', () => ({
 	NcButton: control('NcButton'),
 	NcDialog: control('NcDialog'),

@@ -851,7 +851,7 @@ export async function uploadFixtureFile(
  * File an informatieobject that satisfies its schema.
  *
  * `informatieobject` requires title, fileName, vertrouwelijkheidaanduiding
- * and informatieobjecttype (lib/Settings/register.d/70-document-zaakdossier.json,
+ * and informatieobjecttype (lib/Settings/register.d/70-documents-of-the-case.json,
  * since 96aa93a23; `titel` became `title` in f3ca3f782). A spec that filed a
  * bare `{ titel }` was refused in its setup and never reached the behaviour it
  * was written for, so the required fields are supplied here once. The type is
@@ -1003,15 +1003,19 @@ export async function seedCase(
 		return created
 	}
 	const id = objectId(created)
-	const moved = await api.patch(`${API_BASE}/${REGISTER}/case/${id}`, {
+	// Under OpenRegister's edges lifecycle a plain PATCH may only follow an
+	// edge, and a fixture's status is often one no edge reaches from the
+	// initial one. So the case is moved the way an administrator moves it off
+	// the edges: dossiq's free-form move, audited and recorded.
+	const moved = await api.post(`/index.php/apps/dossiq/api/case/${id}/transition-freeform`, {
 		headers: writeHeaders(token),
-		data: { status },
+		data: { toStatusId: status, comment: 'e2e fixture' },
 	})
 	expect(
 		moved.ok(),
 		`move seeded case ${id} to status ${String(status)} -> ${moved.status()} ${await moved.text()}`,
 	).toBeTruthy()
-	return unwrapObject(await moved.json())
+	return showObject(api, 'case', id)
 }
 
 /**
@@ -1172,6 +1176,7 @@ export async function seedStateMachine(
 		statusReceived,
 		statusInProgress,
 		statusDone,
+		workflowTemplateId: objectId(wf),
 		created,
 	}
 }
@@ -1235,6 +1240,36 @@ export async function getTransitionHistory(
 		headers: writeHeaders(token),
 	})
 	return { status: res.status(), body: await res.json().catch(() => ({})) }
+}
+
+/**
+ * Write only the given fields of an object (PATCH), leaving the rest as stored.
+ *
+ * `updateObject()` sends the whole object back, which a schema that stores a
+ * JSON string (workflowTemplate.transitions) refuses once the read decoded it.
+ *
+ * @param api    The request context.
+ * @param token  The request token.
+ * @param schema The schema slug.
+ * @param id     The object id.
+ * @param patch  The fields to write.
+ */
+export async function patchObject(
+	api: APIRequestContext,
+	token: string,
+	schema: string,
+	id: string,
+	patch: Record<string, unknown>,
+): Promise<any> {
+	const res = await api.patch(`${API_BASE}/${REGISTER}/${schema}/${id}`, {
+		headers: writeHeaders(token),
+		data: patch,
+	})
+	expect(
+		res.ok(),
+		`patch ${schema}/${id} -> ${res.status()} ${await res.text()}`,
+	).toBeTruthy()
+	return unwrapObject(await res.json())
 }
 
 /**

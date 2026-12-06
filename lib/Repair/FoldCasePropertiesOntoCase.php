@@ -47,6 +47,7 @@ use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Copy caseProperty answers into the owning case's `properties` array.
@@ -75,6 +76,7 @@ class FoldCasePropertiesOntoCase implements IRepairStep {
 	 *
 	 * @spec exclude one-off data migration; it projects existing rows into the new shape and has no behaviour of its own to specify
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Fold caseProperty answers onto the case that owns them';
 	}//end getName()
@@ -92,6 +94,7 @@ class FoldCasePropertiesOntoCase implements IRepairStep {
 	 *
 	 * @spec exclude one-off data migration; it projects existing rows into the new shape and has no behaviour of its own to specify
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		$objectService = $this->settingsService->getObjectService();
 		if ($objectService === null) {

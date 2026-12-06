@@ -234,7 +234,7 @@ class RetentionClocksTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testTheEndDateIsReadAsTheDayItStartsWith(): void {
 		$this->caseTypes->method('effectiveCaseType')->willReturn(['lawfulPurposeRetention' => 12]);

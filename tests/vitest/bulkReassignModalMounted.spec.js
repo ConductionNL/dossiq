@@ -43,6 +43,7 @@ vi.mock('@nextcloud/vue', () => ({
 	NcSelect: control('NcSelect'),
 	NcTextField: control('NcTextField'),
 }))
+vi.mock('@conduction/nextcloud-vue', async (importOriginal) => ({ ...(await importOriginal()), CnDialog: { ...(await import('@nextcloud/vue')).NcDialog, name: 'CnDialog' } }))
 const previewReassignment = vi.fn()
 const executeReassignment = vi.fn()
 vi.mock('../../src/services/substitutionApi.js', () => ({
@@ -186,7 +187,7 @@ describe('BulkReassignModal mounted', () => {
 
 	it('closes on Close, on the dialog closing, and when the dialog is set closed', async () => {
 		const wrapper = await mounted()
-		const dialog = wrapper.findComponent({ name: 'NcDialog' })
+		const dialog = wrapper.findComponent({ name: 'CnDialog' })
 
 		dialog.vm.$emit('update:open', true)
 		expect(wrapper.emitted('close')).toBeUndefined()

@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Portal;
 
+use OCA\Dossiq\Portal\PortalCaseReaders;
 use OCA\Dossiq\Portal\PortalContributionProvider;
 use OCA\Dossiq\Portal\PortalReportFacts;
 use OCA\Dossiq\Service\SettingsService;
@@ -133,7 +134,7 @@ class PortalReportFactsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheContributionNamesTheMethodPortaliqCalls(): void {
-		$provider = new PortalContributionProvider(reportFacts: $this->service(['status']));
+		$provider = new PortalContributionProvider(readers: new PortalCaseReaders(reportFacts: $this->service(['status'])));
 
 		$this->assertSame('reportThreadFacts', $provider->getContribution(['audience' => 'client'])['reportThreadFacts'] ?? null);
 		$this->assertSame('In behandeling', $provider->reportThreadFacts(self::REPORT)[0]['value']);

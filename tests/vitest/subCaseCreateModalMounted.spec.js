@@ -59,6 +59,7 @@ vi.mock('@nextcloud/vue', () => ({
 	NcSelect: control('NcSelect'),
 	NcTextField: control('NcTextField'),
 }))
+vi.mock('@conduction/nextcloud-vue', () => ({ CnDialog: control('CnDialog') }))
 vi.mock('vue-material-design-icons/AlertCircleOutline.vue', () => ({ default: control('AlertCircleOutline') }))
 vi.mock('@nextcloud/auth', () => ({ getCurrentUser: () => ({ uid: 'behandelaar' }) }))
 vi.mock('@nextcloud/event-bus', () => ({ emit: vi.fn() }))
@@ -119,7 +120,7 @@ describe('SubCaseCreateModal mounted', () => {
 		expect(objectStore.fetchObject).toHaveBeenCalledWith('case', 'parent-1')
 		expect(objectStore.fetchObject).toHaveBeenCalledWith('caseType', 'ct-parent')
 		expect(objectStore.fetchCollection).toHaveBeenCalledWith('caseType', { _limit: 200 })
-		expect(wrapper.findComponent({ name: 'NcDialog' }).props('name')).toBe('Create sub-case')
+		expect(wrapper.findComponent({ name: 'CnDialog' }).props('name')).toBe('Create sub-case')
 		expect(wrapper.find('.parent-context-value').text()).toBe('Omgevingsvergunning')
 		expect(wrapper.findComponent({ name: 'NcSelect' }).props('options').map((ct) => ct.id)).toEqual(['ct-advies', 'ct-x'])
 		expect(wrapper.findComponent({ name: 'NcLoadingIcon' }).exists()).toBe(false)
@@ -227,7 +228,7 @@ describe('SubCaseCreateModal mounted', () => {
 
 	it('closes on cancel, on the dialog closing, and when the dialog is set closed', async () => {
 		const wrapper = await mounted()
-		const dialog = wrapper.findComponent({ name: 'NcDialog' })
+		const dialog = wrapper.findComponent({ name: 'CnDialog' })
 
 		dialog.vm.$emit('update:open', true)
 		expect(wrapper.emitted('close')).toBeUndefined()

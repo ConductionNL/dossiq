@@ -128,6 +128,33 @@ class EmailTemplateFragmentTest extends TestCase {
 	}//end testSeedObjectsAreWellFormed()
 
 	/**
+	 * Each seed says what kind of mail it is. Without a category a template is a
+	 * case update, which the opt-out may stop, so the shipped decision template
+	 * would not reach an opted-out applicant, or anyone at all while integriq is
+	 * absent (the opt-out check fails closed).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-types/spec.md#requirement-a-message-template-goes-out-on-its-moment
+	 */
+	public function testSeedObjectsDeclareTheirMessageCategory(): void {
+		$expected = [
+			'email-template-ontvangstbevestiging' => 'statutory',
+			'email-template-informatieverzoek' => 'statutory',
+			'email-template-besluit' => 'besluit',
+		];
+		$found = [];
+		foreach ($this->merged['components']['objects'] as $object) {
+			$slug = (string)($object['@self']['slug'] ?? '');
+			if (isset($expected[$slug]) === true) {
+				$found[$slug] = ($object['messageCategory'] ?? null);
+			}
+		}
+
+		$this->assertSame(expected: $expected, actual: $found);
+	}//end testSeedObjectsDeclareTheirMessageCategory()
+
+	/**
 	 * emailTemplate is the only new email schema — no parallel message store.
 	 *
 	 * @return void
@@ -142,7 +169,7 @@ class EmailTemplateFragmentTest extends TestCase {
 	/**
 	 * The admin page delegates the intake config keys and no credential at all
 	 * (the separate EmailSettings panel was folded into AdminSettings,
-	 * openspec/changes/admin-settings-tabs).
+	 * openspec/changes/archive/2026-12-04-admin-settings-tabs).
 	 *
 	 * 🔴 THE ASSERTION GOT STRONGER, NOT WEAKER. It used to say the password
 	 * was not DELEGATED, which left it stored and merely un-delegated. Nextcloud

@@ -13,7 +13,7 @@
  * @license   EUPL-1.2
  * @link      https://github.com/ConductionNL/dossiq
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -24,7 +24,7 @@ use OCA\Dossiq\Service\DecisionDocument\ArchivalAdapterInterface;
 use OCA\Dossiq\Service\DecisionDocument\AuditPacketBuilder;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentArchive;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository;
-use OCA\Dossiq\Service\StateMachineService;
+use OCA\Dossiq\Service\DecisionMoves;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -39,9 +39,9 @@ class DecisionDocumentArchiveTest extends TestCase {
 	/**
 	 * The state-machine guard.
 	 *
-	 * @var StateMachineService&MockObject
+	 * @var DecisionMoves&MockObject
 	 */
-	private StateMachineService&MockObject $stateMachine;
+	private DecisionMoves&MockObject $stateMachine;
 
 	/**
 	 * Beschikking persistence.
@@ -71,7 +71,7 @@ class DecisionDocumentArchiveTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->stateMachine = $this->createMock(originalClassName: StateMachineService::class);
+		$this->stateMachine = $this->createMock(originalClassName: DecisionMoves::class);
 		$this->repository = $this->createMock(originalClassName: DecisionDocumentRepository::class);
 		$this->adapter = $this->createMock(originalClassName: ArchivalAdapterInterface::class);
 		$this->packet = $this->createMock(originalClassName: AuditPacketBuilder::class);
@@ -98,7 +98,7 @@ class DecisionDocumentArchiveTest extends TestCase {
 	 */
 	public function testAStatusThatMayNotBeArchivedIsRefusedBeforeIngest(): void {
 		$this->repository->method('requireBeschikking')->willReturn(['currentStatus' => 'draft']);
-		$this->stateMachine->method('validateTransition')->willReturn(false);
+		$this->stateMachine->method('allowsMove')->willReturn(false);
 		$this->adapter->expects($this->never())->method('ingest');
 		$this->repository->expects($this->never())->method('save');
 
@@ -122,7 +122,7 @@ class DecisionDocumentArchiveTest extends TestCase {
 				'compositeContent' => ['fileId' => '77'],
 			]
 		);
-		$this->stateMachine->method('validateTransition')->with('sent', 'archived')->willReturn(true);
+		$this->stateMachine->method('allowsMove')->with('b-1', 'archived')->willReturn(true);
 		$this->adapter->expects($this->once())->method('ingest')
 			->with(
 				'b-1',

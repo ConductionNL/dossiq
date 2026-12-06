@@ -12,7 +12,7 @@
  * The three acts are driven for their guards as much as for their work. The
  * declaration read needs a session and nothing more, because a case type is
  * configuration every handler already reads. Refusing a case is a mutation of
- * that case and goes through {@see \OCA\Dossiq\Service\CaseAccessGuard}.
+ * that case and goes through {@see \OCA\Dossiq\Service\Access\CaseAccessQuestion}.
  * Sleeping an item touches the triage queue, which holds the original of
  * everything the mailbox received, and is gated on the intake role.
  *
@@ -48,7 +48,7 @@ use OCA\Dossiq\Controller\Support\IntakeRoutingDeclarations;
 use OCA\Dossiq\Controller\Support\TriageItemActs;
 use OCA\Dossiq\Controller\Support\TriageQueueView;
 use OCA\Dossiq\Exception\RefusedException;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\Email\IntakeLog;
 use OCA\Dossiq\Service\Email\IntakePolicy;
@@ -209,8 +209,8 @@ final class IntakeTriageControllerTest extends TestCase {
 		$policy = $this->createMock(IntakePolicy::class);
 		$policy->method('mayRunIntake')->willReturnCallback(fn (): bool => $this->hasIntakeRole);
 
-		$guard = $this->createMock(CaseAccessGuard::class);
-		$guard->method('assertCaseMutationAccess')->willReturnCallback(
+		$guard = $this->createMock(CaseAccessQuestion::class);
+		$guard->method('assertAllowsHandle')->willReturnCallback(
 			function (): void {
 				if ($this->mayMutate === false) {
 					throw new OCSForbiddenException('nope');

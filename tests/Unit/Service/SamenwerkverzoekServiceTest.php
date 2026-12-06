@@ -348,7 +348,7 @@ class SamenwerkverzoekServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T05
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testOnlyAnAdministratorMayChangeACooperationRequest(): void {
 		$groups = $this->createMock(originalClassName: IGroupManager::class);
@@ -368,7 +368,7 @@ class SamenwerkverzoekServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T05
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testAnUnresolvableGroupManagerRefuses(): void {
 		$this->container->method('get')->willThrowException(new \RuntimeException('no container'));

@@ -55,7 +55,7 @@ use Throwable;
  * read access); the controller keeps the session and the household service.
  *
  * @spec openspec/specs/dossiq-sociaal-domein-avg-consent/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class HouseholdCasesController extends Controller {
 	use TranslatesRefusals;
@@ -70,7 +70,7 @@ class HouseholdCasesController extends Controller {
 	 * @param HouseholdCasesInterface $household   Builds the rows.
 	 * @param LoggerInterface    $logger      The logger.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		IRequest $request,
@@ -91,7 +91,7 @@ class HouseholdCasesController extends Controller {
 	 * @return JSONResponse `{ results }`.
 	 *
 	 * @spec openspec/specs/dossiq-sociaal-domein-avg-consent/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	#[NoAdminRequired]
 	public function index(string $caseId): JSONResponse {
@@ -121,7 +121,7 @@ class HouseholdCasesController extends Controller {
 	 * @throws RefusedException When the household cannot be read.
 	 * @throws Throwable When reading fails.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function householdCasesOf(string $caseId, IUser $user): JSONResponse {
 		$case = $this->household->readCase(caseId: $caseId);
@@ -151,7 +151,7 @@ class HouseholdCasesController extends Controller {
 	 * @return JSONResponse `{ results }`: the other-domain rows.
 	 *
 	 * @spec openspec/specs/dossiq-sociaal-domein-avg-consent/spec.md#requirement-the-lookup-requires-a-ground-chosen-first-and-logged-req-xdv-02
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	#[NoAdminRequired]
 	public function lookUp(string $caseId): JSONResponse {

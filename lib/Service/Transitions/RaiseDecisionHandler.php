@@ -36,11 +36,12 @@ use OCA\Dossiq\Service\ContractDecisionDelegationService;
 use OCA\Dossiq\Kernel\Contracts\RaiseDecisionHandlerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Raises a delegated decision of a configured type for the case.
  *
- * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3-case-page
+ * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3-case-page
  */
 class RaiseDecisionHandler implements RaiseDecisionHandlerInterface {
 
@@ -67,8 +68,9 @@ class RaiseDecisionHandler implements RaiseDecisionHandlerInterface {
 	 *
 	 * @return ActionResult The decision reference, or why none was raised.
 	 *
-	 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3-case-page
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3-case-page
 	 */
+	#[Override]
 	public function handle(array $actionConfig, array $case, array $transitionContext): ActionResult {
 		$caseId = trim((string)($case['id'] ?? ($case['uuid'] ?? '')));
 		if ($caseId === '') {

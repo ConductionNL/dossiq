@@ -3,18 +3,73 @@
 Lane order, waits and file coordination: hydra `openspec/changes/procedures-are-configuration/tasks.md`.
 
 - [x] **T01** Inventory (`inventory.md`)
-- [ ] **T02** R1 package installer reads `lib/Settings/packages/`; bezwaar, VTH, besluitvorming, subsidie and DSO seeds become packages; 24 seeder classes deleted
-- [ ] **T03** Package install CI job: install every package on a clean instance, read rows back through the API
+- [x] **T02** R1 package installer reads `lib/Settings/packages/`; bezwaar, VTH, besluitvorming, subsidie and DSO seeds become packages; 24 seeder classes deleted
+  - Measured 5 Dec 2026 against `development` at c2ce7dc4: `Repair/InstallShippedPackages` installs every package under
+    `lib/Settings/packages/` (`Service/CaseDefinition/PackageDirectory`, `occ dossiq:package:install` for one), and the
+    packages `bezwaar-beroep`, `vth`, `besluitvorming`, `subsidie` and `dso-intake` are there with 18 others. 22 of the
+    24 classes inventory.md lists under `seed` are gone.
+  - The two left are not seeders: `Repair/MigrateGrantSchemeToCaseType` moves existing `subsidieRegeling` rows onto case
+    types and `Repair/RealignLhsActorTypeVocabulary` repairs rows an earlier rename broke. Both act on data an older
+    instance already holds, which no package can carry. DECISION (dossiq-2, 5 Dec 2026): they stay as upgrade
+    migrations and retire with the next release that stops supporting upgrades from before them.
+- [x] **T03** Package install CI job: install every package on a clean instance, read rows back through the API
+  - `tests/packages/read-back.py` (5 Dec 2026). It runs `occ dossiq:package:install --all`, checks GET `/api/packages`
+    says each installed version is the shipped one, and reads every shipped row with an id back through
+    OpenRegister's GET `/api/objects/dossiq/{schema}/{id}` (example rows only with `--examples`, since they are
+    written only on an instance that opted into example data). A job rather than a workflow: lanes run no GitHub CI
+    (Ruben, 2 Dec 2026), so it runs on a live instance.
+  - Run 5 Dec 2026 on a fresh NC 34 + PostgreSQL 16, OpenRegister main 723bae8f, integriq development 1be5825: exit 0,
+    23 of 23 packages OK, 1189 rows read back. Without integriq, `dso-intake` is refused with "needs integriq's schema
+    'dso_verzoek', and integriq is not installed" and the script reports SKIP, as designed.
+  - One row reads as adopted, not missing: `wmo-melding`'s case type. `register.d/30-beschikking.json` ships a case type
+    with the same identifier, the import writes it first, and the installer adopts it and points the package's status
+    types at it (8 status types on the adopted id). Working as built; the duplicate case type row in that fragment is
+    for T02-style cleanup when 30-beschikking becomes a package.
 - [ ] **T04** R2 StUF, DigiD, eHerkenning and external ZGW and ZTC clients out to integriq
+  - Open (5 Dec 2026): a move into integriq per adapter (StufZkn, DigiD, eHerkenning, ZGW/ZTC clients); hydra R2 puts it after L4 `adopt-connection-registry`. Its own change per adapter, not one PR.
 - [ ] **T05** R2 BRP, KvK and BAG through integriq property sources; LibreSign to filinq
+  - Open (5 Dec 2026): hydra R2 'after': waits on integriq property sources and filinq's LibreSign surface.
 - [ ] **T06** R3 LHS onto OpenRegister DMN; dwangsom and notice of default onto C16; inspection checklist onto C18
+  - Open (5 Dec 2026): carried by `inspection-checklists-onto-task` (C18, lane dossiq-3) and OpenRegister DMN; dwangsom onto C16 has no change yet.
 - [ ] **T07** R4 subsidie package
+  - Open (5 Dec 2026): hydra R4 runs after R3 ships C16 (T06). The `subsidie` package itself ships (T02); left is the grant code onto configuration.
 - [ ] **T08** R5 decision document, frozen record, numbered series, reference guard
+  - Open (5 Dec 2026): hydra R5 moves wait on `dossiq-decisions-to-decidiq` (lane dossiq-3).
 - [ ] **T09** R6 one term capability and notice templates
+  - Open (5 Dec 2026): its own change, `one-term-capability`. Measured on development 20fef421: of the `termijn` rows,
+    `TermTimerRegistrar`, `WOODeadlineCheckJob` and `DisclosureDecisionNotice` are gone; left are the DSO clock (6 classes),
+    the bezwaartermijn clock (6), `BezwaarDeadlineGuard`, an uncalled `DisclosureDeadlineService::checkAndWarn()` and the
+    notice wording in `TermLetters`. Ticks when that change archives.
 - [ ] **T10** R7 bezwaar and beroep package on C11 to C14 and C24
+  - Open (5 Dec 2026): hydra R7; C13 waits on `migrate-committees-to-decidiq` (lane dossiq-3), the decision on R5 (T08).
 - [ ] **T11** R8 woo-verzoek package on C06 to C10, C22, C23
+  - Open (5 Dec 2026): hydra R8 is last, after R1, R5 and R6.
 - [ ] **T12** R9 mandate registry in decidiq
-- [ ] **T13** R11 renames: `Zaakdossier` to case documents, `Deelzaak` to sub-case
+  - Carries admin-dead-settings-cards-removed 4 (mandate half, moved 4 Dec 2026): the stored keys
+    `mandaat_decidesk_connection`, `mandaat_default_extension_days` and `mandaat_auto_finalize_approved` have no
+    reader in dossiq; they get one in decidiq's registry or are retired with it (stored values kept until then).
+  - Open (5 Dec 2026): ten Mandaat* classes move into decidiq; its own change in decidiq first (registry), then the generic guard here.
+- [x] **T13** R11 renames: `Zaakdossier` to case documents, `Deelzaak` to sub-case
   - PHP half of `Deelzaak`: `Service\SubCase`, `SubCaseService`, `SubCaseServiceInterface`, `SubCaseController` (the `/api/deelzaken` paths stay, they are the published API). Frontend half: `SubCaseCreateModal`, `useSubCaseStore` (store id `subCase`), `subCaseApi.js`, `subCaseHelpers.js`. Left: the schema.
+  - Fragment filenames (5 Dec 2026): `register.d/45-deelzaak-seed.json` is now `45-sub-case-demo.json` and
+    `70-document-zaakdossier.json` is `70-documents-of-the-case.json` (both keep their merge position), and
+    `DocumentZaakdossierSchemaTest` is `DocumentsOfTheCaseSchemaTest`. Every citation of the old paths moved with
+    them, including the schema version digests and the parity evidence. Left: schema slugs (`informatieobject`,
+    `zaakinformatieobject`) are the ZGW DRC standard's own names and stay with the standards adapter, and the spec
+    capability `document-zaakdossier` keeps its name until it is archived under a new one.
   - PHP half of `Zaakdossier`: `Service\CaseDocuments`, `CaseDocumentsService`, `CaseDocumentsServiceInterface`, `CaseDocumentsController`, `CaseDocumentsDownloadController` (the `/api/cases/{caseId}/dossier` and `/api/informatieobjecten` paths are unchanged).
-- [ ] **T14** gate-119 baseline `.hydra/procedure-names.json`, then shrink it with every lane
+  - Closed (6 Dec 2026, lane dossiq-1): no code file or class is named after `Deelzaak` or `Zaakdossier` any more
+    (`git ls-files` on development a723c9e6 lists only archived changes, `docs/Features/deelzaak-support.md` and the two
+    spec capabilities). What still carries the words is not a code name, and it stays: (a) ZGW standard names in the
+    standards adapter (`deelzaaktypen` in the ZTC mapping, the ZRC refusal code `deelzaak-als-hoofdzaak`), same as the
+    `informatieobject` slugs above; (b) the stored relation type key `deelzaak` in `x-openregister-relation-types` and
+    on `parentCase`, which sits beside `vervolg` and the other Dutch keys, is written into existing objects' relations
+    and already shows as "sub-case of" in English, so renaming it is a data migration for no visible change; (c) the
+    published `/api/deelzaken` paths. Stored and published names are contracts, not code names. The spec capabilities
+    `deelzaak-support` and `document-zaakdossier` and the feature page keep their names until a change archives them
+    under new ones. DECISION (dossiq-1) in COORDINATOR-QUEUE.md.
+- [x] **T14** gate-119 baseline `.hydra/procedure-names.json`, then shrink it with every lane
+  - The baseline is `.procedure-code-baseline.json` at the repo root (AGENTS.md, decision 182; the
+    quality-gates spec names it as gate-119's input), not `.hydra/procedure-names.json`. It shrank with every
+    slice: 103 (#7664) -> 88 (#7668) -> 80 (#7670) -> 67 (#7671) -> 62 (#7672) -> 61 (#8247), measured from its
+    git history on 5 Dec 2026. Shrinking it further is part of each R-task above, not a task of its own.

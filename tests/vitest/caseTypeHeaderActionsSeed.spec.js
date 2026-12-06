@@ -55,6 +55,27 @@ function jsonFiles(dir) {
 }
 
 /**
+ * The ids of a node's own transitionActions. The list may be written per
+ * language (`{ nl: [...], en: [...] }`, the property is translatable); an id
+ * counts only when every language's list declares it, since each reader gets
+ * one language's list.
+ *
+ * @param {*} actions The node's transitionActions.
+ * @return {Array<string>} The ids.
+ */
+function ownTransitionIds(actions) {
+	const ids = (list) => (Array.isArray(list) ? list.filter((entry) => entry && typeof entry.id === 'string').map((entry) => entry.id) : [])
+	if (Array.isArray(actions)) {
+		return ids(actions)
+	}
+	if (!actions || typeof actions !== 'object') {
+		return []
+	}
+	const lists = Object.values(actions).map(ids)
+	return lists.length === 0 ? [] : lists[0].filter((id) => lists.every((list) => list.includes(id)))
+}
+
+/**
  * Every id a case type object names under KEYS. Schema definitions (an
  * object such as `{type: 'array'}`) are skipped: only a string or a list of
  * strings is a declaration.
@@ -68,9 +89,7 @@ function namedIds(node, file, out = []) {
 	if (Array.isArray(node)) {
 		node.forEach((child) => namedIds(child, file, out))
 	} else if (node && typeof node === 'object') {
-		const own = Array.isArray(node.transitionActions)
-			? node.transitionActions.filter((entry) => entry && typeof entry.id === 'string').map((entry) => entry.id)
-			: []
+		const own = ownTransitionIds(node.transitionActions)
 		for (const key of KEYS) {
 			const value = node[key]
 			if (typeof value === 'string' && value !== '') {

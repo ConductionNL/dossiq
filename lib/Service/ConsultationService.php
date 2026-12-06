@@ -47,7 +47,7 @@ use RuntimeException;
  * cycle detection per Awb 3:5-3:9.
  *
  * @spec openspec/changes/archive/2026-06-13-consultation-management/tasks.md#TASK-CN-02
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class ConsultationService implements ConsultationServiceInterface {
 
@@ -115,6 +115,7 @@ class ConsultationService implements ConsultationServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-13-consultation-management/tasks.md#TASK-CN-02
 	 * @spec openspec/specs/remaining-decision-delegation/spec.md
 	 * @spec openspec/specs/remaining-decision-delegation/spec.md#requirement-req-pdrd-002-delegation-fails-closed-when-decidesk-is-unavailable
+	 * @spec openspec/changes/advice-onto-task/tasks.md
 	 */
 	public function createConsultation(array $data): array {
 		$data = array_diff_key($data, CallerIdentity::KEYS);
@@ -165,6 +166,9 @@ class ConsultationService implements ConsultationServiceInterface {
 		// blocked.
 		$this->placeAdviceObligation(consultationId: (string)$consultationId, data: $data);
 
+		// Dual-run (advice-onto-task 4.2): the task beside the row, when advice_store says so.
+		$this->records->taskStore?->fileConsultation(consultation: $data, rowId: (string)$consultationId);
+
 		return $this->createdSummary(consultationId: $consultationId, data: $data, decisionRef: $decisionRef);
 	}//end createConsultation()
 
@@ -197,11 +201,15 @@ class ConsultationService implements ConsultationServiceInterface {
 	 * @return mixed The consultation id
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-consultation-management/tasks.md#TASK-CN-02
+	 * @spec openspec/changes/advice-onto-task/tasks.md
 	 */
 	private function idOf(mixed $consultation, array $data): mixed {
 		$consultationId = ($data['id'] ?? '');
 		if (is_object($consultation) === true) {
 			$consultationId = $consultation->getUuid();
+		} else if (is_array($consultation) === true && (string)($consultation['id'] ?? '') !== '') {
+			// A save that answers the stored array carries the id it was stored under.
+			$consultationId = $consultation['id'];
 		}
 
 		return $consultationId;
@@ -241,9 +249,11 @@ class ConsultationService implements ConsultationServiceInterface {
 	 * @return array<int, array<string, mixed>> List of consultations
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-consultation-management/tasks.md#TASK-CN-02
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-cases-consultations-read-the-store-the-setting-names-req-adv-task-05
 	 */
 	public function getConsultationsForCase(string $caseId): array {
-		return $this->records->repository->getConsultationsForCase(caseId: $caseId);
+		// Advice-onto-task 4.3: the task store answers when the setting names it; the rows when it does not or cannot.
+		return $this->records->repository->consultationsOnCase(caseId: $caseId);
 	}//end getConsultationsForCase()
 
 	/**
@@ -270,6 +280,7 @@ class ConsultationService implements ConsultationServiceInterface {
 	 * @throws \RuntimeException If invalid status, invalid transition, or OpenRegister unavailable
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-consultation-management/tasks.md#TASK-CN-02
+	 * @spec openspec/changes/advice-onto-task/tasks.md
 	 */
 	public function updateStatus(string $consultationId, string $newStatus): array {
 		$this->assertValidTransition(consultationId: $consultationId, newStatus: $newStatus);
@@ -282,6 +293,8 @@ class ConsultationService implements ConsultationServiceInterface {
 		$updateData = $this->statusChanges(newStatus: $newStatus);
 
 		$this->patchObjectAsArray(objectService: $objectService, register: $register, schema: $schema, id: (string)$consultationId, changes: $updateData);
+		// Advice-onto-task 4.3: an answer or a withdrawal follows onto the consultation's task while both stores are written.
+		$this->records->taskStore?->consultationFollower()->follow(rowId: (string)$consultationId, update: $updateData);
 
 		// Meeting the obligation is what RELEASES the case, and it happens on
 		// the same act that answers the advice request rather than on a sweep
@@ -348,6 +361,7 @@ class ConsultationService implements ConsultationServiceInterface {
 	 * @throws \RuntimeException If invalid response type or OpenRegister unavailable
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-consultation-management/tasks.md#TASK-CN-02
+	 * @spec openspec/changes/advice-onto-task/tasks.md
 	 */
 	public function submitResponse(string $consultationId, array $response): array {
 		$advies = $this->rules->adviceOf(response: $response);
@@ -360,6 +374,13 @@ class ConsultationService implements ConsultationServiceInterface {
 		$updateData = $this->adviceChanges(advies: $advies, response: $response);
 
 		$this->patchObjectAsArray(objectService: $objectService, register: $register, schema: $schema, id: (string)$consultationId, changes: $updateData);
+		// Advice-onto-task 4.3: the answer completes the consultation's task while both stores are written;
+		// 4.5: an answer collected from the case link is completed by dossiq.
+		$this->records->taskStore?->consultationFollower()->follow(
+			rowId: (string)$consultationId,
+			update: $updateData,
+			response: $response
+		);
 
 		$this->logger->info(
 			'Consultation ' . $consultationId . ' advice submitted: ' . $advies,
@@ -438,9 +459,11 @@ class ConsultationService implements ConsultationServiceInterface {
 	 * @return array<int, array<string, mixed>> Blocking consultations
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-consultation-management/tasks.md#TASK-CN-02
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-cases-consultations-read-the-store-the-setting-names-req-adv-task-05
 	 */
 	public function getBlockingConsultations(string $caseId): array {
-		$all = $this->getConsultationsForCase(caseId: $caseId);
+		// The blocking guard keeps reading the rows: the obligations it settles are kept on them (advice-onto-task 4.3).
+		$all = $this->records->repository->getConsultationsForCase(caseId: $caseId);
 		$blocking = [];
 
 		foreach ($all as $consultation) {

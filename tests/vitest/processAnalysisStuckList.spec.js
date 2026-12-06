@@ -51,7 +51,7 @@ describe('the Gemiddeld / Mediaan switch', () => {
 	})
 
 	it('names the group Maat, as the board does', () => {
-		const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'nl.json'), 'utf8')).translations
+		const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'source', 'nl.json'), 'utf8')).translations
 		expect(statistic.label).toBe('Measure')
 		expect(nl[statistic.label]).toBe('Maat')
 	})

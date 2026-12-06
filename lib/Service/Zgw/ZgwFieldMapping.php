@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Zgw;
 
 use OCA\Dossiq\Service\CommunicationChannel;
+use OCA\OpenRegister\Db\Mapping;
 
 /**
  * Runs a ZGW resource's mapping over OpenRegister's mapping engine, outbound (English to Dutch) and inbound.
@@ -36,7 +37,7 @@ use OCA\Dossiq\Service\CommunicationChannel;
  * removed. A zaak's communicatiekanaal is a URL on the ZGW side and a slug
  * in the store (decision 171).
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class ZgwFieldMapping {
 
@@ -71,6 +72,81 @@ class ZgwFieldMapping {
 	}//end __construct()
 
 	/**
+	 * The OpenRegister mapping entity for the outbound direction (English to Dutch).
+	 *
+	 * @param array $mappingConfig The ZGW mapping configuration.
+	 *
+	 * @return object
+	 *
+	 * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
+	 */
+	public function outboundEntity(array $mappingConfig): object {
+		return $this->entity(
+			name: 'zgw-outbound-' . ($mappingConfig['zgwResource'] ?? 'unknown'),
+			mapping: ($mappingConfig['propertyMapping'] ?? []),
+			unset: ($mappingConfig['unset'] ?? []),
+			cast: ($mappingConfig['cast'] ?? [])
+		);
+	}//end outboundEntity()
+
+	/**
+	 * The OpenRegister mapping entity for the inbound direction (Dutch to English).
+	 *
+	 * @param array $mappingConfig The ZGW mapping configuration.
+	 *
+	 * @return object
+	 *
+	 * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
+	 */
+	public function inboundEntity(array $mappingConfig): object {
+		return $this->entity(
+			name: 'zgw-inbound-' . ($mappingConfig['zgwResource'] ?? 'unknown'),
+			mapping: ($mappingConfig['reverseMapping'] ?? []),
+			unset: ($mappingConfig['reverseUnset'] ?? []),
+			cast: ($mappingConfig['reverseCast'] ?? [])
+		);
+	}//end inboundEntity()
+
+	/**
+	 * The store filters for a ZGW query string.
+	 *
+	 * @param array $params        The ZGW query parameters.
+	 * @param array $mappingConfig The ZGW mapping configuration.
+	 *
+	 * @return array
+	 *
+	 * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
+	 */
+	public function queryFilters(array $params, array $mappingConfig): array {
+		return (new ZgwQueryFilters())->fromQuery(params: $params, mappingConfig: $mappingConfig);
+	}//end queryFilters()
+
+	/**
+	 * A mapping entity that maps only what it names.
+	 *
+	 * @param string $name    The entity name.
+	 * @param array  $mapping The field mapping.
+	 * @param array  $unset   The fields to drop.
+	 * @param array  $cast    The casts.
+	 *
+	 * @return object
+	 */
+	private function entity(string $name, array $mapping, array $unset, array $cast): object {
+		$entity = new Mapping();
+		$entity->hydrate(
+			object: [
+				'name' => $name,
+				'mapping' => $mapping,
+				'unset' => $unset,
+				'cast' => $cast,
+				'passThrough' => false,
+			]
+		);
+
+		return $entity;
+	}//end entity()
+
+	/**
 	 * Map a stored object to its ZGW shape.
 	 *
 	 * @param array              $objectData The English-language object data
@@ -78,7 +154,7 @@ class ZgwFieldMapping {
 	 *
 	 * @return array The mapped Dutch-language data
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function outbound(array $objectData, ZgwOutboundMapping $outbound): array {
 		$input = $this->outboundInput(objectData: $objectData, outbound: $outbound);
@@ -151,6 +227,41 @@ class ZgwFieldMapping {
 	}//end nullEmptyFields()
 
 	/**
+	 * Map a stored object to its ZGW shape with the outbound entity of its own configuration.
+	 *
+	 * @param array  $objectData    The English-language object data
+	 * @param array  $mappingConfig The ZGW mapping configuration
+	 * @param string $baseUrl       The collection URL the object's url is built on
+	 *
+	 * @return array The mapped Dutch-language data
+	 *
+	 * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
+	 */
+	public function outboundFor(array $objectData, array $mappingConfig, string $baseUrl): array {
+		$mapping = $this->outboundEntity(mappingConfig: $mappingConfig);
+
+		$run     = new ZgwOutboundMapping(mapping: $mapping, mappingConfig: $mappingConfig, baseUrl: $baseUrl);
+
+		return $this->outbound(objectData: $objectData, outbound: $run);
+	}//end outboundFor()
+
+	/**
+	 * Map a Dutch request body to English with the inbound entity of its own configuration.
+	 *
+	 * @param array $body          The Dutch-language request body
+	 * @param array $mappingConfig The ZGW mapping configuration
+	 *
+	 * @return array The mapped English-language data
+	 *
+	 * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
+	 */
+	public function inboundFor(array $body, array $mappingConfig): array {
+		$mapping = $this->inboundEntity(mappingConfig: $mappingConfig);
+
+		return $this->inbound(body: $body, inbound: new ZgwInboundMapping(mapping: $mapping, mappingConfig: $mappingConfig));
+	}//end inboundFor()
+
+	/**
 	 * Map a Dutch request body to English.
 	 *
 	 * @param array             $body    The Dutch-language request body
@@ -158,7 +269,7 @@ class ZgwFieldMapping {
 	 *
 	 * @return array The mapped English-language data
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function inbound(array $body, ZgwInboundMapping $inbound): array {
 		$body['_valueMappings'] = $inbound->mappingConfig['valueMapping'] ?? [];

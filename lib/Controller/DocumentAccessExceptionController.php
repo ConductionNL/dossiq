@@ -169,7 +169,7 @@ class DocumentAccessExceptionController extends Controller {
 			return $refusal;
 		}
 
-		return $this->reader->loadReadable(user: $user, infoObjectId: $infoObjectId);
+		return $this->reader->loadReadable(infoObjectId: $infoObjectId);
 	}//end changeableRecord()
 
 	/**

@@ -40,6 +40,7 @@ namespace OCA\Dossiq\Service\Intake;
 
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\AssigneeNarrowingInterface;
+use Override;
 
 /**
  * Who a case type lets a handler pick.
@@ -84,6 +85,7 @@ class AssigneeNarrowing implements AssigneeNarrowingInterface {
 	 *
 	 * @spec openspec/specs/kcc-routing/spec.md
 	 */
+	#[Override]
 	public function declarationFor(array $caseType): array {
 		$declared = ($caseType[self::PROPERTY] ?? null);
 		if (is_array($declared) === false) {
@@ -109,6 +111,7 @@ class AssigneeNarrowing implements AssigneeNarrowingInterface {
 	 *
 	 * @spec openspec/specs/kcc-routing/spec.md
 	 */
+	#[Override]
 	public function narrowsNothing(array $caseType): bool {
 		$declaration = $this->declarationFor(caseType: $caseType);
 
@@ -198,6 +201,7 @@ class AssigneeNarrowing implements AssigneeNarrowingInterface {
 	 *
 	 * @spec openspec/specs/kcc-routing/spec.md
 	 */
+	#[Override]
 	public function assertWritable(array $case, array $caseType): void {
 		$group = trim((string)($case[self::FIELD_GROUP] ?? ''));
 		if ($group !== '' && $this->allowsGroup(group: $group, caseType: $caseType) === false) {

@@ -162,6 +162,7 @@ describe('the review document dialog', () => {
 			global: {
 				stubs: {
 					NcDialog: { template: '<div><slot /><slot name="actions" /></div>' },
+					CnDialog: { template: '<div><slot /><slot name="actions" /></div>' },
 					NcButton: { template: '<button v-bind="$attrs"><slot /></button>' },
 					PagedDocumentViewer: true,
 				},

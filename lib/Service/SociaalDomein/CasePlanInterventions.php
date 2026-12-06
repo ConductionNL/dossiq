@@ -39,6 +39,7 @@ namespace OCA\Dossiq\Service\SociaalDomein;
 use DateTimeImmutable;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\CasePlanInterventionsInterface;
+use Override;
 
 /**
  * Save and read the interventions of one plan.
@@ -90,6 +91,7 @@ class CasePlanInterventions implements CasePlanInterventionsInterface {
 	 *
 	 * @spec openspec/specs/dossiq-sociaal-domein-jeugdwet/spec.md#requirement-a-case-plan-holds-interventions-with-a-goal-a-provider-and-dates-req-cpn-01
 	 */
+	#[Override]
 	public function ofPlan(string $planId, string $today = ''): array {
 		if (trim($planId) === '') {
 			return [];
@@ -151,6 +153,7 @@ class CasePlanInterventions implements CasePlanInterventionsInterface {
 	 *
 	 * @spec openspec/specs/dossiq-sociaal-domein-jeugdwet/spec.md#requirement-a-case-plan-holds-interventions-with-a-goal-a-provider-and-dates-req-cpn-01
 	 */
+	#[Override]
 	public function save(array $intervention): array {
 		if (trim((string)($intervention['plan'] ?? '')) === '') {
 			throw new RefusedException(

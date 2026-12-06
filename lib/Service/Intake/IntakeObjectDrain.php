@@ -47,6 +47,7 @@ namespace OCA\Dossiq\Service\Intake;
 
 use OCA\Dossiq\Kernel\Contracts\IntakeObjectDrainInterface;
 use Throwable;
+use Override;
 
 /**
  * Drains intake objects into cases, or reports why not.
@@ -161,6 +162,7 @@ class IntakeObjectDrain implements IntakeObjectDrainInterface {
 	 *
 	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-portal-filing-must-not-be-held-in-an-intermediate-object
 	 */
+	#[Override]
 	public function drain(array $sources, array $plan, callable $existing, callable $submit, callable $markSource, bool $apply): array {
 		$run = ['plan' => $plan, 'existing' => $existing, 'submit' => $submit, 'markSource' => $markSource, 'apply' => $apply];
 		$report = ['delivered' => [], 'already' => [], 'refused' => []];

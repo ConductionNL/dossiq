@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Listener;
 
-use OCA\Dossiq\Kernel\Contracts\AanvullingsverzoekResolutionServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\SupplementRequestResolutionInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseObjectReaderInterface;
 use OCA\Dossiq\Kernel\Contracts\DeadlineEscalationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DeadlinePauseServiceInterface;
@@ -150,7 +150,7 @@ class TermTimerFiredListenerEdgesTest extends TestCase {
 		$this->terms->method('getTermijnInstance')->willReturn(['id' => 'ti-1', 'case' => 'case-1', 'status' => 'paused']);
 		$this->terms->expects(self::once())->method('recordEvent')->with('ti-1', 'pause-expired', 'AWB 4:5', 'Pauzetermijn verlopen zonder aanvulling', 0);
 
-		$requests = $this->createMock(AanvullingsverzoekResolutionServiceInterface::class);
+		$requests = $this->createMock(SupplementRequestResolutionInterface::class);
 		$requests->method('expireIfRunOut')->with('case-1')->willThrowException(new RuntimeException('locked'));
 
 		$cases = $this->createMock(CaseObjectReaderInterface::class);
@@ -174,7 +174,7 @@ class TermTimerFiredListenerEdgesTest extends TestCase {
 	/**
 	 * The listener.
 	 *
-	 * @param AanvullingsverzoekResolutionServiceInterface|null $aanvullingen The request resolver.
+	 * @param SupplementRequestResolutionInterface|null $aanvullingen The request resolver.
 	 * @param PauseChaseServiceInterface|null                   $chases       The chase service.
 	 * @param DeadlinePauseServiceInterface|null                $pauses       The pause service.
 	 * @param CaseObjectReaderInterface|null                    $cases        The case reader.
@@ -182,7 +182,7 @@ class TermTimerFiredListenerEdgesTest extends TestCase {
 	 * @return TermTimerFiredListener The listener.
 	 */
 	private function listener(
-		?AanvullingsverzoekResolutionServiceInterface $aanvullingen = null,
+		?SupplementRequestResolutionInterface $aanvullingen = null,
 		?PauseChaseServiceInterface $chases = null,
 		?DeadlinePauseServiceInterface $pauses = null,
 		?CaseObjectReaderInterface $cases = null,

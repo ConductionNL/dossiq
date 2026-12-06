@@ -42,8 +42,8 @@ function findWidget(node, id) {
 }
 
 const tile = findWidget(read('src', 'menu-layout.simple.json'), 'simple-due-soon')
-const nl = read('l10n', 'nl.json').translations
-const en = read('l10n', 'en.json').translations
+const nl = read('l10n', 'source', 'nl.json').translations
+const en = read('l10n', 'source', 'en.json').translations
 
 /**
  * Render the tile caption the way CnStatWidget picks and fills its form.

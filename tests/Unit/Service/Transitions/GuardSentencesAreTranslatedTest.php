@@ -63,8 +63,8 @@ REGEX;
 	 */
 	public function testEveryGuardSentenceIsInBothCatalogues(): void {
 		$root = dirname(__DIR__, 4);
-		$en   = $this->catalogue(path: $root . '/l10n/en.json');
-		$nl   = $this->catalogue(path: $root . '/l10n/nl.json');
+		$en   = $this->catalogue(path: $root . '/l10n/source/en.json');
+		$nl   = $this->catalogue(path: $root . '/l10n/source/nl.json');
 
 		$keys = [];
 		foreach (self::SOURCES as $source) {

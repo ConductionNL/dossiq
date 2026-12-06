@@ -260,7 +260,7 @@ class StatusTypeLookupReadTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function testTheRenderedAndTheStoredViewAreKeptApart(): void {
 		$objectService = new class {

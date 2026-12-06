@@ -33,6 +33,9 @@ namespace OCA\Dossiq\Service\Zgw;
 
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZtcCrossReferenceEnricherInterface;
+use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
+use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Builds the cross-reference URL lists of ZTC zaaktypen and besluittypen.
@@ -82,12 +85,16 @@ class ZtcCrossReferenceEnricher implements ZtcCrossReferenceEnricherInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param ZgwServiceInterface $zgwService Supplies the ObjectService and the ZGW mappings
+	 * @param ZgwServiceInterface $zgwService Supplies the ZGW mappings.
+	 * @param OpenRegisterBridge $openRegister Reaches OpenRegister's object store (null without OpenRegister).
+	 * @param LoggerInterface $logger Where a failure is written.
 	 */
 	public function __construct(
 		private readonly ZgwServiceInterface $zgwService,
+		private readonly OpenRegisterBridge $openRegister,
+		private readonly LoggerInterface $logger,
 	) {
-		$this->lookup   = new ZtcRelatedTypeLookup(zgwService: $zgwService);
+		$this->lookup   = new ZtcRelatedTypeLookup(zgwService: $zgwService, logger: $logger);
 		$this->uuidUrls = new ZtcStoredUuidUrls();
 	}//end __construct()
 
@@ -102,8 +109,9 @@ class ZtcCrossReferenceEnricher implements ZtcCrossReferenceEnricherInterface {
 	 *
 	 * @spec openspec/specs/zgw-business-rules-compliance/spec.md
 	 */
+	#[Override]
 	public function enrich(string $resource, array $data, string $baseUrl): array {
-		$objectService = $this->zgwService->getObjectService();
+		$objectService = $this->openRegister->objectService();
 		$uuid = $data['uuid'] ?? '';
 		if ($objectService === null || $uuid === '') {
 			return $data;

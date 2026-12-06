@@ -27,11 +27,13 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Zgw;
 
-use OCA\Dossiq\Service\ZgwService;
+use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
+use OCA\Dossiq\Service\ZgwMappingService;
 use OCA\Dossiq\Support\NormalisesObjectRows;
 
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use Psr\Log\LoggerInterface;
 /**
  * Settles and checks indicatieGebruiksrecht on a zaak's documents.
  *
@@ -51,10 +53,14 @@ class ZrcUsageRights {
 	/**
 	 * Constructor.
 	 *
-	 * @param ZgwService $zgwService The shared ZGW service (object store, mappings, logger).
+	 * @param OpenRegisterBridge $openRegister Reaches OpenRegister's object store (null without OpenRegister).
+	 * @param ZgwMappingService $mappings The ZGW mapping configurations, by resource key.
+	 * @param LoggerInterface $logger Where the effects' failures are written.
 	 */
 	public function __construct(
-		private readonly ZgwService $zgwService,
+		private readonly OpenRegisterBridge $openRegister,
+		private readonly ZgwMappingService $mappings,
+		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 
@@ -68,7 +74,7 @@ class ZrcUsageRights {
 	 * @spec openspec/specs/zgw-business-rules-compliance/spec.md
 	 */
 	public function firstUnsetRefusal(string $caseUuid): ?array {
-		$docConfig = $this->zgwService->getZgwMappingService()->getMapping('enkelvoudiginformatieobject');
+		$docConfig = $this->mappings->getMapping('enkelvoudiginformatieobject');
 		if ($docConfig === null) {
 			return null;
 		}
@@ -158,7 +164,7 @@ class ZrcUsageRights {
 	 */
 	public function settleOnClose(string $zaakUuid): void {
 		try {
-			$docConfig = $this->zgwService->getZgwMappingService()->getMapping('enkelvoudiginformatieobject');
+			$docConfig = $this->mappings->getMapping('enkelvoudiginformatieobject');
 			if ($docConfig === null) {
 				return;
 			}
@@ -175,7 +181,7 @@ class ZrcUsageRights {
 				}
 			}
 		} catch (\Throwable $e) {
-			$this->zgwService->getLogger()->warning(
+			$this->logger->warning(
 				'zrc-007b: Failed to set indicatieGebruiksrecht: ' . $e->getMessage()
 			);
 		}
@@ -203,7 +209,7 @@ class ZrcUsageRights {
 		try {
 			$this->settleUsageRightsOf(docUuid: $docUuid, docConfig: $docConfig);
 		} catch (\Throwable $e) {
-			$this->zgwService->getLogger()->debug(
+			$this->logger->debug(
 				'zrc-007b: Could not update indicatieGebruiksrecht for doc ' . $docUuid . ': ' . $e->getMessage()
 			);
 		}//end try
@@ -240,12 +246,12 @@ class ZrcUsageRights {
 	 *
 	 * @return bool|null
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function usageRightsFound(string $docUuid): ?bool {
-		$grScope = (new ZgwSearchScopes())->ofMapping(mappingConfig: $this->zgwService->getZgwMappingService()->getMapping('gebruiksrechten'));
+		$grScope = (new ZgwSearchScopes())->ofMapping(mappingConfig: $this->mappings->getMapping('gebruiksrechten'));
 		if ($grScope === null) {
-			$this->zgwService->getLogger()->warning(
+			$this->logger->warning(
 				'zrc-007b: gebruiksrechten mapping has no searchable register/schema, '
 				. 'leaving indicatieGebruiksrecht unset for doc ' . $docUuid
 			);
@@ -269,7 +275,7 @@ class ZrcUsageRights {
 		unset($docData['@self'], $docData['organisation']);
 		$docData['usageRightsIndication'] = $hasGr;
 		$docData['id'] = $docUuid;
-		$this->zgwService->getObjectService()->saveObject(
+		$this->openRegister->objectService()->saveObject(
 			object: $docData,
 			options: new ObjectSaveOptions(
 				target: new ObjectFindTarget(
@@ -293,7 +299,7 @@ class ZrcUsageRights {
 		// Unknown (null) unless the lookup answers: "could not look" is not "none found".
 		$hasGr = null;
 		try {
-			$objects = $this->zgwService->getObjectService();
+			$objects = $this->openRegister->objectService();
 			$grQuery = $objects->buildSearchQuery(
 				requestParams: ['document' => $docUuid, '_limit' => 1],
 				register: $grScope->register,
@@ -302,7 +308,7 @@ class ZrcUsageRights {
 			$grResult = $objects->searchObjectsPaginated(query: $grQuery);
 			$hasGr = empty($grResult['results'] ?? []) === false;
 		} catch (\Throwable $e) {
-			$this->zgwService->getLogger()->warning(
+			$this->logger->warning(
 				'zrc-007b: gebruiksrechten lookup failed, leaving indicatieGebruiksrecht '
 				. 'unset for doc ' . $docUuid . ': ' . $e->getMessage()
 			);
@@ -319,12 +325,12 @@ class ZrcUsageRights {
 	 * @return array|null
 	 */
 	private function ziosOf(string $caseUuid): ?array {
-		$zioConfig = $this->zgwService->getZgwMappingService()->getMapping('zaakinformatieobject');
+		$zioConfig = $this->mappings->getMapping('zaakinformatieobject');
 		if ($zioConfig === null) {
 			return null;
 		}
 
-		$objects = $this->zgwService->getObjectService();
+		$objects = $this->openRegister->objectService();
 		$query = $objects->buildSearchQuery(
 			requestParams: ['case' => $caseUuid, '_limit' => 100],
 			register: $zioConfig['sourceRegister'],

@@ -28,7 +28,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Kernel\AppIdentity;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\SubCaseServiceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -49,13 +49,13 @@ class SubCaseController extends Controller {
 	 * @param IRequest $request Inbound request.
 	 * @param SubCaseServiceInterface $subCaseService Backend service.
 	 * @param IUserSession $userSession Current user session.
-	 * @param CaseAccessGuardInterface $caseAccessGuard Per-case authorization (fails closed).
+	 * @param CaseAccessQuestionInterface $caseAccessGuard Per-case authorization (fails closed).
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly SubCaseServiceInterface $subCaseService,
 		private readonly IUserSession $userSession,
-		private readonly CaseAccessGuardInterface $caseAccessGuard,
+		private readonly CaseAccessQuestionInterface $caseAccessGuard,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -191,7 +191,7 @@ class SubCaseController extends Controller {
 	 *
 	 * Expects JSON body `{parentCaseUuid, childCaseTypeId, object}`.
 	 *
-	 * Per-object guard: `CaseAccessGuard::hasCaseReadAccess()` on the parent,
+	 * Per-object guard: `CaseAccessQuestion::allowsRead()` on the parent,
 	 * for the same reason `validate()` carries one. It is load-bearing twice
 	 * here: without it this endpoint would hang an arbitrary case off an
 	 * arbitrary parent AND copy that parent's confidentiality and handler onto
@@ -253,7 +253,7 @@ class SubCaseController extends Controller {
 			return new JSONResponse(['message' => 'unauthenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		if ($this->caseAccessGuard->hasCaseReadAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->caseAccessGuard->allowsRead(caseId: $caseId, user: $user) === false) {
 			return new JSONResponse(['message' => 'forbidden'], Http::STATUS_FORBIDDEN);
 		}
 
@@ -276,7 +276,7 @@ class SubCaseController extends Controller {
 	 * @spec openspec/specs/deelzaak-support/spec.md
 	 */
 	private function mayReadParent(string $parent, IUser $user): bool {
-		return $this->caseAccessGuard->hasCaseReadAccess(caseId: $parent, user: $user) === true;
+		return $this->caseAccessGuard->allowsRead(caseId: $parent, user: $user) === true;
 	}//end mayReadParent()
 
 	/**
@@ -326,7 +326,7 @@ class SubCaseController extends Controller {
 
 		// Mass-detaches every sub-case of the named parent. Mutation access,
 		// not read access: this is the most destructive endpoint in the file.
-		if ($this->caseAccessGuard->hasCaseMutationAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->caseAccessGuard->allowsHandle(caseId: $caseId, user: $user) === false) {
 			return new JSONResponse(['message' => 'forbidden'], Http::STATUS_FORBIDDEN);
 		}
 

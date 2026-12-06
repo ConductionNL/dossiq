@@ -130,6 +130,7 @@ import FileDocumentEditOutline from 'vue-material-design-icons/FileDocumentEditO
 import { caseDialogResolved } from '../mixins/caseDialog.js'
 import { openable } from '../mixins/openable.js'
 import { caseEyebrow, fetchCaseSummary } from '../services/caseSummary.js'
+import { filinqTemplateOptions, filinqTemplatesPath } from '../utils/filinqTemplates.js'
 import { templateFillRows } from '../utils/templateFills.js'
 
 /**
@@ -146,7 +147,10 @@ import { templateFillRows } from '../utils/templateFills.js'
  * The templates come from `TemplateController#index`, the single library, and
  * the chosen one is rendered by Filinq and filed on the case by
  * `CaseDocumentGenerationService`, the same filing a flow's
- * `filinq.generate-document` step gets.
+ * `filinq.generate-document` step gets. Beside them it offers the document
+ * templates an administrator keeps in Filinq that apply to a case
+ * (src/utils/filinqTemplates.js), as `filinq:<id>`: the same endpoint asks
+ * Filinq for that template by id and files the result on the case.
  *
  * @spec openspec/specs/beschikking-generatie/spec.md
  * @spec openspec/specs/template-library/spec.md
@@ -172,6 +176,7 @@ export default {
 		return {
 			kase: null,
 			templates: [],
+			filinqTemplates: [],
 			templateId: null,
 			loadingTemplates: false,
 			generated: null,
@@ -231,7 +236,7 @@ export default {
 		},
 
 		templateOptions() {
-			return this.templates.filter((template) => template.category === 'document').map((template) => ({
+			const library = this.templates.filter((template) => template.category === 'document').map((template) => ({
 				value: template.id,
 				label: template.title || template.id,
 				description: [
@@ -239,6 +244,7 @@ export default {
 					template.description || '',
 				].filter(Boolean).join(' · '),
 			}))
+			return [...library, ...filinqTemplateOptions(this.filinqTemplates)]
 		},
 
 		/**
@@ -283,10 +289,12 @@ export default {
 			this.loadingTemplates = true
 			this.error = ''
 			try {
-				const { data } = await axios.get(
-					generateUrl('/apps/dossiq/api/templates'),
-				)
+				const [{ data }, filinq] = await Promise.all([
+					axios.get(generateUrl('/apps/dossiq/api/templates')),
+					this.fetchFilinqTemplates(),
+				])
 				this.templates = data.results || []
+				this.filinqTemplates = filinq
 				if (!this.templateId && this.templateOptions.length > 0) {
 					this.templateId = this.templateOptions[0].value
 				}
@@ -295,6 +303,22 @@ export default {
 				this.error = this.t('dossiq', 'The template library is unavailable.')
 			} finally {
 				this.loadingTemplates = false
+			}
+		},
+
+		/**
+		 * The Filinq templates that apply to a case; none when Filinq is not
+		 * installed or does not answer, so the library alone stays.
+		 *
+		 * @return {Promise<Array>} Filinq's rows.
+		 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/generate-fills-per-template/spec.md
+		 */
+		async fetchFilinqTemplates() {
+			try {
+				const { data } = await axios.get(generateUrl(filinqTemplatesPath()))
+				return Array.isArray(data?.results) ? data.results : []
+			} catch {
+				return []
 			}
 		},
 

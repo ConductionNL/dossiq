@@ -25,7 +25,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\TaskChecklistController;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\Inspection\InspectionRunService;
 use OCA\OpenRegister\Exception\CustomValidationException as OpenRegisterCustomValidationException;
 use OCA\OpenRegister\Exception\ValidationException as OpenRegisterValidationException;
@@ -60,9 +60,9 @@ class TaskChecklistControllerTest extends TestCase {
 	private LoggerInterface $logger;
 
 	/**
-	 * @var CaseAccessGuard|\PHPUnit\Framework\MockObject\MockObject
+	 * @var CaseAccessQuestion|\PHPUnit\Framework\MockObject\MockObject
 	 */
-	private CaseAccessGuard $caseAccessGuard;
+	private CaseAccessQuestion $caseAccessGuard;
 
 	/**
 	 * @var InspectionRunService|\PHPUnit\Framework\MockObject\MockObject
@@ -83,7 +83,7 @@ class TaskChecklistControllerTest extends TestCase {
 		$this->request = $this->createMock(IRequest::class);
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
-		$this->caseAccessGuard = $this->createMock(CaseAccessGuard::class);
+		$this->caseAccessGuard = $this->createMock(CaseAccessQuestion::class);
 		$this->runs = $this->createMock(InspectionRunService::class);
 
 		$this->controller = new TaskChecklistController(
@@ -111,7 +111,7 @@ class TaskChecklistControllerTest extends TestCase {
 		// Until the per-case guard landed, "is anyone logged in" WAS this
 		// endpoint's entire authorization model, and this case asserted exactly
 		// that. It now has to state the relationship it always assumed.
-		$this->caseAccessGuard->method('hasCaseReadAccess')->willReturn(true);
+		$this->caseAccessGuard->method('allowsRead')->willReturn(true);
 
 		$this->runs
 			->method('runsForCase')
@@ -133,7 +133,7 @@ class TaskChecklistControllerTest extends TestCase {
 		$mockUser->method('getUID')->willReturn('outsider');
 		$this->userSession->method('getUser')->willReturn($mockUser);
 
-		$this->caseAccessGuard->method('hasCaseReadAccess')->willReturn(false);
+		$this->caseAccessGuard->method('allowsRead')->willReturn(false);
 		$this->runs
 			->expects($this->never())
 			->method('runsForCase');
@@ -168,7 +168,7 @@ class TaskChecklistControllerTest extends TestCase {
 		]);
 
 		// Stored state disagrees: this account does not handle the case.
-		$this->caseAccessGuard->method('hasCaseMutationAccess')->willReturn(false);
+		$this->caseAccessGuard->method('allowsHandle')->willReturn(false);
 		$this->runs
 			->expects($this->never())
 			->method('submit');
@@ -203,7 +203,7 @@ class TaskChecklistControllerTest extends TestCase {
 		// No `assignedInspector` key at all: the exact bypass filed in #799.
 		$this->request->method('getParams')->willReturn(['checklistId' => 'checklist-uuid']);
 
-		$this->caseAccessGuard->method('hasCaseMutationAccess')->willReturn(false);
+		$this->caseAccessGuard->method('allowsHandle')->willReturn(false);
 		$this->runs
 			->expects($this->never())
 			->method('submit');
@@ -235,7 +235,7 @@ class TaskChecklistControllerTest extends TestCase {
 			'answers' => [],
 		]);
 
-		$this->caseAccessGuard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->caseAccessGuard->method('allowsHandle')->willReturn(true);
 		$this->runs
 			->expects($this->once())
 			->method('submit')
@@ -251,7 +251,7 @@ class TaskChecklistControllerTest extends TestCase {
 	}//end testSubmitResultAcceptsTheStoredInspector()
 
 	/**
-	 * An admin submits and is accepted. `CaseAccessGuard` performs the admin
+	 * An admin submits and is accepted. `CaseAccessQuestion` performs the admin
 	 * bypass itself, so from this controller's point of view an admin is
 	 * simply a caller the guard admits.
 	 *
@@ -266,9 +266,9 @@ class TaskChecklistControllerTest extends TestCase {
 
 		$this->request->method('getParams')->willReturn(['checklistId' => 'checklist-uuid']);
 
-		// The guard admits an admin on any case; see CaseAccessGuard's own
+		// The guard admits an admin on any case; see CaseAccessQuestion's own
 		// decision table.
-		$this->caseAccessGuard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->caseAccessGuard->method('allowsHandle')->willReturn(true);
 		$this->runs
 			->expects($this->once())
 			->method('submit')
@@ -300,7 +300,7 @@ class TaskChecklistControllerTest extends TestCase {
 
 		// An empty body: no checklistId either.
 		$this->request->method('getParams')->willReturn([]);
-		$this->caseAccessGuard->method('hasCaseMutationAccess')->willReturn(false);
+		$this->caseAccessGuard->method('allowsHandle')->willReturn(false);
 
 		$response = $this->controller->submit(id: 'someone-elses-case');
 
@@ -335,7 +335,7 @@ class TaskChecklistControllerTest extends TestCase {
 			'checklistId' => 'e2e-checklist',
 			'answers' => [],
 		]);
-		$this->caseAccessGuard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->caseAccessGuard->method('allowsHandle')->willReturn(true);
 		$this->runs
 			->method('submit')
 			->willThrowException(
@@ -373,7 +373,7 @@ class TaskChecklistControllerTest extends TestCase {
 		$this->userSession->method('getUser')->willReturn($mockUser);
 
 		$this->request->method('getParams')->willReturn(['checklistId' => 'checklist-uuid']);
-		$this->caseAccessGuard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->caseAccessGuard->method('allowsHandle')->willReturn(true);
 		$this->runs
 			->method('submit')
 			->willThrowException(
@@ -411,7 +411,7 @@ class TaskChecklistControllerTest extends TestCase {
 		$this->userSession->method('getUser')->willReturn($mockUser);
 
 		$this->request->method('getParams')->willReturn(['checklistId' => 'checklist-uuid']);
-		$this->caseAccessGuard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->caseAccessGuard->method('allowsHandle')->willReturn(true);
 		$this->runs
 			->method('submit')
 			->willThrowException(new \TypeError('Argument #1 must be of type string, null given'));
@@ -437,7 +437,7 @@ class TaskChecklistControllerTest extends TestCase {
 		$mockUser = $this->createMock(IUser::class);
 		$mockUser->method('getUID')->willReturn('inspecteur-a');
 		$this->userSession->method('getUser')->willReturn($mockUser);
-		$this->caseAccessGuard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->caseAccessGuard->method('allowsHandle')->willReturn(true);
 		$this->request->method('getParams')->willReturnOnConsecutiveCalls([], ['checklistId' => 'checklist-uuid']);
 		$this->runs->method('submit')->willThrowException(new \RuntimeException('A photo is required.'));
 

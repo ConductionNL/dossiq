@@ -273,7 +273,7 @@ class CaseTypeVersionGuard {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function asArray(mixed $value): array {
 		if (is_array($value) === true) {

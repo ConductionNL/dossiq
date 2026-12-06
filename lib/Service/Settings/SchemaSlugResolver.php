@@ -164,7 +164,7 @@ class SchemaSlugResolver {
 	private function readRegisterSchemaIds(): array {
 		$registerId = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
 		if ($registerId === '') {
-			return $this->registerSchemaIds;
+			return [];
 		}
 
 		try {
@@ -172,7 +172,7 @@ class SchemaSlugResolver {
 			$register = $registerMapper->find($registerId, false, false);
 		} catch (\Throwable $e) {
 			$this->logger->debug('Dossiq: Could not read the register schema list for scoping', ['register' => $registerId, 'exception' => $e->getMessage()]);
-			return $this->registerSchemaIds;
+			return (array)$this->registerSchemaIds;
 		}
 
 		return $this->schemaIdsOf(register: $register);

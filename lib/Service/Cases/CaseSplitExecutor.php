@@ -53,12 +53,13 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
+use Override;
 
 /**
  * Open the second case, move what the plan names, record what left.
  *
  * @spec openspec/specs/case-management/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class CaseSplitExecutor implements CaseSplitExecutorInterface {
 
@@ -134,6 +135,7 @@ class CaseSplitExecutor implements CaseSplitExecutorInterface {
 	 * @param CaseSplitPlan    $plan            Which rows move, and what each leaves behind.
 	 * @param LoggerInterface  $logger          Records every split and every refusal.
 	 * @param CaseSplitStore   $store           Where a split reads and writes.
+	 * @param CaseSplitProvenance|null $provenance Records the split in OpenRegister's relation graph.
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
@@ -142,6 +144,7 @@ class CaseSplitExecutor implements CaseSplitExecutorInterface {
 		private readonly CaseSplitPlan $plan,
 		private readonly LoggerInterface $logger,
 		private readonly CaseSplitStore $store,
+		private readonly ?CaseSplitProvenance $provenance = null,
 	) {
 		$this->fields = new CaseSplitFields();
 	}//end __construct()
@@ -165,6 +168,7 @@ class CaseSplitExecutor implements CaseSplitExecutorInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md#requirement-a-split-divides-a-case-rather-than-duplicating-it-req-cm-50
 	 */
+	#[Override]
 	public function split(string $caseId, string $title, array $chosen, string $actor): array {
 		$caseId = trim($caseId);
 		$case = $this->store->requireCase(caseId: $caseId);
@@ -177,6 +181,7 @@ class CaseSplitExecutor implements CaseSplitExecutorInterface {
 
 		$split = $this->splitOf(caseId: $caseId, newCase: $newCase, newId: $newId, references: $planned['references']);
 		$note = $this->recordOnOriginal(case: $case, split: $split);
+		$this->provenance?->record(sourceId: $caseId, newId: $newId);
 		$this->logSplit(caseId: $caseId, newId: $newId, counts: [count($moved), count($planned['refused']), count($selection['onBoth'])]);
 
 		return ['case' => $newCase, 'moved' => $moved, 'refused' => $planned['refused'], 'note' => $note];
@@ -686,6 +691,7 @@ class CaseSplitExecutor implements CaseSplitExecutorInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md#requirement-the-picker-says-what-may-be-divided-before-the-handler-chooses-req-cm-49
 	 */
+	#[Override]
 	public function divisibleParts(string $caseId): array {
 		$case = $this->store->requireCase(caseId: trim($caseId));
 

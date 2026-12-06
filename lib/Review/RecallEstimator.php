@@ -72,7 +72,7 @@ class RecallEstimator {
 		$low = 0.0;
 		$high = 1.0;
 		for ($step = 0; $step < self::STEPS; $step++) {
-			$mid = (($low + $high) / 2);
+			$mid = (($low + $high) / 2.0);
 			// The CDF falls as p rises: above alpha means the bound lies higher.
 			if ($this->binomialCdf(k: $k, n: $n, prob: $mid) > $alpha) {
 				$low = $mid;
@@ -128,8 +128,8 @@ class RecallEstimator {
 		return [
 			'elusion' => $elusion,
 			'elusionUpper' => $upper,
-			'estimate' => self::recall(found: $found, missed: ($elusion * $nullSetSize)),
-			'lowerBound' => self::recall(found: $found, missed: ($upper * $nullSetSize)),
+			'estimate' => self::recall(found: $found, missed: ((float)$elusion * (float)$nullSetSize)),
+			'lowerBound' => self::recall(found: $found, missed: ($upper * (float)$nullSetSize)),
 		];
 	}//end bounds()
 
@@ -142,12 +142,12 @@ class RecallEstimator {
 	 * @return float The recall.
 	 */
 	private static function recall(int $found, float $missed): float {
-		$total = ($found + $missed);
+		$total = ((float)$found + $missed);
 		if ($total <= 0.0) {
 			return 1.0;
 		}
 
-		return ($found / $total);
+		return ((float)$found / $total);
 	}//end recall()
 
 	/**
@@ -177,7 +177,7 @@ class RecallEstimator {
 				$logChoose += (log($n - $i + 1) - log($i));
 			}
 
-			$sum += exp($logChoose + ($i * $logP) + (($n - $i) * $logQ));
+			$sum += exp($logChoose + ((float)$i * $logP) + ((float)($n - $i) * $logQ));
 		}
 
 		return min(1.0, $sum);

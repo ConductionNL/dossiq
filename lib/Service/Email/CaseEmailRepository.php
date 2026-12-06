@@ -49,6 +49,7 @@ use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use Override;
 /**
  * OpenRegister persistence and lookup for case-integrated email.
  *
@@ -290,6 +291,7 @@ class CaseEmailRepository implements CaseEmailRepositoryInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[Override]
 	public function recordReceivedEmail(
 		string $caseId,
 		string $from,
@@ -349,6 +351,7 @@ class CaseEmailRepository implements CaseEmailRepositoryInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[Override]
 	public function findCaseIdByIdentifier(string $identifier): ?string {
 		$objectService = $this->settingsService->getObjectService();
 		if ($objectService === null) {

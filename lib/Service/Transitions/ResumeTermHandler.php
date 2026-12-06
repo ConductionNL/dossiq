@@ -37,6 +37,7 @@ use OCA\Dossiq\Service\DeadlinePauseService;
 use OCA\Dossiq\Service\TermService;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Built-in handler for the `resumeTerm` task effect.
@@ -76,6 +77,7 @@ class ResumeTermHandler implements ActionHandlerInterface {
 	 *
 	 * @spec openspec/specs/task-management/spec.md
 	 */
+	#[Override]
 	public function handle(array $actionConfig, array $case, array $transitionContext): ActionResult {
 		$caseId = trim((string)($case['id'] ?? ($case['uuid'] ?? '')));
 		if ($caseId === '') {

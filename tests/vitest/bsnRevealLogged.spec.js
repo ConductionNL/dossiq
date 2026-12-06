@@ -15,7 +15,7 @@ import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
 const pages = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8')).pages
-const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n/nl.json'), 'utf8')).translations
+const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n/source/nl.json'), 'utf8')).translations
 const schemas = JSON.parse(fs.readFileSync(path.join(ROOT, 'lib/Settings/register.d/25-brp-kvk.json'), 'utf8')).components.schemas
 
 describe('DqContact BSN reveal', () => {

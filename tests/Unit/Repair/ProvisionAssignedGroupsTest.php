@@ -197,7 +197,7 @@ class ProvisionAssignedGroupsTest extends TestCase {
 	/**
 	 * Every literal assignee in the shipped flows is a provisioned group.
 	 *
-	 * Sweeps every `dossiq.askPerson` node in the shipped register files: an
+	 * Sweeps every `openregister.user-task` (and deprecated `dossiq.askPerson`) node in the shipped register files: an
 	 * assignee that is not a template expression must appear in
 	 * ProvisionAssignedGroups::ASSIGNED_GROUPS, so assigning shipped work to
 	 * an unprovisioned principal fails here instead of on a fresh install.
@@ -222,7 +222,7 @@ class ProvisionAssignedGroupsTest extends TestCase {
 			$this->collectAskPersonAssignees(node: $data, file: basename($file), found: $assignees);
 		}
 
-		$this->assertNotEmpty($assignees, 'The sweep found no shipped askPerson assignees at all — the query is broken, not the data clean');
+		$this->assertNotEmpty($assignees, 'The sweep found no shipped ask assignees at all — the query is broken, not the data clean');
 
 		foreach ($assignees as $entry) {
 			$this->assertContains(
@@ -252,6 +252,21 @@ class ProvisionAssignedGroupsTest extends TestCase {
 		}
 
 		$type = ($node['type'] ?? '');
+		if ($type === 'openregister.user-task') {
+			$config = (array)($node['config'] ?? []);
+
+			// The assignee and the routing fallback alike: the fallback is
+			// where the task goes when `{{ assignee }}` names nobody.
+			foreach (['assignee', 'routingFallback'] as $key) {
+				$value = ($config[$key] ?? '');
+				$assignee = trim((string)(is_array($value) === true ? ($value['id'] ?? '') : $value));
+				$kind = (is_array($value) === true ? (string)($value['type'] ?? 'user') : 'group');
+				if ($assignee !== '' && $kind === 'group' && str_contains($assignee, '{{') === false) {
+					$found[] = ['file' => $file, 'assignee' => $assignee];
+				}
+			}
+		}
+
 		if ($type === 'dossiq.askPerson') {
 			$config = (array)($node['config'] ?? []);
 

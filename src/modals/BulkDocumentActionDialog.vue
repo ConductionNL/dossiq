@@ -18,7 +18,8 @@
 	Spec: openspec/specs/document-zaakdossier/spec.md
 -->
 <template>
-	<NcDialog
+	<CnDialog
+		width="form"
 		:name="title"
 		data-testid="bulk-document-dialog"
 		:noClose="busy"
@@ -103,15 +104,16 @@
 				{{ confirmLabel }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { emit } from '@nextcloud/event-bus'
 import { generateUrl } from '@nextcloud/router'
-import { NcButton, NcDialog, NcNoteCard, NcSelect } from '@nextcloud/vue'
+import { NcButton, NcNoteCard, NcSelect } from '@nextcloud/vue'
 import { caseDialogResolved } from '../mixins/caseDialog.js'
 import { fileNodeDialog } from '../mixins/fileNodeDialog.js'
 import { classificationOptions as buildClassificationOptions } from '../utils/dossierHelpers.js'
@@ -149,7 +151,7 @@ function downloadZipGesture(dialog) {
 
 export default {
 	name: 'BulkDocumentActionDialog',
-	components: { NcButton, NcDialog, NcNoteCard, NcSelect },
+	components: { NcButton, CnDialog, NcNoteCard, NcSelect },
 
 	mixins: [caseDialogResolved, fileNodeDialog],
 

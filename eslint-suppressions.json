@@ -48,7 +48,7 @@
   },
   "src/dialogs/RedactionAssistDialog.vue": {
     "@nextcloud/no-deprecated-library-props": {
-      "count": 4
+      "count": 3
     }
   },
   "src/dialogs/RolEditorDialog.vue": {
@@ -79,17 +79,17 @@
       "count": 1
     }
   },
-  "src/modals/SubCaseCreateModal.vue": {
-    "no-console": {
-      "count": 2
-    }
-  },
   "src/modals/MandaatEditor.vue": {
     "@nextcloud/no-deprecated-library-props": {
       "count": 1
     },
     "@typescript-eslint/no-unused-vars": {
       "count": 1
+    }
+  },
+  "src/modals/SubCaseCreateModal.vue": {
+    "no-console": {
+      "count": 2
     }
   },
   "src/modals/SubstitutionFormModal.vue": {
@@ -200,9 +200,6 @@
     }
   },
   "src/views/public/PublicStatusPage.vue": {
-    "@nextcloud/l10n-enforce-ellipsis": {
-      "count": 1
-    },
     "@typescript-eslint/no-unused-vars": {
       "count": 1
     }

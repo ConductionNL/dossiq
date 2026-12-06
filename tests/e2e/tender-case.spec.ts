@@ -68,7 +68,8 @@ const CASE_TYPE_FILE = JSON.parse(readFileSync(path.join(PACKAGE_DIR, 'case-type
 const FLOW = JSON.parse(readFileSync(path.join(PACKAGE_DIR, 'flows', 'aanbesteding.json'), 'utf8'))
 
 /** The tender case type as shipped. */
-const TENDER_TYPE_ID: string = CASE_TYPE_FILE.caseType.id
+const TENDER_TYPE_ID: string = (Array.isArray(CASE_TYPE_FILE.caseType) ? CASE_TYPE_FILE.caseType : [CASE_TYPE_FILE.caseType])
+	.find((type: any) => type.identifier === 'aanbesteding').id
 
 /**
  * A status of the tender case type, by its shipped name.
@@ -233,7 +234,7 @@ test.describe('A tender is worked end to end on its case page', () => {
 		test.skip(skipReason !== '', skipReason)
 	})
 
-	// @e2e openspec/changes/tenders-run-on-the-tender-case-type/specs/dossiq-procurement-tender-management/spec.md#scenario-a-late-bid-is-kept-marked-late
+	// @e2e openspec/specs/dossiq-procurement-tender-management/spec.md#scenario-a-late-bid-is-kept-marked-late
 	/**
 	 * Move a seeded record along its declared lifecycle. OpenRegister starts a
 	 * new bid in `received` and a new evaluation in `draft` and refuses a create
@@ -292,7 +293,7 @@ test.describe('A tender is worked end to end on its case page', () => {
 		expect((await showObject(api, 'bid', bidId)).state).toBe('admissible')
 	})
 
-	// @e2e openspec/changes/tenders-run-on-the-tender-case-type/specs/dossiq-procurement-tender-management/spec.md#scenario-the-formula-ranks-the-bids
+	// @e2e openspec/specs/dossiq-procurement-tender-management/spec.md#scenario-the-formula-ranks-the-bids
 	test('the evaluation lists the bids by the formula total, highest first', async ({ page }) => {
 		const closing = day(-3)
 		const caseId = await tenderCase('ranking', 'Beoordeling', { sluiting: closing })
@@ -346,20 +347,20 @@ test.describe('A tender is worked end to end on its case page', () => {
 			scored.map((b) => b.ref),
 		)
 
+		// The Evaluation card is the board's matrix (#7990): one row per bidder
+		// with its price under the name, the average total and the rank. Every bid
+		// here comes from the same supplier, so the rows are told apart by price.
 		const card = await openRanking(page, caseId)
-		const rows = card.locator('tr, [role="row"], li').filter({ hasText: RUN_PREFIX })
-		await expect(rows, 'the card lists every evaluated bid').toHaveCount(scored.length, { timeout: 30_000 })
+		const rows = card.locator('tbody tr')
+		await expect(rows, 'the matrix lists every evaluated bid').toHaveCount(scored.length, { timeout: 30_000 })
 
-		// Retrying, in order: the Bid column first shows the reference it points
-		// at and resolves the bid's name a moment later, so a one-shot read of
-		// the row texts can land before the names are there.
-		await expect(rows, 'highest total first').toHaveText(
-			expected.map((ref) => new RegExp(ref.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))),
-			{ timeout: 30_000 },
-		)
+		const byTotal = [...scored].sort((x, y) => y.total - x.total)
+		const prices = (await card.locator('.tender-matrix__price').allTextContents()).map((text) => Number(text.replace(/\D/g, '')))
+		expect(prices, 'highest total first').toEqual(byTotal.map((b) => b.price))
+		expect(await rows.locator('td:last-child').allTextContents(), 'ranked 1 to 3').toEqual(['1', '2', '3'])
 	})
 
-	// @e2e openspec/changes/tenders-run-on-the-tender-case-type/specs/dossiq-procurement-tender-management/spec.md#scenario-the-formula-ranks-the-bids
+	// @e2e openspec/specs/dossiq-procurement-tender-management/spec.md#scenario-the-formula-ranks-the-bids
 	test('scoring a bid applies the price-quality formula to its criterion scores', async ({ page }) => {
 		const caseId = await tenderCase('scoring', 'Beoordeling', { sluiting: day(-3) })
 		await page.goto(`/apps/${REGISTER}/cases/${caseId}`, PAGE_LOAD)
@@ -452,7 +453,7 @@ test.describe('A tender is worked end to end on its case page', () => {
 		await expect(row).toContainText('Published')
 	})
 
-	// @e2e openspec/changes/tenders-run-on-the-tender-case-type/specs/dossiq-procurement-tender-management/spec.md#scenario-the-award-waits-for-the-standstill
+	// @e2e openspec/specs/dossiq-procurement-tender-management/spec.md#scenario-the-award-waits-for-the-standstill
 	test('making the award final before the standstill ends is refused, naming the end date', async () => {
 		// The award decision went out today, so the 20 calendar days of
 		// standstill (Aw 2012 art. 2.127, the package's seeded term) end in 20
@@ -495,23 +496,9 @@ test.describe('A tender is worked end to end on its case page', () => {
 async function openRanking(page: Page, caseId: string) {
 	await page.goto(`/apps/${REGISTER}/cases/${caseId}`, PAGE_LOAD)
 	await dismissSupportDialog(page)
-	const card = page
-		.locator('[data-testid="cn-section-case-tender-ranking"]')
-		.or(
-			// The widget's own wrapper, found by its subtitle. Not any element whose
-			// class merely contains "card": the detail page itself carries
-			// `cn-detail-page--card-buttons-regular`, and that matched first, so the
-			// rows of every table on the page (the bids list, the breadcrumb) were
-			// counted as ranking rows.
-			page
-				.locator('.cn-widget-wrapper')
-				.filter({
-					has: page
-						.getByTestId('cn-widget-wrapper-subtitle')
-						.filter({ hasText: 'Every bid with the total its scoring formula gives, highest first' }),
-				}),
-		)
-		.first()
+	// The Evaluation card, the board's matrix (tender-evaluation-matrix); the
+	// page mounts a hidden copy for the other layout, so the visible one is read.
+	const card = page.locator('[data-testid="tender-evaluation-matrix"]:visible').first()
 	await expect(card, 'the Evaluation card renders on the tender Overview').toBeVisible({ timeout: 45_000 })
 	return card
 }

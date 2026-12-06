@@ -146,7 +146,7 @@ class ComplaintPatternFigures {
 			return null;
 		}
 
-		$rise = (int)round((($count - $before) / $before) * 100);
+		$rise = (int)round(((float)($count - $before) / (float)$before) * 100.0);
 		if ($rise <= self::RISE_FLAG_PERCENT) {
 			return null;
 		}

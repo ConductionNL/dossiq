@@ -29,7 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\DecisionDocument;
 
-use OCA\Dossiq\Service\StateMachineService;
+use OCA\Dossiq\Service\DecisionMoves;
 
 /**
  * Orders a case's beschikkingen and says per beschikking what holds.
@@ -229,7 +229,7 @@ final class DecisionLetterChain {
 			return self::REPLACED;
 		}
 
-		if (in_array((string)($row['currentStatus'] ?? ''), StateMachineService::IMMUTABLE_STATUSES, true) === true) {
+		if (in_array((string)($row['currentStatus'] ?? ''), DecisionMoves::IMMUTABLE_STATUSES, true) === true) {
 			return self::IN_FORCE;
 		}
 

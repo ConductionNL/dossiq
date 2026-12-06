@@ -31,7 +31,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#requirement-the-conversational-intake-files-through-dossiqs-own-create-only-path-req-aic-05
+ * @spec openspec/specs/ai-features-on-the-case/spec.md#requirement-the-conversational-intake-files-through-dossiqs-own-create-only-path-req-aic-05
  */
 
 declare(strict_types=1);
@@ -48,7 +48,7 @@ use RuntimeException;
 /**
  * File a case from an intake conversation.
  *
- * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#requirement-the-conversational-intake-files-through-dossiqs-own-create-only-path-req-aic-05
+ * @spec openspec/specs/ai-features-on-the-case/spec.md#requirement-the-conversational-intake-files-through-dossiqs-own-create-only-path-req-aic-05
  */
 class IntakeTools implements IntakeToolsInterface {
 
@@ -87,7 +87,7 @@ class IntakeTools implements IntakeToolsInterface {
 	 *
 	 * @throws RuntimeException With dossiq's own sentence when the create path refuses.
 	 *
-	 * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#scenario-the-intake-tool-creates-through-the-existing-path
+	 * @spec openspec/specs/ai-features-on-the-case/spec.md#scenario-the-intake-tool-creates-through-the-existing-path
 	 */
 	#[McpTool(
 		name: 'fileCase',
@@ -137,7 +137,7 @@ class IntakeTools implements IntakeToolsInterface {
 	 *
 	 * @return array{requestTypes: list<array{type: string, title: string, description: string}>} The catalogue.
 	 *
-	 * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#scenario-the-request-catalogue-is-the-case-types-declared-for-intake
+	 * @spec openspec/specs/ai-features-on-the-case/spec.md#scenario-the-request-catalogue-is-the-case-types-declared-for-intake
 	 */
 	#[McpTool(
 		name: 'requestCatalogue',

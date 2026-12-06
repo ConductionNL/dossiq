@@ -128,7 +128,7 @@ trait SavedObjectPayload {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function inSchema(array $object, string $configured): bool {
 		return (new SchemaMembership())->belongsTo(object: $object, expected: $configured);

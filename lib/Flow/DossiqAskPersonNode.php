@@ -19,6 +19,7 @@ namespace OCA\Dossiq\Flow;
 use OCA\Dossiq\Kernel\Contracts\AssigneeResolverInterface;
 use OCA\Dossiq\Kernel\Contracts\EngineTaskGatewayInterface;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
+use OCA\OpenRegister\Service\Flow\FlowNodeResumeState;
 use OCA\OpenRegister\Service\Flow\ICallFlowNode;
 use OCA\OpenRegister\Service\Task\TaskFormReader;
 use OCP\IL10N;
@@ -72,7 +73,7 @@ use UnexpectedValueException;
  * dependencies are unchanged (method-decomposition 8gg).
  *
  * @spec openspec/specs/case-flow-human-steps/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class DossiqAskPersonNode implements ICallFlowNode {
 
@@ -89,6 +90,13 @@ class DossiqAskPersonNode implements ICallFlowNode {
      * @var AskPersonExchange
      */
     private readonly AskPersonExchange $exchange;
+
+    /**
+     * Where the deprecation warning goes.
+     *
+     * @var LoggerInterface
+     */
+    private readonly LoggerInterface $logger;
 
     /**
      * Constructor.
@@ -116,7 +124,7 @@ class DossiqAskPersonNode implements ICallFlowNode {
      * @return void
      *
      * @spec openspec/specs/case-flow-human-steps/spec.md
-     * @spec openspec/changes/method-decomposition/tasks.md
+     * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
      */
     public function __construct(
         AssigneeResolverInterface $assignees,
@@ -126,6 +134,7 @@ class DossiqAskPersonNode implements ICallFlowNode {
         IUserSession $userSession,
         ?TaskFormReader $forms = null,
     ) {
+        $this->logger      = $logger;
         $this->configCheck = new AskPersonConfigCheck(l10n: $l10n, forms: $forms);
         $this->exchange    = new AskPersonExchange(
             tasks: new AskPersonTaskStore(
@@ -221,7 +230,7 @@ class DossiqAskPersonNode implements ICallFlowNode {
      *                                  be rendered by the person it is for.
      *
      * @spec openspec/specs/case-flow-human-steps/spec.md
-     * @spec openspec/changes/method-decomposition/tasks.md
+     * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
      */
     public function validateConfig(array $config): void {
         $this->configCheck->check(config: $config);
@@ -240,14 +249,40 @@ class DossiqAskPersonNode implements ICallFlowNode {
      * @throws UnexpectedValueException When the step cannot be answered.
      *
      * @spec openspec/specs/case-flow-human-steps/spec.md
-     * @spec openspec/changes/method-decomposition/tasks.md
+     * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
      */
     public function execute(FlowNodeCall $call): array {
+        $this->warnDeprecated(context: $call->context);
         $this->validateConfig(config: $call->config);
 
         return $this->exchange->run(call: $call);
 
     }//end execute()
+
+
+    /**
+     * Say which flow and node still use this step, which goes in the next release.
+     *
+     * @param array<string, mixed> $context The run context.
+     *
+     * @return void
+     *
+     * @spec openspec/changes/ask-person-onto-the-user-task-node/specs/case-flow-human-steps/spec.md
+     */
+    private function warnDeprecated(array $context): void {
+        $resume = ($context[FlowNodeResumeState::CONTEXT_KEY] ?? null);
+        $node   = '';
+        if ($resume instanceof FlowNodeResumeState) {
+            $node = $resume->nodeId();
+        }
+
+        $this->logger->warning(
+            'dossiq.askPerson is deprecated and goes in the next release: flow {flow}, node {node}. '
+            . 'Run the repair step "Rewrite Dossiq flows that still use a retired step type" or use openregister.user-task.',
+            ['app' => 'dossiq', 'flow' => (string) ($context['flowId'] ?? ''), 'node' => $node]
+        );
+
+    }//end warnDeprecated()
 
 
 }//end class

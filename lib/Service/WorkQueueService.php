@@ -46,6 +46,7 @@ use OCA\Dossiq\Service\Status\StatusDeclaration;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\Dossiq\Service\Task\EngineTaskInbox;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Service computing the intelligent work-queue urgency score and the
@@ -163,6 +164,7 @@ class WorkQueueService implements WorkQueueServiceInterface {
 	 * @spec openspec/specs/werkvoorraad-intelligent-queue/spec.md
 	 * @spec openspec/specs/handler-vervanging-waarneming/spec.md
 	 */
+	#[Override]
 	public function computeQueue(string $userId, ?DateTimeImmutable $now = null, array $covered = []): array {
 		$now = ($now ?? new DateTimeImmutable());
 
@@ -311,6 +313,7 @@ class WorkQueueService implements WorkQueueServiceInterface {
 	 *
 	 * @spec openspec/specs/werkvoorraad-intelligent-queue/spec.md
 	 */
+	#[Override]
 	public function computeWorkload(): array {
 		$source = $this->caseSource();
 		if ($source === null) {
@@ -477,6 +480,13 @@ class WorkQueueService implements WorkQueueServiceInterface {
 			objectService: $run->source->objectService,
 			register: $run->source->register,
 			caseIds: array_map(static fn (array $case): string => (string)($case['id'] ?? ''), $open)
+		);
+
+		// One read for every case type the queue names instead of one per type.
+		$this->caseFacts->primeCaseTypes(
+			objectService: $run->source->objectService,
+			register: $run->source->register,
+			caseTypeIds: array_map(fn (array $case): string => $this->caseFacts->caseTypeIdOf($case), $open)
 		);
 
 		try {

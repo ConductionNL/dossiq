@@ -23,6 +23,7 @@ use OCA\Dossiq\Repair\Support\RunsUnderSystemIdentity;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Throwable;
+use Override;
 
 /**
  * Replays existing AI oversight decisions into hermiq.
@@ -48,7 +49,7 @@ use Throwable;
  * logs and continues: an upgrade must not fail because an audit projection could
  * not complete, and the local copies are still there to replay from.
  *
- * @spec openspec/changes/page-topology-cleanup/specs/ai-oversight-surface/spec.md
+ * @spec openspec/specs/ai-oversight-surface/spec.md
  */
 class MigrateAiOversightToHermiq implements IRepairStep {
 	use RunsUnderSystemIdentity;
@@ -91,8 +92,9 @@ class MigrateAiOversightToHermiq implements IRepairStep {
 	 *
 	 * @return string The name shown during upgrade.
 	 *
-	 * @spec openspec/changes/page-topology-cleanup/specs/ai-oversight-surface/spec.md
+	 * @spec openspec/specs/ai-oversight-surface/spec.md
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Replay recorded AI oversight decisions into hermiq';
 	}//end getName()
@@ -104,8 +106,9 @@ class MigrateAiOversightToHermiq implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/page-topology-cleanup/specs/ai-oversight-surface/spec.md
+	 * @spec openspec/specs/ai-oversight-surface/spec.md
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		// THE READ IS FAIL-CLOSED TOO, AND A REFUSED READ LOOKS LIKE AN EMPTY
 		// LOG. A repair step has no session, so OpenRegister resolves the actor
@@ -132,7 +135,7 @@ class MigrateAiOversightToHermiq implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/page-topology-cleanup/specs/ai-oversight-surface/spec.md
+	 * @spec openspec/specs/ai-oversight-surface/spec.md
 	 */
 	private function replayAll(IOutput $output): void {
 		$sent = 0;
@@ -184,7 +187,7 @@ class MigrateAiOversightToHermiq implements IRepairStep {
 	 *
 	 * @return array{0: int, 1: int} Sent and skipped counts for this page.
 	 *
-	 * @spec openspec/changes/page-topology-cleanup/specs/ai-oversight-surface/spec.md
+	 * @spec openspec/specs/ai-oversight-surface/spec.md
 	 */
 	private function replayPage(IOutput $output, array $entries): array {
 		$sent = 0;
@@ -225,7 +228,7 @@ class MigrateAiOversightToHermiq implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/page-topology-cleanup/specs/ai-oversight-surface/spec.md
+	 * @spec openspec/specs/ai-oversight-surface/spec.md
 	 */
 	private function report(IOutput $output, array $counts): void {
 		[$sent, $skipped] = $counts;

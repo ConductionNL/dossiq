@@ -66,6 +66,7 @@ use OCP\IUserManager;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Automatic, idempotent attachment of Nextcloud Mail messages to cases.
@@ -104,7 +105,7 @@ class CaseEmailMatchService implements CaseEmailMatchServiceInterface {
 	 * @param ContainerInterface        $container       Resolves OpenRegister's email leaf.
 	 * @param LoggerInterface           $logger          Logger.
 	 * @param CaseMergeService          $mergeService    Follows a merged case to its survivor.
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
@@ -129,6 +130,7 @@ class CaseEmailMatchService implements CaseEmailMatchServiceInterface {
 	 *
 	 * @spec openspec/specs/email-case-matching/spec.md
 	 */
+	#[Override]
 	public function isInstanceEnabled(): bool {
 		$value = strtolower(trim($this->settingsService->getConfigValue(self::INSTANCE_TOGGLE_KEY, 'no')));
 
@@ -144,6 +146,7 @@ class CaseEmailMatchService implements CaseEmailMatchServiceInterface {
 	 *
 	 * @spec openspec/specs/email-case-matching/spec.md
 	 */
+	#[Override]
 	public function runForUser(string $userId): array {
 		$run = $this->openRun(userId: $userId);
 		if ($run === null || $this->startCursor(run: $run, userId: $userId) === false) {

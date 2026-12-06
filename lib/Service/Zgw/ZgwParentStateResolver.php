@@ -34,7 +34,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Zgw;
 
-use OCA\Dossiq\Service\ZgwMappingService;
+use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -78,11 +78,11 @@ class ZgwParentStateResolver {
 	/**
 	 * Constructor.
 	 *
-	 * @param ZgwMappingService $zgwMappingService Resolves the register and schema of a mapping
+	 * @param ZgwMappingServiceInterface $zgwMappingService Resolves the register and schema of a mapping
 	 * @param LoggerInterface $logger The logger
 	 */
 	public function __construct(
-		private readonly ZgwMappingService $zgwMappingService,
+		private readonly ZgwMappingServiceInterface $zgwMappingService,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()

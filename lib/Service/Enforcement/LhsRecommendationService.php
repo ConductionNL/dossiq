@@ -49,6 +49,7 @@ use OCA\Dossiq\Service\Support\StoredArray;
 use OCP\IUser;
 use OCP\IUserSession;
 use RuntimeException;
+use Override;
 
 /**
  * LHS recommendation engine.
@@ -117,6 +118,7 @@ class LhsRecommendationService implements LhsRecommendationServiceInterface {
 	 *
 	 * @spec openspec/specs/enforcement-lhs/spec.md
 	 */
+	#[Override]
 	public function recommend(
 		string $caseId,
 		string $severity,
@@ -189,6 +191,7 @@ class LhsRecommendationService implements LhsRecommendationServiceInterface {
 	 *
 	 * @spec openspec/specs/enforcement-lhs/spec.md
 	 */
+	#[Override]
 	public function override(
 		string $recommendationId,
 		string $intervention,
@@ -420,7 +423,7 @@ class LhsRecommendationService implements LhsRecommendationServiceInterface {
 	 *
 	 * @return array<string, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function indexCells(mixed $cells): array {
 		$cells = (new StoredArray())->from(value: $cells);

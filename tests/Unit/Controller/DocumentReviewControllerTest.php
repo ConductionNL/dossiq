@@ -22,7 +22,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\DocumentReviewController;
 use OCA\Dossiq\Controller\Support\ReviewCaseCaller;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Task\EngineTaskGateway;
 use OCA\Dossiq\Service\DisclosureDocumentAssessmentService;
@@ -128,9 +128,9 @@ class DocumentReviewControllerTest extends TestCase {
 			refusalGrounds: null,
 			reviews: $reviews
 		);
-		$guard = $this->createMock(CaseAccessGuard::class);
-		$guard->method('hasCaseReadAccess')->willReturn($read);
-		$guard->method('hasCaseMutationAccess')->willReturn($mutate);
+		$guard = $this->createMock(CaseAccessQuestion::class);
+		$guard->method('allowsRead')->willReturn($read);
+		$guard->method('allowsHandle')->willReturn($mutate);
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('reviewer-a');
 		$session = $this->createMock(IUserSession::class);

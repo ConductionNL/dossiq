@@ -14,7 +14,7 @@
  * NOTE: these assertions used to read "N deelzaken". Commit cf3ee93b9
  * ("i18n(l10n): author Dutch-source UI literals in English + NL l10n")
  * correctly re-authored the source literal as `'{count} sub-cases'` and put
- * the Dutch in `l10n/nl.json` — but this spec was never updated, because
+ * the Dutch in `l10n/source/nl.json` — but this spec was never updated, because
  * the whole Vitest suite had been un-runnable (and un-run in CI) since the
  * Vue 3 migration. The English source is what the stub returns and what
  * these tests are documented to assert, so the expectations are corrected

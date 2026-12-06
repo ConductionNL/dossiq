@@ -35,6 +35,7 @@ use OCA\Dossiq\Kernel\Contracts\ZgwBusinessRulesServiceInterface;
 use OCA\Dossiq\Service\Zgw\LookupNotCompleted;
 use OCA\Dossiq\Service\Zgw\ZgwRuleResults;
 use OCA\Dossiq\Service\Zgw\ZgwRulesDispatcher;
+use Override;
 
 /**
  * Applies the cross-cutting ZGW guards, then delegates to the rules dispatcher.
@@ -102,9 +103,10 @@ class ZgwBusinessRulesService implements ZgwBusinessRulesServiceInterface {
 	 * @return array{valid: bool, status: int, detail: string, enrichedBody: array}
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
+	#[Override]
 	public function validate(ZgwWriteCheck $write): array {
 		return $this->checkWrite(write: $write);
 	}//end validate()
@@ -231,6 +233,7 @@ class ZgwBusinessRulesService implements ZgwBusinessRulesServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-zgw-publish-endpoint-guard/specs/zgw-business-rules-compliance/spec.md
 	 */
+	#[Override]
 	public function guardPublishEndpoint(
 		string $resource,
 		array $existingObject,

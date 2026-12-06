@@ -80,7 +80,6 @@ interface DocumentWriteGateInterface {
 	/**
 	 * Apply one metadata change to every listed document, reporting per id.
 	 *
-	 * @param IUser                $user     The caller.
 	 * @param array<mixed>         $ids      The document ids.
 	 * @param array<string, mixed> $metadata The metadata to apply.
 	 *
@@ -88,7 +87,7 @@ interface DocumentWriteGateInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T05
 	 */
-	public function updateAll(IUser $user, array $ids, array $metadata): array;
+	public function updateAll(array $ids, array $metadata): array;
 
 	/**
 	 * Each listing row with `canChangeAccess`, which the Who can see this card offers Change exception by.

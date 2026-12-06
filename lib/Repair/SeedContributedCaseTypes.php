@@ -59,6 +59,7 @@ use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Writes each contributed case type into the case-type register, once.
@@ -112,6 +113,7 @@ class SeedContributedCaseTypes implements IRepairStep {
 	 *
 	 * @spec openspec/specs/case-types/spec.md
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Add the case types other installed apps contribute';
 	}//end getName()
@@ -130,6 +132,7 @@ class SeedContributedCaseTypes implements IRepairStep {
 	 *
 	 * @spec openspec/specs/case-types/spec.md
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		$this->withSystemIdentity(
 			objectService: $this->settingsService->getObjectService(),

@@ -39,7 +39,7 @@
   one down, so check what the deletion leaves behind, not just what it removes.
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		v-if="open"
 		:name="t('dossiq', 'AI-assisted redaction suggestions')"
 		size="large"
@@ -187,13 +187,14 @@
 				</NcButton>
 			</template>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
-import { NcButton, NcDialog, NcNoteCard } from '@nextcloud/vue'
+import { NcButton, NcNoteCard } from '@nextcloud/vue'
 import {
 	buildInitialSelections,
 	buildSpanPreview,
@@ -205,7 +206,7 @@ export default {
 	name: 'RedactionAssistDialog',
 	components: {
 		NcButton,
-		NcDialog,
+		CnDialog,
 		NcNoteCard,
 	},
 

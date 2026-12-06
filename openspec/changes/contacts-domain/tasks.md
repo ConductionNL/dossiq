@@ -260,6 +260,16 @@ criteria under a task are plain bullets. Depends on `requester-on-the-case`
   When both ship, this task becomes: link the identified caller from
   pipelinq's panel to `ContactDetail`/`OrganisationDetail`, and the spec
   scenario currently excluded on `kcc-klantcontact-integratie` is included.
+  - 5 Dec 2026 (app lane dossiq-3): the company half is done, the person half waits on a decision.
+    pipelinq's panel shipped (kcc-agent-panel, archived 4 Dec), but its "Elsewhere" link opened
+    OpenRegister's generic object page. openregister#11924 makes the identifier match answer the owning
+    app's deep link (`url`, from the row's uuid only), and pipelinq#4643 keeps it and links it. dossiq's
+    `kvkCompany.kvkNumber` now carries `x-openregister-identifier: kvk`; live on NC 34 + PostgreSQL 16,
+    a KvK match answers `/apps/dossiq/organisations/<uuid>` (`BrpKvkRegisterSetsTest`).
+  - Open: a caller identified by BSN. `brpPerson.citizenServiceNumber` is shown only on request
+    (`authorization.reveal: explicit`) and OpenRegister refuses to filter on it, so a BSN match fails
+    (measured live: `ExplicitRevealQueryException`). Whether the match may look a person up by BSN without
+    a logged reveal is a privacy decision, queued for Ruben.
 - [x] 4.3 (2026-10-10, decision 156: B22 landed as openregister#3656
   `registry-subscriptions` plus integriq's `registry-subscription-connector`
   (BrpVolgindicatieProvider `brp`, KvkMutatieProvider `kvk`). Dossiq's side:
@@ -273,7 +283,7 @@ criteria under a task are plain bullets. Depends on `requester-on-the-case`
   requested or active one alone; `tests/Unit/Service/Registry/RequesterRegistrySubscriptionTest.php`)
   Refresh `brpPerson` and `kvkCompany` rows from the source; the index reads
   whatever the register set holds until then.
-- [ ] 4.4 (live pass, decision 139) Refresh a requester from the BRP and
+- [x] 4.4 (live pass, decision 139) Refresh a requester from the BRP and
   the KvK, in place. Needs: openregister#4547 (inbound update is a PATCH;
   before it, an update nulled the BSN and every other field) and
   integriq#2655 (decision 178: integriq maps the source's field names onto
@@ -303,6 +313,26 @@ criteria under a task are plain bullets. Depends on `requester-on-the-case`
   Known gap to check, not a failure of this task: `displayName` is not an
   owned property, so after a name change it still shows the old name until
   something recomputes it.
+  > Done 4 Dec 2026, live NC 34.0.6 + PostgreSQL 16, OpenRegister main
+  > 246a8e23, dossiq development (brpPerson 1.8.2, kvkCompany 1.8.0), integriq
+  > development with integriq#4307. The run found two integriq defects, fixed
+  > there: the Haal Centraal / KvK inner fields were stored beside brpPerson's
+  > and kvkCompany's English inner names (`geslachtsnaam` next to `surname`,
+  > `straat` next to `street`), so nothing visible changed; and every KvK
+  > subscription failed (`body` sent as an array). The seeded sources'
+  > `mock: true` does not short-circuit the call, so both sources pointed at a
+  > local HTTP stub for the BRP and KvK side. Steps: 2. a case filed for a
+  > seeded person (BSN ending 9655) moved the row to `requested`, then
+  > `active`; `targets.brp` names `brpPerson`. 3. the control call answered
+  > 200 `applied` with `residence`, 422 "Property not owned by the registry:
+  > verblijfplaats" with `verblijfplaats`; BSN and `name` kept. 4. a polled
+  > `gewijzigd {naam, verblijfplaats, aNummer}` changed `name.givenNames/surname`
+  > and `residence.street/houseNumber/postcode/city` in place, BSN unchanged,
+  > audit trail `registry.update` by `registry:brp`, no `update.rejected`.
+  > 5. KvK 69599084: subscribed `active`, `targets.kvk` names `kvkCompany`, a
+  > polled `gewijzigd {handelsnaam, adres}` changed `tradeName` and
+  > `address.streetName/houseNumber/postcode/place` in place. The known gap
+  > holds: `displayName` still read the old name.
 
 ## 5. Verification
 
@@ -365,3 +395,5 @@ Moving 2.2 and 4.2 does not shrink this change's own scope of what it still
 owes: it removes the two pieces that were never dossiq's to own, so the
 change waits on three other repos' work instead of carrying it as unowned
 blockers.
+
+> 5 Dec (or-04): the initiator-display delta archives now: the MODIFIED REQ-ID-4 block keeps the canonical scenario "The BSN is masked in the list" (still true: the Contacts BSN column has `formatter: masked`). `openspec archive` dry run on a copy: + 4, ~ 1, applied.

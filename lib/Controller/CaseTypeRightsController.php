@@ -21,7 +21,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/case-type-rights-by-role/specs/case-types/spec.md
+ * @spec openspec/changes/archive/2026-12-04-case-type-rights-by-role/specs/case-types/spec.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use OCP\IRequest;
 /**
  * Answers a case type's rights per role.
  *
- * @spec openspec/changes/case-type-rights-by-role/specs/case-types/spec.md
+ * @spec openspec/changes/archive/2026-12-04-case-type-rights-by-role/specs/case-types/spec.md
  */
 class CaseTypeRightsController extends Controller {
 
@@ -49,7 +49,7 @@ class CaseTypeRightsController extends Controller {
 	 * @param IRequest             $request The request.
 	 * @param CaseTypeRightsByRoleInterface $rights  Reads the rights matrix per role.
 	 *
-	 * @spec openspec/changes/case-type-rights-by-role/specs/case-types/spec.md
+	 * @spec openspec/changes/archive/2026-12-04-case-type-rights-by-role/specs/case-types/spec.md
 	 */
 	public function __construct(
 		string $appName,
@@ -70,7 +70,7 @@ class CaseTypeRightsController extends Controller {
 	 *
 	 * @return JSONResponse `{ rows }`, or 404 when the case type cannot be read.
 	 *
-	 * @spec openspec/changes/case-type-rights-by-role/specs/case-types/spec.md
+	 * @spec openspec/changes/archive/2026-12-04-case-type-rights-by-role/specs/case-types/spec.md
 	 */
 	#[NoAdminRequired]
 	public function index(string $id): JSONResponse {

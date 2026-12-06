@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md#task-decomp-036
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md#task-decomp-036
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -42,7 +42,7 @@ namespace OCA\Dossiq\Service;
  *
  * @psalm-suppress UnusedClass
  *
- * @spec openspec/changes/method-decomposition/tasks.md#task-decomp-036
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md#task-decomp-036
  */
 class FieldValidator {
 	/**
@@ -76,7 +76,7 @@ class FieldValidator {
 	 *
 	 * @return string|null The extracted UUID, or null
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md#task-decomp-036
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md#task-decomp-036
 	 */
 	public function extractUuid(string $url): ?string {
 		if (preg_match(self::UUID_PATTERN, $url) === 1) {
@@ -97,7 +97,7 @@ class FieldValidator {
 	 *
 	 * @return bool True when the value is exactly a UUID
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md#task-decomp-036
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md#task-decomp-036
 	 */
 	public function isUuid(string $value): bool {
 		return preg_match(self::UUID_PATTERN, $value) === 1;
@@ -114,7 +114,7 @@ class FieldValidator {
 	 *
 	 * @return bool True if valid
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md#task-decomp-036
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md#task-decomp-036
 	 */
 	public function isValidUrl(string $url): bool {
 		if (filter_var($url, FILTER_VALIDATE_URL) === false) {
@@ -136,7 +136,7 @@ class FieldValidator {
 	 *
 	 * @return bool True when the value is a real YYYY-MM-DD date
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md#task-decomp-036
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md#task-decomp-036
 	 */
 	public function isValidDate(string $value): bool {
 		if (preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $value, $matches) !== 1) {

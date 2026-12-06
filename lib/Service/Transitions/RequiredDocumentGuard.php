@@ -28,6 +28,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Transitions;
 
 use OCP\IL10N;
+use Override;
 
 /**
  * Guard: verifies the case has at least one document of the required type.
@@ -56,6 +57,7 @@ class RequiredDocumentGuard implements GuardEvaluatorInterface {
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
+	#[Override]
 	public function evaluate(array $guardConfig, array $case, string $userId): GuardResult {
 		$required = (string)($guardConfig['documentType'] ?? '');
 		if ($required === '') {

@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Listener;
 
 use OCA\Dossiq\Listener\TaskCompletionEffectsListener;
+use OCA\Dossiq\Service\Task\TaskCompletionAction;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Task\TaskAttachmentService;
 use OCA\Dossiq\Service\Task\TaskEffects;
@@ -83,6 +84,13 @@ class TaskCompletionEffectsListenerTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	/**
+	 * The configured case schema.
+	 *
+	 * @var string
+	 */
+	private string $caseSchema = 'case';
+
 	protected function setUp(): void {
 		$this->effects = $this->createMock(TaskEffects::class);
 		$this->attachments = $this->createMock(TaskAttachmentService::class);
@@ -126,7 +134,7 @@ class TaskCompletionEffectsListenerTest extends TestCase {
 
 		$this->settings->method('getObjectService')->willReturn($this->objects);
 		$this->settings->method('getConfigValue')->willReturnCallback(
-			static fn (string $key): string => ['register' => 'reg', 'case_schema' => 'case'][$key] ?? ''
+			fn (string $key): string => ['register' => 'reg', 'case_schema' => $this->caseSchema][$key] ?? ''
 		);
 	}//end setUp()
 
@@ -168,6 +176,35 @@ class TaskCompletionEffectsListenerTest extends TestCase {
 
 		$this->listener(uid: null)->handle($this->event($this->task()));
 	}//end testNoSessionUserRunsWithAnEmptyUser()
+
+	/**
+	 * A task naming a completion action runs it on its case, beside its effects.
+	 *
+	 * @return void
+	 */
+	public function testACompletionActionRunsOnTheCase(): void {
+		$this->effects->method('declaredOn')->willReturn([]);
+		$action = $this->createMock(TaskCompletionAction::class);
+		$action->method('declaredOn')->willReturn('send-decision');
+		$action->expects($this->once())->method('run')->with('send-decision', 'case-1', ['taskId' => 'task-1'])->willReturn(true);
+		$this->attachments->expects($this->once())->method('publish')->with('case-1', 'task-1');
+
+		$this->listener(completionAction: $action)->handle($this->event($this->task()));
+	}//end testACompletionActionRunsOnTheCase()
+
+	/**
+	 * A task without a completion action runs none.
+	 *
+	 * @return void
+	 */
+	public function testNoCompletionActionRunsNone(): void {
+		$this->effects->method('declaredOn')->willReturn([]);
+		$action = $this->createMock(TaskCompletionAction::class);
+		$action->method('declaredOn')->willReturn('');
+		$action->expects($this->never())->method('run');
+
+		$this->listener(completionAction: $action)->handle($this->event($this->task()));
+	}//end testNoCompletionActionRunsNone()
 
 	/**
 	 * A task that declares no effects still publishes its files, and its case
@@ -294,6 +331,52 @@ class TaskCompletionEffectsListenerTest extends TestCase {
 	}//end testAnUnreadableTaskIsSkipped()
 
 	/**
+	 * A task on a record of another schema (a tenant's onboarding task) is
+	 * not on a case: nothing is read, run or published, and nothing is logged.
+	 *
+	 * @return void
+	 */
+	public function testATaskOnAnotherSchemaIsNotOnACase(): void {
+		$this->caseSchema = '50';
+		$this->effects->expects($this->never())->method('declaredOn');
+		$this->attachments->expects($this->never())->method('publish');
+		$this->logger->expects($this->never())->method('error');
+
+		$this->listener()->handle($this->event($this->task(['schema' => 92])));
+
+		$this->assertSame([], $this->objects->asked);
+	}//end testATaskOnAnotherSchemaIsNotOnACase()
+
+	/**
+	 * A task on the case schema, or one that names no schema, is on a case.
+	 *
+	 * @return array<string, array{0: int|null}>
+	 */
+	public static function onACase(): array {
+		return [
+			'the case schema' => [50],
+			'no schema' => [null],
+		];
+	}//end onACase()
+
+	/**
+	 * A task on the case schema, or naming no schema, still publishes its files.
+	 *
+	 * @param int|null $schema The task's schema id.
+	 *
+	 * @dataProvider onACase
+	 *
+	 * @return void
+	 */
+	public function testATaskOnTheCaseSchemaStillActs(?int $schema): void {
+		$this->caseSchema = '50';
+		$this->effects->method('declaredOn')->willReturn([]);
+		$this->attachments->expects($this->once())->method('publish')->with('case-1', 'task-1');
+
+		$this->listener()->handle($this->event($this->task(['schema' => $schema])));
+	}//end testATaskOnTheCaseSchemaStillActs()
+
+	/**
 	 * Another event is ignored.
 	 *
 	 * @return void
@@ -375,6 +458,15 @@ class TaskCompletionEffectsListenerTest extends TestCase {
 			}
 
 			/**
+			 * The schema of the object the task is on.
+			 *
+			 * @return int|null
+			 */
+			public function getSchemaId(): ?int {
+				return ($this->fields['schema'] ?? null);
+			}
+
+			/**
 			 * The metadata.
 			 *
 			 * @return array|null
@@ -408,7 +500,7 @@ class TaskCompletionEffectsListenerTest extends TestCase {
 	 *
 	 * @return TaskCompletionEffectsListener
 	 */
-	private function listener(?string $uid = 'alice'): TaskCompletionEffectsListener {
+	private function listener(?string $uid = 'alice', ?TaskCompletionAction $completionAction = null): TaskCompletionEffectsListener {
 		$session = $this->createMock(IUserSession::class);
 		if ($uid === null) {
 			$session->method('getUser')->willReturn(null);
@@ -424,6 +516,7 @@ class TaskCompletionEffectsListenerTest extends TestCase {
 			settings: $this->settings,
 			userSession: $session,
 			logger: $this->logger,
+			completionAction: $completionAction,
 		);
 	}//end listener()
 }//end class
