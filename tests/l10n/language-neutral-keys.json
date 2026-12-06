@@ -18,6 +18,7 @@
         "{participantsLine}",
         "#",
         "1 week",
+        "{n} week",
         "AVG",
         "App",
         "BAG",

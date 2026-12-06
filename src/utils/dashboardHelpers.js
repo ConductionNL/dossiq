@@ -3,7 +3,7 @@
  * overdue extraction, activity aggregation, and my work item merging.
  */
 
-import { translate as t } from '@nextcloud/l10n'
+import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import {
 	formatDeadlineCountdown,
 	getDaysRemaining,
@@ -498,7 +498,7 @@ function withinADayWords(diffMs) {
 
 	if (diffMin < 1) return t('dossiq', 'just now')
 	if (diffMin < 60) return t('dossiq', '{min} min ago', { min: diffMin })
-	if (diffHours < 24) return t('dossiq', '{hours} hours ago', { hours: diffHours })
+	if (diffHours < 24) return n('dossiq', '{hours} hour ago', '{hours} hours ago', diffHours, { hours: diffHours })
 	return null
 }
 
