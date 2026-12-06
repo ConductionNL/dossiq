@@ -142,6 +142,14 @@ statuses (`assertHandSettable`, unchanged). If `SystemApproval` does not skip
 the edge check, the free-form move stays on dossiq's code path for this change
 and is listed as the one path ADR-005 still names.
 
+Measured 6 December 2026 (task 4.3): neither holds. `SystemApproval` skips
+OpenRegister's permission checks only, inside `transitionAsSystem()`, which
+needs a declared action; and under the edges mode OpenRegister's save check
+refuses dossiq's own free-form write too. The free-form move therefore needs an
+OpenRegister addition: an explicit move off the edges, made as the system for
+an app that has checked the caller itself, recorded as such in the audit trail.
+Until it exists, 4.1 waits.
+
 ## D-7 Order of work
 
 1. Build `CaseEdgeGuard`, `CaseMoveStamp` and `CaseMoveEffects` and make `CaseActionProvider`
