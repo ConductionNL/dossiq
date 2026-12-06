@@ -266,7 +266,10 @@ class CaseAttentionConditionService {
 	}//end reasonFor()
 
 	/**
-	 * Advice requests on this case that are past their date.
+	 * Advice requests on this case that are past their date and not received.
+	 *
+	 * An `expired` request counts: expiry is the timer noting the deadline
+	 * passed, not an answer.
 	 *
 	 * `adviceRequest` is a register object pointing back at the case, never a
 	 * property of it, so the rows arrive in the context rather than on `$case`.
@@ -280,7 +283,15 @@ class CaseAttentionConditionService {
 		$overdue = 0;
 		foreach ($this->rows(context: $context, key: 'adviceRequests') as $request) {
 			$status = strtolower(trim((string)($request['status'] ?? '')));
-			if (in_array($status, ['received', 'closed', 'withdrawn', 'expired'], true) === true) {
+			if (in_array($status, ['received', 'closed', 'withdrawn'], true) === true) {
+				continue;
+			}
+
+			// The advice timer stores `expired` the moment the deadline passes;
+			// that is still an advice not received, so it stays overdue until a
+			// late answer moves it to `received` (REQ-ADV-TASK-03).
+			if ($status === 'expired') {
+				$overdue++;
 				continue;
 			}
 

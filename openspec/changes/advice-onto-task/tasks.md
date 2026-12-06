@@ -49,6 +49,14 @@ task 3.1. The five steps of `tenancy-onto-openregister-organisation`.
       5 Dec (dossiq-3): slug changed; `testTheContextIsTheCasesAdviceRequests`
       goes red with the old slug (mutation-checked), 8/8 green with the new
       one; an `expired` row is now pinned as not overdue.
+- [x] 1.3 An expired advice stays overdue until it is answered (coordinator
+      DECISION 6 Dec 22:08Z, live-6 21:34Z): the timer stores a request past
+      its deadline `expired` at once, so skipping `expired` left the marker
+      on practically never. `adviceOverdue` now counts `expired` (1.2's pin
+      reversed), and the `adviesAanvraag` lifecycle accepts a late answer
+      (`receive` from `requested` or `expired`; only `received` is final),
+      which clears it. `markers-and-assessments-on-the-case.spec.ts` seeds
+      `adviesAanvraag` instead of the retired `adviceRequest`.
 
 ## 2. Map
 
