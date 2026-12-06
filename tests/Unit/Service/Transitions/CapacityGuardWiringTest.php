@@ -59,7 +59,9 @@ class CapacityGuardWiringTest extends TestCase {
 	 * @var array<int, string>
 	 */
 	private const ASSEMBLERS = [
-		'lib/Service/StatusTransitionService.php',
+		// The move's guards: the case edge guard, which the engine runs through
+		// GuardedMove and OpenRegister's edges lifecycle runs on its own.
+		'lib/Lifecycle/CaseEdgeGuard.php',
 		'lib/Service/Transitions/OfferedTransitions.php',
 	];
 
