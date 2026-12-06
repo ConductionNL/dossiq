@@ -1,0 +1,30 @@
+# Tasks: case-status-on-the-openregister-edges-lifecycle
+
+## 1. Before anything moves
+
+- [ ] 1.1 Inventory every caller of `StatusTransitionService` and `StatusTransitionServiceInterface` and the D-4 target per caller; list the `lib/Service/Transitions/` classes only the engine uses (they go in 5.1).
+- [ ] 1.2 Measure on the live instances: every open case resolves to exactly one template (its pin when set, else one active definition on its case type and route), and no case pins a template that cannot be read.
+
+## 2. Guard and action behind the provider (D-2, D-3)
+
+- [ ] 2.1 `OCA\Dossiq\Lifecycle\CaseEdgeGuard` implements OpenRegister's `LifecycleGuardInterface`: reads the edge by id from the case's template and runs authorizer, preconditions, four-eyes rule, typed guards and capacity in today's order; unit tests per refusal kind, with today's wording.
+- [ ] 2.2 `OCA\Dossiq\Lifecycle\CaseMoveEffects` implements OpenRegister's lifecycle action interface: ledger row, checklist tasks once, `automaticActions` through `SideEffectDispatcher`, partial outcome; unit tests.
+- [ ] 2.3 `CaseActionProvider` calls the guard and the action instead of `StatusTransitionService`; the existing provider and transition tests stay green.
+
+## 3. OpenRegister (D-5)
+
+- [ ] 3.1 OpenRegister change `lifecycle-edges-pin-and-defaults` written, built and archived on main (`edges.pin`, `edges.defaults`, validator, unit tests, live check).
+
+## 4. Switch
+
+- [ ] 4.1 The `case` schema's lifecycle block becomes the D-1 `edges` block; `provider` removed.
+- [ ] 4.2 Repoint the callers per D-4 to OpenRegister's `TransitionEngine`.
+- [ ] 4.3 The free-form administrator move per D-6 (`SystemApproval`, or kept and named in ADR-005).
+- [ ] 4.4 Live: on Nextcloud 34 + PostgreSQL 16 with OpenRegister main, a listed edge moves; an off-edge PUT is refused `lifecycle-invalid-transition`; a guard refusal shows today's reason on the case page; a move with a failing automatic action reports the partial outcome; a bulk transition refuses per case; the case page's offered moves match those before the switch for the seeded case types.
+- [ ] 4.5 The e2e specs that cite REQ-STE-11, -14, -41 and REQ-TRD-01 to -03 run green against the live stack.
+
+## 5. Retire
+
+- [ ] 5.1 Delete `StatusTransitionService`, `StatusTransitionServiceInterface`, `CaseActionProvider` and the engine-only classes from 1.1, with their tests; `ContractBindings` drops their bindings.
+- [ ] 5.2 ADR-005 drops their paths (`gate-23-exceptions-retired` task 3.1 then names only what is left).
+- [ ] 5.3 `composer check:strict` and `npm run lint` on development: no new findings in the touched files; full PHPUnit no new reds.
