@@ -188,6 +188,54 @@ class AdviceTaskStore {
 	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-overdue-advice-marker-reads-the-advice-the-case-holds-req-adv-task-03
 	 */
 	public function adviceRequestsOn(string $caseId): ?array {
+		$tasks = $this->adviceTasksOn(caseId: $caseId);
+		if ($tasks === null) {
+			return null;
+		}
+
+		$rows = new AdviceTaskRow();
+
+		return array_map(static fn (array $task): array => $rows->fromTask(task: $task), $tasks);
+	}//end adviceRequestsOn()
+
+	/**
+	 * The consultations on a case, read from their advice tasks (advice-onto-task 4.3).
+	 *
+	 * Only the tasks standing for a `consultation` row, each as that row
+	 * (ConsultationTaskRow). Null when the schemas are the store or the
+	 * engine cannot be asked: the caller then reads the rows.
+	 *
+	 * @param string $caseId The case.
+	 *
+	 * @return array<int, array<string, mixed>>|null The consultations, or null.
+	 *
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-cases-consultations-read-the-store-the-setting-names-req-adv-task-05
+	 */
+	public function consultationsOn(string $caseId): ?array {
+		$tasks = $this->adviceTasksOn(caseId: $caseId);
+		if ($tasks === null) {
+			return null;
+		}
+
+		$rows          = new ConsultationTaskRow();
+		$consultations = [];
+		foreach ($tasks as $task) {
+			if ($rows->standsForConsultation(task: $task) === true) {
+				$consultations[] = $rows->fromTask(task: $task, caseId: $caseId);
+			}
+		}
+
+		return $consultations;
+	}//end consultationsOn()
+
+	/**
+	 * The tasks of kind `advice` on a case, or null when the schemas are the store or the engine cannot be asked.
+	 *
+	 * @param string $caseId The case.
+	 *
+	 * @return array<int, array<string, mixed>>|null The task rows, or null.
+	 */
+	private function adviceTasksOn(string $caseId): ?array {
 		if ($this->writesTasks() === false) {
 			return null;
 		}
@@ -197,18 +245,8 @@ class AdviceTaskStore {
 			return null;
 		}
 
-		$requests = [];
-		$rows     = new AdviceTaskRow();
-		foreach ($tasks as $task) {
-			if (($task['kind'] ?? null) !== self::KIND) {
-				continue;
-			}
-
-			$requests[] = $rows->fromTask(task: $task);
-		}
-
-		return $requests;
-	}//end adviceRequestsOn()
+		return array_values(array_filter($tasks, static fn (array $task): bool => ($task['kind'] ?? null) === self::KIND));
+	}//end adviceTasksOn()
 
 	/**
 	 * Write the task for an advice request on the case (`adviesAanvraag`, design D2 stack A).

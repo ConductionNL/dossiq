@@ -323,4 +323,41 @@ class ConsultationSettingsReadersTest extends TestCase {
 			actual: $handed
 		);
 	}//end testAnAnswerAndAWithdrawalReachTheTaskStore()
+	/**
+	 * Under the task store the case's consultations come from its tasks; the rows answer when it does not answer.
+	 *
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-cases-consultations-read-the-store-the-setting-names-req-adv-task-05
+	 *
+	 * @return void
+	 */
+	public function testTheCasesConsultationsReadTheStoreTheSettingNames(): void {
+		$store = new SettingsReadersObjectStore();
+		$store->rows = [['id' => 'cn-row', 'mandatory' => true, 'status' => 'open']];
+		$fromTasks = [['id' => 'cn-task', 'task' => 'task-1', 'mandatory' => true, 'status' => 'open']];
+
+		$taskStore = $this->createMock(originalClassName: AdviceTaskStore::class);
+		$taskStore->method('consultationsOn')->with('case-1')->willReturn($fromTasks);
+		self::assertSame(expected: $fromTasks, actual: $this->service(store: $store, taskStore: $taskStore)->getConsultationsForCase(caseId: 'case-1'));
+
+		$notAsked = $this->createMock(originalClassName: AdviceTaskStore::class);
+		$notAsked->method('consultationsOn')->willReturn(null);
+		self::assertSame(expected: ['cn-row'], actual: array_column($this->service(store: $store, taskStore: $notAsked)->getConsultationsForCase(caseId: 'case-1'), 'id'));
+		self::assertSame(expected: ['cn-row'], actual: array_column($this->service(store: $store)->getConsultationsForCase(caseId: 'case-1'), 'id'));
+	}//end testTheCasesConsultationsReadTheStoreTheSettingNames()
+
+	/**
+	 * The blocking guard keeps reading the rows, whatever the task store answers.
+	 *
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-cases-consultations-read-the-store-the-setting-names-req-adv-task-05
+	 *
+	 * @return void
+	 */
+	public function testTheBlockingGuardKeepsReadingTheRows(): void {
+		$store = new SettingsReadersObjectStore();
+		$store->rows = [['id' => 'cn-row', 'mandatory' => true, 'status' => 'open']];
+		$taskStore = $this->createMock(originalClassName: AdviceTaskStore::class);
+		$taskStore->method('consultationsOn')->willReturn([['id' => 'cn-task', 'mandatory' => true, 'status' => 'in_handling']]);
+
+		self::assertSame(expected: ['cn-row'], actual: array_column($this->service(store: $store, taskStore: $taskStore)->getBlockingConsultations(caseId: 'case-1'), 'id'));
+	}//end testTheBlockingGuardKeepsReadingTheRows()
 }//end class
