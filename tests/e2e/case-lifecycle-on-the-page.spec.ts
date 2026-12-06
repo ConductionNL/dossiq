@@ -257,7 +257,8 @@ test.describe('Case lifecycle on the case page', () => {
 			// Created in its lifecycle's initial state, THEN moved to this run's
 			// status: OpenRegister refuses a create that sets any other state
 			// ("A new object starts in <initial>; <status> cannot be set when it
-			// is created", 422).
+			// is created", 422), and a plain save may only follow an edge, so
+			// seedCase moves it the administrator's way.
 			const row = await seedCase(api, token, {
 				title: `${RUN_PREFIX} ${key}`,
 				caseType: caseTypeId,
@@ -265,11 +266,9 @@ test.describe('Case lifecycle on the case page', () => {
 				plannedEndDate: new Date(Date.now() + 30 * DAY)
 					.toISOString()
 					.slice(0, 10),
+				status,
 			})
 			cases[key] = objectId(row)
-			if (status !== statusReceived) {
-				await updateObject(api, token, 'case', cases[key], { status })
-			}
 		}
 		await seed('advance', statusReceived)
 		await seed('guard', statusReceived)
