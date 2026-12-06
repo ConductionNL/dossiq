@@ -348,8 +348,8 @@ class PublicCaseSurvivorControllerTest extends TestCase {
 	private function accessLinkOnly(object $link): void {
 		$this->settings->method('getOpenRegisterClass')->willReturnCallback(
 			fn (string $class) => match ($class) {
-				'OCA\\OpenRegister\\Service\\CaseTokenService' => $this->tokens(fn (string $token) => null),
-				'OCA\\OpenRegister\\Service\\Sharing\\AccessLinkService' => $this->tokens(fn (string $anchor) => $link),
+				'OCA\\OpenRegister\\Service\\CaseTokenService' => $this->tokens(resolve: fn (string $token) => null),
+				'OCA\\OpenRegister\\Service\\Sharing\\AccessLinkService' => $this->tokens(resolve: fn (string $anchor) => $link),
 				default => null,
 			}
 		);
@@ -364,14 +364,14 @@ class PublicCaseSurvivorControllerTest extends TestCase {
 	 */
 	public function testAMergedCaseAccessLinkFindsTheSurvivor(): void {
 		$this->accessLinkOnly(link: $this->link(subjectType: 'object', password: false));
-		$this->merges->method('resolveSurvivor')->with('old-1')->willReturn('new-1');
+		$this->merges->method('resolveSurvivor')->with('old-1')->willReturn(value: 'new-1');
 		$store = $this->store(entity: new \stdClass(), rendered: ['id' => 'new-1']);
-		$this->settings->method('getObjectService')->willReturn($store);
+		$this->settings->method('getObjectService')->willReturn(value: $store);
 
 		$response = $this->controller()->survivor(token: 'Anchor123');
 
-		$this->assertSame(Http::STATUS_OK, $response->getStatus());
-		$this->assertSame(['token' => 'Anchor123', 'mergedFrom' => 'old-1', 'object' => ['id' => 'new-1']], $response->getData());
+		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
+		$this->assertSame(expected: ['token' => 'Anchor123', 'mergedFrom' => 'old-1', 'object' => ['id' => 'new-1']], actual: $response->getData());
 	}//end testAMergedCaseAccessLinkFindsTheSurvivor()
 
 	/**
@@ -385,7 +385,7 @@ class PublicCaseSurvivorControllerTest extends TestCase {
 		$this->merges->expects($this->never())->method('resolveSurvivor');
 
 		$this->accessLinkOnly(link: $this->link(subjectType: 'object', password: true));
-		$this->assertSame(Http::STATUS_NOT_FOUND, $this->controller()->survivor(token: 'Anchor123')->getStatus());
+		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $this->controller()->survivor(token: 'Anchor123')->getStatus());
 	}//end testAPasswordProtectedLinkIsNotFound()
 
 	/**
@@ -399,7 +399,7 @@ class PublicCaseSurvivorControllerTest extends TestCase {
 		$this->merges->expects($this->never())->method('resolveSurvivor');
 
 		$this->accessLinkOnly(link: $this->link(subjectType: 'view', password: false));
-		$this->assertSame(Http::STATUS_NOT_FOUND, $this->controller()->survivor(token: 'Anchor123')->getStatus());
+		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $this->controller()->survivor(token: 'Anchor123')->getStatus());
 	}//end testAViewLinkIsNotFound()
 
 	/**
