@@ -190,6 +190,8 @@ class SeedVerwerkingsactiviteiten implements IRepairStep {
 	 * @param array<string, mixed> $definition A catalogue definition with a code.
 	 *
 	 * @return string `created` or `updated`.
+	 *
+	 * @psalm-return 'created'|'updated'
 	 */
 	private function seedOne(object $mapper, array $definition): string {
 		$code = (string)($definition['code'] ?? '');

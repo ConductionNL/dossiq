@@ -168,7 +168,7 @@ class QuotaGate implements QuotaGateInterface {
 		}
 
 		$limit     = (int)$before['limit'];
-		$softLimit = (int)floor($limit * ((int)($before['softLimitWarningPercent'] ?? 80) / 100.0));
+		$softLimit = (int)floor((float)$limit * ((float)(int)($before['softLimitWarningPercent'] ?? 80) / 100.0));
 		$previous  = (int)($before['currentUsage'] ?? 0);
 		if ($previous >= $softLimit || $result['currentUsage'] < $softLimit) {
 			return;

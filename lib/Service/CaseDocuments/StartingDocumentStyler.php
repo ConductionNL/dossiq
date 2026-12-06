@@ -254,14 +254,14 @@ class StartingDocumentStyler {
 			static function (array $match) use ($oldRatio, $newRatio): string {
 				$width = (int)$match[2];
 				$height = (int)$match[3];
-				if ($height === 0 || abs(($width / $height) - $oldRatio) > ($oldRatio * 0.02)) {
+				if ($height === 0 || abs(((float)$width / (float)$height) - $oldRatio) > ($oldRatio * 0.02)) {
 					return $match[0];
 				}
 
 				// A wider logo keeps the box's width, a taller one its height.
-				$fitted = [(int)round($height * $newRatio), $height];
+				$fitted = [(int)round((float)$height * $newRatio), $height];
 				if ($newRatio >= $oldRatio) {
-					$fitted = [$width, (int)round($width / $newRatio)];
+					$fitted = [$width, (int)round((float)$width / $newRatio)];
 				}
 
 				[$width, $height] = $fitted;

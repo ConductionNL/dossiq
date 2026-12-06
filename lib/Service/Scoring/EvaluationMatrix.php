@@ -324,7 +324,7 @@ class EvaluationMatrix {
 			return null;
 		}
 
-		$average = (array_sum($numbers) / count($numbers));
+		$average = ((float)array_sum($numbers) / (float)count($numbers));
 		if ($precision === null) {
 			return $average;
 		}

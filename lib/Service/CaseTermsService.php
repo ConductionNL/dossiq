@@ -486,7 +486,7 @@ class CaseTermsService implements CaseTermsServiceInterface {
 	private function progressByPhases(array $phases, int $consumed): int {
 		$byPhases = $consumed;
 		if ($phases['total'] > 0) {
-			$byPhases = (int)round((($phases['done'] / $phases['total']) * 100.0));
+			$byPhases = (int)round((((float)$phases['done'] / (float)$phases['total']) * 100.0));
 		}
 
 		return $byPhases;
@@ -615,7 +615,7 @@ class CaseTermsService implements CaseTermsServiceInterface {
 			return 0;
 		}
 
-		return max(0, min(100, (int)round(((($gone / $span)) * 100.0))));
+		return max(0, min(100, (int)round(((((float)$gone / (float)$span)) * 100.0))));
 	}//end consumedPercent()
 
 	/**

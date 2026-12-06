@@ -190,13 +190,13 @@ class ReportViews {
 		foreach ($caseTypes as $caseType) {
 			$count        = (int)($caseType['transitionCount'] ?? 0);
 			$totalCases  += (int)($caseType['caseVolume'] ?? 0);
-			$weighted    += ((float)($caseType['reworkPercent'] ?? 0) * $count);
+			$weighted    += ((float)($caseType['reworkPercent'] ?? 0) * (float)$count);
 			$transitions += $count;
 		}
 
 		$rework = 0.0;
 		if ($transitions > 0) {
-			$rework = (round(($weighted / $transitions) * 10.0) / 10.0);
+			$rework = (round(((float)$weighted / (float)$transitions) * 10.0) / 10.0);
 		}
 
 		return ['totalCases' => $totalCases, 'rework' => $rework];

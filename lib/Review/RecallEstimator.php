@@ -123,13 +123,13 @@ class RecallEstimator {
 		}
 
 		$upper = $this->upperBound(k: $inputs['k'], n: $inputs['n'], confidence: $inputs['confidence']);
-		$elusion = ($inputs['k'] / $inputs['n']);
+		$elusion = ((float)$inputs['k'] / (float)$inputs['n']);
 
 		return [
 			'elusion' => $elusion,
 			'elusionUpper' => $upper,
-			'estimate' => self::recall(found: $found, missed: ($elusion * $nullSetSize)),
-			'lowerBound' => self::recall(found: $found, missed: ($upper * $nullSetSize)),
+			'estimate' => self::recall(found: $found, missed: ($elusion * (float)$nullSetSize)),
+			'lowerBound' => self::recall(found: $found, missed: ($upper * (float)$nullSetSize)),
 		];
 	}//end bounds()
 
@@ -142,12 +142,12 @@ class RecallEstimator {
 	 * @return float The recall.
 	 */
 	private static function recall(int $found, float $missed): float {
-		$total = ($found + $missed);
+		$total = ((float)$found + $missed);
 		if ($total <= 0.0) {
 			return 1.0;
 		}
 
-		return ($found / $total);
+		return ((float)$found / $total);
 	}//end recall()
 
 	/**
@@ -177,7 +177,7 @@ class RecallEstimator {
 				$logChoose += (log($n - $i + 1) - log($i));
 			}
 
-			$sum += exp($logChoose + ($i * $logP) + (($n - $i) * $logQ));
+			$sum += exp($logChoose + ((float)$i * $logP) + ((float)($n - $i) * $logQ));
 		}
 
 		return min(1.0, $sum);

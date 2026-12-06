@@ -313,7 +313,7 @@ class DwellTimeAnalyzer {
 			return $this->clock->hoursBetween(from: $enteredAt, to: $exitedAt);
 		}
 
-		$wall = (($exitedAt->getTimestamp() - $enteredAt->getTimestamp()) / 3600.0);
+		$wall = ((float)($exitedAt->getTimestamp() - $enteredAt->getTimestamp()) / 3600.0);
 		if ($wall < 0.0) {
 			return ['workingHours' => 0.0, 'wallHours' => 0.0];
 		}
@@ -436,10 +436,10 @@ class DwellTimeAnalyzer {
 			'visitCount' => $count,
 			'medianWorkingHours' => round(self::percentile(sorted: $workingHours, percentile: 50.0), 1),
 			'p90WorkingHours' => round(self::percentile(sorted: $workingHours, percentile: 90.0), 1),
-			'meanWorkingHours' => round((array_sum($workingHours) / $count), 1),
+			'meanWorkingHours' => round(((float)array_sum($workingHours) / (float)$count), 1),
 			'medianHours' => round(self::percentile(sorted: $wallHours, percentile: 50.0), 1),
 			'p90Hours' => round(self::percentile(sorted: $wallHours, percentile: 90.0), 1),
-			'meanHours' => round((array_sum($wallHours) / $count), 1),
+			'meanHours' => round(((float)array_sum($wallHours) / (float)$count), 1),
 		];
 	}//end summarise()
 
@@ -546,7 +546,7 @@ class DwellTimeAnalyzer {
 			return $sorted[0];
 		}
 
-		$rank = (int)ceil(($percentile / 100.0) * $count);
+		$rank = (int)ceil(((float)$percentile / 100.0) * (float)$count);
 		$rank = max(1, min($count, $rank));
 
 		return $sorted[($rank - 1)];

@@ -99,7 +99,7 @@ final class SupervisionPlanProgress {
 			'breakdown'     => self::breakdown(rows: $shown),
 			'completed'     => $completed,
 			'cancelled'     => $cancelled,
-			'remaining'     => max(0, $scheduled - $completed - $cancelled),
+			'remaining'     => max(0, (int)$scheduled - (int)$completed - (int)$cancelled),
 			'completion'    => self::percent(part: $completed, whole: $scheduled),
 			'capacityHours' => $capacity,
 			'demandHours'   => $demand,
@@ -172,7 +172,7 @@ final class SupervisionPlanProgress {
 					'profile'       => (string)($frequency['profile'] ?? ''),
 					'objects'       => $objects,
 					'visitsPerYear' => $visits,
-					'demand'        => (int)ceil($objects * $visits),
+					'demand'        => (int)ceil((float)$objects * $visits),
 				];
 			}
 		}
@@ -278,7 +278,7 @@ final class SupervisionPlanProgress {
 		$demand = 0;
 		foreach ($rows as $row) {
 			if (is_array($row) === true) {
-				$demand += (int)ceil(max(0, (int)($row['objects'] ?? 0)) * max(0.0, (float)($row['visitsPerYear'] ?? 0)));
+				$demand += (int)ceil((float)max(0, (int)($row['objects'] ?? 0)) * max(0.0, (float)($row['visitsPerYear'] ?? 0)));
 			}
 		}
 
@@ -346,7 +346,7 @@ final class SupervisionPlanProgress {
 			'inspectors'  => self::inspectorsOf(inspections: $inspections),
 			'label'       => $completed.' of '.$planned,
 			'demand'      => $demand,
-			'demandHours' => $demand * max(0.0, (float)($category['hoursPerInspection'] ?? 0)),
+			'demandHours' => (float)$demand * max(0.0, (float)($category['hoursPerInspection'] ?? 0)),
 		];
 	}//end categoryRow()
 

@@ -241,7 +241,8 @@ class SupervisionPlannedMap {
 		foreach (array_keys($centres) as $c) {
 			$members = ($membersOf[$c] ?? []);
 			if ($members !== []) {
-				$centres[$c] = [array_sum(array_column($members, 'lat')) / count($members), array_sum(array_column($members, 'lng')) / count($members)];
+				$size = (float)count($members);
+				$centres[$c] = [(float)array_sum(array_column($members, 'lat')) / $size, (float)array_sum(array_column($members, 'lng')) / $size];
 			}
 		}
 
@@ -340,7 +341,7 @@ class SupervisionPlannedMap {
 	private function kilometres(float $lat1, float $lng1, float $lat2, float $lng2): float {
 		$dLat = deg2rad($lat2 - $lat1);
 		$dLng = deg2rad($lng2 - $lng1);
-		$a    = (sin($dLat / 2) ** 2) + (cos(deg2rad($lat1)) * cos(deg2rad($lat2)) * (sin($dLng / 2) ** 2));
+		$a    = (sin($dLat / 2.0) ** 2.0) + (cos(deg2rad($lat1)) * cos(deg2rad($lat2)) * (sin($dLng / 2.0) ** 2.0));
 
 		return 6371.0 * 2.0 * atan2(sqrt($a), sqrt(1.0 - $a));
 	}//end kilometres()

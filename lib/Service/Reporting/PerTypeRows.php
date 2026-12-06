@@ -117,7 +117,7 @@ class PerTypeRows {
 
 		$count = count($durations);
 		if ($count > 0) {
-			$avg = round(array_sum($durations) / $count, 1);
+			$avg = round((float)array_sum($durations) / (float)$count, 1);
 		}
 
 		return $avg;
