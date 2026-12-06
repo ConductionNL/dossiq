@@ -8,7 +8,8 @@
  * AppHost `GenericDashboardController` this class used to subclass, but is
  * implemented locally against OCP only. The two dossiq-specific PWA asset
  * endpoints (`serviceWorker()` / `webManifest()`) — required by the
- * mobiel-inspectie-offline Progressive Web App — remain bespoke here.
+ * mobiel-inspectie-offline Progressive Web App — remain bespoke here, in the
+ * `Support\PublicEntryPoints` trait beside the public-page route.
  *
  * ⚠️ DO NOT "simplify" this back into a subclass of the AppHost generic, and do
  * not `use`-import an OpenRegister class here. Nextcloud's router
@@ -40,23 +41,18 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller;
 
-use OCA\Dossiq\Controller\Support\PublicAssetDownloads;
+use OCA\Dossiq\Controller\Support\PublicEntryPoints;
 use OCA\Dossiq\Controller\Support\SurfaceLoadEvents;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Service\Settings\MenuLayout;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
-use OCP\AppFramework\Http\Attribute\PublicPage;
-use OCP\AppFramework\Http\DataDownloadResponse;
-use OCP\AppFramework\Http\Response;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\IAppConfig;
 use OCP\IRequest;
 use Psr\Container\ContainerInterface;
-use Throwable;
 
 /**
  * Controller for the main Dossiq dashboard page plus the PWA assets.
@@ -66,6 +62,7 @@ use Throwable;
  * @spec openspec/changes/archive/2026-06-16-adopt-apphost/tasks.md#task-2.1
  */
 class DashboardController extends Controller {
+	use PublicEntryPoints;
 
 	/**
 	 * App-config key, and the initial-state key it is served under.
@@ -110,13 +107,6 @@ class DashboardController extends Controller {
 	private const FEATURES_JSON = __DIR__ . '/../../docs/features.json';
 
 	/**
-	 * The bundled PWA assets as downloads.
-	 *
-	 * @var PublicAssetDownloads
-	 */
-	private readonly PublicAssetDownloads $assets;
-
-	/**
 	 * Constructor.
 	 *
 	 * Supplies the dossiq app id so Nextcloud's DI can auto-wire this
@@ -138,7 +128,6 @@ class DashboardController extends Controller {
 		private readonly ?ContainerInterface $container = null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->assets = new PublicAssetDownloads();
 	}//end __construct()
 
 	/**
@@ -170,66 +159,6 @@ class DashboardController extends Controller {
 	public function catchAll(): TemplateResponse {
 		return $this->page();
 	}//end catchAll()
-
-	/**
-	 * Serve a page the manifest declares public, to a visitor with or without a session.
-	 *
-	 * `dashboard#publicPage` on `/public/{path}` (OpenRegister AppHost
-	 * `Routes::standardWithPublicPages()`). OpenRegister's PublicPageResolver
-	 * reads dossiq's bundled manifest: a page with `config.mode: "public"`
-	 * under a `/public/` route (the citizen status page) gets the public
-	 * shell; any other path gets the login, or the app for a signed-in user.
-	 * The resolver is looked up by name for the reason this class does not
-	 * extend the AppHost generic: an OpenRegister class must not be loaded
-	 * here when OpenRegister is absent, and then nothing is public.
-	 *
-	 * @param string $path The path under `/public/`, without the prefix.
-	 *
-	 * @return Response The public shell, the ordinary shell, the login redirect, or a 404.
-	 *
-	 * @spec openspec/specs/case-management/spec.md#requirement-the-public-status-page-opens-without-a-session-req-cm-84
-	 */
-	#[PublicPage]
-	#[NoCSRFRequired]
-	#[AnonRateLimit(limit: 60, period: 60)]
-	public function publicPage(string $path = ''): Response {
-		$resolver = $this->publicPageResolver();
-		if ($resolver === null) {
-			return new TemplateResponse('core', '404', [], TemplateResponse::RENDER_AS_GUEST);
-		}
-
-		$wanted = '/public/' . ltrim($path, '/');
-		if ($resolver->isDeclared($this->appName, $wanted) === true) {
-			$this->initialState->provideInitialState('public_page', true);
-
-			return $resolver->publicShell($this->appName);
-		}
-
-		$answer = $resolver->respond($this->appName, $wanted);
-		if ($answer instanceof Response) {
-			return $answer;
-		}
-
-		return $this->page();
-	}//end publicPage()
-
-	/**
-	 * OpenRegister's public-page resolver, or null when OpenRegister cannot provide one.
-	 *
-	 * @return object|null The resolver.
-	 */
-	private function publicPageResolver(): ?object {
-		$class = 'OCA\OpenRegister\AppHost\Service\PublicPageResolver';
-		if ($this->container === null || class_exists($class) === false) {
-			return null;
-		}
-
-		try {
-			return $this->container->get($class);
-		} catch (Throwable) {
-			return null;
-		}
-	}//end publicPageResolver()
 
 	/**
 	 * Build the `index` TemplateResponse.
@@ -355,58 +284,4 @@ class DashboardController extends Controller {
 
 		return array_values(array_filter($decoded, 'is_array'));
 	}//end roadmapFeatures()
-
-	/**
-	 * Serve the mobiel-inspectie-offline Service Worker script.
-	 *
-	 * Served from the app scope root with the `Service-Worker-Allowed` header
-	 * so the worker may control the whole `/apps/dossiq/` scope. Public +
-	 * no-CSRF because the worker must register before the user is interactive
-	 * and runs without the SPA's request context.
-	 *
-	 * ⚠️ THE CSP ON THIS RESPONSE IS LOAD-BEARING. A Service Worker inherits
-	 * the Content-Security-Policy of its OWN script response, not the one on
-	 * the page that registered it. Nextcloud's default for a controller
-	 * response is an EmptyContentSecurityPolicy — `default-src 'none'` with no
-	 * `connect-src` — under which EVERY `fetch()` the worker makes is blocked
-	 * and rejects with `TypeError: Failed to fetch`. Measured on a Nextcloud
-	 * 32 instance: with the default policy, `fetch(request)`,
-	 * `fetch(request.url)` and `fetch(url, {mode: 'same-origin'})` all threw
-	 * inside the worker, so both strategies in `public/service-worker.js`
-	 * (`cacheFirst` / `networkFirst`) could never populate a cache and always
-	 * fell through to `Response.error()`. Any request the worker claimed with
-	 * `respondWith()` was therefore guaranteed to fail in the page.
-	 *
-	 * Rate-limit rationale: PWA assets — the browser fetches these on install
-	 * and on every update check, so the ceiling only exists to stop them being
-	 * used as a load generator. No credential, so no brute-force counter.
-	 *
-	 * @return DataDownloadResponse The service-worker JavaScript.
-	 *
-	 * @spec openspec/specs/mobiel-inspectie-offline/spec.md#requirement-offline-daily-planning-synchronization
-	 *
-	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
-	 */
-	#[NoCSRFRequired]
-	#[PublicPage]
-	#[AnonRateLimit(limit: 240, period: 60)]
-	public function serviceWorker(): DataDownloadResponse {
-		return $this->assets->serviceWorker();
-	}//end serviceWorker()
-
-	/**
-	 * Serve the PWA web app manifest.
-	 *
-	 * @return DataDownloadResponse The web app manifest JSON.
-	 *
-	 * @spec openspec/specs/mobiel-inspectie-offline/spec.md#requirement-offline-daily-planning-synchronization
-	 *
-	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
-	 */
-	#[NoCSRFRequired]
-	#[PublicPage]
-	#[AnonRateLimit(limit: 240, period: 60)]
-	public function webManifest(): DataDownloadResponse {
-		return $this->assets->webManifest();
-	}//end webManifest()
 }//end class
