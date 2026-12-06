@@ -54,11 +54,11 @@ function control(name) {
 	})
 }
 
+vi.mock('@conduction/nextcloud-vue', async () => ({ CnDialog: (await import('./helpers/ncFormStubs.js')).ncFormStubs().CnDialog }))
 vi.mock('@nextcloud/vue', () => ({
 	NcButton: control('NcButton'),
 	NcEmptyContent: control('NcEmptyContent'),
 	NcLoadingIcon: control('NcLoadingIcon'),
-	NcModal: control('NcModal'),
 }))
 vi.mock('vue-material-design-icons/History.vue', () => ({
 	default: control('History'),
@@ -121,7 +121,7 @@ describe('VersionHistoryPanel actions', () => {
 		const wrapper = mount(VersionHistoryPanel, { props: { open: true, row } })
 		await flushPromises()
 
-		wrapper.findComponent({ name: 'NcModal' }).vm.$emit('close')
+		wrapper.findComponent({ name: 'CnDialog' }).vm.$emit('closing')
 
 		expect(wrapper.emitted('close')).toHaveLength(1)
 	})

@@ -60,10 +60,10 @@ function control(name) {
 	})
 }
 
+vi.mock('@conduction/nextcloud-vue', async (importOriginal) => ({ ...(await importOriginal()), CnIntegrationWidget: { name: 'CnIntegrationWidget', render: () => null }, CnDialog: (await import('./helpers/ncFormStubs.js')).ncFormStubs().CnDialog }))
 vi.mock('@nextcloud/vue', () => ({
 	NcButton: control('NcButton'),
 	NcEmptyContent: control('NcEmptyContent'),
-	NcModal: control('NcModal'),
 	NcProgressBar: control('NcProgressBar'),
 	NcSelect: control('NcSelect'),
 	NcTextArea: control('NcTextArea'),
@@ -192,7 +192,7 @@ describe('DocumentMetadataDialog controls', () => {
 			.find((c) => c.attributes('data-testid') !== 'document-properties-save')
 
 		cancel.vm.$emit('click')
-		wrapper.findComponent({ name: 'NcModal' }).vm.$emit('close')
+		wrapper.findComponent({ name: 'CnDialog' }).vm.$emit('closing')
 
 		expect(wrapper.emitted('close')).toHaveLength(2)
 		expect(mockPost).not.toHaveBeenCalled()
