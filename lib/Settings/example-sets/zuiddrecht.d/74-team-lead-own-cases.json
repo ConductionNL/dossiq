@@ -1,5 +1,5 @@
 {
-	"$comment": "The team lead's own open cases, as the department page's 'My cases' card (board LpDepartment) lists them: four environmental permits assigned to Marieke Jansen, due today, tomorrow, in three days and in sixteen days, in progress, in decision making and received. Each start date is its deadline minus the case type's 56-day term, so the computed deadline agrees with the declared one.",
+	"$comment": "The team lead's own open cases, as the department page's 'My cases' card (board LpDepartment) lists them: four environmental permits assigned to Marieke Jansen, due today, tomorrow, in three days and in sixteen days, in progress, in decision making and received. Each start date is its deadline minus the case type's 56-day term, so the computed deadline agrees with the declared one. The assignee is the demo account `marieke` (Marieke Jansen, the team lead whose page this is), which launchpad's demo seed creates: she is no cast person, and cast key `marieke` is Marieke Visser of Functioneel beheer.",
 	"objects": [
 		{
 			"key": "teamleider-kapvergunning-lindes-lindelaan",
@@ -38,7 +38,7 @@
 				"status": "{{lookup:status}}",
 				"intakeChannel": "website",
 				"confidentiality": "intern",
-				"assignee": "{{cast:marieke.uid}}",
+				"assignee": "marieke",
 				"assignedGroup": "zuiddrecht-vergunningen",
 				"startDate": "{{date:-56}}",
 				"deadline": "{{date:0}}",
@@ -111,7 +111,7 @@
 				"status": "{{lookup:status}}",
 				"intakeChannel": "website",
 				"confidentiality": "intern",
-				"assignee": "{{cast:marieke.uid}}",
+				"assignee": "marieke",
 				"assignedGroup": "zuiddrecht-vergunningen",
 				"startDate": "{{date:-55}}",
 				"deadline": "{{date:1}}",
@@ -181,7 +181,7 @@
 				"status": "{{lookup:status}}",
 				"intakeChannel": "website",
 				"confidentiality": "intern",
-				"assignee": "{{cast:marieke.uid}}",
+				"assignee": "marieke",
 				"assignedGroup": "zuiddrecht-vergunningen",
 				"startDate": "{{date:-53}}",
 				"deadline": "{{date:3}}",
@@ -240,7 +240,7 @@
 				"status": "{{lookup:status}}",
 				"intakeChannel": "website",
 				"confidentiality": "intern",
-				"assignee": "{{cast:marieke.uid}}",
+				"assignee": "marieke",
 				"assignedGroup": "zuiddrecht-vergunningen",
 				"startDate": "{{date:-40}}",
 				"deadline": "{{date:16}}",
