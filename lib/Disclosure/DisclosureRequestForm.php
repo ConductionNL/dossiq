@@ -83,7 +83,7 @@ class DisclosureRequestForm {
 	/**
 	 * The words a resident reads for each requester kind, lowercased, to the
 	 * value the case keeps. The portal shows these as the labels of the
-	 * choices (CitizenManifest::WOO_OPTIONS).
+	 * choices (DisclosureRequestPortalForm::OPTIONS).
 	 */
 	private const REQUESTER_WORDS = [
 		'inwoner' => 'burger',

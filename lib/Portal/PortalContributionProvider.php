@@ -107,15 +107,6 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 	public const SUPPLIER_REPLY_ACTION = 'replyToSupplierMessage';
 
 	/**
-	 * What a supplier may attach: what a resident may ({@see PortalConversation::ATTACHMENTS_FIELD}).
-	 *
-	 * @var array<string, mixed>
-	 *
-	 * @spec openspec/changes/archive/2026-11-29-supplier-portal-reads-its-collections/specs/supplier-portal/spec.md
-	 */
-	private const SUPPLIER_ATTACHMENTS_FIELD = PortalConversation::ATTACHMENTS_FIELD;
-
-	/**
 	 * What the citizen inbox projects, and where it keeps what portaliq's
 	 * inbox shows.
 	 *
@@ -382,38 +373,6 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 		'verzoeken' => 'Verzoeken van uw bedrijf',
 		'lopendeZaken' => 'Lopende zaken van uw bedrijf',
 		SharedCaseCollection::ID => 'Gedeelde zaken',
-	];
-
-	/**
-	 * The supplier's record collections, by id: each scoped by `supplierRef`
-	 * and listable, in the order portaliq shows them.
-	 *
-	 * @var array<string, array{schema: string, label: string}>
-	 */
-	private const SUPPLIER_COLLECTIONS = [
-		'tenders' => [
-			'schema' => 'supplierTender',
-			'label' => 'Aanbestedingen',
-		],
-		'contracts' => [
-			'schema' => 'supplierContract',
-			'label' => 'Contracten',
-		],
-		'invoices' => [
-			'schema' => 'caseSupplierInvoice',
-			'label' => 'Facturen',
-		],
-		// The supplier's own performance figures. `supplierKpi`
-		// shipped with the portal's schema foundation and no
-		// surface, so an instance computed a supplier's payment
-		// record and showed it to nobody, least of all the
-		// supplier it was about. Scoped by `supplierRef` like
-		// every collection here, so a supplier reads their own
-		// row and no one else's.
-		'performance' => [
-			'schema' => 'supplierKpi',
-			'label' => 'Prestaties',
-		],
 	];
 
 	/**
@@ -759,7 +718,7 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 		$audience = ($subject['audience'] ?? '');
 
 		return match ($audience) {
-			'supplier' => $this->supplierContribution(),
+			'supplier' => (new SupplierPortalContribution(pages: $this->pages))->contribution(),
 			'citizen', 'client' => $this->citizenContribution(),
 			// A COMPANY ON A MUNICIPAL PORTAL: the resident's manifest, worded for
 			// a company (site-business-and-authorisation D1). A portal that keeps
@@ -771,139 +730,6 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 			default => null,
 		};
 	}//end getContribution()
-
-	/**
-	 * Manifest for the `supplier` audience (unchanged from the v1 provider).
-	 *
-	 * The supplier's tenders, contracts, invoices, performance figures and
-	 * message inbox, all scoped by the DEFAULT subjectRef == the record's
-	 * `supplierRef`. Portaliq reads
-	 * them RBAC-scoped to the subject; Dossiq exposes no portal endpoints of
-	 * its own here.
-	 *
-	 * @return array<string, mixed> The supplier manifest.
-	 *
-	 * @spec openspec/changes/archive/2026-09-09-move-portals-to-portaliq/tasks.md#T1
-	 * @spec openspec/specs/portal-contribution/spec.md#requirement-req-portal-005-an-inbox-collection-must-name-the-fields-that-carry-its-message
-	 */
-	private function supplierContribution(): array {
-		$contribution = [
-			'label' => self::SUPPLIER_GROUP,
-			'collections' => $this->supplierCollections(),
-			'actions' => [$this->supplierReplyAction()],
-			'notifications' => ['tenderPublished', 'contractExpiring', 'invoiceDue'],
-		];
-		// A COMPANY THAT SIGNS IN WITH eHERKENNING GETS `supplier` from
-		// portaliq's preset, and follows its own permit case there too. The
-		// case collection is the resident's declaration, scoped by the same
-		// `portalSubject`, so a company reads only what it filed itself
-		// (portal-case-list-declarations D1).
-		$contribution['collections'][] = (new CitizenManifest())->caseCollection();
-		$contribution['pages'] = $this->pages->forCollections(
-			collections: $contribution['collections'],
-			actions: $contribution['actions'],
-			group: self::SUPPLIER_GROUP
-		);
-
-		return $contribution;
-
-	}//end supplierContribution()
-
-	/**
-	 * The supplier's record collections, then its message inbox.
-	 *
-	 * @return array<int, array<string, mixed>>
-	 *
-	 * @spec openspec/changes/archive/2026-09-09-move-portals-to-portaliq/tasks.md#T1
-	 */
-	private function supplierCollections(): array {
-		$collections = [];
-		foreach (self::SUPPLIER_COLLECTIONS as $id => $collection) {
-			$collections[] = [
-				'id' => $id,
-				'register' => self::REGISTER,
-				'schema' => $collection['schema'],
-				'scopeField' => 'supplierRef',
-				'label' => $collection['label'],
-				'listable' => true,
-			];
-		}
-
-		$collections[] = $this->supplierInbox();
-
-		return $collections;
-
-	}//end supplierCollections()
-
-	/**
-	 * The supplier's message inbox, scoped by `supplierRef`.
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @spec openspec/specs/portal-contribution/spec.md#requirement-req-portal-005-an-inbox-collection-must-name-the-fields-that-carry-its-message
-	 */
-	private function supplierInbox(): array {
-		return [
-			'id' => 'messages',
-			'kind' => 'inbox',
-			'register' => self::REGISTER,
-			'schema' => 'supplierMessage',
-			'scopeField' => 'supplierRef',
-			'label' => 'Berichten',
-			'listable' => true,
-			// The inbox reads its own names (portaliq#702). Mark-read
-			// writes the time to `readAt`'s field; without it a
-			// supplier's message stayed unread forever.
-			'messageFields' => [
-				'receivedAt' => 'sentAt',
-				'readAt' => 'readByRecipientAt',
-				'attachments' => 'attachmentRefs',
-			],
-			// A supplier answers a message as a resident does in the berichtenbox.
-			'reply' => [
-				'action' => self::SUPPLIER_REPLY_ACTION,
-				'subjectFrom' => 'subject',
-			],
-		];
-
-	}//end supplierInbox()
-
-	/**
-	 * The supplier's reply: a `supplierMessage` from the supplier to the buyer.
-	 *
-	 * Scoped by `supplierRef`, so portaliq stamps the signed-in supplier and
-	 * no supplier writes as another. The `direction` is the server's, so a
-	 * reply never arrives dressed as the buyer's message. `caseRef` is not
-	 * whitelisted: no supplier collection can guard the case it names.
-	 * `sentAt` is the server's moment of the reply (portaliq's
-	 * `createdAtField`), so the buyer reads when the supplier wrote; the live
-	 * pass of 29 Nov 2026 stored replies without it.
-	 *
-	 * @return array<string, mixed> The action.
-	 *
-	 * @spec openspec/changes/archive/2026-11-29-supplier-portal-reads-its-collections/specs/supplier-portal/spec.md
-	 * @spec openspec/changes/archive/2026-11-29-supplier-portal-reads-its-collections/tasks.md#3
-	 */
-	private function supplierReplyAction(): array {
-		return [
-			'id' => self::SUPPLIER_REPLY_ACTION,
-			'type' => 'create',
-			'label' => 'Antwoorden',
-			'register' => self::REGISTER,
-			'schema' => 'supplierMessage',
-			'scopeField' => 'supplierRef',
-			'fields' => ['subject', 'body', 'attachmentRefs'],
-			'defaults' => ['direction' => 'inbound'],
-			'createdAtField' => 'sentAt',
-			'requiredFields' => ['body'],
-			'fieldConfigs' => [
-				'subject' => ['label' => 'Onderwerp'],
-				'body' => ['label' => 'Uw bericht', 'size' => 'large'],
-				'attachmentRefs' => self::SUPPLIER_ATTACHMENTS_FIELD,
-			],
-		];
-
-	}//end supplierReplyAction()
 
 	/**
 	 * Manifest for the `citizen` audience (the 'Mijn gemeente' portal).
