@@ -357,7 +357,9 @@ class OneDateWritePathRoundTripTest extends TestCase {
 				$register = $options->target->register;
 				$schema = $options->target->schema;
 				$uuid = $options->uuid;
-				if ($schema === 'adviesAanvraag') {
+				// The request's own save carries the deadline; the decision
+				// reference is patched on afterwards and is not that write.
+				if ($schema === 'adviesAanvraag' && $captured === []) {
 					$captured = $object;
 				}
 
