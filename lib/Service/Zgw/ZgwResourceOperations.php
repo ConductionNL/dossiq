@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+ * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use OCP\IRequest;
  * Answers the five generic operations on a ZGW resource: it reads the mapping, refuses when the
  * store or the mapping is missing, and hands the request to the part that lists, shows, writes or deletes.
  *
- * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+ * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
  */
 class ZgwResourceOperations {
 
@@ -60,7 +60,7 @@ class ZgwResourceOperations {
 	 *
 	 * @return ZgwBusinessRulesServiceInterface
 	 *
-	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+	 * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
 	 */
 	public function rules(): ZgwBusinessRulesServiceInterface {
 		return $this->parts->rules();

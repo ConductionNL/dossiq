@@ -197,7 +197,7 @@ class ZrcWriteParts {
 	 *
 	 * @return ZgwParentStateResolver
 	 *
-	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+	 * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
 	 */
 	public function parentState(): ZgwParentStateResolver {
 		return $this->parentState ??= new ZgwParentStateResolver(
@@ -246,7 +246,7 @@ class ZrcWriteParts {
 	 *
 	 * @return ZrcCaseParts
 	 *
-	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+	 * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
 	 */
 	public function caseParts(): ZrcCaseParts {
 		return $this->caseParts;

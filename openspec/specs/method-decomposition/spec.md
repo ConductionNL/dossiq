@@ -12,8 +12,8 @@ Keep every method in `lib/` within PHPMD's complexity thresholds (`phpmd.xml`: c
 NPath 200, method length 100, class length 1000, class complexity 50, coupling 13) without suppressing
 the finding, and refactor toward that without changing any external behaviour. The ZGW REST surface
 (ZRC, ZTC, BRC, DRC, AC and their rules services) was the bulk of the original 152 suppressions; on
-5 Dec 2026 it carries none at method level, and the only class-level ones left in it are on the shared
-ZGW service (`lib/Service/ZgwService.php`).
+5 Dec 2026 it carries none at method level, and since 6 Dec 2026 none at class level either: the shared
+ZGW service (`lib/Service/ZgwService.php`) is split by concern and no ZGW class crosses the coupling limit.
 
 ## Requirements
 
@@ -30,20 +30,24 @@ class named by what it does) instead.
 - THEN none is found
 - AND `composer phpmd` reports no finding
 
-### Requirement: REQ-DECOMP-02 The shared ZGW service is the only class-level exception on the ZGW surface
+### Requirement: REQ-DECOMP-02 The shared ZGW service is split by concern
 
 The ZGW controllers (`ZrcController`, `ZtcController`, `BrcController`, `DrcController`, `AcController`),
 the rules services (`ZgwZrcRulesService`, `ZgwZtcRulesService`, `ZgwBrcRulesService`, `ZgwDrcRulesService`,
-`ZgwBusinessRulesService`, `ZgwRulesBase`) and the repair step `LoadDefaultZgwMappings` MUST carry no
-`@SuppressWarnings(PHPMD.*)`. `ZgwService` MAY carry its class-level CouplingBetweenObjects,
-ExcessiveClassLength, ExcessiveClassComplexity, TooManyMethods and TooManyPublicMethods suppressions
-until the change `zgw-service-split-by-concern` removes them.
+`ZgwBusinessRulesService`, `ZgwRulesBase`), the repair step `LoadDefaultZgwMappings` and
+`lib/Service/ZgwService.php` MUST carry no `@SuppressWarnings(PHPMD.*)`. Callers MUST depend on the
+narrow interface for the concern they use (request parts, consumer access, mapping, resource
+operations, parent state) instead of the whole shared service.
 
-#### Scenario: the ZGW surface is clean but for the shared service
+#### Scenario: no class-level suppression on the ZGW surface
 - GIVEN `development`
-- WHEN PHPMD runs on the files named above with `phpmd.xml`
+- WHEN PHPMD runs on the files named above with `phpmd.xml` and every suppression removed
 - THEN it reports no finding
-- AND the only `@SuppressWarnings(PHPMD.*)` in them is on `ZgwService`
+
+#### Scenario: no behaviour change
+- GIVEN the ZGW unit suites and Newman collections green before the split
+- WHEN the split lands
+- THEN the same suites pass unchanged
 
 ### Requirement: REQ-DECOMP-03 A refactor is pinned by characterisation first
 

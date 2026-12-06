@@ -40,7 +40,7 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Service\Zgw\ZgwFieldMapping
  * @uses \OCA\Dossiq\Service\CommunicationChannel
  *
- * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+ * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
  */
 class ZgwPartsRegistrarTest extends TestCase {
 
