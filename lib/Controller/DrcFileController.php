@@ -31,8 +31,8 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Controller\Support\DrcDocumentActs;
+use OCA\Dossiq\Controller\Support\DrcDocumentDownload;
 use OCA\Dossiq\Kernel\Contracts\ZgwDocumentServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Support\MapsZgwRows;
@@ -68,7 +68,7 @@ class DrcFileController extends ZgwController {
 	private const ZGW_API = 'documenten';
 
 	/**
-	 * The act helpers (locks, the upload in parts, the download).
+	 * The act helpers (locks, the upload in parts).
 	 *
 	 * @var DrcDocumentActs
 	 */
@@ -82,7 +82,7 @@ class DrcFileController extends ZgwController {
 	 * @param ZgwServiceInterface         $zgwService The shared ZGW service.
 	 * @param IL10N                       $l10n       The localization service.
 	 * @param ZgwDocumentServiceInterface $documents  Stores and reads the document files.
-	 * @param ZgwMappingServiceInterface  $mappings   The ZGW mapping configurations, by resource key.
+	 * @param DrcDocumentDownload         $download   Answers a document's stored file.
 	 * @param LoggerInterface $logger Where a failure is written.
 	 * @param OpenRegisterBridge $openRegister Reaches OpenRegister's object store (null without OpenRegister).
 	 *
@@ -94,7 +94,7 @@ class DrcFileController extends ZgwController {
 		private readonly ZgwServiceInterface $zgwService,
 		IL10N $l10n,
 		ZgwDocumentServiceInterface $documents,
-		ZgwMappingServiceInterface $mappings,
+		private readonly DrcDocumentDownload $download,
 		private readonly LoggerInterface $logger,
 		private readonly OpenRegisterBridge $openRegister,
 	) {
@@ -104,7 +104,6 @@ class DrcFileController extends ZgwController {
 			request: $request,
 			l10n: $l10n,
 			documents: $documents,
-			mappings: $mappings,
 			logger: $logger,
 			openRegister: $openRegister
 		);
@@ -134,7 +133,7 @@ class DrcFileController extends ZgwController {
 			return $objectService;
 		}
 
-		return $this->acts->download()->download(uuid: $uuid);
+		return $this->download->download(uuid: $uuid);
 	}//end download()
 
 	/**

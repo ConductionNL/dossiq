@@ -78,7 +78,7 @@ class ZgwFieldMapping {
 	 *
 	 * @return object
 	 *
-	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+	 * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
 	 */
 	public function outboundEntity(array $mappingConfig): object {
 		return $this->entity(
@@ -96,7 +96,7 @@ class ZgwFieldMapping {
 	 *
 	 * @return object
 	 *
-	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+	 * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
 	 */
 	public function inboundEntity(array $mappingConfig): object {
 		return $this->entity(
@@ -115,7 +115,7 @@ class ZgwFieldMapping {
 	 *
 	 * @return array
 	 *
-	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+	 * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
 	 */
 	public function queryFilters(array $params, array $mappingConfig): array {
 		return (new ZgwQueryFilters())->fromQuery(params: $params, mappingConfig: $mappingConfig);
@@ -235,7 +235,7 @@ class ZgwFieldMapping {
 	 *
 	 * @return array The mapped Dutch-language data
 	 *
-	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+	 * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
 	 */
 	public function outboundFor(array $objectData, array $mappingConfig, string $baseUrl): array {
 		$mapping = $this->outboundEntity(mappingConfig: $mappingConfig);
@@ -253,7 +253,7 @@ class ZgwFieldMapping {
 	 *
 	 * @return array The mapped English-language data
 	 *
-	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+	 * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
 	 */
 	public function inboundFor(array $body, array $mappingConfig): array {
 		$mapping = $this->inboundEntity(mappingConfig: $mappingConfig);

@@ -41,6 +41,7 @@ use OCP\IRequest;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Tests\Support\ZrcControllerOver;
 
 /**
  * The collaborators ZrcController builds on first use, through its two bundles (ZrcCaseParts and
@@ -178,7 +179,7 @@ class ZrcControllerPartsTest extends TestCase {
 	 * @return ZrcController
 	 */
 	private function controller(): ZrcController {
-		return new ZrcController(
+		return ZrcControllerOver::build(
 			request: $this->createMock(originalClassName: IRequest::class),
 			zgwService: $this->createMock(originalClassName: ZgwServiceInterface::class),
 			l10n: $this->createMock(originalClassName: IL10N::class),

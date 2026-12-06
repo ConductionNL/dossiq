@@ -36,6 +36,7 @@ use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
 use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
+use OCA\Dossiq\Tests\Support\ZrcControllerOver;
 
 final class ZrcReadAccessStore {
 	/** @var mixed The find() answer, or a Throwable to throw. */
@@ -99,7 +100,7 @@ final class ZrcCaseReadAccessTest extends TestCase {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
-		return new ZrcController(
+		return ZrcControllerOver::build(
 			request: $this->createMock(IRequest::class),
 			zgwService: $zgw,
 			l10n: $l10n,

@@ -48,6 +48,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Service\Zgw\ZgwParentStateResolver;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
+use OCA\Dossiq\Tests\Support\ZrcControllerOver;
 
 /**
  * An object store fake that records what the controller asks of it.
@@ -254,7 +255,7 @@ class ZrcControllerCoverageTest extends TestCase {
 			static fn (string $text, array $params = []): string => vsprintf($text, $params)
 		);
 
-		return new ZrcController(
+		return ZrcControllerOver::build(
 			request: $this->request,
 			zgwService: $this->zgw,
 			l10n: $l10n,
@@ -317,7 +318,7 @@ class ZrcControllerCoverageTest extends TestCase {
 	 */
 	private function callLinks(string $method, array $args): mixed {
 		$controller = $this->controller();
-		$links = (new \ReflectionMethod($controller, 'caseParts'))->invoke($controller)->documentLinks();
+		$links = (new \ReflectionMethod($controller, 'writeParts'))->invoke($controller)->documentLinks();
 		return $links->$method(...$args);
 	}//end callLinks()
 
@@ -383,9 +384,9 @@ class ZrcControllerCoverageTest extends TestCase {
 		$this->resourcesOf($this->zgw)->method('rules')->willReturn($rules);
 
 		$controller = $this->controller();
-		$caseParts  = (new \ReflectionMethod($controller, 'caseParts'))->invoke($controller);
-		(new \ReflectionProperty($caseParts, 'parentState'))->setValue($caseParts, $parentState);
-		$checks = (new \ReflectionMethod($controller, 'writeParts'))->invoke($controller)->createChecks();
+		$writeParts = (new \ReflectionMethod($controller, 'writeParts'))->invoke($controller);
+		(new \ReflectionProperty($writeParts, 'parentState'))->setValue($writeParts, $parentState);
+		$checks = $writeParts->createChecks();
 		$result = $checks->rulesResult(resource: 'statussen', body: $body, mappingConfig: $mapping);
 
 		$this->assertSame(expected: ['valid' => false, 'status' => 400], actual: $result);
@@ -716,7 +717,7 @@ class ZrcControllerCoverageTest extends TestCase {
 			->with('zrc-005b: Could not get ZIO data for OIO sync: not found');
 
 		$controller = $this->controller();
-		$links = (new \ReflectionMethod($controller, 'caseParts'))->invoke($controller)->documentLinks();
+		$links = (new \ReflectionMethod($controller, 'writeParts'))->invoke($controller)->documentLinks();
 		$this->assertNull(actual: $links->getZioDataForOioSync(uuid: 'zio-1'));
 		$this->assertNull(actual: $links->getZioDataForOioSync(uuid: 'zio-1'));
 		$this->assertCount(expectedCount: 1, haystack: $this->store->finds);

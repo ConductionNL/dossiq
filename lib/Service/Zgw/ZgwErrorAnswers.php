@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+ * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use Throwable;
 /**
  * Builds the error answers of the ZGW API.
  *
- * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+ * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
  */
 class ZgwErrorAnswers {
 	/**
@@ -63,7 +63,7 @@ class ZgwErrorAnswers {
 	 *
 	 * @return array
 	 *
-	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+	 * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
 	 */
 	public function validationError(array $ruleResult): array {
 		$data = ['detail' => $ruleResult['detail']];
@@ -83,7 +83,7 @@ class ZgwErrorAnswers {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+	 * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
 	 */
 	public function unavailable(): JSONResponse {
 		return new JSONResponse(
@@ -100,7 +100,7 @@ class ZgwErrorAnswers {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+	 * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
 	 */
 	public function mappingNotFound(string $zgwApi, string $resource): JSONResponse {
 		return new JSONResponse(
@@ -118,7 +118,7 @@ class ZgwErrorAnswers {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+	 * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
 	 */
 	public function storeFailure(Throwable $error, string $operation, string $object): JSONResponse {
 		return $this->storeFailures()->respond(error: $error, operation: $operation, object: $object);
@@ -129,7 +129,7 @@ class ZgwErrorAnswers {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+	 * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
 	 */
 	public function notFound(): JSONResponse {
 		return $this->storeFailures()->notFound();

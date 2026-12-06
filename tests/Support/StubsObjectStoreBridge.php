@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+ * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use PHPUnit\Framework\MockObject\MockObject;
  * the ZGW service. A test that built its helpers over a ZgwService mock passes `bridgeOf($zgw)` as
  * `openRegister` and stubs `objectService` on it; the same ZgwService mock always gets the same bridge.
  *
- * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+ * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
  */
 trait StubsObjectStoreBridge {
 

@@ -35,7 +35,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\Zgw\ZgwResourceOperations
  * @uses \OCA\Dossiq\Service\Zgw\ZgwResourceParts
  *
- * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+ * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
  */
 class ZgwResourceOperationsFactoryTest extends TestCase {
 

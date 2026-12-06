@@ -35,6 +35,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
+use OCA\Dossiq\Tests\Support\ZrcControllerOver;
 
 /**
  * A store that records the decision search and answers its hits.
@@ -186,7 +187,7 @@ class ZrcCaseListsTest extends TestCase {
 	 * @return ZrcController
 	 */
 	private function controllerOver(ZgwService $zgw): ZrcController {
-		return new ZrcController(
+		return ZrcControllerOver::build(
 			request: $this->createMock(IRequest::class),
 			zgwService: $zgw,
 			l10n: $this->createMock(IL10N::class),

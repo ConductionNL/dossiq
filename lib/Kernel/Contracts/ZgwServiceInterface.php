@@ -96,7 +96,7 @@ interface ZgwServiceInterface {
 	 *
 	 * @return ZgwResourceOperations
 	 *
-	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+	 * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
 	 */
 	public function resources(): ZgwResourceOperations;
 
@@ -117,7 +117,7 @@ interface ZgwServiceInterface {
 	 *
 	 * @return ZgwRequestParts
 	 *
-	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+	 * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
 	 */
 	public function requestParts(): ZgwRequestParts;
 
@@ -126,7 +126,7 @@ interface ZgwServiceInterface {
 	 *
 	 * @return ZgwErrorAnswers
 	 *
-	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+	 * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
 	 */
 	public function errorAnswers(): ZgwErrorAnswers;
 
@@ -135,7 +135,7 @@ interface ZgwServiceInterface {
 	 *
 	 * @return ZgwCallerAuth
 	 *
-	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+	 * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
 	 */
 	public function callerAuth(): ZgwCallerAuth;
 
@@ -144,7 +144,7 @@ interface ZgwServiceInterface {
 	 *
 	 * @return ZgwFieldMapping
 	 *
-	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+	 * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
 	 */
 	public function fieldMapping(): ZgwFieldMapping;
 
@@ -153,7 +153,7 @@ interface ZgwServiceInterface {
 	 *
 	 * @return ZgwAuditTrail
 	 *
-	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+	 * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
 	 */
 	public function auditTrail(): ZgwAuditTrail;
 
@@ -162,7 +162,7 @@ interface ZgwServiceInterface {
 	 *
 	 * @return ZgwNotifications
 	 *
-	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+	 * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
 	 */
 	public function notifications(): ZgwNotifications;
 }//end interface
