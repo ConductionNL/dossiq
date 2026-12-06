@@ -2530,7 +2530,7 @@
           }
         },
         "icon": "FolderAccountOutline",
-        "version": "1.13.1",
+        "version": "1.13.2",
         "x-schema-org": "schema:Project",
         "x-zgw-equivalent": "Zaak",
         "x-openregister-archival": {
@@ -2654,11 +2654,13 @@
                 "inputs": [
                   {
                     "field": "resultType",
-                    "required": false
+                    "required": false,
+                    "offer": false
                   },
                   {
                     "field": "moveComment",
-                    "required": false
+                    "required": false,
+                    "offer": false
                   }
                 ]
               }
