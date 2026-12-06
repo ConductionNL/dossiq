@@ -60,7 +60,7 @@
     "@vue/compat": "^3.5.46",
     "@vueuse/core": "^15.1.0",
     "dexie": "^4.4.6",
-    "dompurify": "^3.4.17",
+    "dompurify": "^3.5.0",
     "gridstack": "^14.1.0",
     "marked": "^18.2.1",
     "pdfjs-dist": "^6.5.438",
