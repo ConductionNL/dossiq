@@ -53,6 +53,7 @@ use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Migrates besluiten from this app's `decision` schema onto decidiq's.
@@ -186,6 +187,7 @@ class BesluitMigrationService implements BesluitMigrationServiceInterface {
 	 *
 	 * @spec openspec/specs/zgw-brc/spec.md#requirement-besluiten-move-onto-decidiq-only-when-asked-req-brc-021
 	 */
+	#[Override]
 	public function migrate(bool $commit): array {
 		$blocked = $this->precondition();
 		if ($blocked !== null) {

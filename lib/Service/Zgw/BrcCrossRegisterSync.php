@@ -40,6 +40,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use Psr\Log\LoggerInterface;
+use Override;
 /**
  * The cross-register side effects of the Besluiten API.
  *
@@ -77,6 +78,7 @@ class BrcCrossRegisterSync implements BrcCrossRegisterSyncInterface {
 	 *
 	 * @spec openspec/specs/zgw-business-rules-compliance/spec.md
 	 */
+	#[Override]
 	public function syncCaseDecisionToZrc(string $caseUrl, string $decisionUrl): void {
 		$objectService = $this->openRegister->objectService();
 		if ($objectService === null) {
@@ -193,6 +195,7 @@ class BrcCrossRegisterSync implements BrcCrossRegisterSyncInterface {
 	 *
 	 * @spec openspec/specs/zgw-business-rules-compliance/spec.md
 	 */
+	#[Override]
 	public function createOioInDrc(string $decisionUrl, string $ioUrl): void {
 		$objectService = $this->openRegister->objectService();
 		if ($objectService === null) {
@@ -236,6 +239,7 @@ class BrcCrossRegisterSync implements BrcCrossRegisterSyncInterface {
 	 * @spec openspec/specs/zgw-business-rules-compliance/spec.md
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
+	#[Override]
 	public function deleteOiosForDecision(string $decisionUrl): void {
 		$target = $this->oioTarget(orphans: 'the OIOs of ' . $decisionUrl . ' are being left behind as orphans');
 		if ($target === null) {
@@ -263,6 +267,7 @@ class BrcCrossRegisterSync implements BrcCrossRegisterSyncInterface {
 	 * @spec openspec/specs/zgw-business-rules-compliance/spec.md
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
+	#[Override]
 	public function deleteOioByDecisionAndIo(string $decisionUrl, string $ioUrl): void {
 		$target = $this->oioTarget(orphans: 'the OIO for ' . $ioUrl . ' is being left behind as an orphan');
 		if ($target === null) {

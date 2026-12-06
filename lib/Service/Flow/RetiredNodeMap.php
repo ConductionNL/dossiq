@@ -38,6 +38,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Flow;
 
 use OCA\Dossiq\Kernel\Contracts\RetiredNodeMapInterface;
+use Override;
 
 /**
  * Lookup over the retired-node table.
@@ -199,6 +200,7 @@ class RetiredNodeMap implements RetiredNodeMapInterface {
 	 *
 	 * @spec openspec/specs/automatic-actions/spec.md
 	 */
+	#[Override]
 	public function retiredActionTypes(): array {
 		$types = [];
 		foreach ($this->rows as $nodeType => $row) {

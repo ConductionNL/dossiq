@@ -37,6 +37,7 @@ use OCA\Dossiq\Service\Support\SearchesObjects;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
+use Override;
 
 /**
  * Routes inbound calls onto available specialists per belplan.
@@ -99,6 +100,7 @@ class BelplanRoutingService implements BelplanRoutingServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-kcc-werkplek-zaaksysteem-bridge/tasks.md#T06
 	 */
+	#[Override]
 	public function routeCall(string $phoneNumber, string $menuSelection): array {
 		$belplan = $this->getActiveBelplan(phoneNumber: $phoneNumber);
 		if ($belplan === null) {
@@ -194,6 +196,7 @@ class BelplanRoutingService implements BelplanRoutingServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-kcc-werkplek-zaaksysteem-bridge/tasks.md#T06
 	 */
+	#[Override]
 	public function getSpecialistBeschikbaarheid(string $vaardigheid = ''): array {
 		$objectService = $this->settingsService->getObjectService();
 		if ($objectService === null) {

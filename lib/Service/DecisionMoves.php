@@ -45,6 +45,7 @@ use OCA\Dossiq\Service\Support\SerialisedResult;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Asks the register about a beschikking's moves and logs the moves immutably.
@@ -96,6 +97,7 @@ class DecisionMoves implements DecisionMovesInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T16
 	 */
+	#[Override]
 	public function isImmutable(string $status): bool {
 		return in_array($status, self::IMMUTABLE_STATUSES, true);
 	}//end isImmutable()

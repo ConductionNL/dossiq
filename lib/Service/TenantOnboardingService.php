@@ -36,6 +36,7 @@ use OCP\App\IAppManager;
 use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Onboarding workflow service.
@@ -118,6 +119,7 @@ class TenantOnboardingService implements TenantOnboardingServiceInterface {
 	 * @spec openspec/specs/tenant-onboarding/spec.md#requirement-onboarding-checklist-and-progress-dashboard-req-003-a-req-003-d
 	 * @spec openspec/changes/tenancy-onto-openregister-organisation/specs/tenant-organisation-boundary/spec.md
 	 */
+	#[Override]
 	public function createOnboarding(string $tenantId): array {
 		if ($this->getObjectService() === null) {
 			$this->logger->info('Dossiq: createOnboarding skipped — OR unavailable');
@@ -171,6 +173,7 @@ class TenantOnboardingService implements TenantOnboardingServiceInterface {
 	 * @spec openspec/specs/tenant-onboarding/spec.md#requirement-onboarding-checklist-and-progress-dashboard-req-003-a-req-003-d
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
+	#[Override]
 	public function getProgress(string $tenantId): array {
 		$steps = array_values(
 			$this->registerReads->withMandatesSet(
@@ -211,6 +214,7 @@ class TenantOnboardingService implements TenantOnboardingServiceInterface {
 	 *
 	 * @spec openspec/specs/tenant-onboarding/spec.md#requirement-onboarding-checklist-and-progress-dashboard-req-003-a-req-003-d
 	 */
+	#[Override]
 	public function markStepComplete(string $tenantId, string $step, string $completedBy): ?array {
 		if (in_array($step, self::STEPS, true) === false) {
 			throw new InvalidArgumentException('Unknown onboarding step: ' . $step);
@@ -329,6 +333,7 @@ class TenantOnboardingService implements TenantOnboardingServiceInterface {
 	 * @spec openspec/changes/tenancy-onto-openregister-organisation/specs/tenant-organisation-boundary/spec.md
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
+	#[Override]
 	public function activate(string $tenantId): array {
 		$check = $this->validateGoLive(tenantId: $tenantId);
 		if ($check['ready'] === false) {

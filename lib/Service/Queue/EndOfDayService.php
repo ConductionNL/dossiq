@@ -36,6 +36,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\IL10N;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Works out the reader's day from the queue, OpenRegister's read state and the notes.
@@ -104,6 +105,7 @@ class EndOfDayService implements EndOfDayServiceInterface {
 	 *
 	 * @spec openspec/specs/end-of-day-manifest/spec.md#requirement-the-day-lists-are-worked-out-on-the-server
 	 */
+	#[Override]
 	public function dayFor(string $userId, ?DateTimeImmutable $now=null): array {
 		$now = ($now ?? new DateTimeImmutable());
 		$queue = $this->queue->forPerson(userId: $userId, now: $now);

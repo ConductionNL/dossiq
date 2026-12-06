@@ -26,6 +26,7 @@ namespace OCA\Dossiq\Tests\Unit\Settings;
 
 use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
 use PHPUnit\Framework\TestCase;
+use OCA\Dossiq\Tests\Support\AuthoredText;
 
 /**
  * The Case types index groups by `category` (REQ-PDM-01). A category is a
@@ -62,7 +63,7 @@ class SeededCaseTypeCategoriesTest extends TestCase {
 			// newer than the stored one, and skips it otherwise.
 			$this->assertTrue(
 				condition: version_compare((string)($caseType['@self']['version'] ?? '1.0.0'), '1.0.0', '>'),
-				message: 'case type "' . $caseType['title'] . '" needs a version above 1.0.0 so an existing install picks up its category'
+				message: 'case type "' . AuthoredText::plain($caseType['title'] ?? '') . '" needs a version above 1.0.0 so an existing install picks up its category'
 			);
 		}
 	}//end testEveryRegisterSeededCaseTypeHasACategory()
@@ -121,7 +122,7 @@ class SeededCaseTypeCategoriesTest extends TestCase {
 	 * @return void
 	 */
 	private function assertCategory(array $caseType, string $where): void {
-		$title = (string)($caseType['title'] ?? '?');
+		$title = AuthoredText::plain($caseType['title'] ?? '?');
 		$category = $caseType['category'] ?? null;
 		$this->assertIsString(actual: $category, message: "case type \"{$title}\" in {$where} has no category");
 		$this->assertNotSame(expected: '', actual: trim($category), message: "case type \"{$title}\" in {$where} has an empty category");

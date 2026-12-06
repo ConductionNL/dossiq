@@ -43,6 +43,7 @@ use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DisclosureSearchPlansInterface;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use RuntimeException;
+use Override;
 
 /**
  * Reads, records and copies Woo search plans and request configurations.
@@ -95,6 +96,7 @@ class DisclosureSearchPlans implements DisclosureSearchPlansInterface {
 	 *
 	 * @spec openspec/specs/woo-case-type/spec.md#requirement-a-search-plan-is-recorded-before-collection-req-wrc-001
 	 */
+	#[Override]
 	public function planOf(string $caseId): ?array {
 		return $this->rowOfCase(configKey: self::PLAN_SCHEMA, caseId: $caseId);
 	}//end planOf()
@@ -123,6 +125,7 @@ class DisclosureSearchPlans implements DisclosureSearchPlansInterface {
 	 *
 	 * @spec openspec/specs/woo-case-type/spec.md#requirement-a-search-plan-is-recorded-before-collection-req-wrc-001
 	 */
+	#[Override]
 	public function recorded(string $caseId): ?array {
 		$plan = $this->planOfCase(caseId: $caseId);
 		if ($plan === null || trim((string)($plan['recordedAt'] ?? '')) === '') {
@@ -141,6 +144,7 @@ class DisclosureSearchPlans implements DisclosureSearchPlansInterface {
 	 *
 	 * @spec openspec/specs/woo-case-type/spec.md#requirement-the-collection-is-reported-per-custodian-and-system-req-wrc-002
 	 */
+	#[Override]
 	public function custodianNames(array $plan): array {
 		$names = [];
 		foreach ((array)($plan['custodians'] ?? []) as $custodian) {
@@ -171,6 +175,7 @@ class DisclosureSearchPlans implements DisclosureSearchPlansInterface {
 	 *
 	 * @spec openspec/specs/woo-case-type/spec.md#requirement-a-search-plan-is-recorded-before-collection-req-wrc-001
 	 */
+	#[Override]
 	public function record(string $caseId, array $input, string $userId, string $startedFrom=''): array {
 		$plan = $this->validated(input: $input);
 		$template = $this->templateNamed(uuid: $startedFrom);
@@ -239,6 +244,7 @@ class DisclosureSearchPlans implements DisclosureSearchPlansInterface {
 	 *
 	 * @spec openspec/specs/woo-case-type/spec.md#requirement-a-new-request-starts-from-the-configuration-of-an-earlier-one-req-wrc-005
 	 */
+	#[Override]
 	public function startFrom(string $caseId, string $from): ?array {
 		if ($from === $caseId) {
 			return null;
@@ -319,6 +325,7 @@ class DisclosureSearchPlans implements DisclosureSearchPlansInterface {
 	 *
 	 * @spec openspec/specs/woo-case-type/spec.md#requirement-a-new-request-starts-from-the-configuration-of-an-earlier-one-req-wrc-005
 	 */
+	#[Override]
 	public function templateSchema(): string {
 		return trim((string)$this->settingsService->getConfigValue(self::CONFIGURATION_SCHEMA));
 	}//end templateSchema()

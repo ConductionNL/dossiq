@@ -45,6 +45,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use OCP\IUser;
+use Override;
 
 /**
  * Runs one act on a case as the system, for its handler, at its step.
@@ -85,6 +86,7 @@ class HandlerActsAsSystem implements HandlerActsAsSystemInterface {
 	 *
 	 * @spec openspec/specs/case-access-control/spec.md
 	 */
+	#[Override]
 	public function run(string $caseId, IUser $user, string $stepField, array $stepIn, callable $operation): mixed {
 		$this->assertHandler(caseId: $caseId, user: $user);
 		$this->assertAtStep(caseId: $caseId, step: ['field' => $stepField, 'in' => $stepIn]);

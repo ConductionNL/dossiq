@@ -39,6 +39,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\Dossiq\Service\Support\TrustedRevealRead;
 use Throwable;
+use Override;
 
 /**
  * The three projected requester fields of a requester uuid.
@@ -81,6 +82,7 @@ class RequesterProjection implements RequesterProjectionInterface {
 	 *
 	 * @spec openspec/specs/initiator-display/spec.md
 	 */
+	#[Override]
 	public function forRequester(string $uuid): array {
 		$source = $this->requesterSource(uuid: $uuid);
 		if ($source === null) {

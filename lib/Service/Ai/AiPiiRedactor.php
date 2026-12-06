@@ -33,6 +33,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Ai;
 
+use RuntimeException;
+
 /**
  * Detects and scrubs deterministically-detectable PII.
  *
@@ -110,7 +112,13 @@ class AiPiiRedactor {
 	 */
 	public function strip(string $prompt): string {
 		foreach (self::PII_PATTERNS as $type => $pattern) {
-			$prompt = preg_replace($pattern, '[' . strtoupper($type) . '_REMOVED]', $prompt);
+			$stripped = preg_replace($pattern, '[' . strtoupper($type) . '_REMOVED]', $prompt);
+			// A pattern that fails must not hand on the unredacted prompt.
+			if ($stripped === null) {
+				throw new RuntimeException('The prompt could not be redacted.');
+			}
+
+			$prompt = $stripped;
 		}
 
 		return $prompt;

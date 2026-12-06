@@ -53,6 +53,7 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * After a set with a dossiq fragment: reconcile the private records' grants and ensure the tenants' anchors.
@@ -110,6 +111,7 @@ class ExampleSetInstalledListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-records-grants-are-made-after-an-example-set-req-cra-013
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if (is_a($event, self::EVENT) === false || $event->brought(AppIdentity::APP_ID) === false) {
 			return;

@@ -55,6 +55,7 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Reject mutation/deletion of a bewijsstuk linked to a vaststelling.
@@ -88,6 +89,7 @@ class BewijsstukImmutabilityListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/subsidieverlening-keten/spec.md
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectUpdatingEvent === true) {
 			// The STORED state decides, not the incoming payload.

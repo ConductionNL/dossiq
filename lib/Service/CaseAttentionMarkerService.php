@@ -72,6 +72,7 @@ use OCA\Dossiq\Kernel\Contracts\CaseAttentionMarkerServiceInterface;
 use OCA\Dossiq\Service\Support\ReferenceId;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * What raises a marker on a case, and what makes it go away.
@@ -189,6 +190,7 @@ class CaseAttentionMarkerService implements CaseAttentionMarkerServiceInterface 
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[Override]
 	public function contextFor(string $caseId): array {
 		return ($this->conditions?->contextFor(caseId: $caseId) ?? []);
 	}//end contextFor()
@@ -524,6 +526,7 @@ class CaseAttentionMarkerService implements CaseAttentionMarkerServiceInterface 
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[Override]
 	public function resolve(array $case, ?DateTimeImmutable $now = null, array $context = []): array {
 		$markers = $this->evaluate(case: $case, now: $now, context: $context);
 

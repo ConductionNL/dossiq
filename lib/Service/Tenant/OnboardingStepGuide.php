@@ -32,6 +32,7 @@ use OCA\Dossiq\Kernel\Contracts\OnboardingStepGuideInterface;
 use OCA\Dossiq\Service\TenantOnboardingService;
 use OCP\IL10N;
 use OCP\IURLGenerator;
+use Override;
 
 /**
  * Adds `isNext`, `note` and, on the next step, `action` to each onboarding step.
@@ -72,6 +73,7 @@ class OnboardingStepGuide implements OnboardingStepGuideInterface {
 	 *
 	 * @spec openspec/specs/tenant-onboarding/spec.md#requirement-onboarding-checklist-and-progress-dashboard-req-003-a-req-003-d
 	 */
+	#[Override]
 	public function withGuidance(array $progress): array {
 		$byStep = array_column($progress['steps'], null, 'step');
 		$ordered = [];

@@ -44,6 +44,7 @@ use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Rewrites `fieldInspection.checklistTemplateRef` from an older checklist to its template.
@@ -100,6 +101,7 @@ class RepointFieldInspectionTemplates implements IRepairStep {
 	 *
 	 * @spec openspec/changes/inspection-checklists-onto-task/tasks.md
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Point Dossiq planned field inspections at their checklist template';
 	}//end getName()
@@ -113,6 +115,7 @@ class RepointFieldInspectionTemplates implements IRepairStep {
 	 *
 	 * @spec openspec/changes/inspection-checklists-onto-task/tasks.md
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		$objects = $this->settingsService->getObjectService();
 		$register = $this->settingsService->getConfigValue('register');

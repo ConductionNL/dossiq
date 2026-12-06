@@ -40,6 +40,7 @@ use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 
 /**
  * Moves a case's deadline when a statutory term is saved inside a system operation.
@@ -72,6 +73,7 @@ class TermSaveMovesCaseDeadlineListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/termijn-binding/spec.md#requirement-the-case-deadline-is-the-statutory-terms-current-end-req-ote-01
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if ($this->systemOperation->isActive() === false) {
 			return;

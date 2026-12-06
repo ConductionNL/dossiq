@@ -37,6 +37,7 @@ use OCA\Dossiq\Kernel\Contracts\LinkableObjectTypesInterface;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use RuntimeException;
+use Override;
 
 /**
  * Lists the object types a case can link, by name.
@@ -88,6 +89,7 @@ class LinkableObjectTypes implements LinkableObjectTypesInterface {
 	 *
 	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/admin-settings/spec.md
 	 */
+	#[Override]
 	public function list(): array {
 		$schemas = $this->settingsService->getOpenRegisterClass(class: self::SCHEMAS);
 		if ($schemas === null) {

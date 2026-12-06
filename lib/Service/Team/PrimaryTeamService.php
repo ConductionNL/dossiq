@@ -36,6 +36,7 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Answers which Nextcloud group is a user's primary team.
@@ -96,6 +97,7 @@ class PrimaryTeamService implements PrimaryTeamServiceInterface {
 	 *
 	 * @spec openspec/specs/werkvoorraad-intelligent-queue/spec.md#requirement-the-team-queue-is-the-unassigned-open-cases-of-the-readers-teams
 	 */
+	#[Override]
 	public function teamsOf(IUser $user): array {
 		$groupIds = $this->groupManager->getUserGroupIds($user);
 		if ($groupIds === []) {

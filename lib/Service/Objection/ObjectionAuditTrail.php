@@ -49,6 +49,7 @@ use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Writes bezwaar entries onto OpenRegister's audit trail of their record.
@@ -193,6 +194,7 @@ class ObjectionAuditTrail implements ObjectionAuditTrailInterface {
 	 *
 	 * @spec openspec/specs/bezwaar-awb-audit-trail/spec.md
 	 */
+	#[Override]
 	public function write(string $register, string $schema, string $objectUuid, string $action, array $context, ?string $actorId = null): void {
 		$row = [
 			'register' => $register,

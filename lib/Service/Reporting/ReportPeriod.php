@@ -19,6 +19,7 @@ namespace OCA\Dossiq\Service\Reporting;
 
 use DateTimeImmutable;
 use OCA\Dossiq\Kernel\Contracts\ReportPeriodInterface;
+use Override;
 
 /**
  * Resolves the period presets a report page offers (`1m`, `3m`, `6m`, `12m`,
@@ -37,6 +38,7 @@ class ReportPeriod implements ReportPeriodInterface {
 	 *
 	 * @spec openspec/specs/analytics-dashboard-surface/spec.md
 	 */
+	#[Override]
 	public function isPreset(mixed $preset): bool {
 		return is_string($preset) === true && in_array($preset, self::PRESETS, true) === true;
 	}//end isPreset()

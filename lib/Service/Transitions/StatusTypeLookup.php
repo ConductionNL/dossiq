@@ -101,6 +101,7 @@ class StatusTypeLookup implements StatusTypeLookupInterface {
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
+	#[Override]
 	public function nameFor(string $statusTypeId): string {
 		$statusType = $this->storedRowFor(statusTypeId: $statusTypeId);
 
@@ -159,6 +160,7 @@ class StatusTypeLookup implements StatusTypeLookupInterface {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
+	#[Override]
 	public function announcedLabelOf(string $statusTypeId): string {
 		$statusType = $this->rowFor(statusTypeId: $statusTypeId);
 
@@ -295,6 +297,7 @@ class StatusTypeLookup implements StatusTypeLookupInterface {
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
+	#[Override]
 	public function statusesOf(string $caseTypeId): array {
 		if (trim($caseTypeId) === '') {
 			return [];
@@ -356,6 +359,7 @@ class StatusTypeLookup implements StatusTypeLookupInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[Override]
 	public function rowsOf(string $caseTypeId): array {
 		if (trim($caseTypeId) === '') {
 			return [];

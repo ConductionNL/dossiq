@@ -25,6 +25,7 @@ use OCA\Dossiq\Service\Dmn\StoredDecisionTables;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Utility\ITimeFactory;
 use Throwable;
+use Override;
 
 /**
  * Asks the decision table a case type names for advice on a case, and records
@@ -73,6 +74,7 @@ class DecisionAdviceService implements DecisionAdviceServiceInterface {
 	 * @spec openspec/changes/enforcement-intervention-from-the-case/specs/enforcement-lhs/spec.md#requirement-a-handler-asks-the-case-types-decision-table-for-advice-on-the-case-req-lhs-case-01
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
+	#[Override]
 	public function recommend(string $caseId, array $inputs, string $userId): array {
 		$reference = $this->tableOf(caseId: $caseId);
 		$table = $this->table(reference: $reference);
@@ -121,6 +123,7 @@ class DecisionAdviceService implements DecisionAdviceServiceInterface {
 	 *
 	 * @spec openspec/changes/enforcement-intervention-from-the-case/specs/enforcement-lhs/spec.md#requirement-a-handler-asks-the-case-types-decision-table-for-advice-on-the-case-req-lhs-case-01
 	 */
+	#[Override]
 	public function find(string $adviceId): array {
 		return $this->store->find(adviceId: $adviceId);
 	}//end find()
@@ -141,6 +144,7 @@ class DecisionAdviceService implements DecisionAdviceServiceInterface {
 	 * @spec openspec/changes/enforcement-intervention-from-the-case/specs/enforcement-lhs/spec.md
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
+	#[Override]
 	public function form(string $caseId): array {
 		$reference = $this->namedTableOf(caseId: $caseId);
 		if ($reference === '') {
@@ -173,6 +177,7 @@ class DecisionAdviceService implements DecisionAdviceServiceInterface {
 	 *
 	 * @spec openspec/changes/enforcement-intervention-from-the-case/specs/enforcement-lhs/spec.md#requirement-a-handler-asks-the-case-types-decision-table-for-advice-on-the-case-req-lhs-case-01
 	 */
+	#[Override]
 	public function decide(array $advice, string $outcome, string $reason, string $userId): array {
 		$outcome = trim($outcome);
 		if ($outcome === '') {

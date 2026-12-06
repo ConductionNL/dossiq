@@ -53,6 +53,7 @@ use OCP\EventDispatcher\IEventListener;
 use OCP\IL10N;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Refuse the delete of a case that a term, a sub-case, a hold or retention keeps.
@@ -125,6 +126,7 @@ class CaseDeleteGuardListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectDeletingEvent === false) {
 			return;

@@ -39,6 +39,7 @@ use OCP\L10N\IFactory;
 use OCP\Notification\INotification;
 use OCP\Notification\INotifier;
 use OCP\Notification\UnknownNotificationException;
+use Override;
 
 /**
  * Parses Dossiq notifications into localised, rendered form.
@@ -195,6 +196,7 @@ class Notifier implements INotifier, NotifierInterface {
 	 *
 	 * @spec openspec/specs/ncvue-w2-leaves-adoption/spec.md
 	 */
+	#[Override]
 	public function getID(): string {
 		return AppIdentity::APP_ID;
 	}//end getID()
@@ -206,6 +208,7 @@ class Notifier implements INotifier, NotifierInterface {
 	 *
 	 * @spec openspec/specs/ncvue-w2-leaves-adoption/spec.md
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Dossiq';
 	}//end getName()
@@ -260,6 +263,7 @@ class Notifier implements INotifier, NotifierInterface {
 	 *
 	 * @spec openspec/specs/ncvue-w2-leaves-adoption/spec.md
 	 */
+	#[Override]
 	public function prepare(INotification $notification, string $languageCode): INotification {
 		if ($notification->getApp() !== AppIdentity::APP_ID) {
 			throw new UnknownNotificationException('Notification not handled by Dossiq');

@@ -38,6 +38,7 @@ use OCA\Dossiq\Service\Email\InboundMessageDocument;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Archival surface for emails linked to a case.
@@ -213,6 +214,7 @@ class EmailArchivalService implements EmailArchivalServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-case-email-integration/tasks.md#T05
 	 */
+	#[Override]
 	public function markFailed(string $archivalId, string $errorMessage): bool {
 		$existing = $this->loadArchival(archivalId: $archivalId);
 		$attempts = (int)($existing['pdfAttempts'] ?? 0);
@@ -240,6 +242,7 @@ class EmailArchivalService implements EmailArchivalServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-case-email-integration/tasks.md#T09
 	 */
+	#[Override]
 	public function listFailedArchivals(int $limit = 50): array {
 		$target = $this->archivalTarget();
 		if ($target === null) {

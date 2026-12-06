@@ -65,3 +65,35 @@ The `advice-request-overdue` attention condition SHALL read the advice requests 
 - **WHEN** a handler opens the case's advice card
 - **THEN** the card SHALL read `GET /api/cases/{id}/advice-requests` and list the 12 November request first
 - **AND** after the handler asks for advice from the card's title row, the card SHALL read the endpoint again and list the new request
+
+### Requirement: The case's consultations read the store the setting names (REQ-ADV-TASK-05)
+
+`GET /api/consultations/case/{caseId}` SHALL answer the case's consultations from the task store when `advice_store` is `task`, and from the `consultation` rows otherwise or when the task engine cannot be asked. Only tasks standing for a `consultation` row SHALL be read, each carrying that row's id, its own task uuid, the case, subject, consultation number, advice authority, advisory body, whether it is mandatory, the assignee, the latest response date and its status: `open` while nobody took it, `in_handling` once taken, `advice_uitgebracht` when answered, `closed` once the case worker processed the advice and `withdrawn` when cancelled. The blocking guard SHALL keep reading the rows, since the obligations it settles are kept on them.
+
+#### Scenario: The case's consultations come from the tasks under the task store
+
+- **GIVEN** `advice_store` is `task` and a case with a mandatory consultation of the Brandweer still open and an advice request to Lars
+- **WHEN** the case's consultations are asked for
+- **THEN** one row SHALL be answered, carrying the consultation row's id, the Brandweer as advice authority, mandatory and status `open`
+
+#### Scenario: The rows answer when the engine cannot be asked
+
+- **GIVEN** `advice_store` is `task` and the task engine cannot be reached
+- **WHEN** the case's consultations are asked for
+- **THEN** the `consultation` rows SHALL be answered
+
+### Requirement: The department reports read the store the setting names (REQ-ADV-TASK-06)
+
+The due-soon list (`GET /api/consultations/due-soon`) and the bottleneck report (`GET /api/consultations/bottlenecks`) SHALL be built from the advice tasks of every case when `advice_store` is `task`, and from the `consultation` rows otherwise or when the task engine cannot be asked. Only tasks standing for a `consultation` row SHALL count, each read as that row (as REQ-ADV-TASK-05 reads it, with the task's object as the case). The due-soon list SHALL keep only what the reader may read, as it does over the rows.
+
+#### Scenario: The due-soon list comes from the open tasks under the task store
+
+- **GIVEN** `advice_store` is `task`, the warning offset is 5 days, and an open consultation task of the Brandweer due in 2 days on a case the coordinator may read
+- **WHEN** the coordinator opens the due-soon list
+- **THEN** that consultation SHALL be listed with status `open` and the Brandweer as advice authority
+
+#### Scenario: The rows answer when the engine cannot be asked
+
+- **GIVEN** `advice_store` is `task` and the task engine cannot be reached
+- **WHEN** the due-soon list or the bottleneck report is asked for
+- **THEN** it SHALL be built from the `consultation` rows

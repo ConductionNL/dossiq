@@ -57,6 +57,7 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Records a derived status move after the save that made it true.
@@ -100,6 +101,7 @@ class DerivedStatusTimelineListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/case-history-surface/spec.md
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectUpdatedEvent === false) {
 			return;

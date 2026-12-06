@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/supervision-plan-page/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-3
  */
 
 declare(strict_types=1);
@@ -113,7 +113,7 @@ class SupervisionScheduleProposalTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-3
 	 */
 	public function testEachCategoryNamesTheSpanOfItsVisits(): void {
 		$proposal = $this->propose(plan: ['year' => 2026, 'capacityHours' => 1600]);

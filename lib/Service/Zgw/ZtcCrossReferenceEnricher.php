@@ -35,6 +35,7 @@ use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZtcCrossReferenceEnricherInterface;
 use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Builds the cross-reference URL lists of ZTC zaaktypen and besluittypen.
@@ -108,6 +109,7 @@ class ZtcCrossReferenceEnricher implements ZtcCrossReferenceEnricherInterface {
 	 *
 	 * @spec openspec/specs/zgw-business-rules-compliance/spec.md
 	 */
+	#[Override]
 	public function enrich(string $resource, array $data, string $baseUrl): array {
 		$objectService = $this->openRegister->objectService();
 		$uuid = $data['uuid'] ?? '';

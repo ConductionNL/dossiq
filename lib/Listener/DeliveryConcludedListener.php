@@ -40,6 +40,7 @@ use OCA\Dossiq\Service\ServiceAccount\ServiceAccountUnavailableException;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Projects integriq's terminal delivery outcome onto the case publication
@@ -94,6 +95,7 @@ class DeliveryConcludedListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/dossiq-delivers-nothing/specs/besluitvorming-delivery/spec.md
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		try {
 			// Integriq raises this from its own background work, with nobody

@@ -52,6 +52,7 @@ use OCP\EventDispatcher\IEventListener;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Runs a completed task's declared effects and publishes its files.
@@ -106,6 +107,7 @@ class TaskCompletionEffectsListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/task-management/spec.md
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if (($event instanceof TaskTerminalEvent) === false || $event->isCommitted() === false) {
 			return;

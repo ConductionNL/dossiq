@@ -33,6 +33,7 @@ namespace OCA\Dossiq\Repair;
 use OCA\Dossiq\Repair\Support\ListsOpenRegisterTables;
 use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * The real storage implementation behind ValueMigrationPort.
@@ -79,6 +80,7 @@ class DbValueMigrationPort implements ValueMigrationPort {
 	 *
 	 * @spec exclude Database adapter for the Dutch-to-English vocabulary migration.
 	 */
+	#[Override]
 	public function shardTables(): array {
 		try {
 			$rows = $this->openRegisterTableListing()->fetchAll();
@@ -102,6 +104,7 @@ class DbValueMigrationPort implements ValueMigrationPort {
 	 *
 	 * @spec exclude Database adapter for the Dutch-to-English vocabulary migration.
 	 */
+	#[Override]
 	public function columnsOf(string $table): array {
 		try {
 			$stmt = $this->db->prepare(
@@ -156,6 +159,7 @@ class DbValueMigrationPort implements ValueMigrationPort {
 	 *
 	 * @spec exclude Database adapter for the Dutch-to-English vocabulary migration.
 	 */
+	#[Override]
 	public function rewrite(string $table, string $column, string $old, string $new): int {
 		// A value longer than the column can hold is in no row of it. Another
 		// schema's column of the same name (a ZGW catalogue's five-letter

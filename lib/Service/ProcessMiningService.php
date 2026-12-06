@@ -56,6 +56,7 @@ use OCA\Dossiq\Service\ProcessMining\PhaseSummary;
 use OCA\Dossiq\Service\ProcessMining\ProcessMiningAnalysers;
 use OCA\Dossiq\Service\ProcessMining\ProcessMiningDataLoader;
 use OCA\Dossiq\Service\Support\LanguageMapText;
+use Override;
 
 /**
  * Computes process-mining bottleneck metrics from recorded status history.
@@ -104,6 +105,7 @@ class ProcessMiningService implements ProcessMiningServiceInterface {
 	 * @spec openspec/changes/archive/2026-07-14-process-mining-bottlenecks/tasks.md#T01
 	 * @spec openspec/specs/doorlooptijd-dashboard/spec.md
 	 */
+	#[Override]
 	public function getReport(array $params): array {
 		$report = $this->buildReport(params: $params);
 		return [...$report, ...$this->phases->forPage(caseTypes: $report['caseTypes'])];

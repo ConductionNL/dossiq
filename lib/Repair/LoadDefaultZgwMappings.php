@@ -416,8 +416,9 @@ class LoadDefaultZgwMappings implements IRepairStep, LoadDefaultZgwMappingsInter
 			return;
 		}
 
-		$objectService = $this->kanaalObjectService(output: $output);
+		$objectService = $this->kanaalObjectService();
 		if ($objectService === null) {
+			$output->info('OpenRegister ObjectService not available. Skipping default channels.');
 			return;
 		}
 
@@ -429,18 +430,15 @@ class LoadDefaultZgwMappings implements IRepairStep, LoadDefaultZgwMappingsInter
 	/**
 	 * Resolve OpenRegister's ObjectService for the default channels.
 	 *
-	 * @param IOutput $output The output interface for progress reporting
-	 *
 	 * @return object|null The object service, or null when it is unavailable
 	 */
-	private function kanaalObjectService(IOutput $output): ?object {
+	private function kanaalObjectService(): ?object {
 		try {
 			$container = \OC::$server;
 			return $container->get(
 				'OCA\OpenRegister\Service\ObjectService'
 			);
 		} catch (\Throwable $e) {
-			$output->info('OpenRegister ObjectService not available. Skipping default channels.');
 			return null;
 		}
 	}//end kanaalObjectService()

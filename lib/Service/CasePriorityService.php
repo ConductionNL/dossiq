@@ -48,6 +48,7 @@ use OCA\Dossiq\Kernel\Contracts\CasePriorityServiceInterface;
 use OCA\Dossiq\Service\Support\ReferenceId;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Derives a case's priority from its impact and its urgency.
@@ -422,6 +423,7 @@ class CasePriorityService implements CasePriorityServiceInterface {
 	 *
 	 * @spec openspec/specs/case-priority/spec.md
 	 */
+	#[Override]
 	public function resolve(array $case): array {
 		$caseTypeId = $this->referenceId(value: ($case['caseType'] ?? null));
 		$defaults = $this->defaultsFor(caseTypeId: $caseTypeId);

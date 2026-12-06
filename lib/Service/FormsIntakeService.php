@@ -53,6 +53,7 @@ use OCA\OpenRegister\Service\Form\FormSubmission;
 use OCA\OpenRegister\Service\Form\FormSubmitter;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Turns a submission of a bound form into a correctly clocked case.
@@ -115,6 +116,7 @@ class FormsIntakeService implements FormsIntakeServiceInterface {
 	 * @spec openspec/specs/leaf-integrations/spec.md
 	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-case-types-intake-form-must-be-checked-against-the-case-schema-when-it-is-bound
 	 */
+	#[Override]
 	public function caseFor(string $formHash, array $answers): ?string {
 		$formHash = trim($formHash);
 		if ($formHash === '') {

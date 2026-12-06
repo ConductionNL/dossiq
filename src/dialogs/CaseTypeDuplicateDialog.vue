@@ -17,7 +17,8 @@
   @spec openspec/specs/workflow-import-export/spec.md
 -->
 <template>
-	<NcDialog
+	<CnDialog
+		width="form"
 		:name="t('dossiq', 'Duplicate case type')"
 		data-testid="case-type-duplicate-dialog"
 		@closing="$emit('close')">
@@ -54,20 +55,20 @@
 				{{ t('dossiq', 'Duplicate') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
 import NcButton from '@nextcloud/vue/components/NcButton'
-import NcDialog from '@nextcloud/vue/components/NcDialog'
 import { caseTypeDialog } from '../mixins/caseTypeDialog.js'
 import { postAndLand } from '../utils/caseTypeDialogs.js'
 
 export default {
 	name: 'CaseTypeDuplicateDialog',
 
-	components: { NcButton, NcDialog },
+	components: { NcButton, CnDialog },
 
 	mixins: [caseTypeDialog],
 

@@ -42,6 +42,7 @@ use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IUser;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * What a user may do to a case, as the case schema declares it.
@@ -76,6 +77,7 @@ class CaseAccessQuestion implements CaseAccessQuestionInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-case-access-declared-not-guarded/tasks.md
 	 */
+	#[Override]
 	public function allowsRead(string $caseId, IUser $user): bool {
 		return $this->asks(caseId: $caseId, uid: $user->getUID(), action: 'read');
 	}//end allowsRead()
@@ -90,6 +92,7 @@ class CaseAccessQuestion implements CaseAccessQuestionInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-case-access-declared-not-guarded/tasks.md
 	 */
+	#[Override]
 	public function allowsHandle(string $caseId, IUser $user): bool {
 		return $this->asks(caseId: $caseId, uid: $user->getUID(), action: self::HANDLE);
 	}//end allowsHandle()
@@ -104,6 +107,7 @@ class CaseAccessQuestion implements CaseAccessQuestionInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-case-access-declared-not-guarded/tasks.md
 	 */
+	#[Override]
 	public function allowsUserToHandle(string $caseId, string $userId): bool {
 		return $this->asks(caseId: $caseId, uid: $userId, action: self::HANDLE);
 	}//end allowsUserToHandle()
@@ -120,6 +124,7 @@ class CaseAccessQuestion implements CaseAccessQuestionInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-case-access-declared-not-guarded/tasks.md
 	 */
+	#[Override]
 	public function assertAllowsHandle(string $caseId, IUser $user): void {
 		if ($this->allowsHandle(caseId: $caseId, user: $user) === true) {
 			return;

@@ -43,6 +43,7 @@ use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\Dossiq\Service\TermKind;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Which statutory term decides a case's deadline, and the write that applies it.
@@ -119,6 +120,7 @@ class CaseDeadlineMirror implements CaseDeadlineMirrorInterface {
 	 *
 	 * @spec openspec/specs/termijn-binding/spec.md#requirement-the-case-deadline-is-the-statutory-terms-current-end-req-ote-01
 	 */
+	#[Override]
 	public function isStatutory(array $instance): bool {
 		return self::kindIsStatutory(instance: $instance);
 	}//end isStatutory()
@@ -150,6 +152,7 @@ class CaseDeadlineMirror implements CaseDeadlineMirrorInterface {
 	 *
 	 * @spec openspec/specs/termijn-binding/spec.md#requirement-the-case-deadline-is-the-statutory-terms-current-end-req-ote-01
 	 */
+	#[Override]
 	public function followInstance(?array $instance): bool {
 		if ($instance === null || $this->isStatutory(instance: $instance) === false) {
 			return false;
@@ -174,6 +177,7 @@ class CaseDeadlineMirror implements CaseDeadlineMirrorInterface {
 	 *
 	 * @spec openspec/specs/termijn-binding/spec.md#requirement-the-case-deadline-is-the-statutory-terms-current-end-req-ote-01
 	 */
+	#[Override]
 	public function followIncoming(array $instance, string $uuid): bool {
 		$caseId = trim((string)($instance['case'] ?? ''));
 		if ($caseId === '' || $this->isStatutory(instance: $instance) === false) {
@@ -260,6 +264,7 @@ class CaseDeadlineMirror implements CaseDeadlineMirrorInterface {
 	 *
 	 * @spec openspec/specs/termijn-binding/spec.md#requirement-the-case-deadline-is-the-statutory-terms-current-end-req-ote-01
 	 */
+	#[Override]
 	public function deadlineFor(string $caseId): ?string {
 		if (trim($caseId) === '') {
 			return null;
@@ -294,6 +299,7 @@ class CaseDeadlineMirror implements CaseDeadlineMirrorInterface {
 	 *
 	 * @spec openspec/specs/termijn-binding/spec.md#requirement-the-case-deadline-is-the-statutory-terms-current-end-req-ote-01
 	 */
+	#[Override]
 	public function follow(string $caseId): bool {
 		try {
 			$deadline = $this->deadlineFor(caseId: $caseId);

@@ -48,6 +48,7 @@ use OCA\Dossiq\Service\CaseTypeResolver;
 use OCP\IL10N;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Reads the lawful-purpose clock and the archive clock as two separate values.
@@ -106,6 +107,7 @@ class RetentionClocks implements RetentionClocksInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[Override]
 	public function clocksFor(array $case): array {
 		$lawful = $this->lawfulPurposeClock(case: $case);
 		$archive = $this->archiveClock(case: $case);

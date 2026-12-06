@@ -36,6 +36,7 @@ use DateTimeImmutable;
 use OCA\Dossiq\Kernel\Contracts\PersonalQueueServiceInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Assembles a person's queue out of the declared sources.
@@ -81,6 +82,7 @@ class PersonalQueueService implements PersonalQueueServiceInterface {
 	 *
 	 * @spec openspec/specs/my-work/spec.md
 	 */
+	#[Override]
 	public function forPerson(string $userId, ?DateTimeImmutable $now = null): array {
 		$now = ($now ?? new DateTimeImmutable());
 		$run = new PersonalQueueRun(userId: $userId, today: $now->format('Y-m-d'));

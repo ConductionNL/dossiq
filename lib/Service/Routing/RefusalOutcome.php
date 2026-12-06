@@ -54,6 +54,7 @@ use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCP\AppFramework\Utility\ITimeFactory;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Refusing a case at intake, to a declared department and role.
@@ -119,6 +120,7 @@ class RefusalOutcome implements RefusalOutcomeInterface {
 	 *
 	 * @spec openspec/specs/kcc-routing/spec.md
 	 */
+	#[Override]
 	public function destinationFor(array $caseType): array {
 		$declared = ($caseType[self::PROPERTY] ?? null);
 		if (is_array($declared) === false) {
@@ -140,6 +142,7 @@ class RefusalOutcome implements RefusalOutcomeInterface {
 	 *
 	 * @spec openspec/specs/kcc-routing/spec.md
 	 */
+	#[Override]
 	public function canRefuse(array $caseType): bool {
 		$destination = $this->destinationFor(caseType: $caseType);
 
@@ -159,6 +162,7 @@ class RefusalOutcome implements RefusalOutcomeInterface {
 	 *
 	 * @spec openspec/specs/kcc-routing/spec.md
 	 */
+	#[Override]
 	public function refuse(string $caseId, string $reason, string $refusedBy): array {
 		$why = $this->requiredReason(reason: $reason);
 		$case = $this->readableCase(caseId: $caseId);

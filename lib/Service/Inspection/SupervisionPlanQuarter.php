@@ -17,7 +17,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+ * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-4
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ namespace OCA\Dossiq\Service\Inspection;
  * inspections: those whose `scheduledAt` falls in the quarter. One without a date belongs
  * to no quarter.
  *
- * @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+ * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-4
  */
 final class SupervisionPlanQuarter {
 
@@ -47,7 +47,7 @@ final class SupervisionPlanQuarter {
 	 *         The period read (`quarter` or `year`); for a quarter the categories with `planned` set to their
 	 *         inspections in it, and those inspections; for the year both unchanged.
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-4
 	 */
 	public function narrow(array $categories, array $inspections, string $period, int $quarter): array {
 		if ($period !== SupervisionPlanProgress::QUARTER) {

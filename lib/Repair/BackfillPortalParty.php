@@ -23,6 +23,7 @@ use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Give every portal case that names its applicant a `portalParty`, once.
@@ -88,6 +89,7 @@ class BackfillPortalParty implements IRepairStep {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Give every Dossiq portal case its portal party';
 	}//end getName()
@@ -101,6 +103,7 @@ class BackfillPortalParty implements IRepairStep {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		$this->onceOnSchema(output: $output, work: fn (RepairSchema $target) => $this->report(target: $target, output: $output));
 	}//end run()

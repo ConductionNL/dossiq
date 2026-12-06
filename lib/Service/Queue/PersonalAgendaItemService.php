@@ -42,6 +42,7 @@ use OCP\IUserManager;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
+use Override;
 
 /**
  * Plans and reads a person's own agenda items.
@@ -128,6 +129,7 @@ class PersonalAgendaItemService implements PersonalAgendaItemServiceInterface {
 	 *
 	 * @spec openspec/specs/my-work/spec.md
 	 */
+	#[Override]
 	public function plan(string $userId, string $title, string $startsAt, string $template = ''): array {
 		$title = trim($title);
 		if ($title === '') {

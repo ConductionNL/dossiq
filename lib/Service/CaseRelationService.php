@@ -56,6 +56,7 @@ use OCA\Dossiq\Service\Relation\CaseRelationLabels;
 use OCA\Dossiq\Service\Relation\CaseRelationStore;
 use OCA\Dossiq\Service\Relation\DeletedCaseLinks;
 use OCA\Dossiq\Service\Relation\SubjectLinkRule;
+use Override;
 
 /**
  * Service for typed peer relations between cases.
@@ -136,6 +137,7 @@ class CaseRelationService implements CaseRelationServiceInterface {
 	 *
 	 * @spec openspec/specs/related-case-linking/spec.md
 	 */
+	#[Override]
 	public function listRelations(string $caseId): array {
 		$case = $this->store->fetchCase(caseUuid: $caseId);
 		if ($case === null) {
@@ -239,6 +241,7 @@ class CaseRelationService implements CaseRelationServiceInterface {
 	 *
 	 * @spec openspec/specs/related-case-linking/spec.md
 	 */
+	#[Override]
 	public function addRelation(
 		string $caseId,
 		string $targetId,
@@ -478,6 +481,7 @@ class CaseRelationService implements CaseRelationServiceInterface {
 	 *
 	 * @spec openspec/specs/related-case-linking/spec.md
 	 */
+	#[Override]
 	public function removeRelation(string $caseId, string $targetId, string $natureRelationship): array {
 		if ($caseId === '' || $targetId === '') {
 			return ['ok' => false, 'reason' => 'missing_case_id'];
@@ -532,6 +536,7 @@ class CaseRelationService implements CaseRelationServiceInterface {
 	 * @spec openspec/specs/related-case-linking/spec.md
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
+	#[Override]
 	public function cleanupForDeletedCase(string $caseId): int {
 		return $this->deletedCaseLinks->strip(caseId: $caseId);
 	}//end cleanupForDeletedCase()

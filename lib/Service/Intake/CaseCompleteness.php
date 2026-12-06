@@ -36,6 +36,7 @@ use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\Support\FilledValue;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use OCA\Dossiq\Service\CaseDocumentsService;
+use Override;
 
 /**
  * Builds the completeness answer of one case.
@@ -73,6 +74,7 @@ class CaseCompleteness implements CaseCompletenessInterface {
 	 *
 	 * @spec openspec/specs/semantic-case-intake/spec.md#requirement-a-case-answers-how-complete-its-application-is
 	 */
+	#[Override]
 	public function forCase(string $caseId): ?array {
 		$case = $this->cases->loadCase(caseId: $caseId);
 		if ($case === null) {

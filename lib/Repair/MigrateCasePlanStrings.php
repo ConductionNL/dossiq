@@ -55,6 +55,7 @@ use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Turn each plan string into a goal or an intervention, once.
@@ -116,6 +117,7 @@ class MigrateCasePlanStrings implements IRepairStep {
 	 *
 	 * @spec openspec/specs/dossiq-sociaal-domein-jeugdwet/spec.md
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Carry each family plan\'s goal and trajectory text into goals and interventions';
 	}//end getName()
@@ -129,6 +131,7 @@ class MigrateCasePlanStrings implements IRepairStep {
 	 *
 	 * @spec openspec/specs/dossiq-sociaal-domein-jeugdwet/spec.md#requirement-the-existing-plan-text-is-migrated-not-discarded-req-cpn-02
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		// UNDER A SYSTEM IDENTITY, and the READ is inside it too. An upgrade
 		// has no session, so OpenRegister resolves the actor as 'Anonymous' and

@@ -34,6 +34,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Repair;
 
+use Override;
+
 /**
  * Backfill `statusStage` on the cases that exist.
  *
@@ -48,6 +50,7 @@ class BackfillCaseStatusStage extends BackfillReferencedCaseValue {
 	 *
 	 * @spec openspec/specs/complaint-management/spec.md#requirement-a-complaint-step-has-its-own-what-now-card-req-cmp-ct-04
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Give existing cases the what-now stage of the status they sit in (statusStage)';
 	}//end getName()
@@ -57,6 +60,7 @@ class BackfillCaseStatusStage extends BackfillReferencedCaseValue {
 	 *
 	 * @return string The field.
 	 */
+	#[Override]
 	protected function field(): string {
 		return 'statusStage';
 	}//end field()
@@ -66,6 +70,7 @@ class BackfillCaseStatusStage extends BackfillReferencedCaseValue {
 	 *
 	 * @return string The reference field.
 	 */
+	#[Override]
 	protected function referenceField(): string {
 		return 'status';
 	}//end referenceField()
@@ -75,6 +80,7 @@ class BackfillCaseStatusStage extends BackfillReferencedCaseValue {
 	 *
 	 * @return string The config key.
 	 */
+	#[Override]
 	protected function targetSchemaKey(): string {
 		return 'status_type_schema';
 	}//end targetSchemaKey()
@@ -84,6 +90,7 @@ class BackfillCaseStatusStage extends BackfillReferencedCaseValue {
 	 *
 	 * @return string The property.
 	 */
+	#[Override]
 	protected function targetProperty(): string {
 		return 'stage';
 	}//end targetProperty()
@@ -93,6 +100,7 @@ class BackfillCaseStatusStage extends BackfillReferencedCaseValue {
 	 *
 	 * @return string The words.
 	 */
+	#[Override]
 	protected function missingWhat(): string {
 		return 'a stage';
 	}//end missingWhat()
@@ -102,6 +110,7 @@ class BackfillCaseStatusStage extends BackfillReferencedCaseValue {
 	 *
 	 * @return string The words.
 	 */
+	#[Override]
 	protected function schemasWhat(): string {
 		return 'the case or status type schema';
 	}//end schemasWhat()

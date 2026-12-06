@@ -75,6 +75,7 @@ use OCP\IDBConnection;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Rewrite dossiq's Dutch `direction` values to their English equivalents.
@@ -146,6 +147,7 @@ class RenameDutchDirectionValues implements IRepairStep {
 	 *
 	 * @spec openspec/specs/stuf-zkn-outbound/spec.md
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Dossiq: rewrite Dutch direction values (inkomend/uitgaand/intern) to English';
 	}//end getName()
@@ -159,6 +161,7 @@ class RenameDutchDirectionValues implements IRepairStep {
 	 *
 	 * @spec openspec/specs/stuf-zkn-outbound/spec.md
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		$tables = $this->shardTables();
 		if ($tables === []) {

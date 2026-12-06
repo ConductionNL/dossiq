@@ -33,6 +33,7 @@ namespace OCA\Dossiq\Service\Transitions;
 
 use OCA\Dossiq\Kernel\Contracts\CaseDateNormaliserInterface;
 use OCP\IL10N;
+use Override;
 
 /**
  * Holds a transition until a day on the case has been reached.
@@ -68,6 +69,7 @@ class DateReachedGuard implements GuardEvaluatorInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type
 	 */
+	#[Override]
 	public function evaluate(array $guardConfig, array $case, string $userId): GuardResult {
 		$field = (string)($guardConfig['field'] ?? '');
 		if ($field === '') {

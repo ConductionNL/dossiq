@@ -39,6 +39,7 @@ use OCA\Dossiq\Service\Support\RequiresObjectService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCP\IL10N;
 use RuntimeException;
+use Override;
 
 /**
  * Lists the object types cases link, with the number of cases per type.
@@ -94,6 +95,7 @@ class ObjectTypeCatalogue implements ObjectTypeCatalogueInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-catalogue-object-types/specs/catalogue/spec.md
 	 */
+	#[Override]
 	public function list(): array {
 		$register = $this->settingsService->getConfigValue(key: 'register');
 		$schema = $this->settingsService->getConfigValue(key: 'case_object_schema');

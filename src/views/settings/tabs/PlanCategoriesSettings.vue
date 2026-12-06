@@ -9,7 +9,7 @@
   OpenRegister records (schemas supervisionPlan, supervisionPlanCategory);
   the plan page (DqSupervisionPlan) counts its figures from them.
 
-  @spec openspec/changes/supervision-plan-page/specs/vth-module/spec.md#requirement-the-supervision-plan-has-a-page-of-its-own
+  @spec openspec/specs/vth-module/spec.md#requirement-the-supervision-plan-has-a-page-of-its-own
 -->
 <template>
 	<div class="plan-categories" data-testid="plan-categories-settings">

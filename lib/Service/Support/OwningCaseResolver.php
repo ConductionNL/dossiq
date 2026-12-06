@@ -44,6 +44,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Resolves the owning case of a child object, failing closed.
@@ -107,6 +108,7 @@ class OwningCaseResolver implements OwningCaseResolverInterface {
 	 *
 	 * @spec openspec/specs/authz-bypass-fixes/spec.md
 	 */
+	#[Override]
 	public function resolveVia(
 		string $objectId,
 		string $schemaKey,

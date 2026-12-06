@@ -34,18 +34,18 @@ function control(name) {
 			'name',
 			'size',
 		],
-		emits: ['select', 'click', 'close'],
+		emits: ['select', 'click', 'close', 'closing'],
 		render() {
-			return h('div', { class: name }, this.$slots.default?.() ?? [])
+			return h('div', { class: name }, [...(this.$slots.default?.() ?? []), ...(this.$slots.actions?.() ?? [])])
 		},
 	})
 }
 
 vi.mock('@nextcloud/vue', () => ({
 	NcButton: control('NcButton'),
-	NcModal: control('NcModal'),
 }))
 vi.mock('@conduction/nextcloud-vue', () => ({
+	CnDialog: control('CnDialog'),
 	CnPartyPicker: control('CnPartyPicker'),
 }))
 
@@ -166,7 +166,7 @@ describe('InitiatorPickerModal', () => {
 		const wrapper = mount(InitiatorPickerModal)
 
 		wrapper.findAllComponents({ name: 'NcButton' })[0].vm.$emit('click')
-		wrapper.findComponent({ name: 'NcModal' }).vm.$emit('close')
+		wrapper.findComponent({ name: 'CnDialog' }).vm.$emit('closing')
 
 		expect(wrapper.emitted('skip')).toHaveLength(1)
 		expect(wrapper.emitted('close')).toHaveLength(1)

@@ -21,7 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service;
 
-use OCA\Dossiq\Kernel\Contracts\AanvullingsverzoekResolutionServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\SupplementRequestResolutionInterface;
 use OCA\Dossiq\Kernel\Contracts\AanvullingsverzoekServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\AccrualNoticeServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\AccruingAmountSettlerInterface;
@@ -62,7 +62,7 @@ use OCA\Dossiq\Kernel\Contracts\BewijsstukServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ObjectionPeriodArchiveTimerInterface;
 use OCA\Dossiq\Kernel\Contracts\ObjectionPeriodArchiveTriggerInterface;
 use OCA\Dossiq\Kernel\Contracts\ObjectionAuditTrailInterface;
-use OCA\Dossiq\Kernel\Contracts\BezwaarDecisionDelegationServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\ObjectionDecisionDelegationInterface;
 use OCA\Dossiq\Kernel\Contracts\BounceActionInterface;
 use OCA\Dossiq\Kernel\Contracts\BoundFormsCheckInterface;
 use OCA\Dossiq\Kernel\Contracts\BrcCrossRegisterSyncInterface;
@@ -193,7 +193,7 @@ use OCA\Dossiq\Kernel\Contracts\ConsultationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ContactMomentBridgeInterface;
 use OCA\Dossiq\Kernel\Contracts\ContactMomentServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ContentTemplateServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\ContractDecisionDelegationServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\ContractDecisionDelegationInterface;
 use OCA\Dossiq\Kernel\Contracts\CoordinatorRequirementInterface;
 use OCA\Dossiq\Kernel\Contracts\CorrespondenceLanguageConsumerInterface;
 use OCA\Dossiq\Kernel\Contracts\CoveredWorkInterface;
@@ -206,7 +206,7 @@ use OCA\Dossiq\Kernel\Contracts\DataSubjectRequestCaseInterface;
 use OCA\Dossiq\Kernel\Contracts\DeadlineComplianceCalculatorInterface;
 use OCA\Dossiq\Kernel\Contracts\DeadlineEscalationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DeadlineExtensionServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\DeadlineMonitoringSeedDataServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\DeadlineMonitoringSeedDataInterface;
 use OCA\Dossiq\Kernel\Contracts\DeadlinePauseServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DeadlineReportingServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DecisionAdviceServiceInterface;
@@ -857,7 +857,7 @@ final class ContractBindings {
 	 * @var array<class-string, class-string>
 	 */
 	private const ALIASES = [
-		AanvullingsverzoekResolutionServiceInterface::class => AanvullingsverzoekResolutionService::class,
+		SupplementRequestResolutionInterface::class => AanvullingsverzoekResolutionService::class,
 		AanvullingsverzoekServiceInterface::class => AanvullingsverzoekService::class,
 		AccrualNoticeServiceInterface::class => AccrualNoticeService::class,
 		AccruingAmountSettlerInterface::class => AccruingAmountSettler::class,
@@ -898,7 +898,7 @@ final class ContractBindings {
 		ObjectionPeriodArchiveTimerInterface::class => ObjectionPeriodArchiveTimer::class,
 		ObjectionPeriodArchiveTriggerInterface::class => ObjectionPeriodArchiveTrigger::class,
 		ObjectionAuditTrailInterface::class => ObjectionAuditTrail::class,
-		BezwaarDecisionDelegationServiceInterface::class => BezwaarDecisionDelegationService::class,
+		ObjectionDecisionDelegationInterface::class => BezwaarDecisionDelegationService::class,
 		BounceActionInterface::class => BounceAction::class,
 		BoundFormsCheckInterface::class => BoundFormsCheck::class,
 		BrcCrossRegisterSyncInterface::class => BrcCrossRegisterSync::class,
@@ -1030,7 +1030,7 @@ final class ContractBindings {
 		ContactMomentBridgeInterface::class => ContactMomentBridge::class,
 		ContactMomentServiceInterface::class => ContactMomentService::class,
 		ContentTemplateServiceInterface::class => ContentTemplateService::class,
-		ContractDecisionDelegationServiceInterface::class => ContractDecisionDelegationService::class,
+		ContractDecisionDelegationInterface::class => ContractDecisionDelegationService::class,
 		CoordinatorRequirementInterface::class => CoordinatorRequirement::class,
 		CorrespondenceLanguageConsumerInterface::class => CorrespondenceLanguageConsumer::class,
 		CoveredWorkInterface::class => CoveredWork::class,
@@ -1043,7 +1043,7 @@ final class ContractBindings {
 		DeadlineComplianceCalculatorInterface::class => DeadlineComplianceCalculator::class,
 		DeadlineEscalationServiceInterface::class => DeadlineEscalationService::class,
 		DeadlineExtensionServiceInterface::class => DeadlineExtensionService::class,
-		DeadlineMonitoringSeedDataServiceInterface::class => DeadlineMonitoringSeedDataService::class,
+		DeadlineMonitoringSeedDataInterface::class => DeadlineMonitoringSeedDataService::class,
 		DeadlinePauseServiceInterface::class => DeadlinePauseService::class,
 		DeadlineReportingServiceInterface::class => DeadlineReportingService::class,
 		DecisionAdviceServiceInterface::class => DecisionAdviceService::class,

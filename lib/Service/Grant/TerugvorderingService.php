@@ -138,7 +138,7 @@ class TerugvorderingService {
 
 		$yearFaction = ($yearFaction ?? self::WETTELIJKE_RENTE_FRACTIE);
 		$days = $this->days->between(from: $from, to: $tot);
-		$rente = ($openstaandBedrag * $yearFaction * ($days / 365));
+		$rente = ($openstaandBedrag * $yearFaction * ((float)$days / 365.0));
 
 		return round($rente, 2);
 	}//end computeInvorderingsrente()

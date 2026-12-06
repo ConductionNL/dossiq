@@ -15,6 +15,7 @@ namespace OCA\Dossiq\Service\Pipelinq;
 
 use OCA\Dossiq\Kernel\Contracts\ContactMomentBridgeInterface;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * A contact moment logged on a case, appended to the fleet's record too.
@@ -94,6 +95,7 @@ class ContactMomentBridge implements ContactMomentBridgeInterface {
 	 *
 	 * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-contact-moment-logged-on-a-case-is-appended-to-pipelinqs-record-req-plq-02
 	 */
+	#[Override]
 	public function append(string $caseId, array $moment): array {
 		$caseId = trim($caseId);
 		if ($caseId === '') {
@@ -165,6 +167,7 @@ class ContactMomentBridge implements ContactMomentBridgeInterface {
 	 *
 	 * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-case-shows-every-contact-moment-it-is-a-member-of-and-says-when-one-is-shared-req-plq-03
 	 */
+	#[Override]
 	public function onCase(string $caseId, string $partyId = ''): array {
 		$answer = $this->gateway->ask(
 			class: PipelinqGateway::CONTACT_MOMENTS,
@@ -223,6 +226,7 @@ class ContactMomentBridge implements ContactMomentBridgeInterface {
 	 *
 	 * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-case-shows-every-contact-moment-it-is-a-member-of-and-says-when-one-is-shared-req-plq-03
 	 */
+	#[Override]
 	public function fileOnAlsoCase(string $momentId, string $caseId): array {
 		return $this->act(
 			method: 'fileOnAlsoCase',
@@ -241,6 +245,7 @@ class ContactMomentBridge implements ContactMomentBridgeInterface {
 	 *
 	 * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-case-shows-every-contact-moment-it-is-a-member-of-and-says-when-one-is-shared-req-plq-03
 	 */
+	#[Override]
 	public function unfileFromCase(string $momentId, string $caseId, ?string $newPrimary = null): array {
 		return $this->act(
 			method: 'unfileFromCase',

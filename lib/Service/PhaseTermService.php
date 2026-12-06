@@ -50,6 +50,7 @@ use DateTimeImmutable;
 use OCA\Dossiq\Kernel\Contracts\PhaseTermServiceInterface;
 use OCA\Dossiq\Service\Term\DayCount;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Starting, stopping and splitting phase terms (REQ-TERM-061, REQ-TERM-065).
@@ -101,6 +102,7 @@ class PhaseTermService implements PhaseTermServiceInterface {
 	 *
 	 * @spec openspec/specs/termijn-binding/spec.md
 	 */
+	#[Override]
 	public function enterPhase(string $caseId, string $caseTypeId, string $statusTypeId, ?DateTimeImmutable $when = null): ?array {
 		if ($caseId === '' || $statusTypeId === '') {
 			return null;

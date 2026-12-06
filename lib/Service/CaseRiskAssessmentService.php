@@ -54,6 +54,7 @@ use DateTimeImmutable;
 use OCA\Dossiq\Kernel\Contracts\CaseRiskAssessmentServiceInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * What a case's assessed risk level is, and what it feeds.
@@ -257,6 +258,7 @@ class CaseRiskAssessmentService implements CaseRiskAssessmentServiceInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[Override]
 	public function resolve(array $case): array {
 		$assessment = ($case['riskAssessment'] ?? []);
 		if (is_array($assessment) === false) {

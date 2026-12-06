@@ -46,6 +46,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Record, list, hand on and settle the reports inside a case.
@@ -115,6 +116,7 @@ class IncidentStore implements IncidentStoreInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md#requirement-a-case-holds-several-dated-incidents-req-cm-53
 	 */
+	#[Override]
 	public function record(
 		string $caseId,
 		string $eventDate,
@@ -177,6 +179,7 @@ class IncidentStore implements IncidentStoreInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md#requirement-a-case-holds-several-dated-incidents-req-cm-53
 	 */
+	#[Override]
 	public function onCase(string $caseId): array {
 		$caseId = trim($caseId);
 		if ($caseId === '') {
@@ -322,6 +325,7 @@ class IncidentStore implements IncidentStoreInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md#requirement-an-incident-carries-its-own-hand-off-req-cm-54
 	 */
+	#[Override]
 	public function assign(string $incidentId, string $assignee): array {
 		$incident = $this->require(incidentId: $incidentId);
 
@@ -351,6 +355,7 @@ class IncidentStore implements IncidentStoreInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md#requirement-a-case-holds-several-dated-incidents-req-cm-53
 	 */
+	#[Override]
 	public function settle(string $incidentId, string $outcome): array {
 		$outcome = trim($outcome);
 		if ($outcome === '') {
@@ -380,6 +385,7 @@ class IncidentStore implements IncidentStoreInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md#requirement-a-case-holds-several-dated-incidents-req-cm-53
 	 */
+	#[Override]
 	public function recordingDelayDays(array $incident): ?int {
 		return $this->record->recordingDelayDays(incident: $incident);
 	}//end recordingDelayDays()

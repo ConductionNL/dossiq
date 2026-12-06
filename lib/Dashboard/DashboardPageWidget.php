@@ -29,6 +29,7 @@ use OCP\Dashboard\IConditionalWidget;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\IUserSession;
+use Override;
 
 /**
  * The icon, link and scripts every dashboard page widget shares; a widget
@@ -60,6 +61,7 @@ abstract class DashboardPageWidget implements IConditionalWidget {
 	 *
 	 * @spec openspec/specs/dashboard-widget-visibility/spec.md#requirement-req-dwv-002-a-user-outside-the-audience-never-sees-the-widget
 	 */
+	#[Override]
 	public function isEnabled(): bool {
 		return $this->audience->admits(widgetId: $this->getId(), userId: $this->userSession->getUser()?->getUID());
 	}//end isEnabled()
@@ -72,6 +74,7 @@ abstract class DashboardPageWidget implements IConditionalWidget {
 	 *
 	 * @spec openspec/specs/dashboard/spec.md
 	 */
+	#[Override]
 	public function getIconClass(): string {
 		return 'icon-dossiq-widget';
 	}//end getIconClass()
@@ -84,6 +87,7 @@ abstract class DashboardPageWidget implements IConditionalWidget {
 	 *
 	 * @spec openspec/specs/dashboard/spec.md
 	 */
+	#[Override]
 	public function getUrl(): ?string {
 		return $this->url->linkToRouteAbsolute(AppIdentity::APP_ID . '.dashboard.page');
 	}//end getUrl()
@@ -98,6 +102,7 @@ abstract class DashboardPageWidget implements IConditionalWidget {
 	 * @spec openspec/specs/dashboard-widgets-on-demand/spec.md
 	 * @spec openspec/changes/dashboard-widgets-translations-on-demand/specs/dashboard-widgets-on-demand/spec.md
 	 */
+	#[Override]
 	public function load(): void {
 		// Only the registrar: Nextcloud runs load() for every enabled widget on every
 		// Dashboard, shown or not. The widgets, the shared nextcloud-vue chunk and its

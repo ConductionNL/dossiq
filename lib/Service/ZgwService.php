@@ -36,6 +36,7 @@ use OCA\Dossiq\Service\Zgw\ZgwRequestParts;
 use OCA\Dossiq\Service\Zgw\ZgwResourceOperations;
 use OCA\Dossiq\Service\Zgw\ZgwResourceOperationsFactory;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Shared ZGW API service.
@@ -168,8 +169,9 @@ class ZgwService implements ZgwServiceInterface {
 	 *
 	 * @return ZgwErrorAnswers
 	 *
-	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+	 * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
 	 */
+	#[Override]
 	public function errorAnswers(): ZgwErrorAnswers {
 		$this->errorAnswers ??= new ZgwErrorAnswers(logger: $this->logger);
 
@@ -186,6 +188,7 @@ class ZgwService implements ZgwServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
+	#[Override]
 	public function loadMappingConfig(string $zgwApi, string $resource): ?array {
 		$resourceKey = self::RESOURCE_MAP[$zgwApi][$resource] ?? null;
 		if ($resourceKey === null) {
@@ -202,6 +205,7 @@ class ZgwService implements ZgwServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
+	#[Override]
 	public function fieldMapping(): ZgwFieldMapping {
 		return $this->fieldMapping;
 	}//end fieldMapping()
@@ -214,8 +218,9 @@ class ZgwService implements ZgwServiceInterface {
 	 *
 	 * @return ZgwRequestParts
 	 *
-	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+	 * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
 	 */
+	#[Override]
 	public function requestParts(): ZgwRequestParts {
 		$this->requestParts ??= new ZgwRequestParts();
 
@@ -229,6 +234,7 @@ class ZgwService implements ZgwServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
+	#[Override]
 	public function callerAuth(): ZgwCallerAuth {
 		return $this->callerAuth;
 	}//end callerAuth()
@@ -238,8 +244,9 @@ class ZgwService implements ZgwServiceInterface {
 	 *
 	 * @return ZgwNotifications
 	 *
-	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+	 * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
 	 */
+	#[Override]
 	public function notifications(): ZgwNotifications {
 		return $this->notifications;
 	}//end notifications()
@@ -249,8 +256,9 @@ class ZgwService implements ZgwServiceInterface {
 	 *
 	 * @return ZgwResourceOperations
 	 *
-	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+	 * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
 	 */
+	#[Override]
 	public function resources(): ZgwResourceOperations {
 		$this->resources ??= $this->operations->operationsFor(zgw: $this, objectService: $this->objectService);
 
@@ -262,8 +270,9 @@ class ZgwService implements ZgwServiceInterface {
 	 *
 	 * @return ZgwAuditTrail
 	 *
-	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+	 * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
 	 */
+	#[Override]
 	public function auditTrail(): ZgwAuditTrail {
 		if ($this->auditTrail === null) {
 			$this->auditTrail = new ZgwAuditTrail(objectService: $this->objectService, logger: $this->logger);

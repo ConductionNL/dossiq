@@ -26,6 +26,7 @@ use OCA\OpenRegister\Service\Task\TaskAnswer;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Write dossiq's tasks into OpenRegister's task engine.
@@ -314,6 +315,7 @@ class EngineTaskGateway implements EngineTaskGatewayInterface {
      *
      * @spec openspec/changes/dossiq-duplication-to-abstractions/tasks.md
      */
+    #[Override]
     public function mirrorImport(array $task, string $caseId, ?string $actor): string {
         return $this->mirror(task: $task, caseId: $caseId, actor: $actor);
     }//end mirrorImport()
@@ -477,6 +479,7 @@ class EngineTaskGateway implements EngineTaskGatewayInterface {
      *
      * @spec openspec/specs/task-management/spec.md
      */
+    #[Override]
     public function find(string $taskId): ?array {
         $id = trim($taskId);
         if ($this->isLookupPossible(taskId: $id) === false) {

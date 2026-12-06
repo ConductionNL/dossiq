@@ -26,6 +26,7 @@ namespace OCA\Dossiq\Service;
 
 use OCA\Dossiq\Kernel\Contracts\ZgwJwtValidatorInterface;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Validates ZGW JWT bearer tokens against OpenRegister Consumer credentials.
@@ -115,6 +116,7 @@ class ZgwJwtValidator implements ZgwJwtValidatorInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-public-api-access-with-keys-and-certificates/specs/public-api-access/spec.md#requirement-the-caller-may-present-a-jwt-an-api-key-or-a-client-certificate-req-paa-02
 	 */
+	#[Override]
 	public function consumerFor(string $authorization): object {
 		if ($this->consumerMapper === null) {
 			throw new ZgwAuthValidationException(message: 'Authorization service is unavailable');

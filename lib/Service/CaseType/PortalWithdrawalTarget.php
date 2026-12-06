@@ -21,6 +21,7 @@ namespace OCA\Dossiq\Service\CaseType;
 
 use OCA\Dossiq\Kernel\Contracts\PortalWithdrawalTargetInterface;
 use OCA\Dossiq\Service\Support\ReferenceId;
+use Override;
 
 /**
  * Judges `caseType.portalWithdrawal` against the type's statuses and moves.
@@ -61,6 +62,7 @@ final class PortalWithdrawalTarget implements PortalWithdrawalTargetInterface {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
+	#[Override]
 	public function refusal(array $withdrawal, array $statuses, array $moves): ?array {
 		$target = $this->text(value: ($withdrawal['targetStatus'] ?? null));
 		if ($target === '' || $statuses === []) {

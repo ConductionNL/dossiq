@@ -36,7 +36,7 @@ use OCA\Dossiq\Exception\RefusedException;
  *
  * @spec exclude Structural contract, no functional requirement.
  */
-interface AanvullingsverzoekResolutionServiceInterface {
+interface SupplementRequestResolutionInterface {
 
 	/**
 	 * Expire the open request on a case, leaving everything else as it was.

@@ -51,6 +51,7 @@ use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Upserts dossiq's intake channels into the OpenRegister intake-sources register.
@@ -142,6 +143,7 @@ class IntakeSourceSeeder implements IntakeSourceSeederInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[Override]
 	public function seed(): array {
 		$empty = $this->nothingSeeded();
 

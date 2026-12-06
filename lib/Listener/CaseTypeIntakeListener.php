@@ -39,6 +39,7 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Applies a case type's intake to a received case.
@@ -78,6 +79,7 @@ class CaseTypeIntakeListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/case-intake-per-case-type/specs/case-intake-destination/spec.md#requirement-a-case-type-may-say-what-its-intake-does-to-a-received-case
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		$entity = $this->receipt->objectBeingReceived(event: $event);
 		if ($entity !== null) {

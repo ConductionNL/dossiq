@@ -45,6 +45,7 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Offers a moved term to the cases waiting on it.
@@ -88,6 +89,7 @@ class DependentTermListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		try {
 			$object = (new EventObjectPayload())->firstOf(event: $event, methods: ['getObject', 'getNewObject']);

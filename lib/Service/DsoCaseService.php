@@ -35,6 +35,7 @@ use OCP\IAppConfig;
 use OCP\IUser;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Service for DSO Omgevingsloket case management.
@@ -122,6 +123,7 @@ class DsoCaseService implements DsoCaseServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
+	#[Override]
 	public function createZaakFromVergunningaanvraag(string $permitApplicationId, ?array $permitApplication = null): array {
 		$objectService = $this->objectService;
 		$permitApplication = ($permitApplication ?? $this->records->requirePermitApplication(permitApplicationId: $permitApplicationId));
@@ -202,6 +204,7 @@ class DsoCaseService implements DsoCaseServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
+	#[Override]
 	public function transitionStatus(
 		string $caseId,
 		string $newStatus,
@@ -297,6 +300,7 @@ class DsoCaseService implements DsoCaseServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
+	#[Override]
 	public function authorizeZaakMutation(array $case, IUser $user): void {
 		$this->guard->authorize(case: $case, user: $user);
 	}//end authorizeZaakMutation()

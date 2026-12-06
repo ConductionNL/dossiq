@@ -38,6 +38,7 @@ use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Migrates the legacy tenants onto Organisations and reports the unmigrated count.
@@ -75,6 +76,7 @@ class MigrateTenantsToOrganisations implements IRepairStep {
 	 *
 	 * @spec openspec/changes/tenancy-onto-openregister-organisation/specs/tenant-organisation-boundary/spec.md
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Move the legacy dossiq tenants onto OpenRegister Organisations and report what is left';
 	}//end getName()
@@ -88,6 +90,7 @@ class MigrateTenantsToOrganisations implements IRepairStep {
 	 *
 	 * @spec openspec/changes/tenancy-onto-openregister-organisation/specs/tenant-organisation-boundary/spec.md
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		$summary = null;
 		$anchors = ['members' => 0, 'anchored' => 0];

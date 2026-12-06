@@ -49,6 +49,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Turns a mail nothing matched into a case of the configured fallback type.
@@ -118,6 +119,7 @@ class UnmatchedMailIntake implements UnmatchedMailIntakeInterface {
 	 *
 	 * @spec openspec/specs/email-case-matching/spec.md
 	 */
+	#[Override]
 	public function caseFor(array $message): ?string {
 		$caseTypeId = $this->fallbackCaseTypeId();
 		if ($caseTypeId === '') {

@@ -43,6 +43,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use Override;
 
 /**
  * Copies one case into a new case of the same type.
@@ -131,6 +132,7 @@ class CaseCopyService implements CaseCopyServiceInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[Override]
 	public function copy(string $caseId, array $options = []): array {
 		$context = $this->context() + ['sourceId' => $caseId];
 		$source = $this->requireSource(context: $context, caseId: $caseId);

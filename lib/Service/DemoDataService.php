@@ -55,6 +55,7 @@ use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use Override;
 
 /**
  * Imports the generated demo dataset into OpenRegister on request.
@@ -155,6 +156,7 @@ class DemoDataService implements DemoDataServiceInterface {
 	 *
 	 * @spec exclude Demo-data choice list; ADR-111 rule 1 has no per-app behavioural spec.
 	 */
+	#[Override]
 	public function listChoices(): array {
 		$choices = [
 			[
@@ -256,6 +258,7 @@ class DemoDataService implements DemoDataServiceInterface {
 	 *
 	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
+	#[Override]
 	public function install(): array {
 		$data = $this->withFragments(data: $this->readDescriptor());
 

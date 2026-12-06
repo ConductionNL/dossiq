@@ -46,6 +46,7 @@ use OCA\Dossiq\Service\Term\TermDashboardFigures;
 use OCA\Dossiq\Service\Term\TermOutcome;
 use OCP\IL10N;
 use RuntimeException;
+use Override;
 
 /**
  * Quarterly KPI + annual dwangsom audit + dashboard KPI reports.
@@ -180,6 +181,7 @@ class DeadlineReportingService implements DeadlineReportingServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-09-reporting-dashboard/tasks.md
 	 */
+	#[Override]
 	public function generateQuarterlyReport(string $period, ?string $department = null): array {
 		$bounds = $this->resolveQuarter(period: $period);
 		$rows = $this->listInstances(from: $bounds['from'], until: $bounds['until']);
@@ -238,7 +240,7 @@ class DeadlineReportingService implements DeadlineReportingServiceInterface {
 				'year' => (int)$year,
 				'decided' => $decided,
 				'withinTerm' => $met,
-				'share' => (int)round(($met / $decided) * 100),
+				'share' => (int)round(((float)$met / (float)$decided) * 100.0),
 			],
 		];
 	}//end quarterSummary()
@@ -470,6 +472,7 @@ class DeadlineReportingService implements DeadlineReportingServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-09-reporting-dashboard/tasks.md
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
+	#[Override]
 	public function generateDwangsomAuditReport(int $year): array {
 		$statement = $this->statements->forYear(year: $year);
 		$statement['rows'] = array_map(static fn (array $row): array => self::genericKeys(row: $row), $statement['rows']);
@@ -489,6 +492,7 @@ class DeadlineReportingService implements DeadlineReportingServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-09-reporting-dashboard/tasks.md
 	 */
+	#[Override]
 	public function getTermijnKpi(array $filters = [], ?DateTimeImmutable $today = null, ?string $from = null, ?string $until = null): array {
 		$rows = $this->listInstances(from: '1970-01-01', until: '2999-12-31');
 

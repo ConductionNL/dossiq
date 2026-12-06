@@ -11,7 +11,7 @@
  * next visits are read relative to today, so the spec asserts their shape and
  * that they add up to the profile's objects, never a month name.
  *
- * @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+ * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-4
  */
 
 import { expect, test } from '@playwright/test'

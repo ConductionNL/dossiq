@@ -40,6 +40,7 @@ use OCP\BackgroundJob\IJobList;
 use OCP\BackgroundJob\QueuedJob;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Asks hermiq once which group a new case belongs to.
@@ -76,6 +77,7 @@ class ReportGroupingJob extends QueuedJob {
 	 *
 	 * @spec openspec/specs/ai-features-on-the-case/spec.md#requirement-identical-reports-collapse-on-the-case-and-dossiq-decides-what-a-group-means-req-aic-04
 	 */
+	#[Override]
 	protected function run($argument): void {
 		$caseId = '';
 		if (is_array($argument) === true) {

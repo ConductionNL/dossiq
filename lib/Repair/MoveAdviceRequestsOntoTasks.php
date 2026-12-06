@@ -41,6 +41,7 @@ use OCA\Dossiq\Service\Support\ConfiguredSchemaRows;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Writes the advice task of every advice row that has none.
@@ -88,6 +89,7 @@ class MoveAdviceRequestsOntoTasks implements IRepairStep {
 	 *
 	 * @spec openspec/changes/advice-onto-task/tasks.md
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Move Dossiq advice requests and consultations onto OpenRegister tasks';
 	}//end getName()
@@ -101,6 +103,7 @@ class MoveAdviceRequestsOntoTasks implements IRepairStep {
 	 *
 	 * @spec openspec/changes/advice-onto-task/tasks.md
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		if ($this->settingsService->isOpenRegisterAvailable() === false || $this->taskStore->writesTasks() === false) {
 			$output->info('advice_store is not task, or OpenRegister is not available: no advice moved.');

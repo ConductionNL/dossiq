@@ -21,7 +21,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/supervision-plan-page/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-1
  */
 
 declare(strict_types=1);
@@ -33,10 +33,8 @@ use OCA\Dossiq\Service\Csv\CsvWriter;
 use OCA\Dossiq\Service\Inspection\SupervisionPlanProgress;
 use OCA\Dossiq\Service\Inspection\SupervisionPlanReader;
 use OCA\Dossiq\Service\Inspection\SupervisionPlanWords;
-use OCA\Dossiq\Service\Inspection\SupervisionClusterWords;
-use OCA\Dossiq\Service\Inspection\SupervisionPlannedMap;
+use OCA\Dossiq\Service\Inspection\SupervisionPlannedMapRead;
 use OCA\Dossiq\Service\Inspection\SupervisionScheduleProposal;
-use DateTimeImmutable;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
@@ -50,7 +48,7 @@ use OCP\IRequest;
  *
  * @psalm-suppress UnusedClass
  *
- * @spec openspec/changes/supervision-plan-page/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-1
  */
 class SupervisionPlanController extends Controller {
 
@@ -64,6 +62,13 @@ class SupervisionPlanController extends Controller {
 	];
 
 	/**
+	 * Reads a month's planned inspections for the map.
+	 *
+	 * @var SupervisionPlannedMapRead
+	 */
+	private readonly SupervisionPlannedMapRead $plannedMaps;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRequest                    $request  The request.
@@ -72,11 +77,10 @@ class SupervisionPlanController extends Controller {
 	 * @param SupervisionScheduleProposal $proposal Proposes the schedule.
 	 * @param IL10N                       $l10n     Translates the download's column labels, the next visits and the header line.
 	 * @param CsvWriter                   $csv      Writes the downloads.
-	 * @param SupervisionPlannedMap       $map      Places a month's planned inspections.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-1
 	 */
 	public function __construct(
 		IRequest $request,
@@ -85,9 +89,9 @@ class SupervisionPlanController extends Controller {
 		private readonly SupervisionScheduleProposal $proposal,
 		private readonly IL10N $l10n,
 		private readonly CsvWriter $csv=new CsvWriter(),
-		private readonly SupervisionPlannedMap $map=new SupervisionPlannedMap(),
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
+		$this->plannedMaps = new SupervisionPlannedMapRead(reader: $reader, l10n: $l10n);
 	}//end __construct()
 
 	/**
@@ -102,8 +106,8 @@ class SupervisionPlanController extends Controller {
 	 *
 	 * @return JSONResponse The figures, or the refusal.
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-1
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-4
 	 */
 	#[NoAdminRequired]
 	public function progress(string $id): JSONResponse {
@@ -137,9 +141,9 @@ class SupervisionPlanController extends Controller {
 	 *
 	 * @return JSONResponse|DataDownloadResponse The figures, their CSV, or the refusal.
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-2
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-3
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-4
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -172,7 +176,7 @@ class SupervisionPlanController extends Controller {
 	 *
 	 * @return JSONResponse The proposal, or the refusal.
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-3
 	 */
 	#[NoAdminRequired]
 	public function scheduleProposal(string $id): JSONResponse {
@@ -203,8 +207,8 @@ class SupervisionPlanController extends Controller {
 	 *
 	 * @return JSONResponse|DataDownloadResponse The proposal, its CSV, or the refusal.
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-3
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-4
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -237,65 +241,25 @@ class SupervisionPlanController extends Controller {
 	 *
 	 * @return JSONResponse A FeatureCollection with `month`, `total`, `placed`, `clusters` (worded) and `unplaced`, or the refusal.
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-2
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
 	public function plannedMap(): JSONResponse {
-		$month = $this->monthAsked();
-		$found = $this->reader->idForYear(year: (int)$month->format('Y'));
-		if ($found['status'] === SupervisionPlanReader::NOT_FOUND) {
-			return new JSONResponse($this->map->place(inspections: [], categories: [], locations: [], month: $month));
-		}
-
-		if ($found['status'] !== SupervisionPlanReader::FOUND) {
-			return $this->refused(status: $found['status']);
-		}
-
-		$read = $this->reader->read(id: (string)($found['id'] ?? ''), withInspections: true);
+		$read = $this->plannedMaps->read(asked: (string)$this->request->getParam('month', ''));
 		if ($read['status'] !== SupervisionPlanReader::FOUND) {
 			return $this->refused(status: $read['status']);
 		}
 
-		$inspections = ($read['inspections'] ?? []);
-		$categories  = ($read['categories'] ?? []);
-		$caseIds     = array_column(
-			$this->map->place(inspections: $inspections, categories: $categories, locations: [], month: $month)['unplaced'],
-			'caseId'
-		);
-		$points      = [];
-		foreach ($this->reader->locationsOfCases(caseIds: $caseIds) as $caseId => $records) {
-			$point = $this->map->pointOf(records: $records);
-			if ($point !== null) {
-				$points[(string)$caseId] = $point;
-			}
-		}
-
-		$map = $this->map->place(inspections: $inspections, categories: $categories, locations: $points, month: $month);
-
-		return new JSONResponse((new SupervisionClusterWords(l10n: $this->l10n))->wordMap(map: $map));
+		return new JSONResponse($read['map'] ?? []);
 	}//end plannedMap()
-
-	/**
-	 * The month the map shows: `month` (Y-m) when given, else the coming month.
-	 *
-	 * @return DateTimeImmutable The first day of that month.
-	 */
-	private function monthAsked(): DateTimeImmutable {
-		$asked = (string)$this->request->getParam('month', '');
-		if (preg_match('/^(\d{4})-(0[1-9]|1[0-2])$/', $asked) === 1) {
-			return new DateTimeImmutable($asked.'-01');
-		}
-
-		return (new DateTimeImmutable('first day of next month'))->setTime(0, 0);
-	}//end monthAsked()
 
 	/**
 	 * The period the figures count, from `period`: `quarter` for the board's Kwartaal, else the year.
 	 *
 	 * @return string SupervisionPlanProgress::QUARTER or ::YEAR.
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-4
 	 */
 	private function periodAsked(): string {
 		if (strtolower((string)$this->request->getParam('period', '')) === SupervisionPlanProgress::QUARTER) {
@@ -310,7 +274,7 @@ class SupervisionPlanController extends Controller {
 	 *
 	 * @return bool True for `format=csv`.
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-4
 	 */
 	private function wantsCsv(): bool {
 		return strtolower((string)$this->request->getParam('format', 'json')) === 'csv';
@@ -324,7 +288,7 @@ class SupervisionPlanController extends Controller {
 	 *
 	 * @return DataDownloadResponse The download.
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-4
 	 */
 	private function progressCsv(array $figures, string $year): DataDownloadResponse {
 		$rows = [];
@@ -374,7 +338,7 @@ class SupervisionPlanController extends Controller {
 	 *
 	 * @return DataDownloadResponse The download.
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-4
 	 */
 	private function proposalCsv(array $proposal, string $year): DataDownloadResponse {
 		$rows = [];
@@ -406,7 +370,7 @@ class SupervisionPlanController extends Controller {
 	 *
 	 * @return DataDownloadResponse The download.
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-4
 	 */
 	private function download(array $header, array $rows, string $name): DataDownloadResponse {
 		return new DataDownloadResponse("\u{FEFF}".$this->csv->document(header: $header, rows: $rows), $name, 'text/csv; charset=utf-8');
@@ -419,7 +383,7 @@ class SupervisionPlanController extends Controller {
 	 *
 	 * @return array<string, mixed> The reader's answer: `status`, and `id` when found.
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-3
 	 */
 	private function planOfYear(string $year): array {
 		if (preg_match('/^\d{4}$/', $year) !== 1) {

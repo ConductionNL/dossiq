@@ -7,8 +7,8 @@
  * overview and the frequency by risk, every one read from the year's
  * progress endpoint, so the page stores nothing of its own.
  *
- * @spec openspec/changes/supervision-plan-page/tasks.md#task-2
- * @spec openspec/changes/supervision-plan-page/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-3
  */
 
 import fs from 'fs'
@@ -16,6 +16,7 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 import en from '../../l10n/source/en.json'
 import nl from '../../l10n/source/nl.json'
+import fieldInspection from '../../src/manifest.d/72-field-inspection.json'
 import fragment from '../../src/manifest.d/99-supervision-plan.json'
 import manifest from '../../src/manifest.json'
 
@@ -34,7 +35,7 @@ describe('the Supervision plan page', () => {
 	})
 
 	it('offers the board\'s Download and Suggest a schedule as CSV links for the year on the page, which write nothing', () => {
-		// @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+		// @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-4
 		const actions = page.config.headerActions
 		expect(actions.map((a) => a.label)).toEqual(['Download', 'Suggest a schedule', 'Set categories and capacity'])
 		expect(actions[0].href).toBe(`${PROGRESS}?format=csv`)
@@ -48,14 +49,14 @@ describe('the Supervision plan page', () => {
 	})
 
 	it('draws Suggest a schedule as the primary button and Download beside it as secondary, as the board does', () => {
-		// @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+		// @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-4
 		const byId = Object.fromEntries(page.config.headerActions.map((a) => [a.id, a]))
 		expect(byId['supervision-plan-suggest-schedule'].variant).toBe('primary')
 		expect(byId['supervision-plan-download'].variant).toBeUndefined()
 	})
 
 	it('shows Set categories and capacity to administrators only, the readers the VTH admin tab opens for', () => {
-		// @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+		// @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-4
 		const settings = page.config.headerActions.find((a) => a.id === 'supervision-plan-settings')
 		expect(settings.href).toBe('/index.php/settings/admin/dossiq?tab=vth#section-supervision-plan')
 		expect(settings.visibleWhen).toEqual({ readerGroups: ['admin'] })
@@ -65,7 +66,7 @@ describe('the Supervision plan page', () => {
 	})
 
 	it('picks the year on the description line, as the board draws no year card: next year above the current one', () => {
-		// @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+		// @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-4
 		const year = (page.config.pageFilters || []).find((f) => f.key === 'year')
 		expect(year).toMatchObject({ type: 'year', ahead: 1, placement: 'description' })
 		expect(year.default).toBeUndefined()
@@ -75,18 +76,25 @@ describe('the Supervision plan page', () => {
 	})
 
 	it('ends the description line with Set categories and capacity as a link, as the board writes it', () => {
-		// @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+		// @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-4
 		const placed = page.config.headerActions.filter((a) => a.placement === 'description').map((a) => a.id)
 		expect(placed).toEqual(['supervision-plan-settings'])
 	})
 
 	it('draws a category\'s bar between its name and its figure, the line under the bar', () => {
-		// @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+		// @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-4
 		expect(widget('supervision-plan-per-category').content.bar).toEqual({ valueField: 'completed', maxField: 'planned', placement: 'middle' })
 	})
 
+	it('links the category card to the inspections in the field, as the board does', () => {
+		// @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-4
+		const link = widget('supervision-plan-per-category').content.headerLink
+		expect(link).toEqual({ label: 'Inspections in the field', route: 'FieldInspection' })
+		expect(fieldInspection.pages.some((p) => p.id === link.route)).toBe(true)
+	})
+
 	it('lists the route clusters beside the map and puts the schedule table, which the board does not draw, last', () => {
-		// @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+		// @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-4
 		const at = Object.fromEntries(page.config.layout.map((l) => [l.widgetId, l]))
 		expect(at['supervision-plan-map']).toMatchObject({ gridX: 0, gridWidth: 8 })
 		for (const id of ['supervision-plan-unplaced', 'supervision-plan-clusters']) {
@@ -98,7 +106,7 @@ describe('the Supervision plan page', () => {
 	})
 
 	it('offers the board\'s Year | Quarter on the header line: Quarter counts the first three figures and the category rows over the quarter', () => {
-		// @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+		// @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-4
 		const filters = (page.config.pageFilters || []).filter((f) => f.key === 'period')
 		expect(filters).toHaveLength(1)
 		expect(filters[0]).toMatchObject({ key: 'period', control: 'segmented', placement: 'description', default: 'year' })
@@ -184,7 +192,7 @@ describe('the Supervision plan page', () => {
 	})
 
 	it('proposes under the risk card what to move when the plan asks more hours than it has, as DqSupervisionPlan', () => {
-		// @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+		// @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-4
 		const suggestion = widget('supervision-plan-capacity-suggestion')
 		expect(suggestion).toMatchObject({
 			type: 'record-list',
@@ -203,7 +211,7 @@ describe('the Supervision plan page', () => {
 	})
 
 	it('leaves no empty card frame beside the map while the coming month has nothing to list there', () => {
-		// @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+		// @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-4
 		for (const [id, field] of [['supervision-plan-unplaced', 'unplaced'], ['supervision-plan-clusters', 'clusters']]) {
 			const list = widget(id)
 			expect(list.visibleWhen, id).toEqual({ endpoint: '/apps/dossiq/api/supervision-plans/planned-map', field, op: 'notEmpty' })
@@ -248,6 +256,7 @@ describe('the Supervision plan page', () => {
 		for (const w of page.config.widgets) {
 			texts.add(w.title)
 			if (w.subtitle) texts.add(w.subtitle)
+			if (w.content.headerLink?.label) texts.add(w.content.headerLink.label)
 			for (const key of ['label', 'caption', 'submitLabel', 'emptyText', 'emptyLabel', 'meta', 'trailing', 'title']) {
 				if (typeof w.content[key] === 'string' && w.content[key] !== '') texts.add(w.content[key])
 			}

@@ -51,6 +51,7 @@ use OCP\Migration\IRepairStep;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Declares the kinds dossiq writes and seeds the standard notes.
@@ -95,6 +96,7 @@ class DeclareTimelineKinds implements IRepairStep {
 	 *
 	 * @spec openspec/specs/case-history-surface/spec.md
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Declare the case timeline kinds and the standard notes';
 	}//end getName()
@@ -108,6 +110,7 @@ class DeclareTimelineKinds implements IRepairStep {
 	 *
 	 * @spec openspec/specs/case-history-surface/spec.md
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		$kinds = $this->declareKinds();
 		if ($kinds === null) {

@@ -39,7 +39,7 @@ namespace OCA\Dossiq\Controller;
 use OCA\Dossiq\Controller\Support\ReadsJsonRequests;
 use OCA\Dossiq\Controller\Support\TranslatesRefusals;
 use OCA\Dossiq\Exception\RefusedException;
-use OCA\Dossiq\Kernel\Contracts\AanvullingsverzoekResolutionServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\SupplementRequestResolutionInterface;
 use OCA\Dossiq\Kernel\Contracts\AanvullingsverzoekServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseTermsServiceInterface;
@@ -77,7 +77,7 @@ class CaseTermsController extends Controller {
 	 * @param IUserSession $userSession User session.
 	 * @param LoggerInterface $logger Logger.
 	 * @param AanvullingsverzoekServiceInterface $aanvullingen The request as a record.
-	 * @param AanvullingsverzoekResolutionServiceInterface $resolution The answer, item by item.
+	 * @param SupplementRequestResolutionInterface $resolution The answer, item by item.
 	 */
 	public function __construct(
 		string $appName,
@@ -88,7 +88,7 @@ class CaseTermsController extends Controller {
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
 		private readonly AanvullingsverzoekServiceInterface $aanvullingen,
-		private readonly AanvullingsverzoekResolutionServiceInterface $resolution,
+		private readonly SupplementRequestResolutionInterface $resolution,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 	}//end __construct()

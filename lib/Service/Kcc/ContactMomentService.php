@@ -38,6 +38,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Records and queries KCC contact moments.
@@ -117,6 +118,7 @@ class ContactMomentService implements KccContactMomentServiceInterface {
 	 *
 	 * @spec openspec/specs/kcc-klantcontact-integratie/spec.md#requirement-contactmoment-records-capture-full-interaction-context
 	 */
+	#[Override]
 	public function create(array $data, string $agentId): array {
 		$payload = $this->buildPayload(data: $data, agentId: $agentId);
 
@@ -152,6 +154,7 @@ class ContactMomentService implements KccContactMomentServiceInterface {
 	 *
 	 * @spec openspec/specs/kcc-klantcontact-integratie/spec.md#requirement-contactmoment-records-capture-full-interaction-context
 	 */
+	#[Override]
 	public function update(string $id, array $data, KccCaller $caller): array {
 		[$objectService, $register, $schema] = $this->resolve();
 
@@ -184,6 +187,7 @@ class ContactMomentService implements KccContactMomentServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-kcc-klantcontact-integratie/tasks.md#TASK-KCC-02
 	 */
+	#[Override]
 	public function list(array $filters, KccCaller $caller): array {
 		[$objectService, $register, $schema] = $this->resolve();
 
@@ -212,6 +216,7 @@ class ContactMomentService implements KccContactMomentServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-kcc-klantcontact-integratie/tasks.md#TASK-KCC-02
 	 */
+	#[Override]
 	public function get(string $id, KccCaller $caller): array {
 		[$objectService, $register, $schema] = $this->resolve();
 		return $this->findOwned(
@@ -231,6 +236,7 @@ class ContactMomentService implements KccContactMomentServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-kcc-klantcontact-integratie/tasks.md#TASK-KCC-02
 	 */
+	#[Override]
 	public function related(string $id, KccCaller $caller): array {
 		[$objectService, $register, $schema] = $this->resolve();
 		$base = $this->findOwned(

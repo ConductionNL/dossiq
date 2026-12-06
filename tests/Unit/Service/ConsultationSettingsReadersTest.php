@@ -31,6 +31,8 @@ use DateTimeImmutable;
 use OCA\Dossiq\Controller\ConsultationReportController;
 use OCA\Dossiq\Service\AdviceDelegationService;
 use OCA\Dossiq\Service\Advice\AdviceTaskStore;
+use OCA\Dossiq\Service\Advice\ConsultationTaskReader;
+use OCA\Dossiq\Service\Advice\ConsultationTaskFollower;
 use OCA\Dossiq\Service\Consultation\ConsultationDependencyGraph;
 use OCA\Dossiq\Service\Consultation\ConsultationReports;
 use OCA\Dossiq\Service\Consultation\ConsultationRepository;
@@ -95,6 +97,24 @@ class SettingsReadersObjectStore {
 	}//end saveObject()
 
 	/**
+	 * Find a stored row by id, or null.
+	 *
+	 * @param string $id      The id.
+	 * @param mixed  $options The find options.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	public function find(string $id, mixed $options = null): ?array {
+		foreach ($this->rows as $row) {
+			if (($row['id'] ?? null) === $id) {
+				return $row;
+			}
+		}
+
+		return null;
+	}//end find()
+
+	/**
 	 * Patch an object.
 	 *
 	 * @param string               $objectId The id.
@@ -122,12 +142,19 @@ class ConsultationSettingsReadersTest extends TestCase {
 	/**
 	 * The service over a store, with these settings, on 24 October 2026.
 	 *
-	 * @param SettingsReadersObjectStore $store  The object store.
-	 * @param array<string, string>      $config The settings.
+	 * @param SettingsReadersObjectStore  $store      The object store.
+	 * @param array<string, string>       $config     The settings.
+	 * @param AdviceTaskStore|null        $taskStore  The advice_store gateway.
+	 * @param ConsultationTaskReader|null $taskReader The case's consultations from their tasks.
 	 *
 	 * @return ConsultationService
 	 */
-	private function service(SettingsReadersObjectStore $store, array $config = [], ?AdviceTaskStore $taskStore = null): ConsultationService {
+	private function service(
+		SettingsReadersObjectStore $store,
+		array $config = [],
+		?AdviceTaskStore $taskStore = null,
+		?ConsultationTaskReader $taskReader = null
+	): ConsultationService {
 		$config += ['register' => 'dossiq', 'consultation_schema' => 'consultation'];
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($store);
@@ -137,7 +164,7 @@ class ConsultationSettingsReadersTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$delegation = $this->createMock(AdviceDelegationService::class);
 		$delegation->method('raiseAdviceDecision')->willReturn('decision-1');
-		$repository = new ConsultationRepository($settings, $logger);
+		$repository = new ConsultationRepository(settingsService: $settings, logger: $logger, taskReader: $taskReader);
 
 		return new ConsultationService(
 			settingsService: $settings,
@@ -270,4 +297,77 @@ class ConsultationSettingsReadersTest extends TestCase {
 		self::assertSame(expected: '2026-11-14', actual: $handed['consultation']['latestResponseDate']);
 		self::assertSame(expected: 'open', actual: $handed['consultation']['status']);
 	}//end testACreatedConsultationReachesTheTaskStore()
+
+	/**
+	 * An answer and a withdrawal reach the task follower with the row id and what was written.
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 *
+	 * @return void
+	 */
+	public function testAnAnswerAndAWithdrawalReachTheTaskStore(): void {
+		$handed = [];
+		$follower = $this->createMock(originalClassName: ConsultationTaskFollower::class);
+		$follower->expects($this->exactly(count: 2))->method('follow')->willReturnCallback(
+			function (string $rowId, array $update) use (&$handed): bool {
+				$handed[] = ['rowId' => $rowId, 'status' => $update['status'], 'notes' => ($update['notes'] ?? null)];
+				return true;
+			}
+		);
+
+		$store = new SettingsReadersObjectStore();
+		$store->rows = [['id' => 'cn-2', 'status' => 'open']];
+		$taskStore = $this->createMock(originalClassName: AdviceTaskStore::class);
+		$taskStore->method('consultationFollower')->willReturn($follower);
+		$service = $this->service(store: $store, taskStore: $taskStore);
+		$service->submitResponse(consultationId: 'cn-1', response: ['advice' => 'positive', 'notes' => 'Akkoord']);
+		$service->updateStatus(consultationId: 'cn-2', newStatus: 'withdrawn');
+
+		self::assertSame(
+			expected: [
+				['rowId' => 'cn-1', 'status' => 'advice_uitgebracht', 'notes' => 'Akkoord'],
+				['rowId' => 'cn-2', 'status' => 'withdrawn', 'notes' => null],
+			],
+			actual: $handed
+		);
+	}//end testAnAnswerAndAWithdrawalReachTheTaskStore()
+	/**
+	 * Under the task store the case's consultations come from its tasks; the rows answer when it does not answer.
+	 *
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-cases-consultations-read-the-store-the-setting-names-req-adv-task-05
+	 *
+	 * @return void
+	 */
+	public function testTheCasesConsultationsReadTheStoreTheSettingNames(): void {
+		$store = new SettingsReadersObjectStore();
+		$store->rows = [['id' => 'cn-row', 'mandatory' => true, 'status' => 'open']];
+		$fromTasks = [['id' => 'cn-task', 'task' => 'task-1', 'mandatory' => true, 'status' => 'open']];
+
+		$reader = $this->createMock(originalClassName: ConsultationTaskReader::class);
+		$reader->method('consultationsOn')->with('case-1')->willReturn($fromTasks);
+		self::assertSame(expected: $fromTasks, actual: $this->service(store: $store, taskReader: $reader)->getConsultationsForCase(caseId: 'case-1'));
+
+		$notAsked = $this->createMock(originalClassName: ConsultationTaskReader::class);
+		$notAsked->method('consultationsOn')->willReturn(null);
+		$rows = $this->service(store: $store, taskReader: $notAsked)->getConsultationsForCase(caseId: 'case-1');
+		self::assertSame(expected: ['cn-row'], actual: array_column($rows, 'id'));
+		self::assertSame(expected: ['cn-row'], actual: array_column($this->service(store: $store)->getConsultationsForCase(caseId: 'case-1'), 'id'));
+	}//end testTheCasesConsultationsReadTheStoreTheSettingNames()
+
+	/**
+	 * The blocking guard keeps reading the rows, whatever the task store answers.
+	 *
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-cases-consultations-read-the-store-the-setting-names-req-adv-task-05
+	 *
+	 * @return void
+	 */
+	public function testTheBlockingGuardKeepsReadingTheRows(): void {
+		$store = new SettingsReadersObjectStore();
+		$store->rows = [['id' => 'cn-row', 'mandatory' => true, 'status' => 'open']];
+		$reader = $this->createMock(originalClassName: ConsultationTaskReader::class);
+		$reader->method('consultationsOn')->willReturn([['id' => 'cn-task', 'mandatory' => true, 'status' => 'in_handling']]);
+
+		$blocking = $this->service(store: $store, taskReader: $reader)->getBlockingConsultations(caseId: 'case-1');
+		self::assertSame(expected: ['cn-row'], actual: array_column($blocking, 'id'));
+	}//end testTheBlockingGuardKeepsReadingTheRows()
 }//end class

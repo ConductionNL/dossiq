@@ -33,7 +33,7 @@ class CustodyMoveTest extends TestCase {
 		$move->handler = ' jan ';
 		$move->reason = '  herverdeling  ';
 		$move->movedBy = 'admin ';
-		$move->at = 'ignored here';
+		$move->movedAt = 'ignored here';
 
 		self::assertSame(
 			[

@@ -62,6 +62,8 @@ class RecordValues {
 	 *
 	 * @return int|float|null The number.
 	 *
+	 * @psalm-suppress InvalidOperand A numeric string plus 0 is PHP's own int-or-float reading, wanted here.
+	 *
 	 * @spec openspec/specs/case-record-import/spec.md#requirement-a-declaration-reads-nested-typed-source-values-and-answers-the-case-types-fields-req-cri-005
 	 */
 	public function number(string $text): int|float|null {

@@ -28,6 +28,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Dashboard;
 
+use Override;
+
 /**
  * Dashboard widget showing available case types for quick case creation.
  *
@@ -42,6 +44,7 @@ class StartCaseWidget extends DashboardPageWidget {
 	 *
 	 * @spec openspec/specs/dashboard/spec.md
 	 */
+	#[Override]
 	public function getId(): string {
 		// FROZEN at the old app-id prefix — see CasesOverviewWidget::getId().
 		return 'procest_start_case_widget';
@@ -55,6 +58,7 @@ class StartCaseWidget extends DashboardPageWidget {
 	 *
 	 * @spec openspec/specs/dashboard/spec.md
 	 */
+	#[Override]
 	public function getTitle(): string {
 		return $this->l10n->t('Start case');
 	}//end getTitle()
@@ -67,6 +71,7 @@ class StartCaseWidget extends DashboardPageWidget {
 	 *
 	 * @spec openspec/specs/dashboard/spec.md
 	 */
+	#[Override]
 	public function getOrder(): int {
 		return 15;
 	}//end getOrder()

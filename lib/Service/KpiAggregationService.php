@@ -53,6 +53,7 @@ use OCA\Dossiq\Service\Zgw\SchemaFilter;
 use OCP\IAppConfig;
 use OCP\IL10N;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Dashboard KPI aggregation.
@@ -137,6 +138,7 @@ class KpiAggregationService implements KpiAggregationServiceInterface {
 	 *
 	 * @spec openspec/specs/dashboard/spec.md#REQ-DASH-001
 	 */
+	#[Override]
 	public function computeKpis(string $userId): array {
 		$ids = $this->ids();
 		if ($ids === null) {

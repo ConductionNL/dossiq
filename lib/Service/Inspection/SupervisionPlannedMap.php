@@ -24,7 +24,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/supervision-plan-page/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-2
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use DateTimeImmutable;
 /**
  * Number a month's planned inspections and place them at their case's address.
  *
- * @spec openspec/changes/supervision-plan-page/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-2
  */
 class SupervisionPlannedMap {
 
@@ -57,7 +57,7 @@ class SupervisionPlannedMap {
 	 *                              `markerNumber` and `label`), plus `month` (Y-m), `total` (planned
 	 *                              that month), `placed` and `unplaced` (rows without an address point).
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-2
 	 */
 	public function place(array $inspections, array $categories, array $locations, DateTimeImmutable $month): array {
 		$monthKey = $month->format('Y-m');
@@ -241,7 +241,8 @@ class SupervisionPlannedMap {
 		foreach (array_keys($centres) as $c) {
 			$members = ($membersOf[$c] ?? []);
 			if ($members !== []) {
-				$centres[$c] = [array_sum(array_column($members, 'lat')) / count($members), array_sum(array_column($members, 'lng')) / count($members)];
+				$size = (float)count($members);
+				$centres[$c] = [(float)array_sum(array_column($members, 'lat')) / $size, (float)array_sum(array_column($members, 'lng')) / $size];
 			}
 		}
 
@@ -340,9 +341,9 @@ class SupervisionPlannedMap {
 	private function kilometres(float $lat1, float $lng1, float $lat2, float $lng2): float {
 		$dLat = deg2rad($lat2 - $lat1);
 		$dLng = deg2rad($lng2 - $lng1);
-		$a    = (sin($dLat / 2) ** 2) + (cos(deg2rad($lat1)) * cos(deg2rad($lat2)) * (sin($dLng / 2) ** 2));
+		$a    = (sin($dLat / 2.0) ** 2.0) + (cos(deg2rad($lat1)) * cos(deg2rad($lat2)) * (sin($dLng / 2.0) ** 2.0));
 
-		return 6371.0 * 2 * atan2(sqrt($a), sqrt(1 - $a));
+		return 6371.0 * 2.0 * atan2(sqrt($a), sqrt(1.0 - $a));
 	}//end kilometres()
 
 	/**
@@ -355,7 +356,7 @@ class SupervisionPlannedMap {
 	 *
 	 * @return array<string, mixed>|null `lat`, `lng` and `address`, or null.
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-2
 	 */
 	public function pointOf(array $records): ?array {
 		$best = null;
@@ -384,7 +385,7 @@ class SupervisionPlannedMap {
 	 *
 	 * @return string The id, '' for none.
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-2
 	 */
 	public static function caseIdOf(string $reference): string {
 		$reference = rtrim(trim($reference), '/');

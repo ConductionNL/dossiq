@@ -165,6 +165,75 @@ task 3.1. The five steps of `tenancy-onto-openregister-organisation`.
       `simpleCasePage`, `adviceRequestsCardPin` (order now the endpoint's).
       Open: the consultations page, the department inbox and the personal
       queue.
+      6 Dec (b-dossiq, personal queue): with `advice_store = task` the
+      "Advice asked of you" group (`ConsultationSource`) lists the reader's
+      open tasks of kind `advice` from the engine inbox, each opening the
+      task (`TaskDetail`), instead of the consultation rows written beside
+      them; "Your open tasks" (`EngineTaskSource`) leaves those tasks out,
+      so a request is listed once. Under `schema` both read as before. An
+      inbox that cannot be read fails the group, as the tasks group does.
+      `EngineTaskInbox` now hands back each task's `kind`. Unit:
+      `ConsultationSourceTest` +3, `EngineTaskSourceTest` +1,
+      `EngineTaskInboxTest` updated; each mutation-checked. Survey of what
+      is left: there is no consultations PAGE over `consultation` in the
+      manifest (`MdoOverleggen` lists `mdoOverleg`); the consultation reads
+      that remain on the rows are the case's consultations
+      (`GET /api/consultations/case/{caseId}`) and the department reports
+      (`/api/consultations/due-soon`, `/bottlenecks`,
+      `ConsultationReports`), which is what "department inbox" names.
+      Open: those two.
+      6 Dec (b-dossiq, consultation transitions follow): before the case's
+      consultations can be read from the task store, a consultation's task
+      has to end as its row does. `ConsultationService::updateStatus` and
+      `submitResponse` hand the patch to `ConsultationTaskFollower::follow`
+      (from `AdviceTaskStore::consultationFollower`, reached through
+      `ConsultationRecords` as the create is; its own class keeps
+      `AdviceTaskStore` under PHPMD's class complexity): `advice_uitgebracht`
+      completes the task (key `dossiq:consultation/<uuid>`) with outcome
+      `received` and the notes as `resultText`, by the acting user;
+      `withdrawn` cancels it. DECISION (b-dossiq): `received` and
+      `in_handling` do not claim the task, since whoever moves the row is not
+      always the advisor and a claim would make them the assignee; `closed`
+      only follows an answer, which already completed the task. A refusal by
+      the engine (only the assignee or an administrator completes) is logged
+      and never fails the transition. Unit: `ConsultationTaskFollowerTest` 4,
+      `AdviceTaskStoreTest` +1, `ConsultationSettingsReadersTest` +1; mutation-checked (unlinking the
+      call, the trim, the store check). Live with 4.7.
+      Open: the case's consultations (`GET /api/consultations/case/{caseId}`)
+      and the department reports read from the task store.
+      6 Dec (b-dossiq, the case's consultations): with `advice_store = task`
+      `ConsultationService::getConsultationsForCase` answers from
+      `ConsultationTaskReader::consultationsOn` (reached through
+      `ConsultationRepository::consultationsOnCase`; `AdviceTaskStore` sits at
+      PHPMD's public-method ceiling): the case's advice tasks whose
+      `legacyRef` names a `consultation` row, each as that row
+      (the row's id, task uuid, case, subject, number,
+      authority, advisory body, mandatory, assignee, latest response date;
+      status `open`, `in_handling` once taken, `advice_uitgebracht`, `closed`
+      with `metadata.processedAt`, `withdrawn` when cancelled). The engine away
+      or `schema` answers the rows (REQ-ADV-TASK-05). DECISION (b-dossiq):
+      `getBlockingConsultations` keeps reading the rows, as the advice closing
+      guard does, since the obligations it settles live on them; and a task
+      cannot tell `received` from `in_handling` (D4, the follower does not
+      claim), so an untaken task reads `open`. Unit: `ConsultationTaskReaderTest`
+      5, `ConsultationSettingsReadersTest` +2;
+      mutation-checked (the store read, the row guard, each state, the
+      closed date, the legacyRef guard). Live with 4.7.
+      Open: the department reports (`ConsultationReports` due-soon and
+      bottlenecks) read from the task store.
+      6 Dec (b-dossiq, the department reports): with `advice_store = task`
+      `ConsultationReports` builds the due-soon list and the bottleneck
+      report from `ConsultationTaskListing` (REQ-ADV-TASK-06): one
+      department-wide inbox read of tasks of kind `advice` (`SCOPE_ALL`,
+      asked as `dossiq` with `isAdmin`; open ones for due-soon, newest first
+      and kept inside the 30-day window for bottlenecks), each standing for a
+      `consultation` row read as `ConsultationTaskReader::fromTask` reads it,
+      with the task's object as `parentCase` so the reader filter still asks
+      per case. Schema store, or an engine that cannot be asked
+      (`EngineInboxQuery::lastError`), answers the rows. Unit:
+      `ConsultationTaskListingTest` 5, `ConsultationReportsTest` +2; 8 of 8
+      mutations killed. Live with 4.7. With this every read 4.3 names is on
+      the setting; 4.3 stays open only for its live check in 4.7.
 - [x] 4.4 `bacAdviceRequest` gains `task`; the `Bezwaar advies` flow creates
       the task and writes its uuid there.
       5 Dec (or-10): `bacAdviceRequest` 1.0.4 has `task` (register.d/72).

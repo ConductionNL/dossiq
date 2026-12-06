@@ -36,6 +36,7 @@ use OCA\Dossiq\Service\Settings\SchemaSlugMap;
 use OCA\Dossiq\Service\Starter\ShippedConfigurationService;
 use OCA\Dossiq\Service\Starter\StarterStore;
 use OCA\Dossiq\Service\Support\TranslatedText;
+use Override;
 
 /**
  * Lists the installed packages that declare an admin tab, with what each installed.
@@ -83,6 +84,7 @@ class PackageAdminTabs implements PackageAdminTabsInterface {
 	 * @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end
 	 * @spec openspec/changes/archive/2026-12-04-admin-settings-tabs/tasks.md
 	 */
+	#[Override]
 	public function installed(): array {
 		$declared = [];
 		foreach ($this->packages->ids() as $id) {

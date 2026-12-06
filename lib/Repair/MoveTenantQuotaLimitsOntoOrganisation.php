@@ -44,6 +44,7 @@ use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Rename storage rows to megabytes and move user limits onto the Organisation.
@@ -100,6 +101,7 @@ class MoveTenantQuotaLimitsOntoOrganisation implements IRepairStep {
 	 *
 	 * @spec openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas/spec.md#requirement-the-quota-card-and-the-refusal-read-the-same-limits-req-tq-enf-02
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Count tenant storage in megabytes and move user limits onto the organisation';
 	}//end getName()
@@ -113,6 +115,7 @@ class MoveTenantQuotaLimitsOntoOrganisation implements IRepairStep {
 	 *
 	 * @spec openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas/spec.md#requirement-the-quota-card-and-the-refusal-read-the-same-limits-req-tq-enf-02
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		if ($this->appConfig->getValueString(Application::APP_ID, self::CONFIG_KEY, '') === self::DONE) {
 			return;

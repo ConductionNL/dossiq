@@ -55,6 +55,7 @@ use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Walks every case that keeps records private and reconciles their grants.
@@ -137,6 +138,7 @@ class CaseRecordGrantsBackfill implements CaseRecordGrantsBackfillInterface {
 	 *
 	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-existing-records-are-reconciled-on-upgrade-req-cra-012
 	 */
+	#[Override]
 	public function run(): array {
 		$answer = $this->blank();
 		try {
@@ -170,6 +172,7 @@ class CaseRecordGrantsBackfill implements CaseRecordGrantsBackfillInterface {
 	 *
 	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-existing-records-are-reconciled-by-an-administrator-req-cra-004
 	 */
+	#[Override]
 	public function runAsCaller(): array {
 		$answer = $this->blank();
 		$answer['actor'] = (string)$this->userSession->getUser()?->getUID();

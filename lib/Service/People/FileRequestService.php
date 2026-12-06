@@ -22,6 +22,7 @@ use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Share\IManager as IShareManager;
 use RuntimeException;
+use Override;
 
 /**
  * Asks a party of a case for a file.
@@ -88,6 +89,7 @@ class FileRequestService implements FileRequestServiceInterface {
 	 * @spec openspec/specs/people-on-the-case/spec.md#requirement-req-poc-005-a-file-request-shall-be-addressed-to-a-party-of-the-case
 	 * @spec openspec/specs/roles-decisions/spec.md#requirement-an-indicator-on-a-party-is-surfaced-where-the-act-is-offered-req-role-013
 	 */
+	#[Override]
 	public function request(string $caseId, string $personUid, string $note = '', int $days = 0): array {
 		$person = $this->people->personOn(caseId: $caseId, personUid: $personUid);
 		if ($person === null) {

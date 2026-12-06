@@ -23,6 +23,7 @@ use OCP\EventDispatcher\IEventListener;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Presents dossiq's case actions to OpenRegister's flow engine.
@@ -123,6 +124,7 @@ class DossiqFlowNodeListener implements IEventListener {
      *
      * @spec openspec/specs/automatic-actions-surface/spec.md
      */
+    #[Override]
     public function handle(Event $event): void {
         if (($event instanceof RegisterFlowNodesEvent) === false) {
             return;

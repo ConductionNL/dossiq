@@ -26,6 +26,7 @@ namespace OCA\Dossiq\Tests\Unit\Settings;
 
 use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
 use PHPUnit\Framework\TestCase;
+use OCA\Dossiq\Tests\Support\AuthoredText;
 
 /**
  * Publishing a version writes `supersededBy` on the version it replaces and
@@ -95,7 +96,7 @@ class CaseTypeVersionsFragmentTest extends TestCase {
 			$chains++;
 			$new = $byId[$successorId] ?? null;
 
-			$this->assertNotNull(actual: $new, message: "'{$old['title']}' names a successor this register does not ship");
+			$this->assertNotNull(actual: $new, message: "'" . AuthoredText::plain($old['title'] ?? '') . "' names a successor this register does not ship");
 			$this->assertSame(expected: $old['id'], actual: $new['previousVersion'] ?? null, message: 'the successor does not name its predecessor');
 			$this->assertSame(expected: $old['title'], actual: $new['title'], message: 'a version is the same case type later on');
 			$this->assertSame(expected: $old['category'], actual: $new['category'], message: 'a version keeps its folder');

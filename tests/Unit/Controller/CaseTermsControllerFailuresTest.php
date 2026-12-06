@@ -26,7 +26,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\CaseTermsController;
 use OCA\Dossiq\Exception\RefusedException;
-use OCA\Dossiq\Kernel\Contracts\AanvullingsverzoekResolutionServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\SupplementRequestResolutionInterface;
 use OCA\Dossiq\Kernel\Contracts\AanvullingsverzoekServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseTermsServiceInterface;
@@ -93,9 +93,9 @@ class CaseTermsControllerFailuresTest extends TestCase {
 	/**
 	 * The resolution service double.
 	 *
-	 * @var AanvullingsverzoekResolutionServiceInterface&MockObject
+	 * @var SupplementRequestResolutionInterface&MockObject
 	 */
-	private AanvullingsverzoekResolutionServiceInterface $resolution;
+	private SupplementRequestResolutionInterface $resolution;
 
 	/**
 	 * Fresh doubles; sofie is signed in and may read and change every case.
@@ -108,7 +108,7 @@ class CaseTermsControllerFailuresTest extends TestCase {
 		$this->guard = $this->createMock(CaseAccessQuestionInterface::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->aanvullingen = $this->createMock(AanvullingsverzoekServiceInterface::class);
-		$this->resolution = $this->createMock(AanvullingsverzoekResolutionServiceInterface::class);
+		$this->resolution = $this->createMock(SupplementRequestResolutionInterface::class);
 		$this->guard->method('allowsRead')->willReturn(true);
 		$this->guard->method('allowsHandle')->willReturn(true);
 

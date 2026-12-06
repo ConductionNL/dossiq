@@ -20,7 +20,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/supervision-plan-page/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-2
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use OCP\IL10N;
 /**
  * Word the clusters of the planned-inspections map.
  *
- * @spec openspec/changes/supervision-plan-page/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-2
  */
 class SupervisionClusterWords {
 
@@ -51,7 +51,7 @@ class SupervisionClusterWords {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-2
 	 */
 	public function __construct(
 		private readonly IL10N $l10n,
@@ -66,7 +66,7 @@ class SupervisionClusterWords {
 	 *
 	 * @return array<string, mixed> The answer with its clusters worded.
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-2
 	 */
 	public function wordMap(array $map): array {
 		$map['clusters'] = array_map(fn (array $cluster): array => $this->wordCluster(cluster: $cluster), (array)($map['clusters'] ?? []));
@@ -81,7 +81,7 @@ class SupervisionClusterWords {
 	 *
 	 * @return array<string, mixed> The cluster with `title`, `countText` and `summary`.
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-2
 	 */
 	public function wordCluster(array $cluster): array {
 		$number  = (string)($cluster['number'] ?? '');

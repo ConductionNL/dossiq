@@ -35,7 +35,7 @@ use RuntimeException;
  *
  * @spec exclude Structural contract, no functional requirement.
  */
-interface ContractDecisionDelegationServiceInterface {
+interface ContractDecisionDelegationInterface {
 
 	/**
 	 * Decision types supported by the contract delegation surface.

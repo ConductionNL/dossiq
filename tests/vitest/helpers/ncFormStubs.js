@@ -48,6 +48,7 @@ export function ncFormStubs() {
 
 	return {
 		NcDialog: frame('NcDialog', ['update:open', 'closing']),
+		CnDialog: frame('CnDialog', ['update:open', 'closing']),
 		NcModal: frame('NcModal', ['close']),
 		NcButton: defineComponent({
 			name: 'NcButton',

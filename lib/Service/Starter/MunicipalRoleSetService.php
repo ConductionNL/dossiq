@@ -30,6 +30,7 @@ use OCA\Dossiq\Service\Support\TranslatedText;
 use OCP\IUser;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Ships a set of municipal roles nobody has to type, and lets an administrator
@@ -223,6 +224,7 @@ class MunicipalRoleSetService implements MunicipalRoleSetServiceInterface {
 	 *
 	 * @spec openspec/changes/starter-content-and-templates/specs/case-type-seed-data/spec.md
 	 */
+	#[Override]
 	public function offer(): ?array {
 		$roles = $this->shippedRoles();
 		if ($roles === null) {
@@ -257,6 +259,7 @@ class MunicipalRoleSetService implements MunicipalRoleSetServiceInterface {
 	 *
 	 * @spec openspec/changes/starter-content-and-templates/specs/case-type-seed-data/spec.md
 	 */
+	#[Override]
 	public function adopt(): array {
 		$roles = $this->shippedRoles();
 		$refusal = $this->adoptRefusal(roles: $roles);
@@ -341,6 +344,7 @@ class MunicipalRoleSetService implements MunicipalRoleSetServiceInterface {
 	 *
 	 * @spec openspec/changes/starter-content-and-templates/specs/case-type-seed-data/spec.md
 	 */
+	#[Override]
 	public function undoAdoption(): array {
 		$roles = $this->shippedRoles();
 		if ($roles === null) {

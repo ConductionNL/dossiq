@@ -32,6 +32,7 @@ use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Repair step that initializes Dossiq configuration via ConfigurationService.
@@ -64,6 +65,7 @@ class InitializeSettings implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Initialize Dossiq register and schemas via ConfigurationService';
 	}//end getName()
@@ -77,6 +79,7 @@ class InitializeSettings implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		$output->info('Initializing Dossiq configuration...');
 

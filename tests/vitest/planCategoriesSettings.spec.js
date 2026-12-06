@@ -6,7 +6,7 @@
  * card Toezichtplan), and the plan page's link to it: the figures and the
  * frequency words the card draws, the plan it opens on, and the header link.
  *
- * @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+ * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-4
  */
 
 import { describe, expect, it } from 'vitest'

@@ -35,6 +35,7 @@ use OCA\Dossiq\Service\Support\SearchesObjects;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 use Throwable;
+use Override;
 
 /**
  * Reads, evaluates and writes dossiq's tables in OpenRegister's register.
@@ -89,6 +90,7 @@ class StoredDecisionTables implements StoredDecisionTablesInterface {
 	 *
 	 * @spec openspec/changes/decision-tables-live-in-openregister/specs/decision-tables/spec.md
 	 */
+	#[Override]
 	public function keyFor(string $key): string {
 		$key = strtolower(trim($key));
 		if ($key === '') {
@@ -169,6 +171,7 @@ class StoredDecisionTables implements StoredDecisionTablesInterface {
 	 *
 	 * @spec openspec/changes/decision-tables-live-in-openregister/specs/decision-tables/spec.md
 	 */
+	#[Override]
 	public function idOf(string $storedKey): ?string {
 		try {
 			$rows = $this->searchObjectsAsArraysUnscoped(
@@ -201,6 +204,7 @@ class StoredDecisionTables implements StoredDecisionTablesInterface {
 	 *
 	 * @spec openspec/changes/decision-tables-live-in-openregister/specs/decision-tables/spec.md
 	 */
+	#[Override]
 	public function save(array $table): array {
 		$row = $this->rowFor(table: $table);
 		if ($row['key'] === '' || $row['name'] === '') {

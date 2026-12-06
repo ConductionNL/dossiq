@@ -19,10 +19,11 @@
   @spec openspec/specs/semantic-case-intake/spec.md
 -->
 <template>
-	<NcModal
-		size="normal"
+	<CnDialog
 		:name="t('dossiq', 'Before this case can be opened')"
-		@close="$emit('close')">
+		width="form"
+		size="normal"
+		@closing="$emit('close')">
 		<div class="intake-requirements-modal">
 			<p class="intake-requirements-modal__hint">
 				{{
@@ -63,25 +64,26 @@
 					)
 				}}
 			</p>
-
-			<div class="intake-requirements-modal__actions">
-				<NcButton variant="tertiary" @click="$emit('close')">
-					{{ t('dossiq', 'Cancel') }}
-				</NcButton>
-				<NcButton
-					variant="primary"
-					:disabled="!canOpen"
-					data-testid="intake-requirements-confirm"
-					@click="$emit('confirm', { ...values })">
-					{{ t('dossiq', 'Open the case') }}
-				</NcButton>
-			</div>
 		</div>
-	</NcModal>
+
+		<template #actions>
+			<NcButton variant="tertiary" @click="$emit('close')">
+				{{ t('dossiq', 'Cancel') }}
+			</NcButton>
+			<NcButton
+				variant="primary"
+				:disabled="!canOpen"
+				data-testid="intake-requirements-confirm"
+				@click="$emit('confirm', { ...values })">
+				{{ t('dossiq', 'Open the case') }}
+			</NcButton>
+		</template>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcModal, NcSelect, NcTextField } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton, NcSelect, NcTextField } from '@nextcloud/vue'
 import {
 	fieldsToAsk,
 	missingFrom,
@@ -106,7 +108,7 @@ export default {
 	name: 'IntakeRequirementsModal',
 	components: {
 		NcButton,
-		NcModal,
+		CnDialog,
 		NcSelect,
 		NcTextField,
 	},
@@ -218,12 +220,5 @@ export default {
 
 .intake-requirements-modal__warning {
 	color: var(--color-error);
-}
-
-.intake-requirements-modal__actions {
-	display: flex;
-	justify-content: flex-end;
-	gap: 8px;
-	margin-top: 8px;
 }
 </style>

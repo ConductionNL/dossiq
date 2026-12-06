@@ -249,9 +249,11 @@ class ConsultationService implements ConsultationServiceInterface {
 	 * @return array<int, array<string, mixed>> List of consultations
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-consultation-management/tasks.md#TASK-CN-02
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-cases-consultations-read-the-store-the-setting-names-req-adv-task-05
 	 */
 	public function getConsultationsForCase(string $caseId): array {
-		return $this->records->repository->getConsultationsForCase(caseId: $caseId);
+		// Advice-onto-task 4.3: the task store answers when the setting names it; the rows when it does not or cannot.
+		return $this->records->repository->consultationsOnCase(caseId: $caseId);
 	}//end getConsultationsForCase()
 
 	/**
@@ -278,6 +280,7 @@ class ConsultationService implements ConsultationServiceInterface {
 	 * @throws \RuntimeException If invalid status, invalid transition, or OpenRegister unavailable
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-consultation-management/tasks.md#TASK-CN-02
+	 * @spec openspec/changes/advice-onto-task/tasks.md
 	 */
 	public function updateStatus(string $consultationId, string $newStatus): array {
 		$this->assertValidTransition(consultationId: $consultationId, newStatus: $newStatus);
@@ -290,6 +293,8 @@ class ConsultationService implements ConsultationServiceInterface {
 		$updateData = $this->statusChanges(newStatus: $newStatus);
 
 		$this->patchObjectAsArray(objectService: $objectService, register: $register, schema: $schema, id: (string)$consultationId, changes: $updateData);
+		// Advice-onto-task 4.3: an answer or a withdrawal follows onto the consultation's task while both stores are written.
+		$this->records->taskStore?->consultationFollower()->follow(rowId: (string)$consultationId, update: $updateData);
 
 		// Meeting the obligation is what RELEASES the case, and it happens on
 		// the same act that answers the advice request rather than on a sweep
@@ -356,6 +361,7 @@ class ConsultationService implements ConsultationServiceInterface {
 	 * @throws \RuntimeException If invalid response type or OpenRegister unavailable
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-consultation-management/tasks.md#TASK-CN-02
+	 * @spec openspec/changes/advice-onto-task/tasks.md
 	 */
 	public function submitResponse(string $consultationId, array $response): array {
 		$advies = $this->rules->adviceOf(response: $response);
@@ -368,6 +374,8 @@ class ConsultationService implements ConsultationServiceInterface {
 		$updateData = $this->adviceChanges(advies: $advies, response: $response);
 
 		$this->patchObjectAsArray(objectService: $objectService, register: $register, schema: $schema, id: (string)$consultationId, changes: $updateData);
+		// Advice-onto-task 4.3: the answer completes the consultation's task while both stores are written.
+		$this->records->taskStore?->consultationFollower()->follow(rowId: (string)$consultationId, update: $updateData);
 
 		$this->logger->info(
 			'Consultation ' . $consultationId . ' advice submitted: ' . $advies,
@@ -446,9 +454,11 @@ class ConsultationService implements ConsultationServiceInterface {
 	 * @return array<int, array<string, mixed>> Blocking consultations
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-consultation-management/tasks.md#TASK-CN-02
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-cases-consultations-read-the-store-the-setting-names-req-adv-task-05
 	 */
 	public function getBlockingConsultations(string $caseId): array {
-		$all = $this->getConsultationsForCase(caseId: $caseId);
+		// The blocking guard keeps reading the rows: the obligations it settles are kept on them (advice-onto-task 4.3).
+		$all = $this->records->repository->getConsultationsForCase(caseId: $caseId);
 		$blocking = [];
 
 		foreach ($all as $consultation) {

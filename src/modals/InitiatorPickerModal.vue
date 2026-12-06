@@ -13,16 +13,13 @@
   @spec openspec/specs/initiator-selection/spec.md
 -->
 <template>
-	<NcModal
+	<CnDialog
+		width="form"
 		size="normal"
 		:name="t('dossiq', 'Who is the initiator?')"
-		@close="$emit('close')">
+		@closing="$emit('close')">
 		<div class="initiator-picker-modal">
-			<!-- No <h2> here: NcModal's `name` prop already renders the dialog
-			     heading (h2.modal-header__name) and wires it as the dialog's
-			     accessible name. Repeating it in the body announced the title
-			     twice to a screen reader and made every
-			     getByRole('heading', …) query ambiguous. -->
+			<!-- No <h2> here: CnDialog's `name` renders the heading and names the dialog. -->
 			<p class="initiator-picker-modal__hint">
 				{{
 					t(
@@ -54,26 +51,26 @@
 					({{ selection.initiatorSourceId }})
 				</template>
 			</div>
-
-			<div class="initiator-picker-modal__actions">
-				<NcButton variant="tertiary" @click="$emit('skip')">
-					{{ t('dossiq', 'Skip') }}
-				</NcButton>
-				<NcButton
-					variant="primary"
-					:disabled="!selection"
-					@click="$emit('confirm', selection)">
-					{{ t('dossiq', 'Use as initiator') }}
-				</NcButton>
-			</div>
 		</div>
-	</NcModal>
+
+		<template #actions>
+			<NcButton variant="tertiary" @click="$emit('skip')">
+				{{ t('dossiq', 'Skip') }}
+			</NcButton>
+			<NcButton
+				variant="primary"
+				:disabled="!selection"
+				@click="$emit('confirm', selection)">
+				{{ t('dossiq', 'Use as initiator') }}
+			</NcButton>
+		</template>
+	</CnDialog>
 </template>
 
 <script>
-import { CnPartyPicker } from '@conduction/nextcloud-vue'
+import { CnDialog, CnPartyPicker } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
-import { NcButton, NcModal } from '@nextcloud/vue'
+import { NcButton } from '@nextcloud/vue'
 import { initiatorChoice } from '../services/initiatorSearch.js'
 
 /**
@@ -98,7 +95,7 @@ export default {
 	name: 'InitiatorPickerModal',
 	components: {
 		NcButton,
-		NcModal,
+		CnDialog,
 		CnPartyPicker,
 	},
 
@@ -138,12 +135,6 @@ export default {
 
 	&__hint {
 		color: var(--color-text-maxcontrast);
-	}
-
-	&__actions {
-		display: flex;
-		justify-content: flex-end;
-		gap: calc(var(--default-grid-baseline) * 2);
 	}
 }
 </style>
