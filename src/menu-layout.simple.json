@@ -6969,7 +6969,7 @@
 						"type": "record-list",
 						"title": "Access",
 						"subtitle": "Who may open this case, and why",
-						"_note": "DqCaseParties Toegang: the case's access links as rows, each with the holder's initials, \"Link for {label}\", what the holder may do and when the link ends. The rows come from dossiq's own link list (the one the sidebar Sharing tab reads), which answers only for a reader the case is assigned to; anyone else reads the error text. A live or paused link ends in an icon button that revokes it (nextcloud-vue rowAction.iconOnly); the server refuses a colleague who did not create it, and that refusal shows in its words. Share opens the sidebar Sharing tab, which keeps the whole flow: links, partner shares, transfers and federated shares (nextcloud-vue header action open-sidebar-tab; on an older library the button is absent). Above the links, in the same card (nextcloud-vue record-list sections), the users and groups that can open the case, as DqCaseParties draws them first: OpenRegister's grants list for the case (openregister an-object-lists-its-grants-with-their-origin), one row per principal and origin, with a group icon or the initials, the name, and where the access came from written from origin, matchedOn, role and sharedBy (meta.cases). The background service is hidden by id. OpenRegister answers only for a caller the case's readGrants rule admits (register.d/99-case-grants-read.json: the assignee), the owner, an administrator or a grant_manage holder; anyone else reads the refusal text. Board rows \"Team Woo en informatie · via het zaaktype\" and \"Juridische zaken · gedeeld door Pieter Jansen\"; dossiq change case-access-card-lists-team-and-group-grants. On a library without sections the card shows neither list.",
+						"_note": "DqCaseParties Toegang: the case's access links as rows, each with the holder's initials, \"Link for {label}\", what the holder may do and when the link ends. The rows come from dossiq's own link list (the one the sidebar Sharing tab reads), which answers only for a reader the case is assigned to; anyone else reads the error text. A live or paused link ends in an icon button that revokes it (nextcloud-vue rowAction.iconOnly); the server refuses a colleague who did not create it, and that refusal shows in its words. Share opens the sidebar Sharing tab, which keeps the whole flow: links, partner shares, transfers and federated shares (nextcloud-vue header action open-sidebar-tab; on an older library the button is absent). Above the links, in the same card (nextcloud-vue record-list sections), the users and groups that can open the case, as DqCaseParties draws them first: OpenRegister's grants list for the case (openregister an-object-lists-its-grants-with-their-origin), one row per principal and origin, with the initials (a group's on the info tone, as the board draws WI and JZ), the name, and where the access came from written from origin, matchedOn, role and sharedBy (meta.cases). The background service is hidden by id. OpenRegister answers only for a caller the case's readGrants rule admits (register.d/99-case-grants-read.json: the assignee), the owner, an administrator or a grant_manage holder; anyone else reads the refusal text. Board rows \"Team Woo en informatie · via het zaaktype\" and \"Juridische zaken · gedeeld door Pieter Jansen\"; dossiq change case-access-card-lists-team-and-group-grants. On a library without sections the card shows neither list.",
 						"headerActions": [
 							{
 								"label": "Share",
@@ -6995,10 +6995,10 @@
 									"avatar": {
 										"text": "{principal.displayName}",
 										"size": 32,
-										"icon": {
+										"tone": {
 											"field": "principal.type",
 											"map": {
-												"group": "AccountGroup"
+												"group": "info"
 											}
 										}
 									},
