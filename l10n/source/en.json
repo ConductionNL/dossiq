@@ -14287,6 +14287,7 @@
         "{days} days overdue": "{days} days overdue",
         "{days} days remaining": "{days} days remaining",
         "{displayName}": "{displayName}",
+        "{document.title}": "{document.title}",
         "{done} of {total}": "{done} of {total}",
         "{done} of {total} done": "{done} of {total} done",
         "{done} of {total} phases done": "{done} of {total} phases done",
