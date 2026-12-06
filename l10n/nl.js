@@ -2872,7 +2872,7 @@ OC.L10N.register(
         "deadline {deadline|date}": "termijn {deadline|date}",
         "Deadline:": "Termijn:",
         "Deadline: {deadline} ({days} days remaining)": "Termijn: {deadline} (nog {days} dagen)",
-        "Deadlines": "Deadlines",
+        "Deadlines": "Termijnen",
         "Deadlines this week": "Termijnen deze week",
         "December": "december",
         "Decide": "Besluiten",

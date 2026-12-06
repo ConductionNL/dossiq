@@ -13208,7 +13208,7 @@
 			"config": {
 				"description": "Reports on every case in Zuiddrecht. Pick a report and set the period. Costs per task field are in Shillinq.",
 				"panel": {
-					"title": "Reports",
+					"title": "Report overview",
 					"subtitle": "Each report is a grouping of cases on a field. An administrator sets them up under Settings.",
 					"link": {
 						"label": "Set up reports",
