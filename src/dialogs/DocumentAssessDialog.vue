@@ -136,6 +136,7 @@
 
 			<PagedDocumentViewer
 				v-if="viewedDocument"
+				ref="viewer"
 				:key="viewedDocument.id"
 				:caseId="targetCaseId"
 				:documentRef="viewedDocument.id"
@@ -638,6 +639,8 @@ export default {
 			this.error = ''
 			this.notice = ''
 			this.refusals = {}
+			// The pages seen are recorded first, so the server's pages-seen check reads them.
+			await this.$refs?.viewer?.settle?.()
 			const answer = await this.postAssessments(assessments)
 			this.keepStored(answer, names.document)
 

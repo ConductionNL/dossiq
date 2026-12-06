@@ -363,6 +363,16 @@ export default {
 		 * @return {void}
 		 * @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
 		 */
+		/**
+		 * Wait until the pages seen so far are recorded, before another write about this document.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
+		 */
+		async settle() {
+			await this.reporter?.settle()
+		},
+
 		onSeen(page) {
 			if (!this.seen.includes(page)) {
 				this.seen = [...this.seen, page]
