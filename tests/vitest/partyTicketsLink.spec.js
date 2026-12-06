@@ -9,10 +9,10 @@
  * @spec openspec/changes/archive/2026-11-28-party-tickets-link/specs/party-pages/spec.md#requirement-the-tickets-card-links-to-the-partys-tickets-in-pipelinq
  */
 
+import { fillCountLabel } from '@conduction/nextcloud-vue/src/utils/fillCountLabel.js'
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
-import { fillCountLabel } from '@conduction/nextcloud-vue/src/utils/fillCountLabel.js'
 import { expandedManifest } from './helpers/expandedManifest.js'
 
 const ROOT = path.resolve(__dirname, '../..')
