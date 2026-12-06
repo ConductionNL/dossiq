@@ -18,6 +18,8 @@ use OCA\Dossiq\Service\Transitions\GuardFailedException;
 use OCA\Dossiq\Service\Transitions\GuardRegistry;
 use OCA\Dossiq\Service\Transitions\TransitionAuthorizer;
 use OCA\Dossiq\Service\Transitions\TransitionSpecReader;
+use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Lifecycle\LifecycleGuardContext;
 use OCA\Dossiq\Service\WorkflowTemplateLoader;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -261,5 +263,31 @@ class CaseEdgeGuardTest extends TestCase {
 
 		$this->assertInstanceOf(RefusedException::class, $judgement->refusal);
 		$this->assertSame([], $judgement->evaluatedGuards);
+	}
+
+	/**
+	 * OpenRegister hands the incoming data, already at the target status; the guard judges the case as stored.
+	 *
+	 * @return void
+	 */
+	public function testATransitionIsJudgedOnTheStoredCase(): void {
+		$stored = new ObjectEntity();
+		$stored->setUuid('case-1');
+		$stored->setObject(['caseType' => 'ct-1', 'status' => 'st-ontvangen']);
+		$incoming = ['id' => 'case-1', 'caseType' => 'ct-1', 'status' => 'st-behandeling'];
+
+		$this->templates->method('getTransitionForCase')->willReturn(self::EDGE);
+		$this->authorizer->method('isTransitionGroupAuthorized')->willReturn(true);
+		$this->guards->expects($this->once())->method('evaluateAll')->with(
+			self::EDGE['guards'],
+			$this->callback(callback: static fn (array $case): bool => $case['status'] === 'st-ontvangen' && $case['id'] === 'case-1'),
+			'behandelaar'
+		)->willReturn([['type' => 'statusChecklist', 'passed' => true, 'failureMessage' => null]]);
+
+		$result = $this->guard()->checkTransition(
+			context: new LifecycleGuardContext(object: $incoming, stored: $stored, action: 'edge-start', userId: 'behandelaar')
+		);
+
+		$this->assertTrue(condition: $result->isAllowed());
 	}
 }

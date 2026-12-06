@@ -105,7 +105,7 @@ describe('the Toegang card', () => {
 		expect(nl[links.title].replace('{label}', 'Sanne de Vries')).toBe('Link voor Sanne de Vries')
 		expect(nl[links.meta].replace('{capabilities}', nl[links.valueLabels.capabilities.read])).toBe('Alleen lezen, zonder account · de link kan eindigen')
 		expect(nl[links.pill.label]).toBe('Verloopt {expiresAt|date}')
-		expect(nl[card.content.footnote]).toBe('Wie het BSN of een ander gevoelig veld leest, komt in het verwerkingenlog.')
+		expect(nl[card.content.footnote]).toBe('Wie het BSN of een ander gevoelig veld leest, komt in het verwerkingenlog. Een geweigerde wijziging komt van OpenRegister: Dossiq heeft geen eigen rechtenregels, ook niet op een deelzaak.')
 	})
 
 	it('puts the holder\'s initials in a 32px circle', () => {
@@ -148,9 +148,8 @@ describe('the Toegang card\'s grant rows', () => {
 		expect(card.content.presentation).toBe('rows')
 	})
 
-	it('draws a group icon for a group and the initials for a user at 32px, with the name as the title', () => {
-		expect(grants.avatar).toEqual({ text: '{principal.displayName}', size: 32, icon: { field: 'principal.type', map: { group: 'AccountGroup' } } })
-		expect(icons).toMatch(/^\tAccountGroup,$/m)
+	it('draws the initials at 32px, a group\'s on the info tone as the board draws WI and JZ, with the name as the title', () => {
+		expect(grants.avatar).toEqual({ text: '{principal.displayName}', size: 32, tone: { field: 'principal.type', map: { group: 'info' } } })
 		expect(grants.title).toEqual(['{principal.displayName}', '{principal.id}'])
 		expect(grants.rowAction).toBeUndefined()
 	})

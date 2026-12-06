@@ -41,7 +41,8 @@ use OCA\Dossiq\Service\Transitions\TransitionAuthorizer;
 use OCA\Dossiq\Service\Transitions\TransitionSpecReader;
 use OCA\Dossiq\Service\WorkflowTemplateLoader;
 use OCA\OpenRegister\Lifecycle\GuardResult;
-use OCA\OpenRegister\Lifecycle\LifecycleGuardInterface;
+use OCA\OpenRegister\Lifecycle\LifecycleGuardContext;
+use OCA\OpenRegister\Lifecycle\LifecycleTransitionGuardInterface;
 use Override;
 
 /**
@@ -49,7 +50,7 @@ use Override;
  *
  * @spec openspec/specs/status-transition-engine/spec.md
  */
-class CaseEdgeGuard implements LifecycleGuardInterface {
+class CaseEdgeGuard implements LifecycleTransitionGuardInterface {
 
 	/**
 	 * The refusal for an edge the case's template does not list.
@@ -116,6 +117,43 @@ class CaseEdgeGuard implements LifecycleGuardInterface {
 
 		return $this->verdict->deny($this->messageOf(refusal: $refusal));
 	}//end check()
+
+	/**
+	 * Decide one edge on the case as it is stored, before the move.
+	 *
+	 * OpenRegister hands a plain guard the INCOMING data, which already
+	 * carries the status the case is moving to. The implicit checklist guard
+	 * reads the status the case is in, so on the incoming data it judged the
+	 * target's checklist: a case could not enter a status whose required item
+	 * is the very task entering it creates. dossiq's own pre-check judges the
+	 * stored case, and so does this, so both answer the same move the same way.
+	 *
+	 * @param LifecycleGuardContext $context The incoming data, the stored case, the edge id and the caller
+	 *
+	 * @return GuardResult
+	 *
+	 * @spec openspec/changes/case-status-on-the-openregister-edges-lifecycle/specs/case-status-machinery/spec.md
+	 */
+	#[Override]
+	public function checkTransition(LifecycleGuardContext $context): GuardResult {
+		return $this->check(object: $this->storedCase(context: $context), action: $context->action, userId: $context->userId);
+	}//end checkTransition()
+
+	/**
+	 * The stored case, with its id.
+	 *
+	 * @param LifecycleGuardContext $context The guard context
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function storedCase(LifecycleGuardContext $context): array {
+		$stored = $context->storedData();
+		if ($this->caseIdOf(object: $stored) === '') {
+			$stored['id'] = $context->uuid();
+		}
+
+		return $stored;
+	}//end storedCase()
 
 	/**
 	 * The first refusal of one edge for one case and one user, typed as the engine throws it, or null.
