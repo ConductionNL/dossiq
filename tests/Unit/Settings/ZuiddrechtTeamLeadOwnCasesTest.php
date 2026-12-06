@@ -55,7 +55,7 @@ class ZuiddrechtTeamLeadOwnCasesTest extends TestCase {
 		$deadlines = [];
 		foreach ($part['objects'] as $object) {
 			$this->assertSame(expected: 'case', actual: $object['schema']);
-			$this->assertSame(expected: '{{cast:marieke.uid}}', actual: $object['data']['assignee']);
+			$this->assertSame(expected: '{{cast:mariekejansen.uid}}', actual: $object['data']['assignee']);
 			$this->assertSame(expected: 'omgevingsvergunning', actual: $object['lookups']['caseType']['where']['identifier']);
 			$this->assertNotContains(needle: $object['lookups']['status']['where']['name'], haystack: ['Afgehandeld']);
 			$deadline = $this->offset(value: $object['data']['deadline']);
