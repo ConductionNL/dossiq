@@ -16742,6 +16742,45 @@
 							"dataSubjectRequestType": "verwijdering",
 							"title": "Erasure request"
 						}
+					},
+					{
+						"id": "contact-delete",
+						"type": "api-call",
+						"label": "Delete contact",
+						"icon": "TrashCanOutline",
+						"variant": "error",
+						"url": "/apps/openregister/api/objects/dossiq/brpPerson/@objectId",
+						"method": "DELETE",
+						"confirm": true,
+						"confirmTitle": "Delete contact",
+						"confirmMessage": "Cases with {object.displayName}: {count.cases}. Tickets: {count.tickets}. The cases and tickets keep their data but no longer point to this contact.",
+						"confirmMessageWithoutCounts": "Delete this contact? Cases and tickets keep their data but no longer point to this contact.",
+						"confirmLabel": "Delete anyway",
+						"confirmCounts": {
+							"cases": {
+								"register": "dossiq",
+								"schema": "case",
+								"filter": {
+									"requester": "@objectId"
+								}
+							},
+							"tickets": {
+								"url": "/apps/dossiq/api/parties/open-tickets/list",
+								"params": {
+									"key": "@object.masterEntityRef",
+									"status": "all"
+								}
+							}
+						},
+						"requires": {
+							"register": "dossiq",
+							"schema": "brpPerson",
+							"action": "delete",
+							"whenDenied": "hide"
+						},
+						"onSuccessRoute": "Contacts",
+						"successMessage": "Contact deleted.",
+						"errorMessage": "The contact could not be deleted."
 					}
 				],
 				"widgets": [
