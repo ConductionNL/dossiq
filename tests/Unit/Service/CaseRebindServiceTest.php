@@ -28,6 +28,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\CaseRebindService;
+use OCA\Dossiq\Service\CaseType\CaseTypeChangeRecords;
 use OCA\Dossiq\Service\Cases\CaseRebindGate;
 use OCA\Dossiq\Service\Cases\CaseAnswerReader;
 use OCA\Dossiq\Service\Cases\CaseRebindImpact;
@@ -205,7 +206,6 @@ class CaseRebindServiceTest extends TestCase {
 		$l10n->method('getLanguageCode')->willReturn($this->language);
 
 		return new CaseRebindService(
-			settingsService: $settings,
 			store: $store,
 			resolver: $resolver,
 			engine: $this->engine(refusal: $engineRefusal),
@@ -222,6 +222,7 @@ class CaseRebindServiceTest extends TestCase {
 			),
 			logger: new NullLogger(),
 			text: new TranslatedText(l10n: $l10n),
+			records: new CaseTypeChangeRecords(settingsService: $settings, store: $store),
 		);
 	}//end service()
 

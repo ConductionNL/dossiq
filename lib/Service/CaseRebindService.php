@@ -57,8 +57,7 @@ use OCA\Dossiq\Service\Cases\CaseRebindImpact;
 use OCA\Dossiq\Service\Cases\CaseRebindTerms;
 use OCA\Dossiq\Service\Cases\RebindMove;
 use OCA\Dossiq\Service\CaseType\EngineRunMigration;
-use OCA\Dossiq\Service\CaseType\WorkflowTemplateBinding;
-use OCA\Dossiq\Service\Support\CaseRecordAccess;
+use OCA\Dossiq\Service\CaseType\CaseTypeChangeRecords;
 use OCA\Dossiq\Service\Support\TranslatedText;
 use Psr\Log\LoggerInterface;
 
@@ -85,16 +84,8 @@ class CaseRebindService implements CaseRebindServiceInterface {
 	public const COORDINATOR_GROUP = CaseRebindGate::COORDINATOR_GROUP;
 
 	/**
-	 * Binds a moved case to the workflow template of its new case type.
-	 *
-	 * @var WorkflowTemplateBinding
-	 */
-	private readonly WorkflowTemplateBinding $templates;
-
-	/**
 	 * Constructor.
 	 *
-	 * @param SettingsService    $settingsService Register/schema configuration and the object service.
 	 * @param CaseTypeStore      $store           The app's one case type reader.
 	 * @param CaseTypeResolver   $resolver        Statuses and properties of one case type.
 	 * @param EngineRunMigration $engine          The seam that moves the flow run.
@@ -103,11 +94,11 @@ class CaseRebindService implements CaseRebindServiceInterface {
 	 * @param CaseRebindImpact   $impact          What the rebind does to the case's answers.
 	 * @param LoggerInterface    $logger          The logger.
 	 * @param TranslatedText     $text            Translatable titles and names in the reader's language.
+	 * @param CaseTypeChangeRecords $records      Reads, re-templates and writes the case.
 	 *
 	 * @spec openspec/specs/zaaktype-versioning/spec.md
 	 */
 	public function __construct(
-		private readonly SettingsService $settingsService,
 		private readonly CaseTypeStore $store,
 		private readonly CaseTypeResolver $resolver,
 		private readonly EngineRunMigration $engine,
@@ -116,8 +107,8 @@ class CaseRebindService implements CaseRebindServiceInterface {
 		private readonly CaseRebindImpact $impact,
 		private readonly LoggerInterface $logger,
 		private readonly TranslatedText $text,
+		private readonly CaseTypeChangeRecords $records,
 	) {
-		$this->templates = new WorkflowTemplateBinding(store: $store);
 	}//end __construct()
 
 	/**
@@ -326,7 +317,13 @@ class CaseRebindService implements CaseRebindServiceInterface {
 	 * @spec openspec/specs/zaaktype-versioning/spec.md
 	 */
 	private function applyRebind(RebindMove $move, array $applied): array {
-		$this->write(caseId: $move->caseId, case: $this->reboundCase(move: $move, applied: $applied));
+		$this->records->write(
+			caseId: $move->caseId,
+			case: $this->reboundCase(move: $move, applied: $applied),
+			fromStatus: $this->store->referenceId(value: ($applied['case']['status'] ?? '')),
+			done: 'rebound',
+			rule: 'rebind-not-written',
+		);
 
 		// THE SLUG, NOT THE UUID: {@see CaseRebindTerms::rearm()} keys the
 		// re-arm by the target's slug, because a uuid matches no definition.
@@ -369,7 +366,7 @@ class CaseRebindService implements CaseRebindServiceInterface {
 	 * @spec openspec/specs/zaaktype-versioning/spec.md
 	 */
 	private function rebindTemplate(array $case, string $targetCaseTypeId): array {
-		return $this->templates->bind(case: $case, targetCaseTypeId: $targetCaseTypeId);
+		return $this->records->bindTemplate(case: $case, targetCaseTypeId: $targetCaseTypeId);
 	}//end rebindTemplate()
 
 	/**
@@ -609,29 +606,6 @@ class CaseRebindService implements CaseRebindServiceInterface {
 	 * @throws RefusedException When it cannot be read.
 	 */
 	private function readCase(string $caseId): array {
-		return $this->records()->read(caseId: $caseId);
+		return $this->records->read(caseId: $caseId, done: 'rebound');
 	}//end readCase()
-
-	/**
-	 * Write the rebound case back.
-	 *
-	 * @param string               $caseId The case uuid.
-	 * @param array<string, mixed> $case   The case, rebound.
-	 *
-	 * @return void
-	 *
-	 * @throws RefusedException When the write fails.
-	 */
-	private function write(string $caseId, array $case): void {
-		$this->records()->write(caseId: $caseId, case: $case, rule: 'rebind-not-written');
-	}//end write()
-
-	/**
-	 * The case read and written back, refusing what cannot be done.
-	 *
-	 * @return CaseRecordAccess
-	 */
-	private function records(): CaseRecordAccess {
-		return new CaseRecordAccess(settingsService: $this->settingsService, store: $this->store, done: 'rebound');
-	}//end records()
 }//end class

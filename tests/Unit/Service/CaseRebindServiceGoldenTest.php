@@ -33,6 +33,7 @@ use OCA\Dossiq\Service\Cases\CaseRebindGate;
 use OCA\Dossiq\Service\Cases\CaseRebindImpact;
 use OCA\Dossiq\Service\Cases\CaseRebindTerms;
 use OCA\Dossiq\Service\CaseRebindService;
+use OCA\Dossiq\Service\CaseType\CaseTypeChangeRecords;
 use OCA\Dossiq\Service\CaseType\EngineRunMigration;
 use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\CaseTypeStore;
@@ -344,7 +345,6 @@ class CaseRebindServiceGoldenTest extends TestCase {
 		]);
 
 		return new CaseRebindService(
-			settingsService: $settings,
 			store: $store,
 			resolver: $resolver,
 			engine: $engine,
@@ -353,6 +353,7 @@ class CaseRebindServiceGoldenTest extends TestCase {
 			impact: $impact,
 			logger: $this->logger(log: $log),
 			text: $text,
+			records: new CaseTypeChangeRecords(settingsService: $settings, store: $store),
 		);
 	}//end service()
 
