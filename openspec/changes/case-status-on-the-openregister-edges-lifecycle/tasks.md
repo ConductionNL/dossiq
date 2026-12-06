@@ -5,6 +5,7 @@
 - [x] 1.1 Inventory every caller of `StatusTransitionService` and `StatusTransitionServiceInterface` and the D-4 target per caller; list the `lib/Service/Transitions/` classes only the engine uses (they go in 5.1).
   - Done 6 Dec 2026 (dossiq-1): design.md "Inventory"; it adds D-8 (moves a flow or a `setStatus` action makes) and task 4.6.
 - [ ] 1.2 Measure on the live instances: every open case resolves to exactly one template (its pin when set, else one active definition on its case type and route), and no case pins a template that cannot be read.
+  - Measured 6 Dec 2026 (dossiq-1) on the seeded demo stack (NC 34.0.6, PostgreSQL 16, dossiq development 60a4f900, `occ dossiq:demo:seed`): 19 cases (15 open), none pins a template. Every template stores `variant: "standaard"` and no case carries a variant, so D-1's `match` alone resolves 0 of 19; reading an empty variant as `standaard` resolves all 19 to exactly one active template. Fixed by OpenRegister `edges.matchIfEmpty` (openregister#13112, live-checked and archived #13113) and D-1 now declares it. Still open: the same count on the real instances (demo hosts, customer instances), which this sandbox cannot reach; the check is the template lookup above per case.
 
 ## 2. Guard and action behind the provider (D-2, D-3)
 
@@ -25,6 +26,8 @@
 
 - [x] 3.1 OpenRegister change `lifecycle-edges-pin-and-defaults` written, built and archived on main (`edges.pin`, `edges.defaults`, validator, unit tests, live check).
   - Done 6 Dec 2026 (dossiq-1): openregister#12893 (build) and #12898 (live check on NC 34 + PG 16, archived). A malformed pin or defaults is reported advisory at schema save, like every `lifecycle-edges-*` code.
+- [x] 3.2 OpenRegister lets an edge carry the move's inputs and reads an empty route as the default one.
+  - Done 6 Dec 2026 (dossiq-1): `lifecycle-edges-carry-inputs` (openregister#13096, live-checked and archived #13104: `inputs` is an edge and `edges.defaults` key, used by D-1 for `resultType` and `moveComment`) and `lifecycle-edges-match-if-empty` (openregister#13112, archived #13113: `edges.matchIfEmpty`, used by D-1 for `variant: standaard`).
 
 ## 4. Switch
 
@@ -34,6 +37,7 @@
 - [ ] 4.4 Live: on Nextcloud 34 + PostgreSQL 16 with OpenRegister main, a listed edge moves; an off-edge PUT is refused `lifecycle-invalid-transition`; a guard refusal shows today's reason on the case page; a move with a failing automatic action reports the partial outcome; a bulk transition refuses per case; the case page's offered moves match those before the switch for the seeded case types.
 - [ ] 4.5 The e2e specs that cite REQ-STE-11, -14, -41 and REQ-TRD-01 to -03 run green against the live stack.
 - [ ] 4.6 `SetStatusHandler` (setStatus action, flow node) performs the edge to its target through `TransitionEngine` as the system, refusing when no edge leads there (D-8); unit tests.
+  - 6 Dec 2026 (dossiq-1), not started on purpose: today the handler writes only `status` with `CaseFieldWriter`, a plain save. Through the engine it would (a) run the edge's guard as the flow's acting identity, which may lack the case-type role a person needs, so a flow that moves cases today could be refused, and (b) when it runs as an edge's automatic action, start a second move inside the first move's aftermath. OpenRegister's published contract (`LifecycleTransitionInterface::transition()`) has no system variant, and ADR-084 forbids type-hinting the concrete `TransitionEngine`. Build it with 4.1/4.2 on a live stack, measuring a seeded flow that uses `setStatus` before and after.
 
 ## 5. Retire
 
