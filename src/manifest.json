@@ -16859,6 +16859,19 @@
 						}
 					},
 					{
+						"id": "contact-notes",
+						"type": "integration",
+						"integrationId": "notes",
+						"title": "Notes",
+						"_note": "Board DqContact Notities on the Overzicht: internal notes on the contact, added behind a button, with the note templates the administrator keeps (kind note, no case type) offered above the note box. OpenRegister stores a note as a comment on the contact.",
+						"props": {
+							"composer": "button",
+							"templateSource": {
+								"url": "/apps/dossiq/api/content-templates/note"
+							}
+						}
+					},
+					{
 						"id": "contact-open-tickets",
 						"type": "record-list",
 						"title": "Tickets",
@@ -17115,7 +17128,8 @@
 										"contact-open-cases",
 										"contact-open-tickets",
 										"contact-latest-documents",
-										"contact-latest-moments"
+										"contact-latest-moments",
+										"contact-notes"
 									],
 									"label": "Overview"
 								},

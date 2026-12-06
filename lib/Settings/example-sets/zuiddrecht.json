@@ -2192,6 +2192,46 @@
 			}
 		},
 		{
+			"key": "notitiesjabloon-eerste-contact",
+			"register": "dossiq",
+			"schema": "contentTemplate",
+			"data": {
+				"name": "Eerste contact",
+				"kind": "note",
+				"body": "Eerste contact met deze persoon.\nVraag: \nAfgesproken: "
+			}
+		},
+		{
+			"key": "notitiesjabloon-terugbelgesprek",
+			"register": "dossiq",
+			"schema": "contentTemplate",
+			"data": {
+				"name": "Terugbelgesprek",
+				"kind": "note",
+				"body": "Teruggebeld over: \nUitkomst: \nVervolg: "
+			}
+		},
+		{
+			"key": "notitiesjabloon-klachtafhandeling",
+			"register": "dossiq",
+			"schema": "contentTemplate",
+			"data": {
+				"name": "Klachtafhandeling",
+				"kind": "note",
+				"body": "Klacht: \nBesproken met de klager: \nAfspraak: "
+			}
+		},
+		{
+			"key": "notitiesjabloon-afspraak-gemaakt",
+			"register": "dossiq",
+			"schema": "contentTemplate",
+			"data": {
+				"name": "Afspraak gemaakt",
+				"kind": "note",
+				"body": "Afspraak op: \nWaar: \nWaarover: "
+			}
+		},
+		{
 			"key": "mailsjabloon-regulier-v4-ontvangen",
 			"register": "dossiq",
 			"schema": "emailTemplate",
