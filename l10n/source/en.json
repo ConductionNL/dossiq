@@ -348,6 +348,14 @@
             "{count} case moved without all of its automatic actions. Its status record shows which.",
             "{count} cases moved without all of their automatic actions. Their status records show which."
         ],
+        "_{count} case_::_{count} cases_": [
+            "{count} case",
+            "{count} cases"
+        ],
+        "_{count} document_::_{count} documents_": [
+            "{count} document",
+            "{count} documents"
+        ],
         "_{count} field added to the case type._::_{count} fields added to the case type._": [
             "{count} field added to the case type.",
             "{count} fields added to the case type."

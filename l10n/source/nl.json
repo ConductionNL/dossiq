@@ -348,6 +348,14 @@
             "{count} zaak is verplaatst, maar niet al haar automatische acties zijn uitgevoerd. De statusregistratie laat zien welke.",
             "{count} zaken zijn verplaatst, maar niet al hun automatische acties zijn uitgevoerd. De statusregistraties laten zien welke."
         ],
+        "_{count} case_::_{count} cases_": [
+            "{count} zaak",
+            "{count} zaken"
+        ],
+        "_{count} document_::_{count} documents_": [
+            "{count} document",
+            "{count} documenten"
+        ],
         "_{count} field added to the case type._::_{count} fields added to the case type._": [
             "{count} veld toegevoegd aan het zaaktype.",
             "{count} velden toegevoegd aan het zaaktype."
