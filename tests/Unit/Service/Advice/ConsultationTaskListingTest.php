@@ -147,7 +147,8 @@ class ConsultationTaskListingTest extends TestCase {
 		self::assertCount(expectedCount: 1, haystack: $waiting, message: 'Only an advice task standing for a consultation row is listed');
 		self::assertSame(expected: 'row-1', actual: $waiting[0]['id']);
 		self::assertSame(expected: 'task-1', actual: $waiting[0]['task']);
-		self::assertSame(expected: 'case-1', actual: $waiting[0]['parentCase'], message: 'The case is the task\'s object, so the reader filter can ask about it');
+		$why = 'The case is the task\'s object, so the reader filter can ask about it';
+		self::assertSame(expected: 'case-1', actual: $waiting[0]['parentCase'], message: $why);
 		self::assertSame(expected: '2026-11-20', actual: $waiting[0]['latestResponseDate']);
 		self::assertSame(expected: 'Brandweer', actual: $waiting[0]['adviceAuthority']);
 		self::assertSame(expected: 'open', actual: $waiting[0]['status']);
