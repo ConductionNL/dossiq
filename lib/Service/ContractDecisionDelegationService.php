@@ -282,7 +282,7 @@ class ContractDecisionDelegationService implements ContractDecisionDelegationInt
 	 * Fill the request with its subject, actor and payload, and dispatch it.
 	 *
 	 * @param DelegatedDecisionRequest                                                                     $request The request.
-	 * @param array{subject: array<string, mixed>, subjectId: string, actorId: string, context: array<string, mixed>} $fill    The
+	 * @param array{subject: array, subjectId: string, actorId: string, context: array, governanceBody?: string}            $fill    The
 	 *        subject fields, the subject id when the subject names none, the actor and the decision context.
 	 *
 	 * @return string The decidesk decisionRef (UUID) to persist on the case.

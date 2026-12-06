@@ -33,7 +33,7 @@ namespace OCA\Dossiq\Kernel\Contracts;
  *
  * @spec exclude Structural contract, no functional requirement.
  */
-interface PermitChangeRefusedInterface {
+interface PermitChangeRefusedInterface extends \Throwable {
 
 	/**
 	 * The request cannot be used.

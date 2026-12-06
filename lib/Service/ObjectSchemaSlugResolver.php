@@ -60,7 +60,7 @@ class ObjectSchemaSlugResolver implements ObjectSchemaSlugResolverInterface {
 	 * misses, so a payload referencing a schema this instance does not have
 	 * costs one failed lookup per request rather than one per event.
 	 *
-	 * @var array<string, string>
+	 * @var array<array-key, string> Keyed by schema id or slug (PHP stores a numeric id as an int key).
 	 */
 	private array $slugs = [];
 
