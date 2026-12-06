@@ -224,6 +224,7 @@ class CaseBulkActionsTest extends TestCase {
 		(new TransitionCasesAction(
 			engine: $this->createMock(originalClassName: GuardedMove::class),
 			l10n: $this->l10n(),
+			panel: $this->panel,
 		))->validateParameters(['comment' => 'no id here']);
 	}//end testATransitionWithoutATransitionIdIsRefusedBeforeAJobExists()
 
