@@ -16657,8 +16657,10 @@
 									"label": "Given names"
 								},
 								{
-									"path": "name.surname",
-									"label": "Surname"
+									"key": "surname",
+									"label": "Surname",
+									"separator": " ",
+									"parts": ["name.namePrefix", "name.surname"]
 								},
 								{
 									"path": "birth.date",
@@ -16750,6 +16752,50 @@
 								}
 							},
 							"emptyText": "No cases for this contact yet"
+						}
+					},
+					{
+						"id": "contact-latest-documents",
+						"type": "record-list",
+						"title": "Documents",
+						"icon": "FileDocumentMultipleOutline",
+						"_note": "Board DqContact Documenten on the Overzicht: the latest letters and files this contact sent or received, the direction as a pill and the case at the end. Same source as the Files tab (`dispatch`, one row per document per party, see contact-documents), which keeps the full list.",
+						"content": {
+							"ruleAbove": true,
+							"register": "dossiq",
+							"schema": "dispatch",
+							"filter": {
+								"involvedParty": "@objectId"
+							},
+							"extend": [
+								"document",
+								"case"
+							],
+							"sort": {
+								"field": "sendDate",
+								"dir": "desc"
+							},
+							"limit": 5,
+							"presentation": "rows",
+							"title": "{document.title}",
+							"meta": {
+								"parts": [
+									"{receiveDate|date}",
+									"{sendDate|date}",
+									"{description}"
+								]
+							},
+							"pill": {
+								"field": "relationshipType",
+								"variant": "neutral",
+								"labels": {
+									"afzender": "Received",
+									"geadresseerde": "Sent"
+								}
+							},
+							"trailing": "{case.identifier}",
+							"headerNote": "{total} in total",
+							"emptyText": "No letters or documents on file for this contact yet"
 						}
 					},
 					{
@@ -17068,6 +17114,7 @@
 										"contact-card",
 										"contact-open-cases",
 										"contact-open-tickets",
+										"contact-latest-documents",
 										"contact-latest-moments"
 									],
 									"label": "Overview"

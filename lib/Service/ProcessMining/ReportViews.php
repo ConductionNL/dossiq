@@ -64,7 +64,7 @@ class ReportViews {
 	 *
 	 * @var string
 	 */
-	private const REWORK_NOTICE = '{percent}% of recorded transitions revisit a status the case had already left. '
+	private const REWORK_NOTICE = '{percent} of recorded transitions revisit a status the case had already left. '
 		.'A high rework rate usually means guard conditions or handler routing need a closer look.';
 
 	/**
@@ -229,9 +229,13 @@ class ReportViews {
 			return null;
 		}
 
+		// The percent sign rides in the value, not in the source text: Nextcloud's
+		// L10N runs the text through vsprintf, which read '% o' in
+		// '{percent}% of' as a directive and threw, so the report answered 500
+		// whenever the notice showed.
 		return str_replace(
 			'{percent}',
-			(string)$rework,
+			((string)$rework).'%',
 			$this->l10n->t(self::REWORK_NOTICE)
 		);
 	}//end reworkNotice()

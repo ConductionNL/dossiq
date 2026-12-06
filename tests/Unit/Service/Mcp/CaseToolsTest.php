@@ -28,7 +28,10 @@ use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\CaseAssignmentService;
 use OCA\Dossiq\Service\Mcp\CaseTools;
-use OCA\Dossiq\Service\StatusTransitionService;
+use OCA\Dossiq\Service\Transitions\CaseStatusMoves;
+use OCA\Dossiq\Service\Transitions\CaseStatusPanel;
+use OCA\Dossiq\Service\Transitions\FreeFormMove;
+use OCA\Dossiq\Service\Transitions\GuardedMove;
 use OCA\Dossiq\Service\Transitions\TransitionAsk;
 use OCA\Dossiq\Service\Task\CaseTaskActions;
 use OCA\Dossiq\Service\Transitions\GuardFailedException;
@@ -62,9 +65,11 @@ class CaseToolsTest extends TestCase {
 	/**
 	 * Transition engine mock.
 	 *
-	 * @var StatusTransitionService&MockObject
+	 * @var GuardedMove&MockObject
 	 */
-	private StatusTransitionService $transitions;
+	private GuardedMove $transitions;
+
+	private CaseStatusPanel&MockObject $panel;
 
 	/**
 	 * The subject.
@@ -87,14 +92,15 @@ class CaseToolsTest extends TestCase {
 	protected function setUp(): void {
 		$this->session = $this->createMock(IUserSession::class);
 		$this->guard = $this->createMock(CaseAccessQuestion::class);
-		$this->transitions = $this->createMock(StatusTransitionService::class);
+		$this->transitions = $this->createMock(GuardedMove::class);
+		$this->panel = $this->createMock(CaseStatusPanel::class);
 		$this->assignment = $this->createMock(CaseAssignmentService::class);
 		$this->tasks = $this->createMock(CaseTaskActions::class);
 		$this->groups = $this->createMock(IGroupManager::class);
 		$this->tools = new CaseTools(
 			userSession: $this->session,
 			caseAccess: $this->guard,
-			transitions: $this->transitions,
+			transitions: new CaseStatusMoves(panel: $this->panel, guarded: $this->transitions, freeForm: $this->createMock(FreeFormMove::class)),
 			assignment: $this->assignment,
 			tasks: $this->tasks,
 			groupManager: $this->groups,
@@ -108,7 +114,7 @@ class CaseToolsTest extends TestCase {
 	 */
 	public function testNoSessionReadsNothing(): void {
 		$this->session->method('getUser')->willReturn(null);
-		$this->transitions->expects($this->never())->method('getAvailableTransitions');
+		$this->panel->expects($this->never())->method('getAvailableTransitions');
 
 		$this->assertSame('not_authenticated', $this->tools->listAvailableTransitions(caseId: 'c-1')['error']);
 	}//end testNoSessionReadsNothing()
@@ -121,7 +127,7 @@ class CaseToolsTest extends TestCase {
 	public function testACaseTheCallerMayNotReadIsRefused(): void {
 		$user = $this->user(uid: 'henk');
 		$this->guard->expects($this->once())->method('allowsRead')->with('c-1', $user)->willReturn(false);
-		$this->transitions->expects($this->never())->method('getAvailableTransitions');
+		$this->panel->expects($this->never())->method('getAvailableTransitions');
 
 		$this->assertSame('forbidden', $this->tools->listAvailableTransitions(caseId: 'c-1')['error']);
 	}//end testACaseTheCallerMayNotReadIsRefused()
@@ -135,7 +141,7 @@ class CaseToolsTest extends TestCase {
 		$this->user(uid: 'henk');
 		$this->guard->method('allowsRead')->willReturn(true);
 		$answer = ['transitions' => [['to' => 's-2']], 'current' => ['id' => 's-1']];
-		$this->transitions->expects($this->once())->method('getAvailableTransitions')
+		$this->panel->expects($this->once())->method('getAvailableTransitions')
 			->with('c-1', 'henk')
 			->willReturn($answer);
 

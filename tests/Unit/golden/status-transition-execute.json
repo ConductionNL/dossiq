@@ -4147,7 +4147,7 @@
             [
                 "log",
                 "warning",
-                "StatusTransitionService: the status moved but {count} of its actions did not run",
+                "Dossiq status move: the status moved but {count} of its actions did not run",
                 {
                     "count": 2,
                     "case": "case-1",

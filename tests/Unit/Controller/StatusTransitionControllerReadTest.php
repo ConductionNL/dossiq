@@ -26,7 +26,10 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\StatusTransitionController;
 use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
-use OCA\Dossiq\Kernel\Contracts\StatusTransitionServiceInterface;
+use OCA\Dossiq\Service\Transitions\CaseStatusMoves;
+use OCA\Dossiq\Service\Transitions\CaseStatusPanel;
+use OCA\Dossiq\Service\Transitions\FreeFormMove;
+use OCA\Dossiq\Service\Transitions\GuardedMove;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
@@ -46,9 +49,9 @@ class StatusTransitionControllerReadTest extends TestCase {
 	/**
 	 * The engine double.
 	 *
-	 * @var StatusTransitionServiceInterface&MockObject
+	 * @var CaseStatusPanel&MockObject
 	 */
-	private StatusTransitionServiceInterface $engine;
+	private CaseStatusPanel $engine;
 
 	/**
 	 * The session double.
@@ -77,7 +80,7 @@ class StatusTransitionControllerReadTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->engine = $this->createMock(StatusTransitionServiceInterface::class);
+		$this->engine = $this->createMock(CaseStatusPanel::class);
 		$this->session = $this->createMock(IUserSession::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->guard = $this->createMock(CaseAccessQuestionInterface::class);
@@ -92,7 +95,7 @@ class StatusTransitionControllerReadTest extends TestCase {
 		return new StatusTransitionController(
 			appName: 'dossiq',
 			request: $this->createMock(IRequest::class),
-			transitionEngine: $this->engine,
+			moves: new CaseStatusMoves(panel: $this->engine, guarded: $this->createMock(GuardedMove::class), freeForm: $this->createMock(FreeFormMove::class)),
 			userSession: $this->session,
 			logger: $this->logger,
 			caseAccessGuard: $this->guard,

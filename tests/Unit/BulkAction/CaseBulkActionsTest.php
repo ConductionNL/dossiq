@@ -25,7 +25,8 @@ use OCA\Dossiq\BulkAction\TransitionCasesAction;
 use OCA\Dossiq\Service\CaseLifecycleService;
 use OCA\Dossiq\Service\CaseType\CaseVersionMove;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\StatusTransitionService;
+use OCA\Dossiq\Service\Transitions\CaseStatusPanel;
+use OCA\Dossiq\Service\Transitions\GuardedMove;
 use OCA\Dossiq\Service\Support\CaseAssigneeWriter;
 use OCA\Dossiq\Service\Transitions\GuardFailedException;
 use OCA\OpenRegister\BulkAction\BulkStep;
@@ -52,6 +53,23 @@ use RuntimeException;
  * @spec openspec/changes/bulk-actions-report-progress/specs/case-management/spec.md
  */
 class CaseBulkActionsTest extends TestCase {
+
+	/**
+	 * The status panel double.
+	 *
+	 * @var CaseStatusPanel&\PHPUnit\Framework\MockObject\MockObject
+	 */
+	private CaseStatusPanel $panel;
+
+	/**
+	 * Build the panel double.
+	 *
+	 * @return void
+	 */
+	protected function setUp(): void {
+		parent::setUp();
+		$this->panel = $this->createMock(CaseStatusPanel::class);
+	}//end setUp()
 
 	/**
 	 * An object entity carrying one case.
@@ -90,11 +108,11 @@ class CaseBulkActionsTest extends TestCase {
 	 * @spec openspec/changes/bulk-actions-report-progress/specs/case-management/spec.md
 	 */
 	public function testARehearsedTransitionThatIsNotOfferedIsSkipped(): void {
-		$engine = $this->createMock(originalClassName: StatusTransitionService::class);
-		$engine->method('getAvailableTransitions')->willReturn(['transitions' => [['id' => 'to-closed', 'guardsPassed' => true]]]);
+		$engine = $this->createMock(originalClassName: GuardedMove::class);
+		$this->panel->method('getAvailableTransitions')->willReturn(['transitions' => [['id' => 'to-closed', 'guardsPassed' => true]]]);
 		$engine->expects($this->never())->method('execute');
 
-		$result = (new TransitionCasesAction(engine: $engine, l10n: $this->l10n()))->apply(
+		$result = (new TransitionCasesAction(engine: $engine, l10n: $this->l10n(), panel: $this->panel))->apply(
 			step: new BulkStep(
 				object: $this->caseObject(uuid: 'case-1'),
 				parameters: ['transitionId' => 'to-decided'],
@@ -115,8 +133,8 @@ class CaseBulkActionsTest extends TestCase {
 	 * @spec openspec/changes/bulk-actions-report-progress/specs/case-management/spec.md
 	 */
 	public function testARehearsedTransitionWhoseGuardFailsIsRefusedWithTheGuardMessage(): void {
-		$engine = $this->createMock(originalClassName: StatusTransitionService::class);
-		$engine->method('getAvailableTransitions')->willReturn([
+		$engine = $this->createMock(originalClassName: GuardedMove::class);
+		$this->panel->method('getAvailableTransitions')->willReturn([
 			'transitions' => [
 				[
 					'id' => 'to-decided',
@@ -126,7 +144,7 @@ class CaseBulkActionsTest extends TestCase {
 			],
 		]);
 
-		$result = (new TransitionCasesAction(engine: $engine, l10n: $this->l10n()))->apply(
+		$result = (new TransitionCasesAction(engine: $engine, l10n: $this->l10n(), panel: $this->panel))->apply(
 			step: new BulkStep(
 				object: $this->caseObject(uuid: 'case-1'),
 				parameters: ['transitionId' => 'to-decided'],
@@ -148,13 +166,13 @@ class CaseBulkActionsTest extends TestCase {
 	 * @spec openspec/changes/bulk-actions-report-progress/specs/case-management/spec.md
 	 */
 	public function testACommittedTransitionGoesThroughTheEngine(): void {
-		$engine = $this->createMock(originalClassName: StatusTransitionService::class);
+		$engine = $this->createMock(originalClassName: GuardedMove::class);
 		$engine->expects($this->once())
 			->method('execute')
 			->with('case-1', 'to-decided', 'Handled in bulk')
 			->willReturn(['statusRecord' => ['id' => 'sr-1']]);
 
-		$result = (new TransitionCasesAction(engine: $engine, l10n: $this->l10n()))->apply(
+		$result = (new TransitionCasesAction(engine: $engine, l10n: $this->l10n(), panel: $this->panel))->apply(
 			step: new BulkStep(
 				object: $this->caseObject(uuid: 'case-1'),
 				parameters: ['transitionId' => 'to-decided', 'comment' => 'Handled in bulk'],
@@ -175,12 +193,12 @@ class CaseBulkActionsTest extends TestCase {
 	 * @spec openspec/changes/bulk-actions-report-progress/specs/case-management/spec.md
 	 */
 	public function testACommittedTransitionRefusedByAGuardIsRefusedNotFailed(): void {
-		$engine = $this->createMock(originalClassName: StatusTransitionService::class);
+		$engine = $this->createMock(originalClassName: GuardedMove::class);
 		$engine->method('execute')->willThrowException(
 			new GuardFailedException(failedGuards: [['message' => 'The term has not expired']])
 		);
 
-		$result = (new TransitionCasesAction(engine: $engine, l10n: $this->l10n()))->apply(
+		$result = (new TransitionCasesAction(engine: $engine, l10n: $this->l10n(), panel: $this->panel))->apply(
 			step: new BulkStep(
 				object: $this->caseObject(uuid: 'case-1'),
 				parameters: ['transitionId' => 'to-decided'],
@@ -204,8 +222,9 @@ class CaseBulkActionsTest extends TestCase {
 		$this->expectException(exception: InvalidArgumentException::class);
 
 		(new TransitionCasesAction(
-			engine: $this->createMock(originalClassName: StatusTransitionService::class),
+			engine: $this->createMock(originalClassName: GuardedMove::class),
 			l10n: $this->l10n(),
+			panel: $this->panel,
 		))->validateParameters(['comment' => 'no id here']);
 	}//end testATransitionWithoutATransitionIdIsRefusedBeforeAJobExists()
 

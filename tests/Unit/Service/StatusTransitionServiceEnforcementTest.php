@@ -50,7 +50,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service;
 
-use OCA\Dossiq\Service\StatusTransitionService;
+use OCA\Dossiq\Tests\Support\ComposedCaseMoves;
 use OCA\Dossiq\Service\Transitions\CaseDeclarations;
 use OCA\Dossiq\Service\Transitions\CaseMoveLedger;
 use OCA\Dossiq\Service\Transitions\CaseResultWriter;
@@ -131,9 +131,9 @@ class StatusTransitionServiceEnforcementTest extends TestCase {
 	/**
 	 * The service under test.
 	 *
-	 * @var StatusTransitionService
+	 * @var ComposedCaseMoves
 	 */
-	private StatusTransitionService $service;
+	private ComposedCaseMoves $service;
 
 	/**
 	 * Wire the engine onto a case with one gated, action-carrying transition.
@@ -197,7 +197,7 @@ class StatusTransitionServiceEnforcementTest extends TestCase {
 		$userSession = $this->createMock(IUserSession::class);
 		$userSession->method('getUser')->willReturn(null);
 
-		$this->service = $this->fakeOpenRegister()->bindTo(new StatusTransitionService(
+		$this->service = $this->fakeOpenRegister()->bindTo(new ComposedCaseMoves(
 			templateLoader: $templateLoader,
 			guardRegistry: $guardRegistry,
 			// The REAL gate, over a mocked membership lookup. A mocked

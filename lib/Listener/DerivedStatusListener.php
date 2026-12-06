@@ -9,7 +9,7 @@
  * lands. So the derivation runs on the save that made it true, in the same
  * write, rather than in a sweep that would notice the next morning.
  *
- * Writing the status here rather than through `StatusTransitionService` is
+ * Writing the status here rather than through `GuardedMove` is
  * deliberate and narrow. The engine's `execute()` takes a transition id, and a
  * derived status has no transition: that is the whole point of D-1. What the
  * engine owns and this listener does not take is the guard evaluation and the

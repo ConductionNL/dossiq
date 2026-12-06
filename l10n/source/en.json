@@ -388,6 +388,10 @@
             "{count} case selected · see first what changes",
             "{count} cases selected · see first what changes"
         ],
+        "_{count} case_::_{count} cases_": [
+            "{count} case",
+            "{count} cases"
+        ],
         "_{count} checklist item not completed: {items}_::_{count} checklist items not completed: {items}_": [
             "{count} checklist item not completed: {items}",
             "{count} checklist items not completed: {items}"
@@ -395,6 +399,10 @@
         "_{count} document selected_::_{count} documents selected_": [
             "{count} document selected",
             "{count} documents selected"
+        ],
+        "_{count} document_::_{count} documents_": [
+            "{count} document",
+            "{count} documents"
         ],
         "_{count} field added to the case type._::_{count} fields added to the case type._": [
             "{count} field added to the case type.",
@@ -14311,6 +14319,7 @@
         "{days} days overdue": "{days} days overdue",
         "{days} days remaining": "{days} days remaining",
         "{displayName}": "{displayName}",
+        "{document.title}": "{document.title}",
         "{done} of {total}": "{done} of {total}",
         "{done} of {total} done": "{done} of {total} done",
         "{done} of {total} phase done": "{done} of {total} phase done",
@@ -14434,13 +14443,13 @@
         "{percentage} % of the {base}": "{percentage} % of the {base}",
         "{percentage} % of the {base}, at least {minimum}": "{percentage} % of the {base}, at least {minimum}",
         "{percentage} % refunded": "{percentage} % refunded",
+        "{percent} of recorded transitions revisit a status the case had already left. A high rework rate usually means guard conditions or handler routing need a closer look.": "{percent} of recorded transitions revisit a status the case had already left. A high rework rate usually means guard conditions or handler routing need a closer look.",
         "{percent} percent done, entered by hand.": "{percent} percent done, entered by hand.",
         "{percent} percent done, measured by the closed tasks of the programme.": "{percent} percent done, measured by the closed tasks of the programme.",
         "{percent} percent done, measured by the hours booked against the estimate.": "{percent} percent done, measured by the hours booked against the estimate.",
         "{percent} percent done.": "{percent} percent done.",
         "{percent}%": "{percent}%",
         "{percent}% alike": "{percent}% alike",
-        "{percent}% of recorded transitions revisit a status the case had already left. A high rework rate usually means guard conditions or handler routing need a closer look.": "{percent}% of recorded transitions revisit a status the case had already left. A high rework rate usually means guard conditions or handler routing need a closer look.",
         "{period} after the decision": "{period} after the decision",
         "{period}, until {date}": "{period}, until {date}",
         "{present}/{total} complete": "{present}/{total} complete",

@@ -253,6 +253,7 @@
 				"citizenServiceNumber": "{{cast:henk.bsn}}",
 				"name": {
 					"givenNames": "{{cast:henk.givenName}}",
+					"namePrefix": "{{cast:henk.prefix}}",
 					"surname": "{{cast:henk.familyName}}"
 				},
 				"birth": {
@@ -277,6 +278,7 @@
 				"citizenServiceNumber": "{{cast:linda.bsn}}",
 				"name": {
 					"givenNames": "{{cast:linda.givenName}}",
+					"namePrefix": "{{cast:linda.prefix}}",
 					"surname": "{{cast:linda.familyName}}"
 				},
 				"birth": {
@@ -300,6 +302,7 @@
 				"citizenServiceNumber": "{{cast:sanne.bsn}}",
 				"name": {
 					"givenNames": "{{cast:sanne.firstNames}}",
+					"namePrefix": "{{cast:sanne.prefix}}",
 					"surname": "{{cast:sanne.familyName}}"
 				},
 				"birth": {
@@ -325,6 +328,7 @@
 				"citizenServiceNumber": "{{cast:fatima.bsn}}",
 				"name": {
 					"givenNames": "{{cast:fatima.givenName}}",
+					"namePrefix": "{{cast:fatima.prefix}}",
 					"surname": "{{cast:fatima.familyName}}"
 				},
 				"birth": {
@@ -349,6 +353,7 @@
 				"citizenServiceNumber": "{{cast:marja.bsn}}",
 				"name": {
 					"givenNames": "{{cast:marja.givenName}}",
+					"namePrefix": "{{cast:marja.prefix}}",
 					"surname": "{{cast:marja.familyName}}"
 				},
 				"birth": {
@@ -432,6 +437,7 @@
 				"citizenServiceNumber": "{{cast:pieterbos.bsn}}",
 				"name": {
 					"givenNames": "{{cast:pieterbos.givenName}}",
+					"namePrefix": "{{cast:pieterbos.prefix}}",
 					"surname": "{{cast:pieterbos.familyName}}"
 				},
 				"birth": {
@@ -455,6 +461,7 @@
 				"citizenServiceNumber": "{{cast:henkvisser.bsn}}",
 				"name": {
 					"givenNames": "{{cast:henkvisser.givenName}}",
+					"namePrefix": "{{cast:henkvisser.prefix}}",
 					"surname": "{{cast:henkvisser.familyName}}"
 				},
 				"birth": {
@@ -479,6 +486,7 @@
 				"citizenServiceNumber": "{{cast:jvanwijk.bsn}}",
 				"name": {
 					"givenNames": "{{cast:jvanwijk.givenName}}",
+					"namePrefix": "{{cast:jvanwijk.prefix}}",
 					"surname": "{{cast:jvanwijk.familyName}}"
 				},
 				"birth": {

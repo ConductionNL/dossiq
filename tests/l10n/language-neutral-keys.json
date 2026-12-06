@@ -110,6 +110,7 @@
         "{percent}%",
         "Relevant",
         "{title}",
+        "{document.title}",
         "{displayName}",
         "{tradeName}",
         "{time}, +{extension}",

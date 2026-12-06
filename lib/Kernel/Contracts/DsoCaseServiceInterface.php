@@ -91,7 +91,7 @@ interface DsoCaseServiceInterface {
 	 * `newStatus` is a DSO-LV value (submitted, in_handling, granted, refused,
 	 * withdrawn), and it lands on `dsoStatus`, the field the schema declares
 	 * for it. The case's own `status` is the uuid of a status type and moves
-	 * through StatusTransitionService, never through a DSO value. The write is
+	 * through `GuardedMove`, never through a DSO value. The write is
 	 * a patch of the fields this act owns, so the case's computed fields are
 	 * not sent back. The linked vergunningaanvraag is synced and a
 	 * VergunningStatusChangedEvent is dispatched for downstream listeners.

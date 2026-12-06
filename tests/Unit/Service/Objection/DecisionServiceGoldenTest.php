@@ -30,7 +30,7 @@ use OCA\Dossiq\Service\Objection\DecisionService;
 use OCA\Dossiq\Service\Objection\DecisionValidator;
 use OCA\Dossiq\Service\BezwaarDecisionDelegationService;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\StatusTransitionService;
+use OCA\Dossiq\Service\Transitions\GuardedMove;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
@@ -188,7 +188,7 @@ class DecisionServiceGoldenTest extends TestCase {
 		$service = new DecisionService(
 			settingsService: $settings,
 			userSession: $session,
-			transitions: $this->double(StatusTransitionService::class, ['execute' => ($world['transition'] ?? [])]),
+			transitions: $this->double(GuardedMove::class, ['execute' => ($world['transition'] ?? [])]),
 			logger: $logger,
 			decisionDelegation: $this->double(BezwaarDecisionDelegationService::class, ['raiseBezwaarDecision' => $raise]),
 			validator: $this->double(

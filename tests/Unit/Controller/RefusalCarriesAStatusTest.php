@@ -48,7 +48,10 @@ use OCA\Dossiq\Service\MandaatEscalatieService;
 use OCA\Dossiq\Service\MandaatGebruikService;
 use OCA\Dossiq\Service\MandaatImportService;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\StatusTransitionService;
+use OCA\Dossiq\Service\Transitions\CaseStatusMoves;
+use OCA\Dossiq\Service\Transitions\CaseStatusPanel;
+use OCA\Dossiq\Service\Transitions\FreeFormMove;
+use OCA\Dossiq\Service\Transitions\GuardedMove;
 use OCA\Dossiq\Service\TenantAuthenticationService;
 use OCA\Dossiq\Service\TenantContext;
 use OCA\Dossiq\Service\TenantService;
@@ -94,13 +97,13 @@ class RefusalCarriesAStatusTest extends TestCase {
 	/**
 	 * The transition controller, over a given engine.
 	 *
-	 * @param StatusTransitionService $engine The engine mock.
+	 * @param GuardedMove $engine The engine mock.
 	 * @param array<string, mixed>    $body   The request body.
 	 *
 	 * @return StatusTransitionController The controller.
 	 */
 	private function transitionController(
-		StatusTransitionService $engine,
+		GuardedMove $engine,
 		array $body = ['transitionId' => 't-close'],
 		?IL10N $l10n = null,
 	): StatusTransitionController {
@@ -110,7 +113,7 @@ class RefusalCarriesAStatusTest extends TestCase {
 		return new StatusTransitionController(
 			appName: 'dossiq',
 			request: $request,
-			transitionEngine: $engine,
+			moves: new CaseStatusMoves(panel: $this->createMock(CaseStatusPanel::class), guarded: $engine, freeForm: $this->createMock(FreeFormMove::class)),
 			userSession: $this->session(),
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
 			caseAccessGuard: $this->createMock(originalClassName: CaseAccessQuestion::class),
@@ -130,7 +133,7 @@ class RefusalCarriesAStatusTest extends TestCase {
 	 * @spec openspec/changes/refusals-carry-a-status/specs/quality-gates/spec.md
 	 */
 	public function testARefusedTransitionAnswers409AndNamesTheRule(): void {
-		$engine = $this->createMock(originalClassName: StatusTransitionService::class);
+		$engine = $this->createMock(originalClassName: GuardedMove::class);
 		$engine->method('execute')->willThrowException(
 			new RefusedException(
 				rule: 'transition-from-status-mismatch',
@@ -156,7 +159,7 @@ class RefusalCarriesAStatusTest extends TestCase {
 	 * @spec openspec/changes/refusals-carry-a-status/specs/quality-gates/spec.md
 	 */
 	public function testAnAllowedTransitionAnswers200(): void {
-		$engine = $this->createMock(originalClassName: StatusTransitionService::class);
+		$engine = $this->createMock(originalClassName: GuardedMove::class);
 		$engine->method('execute')->willReturn(['status' => 'closed']);
 
 		$response = $this->transitionController(engine: $engine)->execute('case-1');
@@ -177,7 +180,7 @@ class RefusalCarriesAStatusTest extends TestCase {
 	 * @spec openspec/changes/refusals-carry-a-status/specs/quality-gates/spec.md
 	 */
 	public function testAnUnauthorisedTransitionAnswers403(): void {
-		$engine = $this->createMock(originalClassName: StatusTransitionService::class);
+		$engine = $this->createMock(originalClassName: GuardedMove::class);
 		$engine->method('execute')->willThrowException(
 			new RefusedException(
 				rule: 'transition-unauthorized',
@@ -201,7 +204,7 @@ class RefusalCarriesAStatusTest extends TestCase {
 	 * @spec openspec/changes/refusals-carry-a-status/specs/quality-gates/spec.md
 	 */
 	public function testClosingWithoutAResultAnswers422(): void {
-		$engine = $this->createMock(originalClassName: StatusTransitionService::class);
+		$engine = $this->createMock(originalClassName: GuardedMove::class);
 		$engine->method('execute')->willThrowException(
 			new RefusedException(
 				rule: 'result-type-required',
@@ -235,7 +238,7 @@ class RefusalCarriesAStatusTest extends TestCase {
 	 * @spec openspec/specs/frontend-locale-completeness/spec.md
 	 */
 	public function testARefusalAnswersInTheReadersLanguage(): void {
-		$engine = $this->createMock(originalClassName: StatusTransitionService::class);
+		$engine = $this->createMock(originalClassName: GuardedMove::class);
 		$engine->method('execute')->willThrowException(
 			new RefusedException(
 				rule: 'result-type-required',
@@ -266,7 +269,7 @@ class RefusalCarriesAStatusTest extends TestCase {
 	 * @spec openspec/specs/frontend-locale-completeness/spec.md
 	 */
 	public function testARefusalWithoutATranslatorKeepsItsSentence(): void {
-		$engine = $this->createMock(originalClassName: StatusTransitionService::class);
+		$engine = $this->createMock(originalClassName: GuardedMove::class);
 		$engine->method('execute')->willThrowException(
 			new RefusedException(
 				rule: 'result-type-required',
@@ -288,7 +291,7 @@ class RefusalCarriesAStatusTest extends TestCase {
 	 * @spec openspec/changes/refusals-carry-a-status/specs/quality-gates/spec.md
 	 */
 	public function testAGuardRefusalNamesItsRuleAndKeepsTheGuards(): void {
-		$engine = $this->createMock(originalClassName: StatusTransitionService::class);
+		$engine = $this->createMock(originalClassName: GuardedMove::class);
 		$engine->method('execute')->willThrowException(
 			new GuardFailedException(failedGuards: [['type' => 'requiredDocument', 'passed' => false]])
 		);

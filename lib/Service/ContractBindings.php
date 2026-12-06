@@ -418,7 +418,6 @@ use OCA\Dossiq\Kernel\Contracts\SilenceCloseServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\SociaalDomeinStoreInterface;
 use OCA\Dossiq\Kernel\Contracts\DecisionMovesInterface;
 use OCA\Dossiq\Kernel\Contracts\StatusDeclarationsInterface;
-use OCA\Dossiq\Kernel\Contracts\StatusTransitionServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\StatusTypeLookupInterface;
 use OCA\Dossiq\Kernel\Contracts\StatusTypePaletteInterface;
 use OCA\Dossiq\Kernel\Contracts\StoredDecisionTablesInterface;
@@ -1256,7 +1255,6 @@ final class ContractBindings {
 		SociaalDomeinStoreInterface::class => SociaalDomeinStore::class,
 		DecisionMovesInterface::class => DecisionMoves::class,
 		StatusDeclarationsInterface::class => StatusDeclarations::class,
-		StatusTransitionServiceInterface::class => StatusTransitionService::class,
 		StatusTypeLookupInterface::class => StatusTypeLookup::class,
 		StatusTypePaletteInterface::class => StatusTypePalette::class,
 		StoredDecisionTablesInterface::class => StoredDecisionTables::class,

@@ -712,7 +712,14 @@ test.describe('Walkthrough — it points at the configuration surfaces', () => {
 		const tour = page
 			.getByRole('dialog')
 			.filter({ hasText: 'Welcome to Dossiq' })
-		if (await tour.isVisible({ timeout: 20000 }).catch(() => false)) {
+		// `isVisible` answers at once and ignores its timeout, so right after the
+		// reload it raced the tour and read a tour still mounting as absent.
+		const opened = await tour
+			.first()
+			.waitFor({ state: 'visible', timeout: 20_000 })
+			.then(() => true)
+			.catch(() => false)
+		if (opened) {
 			// The counter reads "Step 1 of 6" (board DqTour: "Stap 1 van 6").
 			await expect(tour).toContainText(/\b(?:of|van) 6\b/)
 			return
