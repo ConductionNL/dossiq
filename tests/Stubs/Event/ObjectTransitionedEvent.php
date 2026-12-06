@@ -12,6 +12,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Event;
 
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
+use OCA\OpenRegister\Service\Lifecycle\TransitionActor;
+use OCA\OpenRegister\Service\Lifecycle\TransitionMove;
 use OCP\EventDispatcher\Event;
 
 /**
@@ -19,25 +22,36 @@ use OCP\EventDispatcher\Event;
  */
 class ObjectTransitionedEvent extends Event {
 	/**
+	 * The actor.
+	 *
+	 * @var TransitionActor
+	 */
+	private TransitionActor $actor;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param ObjectEntity $object    The moved object.
-	 * @param string       $action    The transition (edge) id.
-	 * @param string       $from      The state left.
-	 * @param string       $to        The state entered.
-	 * @param string|null  $userId    The actor, null for none.
-	 * @param bool         $automatic Whether a rule made the move.
+	 * @param ObjectEntity         $object The moved object.
+	 * @param TransitionMove       $move   The edge and the states.
+	 * @param RegisterSchemaRef    $scope  The register and schema.
+	 * @param TransitionActor|null $actor  Who made the move.
 	 */
 	public function __construct(
 		private readonly ObjectEntity $object,
-		private readonly string $action,
-		private readonly string $from,
-		private readonly string $to,
-		private readonly ?string $userId = null,
-		private readonly bool $automatic = false,
+		private readonly TransitionMove $move,
+		private readonly RegisterSchemaRef $scope,
+		?TransitionActor $actor = null,
 	) {
 		parent::__construct();
+		$this->actor = $actor ?? new TransitionActor();
 	}//end __construct()
+
+	/**
+	 * @return bool
+	 */
+	public function isAutomatic(): bool {
+		return $this->actor->automatic;
+	}//end isAutomatic()
 
 	/**
 	 * @return ObjectEntity
@@ -50,34 +64,41 @@ class ObjectTransitionedEvent extends Event {
 	 * @return string
 	 */
 	public function getAction(): string {
-		return $this->action;
+		return $this->move->action;
 	}//end getAction()
 
 	/**
 	 * @return string
 	 */
 	public function getFrom(): string {
-		return $this->from;
+		return $this->move->from;
 	}//end getFrom()
 
 	/**
 	 * @return string
 	 */
 	public function getTo(): string {
-		return $this->to;
+		return $this->move->to;
 	}//end getTo()
 
 	/**
 	 * @return string|null
 	 */
 	public function getUserId(): ?string {
-		return $this->userId;
+		return $this->actor->userId;
 	}//end getUserId()
 
 	/**
-	 * @return bool
+	 * @return string
 	 */
-	public function isAutomatic(): bool {
-		return $this->automatic;
-	}//end isAutomatic()
+	public function getRegister(): string {
+		return (string)$this->scope->register;
+	}//end getRegister()
+
+	/**
+	 * @return string
+	 */
+	public function getSchema(): string {
+		return (string)$this->scope->schema;
+	}//end getSchema()
 }//end class

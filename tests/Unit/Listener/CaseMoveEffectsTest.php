@@ -20,6 +20,9 @@ use OCA\Dossiq\Service\Transitions\TransitionSpecReader;
 use OCA\Dossiq\Service\WorkflowTemplateLoader;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
+use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
+use OCA\OpenRegister\Service\Lifecycle\TransitionActor;
+use OCA\OpenRegister\Service\Lifecycle\TransitionMove;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -73,7 +76,12 @@ class CaseMoveEffectsTest extends TestCase {
 		$entity = new ObjectEntity();
 		$entity->setUuid('case-1');
 		$entity->setObject(['caseType' => 'ct-1', 'status' => 'st-behandeling']);
-		return new ObjectTransitionedEvent(object: $entity, action: 'edge-start', from: 'st-ontvangen', to: 'st-behandeling', userId: $userId, automatic: $automatic);
+		return new ObjectTransitionedEvent(
+			object: $entity,
+			move: new TransitionMove(action: 'edge-start', from: 'st-ontvangen', to: 'st-behandeling'),
+			scope: new RegisterSchemaRef(register: 'dossiq', schema: 'case'),
+			actor: new TransitionActor(userId: $userId, automatic: $automatic),
+		);
 	}
 
 	/**
