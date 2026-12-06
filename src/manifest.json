@@ -16657,8 +16657,10 @@
 									"label": "Given names"
 								},
 								{
-									"path": "name.surname",
-									"label": "Surname"
+									"key": "surname",
+									"label": "Surname",
+									"separator": " ",
+									"parts": ["name.namePrefix", "name.surname"]
 								},
 								{
 									"path": "birth.date",

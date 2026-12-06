@@ -271,6 +271,7 @@
 				"citizenServiceNumber": "{{cast:fenna.bsn}}",
 				"name": {
 					"givenNames": "{{cast:fenna.givenName}}",
+					"namePrefix": "{{cast:fenna.prefix}}",
 					"surname": "{{cast:fenna.familyName}}"
 				},
 				"birth": {
@@ -294,6 +295,7 @@
 				"citizenServiceNumber": "{{cast:gerrit.bsn}}",
 				"name": {
 					"givenNames": "{{cast:gerrit.givenName}}",
+					"namePrefix": "{{cast:gerrit.prefix}}",
 					"surname": "{{cast:gerrit.familyName}}"
 				},
 				"birth": {
@@ -317,6 +319,7 @@
 				"citizenServiceNumber": "{{cast:mila.bsn}}",
 				"name": {
 					"givenNames": "{{cast:mila.givenName}}",
+					"namePrefix": "{{cast:mila.prefix}}",
 					"surname": "{{cast:mila.familyName}}"
 				},
 				"birth": {
@@ -340,6 +343,7 @@
 				"citizenServiceNumber": "{{cast:hanneke.bsn}}",
 				"name": {
 					"givenNames": "{{cast:hanneke.givenName}}",
+					"namePrefix": "{{cast:hanneke.prefix}}",
 					"surname": "{{cast:hanneke.familyName}}"
 				},
 				"birth": {
@@ -363,6 +367,7 @@
 				"citizenServiceNumber": "{{cast:daphne.bsn}}",
 				"name": {
 					"givenNames": "{{cast:daphne.givenName}}",
+					"namePrefix": "{{cast:daphne.prefix}}",
 					"surname": "{{cast:daphne.familyName}}"
 				},
 				"birth": {
@@ -386,6 +391,7 @@
 				"citizenServiceNumber": "{{cast:joris.bsn}}",
 				"name": {
 					"givenNames": "{{cast:joris.givenName}}",
+					"namePrefix": "{{cast:joris.prefix}}",
 					"surname": "{{cast:joris.familyName}}"
 				},
 				"birth": {
@@ -409,6 +415,7 @@
 				"citizenServiceNumber": "{{cast:bram.bsn}}",
 				"name": {
 					"givenNames": "{{cast:bram.givenName}}",
+					"namePrefix": "{{cast:bram.prefix}}",
 					"surname": "{{cast:bram.familyName}}"
 				},
 				"birth": {
@@ -432,6 +439,7 @@
 				"citizenServiceNumber": "{{cast:lars.bsn}}",
 				"name": {
 					"givenNames": "{{cast:lars.givenName}}",
+					"namePrefix": "{{cast:lars.prefix}}",
 					"surname": "{{cast:lars.familyName}}"
 				},
 				"birth": {
@@ -455,6 +463,7 @@
 				"citizenServiceNumber": "{{cast:katja.bsn}}",
 				"name": {
 					"givenNames": "{{cast:katja.givenName}}",
+					"namePrefix": "{{cast:katja.prefix}}",
 					"surname": "{{cast:katja.familyName}}"
 				},
 				"birth": {
@@ -479,6 +488,7 @@
 				"citizenServiceNumber": "{{cast:tim.bsn}}",
 				"name": {
 					"givenNames": "{{cast:tim.givenName}}",
+					"namePrefix": "{{cast:tim.prefix}}",
 					"surname": "{{cast:tim.familyName}}"
 				},
 				"birth": {
@@ -503,6 +513,7 @@
 				"citizenServiceNumber": "{{cast:sem.bsn}}",
 				"name": {
 					"givenNames": "{{cast:sem.givenName}}",
+					"namePrefix": "{{cast:sem.prefix}}",
 					"surname": "{{cast:sem.familyName}}"
 				},
 				"birth": {
