@@ -9,7 +9,8 @@
   @spec openspec/specs/case-types/spec.md#requirement-the-rules-tab-reads-and-writes-the-case-types-rules
 -->
 <template>
-	<NcDialog
+	<CnDialog
+		width="form"
 		:name="rule ? t('dossiq', 'Edit rule') : t('dossiq', 'Add rule')"
 		:open="true"
 		size="normal"
@@ -91,12 +92,12 @@
 				{{ t('dossiq', 'Save rule') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { CnConditionListEditor } from '@conduction/nextcloud-vue'
-import { NcButton, NcDialog, NcSelect, NcTextField } from '@nextcloud/vue'
+import { CnConditionListEditor, CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton, NcSelect, NcTextField } from '@nextcloud/vue'
 import { fromEditorCondition, toEditorCondition } from '../services/caseTypeRules.js'
 
 const TARGET_KEYS = { chooseVariant: 'variant', sendMessage: 'emailTemplate', requireDocument: 'documentType', setField: 'field' }
@@ -104,7 +105,7 @@ const TARGET_KEYS = { chooseVariant: 'variant', sendMessage: 'emailTemplate', re
 export default {
 	name: 'CaseTypeRuleDialog',
 
-	components: { CnConditionListEditor, NcButton, NcDialog, NcSelect, NcTextField },
+	components: { CnConditionListEditor, NcButton, CnDialog, NcSelect, NcTextField },
 
 	props: {
 		/** The rule being edited, or null to add one. */
