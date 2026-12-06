@@ -86,7 +86,7 @@ SPDX-License-Identifier: EUPL-1.2
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
-import { translate as t } from '@nextcloud/l10n'
+import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import {
 	NcButton,
@@ -195,7 +195,7 @@ export default {
 		 */
 		durationHelp() {
 			if (this.maxDays > 0) {
-				return t('dossiq', 'This case type allows a suspension of at most {max} days.', { max: this.maxDays })
+				return n('dossiq', 'This case type allows a suspension of at most {max} day.', 'This case type allows a suspension of at most {max} days.', this.maxDays, { max: this.maxDays })
 			}
 			return ''
 		},
@@ -314,7 +314,7 @@ export default {
 			if (this.maxDays > 0 && payload.durationDays > this.maxDays) {
 				return {
 					field: 'durationDays',
-					sentence: t('dossiq', 'This case type allows a suspension of at most {max} days.', { max: this.maxDays }),
+					sentence: n('dossiq', 'This case type allows a suspension of at most {max} day.', 'This case type allows a suspension of at most {max} days.', this.maxDays, { max: this.maxDays }),
 				}
 			}
 			if (payload.rationale === '') {

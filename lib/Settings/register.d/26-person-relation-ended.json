@@ -1,0 +1,50 @@
+{
+  "_note": "party-pages 'An ended relationship names its destruction date' (board DqContact, Als de relatie is beeindigd; mirrors pipelinq client-retention REQ-PCR-001, decision 305). The contact page's End relationship action stamps the day and who pressed it; the destruction date is computed on save, two years after the end, so it cannot drift from the end date. Clearing the end date (the contact comes back) clears the destruction date with it. A fragment of its own rather than an edit to 25-brp-kvk.json, per ADR-037.",
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V."
+  },
+  "components": {
+    "registers": {
+      "dossiq": {
+        "schemas": [
+          "brpPerson"
+        ]
+      }
+    },
+    "schemas": {
+      "brpPerson": {
+        "version": "1.10.0",
+        "properties": {
+          "relationEndedOn": {
+            "matchType": "exact",
+            "inputControl": "date-range",
+            "type": "string",
+            "format": "date",
+            "title": "Relationship ended on",
+            "description": "The day the relationship with this person ended. Empty while the relationship is active."
+          },
+          "relationEndedBy": {
+            "matchType": "exact",
+            "inputControl": "text",
+            "type": "string",
+            "title": "Relationship ended by",
+            "description": "Who ended the relationship, by display name, as the End relationship action recorded it."
+          },
+          "destructionDate": {
+            "matchType": "exact",
+            "inputControl": "date-range",
+            "type": "string",
+            "readOnly": true,
+            "title": "Destruction date",
+            "description": "The day this person's record is due for destruction: two years after the relationship ended. Computed on save; empty while the relationship is active.",
+            "computed": {
+              "expression": "{{ relationEndedOn ? relationEndedOn|date_modify('+2 years')|date('Y-m-d') : '' }}",
+              "evaluateOn": "save"
+            }
+          }
+        }
+      }
+    }
+  }
+}

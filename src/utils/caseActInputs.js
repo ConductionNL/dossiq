@@ -16,7 +16,7 @@
  * @spec openspec/specs/termijn-pause-extension/spec.md
  */
 
-import { translate as t } from '@nextcloud/l10n'
+import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import ArchiveOutline from 'vue-material-design-icons/ArchiveOutline.vue'
 import FolderOutline from 'vue-material-design-icons/FolderOutline.vue'
 import { inputsFor } from './caseActsMenu.js'
@@ -386,7 +386,10 @@ function remindRequesterInput({ days, count }) {
 		default: false,
 		required: false,
 		label: t('dossiq', 'Remind the requester if the answer does not come'),
-		note: t('dossiq', 'After {days} days, at most {count} times, to the address the request went to. Each reminder goes on the timeline with a count. If it stays quiet after the last one, the case tells the team lead once.', { days, count }),
+		note: t('dossiq', 'After {days}, at most {times}, to the address the request went to. Each reminder goes on the timeline with a count. If it stays quiet after the last one, the case tells the team lead once.', {
+			days: n('dossiq', '{count} day', '{count} days', days, { count: days }),
+			times: n('dossiq', '{count} time', '{count} times', count, { count }),
+		}),
 		testid: 'case-act-remind-requester',
 	}
 }

@@ -137,7 +137,7 @@
 <script>
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { subscribe, unsubscribe } from '@nextcloud/event-bus'
-import { getLanguage, translate as t } from '@nextcloud/l10n'
+import { getLanguage, translatePlural as n, translate as t } from '@nextcloud/l10n'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
@@ -225,7 +225,7 @@ export default {
 					language,
 					name: this.nameOf(language),
 					// TRANSLATORS: how many of a case type's labels exist in one language, on the summary row
-					labels: t('dossiq', '{translated} of {total} labels', { translated, total }),
+					labels: n('dossiq', '{translated} of {total} label', '{translated} of {total} labels', total, { translated, total }),
 					state: translated === total
 						? t('dossiq', 'Fully translated')
 						// TRANSLATORS: how many of a case type's labels one language still lacks
