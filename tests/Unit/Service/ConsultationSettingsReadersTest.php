@@ -142,8 +142,10 @@ class ConsultationSettingsReadersTest extends TestCase {
 	/**
 	 * The service over a store, with these settings, on 24 October 2026.
 	 *
-	 * @param SettingsReadersObjectStore $store  The object store.
-	 * @param array<string, string>      $config The settings.
+	 * @param SettingsReadersObjectStore  $store      The object store.
+	 * @param array<string, string>       $config     The settings.
+	 * @param AdviceTaskStore|null        $taskStore  The advice_store gateway.
+	 * @param ConsultationTaskReader|null $taskReader The case's consultations from their tasks.
 	 *
 	 * @return ConsultationService
 	 */
@@ -162,7 +164,7 @@ class ConsultationSettingsReadersTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$delegation = $this->createMock(AdviceDelegationService::class);
 		$delegation->method('raiseAdviceDecision')->willReturn('decision-1');
-		$repository = new ConsultationRepository($settings, $logger);
+		$repository = new ConsultationRepository($settings, $logger, $taskReader);
 
 		return new ConsultationService(
 			settingsService: $settings,
@@ -178,7 +180,6 @@ class ConsultationSettingsReadersTest extends TestCase {
 					logger: $logger
 				),
 				taskStore: $taskStore,
-				taskReader: $taskReader,
 			),
 			dates: $this->caseDates(),
 			terms: new ConsultationTerms(settingsService: $settings, today: new DateTimeImmutable('2026-10-24')),

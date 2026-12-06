@@ -148,7 +148,8 @@ class ConsultationTaskReaderTest extends TestCase {
 		$withdrawn = $rows->fromTask(task: $this->task(state: 'cancelled', terminal: true), caseId: 'c');
 		$this->assertSame(expected: 'withdrawn', actual: $withdrawn['status']);
 
-		$closed = $rows->fromTask(task: $this->task(state: 'completed', terminal: true, metadata: ['processedAt' => '2026-11-12T10:00:00+00:00']), caseId: 'c');
+		$processed = $this->task(state: 'completed', terminal: true, metadata: ['processedAt' => '2026-11-12T10:00:00+00:00']);
+		$closed = $rows->fromTask(task: $processed, caseId: 'c');
 		$this->assertSame(expected: 'closed', actual: $closed['status']);
 		$this->assertSame(expected: '2026-11-12T10:00:00+00:00', actual: $closed['closedAt']);
 

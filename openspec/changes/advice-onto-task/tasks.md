@@ -204,8 +204,8 @@ task 3.1. The five steps of `tenancy-onto-openregister-organisation`.
       6 Dec (b-dossiq, the case's consultations): with `advice_store = task`
       `ConsultationService::getConsultationsForCase` answers from
       `ConsultationTaskReader::consultationsOn` (reached through
-      `ConsultationRecords`; `AdviceTaskStore` sits at PHPMD's public-method
-      ceiling): the case's advice tasks whose
+      `ConsultationRepository::consultationsOnCase`; `AdviceTaskStore` sits at
+      PHPMD's public-method ceiling): the case's advice tasks whose
       `legacyRef` names a `consultation` row, each as that row
       (the row's id, task uuid, case, subject, number,
       authority, advisory body, mandatory, assignee, latest response date;

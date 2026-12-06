@@ -71,11 +71,11 @@ class ConsultationTaskReader {
 	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-cases-consultations-read-the-store-the-setting-names-req-adv-task-05
 	 */
 	public function consultationsOn(string $caseId): ?array {
-		if ($this->store->writesTasks() === false) {
-			return null;
+		$tasks = null;
+		if ($this->store->writesTasks() === true) {
+			$tasks = $this->tasks->tasksOnObject(objectUuid: $caseId);
 		}
 
-		$tasks = $this->tasks->tasksOnObject(objectUuid: $caseId);
 		if ($tasks === null) {
 			return null;
 		}
