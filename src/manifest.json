@@ -16636,6 +16636,68 @@
 						"props": {
 							"contact": "@objectId"
 						}
+					},
+					{
+						"id": "contact-avg-export",
+						"type": "open-form",
+						"label": "Export data (access request)",
+						"icon": "Download",
+						"register": "dossiq",
+						"schema": "case",
+						"formTitle": "Export data (access request)",
+						"includeFields": [
+							"caseType",
+							"title",
+							"dataSubject",
+							"dataSubjectType",
+							"description"
+						],
+						"fieldOverrides": {
+							"description": {
+								"widget": "textarea"
+							}
+						},
+						"successMessage": "Access request filed as a case for this contact.",
+						"requires": {
+							"action": "create",
+							"whenDenied": "hide"
+						},
+						"props": {
+							"requester": "@objectId",
+							"dataSubjectRequestType": "inzage",
+							"title": "Access request"
+						}
+					},
+					{
+						"id": "contact-avg-erasure",
+						"type": "open-form",
+						"label": "Erase data (erasure request)",
+						"icon": "Delete",
+						"register": "dossiq",
+						"schema": "case",
+						"formTitle": "Erase data (erasure request)",
+						"includeFields": [
+							"caseType",
+							"title",
+							"dataSubject",
+							"dataSubjectType",
+							"description"
+						],
+						"fieldOverrides": {
+							"description": {
+								"widget": "textarea"
+							}
+						},
+						"successMessage": "Erasure request filed as a case for this contact.",
+						"requires": {
+							"action": "create",
+							"whenDenied": "hide"
+						},
+						"props": {
+							"requester": "@objectId",
+							"dataSubjectRequestType": "verwijdering",
+							"title": "Erasure request"
+						}
 					}
 				],
 				"widgets": [
