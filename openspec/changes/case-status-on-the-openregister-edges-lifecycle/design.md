@@ -150,6 +150,24 @@ OpenRegister addition: an explicit move off the edges, made as the system for
 an app that has checked the caller itself, recorded as such in the audit trail.
 Until it exists, 4.1 waits.
 
+OpenRegister built it on 6 December 2026 (change `lifecycle-move-off-the-edges`,
+openregister#13188): `LifecycleOffEdgeMoveInterface::moveOffTheEdges($objectId,
+$toState, $app, $reason)` writes only the lifecycle field as the system for the
+app, refuses a state the lifecycle does not know (a constant `initial`, a key of
+`states`, or a `from`/`to` of the object's resolved edges) with
+`lifecycle-off-edge-refused`, runs no guard, action or `ObjectTransitionedEvent`,
+and marks the audit row `offEdge` with the app and the reason. So under the
+edges mode `executeFreeForm()` becomes: `assertHandSettable` (unchanged), a plain
+save of the stamped fields with the status unchanged, then
+`moveOffTheEdges(caseId, toStatus, 'dossiq', <reason naming the administrator>)`,
+then dossiq's own record, retime and checklist dispatch as today (no event fires,
+so `CaseMoveEffects` does not run for it). A status of the case type that no edge
+and no `states` key names is refused by OpenRegister; the case schema's projected
+`states` block (`CaseStateFieldRuleProjector`) names the statuses that carry
+field rules only, so 4.4 measures which seeded statuses are reachable. Under the
+`provider` mode the contract refuses every status (the lifecycle declares none),
+so the switch to it lands with 4.1, not before.
+
 ## D-7 Order of work
 
 1. Build `CaseEdgeGuard`, `CaseMoveStamp` and `CaseMoveEffects` and make `CaseActionProvider`
