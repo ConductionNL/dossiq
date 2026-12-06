@@ -9,9 +9,10 @@
 ## 2. Guard and action behind the provider (D-2, D-3)
 
 - [x] 2.1 `OCA\Dossiq\Lifecycle\CaseEdgeGuard` implements OpenRegister's `LifecycleGuardInterface`: reads the edge by id from the case's template and runs authorizer, preconditions, four-eyes rule, typed guards and capacity in today's order; unit tests per refusal kind, with today's wording.
-  - Done 6 Dec 2026 (dossiq-1): `lib/Lifecycle/CaseEdgeGuard.php` (reads the edge with `WorkflowTemplateLoader::getTransitionForCase()`, then `CaseDeclarations::assertOpen()` (dependencies, four eyes, payment first; its RefusedException sentence is the refusal), `TransitionAuthorizer`, then `GuardRegistry::evaluateAll()` over `TransitionSpecReader::guardsWithImplicit()`, first failure's message). 8 unit tests; Lifecycle suite 109 OK; phpcs, phpstan, phpmd clean. Not yet called by anything: 2.3 wires it.
-- [ ] 2.2 `OCA\Dossiq\Lifecycle\CaseMoveEffects` implements OpenRegister's lifecycle action interface: ledger row, checklist tasks once, `automaticActions` through `SideEffectDispatcher`, partial outcome; unit tests.
-- [ ] 2.3 `CaseActionProvider` calls the guard and the action instead of `StatusTransitionService`; the existing provider and transition tests stay green.
+  - Done 6 Dec 2026 (dossiq-1): `lib/Lifecycle/CaseEdgeGuard.php` (reads the edge with `WorkflowTemplateLoader::getTransitionForCase()`, then `CaseDeclarations::assertOpen()` (dependencies, four eyes, payment first; its RefusedException sentence is the refusal), `TransitionAuthorizer`, then `GuardRegistry::evaluateAll()` over `TransitionSpecReader::guardsWithImplicit()`, first failure's message). 8 unit tests; Lifecycle suite 109 OK; phpcs, phpstan, phpmd clean. Not yet called by anything: 2.4 wires it.
+- [ ] 2.2 `OCA\Dossiq\Lifecycle\CaseMoveStamp` implements OpenRegister's `ContextLifecycleActionInterface`: `CaseMoveLedger::close()` and `CaseDeclarations::stamp()` on the payload before the save (D-3); unit tests.
+- [ ] 2.3 `CaseMoveEffects` listens to `ObjectTransitionedEvent` for a case: retime, status record, checklist actions then `automaticActions`, write-back of the outcome (D-3); unit tests. Measure whether a client can move a case's status by a plain save; if so, record that move from the post-save update event too.
+- [ ] 2.4 `CaseActionProvider` calls the guard, the stamp and the effects instead of `StatusTransitionService`; the existing provider and transition tests stay green.
 
 ## 3. OpenRegister (D-5)
 
