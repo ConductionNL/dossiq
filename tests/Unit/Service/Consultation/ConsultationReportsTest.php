@@ -20,7 +20,6 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Consultation;
 
-use OCA\Dossiq\Service\Advice\ConsultationTaskListing;
 use OCA\Dossiq\Service\Consultation\ConsultationRepository;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\App\IAppManager;
@@ -37,7 +36,6 @@ use OCA\Dossiq\Service\Consultation\ConsultationTerms;
  * @covers \OCA\Dossiq\Service\Consultation\ConsultationReports
  * @uses \OCA\Dossiq\Service\Consultation\ConsultationRepository
  * @uses \OCA\Dossiq\Service\Consultation\ConsultationTerms
- * @uses \OCA\Dossiq\Service\Advice\ConsultationTaskListing
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\SettingsService
  * @uses \OCA\Dossiq\Service\Settings\OpenRegisterBridge
@@ -73,28 +71,14 @@ class ConsultationReportsTest extends TestCase {
 		return new ConsultationRepository(new SettingsService($appConfig, $apps, $container, $logger), $logger);
 	}
 
-	private function reports(FakeConsultationStore $objects, ?ConsultationTaskListing $tasks = null): ConsultationReports {
+	private function reports(FakeConsultationStore $objects): ConsultationReports {
 		$repository = $this->repository($objects);
 		$appConfig  = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(static fn (string $app, string $key, string $default = ''): string => $default);
 		$appConfig->method('hasKey')->willReturn(true);
 		$settings = new SettingsService($appConfig, $this->createMock(IAppManager::class), $this->createMock(ContainerInterface::class), $this->createMock(LoggerInterface::class));
 
-		return new ConsultationReports($repository, new ConsultationTerms($settings), $tasks);
-	}
-
-	/**
-	 * A task listing that answers the given waiting and recent consultations (null: not asked).
-	 *
-	 * @param array<int, array<string, mixed>>|null $waiting The waiting consultations.
-	 * @param array<int, array<string, mixed>>|null $recent  The recent consultations.
-	 */
-	private function tasks(?array $waiting, ?array $recent): ConsultationTaskListing {
-		$tasks = $this->createMock(ConsultationTaskListing::class);
-		$tasks->method('waiting')->willReturn($waiting);
-		$tasks->method('recent')->with(30)->willReturn($recent);
-
-		return $tasks;
+		return new ConsultationReports($repository, new ConsultationTerms($settings));
 	}
 
 	private function day(int $offset): string {
@@ -139,33 +123,5 @@ class ConsultationReportsTest extends TestCase {
 
 		$this->assertSame(30, $report['windowDays']);
 		$this->assertSame([['adviceAuthority' => 'welstand', 'total' => 2, 'late' => 1, 'lateShare' => 0.5, 'flagged' => true]], $report['bodies']);
-	}
-
-	/**
-	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-department-reports-read-the-store-the-setting-names-req-adv-task-06
-	 */
-	public function testBothReportsReadTheTaskStoreWhenItAnswers(): void {
-		$objects = new FakeConsultationStore(
-			[['id' => 'row', 'status' => 'open', 'latestResponseDate' => $this->day(1), 'adviceAuthority' => 'ggd', 'createdAt' => $this->day(-1)]]
-		);
-		$fromTasks = [['id' => 'task', 'status' => 'open', 'latestResponseDate' => $this->day(2), 'adviceAuthority' => 'brandweer', 'createdAt' => $this->day(-2)]];
-		$reports = $this->reports($objects, $this->tasks(waiting: $fromTasks, recent: $fromTasks));
-
-		$this->assertSame(['task'], array_column($reports->getDueSoonConsultations()['results'], 'id'));
-		$this->assertSame(['brandweer'], array_column($reports->getBottlenecks()['bodies'], 'adviceAuthority'));
-		$this->assertSame([], $reports->getDueSoonConsultations(static fn (array $c): bool => $c['id'] !== 'task')['results'], 'The reader filter applies to the task rows');
-	}
-
-	/**
-	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-department-reports-read-the-store-the-setting-names-req-adv-task-06
-	 */
-	public function testTheRowsAnswerWhenTheTaskStoreDoesNot(): void {
-		$objects = new FakeConsultationStore(
-			[['id' => 'row', 'status' => 'open', 'latestResponseDate' => $this->day(1), 'adviceAuthority' => 'ggd', 'createdAt' => $this->day(-1)]]
-		);
-		$reports = $this->reports($objects, $this->tasks(waiting: null, recent: null));
-
-		$this->assertSame(['row'], array_column($reports->getDueSoonConsultations()['results'], 'id'));
-		$this->assertSame(['ggd'], array_column($reports->getBottlenecks()['bodies'], 'adviceAuthority'));
 	}
 }

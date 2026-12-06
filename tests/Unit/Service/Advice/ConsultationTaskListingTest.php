@@ -109,9 +109,9 @@ class ConsultationTaskListingTest extends TestCase {
 	public function testTheSchemaStoreAnswersNull(): void {
 		$listing = $this->listing(writesTasks: false, rows: [$this->row()]);
 
-		self::assertNull($listing->waiting());
-		self::assertNull($listing->recent(days: 30));
-		self::assertNull($this->asked, 'The engine is not asked under the schema store');
+		self::assertNull(actual: $listing->waiting());
+		self::assertNull(actual: $listing->recent(days: 30));
+		self::assertNull(actual: $this->asked, message: 'The engine is not asked under the schema store');
 	}//end testTheSchemaStoreAnswersNull()
 
 	/**
@@ -122,8 +122,8 @@ class ConsultationTaskListingTest extends TestCase {
 	public function testAnEngineThatCannotBeAskedAnswersNull(): void {
 		$listing = $this->listing(rows: [], error: 'the task engine is not available');
 
-		self::assertNull($listing->waiting());
-		self::assertNull($listing->recent(days: 30));
+		self::assertNull(actual: $listing->waiting());
+		self::assertNull(actual: $listing->recent(days: 30));
 	}//end testAnEngineThatCannotBeAskedAnswersNull()
 
 	/**
@@ -141,17 +141,17 @@ class ConsultationTaskListingTest extends TestCase {
 		$waiting = $this->listing(rows: $rows)->waiting();
 
 		self::assertSame(
-			['uid' => 'dossiq', 'isAdmin' => true, 'scope' => 'all', 'kind' => 'advice', 'isTerminal' => false],
-			$this->asked
+			expected: ['uid' => 'dossiq', 'isAdmin' => true, 'scope' => 'all', 'kind' => 'advice', 'isTerminal' => false],
+			actual: $this->asked
 		);
-		self::assertCount(1, $waiting, 'Only an advice task standing for a consultation row is listed');
-		self::assertSame('row-1', $waiting[0]['id']);
-		self::assertSame('task-1', $waiting[0]['task']);
-		self::assertSame('case-1', $waiting[0]['parentCase'], 'The case is the task\'s object, so the reader filter can ask about it');
-		self::assertSame('2026-11-20', $waiting[0]['latestResponseDate']);
-		self::assertSame('Brandweer', $waiting[0]['adviceAuthority']);
-		self::assertSame('open', $waiting[0]['status']);
-		self::assertSame(date('Y-m-d') . 'T09:00:00+00:00', $waiting[0]['createdAt']);
+		self::assertCount(expectedCount: 1, haystack: $waiting, message: 'Only an advice task standing for a consultation row is listed');
+		self::assertSame(expected: 'row-1', actual: $waiting[0]['id']);
+		self::assertSame(expected: 'task-1', actual: $waiting[0]['task']);
+		self::assertSame(expected: 'case-1', actual: $waiting[0]['parentCase'], message: 'The case is the task\'s object, so the reader filter can ask about it');
+		self::assertSame(expected: '2026-11-20', actual: $waiting[0]['latestResponseDate']);
+		self::assertSame(expected: 'Brandweer', actual: $waiting[0]['adviceAuthority']);
+		self::assertSame(expected: 'open', actual: $waiting[0]['status']);
+		self::assertSame(expected: date('Y-m-d') . 'T09:00:00+00:00', actual: $waiting[0]['createdAt']);
 	}//end testWaitingReadsTheOpenAdviceTasksOfEveryCase()
 
 	/**
@@ -160,7 +160,7 @@ class ConsultationTaskListingTest extends TestCase {
 	 * @return void
 	 */
 	public function testRecentKeepsTheTasksCreatedInsideTheWindow(): void {
-		$old = date('Y-m-d', strtotime('-40 days')) . 'T09:00:00+00:00';
+		$old = date(format: 'Y-m-d', timestamp: strtotime(datetime: '-40 days')) . 'T09:00:00+00:00';
 		$rows = [
 			$this->row(),
 			$this->row(legacyRef: 'consultation/row-old', fields: ['uuid' => 'task-old', 'created' => $old, 'state' => 'completed', 'isTerminal' => true]),
@@ -169,10 +169,10 @@ class ConsultationTaskListingTest extends TestCase {
 		$recent = $this->listing(rows: $rows)->recent(days: 30);
 
 		self::assertSame(
-			['uid' => 'dossiq', 'isAdmin' => true, 'scope' => 'all', 'kind' => 'advice', 'sort' => 'created', 'sortDescending' => true],
-			$this->asked
+			expected: ['uid' => 'dossiq', 'isAdmin' => true, 'scope' => 'all', 'kind' => 'advice', 'sort' => 'created', 'sortDescending' => true],
+			actual: $this->asked
 		);
-		self::assertSame(['row-1'], array_column($recent, 'id'));
+		self::assertSame(expected: ['row-1'], actual: array_column($recent, 'id'));
 	}//end testRecentKeepsTheTasksCreatedInsideTheWindow()
 
 	/**
@@ -183,6 +183,6 @@ class ConsultationTaskListingTest extends TestCase {
 	public function testRecentWithoutTheCreatedSortAsksNoOrder(): void {
 		$this->listing(rows: [$this->row()], sortCreated: '')->recent(days: 30);
 
-		self::assertSame(['uid' => 'dossiq', 'isAdmin' => true, 'scope' => 'all', 'kind' => 'advice'], $this->asked);
+		self::assertSame(expected: ['uid' => 'dossiq', 'isAdmin' => true, 'scope' => 'all', 'kind' => 'advice'], actual: $this->asked);
 	}//end testRecentWithoutTheCreatedSortAsksNoOrder()
 }//end class
