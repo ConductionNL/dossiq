@@ -277,6 +277,17 @@ class AdviceTaskStore {
 	}//end followAdviceRequest()
 
 	/**
+	 * The follower that ends a consultation's task as its row ends (advice-onto-task 4.3).
+	 *
+	 * @return ConsultationTaskFollower
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	public function consultationFollower(): ConsultationTaskFollower {
+		return new ConsultationTaskFollower(store: $this, tasks: $this->tasks, session: $this->session);
+	}//end consultationFollower()
+
+	/**
 	 * Write the task for a consultation (design D2 stack B).
 	 *
 	 * @param array<string, mixed> $consultation The saved consultation data.

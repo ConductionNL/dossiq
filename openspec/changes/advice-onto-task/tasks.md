@@ -182,6 +182,25 @@ task 3.1. The five steps of `tenancy-onto-openregister-organisation`.
       (`/api/consultations/due-soon`, `/bottlenecks`,
       `ConsultationReports`), which is what "department inbox" names.
       Open: those two.
+      6 Dec (b-dossiq, consultation transitions follow): before the case's
+      consultations can be read from the task store, a consultation's task
+      has to end as its row does. `ConsultationService::updateStatus` and
+      `submitResponse` hand the patch to `ConsultationTaskFollower::follow`
+      (from `AdviceTaskStore::consultationFollower`, reached through
+      `ConsultationRecords` as the create is; its own class keeps
+      `AdviceTaskStore` under PHPMD's class complexity): `advice_uitgebracht`
+      completes the task (key `dossiq:consultation/<uuid>`) with outcome
+      `received` and the notes as `resultText`, by the acting user;
+      `withdrawn` cancels it. DECISION (b-dossiq): `received` and
+      `in_handling` do not claim the task, since whoever moves the row is not
+      always the advisor and a claim would make them the assignee; `closed`
+      only follows an answer, which already completed the task. A refusal by
+      the engine (only the assignee or an administrator completes) is logged
+      and never fails the transition. Unit: `ConsultationTaskFollowerTest` 4,
+      `AdviceTaskStoreTest` +1, `ConsultationSettingsReadersTest` +1; mutation-checked (unlinking the
+      call, the trim, the store check). Live with 4.7.
+      Open: the case's consultations (`GET /api/consultations/case/{caseId}`)
+      and the department reports read from the task store.
 - [x] 4.4 `bacAdviceRequest` gains `task`; the `Bezwaar advies` flow creates
       the task and writes its uuid there.
       5 Dec (or-10): `bacAdviceRequest` 1.0.4 has `task` (register.d/72).

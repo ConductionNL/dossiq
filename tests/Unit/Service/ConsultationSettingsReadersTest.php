@@ -31,6 +31,7 @@ use DateTimeImmutable;
 use OCA\Dossiq\Controller\ConsultationReportController;
 use OCA\Dossiq\Service\AdviceDelegationService;
 use OCA\Dossiq\Service\Advice\AdviceTaskStore;
+use OCA\Dossiq\Service\Advice\ConsultationTaskFollower;
 use OCA\Dossiq\Service\Consultation\ConsultationDependencyGraph;
 use OCA\Dossiq\Service\Consultation\ConsultationReports;
 use OCA\Dossiq\Service\Consultation\ConsultationRepository;
@@ -93,6 +94,24 @@ class SettingsReadersObjectStore {
 
 		return $object + ['id' => 'cn-new'];
 	}//end saveObject()
+
+	/**
+	 * Find a stored row by id, or null.
+	 *
+	 * @param string $id      The id.
+	 * @param mixed  $options The find options.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	public function find(string $id, mixed $options = null): ?array {
+		foreach ($this->rows as $row) {
+			if (($row['id'] ?? null) === $id) {
+				return $row;
+			}
+		}
+
+		return null;
+	}//end find()
 
 	/**
 	 * Patch an object.
@@ -270,4 +289,38 @@ class ConsultationSettingsReadersTest extends TestCase {
 		self::assertSame(expected: '2026-11-14', actual: $handed['consultation']['latestResponseDate']);
 		self::assertSame(expected: 'open', actual: $handed['consultation']['status']);
 	}//end testACreatedConsultationReachesTheTaskStore()
+
+	/**
+	 * An answer and a withdrawal reach the task follower with the row id and what was written.
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 *
+	 * @return void
+	 */
+	public function testAnAnswerAndAWithdrawalReachTheTaskStore(): void {
+		$handed = [];
+		$follower = $this->createMock(originalClassName: ConsultationTaskFollower::class);
+		$follower->expects($this->exactly(count: 2))->method('follow')->willReturnCallback(
+			function (string $rowId, array $update) use (&$handed): bool {
+				$handed[] = ['rowId' => $rowId, 'status' => $update['status'], 'notes' => ($update['notes'] ?? null)];
+				return true;
+			}
+		);
+
+		$store = new SettingsReadersObjectStore();
+		$store->rows = [['id' => 'cn-2', 'status' => 'open']];
+		$taskStore = $this->createMock(originalClassName: AdviceTaskStore::class);
+		$taskStore->method('consultationFollower')->willReturn($follower);
+		$service = $this->service(store: $store, taskStore: $taskStore);
+		$service->submitResponse(consultationId: 'cn-1', response: ['advice' => 'positive', 'notes' => 'Akkoord']);
+		$service->updateStatus(consultationId: 'cn-2', newStatus: 'withdrawn');
+
+		self::assertSame(
+			expected: [
+				['rowId' => 'cn-1', 'status' => 'advice_uitgebracht', 'notes' => 'Akkoord'],
+				['rowId' => 'cn-2', 'status' => 'withdrawn', 'notes' => null],
+			],
+			actual: $handed
+		);
+	}//end testAnAnswerAndAWithdrawalReachTheTaskStore()
 }//end class
