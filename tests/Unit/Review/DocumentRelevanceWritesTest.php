@@ -29,6 +29,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
@@ -85,6 +86,15 @@ class DocumentRelevanceWritesTest extends TestCase {
 				$this->saves[] = ['object' => $object, 'register' => $register, 'schema' => $schema, 'uuid' => $uuid];
 				return ($this->answer ?? $object);
 			}
+
+			public function patchObject(ObjectPatch $patch, bool $_rbac = true, bool $_multitenancy = true): mixed {
+				if ($this->failure !== null) {
+					throw $this->failure;
+				}
+
+				$this->saves[] = ['object' => $patch->data, 'register' => $patch->target->register, 'schema' => $patch->target->schema, 'uuid' => $patch->objectId];
+				return ($this->answer ?? $patch->data);
+			}
 		};
 	}//end setUp()
 
@@ -124,7 +134,7 @@ class DocumentRelevanceWritesTest extends TestCase {
 		$this->assertSame(['r-c', null, null], array_column($this->store->saves, 'uuid'));
 
 		$existing = $this->store->saves[0]['object'];
-		$this->assertSame(['case', 'documentRef', 'relevance', 'relevanceSource', 'markedBy', 'markedAt'], array_keys($existing), 'id and @self are not written back');
+		$this->assertSame(['relevance', 'relevanceSource', 'markedBy', 'markedAt'], array_keys($existing), 'only the marking is written onto a stored review, not the row as read');
 		$this->assertSame('in-scope', $existing['relevance']);
 		$this->assertSame('reviewer', $existing['relevanceSource']);
 		$this->assertSame('beoordelaar', $existing['markedBy']);
