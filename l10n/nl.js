@@ -880,7 +880,7 @@ OC.L10N.register(
         "All your items are completed": "Al uw items zijn afgerond",
         "All zaaktypes": "Alle zaaktypes",
         "All {total} cases matching this search are selected.": "Alle {total} zaken die bij deze zoekopdracht horen zijn geselecteerd.",
-        "All {total} contact persons": "Alle {total} contactpersonen",
+        "{total||All }{total} {total|contact person|contact persons}": "{total||Alle }{total} {total|contactpersoon|contactpersonen}",
         "Alle": "Alle",
         "Alle zaaktypen": "Alle zaaktypen",
         "Alleen > 90 dagen open": "Alleen > 90 dagen open",
