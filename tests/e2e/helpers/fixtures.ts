@@ -1007,7 +1007,7 @@ export async function seedCase(
 	// edge, and a fixture's status is often one no edge reaches from the
 	// initial one. So the case is moved the way an administrator moves it off
 	// the edges: dossiq's free-form move, audited and recorded.
-	const moved = await api.post(`${DOSSIQ_API}/case/${id}/transition-freeform`, {
+	const moved = await api.post(`/index.php/apps/dossiq/api/case/${id}/transition-freeform`, {
 		headers: writeHeaders(token),
 		data: { toStatusId: status, comment: 'e2e fixture' },
 	})
