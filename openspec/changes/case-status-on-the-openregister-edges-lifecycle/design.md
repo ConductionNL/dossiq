@@ -10,6 +10,7 @@
     "schema": "workflowTemplate",
     "pin": "workflowTemplate",
     "match": { "caseType": "caseType", "variant": "variant" },
+    "matchIfEmpty": { "variant": "standaard" },
     "where": { "isActive": true },
     "list": "transitions",
     "keys": { "id": "id", "from": "fromStatus", "to": "toStatus", "label": "label" },
@@ -32,8 +33,12 @@ because an edge without `inputs` refuses any payload. `resultType` and
 before the save, and keeps the comment in `CaseMoveNotes` for the status record
 `CaseMoveEffects` writes after the commit. `match` plus `where` reproduce `WorkflowTemplateLoader::getActiveTemplate()`
 for a case without a pin: the case type's active definition on the case's route.
-An absent `variant` on both sides means the default route, which OpenRegister's
-"empty matches empty" rule already gives.
+A case on the default route carries no `variant`, but its template does: every
+template stores `variant: "standaard"` (`DefaultRoute::VARIANT_DEFAULT`).
+OpenRegister's "empty matches empty" rule would therefore find no template for
+any such case (measured in task 1.2: 0 of 19 seeded cases). `matchIfEmpty`
+(openregister#13112, `lifecycle-edges-match-if-empty`) reads the case's empty
+variant as `standaard`, without a data migration.
 
 `authorization` is not mapped. dossiq's `allowedRoles` and `routingRule` name
 case-type roles, not Nextcloud groups, so they are checked inside the guard
