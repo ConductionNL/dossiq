@@ -56,6 +56,8 @@ use OCA\Dossiq\Service\Lifecycle\ProcessOwnedStatusRule;
  * @uses \OCA\Dossiq\Service\Transitions\OfferedTransitions
  */
 class StatusTransitionServiceResultTest extends TestCase {
+
+	use \OCA\Dossiq\Tests\Support\MovesThroughFakeOpenRegister;
 	use MakesStatusDeclarations;
 	use MakesTransitionDeclarations;
 
@@ -134,7 +136,7 @@ class StatusTransitionServiceResultTest extends TestCase {
 		$authorizer->method('isAdmin')->willReturn(true);
 		$authorizer->method('isTransitionGroupAuthorized')->willReturn(true);
 
-		$this->service = new StatusTransitionService(
+		$this->service = $this->fakeOpenRegister()->bindTo(new StatusTransitionService(
 			templateLoader: $this->templateLoader,
 			guardRegistry: $guardRegistry,
 			authorizer: $authorizer,
@@ -159,7 +161,9 @@ class StatusTransitionServiceResultTest extends TestCase {
 				dispatcher: $dispatcher,
 				logger: $this->createMock(LoggerInterface::class),
 			),
-		);
+			moves: $this->fakeOpenRegister(),
+			notes: $this->fakeOpenRegister()->notes,
+		));
 	}//end setUp()
 
 	/**

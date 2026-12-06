@@ -55,6 +55,8 @@ use OCA\Dossiq\Service\Lifecycle\ProcessOwnedStatusRule;
  * @spec openspec/changes/transition-reports-failed-actions/specs/status-transition-engine/spec.md
  */
 final class StatusTransitionServiceFailedActionsTest extends TestCase {
+
+	use \OCA\Dossiq\Tests\Support\MovesThroughFakeOpenRegister;
 	use MakesStatusDeclarations;
 	use MakesTransitionDeclarations;
 
@@ -131,7 +133,7 @@ final class StatusTransitionServiceFailedActionsTest extends TestCase {
 		$this->dispatcher = $this->createMock(originalClassName: SideEffectDispatcher::class);
 		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
 
-		$this->service = new StatusTransitionService(
+		$this->service = $this->fakeOpenRegister()->bindTo(new StatusTransitionService(
 			templateLoader: $templateLoader,
 			guardRegistry: $guardRegistry,
 			authorizer: $authorizer,
@@ -156,7 +158,9 @@ final class StatusTransitionServiceFailedActionsTest extends TestCase {
 				dispatcher: $this->dispatcher,
 				logger: $this->logger,
 			),
-		);
+			moves: $this->fakeOpenRegister(),
+			notes: $this->fakeOpenRegister()->notes,
+		));
 	}//end setUp()
 
 	/**

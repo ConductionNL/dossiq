@@ -82,6 +82,8 @@ interface ReplayObjectServiceStub {
  * @uses \OCA\Dossiq\Service\Support\TranslatedText
  */
 class StatusTransitionServiceReplayRegressionTest extends TestCase {
+
+	use \OCA\Dossiq\Tests\Support\MovesThroughFakeOpenRegister;
 	use MakesStatusDeclarations;
 	use MakesTransitionDeclarations;
 
@@ -112,7 +114,7 @@ class StatusTransitionServiceReplayRegressionTest extends TestCase {
 		$this->settingsService = $this->createMock(SettingsService::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 
-		$this->service = new StatusTransitionService(
+		$this->service = $this->fakeOpenRegister()->bindTo(new StatusTransitionService(
 			templateLoader: $this->createMock(WorkflowTemplateLoader::class),
 			guardRegistry: $this->createMock(GuardRegistry::class),
 			authorizer: new TransitionAuthorizer($this->createMock(IGroupManager::class), $this->logger),
@@ -137,7 +139,9 @@ class StatusTransitionServiceReplayRegressionTest extends TestCase {
 				dispatcher: $this->createMock(SideEffectDispatcher::class),
 				logger: $this->logger,
 			),
-		);
+			moves: $this->fakeOpenRegister(),
+			notes: $this->fakeOpenRegister()->notes,
+		));
 
 	}//end setUp()
 

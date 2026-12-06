@@ -92,6 +92,8 @@ interface RouteSeamObjectServiceStub {
  * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  */
 class StatusTransitionServiceRouteSeamTest extends TestCase {
+
+	use \OCA\Dossiq\Tests\Support\MovesThroughFakeOpenRegister;
 	use MakesStatusDeclarations;
 	use MakesTransitionDeclarations;
 
@@ -192,7 +194,7 @@ class StatusTransitionServiceRouteSeamTest extends TestCase {
 		$this->statusChecklist = $this->createMock(StatusChecklist::class);
 		$this->groupManager = $this->createMock(IGroupManager::class);
 
-		$this->service = new StatusTransitionService(
+		$this->service = $this->fakeOpenRegister()->bindTo(new StatusTransitionService(
 			templateLoader: $this->templateLoader,
 			guardRegistry: $this->guardRegistry,
 			authorizer: new TransitionAuthorizer($this->groupManager, $logger),
@@ -217,7 +219,9 @@ class StatusTransitionServiceRouteSeamTest extends TestCase {
 				dispatcher: $this->dispatcher,
 				logger: $logger,
 			),
-		);
+			moves: $this->fakeOpenRegister(),
+			notes: $this->fakeOpenRegister()->notes,
+		));
 	}//end setUp()
 
 	/**
