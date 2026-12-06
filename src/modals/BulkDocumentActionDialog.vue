@@ -27,7 +27,7 @@
 		<div class="bulk-document-dialog">
 			<p class="bulk-document-dialog__count">
 				{{
-					t('dossiq', '{count} document(s) selected', {
+					n('dossiq', '{count} document selected', '{count} documents selected', selectedIds.length, {
 						count: selectedIds.length,
 					})
 				}}
@@ -497,7 +497,7 @@ export default {
 				this.showFailure(this.t('dossiq', 'Bulk action changed nothing'))
 			} else {
 				showSuccess(
-					this.t('dossiq', '{count} of {total} document(s) updated', {
+					this.n('dossiq', '{count} of {total} document updated', '{count} of {total} documents updated', this.results.length, {
 						count: this.succeededCount,
 						total: this.results.length,
 					}),

@@ -176,7 +176,7 @@ describe('BulkDocumentActionDialog — mark-final', () => {
 		await flushPromises()
 
 		expect(mockError).not.toHaveBeenCalled()
-		expect(mockSuccess).toHaveBeenCalledWith('1 of 2 document(s) updated')
+		expect(mockSuccess).toHaveBeenCalledWith('1 of 2 documents updated')
 	})
 
 	it('drops a join whose document cannot be resolved', async () => {

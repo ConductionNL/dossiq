@@ -19,6 +19,7 @@
         "#",
         "1 week",
         "{n} week",
+        "{weeks} week",
         "AVG",
         "App",
         "BAG",

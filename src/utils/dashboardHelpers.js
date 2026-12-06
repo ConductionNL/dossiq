@@ -339,7 +339,7 @@ function daysLeftText(daysLeft) {
 	if (daysLeft === 0) {
 		return t('dossiq', 'Due today')
 	}
-	return t('dossiq', '{days} days', { days: daysLeft })
+	return n('dossiq', '{days} day', '{days} days', daysLeft, { days: daysLeft })
 }
 
 /**

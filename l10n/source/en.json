@@ -380,9 +380,17 @@
             "{count} case selected · see first what changes",
             "{count} cases selected · see first what changes"
         ],
+        "_{count} document selected_::_{count} documents selected_": [
+            "{count} document selected",
+            "{count} documents selected"
+        ],
         "_{count} field added to the case type._::_{count} fields added to the case type._": [
             "{count} field added to the case type.",
             "{count} fields added to the case type."
+        ],
+        "_{count} of {total} document updated_::_{count} of {total} documents updated_": [
+            "{count} of {total} document updated",
+            "{count} of {total} documents updated"
         ],
         "_{count} open case_::_{count} open cases_": [
             "{count} open case",
@@ -407,6 +415,10 @@
         "_{days} day over_::_{days} days over_": [
             "{days} day over",
             "{days} days over"
+        ],
+        "_{days} day_::_{days} days_": [
+            "{days} day",
+            "{days} days"
         ],
         "_{hours} hour ago_::_{hours} hours ago_": [
             "{hours} hour ago",
@@ -439,6 +451,10 @@
         "_{total} object, {shown} on this page_::_{total} objects, {shown} on this page_": [
             "{total} object, {shown} on this page",
             "{total} objects, {shown} on this page"
+        ],
+        "_{weeks} week_::_{weeks} weeks_": [
+            "{weeks} week",
+            "{weeks} weeks"
         ],
         "A BAG nummeraanduiding ID is required when the location source is \"bag\".": "A BAG nummeraanduiding ID is required when the location source is \"bag\".",
         "A batch can be taken by custodian, source system, the rule that marked its documents, or a list of documents.": "A batch can be taken by custodian, source system, the rule that marked its documents, or a list of documents.",
@@ -14226,7 +14242,9 @@
         "{count} items": "{count} items",
         "{count} new this week": "{count} new this week",
         "{count} of {max} characters": "{count} of {max} characters",
+        "{count} of {total} document updated": "{count} of {total} document updated",
         "{count} of {total} document(s) updated": "{count} of {total} document(s) updated",
+        "{count} of {total} documents updated": "{count} of {total} documents updated",
         "{count} of {total} final": "{count} of {total} final",
         "{count} open case": "{count} open case",
         "{count} open cases": "{count} open cases",
@@ -14259,6 +14277,7 @@
         "{daysSinceActivity} days idle": "{daysSinceActivity} days idle",
         "{days} calendar day, late from {date}": "{days} calendar day, late from {date}",
         "{days} calendar days, late from {date}": "{days} calendar days, late from {date}",
+        "{days} day": "{days} day",
         "{days} day left": "{days} day left",
         "{days} day over": "{days} day over",
         "{days} days": "{days} days",
@@ -14491,6 +14510,7 @@
         "{value} changes wait for a connection. They go along on their own once you are online.": "{value} changes wait for a connection. They go along on their own once you are online.",
         "{value} of target {target}": "{value} of target {target}",
         "{value} of your cases are past their deadline or end today.": "{value} of your cases are past their deadline or end today.",
+        "{weeks} week": "{weeks} week",
         "{weeks} weeks": "{weeks} weeks",
         "{who} changed them afterwards, on {date}.": "{who} changed them afterwards, on {date}.",
         "{who} set these rights.": "{who} set these rights.",
