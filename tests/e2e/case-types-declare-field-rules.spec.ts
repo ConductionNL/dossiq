@@ -228,17 +228,31 @@ test.describe('A case type declares field rules per status', () => {
 			status: machine.statusReceived,
 		})
 
+		// The move must be one the lifecycle allows, or OpenRegister's edges
+		// refuse it first ('lifecycle-invalid-transition') and the field rule
+		// never gets to decide: the fixture's edges are received -> in
+		// progress -> done, so take the first edge, then ask for done.
+		const caseUrl = `/index.php/apps/openregister/api/objects/dossiq/case/${objectId(seeded)}`
+		const received = await showObject(api, 'case', objectId(seeded))
+		const moved = await api.put(caseUrl, {
+			headers: { requesttoken: token, 'Content-Type': 'application/json' },
+			data: { ...received, status: machine.statusInProgress },
+		})
+		expect(moved.ok(), `received -> in progress: ${moved.status()} ${await moved.text()}`).toBeTruthy()
+
 		const stored = await showObject(api, 'case', objectId(seeded))
-		const refused = await api.put(
-			`/index.php/apps/openregister/api/objects/dossiq/case/${objectId(seeded)}`,
-			{
-				headers: { requesttoken: token, 'Content-Type': 'application/json' },
-				data: { ...stored, description: '', status: machine.statusDone },
-			},
-		)
+		const refused = await api.put(caseUrl, {
+			headers: { requesttoken: token, 'Content-Type': 'application/json' },
+			data: { ...stored, description: '', status: machine.statusDone },
+		})
 
 		expect(refused.status()).toBe(422)
-		expect((await refused.json()).errors?.code).toBe('state-field-required')
+		// On the OpenRegister edges lifecycle a status move is a transition, and
+		// `requiredAtStatus` is judged by the transition's guard (CaseEdgeGuard),
+		// so the refusal is the guard's and names the missing field.
+		const errors = (await refused.json()).errors ?? {}
+		expect(errors.code).toBe('lifecycle-guard-denied')
+		expect(String(errors.message ?? '')).toContain('description')
 	})
 
 	test('the rules of the case schema are listed in evaluation order', async () => {
