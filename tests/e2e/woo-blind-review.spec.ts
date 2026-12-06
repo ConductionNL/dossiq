@@ -40,7 +40,12 @@
 import type { APIRequestContext } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
-import { ensureUser, provisioningContext } from './helpers/auth.ts'
+import {
+	captureStorageState,
+	ensureUser,
+	provisioningContext,
+	storageStatePath,
+} from './helpers/auth.ts'
 import {
 	cleanupRunObjects,
 	createObject,
@@ -54,6 +59,7 @@ import {
 	showObject,
 	tryDeleteObject,
 } from './helpers/fixtures.ts'
+import { openCaseTab } from './helpers/case-panels.ts'
 import { PAGE_LOAD } from './helpers/nav.ts'
 
 /** The Woo request case type the app seeds (WooRequestIntake::CASE_TYPE_ID). */
@@ -295,14 +301,26 @@ test.describe('A blind second review of a Woo request', () => {
 		baseURL,
 	}) => {
 		// woo-request-scoped-access task 4.2: the Files tab's verdict pill carries the hidden state.
+		// LOG IN, do not send credentials: Playwright sends basic auth only after
+		// a 401 challenge, and Nextcloud answers an HTML route without a session
+		// with a redirect to its login form, so the page never authenticated
+		// (the integrations-page spec records the same).
+		const reviewerState = storageStatePath(SECOND_REVIEWER)
+		await captureStorageState(browser, {
+			baseURL: String(baseURL),
+			user: SECOND_REVIEWER,
+			password: PASSWORD,
+			statePath: reviewerState,
+		})
 		const context = await browser.newContext({
 			baseURL,
-			storageState: { cookies: [], origins: [] },
-			httpCredentials: { username: SECOND_REVIEWER, password: PASSWORD },
+			storageState: reviewerState,
 		})
 		const page = await context.newPage()
 		await page.goto(`/index.php/apps/dossiq/cases/${caseId}`, PAGE_LOAD)
 		await expect(page.locator('.cn-detail-page')).toBeVisible(PAGE_LOAD)
+		// The documents and their verdict pills are the Files tab (case-files).
+		await openCaseTab(page, /^Files\b/)
 
 		for (let n = 1; n <= DOCUMENTS; n++) {
 			await expect(page.getByText(`${RUN_PREFIX} Stuk ${n}`, { exact: true })).toBeVisible()
