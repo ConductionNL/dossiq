@@ -24,4 +24,4 @@ Decided on 5 December 2026 (proposal.md, Decision): option C, the exceptions sta
 ## 4. One OpenRegister change per missing capability (option B, in order)
 
 - [ ] 4.1 An openregister change for a definition-driven lifecycle: an edge list read from a related definition object, with per-edge guards, authorisation and actions. dossiq retires `StatusTransitionService` when it lands.
-  - Open: not started in openregister.
+  - Open: written 6 Dec 2026 as openregister change `lifecycle-edges-read-from-a-definition-object` (openregister#12804): an `edges` block on `x-openregister-lifecycle` (definition `schema`, `match`/`where`, `list`, edge `keys`) whose edges run through the static-transition code (authorization gate, `requires` guard, `actions[]`, the save-path listeners), failing closed on no or two definitions. Ticks when that change ships; dossiq's follow-up then declares `edges` on `case.status` over `workflowTemplate`.
