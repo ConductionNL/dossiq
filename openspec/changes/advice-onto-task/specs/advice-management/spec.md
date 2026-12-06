@@ -81,3 +81,19 @@ The `advice-request-overdue` attention condition SHALL read the advice requests 
 - **GIVEN** `advice_store` is `task` and the task engine cannot be reached
 - **WHEN** the case's consultations are asked for
 - **THEN** the `consultation` rows SHALL be answered
+
+### Requirement: The department reports read the store the setting names (REQ-ADV-TASK-06)
+
+The due-soon list (`GET /api/consultations/due-soon`) and the bottleneck report (`GET /api/consultations/bottlenecks`) SHALL be built from the advice tasks of every case when `advice_store` is `task`, and from the `consultation` rows otherwise or when the task engine cannot be asked. Only tasks standing for a `consultation` row SHALL count, each read as that row (as REQ-ADV-TASK-05 reads it, with the task's object as the case). The due-soon list SHALL keep only what the reader may read, as it does over the rows.
+
+#### Scenario: The due-soon list comes from the open tasks under the task store
+
+- **GIVEN** `advice_store` is `task`, the warning offset is 5 days, and an open consultation task of the Brandweer due in 2 days on a case the coordinator may read
+- **WHEN** the coordinator opens the due-soon list
+- **THEN** that consultation SHALL be listed with status `open` and the Brandweer as advice authority
+
+#### Scenario: The rows answer when the engine cannot be asked
+
+- **GIVEN** `advice_store` is `task` and the task engine cannot be reached
+- **WHEN** the due-soon list or the bottleneck report is asked for
+- **THEN** it SHALL be built from the `consultation` rows
