@@ -166,6 +166,29 @@ class EngineTaskKeyedGateway extends EngineTaskGateway {
      * @spec openspec/changes/advice-onto-task/tasks.md
      */
     public function closeAsExpired(string $taskId, string $reason): bool {
+        return $this->closeBySystem(taskId: $taskId, outcome: 'expired', reason: $reason);
+    }//end closeAsExpired()
+
+    /**
+     * Complete an open task as dossiq, the system actor, with an outcome.
+     *
+     * For an answer that arrived where no engine party could give it: an
+     * external advisor answers through the case link (or to the handler), and
+     * the engine lets only the matched portal party complete an external
+     * task (advice-onto-task 4.5, option B). The engine's trusted
+     * `transition:<outcome>` path completes it with that outcome, records
+     * `dossiq` as the one who completed it and the reason on the audit, and
+     * leaves an already-closed task as it ended.
+     *
+     * @param string $taskId  The task to close.
+     * @param string $outcome The outcome the engine records (`received`, `expired`).
+     * @param string $reason  Why, recorded on the task's audit.
+     *
+     * @return boolean Whether the engine accepted it.
+     *
+     * @spec openspec/changes/advice-onto-task/tasks.md
+     */
+    public function closeBySystem(string $taskId, string $outcome, string $reason): bool {
         $id = trim($taskId);
         $service = null;
         if ($id !== '') {
@@ -174,22 +197,22 @@ class EngineTaskKeyedGateway extends EngineTaskGateway {
 
         if ($service === null || method_exists($service, 'applyTimerOutcome') === false) {
             return $this->engineRefused(
-                sentence: 'Dossiq: the engine cannot close a task on its deadline',
-                context: ['exception' => 'The task engine cannot close a task on its deadline on this instance.', 'task' => $id]
+                sentence: 'Dossiq: the engine cannot close a task as dossiq',
+                context: ['exception' => 'The task engine cannot close a task as dossiq on this instance.', 'task' => $id]
             );
         }
 
         try {
-            $service->applyTimerOutcome(uuid: $id, outcome: 'transition:expired', source: 'dossiq', reason: $reason);
+            $service->applyTimerOutcome(uuid: $id, outcome: 'transition:' . $outcome, source: 'dossiq', reason: $reason);
 
             return true;
         } catch (Throwable $e) {
             return $this->engineRefused(
-                sentence: 'Dossiq: the engine refused to close an expired task',
+                sentence: 'Dossiq: the engine refused to close a task as dossiq',
                 context: ['exception' => $e->getMessage(), 'task' => $id]
             );
         }
-    }//end closeAsExpired()
+    }//end closeBySystem()
 
     /**
      * Complete a task without a form, with an outcome and a free-text result.

@@ -208,6 +208,27 @@ class EngineTaskKeyedGatewayTest extends TestCase {
 	}//end testAnExpiredTaskIsClosedThroughTheTimerPath()
 
 	/**
+	 * An answer given outside is closed as dossiq through the engine's transition path (advice-onto-task 4.5).
+	 *
+	 * @return void
+	 */
+	public function testATaskAnsweredOutsideIsClosedByDossiq(): void {
+		$engine = self::engine(keys: []);
+
+		$this->assertTrue(condition: $this->gatewayWith(service: $engine)->closeBySystem(taskId: ' task-7 ', outcome: 'received', reason: 'Collected from the case link.'));
+		$this->assertSame(
+			expected: [['uuid' => 'task-7', 'outcome' => 'transition:received', 'source' => 'dossiq', 'reason' => 'Collected from the case link.']],
+			actual: $engine->closed
+		);
+
+		$this->assertFalse(condition: $this->gatewayWith(service: $engine)->closeBySystem(taskId: '', outcome: 'received', reason: 'r'));
+		$this->assertCount(expectedCount: 1, haystack: $engine->closed);
+		$refusing = $this->gatewayWith(service: self::engine(keys: [], refuses: true));
+		$this->assertFalse(condition: $refusing->closeBySystem(taskId: 'task-7', outcome: 'received', reason: 'r'));
+		$this->assertSame(expected: 'already closed by someone else', actual: $refusing->lastError());
+	}//end testATaskAnsweredOutsideIsClosedByDossiq()
+
+	/**
 	 * No task, no engine, or a refusal: false, with the reason kept.
 	 *
 	 * @return void
