@@ -7,8 +7,9 @@
  * what this app gives OpenRegister's lifecycle engine, the services, each
  * component's Kernel contracts, and the event listeners, in that order. What
  * Application::register() states itself (the OpenRegister interface alias, the
- * setup checks, the capability, the MCP scan alias, the search provider and the
- * config lexicon) stays there, where the gates and the tests read it.
+ * DSO intake check, the capability, the MCP scan alias and the config lexicon)
+ * stays there, where the gates and the tests read it; the account-facing setup
+ * checks and the search provider go through PlatformHookRegistrar.
  *
  * @category AppInfo
  * @package  OCA\Dossiq\AppInfo\Registrar
