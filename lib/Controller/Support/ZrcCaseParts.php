@@ -32,7 +32,6 @@ namespace OCA\Dossiq\Controller\Support;
 use OCA\Dossiq\Kernel\Contracts\CaseRelationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
-use OCA\Dossiq\Service\Zgw\ZgwParentStateResolver;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Service\Zgw\ZgwRequestParts;
 use OCP\AppFramework\Http\JSONResponse;
@@ -69,25 +68,11 @@ class ZrcCaseParts {
 	private ?ZrcCaseReadAccess $caseReadAccess = null;
 
 	/**
-	 * The DRC document links, built on first use.
-	 *
-	 * @var ZrcDocumentLinkSync|null
-	 */
-	private ?ZrcDocumentLinkSync $documentLinks = null;
-
-	/**
 	 * The permission denied answer, built on first use.
 	 *
 	 * @var ZrcPermissionDenied|null
 	 */
 	private ?ZrcPermissionDenied $permissionDenied = null;
-
-	/**
-	 * The resolver for the parent zaak's state, built on first use.
-	 *
-	 * @var ZgwParentStateResolver|null
-	 */
-	private ?ZgwParentStateResolver $parentState = null;
 
 	/**
 	 * Constructor.
@@ -103,8 +88,8 @@ class ZrcCaseParts {
 	public function __construct(
 		public readonly ZgwServiceInterface $zgwService,
 		public readonly IRequest $request,
-		private readonly IL10N $l10n,
-		private readonly CaseRelationServiceInterface $caseRelationService,
+		public readonly IL10N $l10n,
+		public readonly CaseRelationServiceInterface $caseRelationService,
 		public readonly ZgwMappingServiceInterface $mappings,
 		public readonly LoggerInterface $logger,
 		public readonly OpenRegisterBridge $openRegister,
@@ -123,20 +108,6 @@ class ZrcCaseParts {
 	public function pathUuid(string $uuid): string {
 		return (new ZgwRequestParts())->pathUuid(request: $this->request, uuid: $uuid);
 	}//end pathUuid()
-
-	/**
-	 * The resolver for the parent zaak's state, built on first use.
-	 *
-	 * @return ZgwParentStateResolver
-	 *
-	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
-	 */
-	public function parentState(): ZgwParentStateResolver {
-		return $this->parentState ??= new ZgwParentStateResolver(
-			zgwMappingService: $this->mappings,
-			logger: $this->logger
-		);
-	}//end parentState()
 
 	/**
 	 * The zaak body checks.
@@ -187,41 +158,6 @@ class ZrcCaseParts {
 			openRegister: $this->openRegister
 		);
 	}//end caseReadAccess()
-
-	/**
-	 * The DRC document links.
-	 *
-	 * @return ZrcDocumentLinkSync
-	 *
-	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
-	 */
-	public function documentLinks(): ZrcDocumentLinkSync {
-		return $this->documentLinks ??= new ZrcDocumentLinkSync(
-			zgwService: $this->zgwService,
-			request: $this->request,
-			l10n: $this->l10n,
-			mappings: $this->mappings,
-			logger: $this->logger,
-			openRegister: $this->openRegister
-		);
-	}//end documentLinks()
-
-	/**
-	 * A new zaak delete, for the destroy path that is built once.
-	 *
-	 * @return ZrcCaseRemoval
-	 *
-	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
-	 */
-	public function caseRemoval(): ZrcCaseRemoval {
-		return new ZrcCaseRemoval(
-			zgwService: $this->zgwService,
-			request: $this->request,
-			l10n: $this->l10n,
-			caseRelationService: $this->caseRelationService,
-			logger: $this->logger
-		);
-	}//end caseRemoval()
 
 	/**
 	 * The 403 answer for a consumer that lacks a scope or may not read the zaak.
