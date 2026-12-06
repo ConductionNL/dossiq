@@ -54,6 +54,7 @@ import {
 	createObject,
 	getRequestToken,
 	objectId,
+	purgeObject,
 	RUN_PREFIX,
 	seedCase,
 	trackCreatedObject,
@@ -92,6 +93,13 @@ const PASSWORD = 'e2e-Sdc-Outsider-2026!'
 
 let api: APIRequestContext
 let token = ''
+
+/**
+ * The case only its handling team may see. The admin's teardown cannot list
+ * or delete it, and while it lives its case type cannot be purged, so the
+ * spec purges it by id itself.
+ */
+let teamOnlyCase = ''
 
 /**
  * Seed a published case type carrying the run prefix.
@@ -157,6 +165,9 @@ test.describe('Social domain consent and safeguards', () => {
 	})
 
 	test.afterAll(async () => {
+		if (teamOnlyCase !== '') {
+			await purgeObject(api, token, 'case', teamOnlyCase)
+		}
 		await cleanupRunObjects(api, token, ['toestemming', 'case', 'caseType'])
 		await api.dispose()
 	})
@@ -242,6 +253,7 @@ test.describe('Social domain consent and safeguards', () => {
 			caseType: teamOnly,
 		})
 		const caseId = objectId(created)
+		teamOnlyCase = caseId
 
 		const outsider = await playwright.request.newContext({
 			baseURL,
