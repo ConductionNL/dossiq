@@ -255,15 +255,20 @@ test.describe('Search the tasks by their words', () => {
 		await openTasksWithFilters(page)
 		await page.getByRole('button', { name: CHIPS.all }).click()
 
-		await expect(row(page, 'alpha-task')).toBeVisible({ timeout: 20_000 })
-		await expect(row(page, 'beta-task')).toBeVisible({ timeout: 20_000 })
-
 		const label = /^(Search in this list|Zoeken in deze lijst)$/
-		await page
+		const search = page
 			.getByRole('searchbox', { name: label })
 			.or(page.getByRole('textbox', { name: label }))
 			.first()
-			.fill(`${RUN_PREFIX} beta-task`)
+
+		// First prove the other task is in the index at all: with more tasks on
+		// the instance than one page holds, an unsearched first page need not
+		// show either seeded task, and a "gone" below that was never there
+		// would pass for the wrong reason.
+		await search.fill(`${RUN_PREFIX} alpha-task`)
+		await expect(row(page, 'alpha-task')).toBeVisible({ timeout: 20_000 })
+
+		await search.fill(`${RUN_PREFIX} beta-task`)
 
 		await expect(
 			row(page, 'beta-task'),
@@ -282,22 +287,30 @@ test.describe('Narrow to one case', () => {
 		const sidebar = await openTasksWithFilters(page)
 		await page.getByRole('button', { name: CHIPS.all }).click()
 
-		await expect(row(page, 'alpha-task')).toBeVisible({ timeout: 20_000 })
-		await expect(row(page, 'beta-task')).toBeVisible({ timeout: 20_000 })
-
 		// The case picker lists the cases by title; picking one is the whole
 		// interaction the requirement names.
 		// The Case field is the sidebar's first picker (it searches as you
 		// type); the option is picked from the picker's own list, not by text,
 		// since the case title also reads in the table's Subject column.
 		const casePicker = sidebar.getByRole('combobox').first()
-		await casePicker.click()
-		await casePicker.fill(`${RUN_PREFIX} search-alpha`)
-		await page
-			.getByRole('option')
-			.filter({ hasText: `${RUN_PREFIX} search-alpha` })
-			.first()
-			.click()
+		const pickCase = async (key: string) => {
+			await casePicker.click()
+			await casePicker.fill(`${RUN_PREFIX} ${key}`)
+			await page
+				.getByRole('option')
+				.filter({ hasText: `${RUN_PREFIX} ${key}` })
+				.first()
+				.click()
+		}
+
+		// First prove the other case's task is in the index at all: with more
+		// tasks on the instance than one page holds, an unfiltered first page
+		// need not show either seeded task, and a "gone" below that was never
+		// there would pass for the wrong reason.
+		await pickCase('search-beta')
+		await expect(row(page, 'beta-task')).toBeVisible({ timeout: 20_000 })
+
+		await pickCase('search-alpha')
 
 		await expect(
 			row(page, 'alpha-task'),
