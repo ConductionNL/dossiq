@@ -86,6 +86,33 @@ trait SearchesObjects {
 	}//end searchObjectsAsArrays()
 
 	/**
+	 * The same search past the caller's property and object read rules, within the active organisation.
+	 *
+	 * For a read the app has already authorised itself, under its own gate,
+	 * audit and redaction, where OpenRegister's read rules would refuse a
+	 * filter the gate permits (the citizen lookup filters on a property only
+	 * a sensitive group may read). Multitenancy stays on, so the read never
+	 * leaves the caller's organisation; only RBAC is lifted.
+	 *
+	 * @param object               $objectService The OpenRegister ObjectService instance.
+	 * @param int|string           $register      Register numeric ID or slug.
+	 * @param int|string           $schema        Schema numeric ID or slug.
+	 * @param array<string, mixed> $filters       Object-field filters plus OpenRegister
+	 *                                            pagination keys (`_limit`, `_offset`).
+	 *
+	 * @return array<int, array<string, mixed>> Matching objects as associative arrays.
+	 *
+	 * @throws \OCP\AppFramework\Db\DoesNotExistException When a slug cannot be resolved.
+	 *
+	 * @spec openspec/specs/security-hardening/spec.md#requirement-a-citizen-lookup-answers-only-the-fields-the-caller-may-read-req-sec-cl-1
+	 */
+	protected function searchObjectsAsArraysPastReadRules(object $objectService, int|string $register, int|string $schema, array $filters = []): array {
+		$search = new ObjectSearch(objectService: $objectService, register: $register, schema: $schema, filters: $filters, scope: ['_rbac' => false]);
+
+		return $this->searchObjectsWithin(search: $search);
+	}//end searchObjectsAsArraysPastReadRules()
+
+	/**
 	 * The same search, reading the whole register regardless of the caller.
 	 *
 	 * For seeding and repair, which run with no user session: OpenRegister

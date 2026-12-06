@@ -336,11 +336,21 @@ class ContactMomentService implements ContactMomentServiceInterface {
 	 * @return array<int, array<string, mixed>> The raw rows.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-kcc-werkplek-zaaksysteem-bridge/tasks.md#T04
+	 * @spec openspec/specs/security-hardening/spec.md#requirement-a-citizen-lookup-answers-only-the-fields-the-caller-may-read-req-sec-cl-1
 	 */
 	private function searchForBurger(array $target, array $filters): array {
 		[$objectService, $register, $schema] = $target;
 
-		return $this->searchObjectsAsArrays(
+		// Past the read rules, within the organisation (coordinator DECISION,
+		// 6 Dec 2026, option a). The filter is on `geidentificeerdeBurgerId`,
+		// a property only dossiq-sensitive may read, and OpenRegister refuses
+		// a filter on a property the caller cannot read, so a kcc handler
+		// outside that group got an empty history. Every caller of this list
+		// has passed dossiq's own gate first (the kcc role, the hourly rate
+		// limit, the audit row), it is an exact match on the citizen the
+		// handler entered, and every row passes redactForCaller before it
+		// leaves, so the sensitive fields still never reach such a caller.
+		return $this->searchObjectsAsArraysPastReadRules(
 			objectService: $objectService,
 			register: $register,
 			schema: $schema,
