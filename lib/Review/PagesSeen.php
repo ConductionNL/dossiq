@@ -74,10 +74,16 @@ class PagesSeen implements PagesSeenInterface {
 	 */
 	public function record(string $caseId, string $documentRef, array $pages, ?int $pageCount, string $userId): array {
 		$pages  = $this->displayedPages(pages: $pages);
-		$review = $this->withPageCount(review: $this->review(caseId: $caseId, documentRef: $documentRef), pageCount: $pageCount);
-		$review['pagesSeen'] = $this->seenWith(review: $review, viewed: ['pages' => $pages, 'by' => $userId]);
+		$read   = $this->review(caseId: $caseId, documentRef: $documentRef);
+		$review = $this->withPageCount(review: $read, pageCount: $pageCount);
+		$fields = ['pagesSeen' => $this->seenWith(review: $review, viewed: ['pages' => $pages, 'by' => $userId])];
+		if (isset($read['pageCount']) === false && isset($review['pageCount']) === true) {
+			$fields['pageCount']     = $review['pageCount'];
+			$fields['pagesRequired'] = $review['pagesRequired'];
+		}
 
-		return $this->reviews->save(review: $review);
+		// Only the fields this report changes: the whole row would put back a marking made since the read.
+		return $this->reviews->saveFields(review: $read, fields: $fields);
 	}//end record()
 
 	/**
