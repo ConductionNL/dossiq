@@ -109,11 +109,15 @@ A contact page SHALL carry a Notities card with "Notitie toevoegen" and a Sjablo
 A contact page SHALL offer, under Meer, "Contact verwijderen", "Gegevens exporteren (inzage)", "Gegevens wissen (verwijderverzoek)" and "Relatie beëindigen". Deleting SHALL always ask for confirmation, and the AVG actions SHALL show only to whoever holds the right. It mirrors pipelinq `client-management` Client Deletion and GDPR Data Subject Rights (decision 305).
 
 #### Scenario: DqContact deletion names what hangs on the contact
-@e2e exclude not built yet; the board follows pipelinq PqCustomer (design-system #1127)
+@e2e exclude the confirmation is checked in tests/vitest/contactDelete.spec.js and nextcloud-vue's CnActionButtonsConfirmCounts.spec.js; the counts render once dossiq takes the nextcloud-vue -dev.N with confirmCounts
 
 - **GIVEN** Sanne de Vries with 8 cases and 4 tickets
 - **WHEN** a handler chooses Contact verwijderen
-- **THEN** the confirmation reads "Sanne de Vries hangt aan 8 zaken en 4 tickets" and says the cases and tickets keep their data but no longer point to this contact
+- **THEN** the confirmation names both numbers ("Zaken met Sanne de Vries: 8. Tickets: 4.") and says the cases and tickets keep their data but no longer point to this contact
+- **AND** "Toch verwijderen" deletes the contact and opens the contact list; "Annuleren" keeps it
+- **AND** when a number cannot be read the confirmation asks "Dit contact verwijderen?" without numbers
+
+The board's sentence "hangt aan 8 zaken en 4 tickets" reads wrong at one case or one ticket ("1 zaken"); the label-and-number form says the same for every count.
 
 #### Scenario: DqContact access export
 @e2e exclude half built: the Meer entry files an AVG-verzoek case for the contact (tests/vitest/contactAvgRequests.spec.js); the export itself runs on that case's AVG tab, so the file is offered there, not on the contact
