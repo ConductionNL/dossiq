@@ -44,6 +44,7 @@ namespace OCA\Dossiq\Service;
 
 use DateTimeImmutable;
 use OCA\Dossiq\Kernel\Contracts\CaseLifecycleServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\OpenRegisterCaseMovesInterface;
 use OCA\Dossiq\Service\Lifecycle\CaseDeadlineServices;
 use OCA\Dossiq\Service\Lifecycle\CaseEndingActs;
 use OCA\Dossiq\Service\Lifecycle\ExtensionEndDate;
@@ -84,6 +85,7 @@ class CaseLifecycleService implements CaseLifecycleServiceInterface {
 	 * @param CaseDeadlineServices $deadlines The term, pause and extension services and the engine calendar bridge.
 	 * @param LoggerInterface $logger Logger
 	 * @param CaseEndingActs $endings Reads which act ended the case, so a reopen keeps it
+	 * @param OpenRegisterCaseMovesInterface|null $moves Moves the status off the case's edges; without it the reopen saves the status
 	 *
 	 * @return void
 	 *
@@ -95,6 +97,7 @@ class CaseLifecycleService implements CaseLifecycleServiceInterface {
 		private readonly CaseDeadlineServices $deadlines,
 		private readonly LoggerInterface $logger,
 		private readonly CaseEndingActs $endings,
+		private readonly ?OpenRegisterCaseMovesInterface $moves = null,
 	) {
 		$this->endDates = new ExtensionEndDate(timer: $deadlines->timerService);
 	}//end __construct()
@@ -476,11 +479,32 @@ class CaseLifecycleService implements CaseLifecycleServiceInterface {
 		$ending = $this->endings->endingOf(case: $case);
 
 		$this->journalReopen(reopening: $reopening, ending: $ending);
+		$this->moveBackToTheStart(reopening: $reopening);
 
 		$this->writeReopenRecord(reopening: $reopening);
 
 		return $this->state(caseId: $caseId);
 	}//end reopen()
+
+	/**
+	 * Move the case back to its initial status through OpenRegister's audited move off the edges.
+	 *
+	 * Under the edges lifecycle a save may only follow an edge, and no edge
+	 * leads out of a final status, so the journal is saved with the status
+	 * unchanged and the status moves here (design D-6 of
+	 * case-status-on-the-openregister-edges-lifecycle).
+	 *
+	 * @param CaseReopening $reopening The case, the status it goes back to and why
+	 *
+	 * @return void
+	 */
+	private function moveBackToTheStart(CaseReopening $reopening): void {
+		if ($this->moves === null) {
+			return;
+		}
+
+		$this->moves->moveOffTheEdges(caseId: $reopening->caseId, toStatus: $reopening->initial, reason: 'Reopened: '.$reopening->reason);
+	}//end moveBackToTheStart()
 
 	/**
 	 * Write the status record of the reopening.
@@ -544,21 +568,21 @@ class CaseLifecycleService implements CaseLifecycleServiceInterface {
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
 	private function journalReopen(CaseReopening $reopening, array $ending): void {
+		// Zrc-008: reopening withdraws the archival claim as well as the end
+		// date. A case that is open again is not nominated for anything and has
+		// no destruction date; leaving either standing would hand an archivist a
+		// due date for a case still being worked, which is the shape of mistake
+		// that gets a record destroyed early.
+		$changes = ['endDate' => '', 'archiveNomination' => null, 'archiveActionDate' => null];
+		if ($this->moves === null) {
+			$changes['status'] = $reopening->initial;
+		}
+
 		// The ending is kept as a nested record rather than flattened, so a
 		// reader cannot mistake the reopening's own actor for the ending's.
 		$this->journal(
 			caseId: $reopening->caseId,
-			// Zrc-008: reopening withdraws the archival claim as well as the end
-			// date. A case that is open again is not nominated for anything and has
-			// no destruction date; leaving either standing would hand an archivist a
-			// due date for a case still being worked, which is the shape of mistake
-			// that gets a record destroyed early.
-			changes: [
-				'status' => $reopening->initial,
-				'endDate' => '',
-				'archiveNomination' => null,
-				'archiveActionDate' => null,
-			],
+			changes: $changes,
 			entry: ['type' => 'reopen', 'reason' => $reopening->reason, 'reopenedFrom' => $ending]
 		);
 	}//end journalReopen()
