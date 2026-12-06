@@ -64,7 +64,7 @@ class DecisionDocumentTools implements DecisionDocumentToolsInterface {
 	 *
 	 * @param string $caseId       The case UUID.
 	 * @param string $templateId   The template; the case type's default when empty.
-	 * @param string $decisionType The kind of decision, e.g. toewijzing.
+	 * @param string $decisionType The kind of decision: toekenning (a grant, e.g. a toewijzing), rejection, amendment or withdrawal.
 	 * @param string $rationale    The reasoning (motivering) to start from.
 	 *
 	 * @return array<string, mixed> The draft, with `_required` flags on missing fields, or an error envelope.
