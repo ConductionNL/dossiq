@@ -468,7 +468,13 @@ describe('the landing page', () => {
 		// The stalled-cases and team-queue rows are held in landingViews.spec.js;
 		// the rest of the view is the manifest's.
 		const rest = (view) => ({ ...view, widgets: withoutNotes(view.widgets.filter((w) => !['stalled-cases', 'your-teams-queue'].includes(w.id))) })
-		expect(rest(team(builtSimple))).toEqual(rest(team(builtFull)))
+		// The overdue tile is the dashboard's, which carries DqDashboard's and
+		// DqMyTeam's word Te laat (Late) in the simple structure.
+		const late = (view) => ({
+			...view,
+			widgets: view.widgets.map((w) => (w.id === 'kpi-overdue' ? { ...w, title: 'Late', content: { ...w.content, label: 'Late' } } : w)),
+		})
+		expect(rest(team(builtSimple))).toEqual(rest(late(team(builtFull))))
 		expect(simple.config.views.map((view) => view.id)).toEqual(['mine', 'team'])
 	})
 
@@ -555,10 +561,10 @@ describe('the landing page', () => {
 		// Every widget is the full structure's (both structures draw the two
 		// charts as the board's bar lists), and the five KPI tiles leave the
 		// grid for the KPI row above it.
-		// Two KPI tiles carry the board's own words: Overdue (Te laat) and Within
+		// Two KPI tiles carry the board's own words: Late (Te laat) and Within
 		// deadline (Binnen termijn).
 		const boardWords = {
-			'kpi-overdue': 'Overdue',
+			'kpi-overdue': 'Late',
 			'kpi-sla-compliance': 'Within deadline',
 		}
 		// The two charts carry the board's subtitle, "Lopende zaken".
