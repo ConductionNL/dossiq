@@ -95,6 +95,7 @@ class DocumentApprovalClearance implements DocumentApprovalClearanceInterface {
 	 *
 	 * @spec openspec/specs/besluitvorming-leaf/spec.md
 	 */
+	#[\Override]
 	public function forDocument(string $documentId, string $schema = 'informatieobject'): array {
 		$documentId = trim($documentId);
 		if ($documentId === '') {
@@ -166,6 +167,7 @@ class DocumentApprovalClearance implements DocumentApprovalClearanceInterface {
 	 *
 	 * @spec openspec/specs/besluitvorming-leaf/spec.md
 	 */
+	#[\Override]
 	public function describe(array $clearance): string {
 		$waiting = (array)($clearance['waitingOn'] ?? []);
 		if ($waiting === []) {

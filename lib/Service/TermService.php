@@ -159,6 +159,7 @@ class TermService implements TermServiceInterface {
 	 * @spec openspec/specs/termijn-binding/spec.md
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
+	#[\Override]
 	public function createTermijnInstance(
 		string $caseId,
 		string $caseType,
@@ -282,6 +283,7 @@ class TermService implements TermServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-02-termijn-binding-lifecycle/tasks.md
 	 */
+	#[\Override]
 	public function getTermijnInstance(string $termInstanceId): ?array {
 		return $this->store->read(termInstanceId: $termInstanceId);
 	}//end getTermijnInstance()
@@ -316,6 +318,7 @@ class TermService implements TermServiceInterface {
 	 *
 	 * @spec openspec/specs/termijn-binding/spec.md
 	 */
+	#[\Override]
 	public function instancesForCase(string $caseId): array {
 		return $this->store->allForCase(caseId: $caseId);
 	}//end instancesForCase()
@@ -362,6 +365,7 @@ class TermService implements TermServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-02-termijn-binding-lifecycle/tasks.md
 	 * @spec openspec/specs/termijn-binding/spec.md
 	 */
+	#[\Override]
 	public function updateTermijnInstance(string $termInstanceId, array $patch): ?array {
 		$current = $this->getTermijnInstance(termInstanceId: $termInstanceId);
 		if ($current === null) {
@@ -448,6 +452,7 @@ class TermService implements TermServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-06-dwangsom-calculation/tasks.md
 	 */
+	#[\Override]
 	public function markTermijnCompleted(
 		string $termInstanceId,
 		?DateTimeImmutable $voltooiDatum = null,
@@ -554,6 +559,7 @@ class TermService implements TermServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-02-termijn-binding-lifecycle/tasks.md
 	 * @spec openspec/changes/expired-pause-resumes-the-term/tasks.md
 	 */
+	#[\Override]
 	public function recordEvent(
 		string $termInstanceId,
 		string $type,

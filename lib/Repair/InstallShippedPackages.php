@@ -68,6 +68,7 @@ class InstallShippedPackages implements IRepairStep {
 	 *
 	 * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Install the shipped case definition packages for Dossiq';
 	}//end getName()
@@ -107,6 +108,7 @@ class InstallShippedPackages implements IRepairStep {
 	 * @spec openspec/specs/case-types/spec.md
 	 * @spec openspec/changes/repair-updates-installed-packages/specs/case-types/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$outcomes = $this->reloadInstalledPackages();
 

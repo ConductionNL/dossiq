@@ -73,6 +73,7 @@ class CaseAssigneeWriter implements CaseAssigneeWriterInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[\Override]
 	public function reassignOne(
 		string $caseId,
 		array $case,
@@ -128,6 +129,7 @@ class CaseAssigneeWriter implements CaseAssigneeWriterInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[\Override]
 	public function newBatchId(): string {
 		return $this->generateBatchId();
 	}//end newBatchId()

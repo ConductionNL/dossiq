@@ -84,6 +84,7 @@ class BrcDocumentLinkHandler implements BrcDocumentLinkHandlerInterface {
 	 *
 	 * @spec openspec/specs/zgw-business-rules-compliance/spec.md
 	 */
+	#[\Override]
 	public function index(IRequest $request): JSONResponse {
 		$bio = $this->bioRequest(request: $request);
 		if ($bio instanceof JSONResponse) {
@@ -141,6 +142,7 @@ class BrcDocumentLinkHandler implements BrcDocumentLinkHandlerInterface {
 	 *
 	 * @spec openspec/specs/zgw-business-rules-compliance/spec.md
 	 */
+	#[\Override]
 	public function create(IRequest $request): JSONResponse {
 		$bio = $this->bioRequest(request: $request);
 		if ($bio instanceof JSONResponse) {
@@ -267,6 +269,7 @@ class BrcDocumentLinkHandler implements BrcDocumentLinkHandlerInterface {
 	 *
 	 * @spec openspec/specs/zgw-business-rules-compliance/spec.md
 	 */
+	#[\Override]
 	public function destroy(IRequest $request, string $uuid): JSONResponse {
 		$bio = $this->bioRequest(request: $request);
 		if ($bio instanceof JSONResponse) {

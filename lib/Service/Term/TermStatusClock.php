@@ -104,6 +104,7 @@ class TermStatusClock implements TermStatusClockInterface {
 	 *
 	 * @spec openspec/specs/termijnbewaking-schemas/spec.md#requirement-a-term-declares-the-statuses-its-clock-runs-in-with-thresholds-as-days-or-shares-req-tcf-03
 	 */
+	#[\Override]
 	public function reconcile(string $caseId, string $statusId, string $caseType): string {
 		$instance = $this->terms->getTermijnInstanceForZaak(caseId: $caseId);
 		if ($instance === null) {

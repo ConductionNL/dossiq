@@ -100,6 +100,7 @@ class CaseDocumentDrafts implements CaseDocumentDraftsInterface {
 	 *
 	 * @spec openspec/specs/case-document-drafts/spec.md#requirement-the-draft-is-asked-of-filinq-and-filed-on-the-case-req-cdd-003
 	 */
+	#[\Override]
 	public function draft(string $caseId, string $purpose): array {
 		$case = $this->caseRow(caseId: $caseId);
 		$declaration = $this->declarationFor(case: $case, purpose: $purpose);
@@ -167,6 +168,7 @@ class CaseDocumentDrafts implements CaseDocumentDraftsInterface {
 	 *
 	 * @spec openspec/specs/case-document-drafts/spec.md#requirement-a-case-type-names-the-template-it-drafts-a-document-from-req-cdd-001
 	 */
+	#[\Override]
 	public function documentTypesForCase(string $caseId): array {
 		$case = $this->caseRow(caseId: $caseId);
 		$reference = $this->caseTypes->referenceId(value: ($case['caseType'] ?? ''));

@@ -61,6 +61,7 @@ class CreateSubCaseHandler implements ActionHandlerInterface, CreateSubCaseHandl
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
+	#[\Override]
 	public function handle(array $actionConfig, array $case, array $transitionContext): ActionResult {
 		try {
 			$objectService = $this->settingsService->getObjectService();

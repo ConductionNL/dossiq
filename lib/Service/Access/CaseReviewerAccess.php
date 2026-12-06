@@ -192,6 +192,7 @@ class CaseReviewerAccess implements CaseReviewerAccessInterface {
 	 *
 	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-the-people-on-the-case-are-granted-read-and-nobody-else-req-cra-002
 	 */
+	#[\Override]
 	public function reconcile(string $caseId): array {
 		$answer = ['status' => 'not-declared', 'granted' => 0, 'revoked' => 0, 'refused' => 0];
 		$case = $this->lookup->caseRowRegardless(caseId: $caseId);
@@ -381,6 +382,7 @@ class CaseReviewerAccess implements CaseReviewerAccessInterface {
 	 *
 	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-the-people-on-the-case-are-granted-read-and-nobody-else-req-cra-002
 	 */
+	#[\Override]
 	public function reconcileAfterCreate(string $caseId, int $created): array {
 		if ($created <= 0) {
 			return ['status' => 'nothing-created', 'granted' => 0, 'revoked' => 0, 'refused' => 0];
@@ -413,6 +415,7 @@ class CaseReviewerAccess implements CaseReviewerAccessInterface {
 	 *
 	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-case-with-private-records-changes-hands-only-through-a-supervisor-req-cra-005
 	 */
+	#[\Override]
 	public function reassignRefusal(array $case, string $userId): ?array {
 		$declaration = $this->declarationFor(caseType: $this->lookup->caseTypeOf(case: $case));
 		if ($this->hasDeclaredRecords(caseId: (string)($case['id'] ?? ''), declaration: $declaration) === false
@@ -480,6 +483,7 @@ class CaseReviewerAccess implements CaseReviewerAccessInterface {
 	 *
 	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-reader-is-somebody-the-register-admits-req-cra-009
 	 */
+	#[\Override]
 	public function isAdmittedReader(string $userId): bool {
 		if ($userId === '') {
 			return false;
@@ -504,6 +508,7 @@ class CaseReviewerAccess implements CaseReviewerAccessInterface {
 	 *
 	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-case-type-says-per-record-who-on-the-case-reads-it-req-cra-008
 	 */
+	#[\Override]
 	public function recordsOf(string $schemaKey, string $caseField, string $caseId): array {
 		return $this->lookup->rowsOf(schema: $this->settingsService->getConfigValue($schemaKey), field: $caseField, caseId: $caseId);
 	}//end recordsOf()

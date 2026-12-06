@@ -112,6 +112,7 @@ class DisclosureSources implements DisclosureSourcesInterface {
 	 *
 	 * @spec openspec/changes/woo-requests-gather-documents-from-sources/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
 	 */
+	#[\Override]
 	public function list(): array {
 		$reason = $this->microsoft365Refusal();
 
@@ -207,6 +208,7 @@ class DisclosureSources implements DisclosureSourcesInterface {
 	 *
 	 * @spec openspec/changes/woo-requests-gather-documents-from-sources/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
 	 */
+	#[\Override]
 	public function searchMicrosoft365(string $terms, ?string $from, ?string $to, string $userId): array {
 		$refusal = $this->microsoft365Refusal();
 		if ($refusal !== '') {

@@ -63,6 +63,7 @@ class DeclaredAccessExceptions implements DeclaredAccessExceptionsInterface {
 	 *
 	 * @spec openspec/specs/document-access-exception/spec.md#requirement-an-exception-written-straight-onto-a-document-is-applied-as-the-writer-applies-it
 	 */
+	#[\Override]
 	public function apply(array $record, ?array $before): bool {
 		$value = new AccessExceptionValue();
 		$exception = $value->exceptionOf(record: $record);

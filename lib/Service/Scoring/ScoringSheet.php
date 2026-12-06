@@ -134,6 +134,7 @@ class ScoringSheet implements ScoringSheetInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 	 */
+	#[\Override]
 	public function forCase(string $caseId, string $userId): array {
 		$submissions = $this->records->scorableSubmissions(caseId: $caseId);
 		$formula     = $this->formulaFor(caseId: $caseId, submissions: $submissions);
@@ -202,6 +203,7 @@ class ScoringSheet implements ScoringSheetInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 	 */
+	#[\Override]
 	public function score(string $caseId, string $submissionId, array $scores, string $userId): array {
 		$submissions = $this->records->scorableSubmissions(caseId: $caseId);
 		$submission  = $this->submissionById(submissions: $submissions, submissionId: $submissionId);

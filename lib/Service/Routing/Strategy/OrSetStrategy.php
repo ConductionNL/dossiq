@@ -41,6 +41,7 @@ class OrSetStrategy implements RoutingStrategyInterface {
 	 *
 	 * @spec openspec/specs/role-based-step-routing/spec.md
 	 */
+	#[\Override]
 	public function name(): string {
 		return 'or-set';
 	}//end name()
@@ -57,6 +58,7 @@ class OrSetStrategy implements RoutingStrategyInterface {
 	 *
 	 * @spec openspec/specs/role-based-step-routing/spec.md
 	 */
+	#[\Override]
 	public function resolve(array $rule, array $case, array $roles): array {
 		$rawTypes = $rule['roleTypes'] ?? [];
 		if (is_array($rawTypes) === false) {

@@ -124,6 +124,7 @@ class DerivedStatusListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectUpdatingEvent === false) {
 			return;

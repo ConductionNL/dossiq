@@ -92,6 +92,7 @@ class RecordTemplateReader implements RecordTemplateReaderInterface {
 	 *
 	 * @spec openspec/specs/record-template-start/spec.md#requirement-a-named-record-template-is-read-as-the-caller-req-rts-001
 	 */
+	#[\Override]
 	public function find(string $uuid, string $schema): ?array {
 		$userId = $this->callerId();
 		if ($userId === '' || $uuid === '' || $schema === '') {

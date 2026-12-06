@@ -422,6 +422,7 @@ class CasePriorityService implements CasePriorityServiceInterface {
 	 *
 	 * @spec openspec/specs/case-priority/spec.md
 	 */
+	#[\Override]
 	public function resolve(array $case): array {
 		$caseTypeId = $this->referenceId(value: ($case['caseType'] ?? null));
 		$defaults = $this->defaultsFor(caseTypeId: $caseTypeId);

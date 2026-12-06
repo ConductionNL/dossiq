@@ -87,6 +87,7 @@ class SenderBlocklist implements SenderBlocklistInterface {
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
+	#[\Override]
 	public function replace(array $entries): void {
 		$cleaned = [];
 		foreach ($entries as $entry) {

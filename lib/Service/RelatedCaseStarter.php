@@ -76,6 +76,7 @@ class RelatedCaseStarter implements RelatedCaseStarterInterface {
 	 *
 	 * @spec openspec/specs/complaint-management/spec.md
 	 */
+	#[\Override]
 	public function start(string $caseId, string $caseType, string $title = ''): array {
 		$caseType = trim($caseType);
 		if ($caseType === '') {

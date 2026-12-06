@@ -104,6 +104,7 @@ class PlannedActionService implements PlannedActionServiceInterface {
 	 *
 	 * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/task-management/spec.md
 	 */
+	#[\Override]
 	public function nextFor(string $caseId): ?array {
 		$planned = $this->plannedOn(caseId: $caseId);
 		if (count($planned) === 0) {
@@ -129,6 +130,7 @@ class PlannedActionService implements PlannedActionServiceInterface {
 	 *
 	 * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/task-management/spec.md
 	 */
+	#[\Override]
 	public function plannedOn(string $caseId): array {
 		if ($caseId === '') {
 			return [];
@@ -205,6 +207,7 @@ class PlannedActionService implements PlannedActionServiceInterface {
 	 *
 	 * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/task-management/spec.md
 	 */
+	#[\Override]
 	public function complete(array $action, string $completedBy = '', array $roleHolders = [], ?DateTimeImmutable $completedOn = null): ?array {
 		$moment = ($completedOn ?? new DateTimeImmutable('today'));
 		$this->markCompleted(action: $action, completion: ['completedAt' => $moment->format('Y-m-d\TH:i:sP'), 'completedBy' => $completedBy]);

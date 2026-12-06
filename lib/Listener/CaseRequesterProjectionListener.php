@@ -87,6 +87,7 @@ class CaseRequesterProjectionListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/initiator-display/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		(new PreSaveCheck(logger: $this->logger))->inspectWithPrevious(event: $event, inspect: $this->apply(...));
 	}//end handle()

@@ -73,6 +73,7 @@ abstract class RestAppointmentBackend implements AppointmentBackendInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
+	#[\Override]
 	public function bookAppointment(array $data): array {
 		try {
 			$client = $this->clientService->newClient();
@@ -100,6 +101,7 @@ abstract class RestAppointmentBackend implements AppointmentBackendInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
+	#[\Override]
 	public function cancelAppointment(string $externalId): bool {
 		try {
 			$client = $this->clientService->newClient();

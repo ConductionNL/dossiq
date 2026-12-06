@@ -95,6 +95,7 @@ class CaseMarkerDerivationListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		(new PreSaveCheck(logger: $this->logger))->inspect(event: $event, inspect: $this->apply(...));
 	}//end handle()

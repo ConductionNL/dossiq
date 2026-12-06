@@ -69,6 +69,7 @@ class RequesterRegistrySubscriptionListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/contacts-domain/tasks.md#4-the-contact-reference-on-a-contact-moment
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		try {
 			if (($event instanceof ObjectCreatedEvent) === true) {

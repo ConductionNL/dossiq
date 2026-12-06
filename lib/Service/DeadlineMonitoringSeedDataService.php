@@ -64,6 +64,7 @@ class DeadlineMonitoringSeedDataService implements DeadlineMonitoringSeedDataInt
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-01-schemas-and-seed/tasks.md
 	 */
+	#[\Override]
 	public function seed(): array {
 		$objectService = $this->settingsService->getObjectService();
 		if ($objectService === null) {

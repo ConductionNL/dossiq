@@ -83,6 +83,7 @@ class DocumentIntegrityVerifier implements DocumentIntegrityVerifierInterface {
 	 *
 	 * @spec openspec/specs/document-integrity-check/spec.md#requirement-stored-checksums-are-checked-again-and-the-check-is-recorded
 	 */
+	#[\Override]
 	public function verifyNext(int $batch = 200): int {
 		$store = $this->documentStore();
 		if ($store === null) {

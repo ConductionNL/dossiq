@@ -83,6 +83,7 @@ class OpenRegisterArchivalAdapter implements ArchivalAdapterInterface {
 	 *
 	 * @spec openspec/specs/archief-edepot-handover/spec.md
 	 */
+	#[\Override]
 	public function ingest(string $decisionId, string $fileId, array $tmloMetadata): array {
 		$destructionDate = $this->destructionDateOf(tmloMetadata: $tmloMetadata);
 

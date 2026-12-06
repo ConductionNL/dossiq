@@ -75,6 +75,7 @@ class MigrateTenantsToOrganisations implements IRepairStep {
 	 *
 	 * @spec openspec/changes/tenancy-onto-openregister-organisation/specs/tenant-organisation-boundary/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Move the legacy dossiq tenants onto OpenRegister Organisations and report what is left';
 	}//end getName()
@@ -88,6 +89,7 @@ class MigrateTenantsToOrganisations implements IRepairStep {
 	 *
 	 * @spec openspec/changes/tenancy-onto-openregister-organisation/specs/tenant-organisation-boundary/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$summary = null;
 		$anchors = ['members' => 0, 'anchored' => 0];

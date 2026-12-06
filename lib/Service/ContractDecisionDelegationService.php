@@ -196,6 +196,7 @@ class ContractDecisionDelegationService implements ContractDecisionDelegationInt
 	 * @spec openspec/changes/archive/2026-09-09-dossiq-delegation-via-events/specs/contract-decision-delegation/spec.md#requirement-req-pdcd-001-contract-decisions-are-raised-as-decidesk-decisions-via-events
 	 * @spec openspec/changes/archive/2026-09-09-dossiq-delegation-via-events/specs/contract-decision-delegation/spec.md#requirement-req-pdcd-002-delegation-fails-closed-when-decidesk-is-unavailable
 	 */
+	#[\Override]
 	public function raiseContractDecision(
 		string $caseRef,
 		string $contractRef,

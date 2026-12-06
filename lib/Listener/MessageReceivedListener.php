@@ -140,6 +140,7 @@ class MessageReceivedListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/case-email-integration/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		// Integriq raises this from its own background work, with nobody
 		// signed in, and OpenRegister refuses a write from nobody. A

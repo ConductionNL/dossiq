@@ -96,6 +96,7 @@ class MessageMomentJob extends QueuedJob {
 	 *
 	 * @spec openspec/specs/case-types/spec.md#requirement-a-message-template-goes-out-on-its-moment
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$previous = $this->userSession->getUser();
 		$this->userSession->setVolatileActiveUser(null);

@@ -52,6 +52,7 @@ class Version0Date20261007190000 extends SimpleMigrationStep {
 	 *
 	 * @spec openspec/specs/burger-notifications/spec.md#requirement-a-term-notice-is-sent-once-per-deadline-req-term-071
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		$schema = $schemaClosure();
 		if ($schema->hasTable('dossiq_term_notices') === true) {

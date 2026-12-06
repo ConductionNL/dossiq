@@ -122,6 +122,7 @@ class DeadlinePauseService implements DeadlinePauseServiceInterface {
 	 *
 	 * @spec openspec/specs/termijn-pause-extension/spec.md
 	 */
+	#[\Override]
 	public function registerPauze(
 		string $termInstanceId,
 		int $durationDays,
@@ -527,6 +528,7 @@ class DeadlinePauseService implements DeadlinePauseServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-03-pause-extension/tasks.md
 	 */
+	#[\Override]
 	public function resumeAfterPauze(string $termInstanceId, ?DateTimeImmutable $aanvullingDatum = null): array {
 		$aanvullingDatum = ($aanvullingDatum ?? new DateTimeImmutable());
 		$instance = $this->pausedInstance(termInstanceId: $termInstanceId);
@@ -579,6 +581,7 @@ class DeadlinePauseService implements DeadlinePauseServiceInterface {
 	 *
 	 * @spec openspec/changes/expired-pause-resumes-the-term/tasks.md
 	 */
+	#[\Override]
 	public function resumeAfterExpiry(string $termInstanceId, array $notice = [], ?DateTimeImmutable $moment = null): array {
 		$moment = ($moment ?? new DateTimeImmutable());
 		$instance = $this->pausedInstance(termInstanceId: $termInstanceId);

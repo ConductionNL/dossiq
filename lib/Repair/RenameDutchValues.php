@@ -58,6 +58,7 @@ class RenameDutchValues implements IRepairStep {
 	 *
 	 * @spec exclude Data migration for the Dutch-to-English vocabulary change.
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Translate stored dossiq Dutch enum values to English';
 	}//end getName()
@@ -71,6 +72,7 @@ class RenameDutchValues implements IRepairStep {
 	 *
 	 * @spec exclude Data migration for the Dutch-to-English vocabulary change.
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$tables = $this->gateway->shardTables();
 		if ($tables === []) {

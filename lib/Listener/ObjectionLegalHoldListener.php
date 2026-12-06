@@ -140,6 +140,7 @@ class ObjectionLegalHoldListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-a-finished-objection-releases-its-hold/tasks.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$created = ($event instanceof ObjectCreatedEvent);
 		if ($created === false && ($event instanceof ObjectUpdatedEvent) === false) {

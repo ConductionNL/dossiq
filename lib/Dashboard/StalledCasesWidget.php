@@ -44,6 +44,7 @@ class StalledCasesWidget extends DashboardPageWidget {
 	 *
 	 * @spec openspec/specs/signalering-widgets/spec.md
 	 */
+	#[\Override]
 	public function getId(): string {
 		// FROZEN at the old app-id prefix — see CasesOverviewWidget::getId().
 		return 'procest_stalled_cases_widget';
@@ -57,6 +58,7 @@ class StalledCasesWidget extends DashboardPageWidget {
 	 *
 	 * @spec openspec/specs/signalering-widgets/spec.md
 	 */
+	#[\Override]
 	public function getTitle(): string {
 		return $this->l10n->t('Stalled cases');
 	}//end getTitle()
@@ -69,6 +71,7 @@ class StalledCasesWidget extends DashboardPageWidget {
 	 *
 	 * @spec openspec/specs/signalering-widgets/spec.md
 	 */
+	#[\Override]
 	public function getOrder(): int {
 		return 13;
 	}//end getOrder()

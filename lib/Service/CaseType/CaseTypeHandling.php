@@ -133,6 +133,7 @@ final class CaseTypeHandling implements CaseTypeHandlingInterface {
 	 *
 	 * @spec openspec/changes/starter-content-and-templates/specs/case-type-seed-data/spec.md
 	 */
+	#[\Override]
 	public function defaultGroup(array $caseType): string {
 		$declared = $this->switchValue(caseType: $caseType, name: 'defaultGroup');
 		if (is_string($declared) === true && $declared !== '') {

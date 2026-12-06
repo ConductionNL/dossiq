@@ -137,6 +137,7 @@ class KpiAggregationService implements KpiAggregationServiceInterface {
 	 *
 	 * @spec openspec/specs/dashboard/spec.md#REQ-DASH-001
 	 */
+	#[\Override]
 	public function computeKpis(string $userId): array {
 		$ids = $this->ids();
 		if ($ids === null) {

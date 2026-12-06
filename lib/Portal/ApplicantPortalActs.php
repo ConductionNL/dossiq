@@ -127,6 +127,7 @@ class ApplicantPortalActs implements ApplicantPortalActsInterface {
 	 * @spec openspec/specs/portal-contribution/spec.md
 	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
+	#[\Override]
 	public function recordWrite(string $caseId, string $act, array $fields, string $occurredAt, array $mandate=[]): bool {
 		if ($this->isKnownAct(caseId: $caseId, act: $act) === false) {
 			return false;
@@ -260,6 +261,7 @@ class ApplicantPortalActs implements ApplicantPortalActsInterface {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
+	#[\Override]
 	public function recordWithdrawal(string $caseId, string $status, string $reason, string $occurredAt): bool {
 		$case = $this->case(caseId: $caseId);
 		if ($case === null) {

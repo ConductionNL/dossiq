@@ -56,6 +56,7 @@ class FrozenRecordGuard implements FrozenRecordGuardInterface {
 	 *
 	 * @spec openspec/specs/frozen-record/spec.md
 	 */
+	#[\Override]
 	public function isFrozen(FreezeDefinition $definition, array $stored): bool {
 		return $definition->freezesAt(status: (string)($stored[$definition->statusField] ?? ''));
 	}//end isFrozen()
@@ -73,6 +74,7 @@ class FrozenRecordGuard implements FrozenRecordGuardInterface {
 	 *
 	 * @spec openspec/specs/frozen-record/spec.md
 	 */
+	#[\Override]
 	public function assertUpdatable(FreezeDefinition $definition, array $stored, array $incoming): void {
 		$write = ['stored' => $stored, 'incoming' => $incoming];
 		$this->assertWriteOnceHeld(definition: $definition, write: $write);
@@ -121,6 +123,7 @@ class FrozenRecordGuard implements FrozenRecordGuardInterface {
 	 *
 	 * @spec openspec/specs/frozen-record/spec.md
 	 */
+	#[\Override]
 	public function assertDeletable(FreezeDefinition $definition, array $stored): void {
 		if ($this->isFrozen(definition: $definition, stored: $stored) === true) {
 			throw $this->refusal(definition: $definition);
@@ -138,6 +141,7 @@ class FrozenRecordGuard implements FrozenRecordGuardInterface {
 	 *
 	 * @spec openspec/specs/frozen-record/spec.md
 	 */
+	#[\Override]
 	public function isFreezing(FreezeDefinition $definition, array $stored, array $incoming): bool {
 		return $this->isFrozen(definition: $definition, stored: $stored) === false
 			&& $this->isFrozen(definition: $definition, stored: $incoming) === true;
@@ -152,6 +156,7 @@ class FrozenRecordGuard implements FrozenRecordGuardInterface {
 	 *
 	 * @spec openspec/specs/frozen-record/spec.md
 	 */
+	#[\Override]
 	public function refusal(FreezeDefinition $definition): RefusedException {
 		return new RefusedException(
 			rule: $definition->rule,

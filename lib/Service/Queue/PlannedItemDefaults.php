@@ -63,6 +63,7 @@ class PlannedItemDefaults implements PlannedItemDefaultsInterface {
 	 *
 	 * @spec openspec/specs/my-work/spec.md
 	 */
+	#[\Override]
 	public function startsAt(?DateTimeImmutable $now = null): array {
 		$today = ($now ?? new DateTimeImmutable())->setTime(hour: self::START_HOUR, minute: 0);
 		$start = $this->workingDays->addWorkingDays(start: $today, days: 1);

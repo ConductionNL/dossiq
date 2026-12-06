@@ -72,6 +72,7 @@ class OnboardingStepGuide implements OnboardingStepGuideInterface {
 	 *
 	 * @spec openspec/specs/tenant-onboarding/spec.md#requirement-onboarding-checklist-and-progress-dashboard-req-003-a-req-003-d
 	 */
+	#[\Override]
 	public function withGuidance(array $progress): array {
 		$byStep = array_column($progress['steps'], null, 'step');
 		$ordered = [];

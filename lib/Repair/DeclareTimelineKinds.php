@@ -95,6 +95,7 @@ class DeclareTimelineKinds implements IRepairStep {
 	 *
 	 * @spec openspec/specs/case-history-surface/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Declare the case timeline kinds and the standard notes';
 	}//end getName()
@@ -108,6 +109,7 @@ class DeclareTimelineKinds implements IRepairStep {
 	 *
 	 * @spec openspec/specs/case-history-surface/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$kinds = $this->declareKinds();
 		if ($kinds === null) {

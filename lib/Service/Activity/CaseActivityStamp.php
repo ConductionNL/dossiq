@@ -75,6 +75,7 @@ class CaseActivityStamp implements CaseActivityStampInterface {
 	 *
 	 * @spec openspec/specs/case-last-activity-at/spec.md#requirement-work-on-a-case-stamps-its-last-activity
 	 */
+	#[\Override]
 	public function stamp(string $caseId): bool {
 		$caseId = trim($caseId);
 		$target = $this->configuredSource(schemaKey: 'case_schema');

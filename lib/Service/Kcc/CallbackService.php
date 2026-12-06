@@ -158,6 +158,7 @@ class CallbackService implements CallbackServiceInterface {
 	 *
 	 * @spec openspec/specs/kcc-klantcontact-integratie/spec.md#requirement-callback-scheduling-and-sla-tracking
 	 */
+	#[\Override]
 	public function schedule(array $data, string $agentId): array {
 		$payload = $this->buildPayload(data: $data, agentId: $agentId);
 
@@ -226,6 +227,7 @@ class CallbackService implements CallbackServiceInterface {
 	 *
 	 * @spec openspec/specs/kcc-klantcontact-integratie/spec.md#requirement-callback-scheduling-and-sla-tracking
 	 */
+	#[\Override]
 	public function cancel(string $id, KccCaller $caller): array {
 		[$objectService, $register, $schema] = $this->resolve();
 		$existing = $this->found(store: new CallbackStore(objectService: $objectService, register: $register, schema: $schema), id: $id);
@@ -253,6 +255,7 @@ class CallbackService implements CallbackServiceInterface {
 	 *
 	 * @spec openspec/specs/kcc-klantcontact-integratie/spec.md#requirement-callback-scheduling-and-sla-tracking
 	 */
+	#[\Override]
 	public function list(array $filters, KccCaller $caller): array {
 		[$objectService, $register, $schema] = $this->resolve();
 

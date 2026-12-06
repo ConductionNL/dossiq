@@ -111,6 +111,7 @@ class CaseAssistantService implements CaseAssistantServiceInterface {
 	 *
 	 * @spec openspec/specs/case-assistant-via-hermiq/spec.md
 	 */
+	#[\Override]
 	public function converse(string $userId, string $caseId, string $message): array {
 		$this->validateMessage(message: $message);
 

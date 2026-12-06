@@ -100,6 +100,7 @@ class CoordinatorRequirement implements CoordinatorRequirementInterface {
 	 *
 	 * @spec openspec/specs/people-on-the-case/spec.md#requirement-a-case-type-may-require-a-coordinator-before-signing-req-hand-06
 	 */
+	#[\Override]
 	public function applies(string $caseId): bool {
 		$case = $this->caseOf(caseId: $caseId);
 		if ($case === []) {

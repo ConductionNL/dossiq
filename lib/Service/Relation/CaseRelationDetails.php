@@ -64,6 +64,7 @@ class CaseRelationDetails implements CaseRelationDetailsInterface {
 	 *
 	 * @spec openspec/specs/related-case-linking/spec.md
 	 */
+	#[\Override]
 	public function describe(array $rows, callable $canRead): array {
 		$run = new RelationDetailsRun(canRead: $canRead);
 		foreach ($rows as $index => $row) {
@@ -154,6 +155,7 @@ class CaseRelationDetails implements CaseRelationDetailsInterface {
 	 *
 	 * @spec openspec/specs/related-case-linking/spec.md
 	 */
+	#[\Override]
 	public function plannedRows(array $planned): array {
 		$rows = [];
 		foreach ($planned as $entry) {

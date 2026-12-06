@@ -106,6 +106,7 @@ class RetentionClocks implements RetentionClocksInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[\Override]
 	public function clocksFor(array $case): array {
 		$lawful = $this->lawfulPurposeClock(case: $case);
 		$archive = $this->archiveClock(case: $case);

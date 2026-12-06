@@ -63,6 +63,7 @@ class DisclosureDeliveredSetVerifier implements DisclosureDeliveredSetVerifierIn
 	 *
 	 * @spec openspec/specs/woo-delivered-set/spec.md#requirement-a-set-is-re-verifiable-req-wds-003
 	 */
+	#[\Override]
 	public function find(string $setId): ?array {
 		$objectService = $this->settings->getObjectService();
 		$register = (string)$this->settings->getConfigValue('register');
@@ -87,6 +88,7 @@ class DisclosureDeliveredSetVerifier implements DisclosureDeliveredSetVerifierIn
 	 *
 	 * @spec openspec/specs/woo-delivered-set/spec.md#requirement-a-set-is-re-verifiable-req-wds-003
 	 */
+	#[\Override]
 	public function verify(array $set): array {
 		$checked = $this->checkedItems(set: $set);
 		$expectedSetHash = (string)($set['setHash'] ?? '');

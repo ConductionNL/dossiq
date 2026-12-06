@@ -93,6 +93,7 @@ class CarryBagCheckSetting implements IRepairStep {
 	 *
 	 * @spec openspec/specs/bag-location-save-validation/spec.md#requirement-an-instance-that-checked-bag-locations-before-the-upgrade-keeps-checking-them
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Keep the BAG check on where the old BAG client was switched on';
 	}//end getName()
@@ -106,6 +107,7 @@ class CarryBagCheckSetting implements IRepairStep {
 	 *
 	 * @spec openspec/specs/bag-location-save-validation/spec.md#requirement-an-instance-that-checked-bag-locations-before-the-upgrade-keeps-checking-them
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		try {
 			if ($this->appConfig->hasKey(AppIdentity::APP_ID, self::CHECK_KEY) === true) {

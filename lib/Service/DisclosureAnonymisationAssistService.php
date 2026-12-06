@@ -147,6 +147,7 @@ class DisclosureAnonymisationAssistService implements AnonymisationAssistService
 	 *
 	 * @spec openspec/changes/archive/2026-07-16-woo-llm-anonymisation/tasks.md#task-2-2
 	 */
+	#[\Override]
 	public function proposeSpans(string $caseId, string $documentRef, string $text, string $userId): array {
 		$this->validateText(text: $text);
 
@@ -265,6 +266,7 @@ class DisclosureAnonymisationAssistService implements AnonymisationAssistService
 	 *
 	 * @spec openspec/changes/archive/2026-07-16-woo-llm-anonymisation/tasks.md#task-2-2
 	 */
+	#[\Override]
 	public function reviewProposal(
 		string $caseId,
 		string $documentRef,

@@ -103,6 +103,7 @@ class ObjectionPeriodArchiveTrigger implements ObjectionPeriodArchiveTriggerInte
 	 *
 	 * @spec openspec/changes/archive/2026-11-21-termijnbewaking-op-engine-timers/tasks.md
 	 */
+	#[\Override]
 	public function find(string $triggerId): ?array {
 		$objectService = $this->settingsService->getObjectService();
 		$register      = (string) $this->settingsService->getConfigValue('register');
@@ -125,6 +126,7 @@ class ObjectionPeriodArchiveTrigger implements ObjectionPeriodArchiveTriggerInte
 	 *
 	 * @spec openspec/changes/archive/2026-11-21-termijnbewaking-op-engine-timers/tasks.md
 	 */
+	#[\Override]
 	public function process(array $trigger): string {
 		$decisionId = (string) ($trigger['decisionId'] ?? '');
 		if ($decisionId === '' || ($trigger['archiveTriggerActive'] ?? false) !== true) {

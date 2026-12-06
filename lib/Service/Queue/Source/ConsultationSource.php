@@ -80,6 +80,7 @@ class ConsultationSource extends RegisterBackedSource {
 	 *
 	 * @spec openspec/specs/add-work-queue/spec.md
 	 */
+	#[\Override]
 	public function name(): string {
 		return 'consultations';
 	}//end name()
@@ -91,6 +92,7 @@ class ConsultationSource extends RegisterBackedSource {
 	 *
 	 * @spec openspec/specs/add-work-queue/spec.md
 	 */
+	#[\Override]
 	public function label(): string {
 		return $this->l10n->t('Advice asked of you');
 	}//end label()
@@ -102,6 +104,7 @@ class ConsultationSource extends RegisterBackedSource {
 	 *
 	 * @spec openspec/specs/my-work/spec.md
 	 */
+	#[\Override]
 	public function closesWhen(): string {
 		return $this->l10n->t('A consultation leaves when you answer it, or when it is withdrawn.');
 	}//end closesWhen()
@@ -113,6 +116,7 @@ class ConsultationSource extends RegisterBackedSource {
 	 *
 	 * @spec openspec/specs/add-work-queue/spec.md
 	 */
+	#[\Override]
 	public function mechanisms(): array {
 		return ['notification:onCreate', 'flow:DossiqEnsureCommitteeNode'];
 	}//end mechanisms()
@@ -134,6 +138,7 @@ class ConsultationSource extends RegisterBackedSource {
 	 * @spec openspec/changes/archive/2026-11-25-advice-and-consultation-on-the-case/specs/advice-management/spec.md#requirement-a-handler-asks-for-advice-from-the-case-req-adv-case-01
 	 * @spec openspec/changes/advice-onto-task/tasks.md
 	 */
+	#[\Override]
 	public function itemsFor(string $userId): array {
 		if ($this->inbox !== null && $this->adviceTasks?->writesTasks() === true) {
 			return $this->adviceTaskItems(userId: $userId, inbox: $this->inbox);

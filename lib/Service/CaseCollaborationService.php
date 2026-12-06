@@ -75,6 +75,7 @@ class CaseCollaborationService implements CaseCollaborationServiceInterface {
 	 *
 	 * @spec openspec/specs/federated-case-collaboration/spec.md#a-local-handler-posts-an-activity-entry
 	 */
+	#[\Override]
 	public function postLocalActivity(string $federatedShareId, string $actorUserId, string $message): array {
 		return $this->appendEntry(
 			federatedShareId: $federatedShareId,
@@ -102,6 +103,7 @@ class CaseCollaborationService implements CaseCollaborationServiceInterface {
 	 *
 	 * @spec openspec/specs/federated-case-collaboration/spec.md#a-remote-org-posts-an-activity-entry-via-its-scoped-token
 	 */
+	#[\Override]
 	public function postRemoteActivity(string $shareToken, string $federatedShareId, string $message): array {
 		$resolved = $this->resolveRemoteToken(shareToken: $shareToken, federatedShareId: $federatedShareId);
 		if ($resolved === null) {
@@ -130,6 +132,7 @@ class CaseCollaborationService implements CaseCollaborationServiceInterface {
 	 *
 	 * @spec openspec/specs/federated-case-collaboration/spec.md#shared-activity-stream-is-async-append-only-scoped-to-one-federated-share
 	 */
+	#[\Override]
 	public function listActivity(string $federatedShareId): array {
 		$activity = $this->findActivityObject(federatedShareId: $federatedShareId);
 		if ($activity === null) {
@@ -150,6 +153,7 @@ class CaseCollaborationService implements CaseCollaborationServiceInterface {
 	 *
 	 * @spec openspec/specs/federated-case-collaboration/spec.md#shared-activity-stream-is-async-append-only-scoped-to-one-federated-share
 	 */
+	#[\Override]
 	public function listRemoteActivity(string $shareToken, string $federatedShareId): array {
 		$resolved = $this->resolveRemoteToken(shareToken: $shareToken, federatedShareId: $federatedShareId);
 		if ($resolved === null) {

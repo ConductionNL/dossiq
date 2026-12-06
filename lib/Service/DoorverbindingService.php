@@ -82,6 +82,7 @@ class DoorverbindingService implements DoorverbindingServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-kcc-werkplek-zaaksysteem-bridge/tasks.md#T08
 	 */
+	#[\Override]
 	public function initiateWarmTransfer(array $data): array {
 		$interactionId = trim((string)($data['interactionId'] ?? ''));
 		$fromEmployeeId = trim((string)($data['fromEmployeeId'] ?? ''));
@@ -164,6 +165,7 @@ class DoorverbindingService implements DoorverbindingServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-kcc-werkplek-zaaksysteem-bridge/tasks.md#T08
 	 */
+	#[\Override]
 	public function acceptTransfer(string $doorverbindingId, string $callerUid = ''): array {
 		$this->assertAnswerable(doorverbindingId: $doorverbindingId, callerUid: $callerUid);
 
@@ -189,6 +191,7 @@ class DoorverbindingService implements DoorverbindingServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-kcc-werkplek-zaaksysteem-bridge/tasks.md#T08
 	 */
+	#[\Override]
 	public function rejectTransfer(string $doorverbindingId, string $reason, string $callerUid = ''): array {
 		$reason = trim($reason);
 		if ($reason === '') {

@@ -81,6 +81,7 @@ class MilestoneStallTimerListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/archive/2026-11-21-termijnbewaking-op-engine-timers/tasks.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		try {
 			$saved = $this->savedObject(event: $event);

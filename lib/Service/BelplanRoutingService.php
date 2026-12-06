@@ -99,6 +99,7 @@ class BelplanRoutingService implements BelplanRoutingServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-kcc-werkplek-zaaksysteem-bridge/tasks.md#T06
 	 */
+	#[\Override]
 	public function routeCall(string $phoneNumber, string $menuSelection): array {
 		$belplan = $this->getActiveBelplan(phoneNumber: $phoneNumber);
 		if ($belplan === null) {
@@ -194,6 +195,7 @@ class BelplanRoutingService implements BelplanRoutingServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-kcc-werkplek-zaaksysteem-bridge/tasks.md#T06
 	 */
+	#[\Override]
 	public function getSpecialistBeschikbaarheid(string $vaardigheid = ''): array {
 		$objectService = $this->settingsService->getObjectService();
 		if ($objectService === null) {

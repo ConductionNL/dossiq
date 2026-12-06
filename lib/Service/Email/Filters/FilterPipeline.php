@@ -96,6 +96,7 @@ class FilterPipeline implements FilterPipelineInterface {
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
+	#[\Override]
 	public function declaredOrder(): array {
 		return array_map(
 			static function (InboundMailFilter $filter): string {

@@ -86,6 +86,7 @@ class IntakeAccount implements IntakeAccountInterface {
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
+	#[\Override]
 	public function accountId(): int {
 		return (int)$this->appConfig->getValueString(AppIdentity::APP_ID, self::ACCOUNT_KEY, '0');
 	}//end accountId()
@@ -97,6 +98,7 @@ class IntakeAccount implements IntakeAccountInterface {
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
+	#[\Override]
 	public function folder(): string {
 		$folder = trim(
 			$this->appConfig->getValueString(AppIdentity::APP_ID, self::FOLDER_KEY, self::DEFAULT_FOLDER)
@@ -115,6 +117,7 @@ class IntakeAccount implements IntakeAccountInterface {
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
+	#[\Override]
 	public function isConfigured(): bool {
 		return ($this->accountId() > 0);
 	}//end isConfigured()
@@ -129,6 +132,7 @@ class IntakeAccount implements IntakeAccountInterface {
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
+	#[\Override]
 	public function matches(int $accountId, string $mailbox): bool {
 		if ($accountId <= 0 || $accountId !== $this->accountId()) {
 			return false;

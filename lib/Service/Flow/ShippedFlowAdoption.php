@@ -140,6 +140,7 @@ class ShippedFlowAdoption implements ShippedFlowAdoptionInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[\Override]
 	public function census(): array {
 		try {
 			$mapper = $this->container->get(self::FLOW_MAPPER);
@@ -197,6 +198,7 @@ class ShippedFlowAdoption implements ShippedFlowAdoptionInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[\Override]
 	public function outstanding(array $flows): array {
 		$pending = [];
 		foreach ($flows as $flow) {
@@ -229,6 +231,7 @@ class ShippedFlowAdoption implements ShippedFlowAdoptionInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[\Override]
 	public function adoptAll(IUser $user, bool $enable, bool $dryRun): array {
 		$objectService = $this->settingsService->getObjectService();
 		$note = self::unavailableNote(objectService: $objectService);

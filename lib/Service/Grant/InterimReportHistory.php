@@ -168,6 +168,7 @@ class InterimReportHistory {
 	 *
 	 * @spec openspec/specs/subsidieverlening-keten/spec.md#scenario-recording-and-assessing-an-interim-report
 	 */
+	#[\Override]
 	protected function settings(): SettingsService {
 		return $this->settings;
 	}//end settings()

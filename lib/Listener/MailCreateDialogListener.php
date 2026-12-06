@@ -74,6 +74,7 @@ class MailCreateDialogListener implements IEventListener {
 	 * @spec openspec/specs/friendly-case-create-form/spec.md#requirement-req-fcf-011-the-same-new-case-dialog-from-a-mail
 	 * @spec openspec/changes/dashboard-widgets-translations-on-demand/specs/dashboard-widgets-on-demand/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($this->rendersMailForASignedInUser(event: $event) === false) {
 			return;

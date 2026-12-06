@@ -161,6 +161,7 @@ class MigrateAppConfigKeys implements IRepairStep {
 	 *  capability spec describes the rename, and pointing this at an existing
 	 *  one would claim conformance to a requirement that says nothing about it.
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Copy Dossiq app configuration from the procest namespace to dossiq';
 	}//end getName()
@@ -176,6 +177,7 @@ class MigrateAppConfigKeys implements IRepairStep {
 	 *  oc_appconfig rows between namespaces and adds no behaviour of its own.
 	 *  The settings it preserves are specified where they are read.
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$keys = $this->oldKeys();
 		if ($keys === []) {

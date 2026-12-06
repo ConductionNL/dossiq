@@ -68,6 +68,7 @@ class CaseTypeRuleSentences implements CaseTypeRuleSentencesInterface {
 	 *
 	 * @spec openspec/specs/case-types/spec.md#requirement-the-rules-tab-reads-and-writes-the-case-types-rules
 	 */
+	#[\Override]
 	public function rulesFor(string $caseTypeId): ?array {
 		$caseType = $this->resolver->effectiveCaseType(caseTypeId: $caseTypeId);
 		if ($caseType === []) {

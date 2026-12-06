@@ -67,6 +67,7 @@ class CaseVoorbladService implements CaseVoorbladServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-kcc-werkplek-zaaksysteem-bridge/tasks.md#T10
 	 */
+	#[\Override]
 	public function getCaseVoorblad(string $burgerId): array {
 		$maxCases = max(1, (int)$this->settingsService->getKccConfigValue('max_zaken_voorblad'));
 		$maxContactmomenten = max(1, (int)$this->settingsService->getKccConfigValue('max_contactmomenten_history'));

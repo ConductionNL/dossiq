@@ -55,6 +55,7 @@ class PersonLinkListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/people-on-the-case/spec.md#requirement-req-poc-001-a-person-linked-to-a-case-shall-become-a-role-record-on-that-case
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$link = $this->linkOf(event: $event);
 		if ($link === []) {

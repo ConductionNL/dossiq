@@ -79,6 +79,7 @@ class CaseActsOverview implements CaseActsOverviewInterface {
 	 * @spec openspec/specs/case-management/spec.md
 	 * @spec openspec/specs/case-management/spec.md#requirement-finishing-or-aborting-a-case-picks-its-result-from-the-case-type-req-cm-80
 	 */
+	#[\Override]
 	public function overview(string $caseId): array {
 		$case = $this->load(caseId: $caseId);
 
@@ -178,6 +179,7 @@ class CaseActsOverview implements CaseActsOverviewInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[\Override]
 	public function archiveReadiness(string $caseId): array {
 		$case = $this->load(caseId: $caseId);
 

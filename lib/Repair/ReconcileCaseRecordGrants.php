@@ -80,6 +80,7 @@ class ReconcileCaseRecordGrants implements IRepairStep {
 	 *
 	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-existing-records-are-reconciled-on-upgrade-req-cra-012
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Give the people on each case their access to its private records';
 	}//end getName()
@@ -93,6 +94,7 @@ class ReconcileCaseRecordGrants implements IRepairStep {
 	 *
 	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-existing-records-are-reconciled-on-upgrade-req-cra-012
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		try {
 			$answer = $this->backfill->run();

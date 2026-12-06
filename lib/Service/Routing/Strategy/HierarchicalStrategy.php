@@ -41,6 +41,7 @@ class HierarchicalStrategy implements RoutingStrategyInterface {
 	 *
 	 * @spec openspec/specs/role-based-step-routing/spec.md
 	 */
+	#[\Override]
 	public function name(): string {
 		return 'hierarchical';
 	}//end name()
@@ -58,6 +59,7 @@ class HierarchicalStrategy implements RoutingStrategyInterface {
 	 *
 	 * @spec openspec/specs/role-based-step-routing/spec.md
 	 */
+	#[\Override]
 	public function resolve(array $rule, array $case, array $roles): array {
 		$priorities = $this->priorities(rule: $rule);
 

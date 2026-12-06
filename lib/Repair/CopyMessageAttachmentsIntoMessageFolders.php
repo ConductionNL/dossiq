@@ -89,6 +89,7 @@ class CopyMessageAttachmentsIntoMessageFolders implements IRepairStep {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Copy the attachments of every Dossiq portal message into the message folder';
 	}//end getName()
@@ -102,6 +103,7 @@ class CopyMessageAttachmentsIntoMessageFolders implements IRepairStep {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		if ($this->appConfig->getValueString(AppIdentity::APP_ID, self::DONE_KEY, '') === self::DONE_VERSION) {
 			return;

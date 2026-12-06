@@ -133,6 +133,7 @@ class CaseRebindService implements CaseRebindServiceInterface {
 	 *
 	 * @spec openspec/specs/zaaktype-versioning/spec.md
 	 */
+	#[\Override]
 	public function mayRebind(string $uid): bool {
 		return $this->gate->mayRebind(uid: $uid);
 	}//end mayRebind()
@@ -154,6 +155,7 @@ class CaseRebindService implements CaseRebindServiceInterface {
 	 * @spec openspec/specs/zaaktype-versioning/spec.md
 	 * @spec openspec/specs/zaaktype-versioning/spec.md
 	 */
+	#[\Override]
 	public function options(string $caseId): array {
 		$case = $this->readCase(caseId: $caseId);
 		$sourceId = $this->store->referenceId(value: ($case['caseType'] ?? ''));
@@ -191,6 +193,7 @@ class CaseRebindService implements CaseRebindServiceInterface {
 	 * @spec openspec/specs/zaaktype-versioning/spec.md
 	 * @spec openspec/specs/zaaktype-versioning/spec.md
 	 */
+	#[\Override]
 	public function preview(
 		string $caseId,
 		string $targetCaseTypeId,
@@ -263,6 +266,7 @@ class CaseRebindService implements CaseRebindServiceInterface {
 	 * @spec openspec/specs/zaaktype-versioning/spec.md
 	 * @spec openspec/specs/zaaktype-versioning/spec.md
 	 */
+	#[\Override]
 	public function rebind(
 		string $caseId,
 		string $targetCaseTypeId,

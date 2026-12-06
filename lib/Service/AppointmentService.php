@@ -90,6 +90,7 @@ class AppointmentService implements AppointmentServiceInterface {
 	 *
 	 * @spec openspec/specs/appointment-booking/spec.md
 	 */
+	#[\Override]
 	public function getTimeslots(string $productId, string $locationId, string $date): array {
 		return $this->getBackend()->getTimeslots($productId, $locationId, $date);
 	}//end getTimeslots()
@@ -104,6 +105,7 @@ class AppointmentService implements AppointmentServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
+	#[\Override]
 	public function bookAppointment(string $caseId, array $data): array {
 		// The keys of Support\CallerIdentity::KEYS, written out to keep this class's coupling down.
 		$data = array_diff_key($data, ['id' => true, 'uuid' => true, '@self' => true]);
@@ -189,6 +191,7 @@ class AppointmentService implements AppointmentServiceInterface {
 	 *
 	 * @spec openspec/specs/authz-bypass-fixes/spec.md
 	 */
+	#[\Override]
 	public function getCaseIdForAppointment(string $appointmentId): ?string {
 		return $this->owningCase->resolve(
 			objectId: $appointmentId,
@@ -206,6 +209,7 @@ class AppointmentService implements AppointmentServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
+	#[\Override]
 	public function cancelAppointment(string $appointmentId): array {
 		$objectService = $this->getObjectService();
 		if ($objectService === null) {
@@ -241,6 +245,7 @@ class AppointmentService implements AppointmentServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
+	#[\Override]
 	public function markNoShow(string $appointmentId): array {
 		$objectService = $this->getObjectService();
 		if ($objectService === null) {
@@ -270,6 +275,7 @@ class AppointmentService implements AppointmentServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
+	#[\Override]
 	public function getAppointmentsForCase(string $caseId): array {
 		$objectService = $this->getObjectService();
 		if ($objectService === null) {
@@ -293,6 +299,7 @@ class AppointmentService implements AppointmentServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
+	#[\Override]
 	public function getAppointmentByToken(string $token): ?array {
 		$objectService = $this->getObjectService();
 		if ($objectService === null) {

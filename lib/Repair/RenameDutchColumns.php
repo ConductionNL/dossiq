@@ -589,6 +589,7 @@ class RenameDutchColumns implements IRepairStep {
 	 *  migration. Pointing this at an existing spec would report conformance to a
 	 *  requirement that says nothing about it.
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Move dossiq data from the Dutch columns to the English ones';
 	}//end getName()
@@ -604,6 +605,7 @@ class RenameDutchColumns implements IRepairStep {
 	 *  migration. Pointing this at an existing spec would report conformance to a
 	 *  requirement that says nothing about it.
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$tables = $this->shardTables();
 		if ($tables === []) {
@@ -628,6 +630,7 @@ class RenameDutchColumns implements IRepairStep {
 	 *
 	 * @return bool True when the move is left alone.
 	 */
+	#[\Override]
 	protected function refusesMove(string $table, ColumnMove $move): bool {
 		if ($this->hasCollision(columns: $move->columns, target: $move->new) === false) {
 			return false;

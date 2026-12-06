@@ -68,6 +68,7 @@ class ZtcTypeNameResolver implements ZtcTypeNameResolverInterface {
 	 *
 	 * @spec openspec/specs/zgw-api-mapping/spec.md
 	 */
+	#[\Override]
 	public function resolveInformatieobjecttype(array $body): void {
 		$iotValue = $body['informatieobjecttype'] ?? '';
 		if ($iotValue === '') {

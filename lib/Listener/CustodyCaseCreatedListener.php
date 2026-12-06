@@ -85,6 +85,7 @@ class CustodyCaseCreatedListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/case-management/spec.md#requirement-case-ownership-is-a-dated-chain-of-holdings-req-cus-01
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$payload = $this->newCase(event: $event);
 		if ($payload === null) {

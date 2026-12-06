@@ -61,6 +61,7 @@ final class PortalWithdrawalTarget implements PortalWithdrawalTargetInterface {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
+	#[\Override]
 	public function refusal(array $withdrawal, array $statuses, array $moves): ?array {
 		$target = $this->text(value: ($withdrawal['targetStatus'] ?? null));
 		if ($target === '' || $statuses === []) {

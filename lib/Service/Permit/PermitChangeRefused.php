@@ -41,6 +41,7 @@ class PermitChangeRefused extends RuntimeException implements PermitChangeRefuse
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
+	#[\Override]
 	public function getReason(): string {
 		return $this->reason;
 	}//end getReason()
@@ -50,6 +51,7 @@ class PermitChangeRefused extends RuntimeException implements PermitChangeRefuse
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
+	#[\Override]
 	public function getDetail(): string {
 		return $this->detail;
 	}//end getDetail()

@@ -105,6 +105,7 @@ class SourceCollectionReturn implements DisclosureDossierReturnInterface {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-decision-notice-says-what-happened
 	 */
+	#[\Override]
 	public function tellTheResident(array $case, string $caseId, string $publicationId): bool {
 		if ($this->decisionNotice === null || (string)($case['wooPublicationUrl'] ?? '') !== '') {
 			return false;
@@ -131,6 +132,7 @@ class SourceCollectionReturn implements DisclosureDossierReturnInterface {
 	 *
 	 * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md#requirement-a-decision-comes-back-to-the-dossier-it-was-asked-from-req-wpi-008
 	 */
+	#[\Override]
 	public function append(array $case, string $publicationId, string $title): bool {
 		$collectionId = trim((string)($case['wooRequest']['collectionId'] ?? ''));
 		$objectService = $this->settingsService->getObjectService();

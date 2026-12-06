@@ -100,6 +100,7 @@ class PinCaseTypesAsViews implements IRepairStep {
 	 *
 	 * @spec openspec/changes/case-type-pins-are-views/specs/case-type-navigation/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Add the case types each user pinned to their menu views';
 	}//end getName()
@@ -113,6 +114,7 @@ class PinCaseTypesAsViews implements IRepairStep {
 	 *
 	 * @spec openspec/changes/case-type-pins-are-views/specs/case-type-navigation/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$this->written = 0;
 		$caseTypes = $this->readCaseTypes(output: $output);

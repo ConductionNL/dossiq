@@ -199,6 +199,7 @@ class RetiredNodeMap implements RetiredNodeMapInterface {
 	 *
 	 * @spec openspec/specs/automatic-actions/spec.md
 	 */
+	#[\Override]
 	public function retiredActionTypes(): array {
 		$types = [];
 		foreach ($this->rows as $nodeType => $row) {

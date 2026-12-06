@@ -88,6 +88,7 @@ class PortalClientWriteListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (method_exists($event, 'getCaseId') === false || method_exists($event, 'getAct') === false) {
 			return;

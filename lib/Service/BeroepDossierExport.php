@@ -83,6 +83,7 @@ class BeroepDossierExport implements BeroepDossierExportInterface {
 	 *
 	 * @spec openspec/specs/bezwaar-beroep-workflow/spec.md
 	 */
+	#[\Override]
 	public function buildPlan(string $caseId): array {
 		$documents = $this->fileCompiler->compile(caseId: $caseId);
 

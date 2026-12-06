@@ -50,6 +50,7 @@ class DocumentJoinHoming implements DocumentJoinHomingInterface {
 	 *
 	 * @spec openspec/specs/document-projection/spec.md
 	 */
+	#[\Override]
 	public function refusal(string $caseUrl): ?string {
 		$caseId = $this->uuidFromUrl(url: $caseUrl);
 		if ($caseId === '') {
@@ -77,6 +78,7 @@ class DocumentJoinHoming implements DocumentJoinHomingInterface {
 	 *
 	 * @spec openspec/specs/document-projection/spec.md
 	 */
+	#[\Override]
 	public function home(string $caseUrl, string $informatieobjectUrl): bool {
 		$caseId = $this->uuidFromUrl(url: $caseUrl);
 		$recordId = $this->uuidFromUrl(url: $informatieobjectUrl);

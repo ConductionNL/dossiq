@@ -60,6 +60,7 @@ class ReadableObjects implements ReadableObjectsInterface {
 	 *
 	 * @spec openspec/specs/authz-bypass-fixes/spec.md
 	 */
+	#[\Override]
 	public function hasCaller(): bool {
 		return $this->userSession->getUser() !== null;
 	}//end hasCaller()
@@ -76,6 +77,7 @@ class ReadableObjects implements ReadableObjectsInterface {
 	 *
 	 * @spec openspec/specs/authz-bypass-fixes/spec.md
 	 */
+	#[\Override]
 	public function findsAsCaller(string $schema, string $id): bool {
 		$id = trim($id);
 		if ($id === '') {
@@ -96,6 +98,7 @@ class ReadableObjects implements ReadableObjectsInterface {
 	 *
 	 * @spec openspec/specs/authz-bypass-fixes/spec.md
 	 */
+	#[\Override]
 	public function readableMasterEntities(array $refs): array {
 		if ($refs === []) {
 			return [];

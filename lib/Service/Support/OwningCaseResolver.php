@@ -107,6 +107,7 @@ class OwningCaseResolver implements OwningCaseResolverInterface {
 	 *
 	 * @spec openspec/specs/authz-bypass-fixes/spec.md
 	 */
+	#[\Override]
 	public function resolveVia(
 		string $objectId,
 		string $schemaKey,

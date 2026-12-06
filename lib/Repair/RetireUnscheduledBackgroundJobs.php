@@ -74,6 +74,7 @@ class RetireUnscheduledBackgroundJobs implements IRepairStep {
 	 *
 	 * @spec openspec/specs/background-jobs/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Remove the Dossiq background jobs that no longer run';
 	}//end getName()
@@ -87,6 +88,7 @@ class RetireUnscheduledBackgroundJobs implements IRepairStep {
 	 *
 	 * @spec openspec/specs/background-jobs/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		foreach (self::RETIRED as $class) {
 			$this->jobList->remove($class);

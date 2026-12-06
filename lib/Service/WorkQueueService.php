@@ -163,6 +163,7 @@ class WorkQueueService implements WorkQueueServiceInterface {
 	 * @spec openspec/specs/werkvoorraad-intelligent-queue/spec.md
 	 * @spec openspec/specs/handler-vervanging-waarneming/spec.md
 	 */
+	#[\Override]
 	public function computeQueue(string $userId, ?DateTimeImmutable $now = null, array $covered = []): array {
 		$now = ($now ?? new DateTimeImmutable());
 
@@ -311,6 +312,7 @@ class WorkQueueService implements WorkQueueServiceInterface {
 	 *
 	 * @spec openspec/specs/werkvoorraad-intelligent-queue/spec.md
 	 */
+	#[\Override]
 	public function computeWorkload(): array {
 		$source = $this->caseSource();
 		if ($source === null) {

@@ -108,6 +108,7 @@ class MigrateRegisterApplicationId implements IRepairStep {
 	 *
 	 * @spec exclude One-shot app-id rename migration; see the class docblock.
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Move the Dossiq register and schemas onto the dossiq application id';
 	}//end getName()
@@ -125,6 +126,7 @@ class MigrateRegisterApplicationId implements IRepairStep {
 	 *
 	 * @spec exclude One-shot app-id rename migration; see the class docblock.
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		if (class_exists(self::MIGRATOR) === false) {
 			// Either OpenRegister is absent, or it predates the migrator. Both

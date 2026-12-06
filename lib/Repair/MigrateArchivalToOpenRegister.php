@@ -133,6 +133,7 @@ class MigrateArchivalToOpenRegister implements IRepairStep {
 	 *
 	 * @spec openspec/specs/archief-edepot-handover/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Migrate Dossiq archival/e-Depot state to OpenRegister';
 	}//end getName()
@@ -146,6 +147,7 @@ class MigrateArchivalToOpenRegister implements IRepairStep {
 	 *
 	 * @spec openspec/specs/archief-edepot-handover/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		if ($this->appConfig->getValueBool(self::APP_ID, self::MARKER_KEY, false) === true) {
 			$output->info('Archival migration already completed — skipping.');

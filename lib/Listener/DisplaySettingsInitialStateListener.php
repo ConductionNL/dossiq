@@ -66,6 +66,7 @@ class DisplaySettingsInitialStateListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/tenant-configuration/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ((new OwnPageRender())->matches(event: $event) === false) {
 			return;

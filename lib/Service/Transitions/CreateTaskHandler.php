@@ -97,6 +97,7 @@ class CreateTaskHandler implements ActionHandlerInterface, CreateTaskHandlerInte
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
+	#[\Override]
 	public function handle(array $actionConfig, array $case, array $transitionContext): ActionResult {
 		try {
 			return $this->create(

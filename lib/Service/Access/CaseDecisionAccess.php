@@ -77,6 +77,7 @@ class CaseDecisionAccess implements CaseDecisionAccessInterface {
 	 *
 	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-decision-on-a-cases-file-is-changed-by-its-decider-or-a-supervisor-of-that-case-req-cra-006
 	 */
+	#[\Override]
 	public function mayChange(string $objectUuid, string $userId): ?bool {
 		$guarded = false;
 		foreach ($this->casesOf(objectUuid: $objectUuid) as $case) {
@@ -112,6 +113,7 @@ class CaseDecisionAccess implements CaseDecisionAccessInterface {
 	 *
 	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-supervisor-of-the-case-sees-a-hidden-decision-on-its-file-req-cra-007
 	 */
+	#[\Override]
 	public function maySee(string $objectUuid, string $userId): bool {
 		return $this->mayChange(objectUuid: $objectUuid, userId: $userId) === true;
 	}//end maySee()

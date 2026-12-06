@@ -84,6 +84,7 @@ class FoldInspectionChecklistTemplates implements IRepairStep {
 	 *
 	 * @spec openspec/changes/inspection-checklists-onto-task/specs/inspection-checklists/spec.md#requirement-inspection-checklist-schema
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Fold Dossiq inspection checklists into the one template schema';
 	}//end getName()
@@ -97,6 +98,7 @@ class FoldInspectionChecklistTemplates implements IRepairStep {
 	 *
 	 * @spec openspec/changes/inspection-checklists-onto-task/specs/inspection-checklists/spec.md#requirement-inspection-checklist-schema
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$objects = $this->settingsService->getObjectService();
 		$register = $this->settingsService->getConfigValue('register');

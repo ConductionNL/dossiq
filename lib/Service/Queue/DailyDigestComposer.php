@@ -75,6 +75,7 @@ class DailyDigestComposer implements DailyDigestComposerInterface {
 	 *
 	 * @spec openspec/specs/my-work/spec.md
 	 */
+	#[\Override]
 	public function compose(string $userId, DateTimeImmutable $now): ?array {
 		$queue = $this->queue->forPerson(userId: $userId, now: $now);
 		$items = $queue['items'];

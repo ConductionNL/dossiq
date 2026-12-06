@@ -103,6 +103,7 @@ class DocumentAccessExceptionRule implements DocumentAccessExceptionRuleInterfac
 	 *
 	 * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-a-document-with-an-exception-is-readable-only-by-its-listed-people-the-cases-handler-and-administrators
 	 */
+	#[\Override]
 	public function handlesACaseOf(IUser $user, string $documentId): bool {
 		$key = $user->getUID() . ':' . $documentId;
 		if (array_key_exists($key, $this->memo) === true) {

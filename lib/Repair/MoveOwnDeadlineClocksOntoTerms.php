@@ -102,6 +102,7 @@ class MoveOwnDeadlineClocksOntoTerms implements IRepairStep {
 	 *
 	 * @spec openspec/changes/one-term-capability/specs/termijn-binding/spec.md#requirement-every-clock-on-a-case-is-a-term-instance-req-term-one-01
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Move open cases that counted their own deadline onto their statutory term';
 	}//end getName()
@@ -115,6 +116,7 @@ class MoveOwnDeadlineClocksOntoTerms implements IRepairStep {
 	 *
 	 * @spec openspec/changes/one-term-capability/specs/termijn-binding/spec.md#requirement-every-clock-on-a-case-is-a-term-instance-req-term-one-01
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$counts = [CaseClockRebind::BOUND => 0, CaseClockRebind::KEPT => 0, CaseClockRebind::UNBOUND => 0, 'moved' => 0];
 		$rebind = new CaseClockRebind(

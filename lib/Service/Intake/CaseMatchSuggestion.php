@@ -81,6 +81,7 @@ class CaseMatchSuggestion implements CaseMatchSuggestionInterface {
 	 *
 	 * @spec openspec/specs/kcc-routing/spec.md
 	 */
+	#[\Override]
 	public function annotate(array $items): array {
 		$found = [];
 		foreach ($items as $index => $item) {
@@ -100,6 +101,7 @@ class CaseMatchSuggestion implements CaseMatchSuggestionInterface {
 	 *
 	 * @spec openspec/specs/kcc-routing/spec.md
 	 */
+	#[\Override]
 	public function narrow(array $items, string $suggestion): array {
 		$wanted = strtoupper(trim($suggestion));
 		if ($wanted !== 'IS NULL' && $wanted !== 'IS NOT NULL') {

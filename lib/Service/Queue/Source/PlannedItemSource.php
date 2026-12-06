@@ -58,6 +58,7 @@ class PlannedItemSource implements QueueSource {
 	 *
 	 * @spec openspec/specs/add-work-queue/spec.md
 	 */
+	#[\Override]
 	public function name(): string {
 		return 'planned-items';
 	}//end name()
@@ -69,6 +70,7 @@ class PlannedItemSource implements QueueSource {
 	 *
 	 * @spec openspec/specs/add-work-queue/spec.md
 	 */
+	#[\Override]
 	public function label(): string {
 		return $this->l10n->t('Planned by you');
 	}//end label()
@@ -80,6 +82,7 @@ class PlannedItemSource implements QueueSource {
 	 *
 	 * @spec openspec/specs/my-work/spec.md
 	 */
+	#[\Override]
 	public function closesWhen(): string {
 		return $this->l10n->t('A planned item leaves when its moment has passed, or when you delete it.');
 	}//end closesWhen()
@@ -91,6 +94,7 @@ class PlannedItemSource implements QueueSource {
 	 *
 	 * @spec openspec/specs/add-work-queue/spec.md
 	 */
+	#[\Override]
 	public function mechanisms(): array {
 		return [];
 	}//end mechanisms()
@@ -104,6 +108,7 @@ class PlannedItemSource implements QueueSource {
 	 *
 	 * @spec openspec/specs/my-work/spec.md
 	 */
+	#[\Override]
 	public function itemsFor(string $userId): array {
 		$items = [];
 		foreach ($this->agenda->upcomingFor(userId: $userId) as $planned) {

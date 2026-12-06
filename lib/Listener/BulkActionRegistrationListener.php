@@ -91,6 +91,7 @@ class BulkActionRegistrationListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (method_exists($event, 'registerAction') === false) {
 			return;

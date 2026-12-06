@@ -58,6 +58,7 @@ class SeedGemachtigdeRoleType implements IRepairStep {
 	 *
 	 * @spec openspec/specs/roles-decisions/spec.md#requirement-every-case-type-offers-a-gemachtigde-role-req-role-009
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Seed the generic Gemachtigde role type every case type offers';
 	}//end getName()
@@ -71,6 +72,7 @@ class SeedGemachtigdeRoleType implements IRepairStep {
 	 *
 	 * @spec openspec/specs/roles-decisions/spec.md#requirement-every-case-type-offers-a-gemachtigde-role-req-role-009
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$result = $this->seeder->seed();
 

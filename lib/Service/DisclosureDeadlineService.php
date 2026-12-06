@@ -147,6 +147,7 @@ class DisclosureDeadlineService implements DisclosureDeadlineServiceInterface {
 	 *
 	 * @spec openspec/specs/woo-case-type/spec.md#requirement-woo-deadline-tracking-and-extension
 	 */
+	#[\Override]
 	public function extendDeadline(string $caseId, string $reason): array {
 		$this->refuseWithoutReason(reason: $reason);
 

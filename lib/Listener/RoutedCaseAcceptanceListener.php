@@ -100,6 +100,7 @@ class RoutedCaseAcceptanceListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/archive/2026-10-10-routing-by-weight-position-and-area/tasks.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		try {
 			$saved = $this->savedObject(event: $event);

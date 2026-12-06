@@ -81,6 +81,7 @@ class AssignOpenCasesTheirCaseTypeTeam implements IRepairStep {
 	 *
 	 * @spec openspec/specs/case-types/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Dossiq: give open cases without a team the handling team of their case type';
 	}//end getName()
@@ -94,6 +95,7 @@ class AssignOpenCasesTheirCaseTypeTeam implements IRepairStep {
 	 *
 	 * @spec openspec/specs/case-types/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$objectService = $this->settingsService->getObjectService();
 		$register = (string)$this->settingsService->getConfigValue('register');

@@ -65,6 +65,7 @@ class CaseNextStatus implements CaseNextStatusInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-task-holds-up-next-status/specs/task-page/spec.md#requirement-a-task-says-which-step-its-case-waits-to-move-to
 	 */
+	#[\Override]
 	public function forCase(string $caseId): ?array {
 		$case = ($this->rows(schema: 'case', filters: ['_ids' => [$caseId], '_limit' => 1])[0] ?? null);
 		if (is_array($case) === false) {

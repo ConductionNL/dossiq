@@ -132,6 +132,7 @@ class DisclosureDocumentAssessmentService implements DocumentAssessmentServiceIn
 	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-reviewer-changes-only-the-records-they-made-req-cra-003
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
+	#[\Override]
 	public function bulkUpsert(string $caseId, array $assessments): array {
 		$tally = $this->batchWriter->write(
 			caseId: $caseId,
@@ -174,6 +175,7 @@ class DisclosureDocumentAssessmentService implements DocumentAssessmentServiceIn
 	 * @spec openspec/changes/archive/2026-06-13-woo-case-type/tasks.md#task-5
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
+	#[\Override]
 	public function getOutstanding(string $caseId): array {
 		return $this->outstandingDocuments->forCase(caseId: $caseId);
 	}//end getOutstanding()
@@ -187,6 +189,7 @@ class DisclosureDocumentAssessmentService implements DocumentAssessmentServiceIn
 	 *
 	 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-answers-every-document-with-its-assessment-req-das-004
 	 */
+	#[\Override]
 	public function getDocumentsUnderReview(string $caseId): array {
 		return $this->outstandingDocuments->underReview(caseId: $caseId);
 	}//end getDocumentsUnderReview()
@@ -223,6 +226,7 @@ class DisclosureDocumentAssessmentService implements DocumentAssessmentServiceIn
 	 * @spec openspec/changes/archive/2026-07-16-woo-llm-anonymisation/tasks.md#task-2-1
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
+	#[\Override]
 	public function findAssessment(string $caseId, string $documentRef): ?array {
 		return $this->records->find(caseId: $caseId, documentRef: $documentRef);
 	}//end findAssessment()

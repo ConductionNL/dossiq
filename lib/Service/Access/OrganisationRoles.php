@@ -73,6 +73,7 @@ class OrganisationRoles implements OrganisationRolesInterface {
 	 *
 	 * @spec openspec/changes/case-type-rights-enforced/specs/case-types/spec.md
 	 */
+	#[\Override]
 	public function allUnscoped(): array {
 		return $this->read(scope: ['_rbac' => false, '_multitenancy' => false]);
 	}//end allUnscoped()

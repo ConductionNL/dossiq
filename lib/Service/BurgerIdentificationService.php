@@ -164,6 +164,7 @@ class BurgerIdentificationService implements BurgerIdentificationServiceInterfac
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-kcc-werkplek-zaaksysteem-bridge/tasks.md#T05
 	 */
+	#[\Override]
 	public function lookupByIdentifier(string $identifier): string {
 		$identifier = trim($identifier);
 		if ($identifier === '') {

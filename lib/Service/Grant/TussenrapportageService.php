@@ -156,6 +156,7 @@ class TussenrapportageService implements TussenrapportageServiceInterface {
 	 *
 	 * @spec openspec/specs/subsidieverlening-keten/spec.md#requirement-req-sub-004-tussenrapportage-as-typed-sub-zaak
 	 */
+	#[\Override]
 	public function createExpected(string $uitvoeringId, array $payload): array {
 		$payload = array_diff_key($payload, CallerIdentity::KEYS);
 		[$objectService, $register, $schema] = $this->resolve();
@@ -193,6 +194,7 @@ class TussenrapportageService implements TussenrapportageServiceInterface {
 	 *
 	 * @spec openspec/specs/subsidieverlening-keten/spec.md#requirement-req-sub-004-tussenrapportage-as-typed-sub-zaak
 	 */
+	#[\Override]
 	public function approveReport(string $reportId, ?string $beoordelingsoordeel = null, ?float $approvedAmount = null): array {
 		return $this->assessed(
 			reportId: $reportId,

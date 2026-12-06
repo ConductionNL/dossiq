@@ -224,6 +224,7 @@ class SubstitutionAuditService implements SubstitutionAuditServiceInterface {
 	 *
 	 * @spec openspec/specs/handler-vervanging-waarneming/spec.md
 	 */
+	#[\Override]
 	public function getActionsForSubstitution(string $substitutionId): array {
 		if ($substitutionId === '') {
 			return [];

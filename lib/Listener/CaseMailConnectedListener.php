@@ -76,6 +76,7 @@ class CaseMailConnectedListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/case-email-integration/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectUpdatedEvent) === false) {
 			return;

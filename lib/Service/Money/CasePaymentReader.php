@@ -111,6 +111,7 @@ class CasePaymentReader implements CasePaymentReaderInterface {
 	 *
 	 * @spec openspec/specs/financial-integration/spec.md#requirement-the-payment-state-is-on-the-case-and-read-from-shillinq-req-fee-02
 	 */
+	#[\Override]
 	public function stateOf(string $caseId): array {
 		$now = $this->time->getDateTime()->format('c');
 

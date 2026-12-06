@@ -83,6 +83,7 @@ class CasePhaseTermListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/termijn-binding/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectUpdatedEvent) === false) {
 			return;

@@ -130,6 +130,7 @@ class StatusTransitionService implements StatusTransitionServiceInterface {
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
+	#[\Override]
 	public function getAvailableTransitions(string $caseId, ?string $userId = null): array {
 		$userId = $this->resolveUserId(explicit: $userId);
 		$case = $this->ledger->load(caseId: $caseId);
@@ -246,6 +247,7 @@ class StatusTransitionService implements StatusTransitionServiceInterface {
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
+	#[\Override]
 	public function execute(
 		string $caseId,
 		string $transitionId,
@@ -560,6 +562,7 @@ class StatusTransitionService implements StatusTransitionServiceInterface {
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
+	#[\Override]
 	public function executeFreeForm(string $caseId, string $toStatusId, ?string $comment, ?string $userId = null): array {
 		$userId = $this->resolveUserId(explicit: $userId);
 		$case = $this->caseForAdmin(caseId: $caseId, userId: $userId);
@@ -711,6 +714,7 @@ class StatusTransitionService implements StatusTransitionServiceInterface {
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
+	#[\Override]
 	public function replay(string $caseId): array {
 		$list = $this->ledger->history(caseId: $caseId);
 		if ($list === null) {
@@ -738,6 +742,7 @@ class StatusTransitionService implements StatusTransitionServiceInterface {
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
+	#[\Override]
 	public function isAdmin(string $userId): bool {
 		return $this->authorizer->isAdmin(userId: $userId);
 	}//end isAdmin()

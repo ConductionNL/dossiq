@@ -71,6 +71,7 @@ class DsoIntakeCheck implements ISetupCheck {
 	 *
 	 * @spec openspec/specs/vth-dso-integration/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return $this->l10n->t('Dossiq DSO intake');
 	}//end getName()
@@ -82,6 +83,7 @@ class DsoIntakeCheck implements ISetupCheck {
 	 *
 	 * @spec openspec/specs/vth-dso-integration/spec.md
 	 */
+	#[\Override]
 	public function getCategory(): string {
 		return 'system';
 	}//end getCategory()
@@ -94,6 +96,7 @@ class DsoIntakeCheck implements ISetupCheck {
 	 * @spec openspec/specs/vth-dso-integration/spec.md
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
+	#[\Override]
 	public function run(): SetupResult {
 		$outcome = new SetupOutcome();
 		$schema = $this->appConfig->getValueString(

@@ -140,6 +140,7 @@ class CaseTypeResolver implements CaseTypeResolverInterface {
 	 *
 	 * @spec openspec/specs/case-types/spec.md
 	 */
+	#[\Override]
 	public function chainFor(string $caseTypeId): array {
 		$chain = [];
 		$seen = [];
@@ -174,6 +175,7 @@ class CaseTypeResolver implements CaseTypeResolverInterface {
 	 *
 	 * @spec openspec/specs/case-types/spec.md
 	 */
+	#[\Override]
 	public function effectiveCaseType(string $caseTypeId): array {
 		$chain = $this->chainFor(caseTypeId: $caseTypeId);
 		if ($chain === []) {
@@ -208,6 +210,7 @@ class CaseTypeResolver implements CaseTypeResolverInterface {
 	 *
 	 * @spec openspec/specs/case-types/spec.md
 	 */
+	#[\Override]
 	public function statusTypesFor(string $caseTypeId): array {
 		return ($this->ownLifecycle(caseTypeId: $caseTypeId) ?? $this->inheritedRows(caseTypeId: $caseTypeId, schemaKey: 'status_type_schema'));
 	}//end statusTypesFor()
@@ -291,6 +294,7 @@ class CaseTypeResolver implements CaseTypeResolverInterface {
 	 *
 	 * @spec openspec/specs/case-types/spec.md
 	 */
+	#[\Override]
 	public function blueprintFor(string $caseTypeId): array {
 		$chain      = $this->chainFor(caseTypeId: $caseTypeId);
 		$properties = $this->propertyDefinitionsFor(caseTypeId: $caseTypeId);
@@ -381,6 +385,7 @@ class CaseTypeResolver implements CaseTypeResolverInterface {
 	 *
 	 * @spec openspec/specs/case-types/spec.md
 	 */
+	#[\Override]
 	public function cycleFor(string $caseTypeId, string $parentCaseTypeId, string $selfTitle = ''): array {
 		if ($this->wouldCycle(caseTypeId: $caseTypeId, parentCaseTypeId: $parentCaseTypeId) === false) {
 			return [];

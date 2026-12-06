@@ -77,6 +77,7 @@ class OutOfOfficeFilter implements InboundMailFilter {
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
+	#[\Override]
 	public function name(): string {
 		return self::NAME;
 	}//end name()
@@ -88,6 +89,7 @@ class OutOfOfficeFilter implements InboundMailFilter {
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
+	#[\Override]
 	public function order(): int {
 		return 40;
 	}//end order()
@@ -101,6 +103,7 @@ class OutOfOfficeFilter implements InboundMailFilter {
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
+	#[\Override]
 	public function decide(InboundMessage $message): FilterVerdict {
 		if ($message->hasHeader(name: 'x-ms-exchange-inbox-rules-loop') === true) {
 			return new FilterVerdict(

@@ -67,6 +67,7 @@ class MigrateCaseTeamsCommand extends Command {
 	 *
 	 * @spec openspec/specs/role-routing-via-or-rbac/spec.md#requirement-existing-cases-move-to-the-group-their-role-names-req-team-03
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'dossiq:teams:migrate')
 			->setDescription(
@@ -90,6 +91,7 @@ class MigrateCaseTeamsCommand extends Command {
 	 *
 	 * @spec openspec/specs/role-routing-via-or-rbac/spec.md#requirement-existing-cases-move-to-the-group-their-role-names-req-team-03
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$dryRun = (bool)$input->getOption('dry-run');
 		$report = $this->migration->run(apply: $dryRun === false);

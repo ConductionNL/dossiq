@@ -73,6 +73,7 @@ class CaseMergedListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/case-management/spec.md#requirement-two-cases-merge-into-one-through-the-platform-req-cm-37
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (method_exists($event, 'getSurvivorUuid') === false
 			|| method_exists($event, 'getMergedFromUuids') === false

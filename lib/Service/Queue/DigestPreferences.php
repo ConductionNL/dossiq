@@ -115,6 +115,7 @@ class DigestPreferences implements DigestPreferencesInterface {
 	 *
 	 * @spec openspec/specs/my-work/spec.md
 	 */
+	#[\Override]
 	public function forUser(string $userId): array {
 		$enabled = true;
 		$hour = self::DEFAULT_HOUR;
@@ -171,6 +172,7 @@ class DigestPreferences implements DigestPreferencesInterface {
 	 *
 	 * @spec openspec/specs/my-work/spec.md
 	 */
+	#[\Override]
 	public function save(string $userId, bool $enabled, int $hour): array {
 		$hour = $this->hourInRange(hour: $hour);
 		$this->routing->setDigestEnabled(userId: $userId, enabled: $enabled);
@@ -194,6 +196,7 @@ class DigestPreferences implements DigestPreferencesInterface {
 	 *
 	 * @spec openspec/specs/my-work/spec.md
 	 */
+	#[\Override]
 	public function isDue(string $userId, int $hour, string $today): bool {
 		$settings = $this->forUser(userId: $userId);
 		if ($settings['enabled'] === false || $settings['hour'] !== $hour) {
@@ -232,6 +235,7 @@ class DigestPreferences implements DigestPreferencesInterface {
 	 *
 	 * @spec openspec/specs/my-work/spec.md
 	 */
+	#[\Override]
 	public function markSent(string $userId, string $today): void {
 		$this->userConfig->setValueString($userId, AppIdentity::APP_ID, self::PREF_LAST_SENT, $today);
 	}//end markSent()

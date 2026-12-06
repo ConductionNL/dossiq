@@ -89,6 +89,7 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 * @spec openspec/specs/case-message-opt-out/spec.md#requirement-digital-post-carries-a-category-to-integriq-req-coo-004
 	 */
+	#[\Override]
 	public function sendMessage(
 		string $caseId,
 		string $bsn,
@@ -286,6 +287,7 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
+	#[\Override]
 	public function recordDeliveryStatus(
 		string $externalMessageId,
 		string $status,
@@ -438,6 +440,7 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
+	#[\Override]
 	public function getMessagesForCase(string $caseId): array {
 		$objectService = $this->getObjectService();
 		if ($objectService === null) {

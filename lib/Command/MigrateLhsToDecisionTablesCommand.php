@@ -67,6 +67,7 @@ class MigrateLhsToDecisionTablesCommand extends Command {
 	 *
 	 * @spec openspec/specs/lhs-decision-table/spec.md
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'dossiq:lhs:migrate-to-decision-tables')
 			->setDescription(
@@ -91,6 +92,7 @@ class MigrateLhsToDecisionTablesCommand extends Command {
 	 *
 	 * @spec openspec/specs/lhs-decision-table/spec.md
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$console = (new MigrationConsole())->writingTo(output: $output, users: $this->userManager);
 		$console->command = 'dossiq:lhs:migrate-to-decision-tables';

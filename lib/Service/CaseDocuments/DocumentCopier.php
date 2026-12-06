@@ -72,6 +72,7 @@ class DocumentCopier implements DocumentCopierInterface {
 	 *
 	 * @spec openspec/specs/documents-copy-to-case/spec.md#requirement-documents-are-copied-to-a-case-the-caller-may-add-to
 	 */
+	#[\Override]
 	public function copyAll(IUser $user, array $ids, string $targetCaseId): array {
 		$results = [];
 		foreach ($ids as $id) {

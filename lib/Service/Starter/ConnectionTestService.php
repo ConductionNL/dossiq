@@ -106,6 +106,7 @@ class ConnectionTestService implements ConnectionTestServiceInterface {
 	 *
 	 * @spec openspec/changes/starter-content-and-templates/specs/admin-settings/spec.md
 	 */
+	#[\Override]
 	public function probe(string $endpoint): array {
 		$result = ($this->untested(endpoint: $endpoint) + ['responseTimeMs' => 0]);
 

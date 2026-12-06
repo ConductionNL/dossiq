@@ -84,6 +84,7 @@ class FormSubmittedListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/leaf-integrations/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$form = $this->call(subject: $event, method: 'getForm');
 		$hash = trim((string)$this->read(subject: $form, key: 'hash'));

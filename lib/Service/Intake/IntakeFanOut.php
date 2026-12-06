@@ -167,6 +167,7 @@ class IntakeFanOut implements IntakeFanOutInterface {
 	 *
 	 * @spec openspec/specs/kcc-routing/spec.md
 	 */
+	#[\Override]
 	public function submit(string $formCaseTypeId, array $submission, string $submissionId): array {
 		$destinations = $this->declaredDestinations(formCaseTypeId: $formCaseTypeId);
 

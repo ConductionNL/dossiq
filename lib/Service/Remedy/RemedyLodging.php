@@ -100,6 +100,7 @@ class RemedyLodging implements RemedyLodgingInterface {
 	 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/remedy-lodging/spec.md#requirement-a-remedy-is-lodged-against-a-decided-case-req-rml-001
 	 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/remedy-lodging/spec.md#requirement-a-lodged-remedy-is-judged-timely-against-the-declared-term-req-rml-002
 	 */
+	#[\Override]
 	public function lodge(string $caseId, array $objection): array {
 		$objectService = $this->requireObjectService();
 		[$register, $caseSchema] = $this->registerAndCaseSchema();

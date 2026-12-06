@@ -78,6 +78,7 @@ class InformatieobjectReader implements InformatieobjectReaderInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T05
 	 */
+	#[\Override]
 	public function loadReadable(string $infoObjectId): array|JSONResponse {
 		try {
 			$doc = $this->fileService->getInformatieobject(infoObjectId: $infoObjectId);
@@ -103,6 +104,7 @@ class InformatieobjectReader implements InformatieobjectReaderInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T05
 	 */
+	#[\Override]
 	public function guardReadable(string $infoObjectId): ?JSONResponse {
 		$result = $this->loadReadable(infoObjectId: $infoObjectId);
 		if ($result instanceof JSONResponse) {
@@ -122,6 +124,7 @@ class InformatieobjectReader implements InformatieobjectReaderInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T05
 	 */
+	#[\Override]
 	public function contentFor(string $uuid, string $fileName): ?string {
 		try {
 			return $this->documentService->getContent(uuid: $uuid, fileName: $fileName);
@@ -142,6 +145,7 @@ class InformatieobjectReader implements InformatieobjectReaderInterface {
 	 *
 	 * @spec openspec/specs/document-zaakdossier/spec.md
 	 */
+	#[\Override]
 	public function withScanVerdicts(array $documents): array {
 		if ($this->verdicts === null) {
 			return $documents;
@@ -169,6 +173,7 @@ class InformatieobjectReader implements InformatieobjectReaderInterface {
 	 *
 	 * @spec openspec/specs/files-review-row-verdict/spec.md#requirement-each-document-row-carries-its-verdict
 	 */
+	#[\Override]
 	public function withReviewVerdicts(string $caseId, array $documents): array {
 		if ($this->reviewVerdicts === null || $documents === []) {
 			return $documents;
@@ -200,6 +205,7 @@ class InformatieobjectReader implements InformatieobjectReaderInterface {
 	 *
 	 * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-the-who-can-see-this-card-shows-the-exception-and-changes-it
 	 */
+	#[\Override]
 	public function withAccessExceptionNames(array $documents): array {
 		if ($this->exceptionNames === null) {
 			return $documents;

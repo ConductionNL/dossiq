@@ -84,6 +84,7 @@ class ForfeitInvoiceRaiser implements ForfeitInvoiceRaiserInterface {
 	 *
 	 * @spec openspec/specs/case-money-is-configuration/spec.md (REQ-DQM-005)
 	 */
+	#[\Override]
 	public function raise(array $action): ?string {
 		$run = $this->forfeitRun(action: $action);
 		if (($run->caseType['forfeitRaisesInvoice'] ?? false) !== true) {

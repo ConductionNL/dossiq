@@ -118,6 +118,7 @@ class SchemaScopeResolver implements SchemaScopeResolverInterface {
 	 *
 	 * @spec openspec/specs/milestone-tracking/spec.md
 	 */
+	#[\Override]
 	public function classify(array $payload, string $configKey, string $slug): string {
 		$candidates = $this->candidates(payload: $payload);
 		if ($candidates === []) {

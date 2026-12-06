@@ -124,6 +124,7 @@ class AdviceTimer implements AdviceTimerInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-21-termijnbewaking-op-engine-timers/tasks.md
 	 */
+	#[\Override]
 	public function sync(array $advice): string {
 		$adviceId = self::idOf(advice: $advice);
 		$status   = (string) ($advice['status'] ?? '');

@@ -87,6 +87,7 @@ class GeneratedDocumentFiler implements GeneratedDocumentFilerInterface {
 	 *
 	 * @spec openspec/specs/flow-nodes-to-their-owners/spec.md
 	 */
+	#[\Override]
 	public function wantsFiling(array $metadata): bool {
 		return trim((string)($metadata[self::TYPE] ?? '')) !== '';
 	}//end wantsFiling()
@@ -106,6 +107,7 @@ class GeneratedDocumentFiler implements GeneratedDocumentFilerInterface {
 	 *
 	 * @spec openspec/specs/flow-nodes-to-their-owners/spec.md
 	 */
+	#[\Override]
 	public function file(string $caseId, int $fileId, string $title, string $mime, array $metadata): array {
 		$type = trim((string)($metadata[self::TYPE] ?? ''));
 		if ($type === '') {

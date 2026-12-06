@@ -247,6 +247,7 @@ class OpenRegisterGrantsGateway implements OpenRegisterGrantsGatewayInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[\Override]
 	public function refusesTheWrite(string $caseId, ?string $userId = null): bool {
 		$provenance = $this->provenanceForCase(
 			caseId: $caseId,

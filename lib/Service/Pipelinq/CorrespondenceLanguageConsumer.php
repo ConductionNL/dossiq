@@ -61,6 +61,7 @@ class CorrespondenceLanguageConsumer implements CorrespondenceLanguageConsumerIn
 	 *
 	 * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-the-language-to-write-to-a-party-in-comes-from-the-resolver-with-its-reason-req-plq-06
 	 */
+	#[\Override]
 	public function forParty(string $partyId): array {
 		$answer = $this->gateway->ask(
 			class: PipelinqGateway::CORRESPONDENCE_LANGUAGE,

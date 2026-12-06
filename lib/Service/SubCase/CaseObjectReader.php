@@ -68,6 +68,7 @@ class CaseObjectReader implements CaseObjectReaderInterface {
 	 *
 	 * @spec openspec/specs/deelzaak-support/spec.md
 	 */
+	#[\Override]
 	public function fetchCaseById(string $caseUuid): ?array {
 		$objectService = $this->objectServiceFor(caseUuid: $caseUuid);
 		if ($objectService === null) {
@@ -129,6 +130,7 @@ class CaseObjectReader implements CaseObjectReaderInterface {
 	 *
 	 * @spec openspec/specs/deelzaak-support/spec.md
 	 */
+	#[\Override]
 	public function loadCaseType(string $caseTypeId): ?array {
 		$objectService = $this->settingsService->getObjectService();
 		if ($objectService === null) {

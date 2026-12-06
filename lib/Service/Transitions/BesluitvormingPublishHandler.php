@@ -67,6 +67,7 @@ class BesluitvormingPublishHandler implements ActionHandlerInterface, Besluitvor
 	 *
 	 * @spec openspec/specs/besluitvorming-workflow/spec.md
 	 */
+	#[\Override]
 	public function handle(array $actionConfig, array $case, array $transitionContext): ActionResult {
 		return $this->published(case: $case, transitionContext: $transitionContext);
 	}//end handle()

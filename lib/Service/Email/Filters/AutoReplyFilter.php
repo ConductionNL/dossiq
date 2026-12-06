@@ -62,6 +62,7 @@ class AutoReplyFilter implements InboundMailFilter {
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
+	#[\Override]
 	public function name(): string {
 		return self::NAME;
 	}//end name()
@@ -73,6 +74,7 @@ class AutoReplyFilter implements InboundMailFilter {
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
+	#[\Override]
 	public function order(): int {
 		return 30;
 	}//end order()
@@ -86,6 +88,7 @@ class AutoReplyFilter implements InboundMailFilter {
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
+	#[\Override]
 	public function decide(InboundMessage $message): FilterVerdict {
 		return $this->autoSubmittedVerdict(message: $message)
 			?? $this->precedenceVerdict(message: $message)

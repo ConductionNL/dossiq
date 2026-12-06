@@ -202,6 +202,7 @@ class TermNotificationService implements TermNotificationServiceInterface {
 	 * @spec openspec/specs/burger-notifications/spec.md#requirement-a-requester-notice-goes-out-through-a-real-channel-or-is-recorded-as-not-sent-req-wrn-001
 	 * @spec openspec/specs/burger-notifications/spec.md#requirement-a-case-type-may-send-its-acknowledgement-by-e-mail-as-well-req-ack-copy-001
 	 */
+	#[\Override]
 	public function sendTermijnNotification(
 		string $type,
 		string $termInstanceId,

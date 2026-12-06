@@ -102,6 +102,7 @@ class CaseCaptureService implements CaseCaptureServiceInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[\Override]
 	public function attachCapture(
 		string $caseId,
 		string $fileName,

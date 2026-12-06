@@ -96,6 +96,7 @@ class CaseReassignmentService implements CaseReassignmentServiceInterface {
 	 *
 	 * @spec openspec/specs/handler-vervanging-waarneming/spec.md
 	 */
+	#[\Override]
 	public function preview(string $fromUser, ?array $filter = null): array {
 		$fromUser = $this->requiredUser(fromUser: $fromUser);
 
@@ -282,6 +283,7 @@ class CaseReassignmentService implements CaseReassignmentServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
+	#[\Override]
 	public function releaseCaseload(
 		string $fromUser,
 		string $toUser,

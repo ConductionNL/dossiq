@@ -120,6 +120,7 @@ class CaseSharingService implements CaseSharingServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
+	#[\Override]
 	public function canUserAccessCase(string $caseId, string $userId): bool {
 		return $this->caseAccess->allowsUserToHandle(caseId: $caseId, userId: $userId);
 	}//end canUserAccessCase()
@@ -144,6 +145,7 @@ class CaseSharingService implements CaseSharingServiceInterface {
 	 *
 	 * @spec openspec/specs/case-share-via-shares-leaf/spec.md#requirement-a-case-share-mints-an-openregister-access-link-req-cal-01
 	 */
+	#[\Override]
 	public function createTokenShare(
 		string $caseId,
 		string $label,
@@ -356,6 +358,7 @@ class CaseSharingService implements CaseSharingServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
+	#[\Override]
 	public function createPartnerShare(string $caseId, string $partnerId, string $permissionLevel, string $createdBy,
 		string $message='', array $fieldExclusions=[]): array {
 		$request = ['caseId' => $caseId, 'partnerId' => $partnerId, 'permissionLevel' => $permissionLevel, 'createdBy' => $createdBy,
@@ -514,6 +517,7 @@ class CaseSharingService implements CaseSharingServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
+	#[\Override]
 	public function getCaseIdForShare(string $shareId): ?string {
 		$store = $this->configuredStore();
 		if ($store === null) {
@@ -565,6 +569,7 @@ class CaseSharingService implements CaseSharingServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
+	#[\Override]
 	public function revokeShare(string $shareId, string $userId): array {
 		$store = $this->configuredStoreOrError();
 		if (is_array($store) === true) {
@@ -627,6 +632,7 @@ class CaseSharingService implements CaseSharingServiceInterface {
 	 * @spec openspec/specs/federated-case-collaboration/spec.md#federated-case-share-is-a-redacted-snapshot-never-the-live-case
 	 * @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/tasks.md
 	 */
+	#[\Override]
 	public function createFederatedShare(
 		string $caseId,
 		string $remoteCloudId,
@@ -662,6 +668,7 @@ class CaseSharingService implements CaseSharingServiceInterface {
 	 *
 	 * @spec openspec/specs/federated-case-collaboration/spec.md#federated-share-revocation-is-immediate-and-single-sourced
 	 */
+	#[\Override]
 	public function revokeFederatedShare(string $shareId, string $userId): array {
 		return $this->federatedShares->revokeFederatedShare(shareId: $shareId, userId: $userId);
 	}//end revokeFederatedShare()
@@ -676,6 +683,7 @@ class CaseSharingService implements CaseSharingServiceInterface {
 	 *
 	 * @spec openspec/specs/federated-case-collaboration/spec.md#federated-share-revocation-is-immediate-and-single-sourced
 	 */
+	#[\Override]
 	public function getCaseIdForFederatedShare(string $shareId): ?string {
 		return $this->federatedShares->getCaseIdForFederatedShare(shareId: $shareId);
 	}//end getCaseIdForFederatedShare()

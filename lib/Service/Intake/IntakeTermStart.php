@@ -131,6 +131,7 @@ class IntakeTermStart implements IntakeTermStartInterface {
 	 *
 	 * @spec openspec/specs/burger-notifications/spec.md#requirement-dossiq-sets-the-receipt-and-start-dates-when-a-case-is-created-req-term-042
 	 */
+	#[\Override]
 	public function stampForCase(array $case): array {
 		$receipt = $this->receiptOf(case: $case);
 		$stamp = $this->stampFor(receivedAt: $receipt['moment']);
@@ -163,6 +164,7 @@ class IntakeTermStart implements IntakeTermStartInterface {
 	 *
 	 * @spec openspec/specs/termijn-binding/spec.md#requirement-the-statutory-term-counts-from-receipt-req-ote-02
 	 */
+	#[\Override]
 	public function termStartFor(array $case): DateTimeImmutable {
 		$stamped = trim((string)($case[self::TERM_STARTS_AT] ?? ''));
 		if ($stamped !== '') {
@@ -198,6 +200,7 @@ class IntakeTermStart implements IntakeTermStartInterface {
 	 *
 	 * @spec openspec/specs/burger-notifications/spec.md#requirement-a-case-records-when-it-arrived-and-when-its-clock-starts-req-term-040
 	 */
+	#[\Override]
 	public function isStamped(array $case): bool {
 		return (trim((string)($case[self::TERM_STARTS_AT] ?? '')) !== '');
 	}//end isStamped()

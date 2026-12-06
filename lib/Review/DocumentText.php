@@ -68,6 +68,7 @@ class DocumentText implements DocumentTextInterface {
 	 *
 	 * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
 	 */
+	#[\Override]
 	public function extracted(array $document): ?string {
 		$fileId = $document['fileId'] ?? null;
 		if (is_numeric($fileId) === false || (int)$fileId <= 0) {

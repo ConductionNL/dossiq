@@ -74,6 +74,7 @@ class JunkRules implements JunkRulesInterface {
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
+	#[\Override]
 	public function rules(): array {
 		$rules = [
 			[

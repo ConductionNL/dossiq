@@ -130,6 +130,7 @@ class PartnerMigrationService implements PartnerMigrationServiceInterface {
 	 *
 	 * @spec openspec/specs/partner-organisations/spec.md
 	 */
+	#[\Override]
 	public function migrate(): array {
 		$summary = self::EMPTY_SUMMARY;
 

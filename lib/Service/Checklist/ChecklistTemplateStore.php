@@ -88,6 +88,7 @@ class ChecklistTemplateStore implements ChecklistTemplateStoreInterface {
 	 *
 	 * @spec openspec/changes/inspection-checklists-onto-task/specs/inspection-checklists/spec.md#requirement-inspection-checklist-schema
 	 */
+	#[\Override]
 	public function all(?string $caseTypeRef = null): array {
 		$objectService = $this->settingsService->getObjectService();
 		if ($objectService === null) {
@@ -142,6 +143,7 @@ class ChecklistTemplateStore implements ChecklistTemplateStoreInterface {
 	 *
 	 * @spec openspec/changes/inspection-checklists-onto-task/specs/inspection-checklists/spec.md#requirement-inspection-checklist-schema
 	 */
+	#[\Override]
 	public function create(array $data): array {
 		$template = $this->mapper->fromFlat(flat: $data);
 		$template['version'] = (int)($data['version'] ?? 1);
@@ -161,6 +163,7 @@ class ChecklistTemplateStore implements ChecklistTemplateStoreInterface {
 	 *
 	 * @spec openspec/changes/inspection-checklists-onto-task/specs/inspection-checklists/spec.md#requirement-inspection-checklist-schema
 	 */
+	#[\Override]
 	public function update(string $id, array $data): array {
 		$template = $this->mapper->fromFlat(flat: $data);
 		$template['version'] = ((int)($data['version'] ?? 1) + 1);
@@ -177,6 +180,7 @@ class ChecklistTemplateStore implements ChecklistTemplateStoreInterface {
 	 *
 	 * @spec openspec/changes/inspection-checklists-onto-task/specs/inspection-checklists/spec.md#requirement-inspection-checklist-schema
 	 */
+	#[\Override]
 	public function delete(string $id): bool {
 		$objectService = $this->settingsService->getObjectService();
 		if ($objectService === null) {

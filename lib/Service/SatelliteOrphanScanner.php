@@ -127,6 +127,7 @@ class SatelliteOrphanScanner implements SatelliteOrphanScannerInterface {
 	 *
 	 * @spec openspec/changes/tenancy-onto-openregister-organisation/tasks.md
 	 */
+	#[\Override]
 	public function reportOrphans(): array {
 		$report = $this->emptyReport();
 

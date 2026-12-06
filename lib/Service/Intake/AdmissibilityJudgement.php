@@ -263,6 +263,7 @@ class AdmissibilityJudgement implements AdmissibilityJudgementInterface {
 	 *
 	 * @spec openspec/specs/besluitvorming-leaf/spec.md#requirement-an-inadmissible-verdict-ends-the-case-at-intake-req-dec-02
 	 */
+	#[\Override]
 	public function judge(string $caseId, string $verdict, string $reason, string $judgedBy): array {
 		$verdict = trim($verdict);
 		$reason = trim($reason);

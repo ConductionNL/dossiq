@@ -100,6 +100,7 @@ class RewriteDisclosurePublicationSummaries implements IRepairStep {
 	 *
 	 * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Rewrite the old "WOO besluit voor zaak <uuid>" summary on Woo decisions and publications';
 	}//end getName()
@@ -114,6 +115,7 @@ class RewriteDisclosurePublicationSummaries implements IRepairStep {
 	 *
 	 * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$objectService = $this->settingsService->getObjectService();
 		if ($objectService === null) {

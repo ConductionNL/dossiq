@@ -142,6 +142,7 @@ class PipelinqGateway implements PipelinqGatewayInterface {
 	 *
 	 * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-one-seam-names-pipelinq-and-an-absent-pipelinq-is-a-different-answer-from-an-empty-one-req-plq-01
 	 */
+	#[\Override]
 	public function isAvailable(): bool {
 		return ($this->service(class: self::CONTACT_MOMENTS, methods: ['list']) !== null);
 	}//end isAvailable()
@@ -286,6 +287,7 @@ class PipelinqGateway implements PipelinqGatewayInterface {
 	 *
 	 * @spec openspec/specs/pipelinq-consumption/spec.md
 	 */
+	#[\Override]
 	public function openTicketsByMasterEntity(array $refs): ?array {
 		$answer = $this->ask(
 			class: self::TICKETS,
@@ -308,6 +310,7 @@ class PipelinqGateway implements PipelinqGatewayInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-party-tickets-all-with-reference/specs/pipelinq-consumption/spec.md#requirement-a-partys-tickets-card-lists-its-handled-tickets-too
 	 */
+	#[\Override]
 	public function ticketsByMasterEntity(array $refs, string $status): ?array {
 		if ($status === 'open') {
 			return $this->openTicketsByMasterEntity(refs: $refs);

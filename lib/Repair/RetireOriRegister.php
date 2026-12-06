@@ -93,6 +93,7 @@ class RetireOriRegister implements IRepairStep {
 	 *
 	 * @spec openspec/specs/ori-removal/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Retire the ORI register once its objects have moved to decidiq';
 	}//end getName()
@@ -106,6 +107,7 @@ class RetireOriRegister implements IRepairStep {
 	 *
 	 * @spec openspec/specs/ori-removal/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$registerId = $this->findRegisterId();
 		if ($registerId === null) {

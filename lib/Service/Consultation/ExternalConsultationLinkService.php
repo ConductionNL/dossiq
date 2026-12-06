@@ -105,6 +105,7 @@ class ExternalConsultationLinkService implements ExternalConsultationLinkService
 	 *
 	 * @spec openspec/specs/case-share-via-shares-leaf/spec.md#requirement-an-external-consultation-rides-the-links-comment-capability-req-cal-03
 	 */
+	#[\Override]
 	public function invite(string $consultationId, string $userId, ?string $password = null): array {
 		[$consultation, $caseId, $body] = $this->invitable(consultationId: $consultationId);
 
@@ -232,6 +233,7 @@ class ExternalConsultationLinkService implements ExternalConsultationLinkService
 	 *
 	 * @spec openspec/specs/case-share-via-shares-leaf/spec.md#requirement-an-external-consultation-rides-the-links-comment-capability-req-cal-03
 	 */
+	#[\Override]
 	public function collect(string $consultationId, string $advice): array {
 		$consultation = $this->consultations->getConsultation(consultationId: $consultationId);
 		if ($consultation === null) {

@@ -81,6 +81,7 @@ class RequesterProjection implements RequesterProjectionInterface {
 	 *
 	 * @spec openspec/specs/initiator-display/spec.md
 	 */
+	#[\Override]
 	public function forRequester(string $uuid): array {
 		$source = $this->requesterSource(uuid: $uuid);
 		if ($source === null) {

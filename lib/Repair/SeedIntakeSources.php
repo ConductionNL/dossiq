@@ -75,6 +75,7 @@ class SeedIntakeSources implements IRepairStep {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Seed dossiq intake channels into the OpenRegister intake-sources register';
 	}//end getName()
@@ -88,6 +89,7 @@ class SeedIntakeSources implements IRepairStep {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		if ($this->settingsService->isOpenRegisterAvailable() === false) {
 			$output->warning('OpenRegister is not installed or enabled. Skipping the intake-source seed.');

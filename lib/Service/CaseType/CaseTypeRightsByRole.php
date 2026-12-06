@@ -105,6 +105,7 @@ class CaseTypeRightsByRole implements CaseTypeRightsByRoleInterface {
 	 * @spec openspec/changes/archive/2026-12-04-case-type-rights-by-role/specs/case-types/spec.md
 	 * @spec openspec/changes/case-type-rights-enforced/specs/case-types/spec.md
 	 */
+	#[\Override]
 	public function rowsFor(string $caseTypeId): ?array {
 		$caseType = $this->resolver->effectiveCaseType(caseTypeId: $caseTypeId);
 		if ($caseType === []) {

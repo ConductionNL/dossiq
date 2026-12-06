@@ -67,6 +67,7 @@ class MigrateAutomaticActionsToFlowsCommand extends Command {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-page-topology-cleanup/tasks.md
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'dossiq:actions:migrate-to-flows')
 			->setDescription(
@@ -90,6 +91,7 @@ class MigrateAutomaticActionsToFlowsCommand extends Command {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-page-topology-cleanup/tasks.md
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$console = (new MigrationConsole())->writingTo(output: $output, users: $this->userManager);
 		$console->command = 'dossiq:actions:migrate-to-flows';

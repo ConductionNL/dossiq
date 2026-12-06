@@ -93,6 +93,7 @@ class RolePermissions implements RolePermissionsInterface {
 	 *
 	 * @spec openspec/specs/admin-data-access/spec.md
 	 */
+	#[\Override]
 	public function forCurrentUser(): array {
 		$user = $this->userSession->getUser();
 		if ($user === null) {

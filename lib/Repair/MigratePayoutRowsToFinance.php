@@ -88,6 +88,7 @@ class MigratePayoutRowsToFinance implements IRepairStep {
 	 *
 	 * @spec openspec/specs/case-money-is-configuration/spec.md (REQ-DQM-004)
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Hand the penalty payouts dossiq kept to the finance app';
 	}//end getName()
@@ -101,6 +102,7 @@ class MigratePayoutRowsToFinance implements IRepairStep {
 	 *
 	 * @spec openspec/specs/case-money-is-configuration/spec.md (REQ-DQM-004)
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$target = $this->payoutTarget();
 		if ($target === null) {

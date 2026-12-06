@@ -192,6 +192,7 @@ class CitizenLookupGuard implements CitizenLookupGuardInterface {
 	 *
 	 * @spec openspec/specs/security-hardening/spec.md#requirement-a-citizen-lookup-answers-only-the-fields-the-caller-may-read-req-sec-cl-1
 	 */
+	#[\Override]
 	public function maySeeSensitiveFields(IUser $user): bool {
 		$uid = $user->getUID();
 		if ($uid === '') {

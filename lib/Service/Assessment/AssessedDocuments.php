@@ -87,6 +87,7 @@ class AssessedDocuments implements AssessedDocumentsInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-answers-every-document-with-its-assessment-req-das-004
 	 */
+	#[\Override]
 	public function forCase(string $caseId): array {
 		$waiting = array_fill_keys(array_column($this->outstanding->forCase(caseId: $caseId)['documents'], 'id'), true);
 		$readable = $this->readableAssessments(caseId: $caseId);

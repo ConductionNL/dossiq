@@ -101,6 +101,7 @@ class OpenWorkloadAgeService implements OpenWorkloadAgeServiceInterface {
 	 *
 	 * @spec openspec/specs/termijn-reporting/spec.md
 	 */
+	#[\Override]
 	public function report(?DateTimeImmutable $now = null): array {
 		$today = ($now ?? new DateTimeImmutable())->setTime(0, 0);
 		$rows = $this->openCases();

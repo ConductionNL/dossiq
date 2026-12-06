@@ -91,6 +91,7 @@ class CaseTaskActions implements CaseTaskActionsInterface {
 	 *
 	 * @spec openspec/specs/task-management/spec.md
 	 */
+	#[\Override]
 	public function engineAnswersClaim(): bool {
 		return $this->engineTasks->supportsClaim();
 	}//end engineAnswersClaim()
@@ -104,6 +105,7 @@ class CaseTaskActions implements CaseTaskActionsInterface {
 	 *
 	 * @spec openspec/specs/task-management/spec.md
 	 */
+	#[\Override]
 	public function find(string $taskId): ?array {
 		return $this->engineTasks->find(taskId: $taskId);
 	}//end find()
@@ -124,6 +126,7 @@ class CaseTaskActions implements CaseTaskActionsInterface {
 	 *
 	 * @spec openspec/specs/task-management/spec.md
 	 */
+	#[\Override]
 	public function claim(string $taskId, string $actor): array {
 		if ($this->engineTasks->claim(taskId: $taskId, actor: $actor) === false) {
 			throw new RuntimeException($this->engineTasks->lastError());
@@ -148,6 +151,7 @@ class CaseTaskActions implements CaseTaskActionsInterface {
 	 *
 	 * @spec openspec/specs/task-management/spec.md
 	 */
+	#[\Override]
 	public function complete(string $taskId, array $data, string $outcome, string $actor): array {
 		$task = $this->engineTasks->find(taskId: $taskId);
 		if ($task === null) {
@@ -244,6 +248,7 @@ class CaseTaskActions implements CaseTaskActionsInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md#requirement-an-action-on-the-case-page-answers-with-a-card-notice
 	 */
+	#[\Override]
 	public function titleOf(array $task): string {
 		$title = trim((string)($task['title'] ?? ''));
 		if ($title === '') {
@@ -269,6 +274,7 @@ class CaseTaskActions implements CaseTaskActionsInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md#requirement-an-action-on-the-case-page-answers-with-a-card-notice
 	 */
+	#[\Override]
 	public function cancel(string $taskId, string $reason, string $actor): array {
 		$reasonOrNull = null;
 		if (trim($reason) !== '') {

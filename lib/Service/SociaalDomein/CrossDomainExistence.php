@@ -119,6 +119,7 @@ class CrossDomainExistence implements CrossDomainExistenceInterface {
 	 *
 	 * @spec openspec/specs/dossiq-sociaal-domein-avg-consent/spec.md#requirement-another-domain-answers-only-that-a-case-exists-req-xdv-01
 	 */
+	#[\Override]
 	public function lookUp(string $bsn, string $ownDomain, string $ground, string $requester): array {
 		$this->assertGround(ground: $ground);
 
@@ -257,6 +258,7 @@ class CrossDomainExistence implements CrossDomainExistenceInterface {
 	 *
 	 * @spec openspec/specs/dossiq-sociaal-domein-avg-consent/spec.md#requirement-the-lookup-requires-a-ground-chosen-first-and-logged-req-xdv-02
 	 */
+	#[\Override]
 	public function lookupsAbout(string $bsn): array {
 		$bsn = trim($bsn);
 		if ($bsn === '') {

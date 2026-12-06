@@ -159,6 +159,7 @@ class PayoutReader implements PayoutReaderInterface {
 	 *
 	 * @spec openspec/specs/case-money-is-configuration/spec.md (REQ-DQM-004)
 	 */
+	#[\Override]
 	public function holds(string $reference): bool {
 		foreach (($this->payouts() ?? []) as $payout) {
 			if ((string)($payout['reference'] ?? '') === $reference) {

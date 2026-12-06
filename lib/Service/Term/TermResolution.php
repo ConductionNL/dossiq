@@ -111,6 +111,7 @@ class TermResolution implements TermResolutionInterface {
 	 * @spec openspec/specs/termijnbewaking-schemas/spec.md#requirement-a-term-resolves-from-the-organisation-the-service-and-the-priority-req-tcf-02
 	 * @spec openspec/specs/complaint-management/spec.md#requirement-a-case-type-can-pick-a-second-statutory-term-req-cmp-ct-03
 	 */
+	#[\Override]
 	public function resolve(string $caseType, array $context, string $kind = TermKind::STATUTORY): ?array {
 		$candidates = $this->ofKind(rows: $this->terms->definitionsFor(caseType: $caseType), kind: $kind);
 		if ($candidates === []) {
@@ -177,6 +178,7 @@ class TermResolution implements TermResolutionInterface {
 	 *
 	 * @spec openspec/specs/termijn-binding/spec.md
 	 */
+	#[\Override]
 	public function plannedDefinitionFor(string $caseType, array $context): ?array {
 		$resolved = $this->resolve(caseType: $caseType, context: $context, kind: TermKind::PLANNED);
 

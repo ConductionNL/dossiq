@@ -112,6 +112,7 @@ class SeedContributedCaseTypes implements IRepairStep {
 	 *
 	 * @spec openspec/specs/case-types/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Add the case types other installed apps contribute';
 	}//end getName()
@@ -130,6 +131,7 @@ class SeedContributedCaseTypes implements IRepairStep {
 	 *
 	 * @spec openspec/specs/case-types/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$this->withSystemIdentity(
 			objectService: $this->settingsService->getObjectService(),

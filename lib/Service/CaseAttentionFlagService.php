@@ -120,6 +120,7 @@ class CaseAttentionFlagService implements CaseAttentionFlagServiceInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[\Override]
 	public function state(string $caseId): array {
 		return $this->describe(caseId: $caseId, case: $this->read(caseId: $caseId));
 	}//end state()
@@ -139,6 +140,7 @@ class CaseAttentionFlagService implements CaseAttentionFlagServiceInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[\Override]
 	public function raise(string $caseId, string $userId, string $reason): array {
 		$reason = $this->requireReason(reason: $reason);
 		$case = $this->read(caseId: $caseId);
@@ -169,6 +171,7 @@ class CaseAttentionFlagService implements CaseAttentionFlagServiceInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[\Override]
 	public function clear(string $caseId, string $userId, string $reason): array {
 		$reason = $this->requireReason(reason: $reason);
 		$case = $this->read(caseId: $caseId);

@@ -154,6 +154,7 @@ class MigrateGrantSchemeToCaseType implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-09-09-subsidieregeling-is-a-casetype/proposal.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Dossiq: migrate subsidieregelingen onto case types';
 	}
@@ -167,6 +168,7 @@ class MigrateGrantSchemeToCaseType implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-09-09-subsidieregeling-is-a-casetype/proposal.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		if ($this->settingsService->isOpenRegisterAvailable() === false) {
 			$output->warning('OpenRegister is not available. Skipping the subsidieregeling migration.');

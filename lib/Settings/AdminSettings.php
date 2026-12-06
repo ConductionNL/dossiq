@@ -102,6 +102,7 @@ class AdminSettings implements IDelegatedSettings {
 	 * @spec openspec/specs/admin-settings/spec.md
 	 * @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end
 	 */
+	#[\Override]
 	public function getForm(): TemplateResponse {
 		$version = $this->appManager->getAppVersion(appId: AppIdentity::APP_ID);
 
@@ -182,6 +183,7 @@ class AdminSettings implements IDelegatedSettings {
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md
 	 */
+	#[\Override]
 	public function getSection(): string {
 		return 'dossiq';
 	}//end getSection()
@@ -193,6 +195,7 @@ class AdminSettings implements IDelegatedSettings {
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md
 	 */
+	#[\Override]
 	public function getPriority(): int {
 		return 10;
 	}//end getPriority()
@@ -204,6 +207,7 @@ class AdminSettings implements IDelegatedSettings {
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md
 	 */
+	#[\Override]
 	public function getName(): ?string {
 		return null;
 	}//end getName()
@@ -219,6 +223,7 @@ class AdminSettings implements IDelegatedSettings {
 	 *
 	 * @spec openspec/changes/archive/2026-12-04-admin-settings-tabs/specs/admin-settings/spec.md#requirement-the-admin-page-is-one-delegated-settings-panel
 	 */
+	#[\Override]
 	public function getAuthorizedAppConfig(): array {
 		return [AppIdentity::APP_ID => self::MAIL_TAB_KEYS];
 	}//end getAuthorizedAppConfig()

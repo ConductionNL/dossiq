@@ -68,6 +68,7 @@ class DateReachedGuard implements GuardEvaluatorInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type
 	 */
+	#[\Override]
 	public function evaluate(array $guardConfig, array $case, string $userId): GuardResult {
 		$field = (string)($guardConfig['field'] ?? '');
 		if ($field === '') {

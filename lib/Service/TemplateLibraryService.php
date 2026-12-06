@@ -94,6 +94,7 @@ class TemplateLibraryService implements TemplateLibraryServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
+	#[\Override]
 	public function listTemplates(): array {
 		$templates = [];
 
@@ -165,6 +166,7 @@ class TemplateLibraryService implements TemplateLibraryServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
+	#[\Override]
 	public function loadTemplate(string $templateId): ?array {
 		foreach ($this->templateFiles() as $file) {
 			$content = file_get_contents($file);
@@ -207,6 +209,7 @@ class TemplateLibraryService implements TemplateLibraryServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
+	#[\Override]
 	public function activateTemplate(string $templateId): array {
 		$template = $this->caseTypeTemplate(templateId: $templateId);
 

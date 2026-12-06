@@ -73,6 +73,7 @@ class CaseTeamAccessListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/case-access-control/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$entity = $this->savedEntity(event: $event);
 		if ($entity === null || $this->isCaseType(entity: $entity) === false) {

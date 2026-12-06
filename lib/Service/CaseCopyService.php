@@ -131,6 +131,7 @@ class CaseCopyService implements CaseCopyServiceInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[\Override]
 	public function copy(string $caseId, array $options = []): array {
 		$context = $this->context() + ['sourceId' => $caseId];
 		$source = $this->requireSource(context: $context, caseId: $caseId);

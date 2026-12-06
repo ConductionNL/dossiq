@@ -122,6 +122,7 @@ class PublicationService implements PublicationServiceInterface {
 	 * @spec openspec/specs/contract-decision-delegation/spec.md
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
+	#[\Override]
 	public function publish(string $caseId, array $payload): array {
 		$channel = (string)($payload['channel'] ?? 'website');
 		if (in_array($channel, self::CHANNELS, true) === false) {

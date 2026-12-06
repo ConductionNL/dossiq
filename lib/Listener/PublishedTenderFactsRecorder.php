@@ -96,6 +96,7 @@ class PublishedTenderFactsRecorder implements IEventListener {
 	 *
 	 * @spec openspec/specs/dossiq-procurement-publication-platform/spec.md#requirement-req-ppp-004
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$entity = $this->noticeOf(event: $event);
 		if ($entity === null) {

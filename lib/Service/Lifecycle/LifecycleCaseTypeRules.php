@@ -84,6 +84,7 @@ class LifecycleCaseTypeRules {
 	 * @spec exclude infrastructure plumbing with no requirement of its own; it is
 	 *   exercised through every rule read in this class
 	 */
+	#[\Override]
 	protected function settings(): SettingsService {
 		return $this->settingsService;
 	}//end settings()

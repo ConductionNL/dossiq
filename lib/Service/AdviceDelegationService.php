@@ -76,6 +76,7 @@ class AdviceDelegationService implements AdviceDelegationServiceInterface {
 	 * @spec openspec/specs/remaining-decision-delegation/spec.md
 	 * @spec openspec/specs/remaining-decision-delegation/spec.md#requirement-req-pdrd-002-delegation-fails-closed-when-decidesk-is-unavailable
 	 */
+	#[\Override]
 	public function raiseAdviceDecision(string $subjectSchema, string $subjectId, array $payload = []): string {
 		return $this->raiseFor(subject: ['subjectSchema' => $subjectSchema, 'subjectId' => $subjectId], payload: $payload);
 	}//end raiseAdviceDecision()

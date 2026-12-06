@@ -141,6 +141,7 @@ class DecisionConcludedListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/archive/2026-09-09-dossiq-delegation-via-events/specs/contract-decision-delegation/spec.md#requirement-req-pdcd-003-the-zgw-besluit-is-materialised-from-the-decisionconcludedevent
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		// Defensive duck-typing: the event class is decidesk's and is optional
 		// at runtime, so guard against any non-conforming dispatch.

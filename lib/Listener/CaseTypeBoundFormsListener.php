@@ -67,6 +67,7 @@ class CaseTypeBoundFormsListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-publishing-a-case-type-must-re-check-the-forms-bound-to-it
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent === true) {
 			$this->refuseWhenAsked(event: $event, entity: $event->getObject());

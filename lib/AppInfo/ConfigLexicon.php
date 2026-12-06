@@ -58,6 +58,7 @@ class ConfigLexicon implements ILexicon {
 	 *
 	 * @spec openspec/specs/workplace/spec.md#requirement-dossiq-words-the-search-field
 	 */
+	#[\Override]
 	public function getStrictness(): Strictness {
 		return Strictness::IGNORE;
 	}//end getStrictness()
@@ -69,6 +70,7 @@ class ConfigLexicon implements ILexicon {
 	 *
 	 * @spec openspec/specs/workplace/spec.md#requirement-dossiq-words-the-search-field
 	 */
+	#[\Override]
 	public function getAppConfigs(): array {
 		return [
 			new Entry(
@@ -87,6 +89,7 @@ class ConfigLexicon implements ILexicon {
 	 *
 	 * @spec openspec/specs/workplace/spec.md#requirement-dossiq-words-the-search-field
 	 */
+	#[\Override]
 	public function getUserConfigs(): array {
 		return [];
 	}//end getUserConfigs()

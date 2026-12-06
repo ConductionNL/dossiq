@@ -96,6 +96,7 @@ class DocumentJoinHomingListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/document-projection/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectCreatedEvent) === false && ($event instanceof ObjectUpdatedEvent) === false) {
 			return;

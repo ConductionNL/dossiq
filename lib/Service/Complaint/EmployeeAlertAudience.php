@@ -94,6 +94,7 @@ class EmployeeAlertAudience implements EmployeeAlertAudienceInterface {
 	 *
 	 * @spec openspec/specs/complaint-management/spec.md#scenario-employee-complaint-threshold-alert
 	 */
+	#[\Override]
 	public function mayReadEmployeeAlerts(string $uid): bool {
 		if ($uid === '') {
 			return false;

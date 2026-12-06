@@ -82,6 +82,7 @@ class CreateDocumentReviews implements IRepairStep {
 	 *
 	 * @spec openspec/specs/document-review/spec.md#requirement-relevance-is-marked-apart-from-the-verdict-and-reported-req-wrt-001
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Mark every assessed document as in scope';
 	}//end getName()
@@ -95,6 +96,7 @@ class CreateDocumentReviews implements IRepairStep {
 	 *
 	 * @spec openspec/specs/document-review/spec.md#requirement-relevance-is-marked-apart-from-the-verdict-and-reported-req-wrt-001
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$objectService = $this->settingsService->getObjectService();
 		$register = $this->settingsService->getConfigValue('register');

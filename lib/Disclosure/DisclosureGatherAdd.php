@@ -102,6 +102,7 @@ class DisclosureGatherAdd implements DisclosureGatherAddInterface {
 	 * @spec openspec/changes/woo-requests-gather-documents-from-sources/specs/woo-case-type/spec.md#requirement-picked-results-become-documents-on-the-case-req-woo-013
 	 * @spec openspec/changes/woo-requests-gather-documents-from-sources/specs/woo-case-type/spec.md#requirement-every-gathered-document-records-where-it-was-found-req-woo-014
 	 */
+	#[\Override]
 	public function addPicks(string $caseId, array $picks, string $terms, IUser $user, array $custodians): array {
 		$results = [];
 		foreach ($picks as $pick) {

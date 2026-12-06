@@ -82,6 +82,7 @@ class FilingFollowUps implements FilingFollowUpsInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
+	#[\Override]
 	public function addSenderAsParty(string $caseId, string $address, string $name): string {
 		$participant = 'mailto:' . strtolower(trim($address));
 		$roles = $this->configuredSource(schemaKey: 'role_schema');
@@ -140,6 +141,7 @@ class FilingFollowUps implements FilingFollowUpsInterface {
 	 *
 	 * @spec openspec/specs/case-email-integration/spec.md
 	 */
+	#[\Override]
 	public function notifyHandler(string $caseId, string $callerId, string $sender, string $subject): string {
 		$case = $this->caseOf(caseId: $caseId);
 		$handler = trim((string)($case['assignee'] ?? ''));

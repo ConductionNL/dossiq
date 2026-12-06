@@ -85,6 +85,7 @@ class UnpaidCaseGate implements UnpaidCaseGateInterface {
 	 *
 	 * @spec openspec/specs/financial-integration/spec.md#requirement-a-case-type-decides-whether-an-unpaid-case-proceeds-req-fee-04
 	 */
+	#[\Override]
 	public function requiresPayment(?array $caseType): bool {
 		if ($caseType === null) {
 			return false;
@@ -104,6 +105,7 @@ class UnpaidCaseGate implements UnpaidCaseGateInterface {
 	 *
 	 * @spec openspec/specs/financial-integration/spec.md#requirement-a-case-type-decides-whether-an-unpaid-case-proceeds-req-fee-04
 	 */
+	#[\Override]
 	public function whyItWaits(array $case, ?array $caseType): string {
 		if ($this->requiresPayment(caseType: $caseType) === false) {
 			return '';

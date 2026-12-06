@@ -75,6 +75,7 @@ class DocumentAccessExceptionWriter implements DocumentAccessExceptionWriterInte
 	 *
 	 * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-a-document-can-carry-an-access-exception-with-a-reason
 	 */
+	#[\Override]
 	public function validated(array $input): array {
 		$users = $this->rule->cleanList(values: (array)($input['users'] ?? []));
 		$groups = $this->rule->cleanList(values: (array)($input['groups'] ?? []));
@@ -116,6 +117,7 @@ class DocumentAccessExceptionWriter implements DocumentAccessExceptionWriterInte
 	 *
 	 * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-a-document-can-carry-an-access-exception-with-a-reason
 	 */
+	#[\Override]
 	public function set(IUser $user, array $record, array $exception): array {
 		$old    = $this->rule->exceptionOf(record: $record);
 		$now    = (new DateTimeImmutable())->format(DATE_ATOM);
@@ -146,6 +148,7 @@ class DocumentAccessExceptionWriter implements DocumentAccessExceptionWriterInte
 	 *
 	 * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-a-document-can-carry-an-access-exception-with-a-reason
 	 */
+	#[\Override]
 	public function remove(IUser $user, array $record, string $reason = ''): bool {
 		$old = $this->rule->exceptionOf(record: $record);
 		if ($old === null) {

@@ -78,6 +78,7 @@ class SendTemplateMessageHandler implements ActionHandlerInterface, SendTemplate
 	 *
 	 * @spec openspec/specs/case-types/spec.md#requirement-rules-are-evaluated-by-the-engines-that-own-the-actions
 	 */
+	#[\Override]
 	public function handle(array $actionConfig, array $case, array $transitionContext): ActionResult {
 		$template = trim((string)($actionConfig['emailTemplate'] ?? ''));
 		$caseId = $this->recipients->assignees->caseId(case: $case);

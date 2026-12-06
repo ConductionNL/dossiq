@@ -121,6 +121,7 @@ class MilestoneService implements MilestoneServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
+	#[\Override]
 	public function getCaseProgressForCase(string $caseId): array {
 		$caseTypeId = $this->repository->findCaseTypeId(caseId: $caseId);
 		if ($caseTypeId === null) {
@@ -140,6 +141,7 @@ class MilestoneService implements MilestoneServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
+	#[\Override]
 	public function getCaseProgress(string $caseId, string $caseTypeId): array {
 		$definitions = $this->getMilestones(caseTypeId: $caseTypeId);
 		if (count($definitions) === 0) {
@@ -265,6 +267,7 @@ class MilestoneService implements MilestoneServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
+	#[\Override]
 	public function markMilestone(
 		string $caseId,
 		string $definitionId,
@@ -346,6 +349,7 @@ class MilestoneService implements MilestoneServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
+	#[\Override]
 	public function reverseMilestone(string $caseId, string $definitionId, string $userId, string $reason): bool {
 		$objectService = $this->requireObjectService();
 

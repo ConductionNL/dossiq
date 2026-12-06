@@ -90,6 +90,7 @@ class SigningConcludedListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/signing-through-filinq/specs/libresign-besluit-signing/spec.md#requirement-a-signing-request-that-ends-unsigned-is-shown-as-not-concluded
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		// `instanceof` autoloads nothing: without filinq it is simply false.
 		if (($event instanceof SigningConcludedEvent) === false || $event->getSourceApp() !== Application::APP_ID) {

@@ -99,6 +99,7 @@ class RecolourShippedStatusTypes implements IRepairStep {
 	 *
 	 * @spec openspec/specs/case-types/spec.md#requirement-a-shipped-status-takes-the-colour-its-boards-draw
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Give the statuses Dossiq ships the colour their boards draw';
 	}//end getName()
@@ -112,6 +113,7 @@ class RecolourShippedStatusTypes implements IRepairStep {
 	 *
 	 * @spec openspec/specs/case-types/spec.md#requirement-a-shipped-status-takes-the-colour-its-boards-draw
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$this->onceOnSchema(output: $output, work: fn (RepairSchema $target) => $this->recolour(target: $target, output: $output));
 	}//end run()

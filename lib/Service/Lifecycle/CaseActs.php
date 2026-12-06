@@ -75,6 +75,7 @@ class CaseActs implements CaseActsInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[\Override]
 	public function finish(string $caseId, string $reason, string $resultTypeId, string $toStatus): array {
 		return $this->endings->finish(
 			caseId: $caseId,
@@ -96,6 +97,7 @@ class CaseActs implements CaseActsInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[\Override]
 	public function abort(string $caseId, string $reason, string $resultTypeId, string $toStatus): array {
 		return $this->endings->abort(
 			caseId: $caseId,
@@ -115,6 +117,7 @@ class CaseActs implements CaseActsInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[\Override]
 	public function archive(string $caseId, string $reason): array {
 		return $this->endings->archive(caseId: $caseId, reason: $reason);
 	}//end archive()
@@ -129,6 +132,7 @@ class CaseActs implements CaseActsInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[\Override]
 	public function unarchive(string $caseId, string $reason): array {
 		return $this->endings->unarchive(caseId: $caseId, reason: $reason);
 	}//end unarchive()
@@ -144,6 +148,7 @@ class CaseActs implements CaseActsInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[\Override]
 	public function hold(string $caseId, string $reason, string $until): array {
 		return $this->holds->hold(caseId: $caseId, reason: $reason, until: $until);
 	}//end hold()
@@ -158,6 +163,7 @@ class CaseActs implements CaseActsInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[\Override]
 	public function releaseHold(string $caseId, string $reason): array {
 		return $this->holds->release(caseId: $caseId, reason: $reason);
 	}//end releaseHold()
@@ -171,6 +177,7 @@ class CaseActs implements CaseActsInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[\Override]
 	public function draft(string $caseId): array {
 		return $this->drafts->begin(caseId: $caseId);
 	}//end draft()
@@ -184,6 +191,7 @@ class CaseActs implements CaseActsInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[\Override]
 	public function promote(string $caseId): array {
 		return $this->drafts->promote(caseId: $caseId);
 	}//end promote()
@@ -198,6 +206,7 @@ class CaseActs implements CaseActsInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[\Override]
 	public function recordIncompleteness(string $caseId, array $fields): array {
 		return $this->incompleteness->record(caseId: $caseId, missing: $fields);
 	}//end recordIncompleteness()

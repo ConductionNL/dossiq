@@ -82,6 +82,7 @@ class PersonNumberLookup implements PersonNumberLookupInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-bsn-exact-lookup/specs/initiator-selection/spec.md#requirement-a-person-is-found-by-bsn-through-a-guarded-recorded-lookup
 	 */
+	#[\Override]
 	public function find(IUser $user, string $bsn): ?array {
 		$bsn = trim($bsn);
 		if ($this->lookups->isAllowed(user: $user) === false) {
@@ -112,6 +113,7 @@ class PersonNumberLookup implements PersonNumberLookupInterface {
 	 *
 	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/brp-register/spec.md#requirement-a-person-or-company-is-looked-up-in-the-live-registry-when-one-is-connected-req-crs-23
 	 */
+	#[\Override]
 	public function findWithRegistry(IUser $user, string $bsn): ?array {
 		$people = $this->find(user: $user, bsn: $bsn);
 		if ($people === null) {

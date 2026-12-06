@@ -80,6 +80,7 @@ class MajorCaseDeclaration implements MajorCaseDeclarationInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[\Override]
 	public function declareMajor(string $caseId, ?string $declaredBy = null): array {
 		$case = $this->cases->read(caseId: $caseId);
 		if ($case === null) {
@@ -183,6 +184,7 @@ class MajorCaseDeclaration implements MajorCaseDeclarationInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[\Override]
 	public function closeMajorChannel(string $caseId): array {
 		$case = $this->cases->read(caseId: $caseId);
 		if ($case === null) {

@@ -73,6 +73,7 @@ class ApprovalGuard implements GuardEvaluatorInterface {
 	 *
 	 * @spec openspec/specs/besluitvorming-leaf/spec.md#requirement-a-case-is-gated-by-the-approval-outcome-decidiq-walks-req-dec-01
 	 */
+	#[\Override]
 	public function evaluate(array $guardConfig, array $case, string $userId): GuardResult {
 		$verdict = $this->gate->verdictFor(
 			case: $case,

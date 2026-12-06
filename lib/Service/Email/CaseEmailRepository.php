@@ -290,6 +290,7 @@ class CaseEmailRepository implements CaseEmailRepositoryInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[\Override]
 	public function recordReceivedEmail(
 		string $caseId,
 		string $from,
@@ -349,6 +350,7 @@ class CaseEmailRepository implements CaseEmailRepositoryInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[\Override]
 	public function findCaseIdByIdentifier(string $identifier): ?string {
 		$objectService = $this->settingsService->getObjectService();
 		if ($objectService === null) {

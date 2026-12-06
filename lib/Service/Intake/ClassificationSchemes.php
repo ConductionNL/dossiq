@@ -114,6 +114,7 @@ class ClassificationSchemes implements ClassificationSchemesInterface {
 	 *
 	 * @spec openspec/specs/semantic-case-intake/spec.md
 	 */
+	#[\Override]
 	public function resolves(string $scheme): bool {
 		$name = trim($scheme);
 		if ($name === '') {
@@ -132,6 +133,7 @@ class ClassificationSchemes implements ClassificationSchemesInterface {
 	 *
 	 * @spec openspec/specs/semantic-case-intake/spec.md
 	 */
+	#[\Override]
 	public function valuesOf(string $scheme): array {
 		$schemes = $this->schemes();
 		$name = trim($scheme);

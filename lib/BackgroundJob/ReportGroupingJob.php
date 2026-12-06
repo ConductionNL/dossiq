@@ -76,6 +76,7 @@ class ReportGroupingJob extends QueuedJob {
 	 *
 	 * @spec openspec/specs/ai-features-on-the-case/spec.md#requirement-identical-reports-collapse-on-the-case-and-dossiq-decides-what-a-group-means-req-aic-04
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$caseId = '';
 		if (is_array($argument) === true) {

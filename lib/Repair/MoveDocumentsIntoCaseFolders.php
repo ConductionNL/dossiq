@@ -94,6 +94,7 @@ class MoveDocumentsIntoCaseFolders implements IRepairStep {
 	 *
 	 * @spec openspec/specs/document-projection/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Move every Dossiq document file into the folder of the case that owns it';
 	}//end getName()
@@ -107,6 +108,7 @@ class MoveDocumentsIntoCaseFolders implements IRepairStep {
 	 *
 	 * @spec openspec/specs/document-projection/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$this->onceWithObjectService(
 			output: $output,

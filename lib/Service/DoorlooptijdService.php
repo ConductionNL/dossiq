@@ -87,6 +87,7 @@ class DoorlooptijdService implements DoorlooptijdServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-doorlooptijd-dashboard/tasks.md#T01
 	 */
+	#[\Override]
 	public function getMetrics(array $params): array {
 		$caseTypeFilter = $this->stringParam(params: $params, key: 'caseType');
 		$period = ($this->stringParam(params: $params, key: 'period') ?? '12m');
@@ -194,6 +195,7 @@ class DoorlooptijdService implements DoorlooptijdServiceInterface {
 	 *
 	 * @spec openspec/specs/doorlooptijd-csv/spec.md#requirement-the-processing-time-figures-download-as-csv
 	 */
+	#[\Override]
 	public function getMonthlyRows(array $params): array {
 		$caseTypeFilter = null;
 		if (isset($params['caseType']) === true && is_string($params['caseType']) === true && $params['caseType'] !== '') {

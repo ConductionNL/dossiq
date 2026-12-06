@@ -160,6 +160,7 @@ class CaseNumberService implements CaseNumberServiceInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[\Override]
 	public function assign(array $case): string {
 		if (trim((string)($case['identifier'] ?? '')) !== '') {
 			return '';

@@ -214,6 +214,7 @@ class CaseTypeVersionWindow implements CaseTypeVersionWindowInterface {
 	 *
 	 * @spec openspec/specs/zaaktype-versioning/spec.md
 	 */
+	#[\Override]
 	public function deprecate(string $caseTypeId): array {
 		$caseType = $this->store->readCaseType(caseTypeId: $caseTypeId);
 

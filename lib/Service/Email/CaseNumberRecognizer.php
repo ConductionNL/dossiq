@@ -111,6 +111,7 @@ class CaseNumberRecognizer implements CaseNumberRecognizerInterface {
 	 *
 	 * @spec openspec/specs/email-case-matching/spec.md
 	 */
+	#[\Override]
 	public function validatePattern(string $pattern): ?string {
 		if (trim($pattern) === '') {
 			return 'The pattern is empty.';

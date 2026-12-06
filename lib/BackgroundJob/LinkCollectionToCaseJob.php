@@ -79,6 +79,7 @@ class LinkCollectionToCaseJob extends QueuedJob {
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-portal-submission-is-made-once/specs/woo-request-intake/spec.md#requirement-the-dossier-is-linked-to-the-case-after-the-case-is-answered-req-psm-002
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		try {
 			$this->serviceAccount->runAs(operation: fn () => $this->link(argument: (array)$argument));

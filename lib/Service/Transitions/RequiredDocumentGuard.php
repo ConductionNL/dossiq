@@ -56,6 +56,7 @@ class RequiredDocumentGuard implements GuardEvaluatorInterface {
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
+	#[\Override]
 	public function evaluate(array $guardConfig, array $case, string $userId): GuardResult {
 		$required = (string)($guardConfig['documentType'] ?? '');
 		if ($required === '') {

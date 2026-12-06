@@ -118,6 +118,7 @@ class ConnectedSystemCaseWriter implements ConnectedSystemCaseWriterInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-stuf-writes-through-integriq/specs/stuf-integration/spec.md#requirement-a-connected-system-writes-as-the-service-account
 	 */
+	#[\Override]
 	public function carryOut(array $operation, array $connection, string $system): array {
 		if (($connection['acceptsWrites'] ?? false) !== true || $system === '') {
 			return self::refusal(kind: self::FORBIDDEN, reason: 'Deze koppeling neemt geen wijzigingen aan.');

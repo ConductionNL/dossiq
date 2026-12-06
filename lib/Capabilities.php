@@ -43,6 +43,7 @@ class Capabilities implements ICapability {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-inspection-conflict-card/tasks.md
 	 */
+	#[\Override]
 	public function getCapabilities(): array {
 		return [
 			'dossiq' => [

@@ -74,6 +74,24 @@
         <file name="tests/Stubs/AppHost/Observability/MetricsEngine.php" />
     </stubs>
     <issueHandlers>
+        <MissingOverrideAttribute>
+            <errorLevel type="suppress">
+                <!-- These classes implement or extend an OpenRegister class.
+                     #[\Override] is checked when PHP links the class, so a
+                     method our stubs or a newer OpenRegister declare and the
+                     installed OpenRegister lacks would stop the class from
+                     loading at all. Every other override carries the attribute. -->
+                <file name="lib/BulkAction/LifecycleCasesAction.php"/>
+                <file name="lib/BulkAction/MoveCaseTypeVersionAction.php"/>
+                <file name="lib/BulkAction/ReassignCasesAction.php"/>
+                <file name="lib/BulkAction/SetCaseAttributeAction.php"/>
+                <file name="lib/BulkAction/TransitionCasesAction.php"/>
+                <file name="lib/Controller/HealthController.php"/>
+                <file name="lib/Controller/MetricsController.php"/>
+                <file name="lib/Lifecycle/CaseActionProvider.php"/>
+                <file name="lib/Mcp/DossiqScannableServices.php"/>
+            </errorLevel>
+        </MissingOverrideAttribute>
         <UndefinedDocblockClass errorLevel="suppress"/>
         <UndefinedClass>
             <errorLevel type="suppress">

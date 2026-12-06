@@ -57,6 +57,7 @@ class BackgroundServiceAccountCheck implements ISetupCheck {
 	 *
 	 * @spec openspec/specs/termijn-pause-extension/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return $this->l10n->t('Dossiq background service account');
 	}//end getName()
@@ -68,6 +69,7 @@ class BackgroundServiceAccountCheck implements ISetupCheck {
 	 *
 	 * @spec openspec/specs/termijn-pause-extension/spec.md
 	 */
+	#[\Override]
 	public function getCategory(): string {
 		return 'system';
 	}//end getCategory()
@@ -80,6 +82,7 @@ class BackgroundServiceAccountCheck implements ISetupCheck {
 	 * @spec openspec/specs/termijn-pause-extension/spec.md
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
+	#[\Override]
 	public function run(): SetupResult {
 		$outcome = new SetupOutcome();
 		$status = $this->serviceAccount->status();

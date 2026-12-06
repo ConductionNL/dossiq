@@ -89,6 +89,7 @@ class MandaatImportService implements MandaatImportServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-mandaat-matrix-04-decidesk-import/tasks.md
 	 */
+	#[\Override]
 	public function importFromCsv(string $decisionNumber, string $decisionName, string $decideskUuid, string $csvContents): array {
 		$rows = $this->parsedRows(csvContents: $csvContents);
 
@@ -432,6 +433,7 @@ class MandaatImportService implements MandaatImportServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-mandaat-matrix-04-decidesk-import/tasks.md
 	 */
+	#[\Override]
 	public function approveImport(string $decisionId): array {
 		$run = new MandateApproval();
 		$run->context = $this->repository->resolveApprovalContext();

@@ -71,6 +71,7 @@ class SeedDeadlineMonitoringData implements IRepairStep {
 	 *
 	 * @spec openspec/specs/termijnbewaking-schemas/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Seed demo TermijnDefinities for Dossiq termijnbewaking';
 	}//end getName()
@@ -84,6 +85,7 @@ class SeedDeadlineMonitoringData implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-01-schemas-and-seed/tasks.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$output->info('Seeding termijnbewaking definitions...');
 

@@ -67,6 +67,7 @@ class MigrateWorkflowDefinitionsToFlowsCommand extends Command {
 	 *
 	 * @spec openspec/specs/workflow-definitions-to-flow/spec.md
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'dossiq:workflows:migrate-to-flows')
 			->setDescription(
@@ -89,6 +90,7 @@ class MigrateWorkflowDefinitionsToFlowsCommand extends Command {
 	 *
 	 * @spec openspec/specs/workflow-definitions-to-flow/spec.md
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$console = (new MigrationConsole())->writingTo(output: $output, users: $this->userManager);
 		$console->command = 'dossiq:workflows:migrate-to-flows';

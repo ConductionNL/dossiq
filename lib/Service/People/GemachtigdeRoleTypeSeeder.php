@@ -111,6 +111,7 @@ class GemachtigdeRoleTypeSeeder implements GemachtigdeRoleTypeSeederInterface {
 	 *
 	 * @spec openspec/specs/roles-decisions/spec.md#requirement-every-case-type-offers-a-gemachtigde-role-req-role-009
 	 */
+	#[\Override]
 	public function seed(): array {
 		$nothing = $this->nothingDone();
 

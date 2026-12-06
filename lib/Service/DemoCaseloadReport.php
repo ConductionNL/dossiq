@@ -78,6 +78,7 @@ class DemoCaseloadReport implements DemoCaseloadReportInterface {
 	 *
 	 * @spec openspec/specs/dossiq-app-scaffold/spec.md
 	 */
+	#[\Override]
 	public function buckets(?DateTimeImmutable $now = null): array {
 		$now = ($now ?? new DateTimeImmutable('today'));
 		$objectService = $this->gateway->objectService();
