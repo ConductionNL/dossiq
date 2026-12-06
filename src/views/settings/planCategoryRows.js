@@ -7,7 +7,7 @@
  * in words, and the demand in hours the categories ask, counted as
  * SupervisionPlanProgress::demandOf() counts it on the plan page.
  *
- * @spec openspec/changes/supervision-plan-page/specs/vth-module/spec.md#requirement-the-supervision-plan-has-a-page-of-its-own
+ * @spec openspec/specs/vth-module/spec.md#requirement-the-supervision-plan-has-a-page-of-its-own
  */
 
 /**

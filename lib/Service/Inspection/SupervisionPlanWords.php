@@ -25,7 +25,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+ * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-4
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use OCP\IL10N;
 /**
  * Word the plan's figures: its header line and its risk profiles' next visits.
  *
- * @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+ * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-4
  */
 final class SupervisionPlanWords {
 
@@ -57,7 +57,7 @@ final class SupervisionPlanWords {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-4
 	 */
 	public function __construct(
 		private readonly IL10N $l10n,
@@ -74,7 +74,7 @@ final class SupervisionPlanWords {
 	 *
 	 * @return array<string, mixed> The answer with both added.
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-4
 	 */
 	public function wordFigures(array $figures, ?DateTimeImmutable $today=null): array {
 		$next = new SupervisionNextVisitWords(l10n: $this->l10n, words: $this->words);
@@ -97,7 +97,7 @@ final class SupervisionPlanWords {
 	 *
 	 * @return string The line; '' for a plan without categories.
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-4
 	 */
 	public function lineOf(array $figures, DateTimeImmutable $today): string {
 		$names = [];

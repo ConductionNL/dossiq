@@ -30,7 +30,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/supervision-plan-page/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-3
  */
 
 declare(strict_types=1);
@@ -44,7 +44,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
 /**
  * Propose dates per category from risk frequency and capacity.
  *
- * @spec openspec/changes/supervision-plan-page/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-3
  */
 final class SupervisionScheduleProposal {
 
@@ -61,7 +61,7 @@ final class SupervisionScheduleProposal {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-3
 	 */
 	public function __construct(
 		private readonly SupervisionPlanProgress $progress,
@@ -79,7 +79,7 @@ final class SupervisionScheduleProposal {
 	 *
 	 * @return array<string, mixed> The dates per category, the hours asked and available, and whether anything was cut.
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-3
 	 */
 	public function propose(array $plan, array $categories, string $from=''): array {
 		$start    = $this->firstDay(from: $from);
@@ -171,7 +171,7 @@ final class SupervisionScheduleProposal {
 	 * @return array<string, mixed> The category's proposal, with its first and last visit date ('' when none) so a
 	 *                              table row can say the span without reading the visits.
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-3
 	 */
 	private function categoryProposal(array $category, float $share, array $workdays): array {
 		$visits = [];

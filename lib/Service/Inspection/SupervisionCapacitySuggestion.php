@@ -23,7 +23,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+ * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-4
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ namespace OCA\Dossiq\Service\Inspection;
 /**
  * Propose how many low-risk inspections to move to next year so the plan fits its capacity.
  *
- * @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+ * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-4
  */
 final class SupervisionCapacitySuggestion {
 
@@ -53,7 +53,7 @@ final class SupervisionCapacitySuggestion {
 	 *
 	 * @return list<array{move: int, toYear: int, capacityHours: float, shortHours: float}> The proposal.
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-4
 	 */
 	public function suggest(array $categories, float $capacity, float $demand, int $year): array {
 		$short = ($demand - $capacity);

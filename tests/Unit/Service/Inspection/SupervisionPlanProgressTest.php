@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/supervision-plan-page/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-1
  */
 
 declare(strict_types=1);
@@ -199,7 +199,7 @@ class SupervisionPlanProgressTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-2
 	 */
 	public function testTheRiskFrequencyRows(): void {
 		$figures = (new SupervisionPlanProgress())->measure(plan: ['year' => 2026], categories: $this->categories(), inspections: []);
@@ -226,7 +226,7 @@ class SupervisionPlanProgressTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-4
 	 */
 	public function testTheFrequencyPerRiskProfile(): void {
 		$categories = [
@@ -262,7 +262,7 @@ class SupervisionPlanProgressTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-4
 	 */
 	public function testACategoryCountsItsInspectors(): void {
 		$inspections = [
@@ -283,7 +283,7 @@ class SupervisionPlanProgressTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-4
 	 */
 	public function testTheTilesReadTheCurrentQuarter(): void {
 		$inspections = array_merge(
@@ -326,7 +326,7 @@ class SupervisionPlanProgressTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-4
 	 */
 	public function testTheForecastSaysWhereThePaceEnds(): void {
 		$inspections = array_merge(

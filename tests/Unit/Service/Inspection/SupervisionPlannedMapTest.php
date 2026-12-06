@@ -4,7 +4,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/supervision-plan-page/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-2
  */
 
 declare(strict_types=1);
@@ -18,7 +18,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The coming month's planned inspections, numbered and placed at their case's address from the BAG.
  *
- * @spec openspec/changes/supervision-plan-page/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-2
  */
 class SupervisionPlannedMapTest extends TestCase {
 

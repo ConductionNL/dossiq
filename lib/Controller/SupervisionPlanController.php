@@ -21,7 +21,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/supervision-plan-page/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-1
  */
 
 declare(strict_types=1);
@@ -50,7 +50,7 @@ use OCP\IRequest;
  *
  * @psalm-suppress UnusedClass
  *
- * @spec openspec/changes/supervision-plan-page/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-1
  */
 class SupervisionPlanController extends Controller {
 
@@ -76,7 +76,7 @@ class SupervisionPlanController extends Controller {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-1
 	 */
 	public function __construct(
 		IRequest $request,
@@ -102,8 +102,8 @@ class SupervisionPlanController extends Controller {
 	 *
 	 * @return JSONResponse The figures, or the refusal.
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-1
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-4
 	 */
 	#[NoAdminRequired]
 	public function progress(string $id): JSONResponse {
@@ -137,9 +137,9 @@ class SupervisionPlanController extends Controller {
 	 *
 	 * @return JSONResponse|DataDownloadResponse The figures, their CSV, or the refusal.
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-2
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-3
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-4
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -172,7 +172,7 @@ class SupervisionPlanController extends Controller {
 	 *
 	 * @return JSONResponse The proposal, or the refusal.
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-3
 	 */
 	#[NoAdminRequired]
 	public function scheduleProposal(string $id): JSONResponse {
@@ -203,8 +203,8 @@ class SupervisionPlanController extends Controller {
 	 *
 	 * @return JSONResponse|DataDownloadResponse The proposal, its CSV, or the refusal.
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-3
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-4
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -237,7 +237,7 @@ class SupervisionPlanController extends Controller {
 	 *
 	 * @return JSONResponse A FeatureCollection with `month`, `total`, `placed`, `clusters` (worded) and `unplaced`, or the refusal.
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-2
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -295,7 +295,7 @@ class SupervisionPlanController extends Controller {
 	 *
 	 * @return string SupervisionPlanProgress::QUARTER or ::YEAR.
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-4
 	 */
 	private function periodAsked(): string {
 		if (strtolower((string)$this->request->getParam('period', '')) === SupervisionPlanProgress::QUARTER) {
@@ -310,7 +310,7 @@ class SupervisionPlanController extends Controller {
 	 *
 	 * @return bool True for `format=csv`.
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-4
 	 */
 	private function wantsCsv(): bool {
 		return strtolower((string)$this->request->getParam('format', 'json')) === 'csv';
@@ -324,7 +324,7 @@ class SupervisionPlanController extends Controller {
 	 *
 	 * @return DataDownloadResponse The download.
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-4
 	 */
 	private function progressCsv(array $figures, string $year): DataDownloadResponse {
 		$rows = [];
@@ -374,7 +374,7 @@ class SupervisionPlanController extends Controller {
 	 *
 	 * @return DataDownloadResponse The download.
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-4
 	 */
 	private function proposalCsv(array $proposal, string $year): DataDownloadResponse {
 		$rows = [];
@@ -406,7 +406,7 @@ class SupervisionPlanController extends Controller {
 	 *
 	 * @return DataDownloadResponse The download.
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-4
 	 */
 	private function download(array $header, array $rows, string $name): DataDownloadResponse {
 		return new DataDownloadResponse("\u{FEFF}".$this->csv->document(header: $header, rows: $rows), $name, 'text/csv; charset=utf-8');
@@ -419,7 +419,7 @@ class SupervisionPlanController extends Controller {
 	 *
 	 * @return array<string, mixed> The reader's answer: `status`, and `id` when found.
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-3
 	 */
 	private function planOfYear(string $year): array {
 		if (preg_match('/^\d{4}$/', $year) !== 1) {
