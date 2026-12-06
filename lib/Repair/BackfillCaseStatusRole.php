@@ -48,6 +48,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Repair;
 
+use Override;
+
 /**
  * Backfill `statusRole` on the cases that exist.
  *
@@ -62,7 +64,7 @@ class BackfillCaseStatusRole extends BackfillReferencedCaseValue {
 	 *
 	 * @spec openspec/specs/case-management/spec.md#REQ-CM-77
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): string {
 		return 'Give existing cases the role of the status they sit in (statusRole)';
 	}//end getName()
@@ -86,7 +88,7 @@ class BackfillCaseStatusRole extends BackfillReferencedCaseValue {
 	 *
 	 * @return string The field.
 	 */
-	#[\Override]
+	#[Override]
 	protected function field(): string {
 		return 'statusRole';
 	}//end field()
@@ -96,7 +98,7 @@ class BackfillCaseStatusRole extends BackfillReferencedCaseValue {
 	 *
 	 * @return string The reference field.
 	 */
-	#[\Override]
+	#[Override]
 	protected function referenceField(): string {
 		return 'status';
 	}//end referenceField()
@@ -106,7 +108,7 @@ class BackfillCaseStatusRole extends BackfillReferencedCaseValue {
 	 *
 	 * @return string The config key.
 	 */
-	#[\Override]
+	#[Override]
 	protected function targetSchemaKey(): string {
 		return 'status_type_schema';
 	}//end targetSchemaKey()
@@ -116,7 +118,7 @@ class BackfillCaseStatusRole extends BackfillReferencedCaseValue {
 	 *
 	 * @return string The property.
 	 */
-	#[\Override]
+	#[Override]
 	protected function targetProperty(): string {
 		return 'role';
 	}//end targetProperty()
@@ -126,7 +128,7 @@ class BackfillCaseStatusRole extends BackfillReferencedCaseValue {
 	 *
 	 * @return string The words.
 	 */
-	#[\Override]
+	#[Override]
 	protected function missingWhat(): string {
 		return 'a role';
 	}//end missingWhat()
@@ -136,7 +138,7 @@ class BackfillCaseStatusRole extends BackfillReferencedCaseValue {
 	 *
 	 * @return string The words.
 	 */
-	#[\Override]
+	#[Override]
 	protected function schemasWhat(): string {
 		return 'the case or status type schema';
 	}//end schemasWhat()

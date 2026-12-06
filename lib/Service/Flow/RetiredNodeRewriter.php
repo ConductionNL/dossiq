@@ -42,6 +42,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Flow;
 
 use OCA\Dossiq\Kernel\Contracts\RetiredNodeRewriterInterface;
+use Override;
 
 /**
  * Applies {@see RetiredNodeMap} to a flow's nodes and edges.
@@ -91,7 +92,7 @@ class RetiredNodeRewriter implements RetiredNodeRewriterInterface {
 	 *
 	 * @spec openspec/specs/automatic-actions/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function rewrite(array $nodes, array $edges): array {
 		$run = new NodeRewrite();
 		$run->edges = $edges;

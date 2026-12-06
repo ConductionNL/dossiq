@@ -41,6 +41,7 @@ use OCP\App\IAppManager;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Mandate-matrix authorisation guard for tenant actions.
@@ -123,7 +124,7 @@ class TenantAuthenticationService implements TenantAuthenticationServiceInterfac
 	 * @spec openspec/specs/tenant-mandate/spec.md#requirement-mandate-matrix-validation-per-action-req-002-d-req-006-d
 	 * @spec openspec/specs/quality-gates/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function validateMandateMatrix(string $tenantId, string $userId, string $action): array {
 		return $this->failClosedDecision(tenantId: $tenantId, request: ['userId' => $userId, 'action' => $action]);
 	}//end validateMandateMatrix()

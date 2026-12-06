@@ -49,6 +49,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\Security\ISecureRandom;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Appends a published Woo decision to its source dossier, once.
@@ -105,7 +106,7 @@ class SourceCollectionReturn implements DisclosureDossierReturnInterface {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-decision-notice-says-what-happened
 	 */
-	#[\Override]
+	#[Override]
 	public function tellTheResident(array $case, string $caseId, string $publicationId): bool {
 		if ($this->decisionNotice === null || (string)($case['wooPublicationUrl'] ?? '') !== '') {
 			return false;
@@ -132,7 +133,7 @@ class SourceCollectionReturn implements DisclosureDossierReturnInterface {
 	 *
 	 * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md#requirement-a-decision-comes-back-to-the-dossier-it-was-asked-from-req-wpi-008
 	 */
-	#[\Override]
+	#[Override]
 	public function append(array $case, string $publicationId, string $title): bool {
 		$collectionId = trim((string)($case['wooRequest']['collectionId'] ?? ''));
 		$objectService = $this->settingsService->getObjectService();

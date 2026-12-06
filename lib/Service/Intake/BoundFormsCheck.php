@@ -35,6 +35,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Judge the forms bound to a case type, and apply the outcome.
@@ -91,7 +92,7 @@ class BoundFormsCheck implements BoundFormsCheckInterface {
 	 *
 	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-publishing-a-case-type-must-re-check-the-forms-bound-to-it
 	 */
-	#[\Override]
+	#[Override]
 	public function isCaseType(array $object): bool {
 		$expected = $this->settingsService->getConfigValue('case_type_schema');
 		$self = ($object['@self'] ?? []);
@@ -122,7 +123,7 @@ class BoundFormsCheck implements BoundFormsCheckInterface {
 	 *
 	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-publishing-a-case-type-must-re-check-the-forms-bound-to-it
 	 */
-	#[\Override]
+	#[Override]
 	public function assess(array $caseType): array {
 		$assessment = ['refused' => false, 'schema' => '', 'affected' => []];
 		if (($caseType['isDraft'] ?? false) === true) {
@@ -239,7 +240,7 @@ class BoundFormsCheck implements BoundFormsCheckInterface {
 	 *
 	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-publishing-a-case-type-must-re-check-the-forms-bound-to-it
 	 */
-	#[\Override]
+	#[Override]
 	public function apply(array $assessment): array {
 		if (($assessment['affected'] ?? []) === []) {
 			return [];
@@ -272,7 +273,7 @@ class BoundFormsCheck implements BoundFormsCheckInterface {
 	 *
 	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-publishing-a-case-type-must-re-check-the-forms-bound-to-it
 	 */
-	#[\Override]
+	#[Override]
 	public function sentenceFor(array $assessment): string {
 		$parts = [];
 		foreach (($assessment['affected'] ?? []) as $entry) {
@@ -297,7 +298,7 @@ class BoundFormsCheck implements BoundFormsCheckInterface {
 	 *
 	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-publishing-a-case-type-must-re-check-the-forms-bound-to-it
 	 */
-	#[\Override]
+	#[Override]
 	public function listed(array $assessment): array {
 		return array_map(
 			static fn (array $entry): array => array_diff_key($entry, ['form' => true]),
@@ -314,7 +315,7 @@ class BoundFormsCheck implements BoundFormsCheckInterface {
 	 *
 	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-publishing-a-case-type-must-re-check-the-forms-bound-to-it
 	 */
-	#[\Override]
+	#[Override]
 	public function namesOf(array $caseType): array {
 		$self = ($caseType['@self'] ?? []);
 		$candidates = [($caseType['id'] ?? ''), ($caseType['uuid'] ?? ''), ($caseType['slug'] ?? '')];

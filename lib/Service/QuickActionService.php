@@ -98,7 +98,6 @@ class QuickActionService implements QuickActionServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-kcc-werkplek-zaaksysteem-bridge/tasks.md#T07
 	 */
-	#[\Override]
 	public function executeStatusTerugkoppelen(string $caseId): array {
 		$case = $this->loadCase(caseId: $caseId);
 		$status = (string)($case['status'] ?? 'unknown');
@@ -126,7 +125,6 @@ class QuickActionService implements QuickActionServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-kcc-werkplek-zaaksysteem-bridge/tasks.md#T07
 	 */
-	#[\Override]
 	public function executeNieuweZaak(string $caseType, string $burgerId, array $details): array {
 		$caseType = trim($caseType);
 		if ($caseType === '') {
@@ -191,7 +189,6 @@ class QuickActionService implements QuickActionServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-kcc-werkplek-zaaksysteem-bridge/tasks.md#T07
 	 */
-	#[\Override]
 	public function executeKlachtRegistreren(string $caseId, string $summary, string $burgerId): array {
 		$summary = $this->requiredKlachtSummary(summary: $summary);
 

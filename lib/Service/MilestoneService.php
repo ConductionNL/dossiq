@@ -38,6 +38,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use Override;
 
 /**
  * Service for milestone tracking and progress calculation.
@@ -121,7 +122,7 @@ class MilestoneService implements MilestoneServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
-	#[\Override]
+	#[Override]
 	public function getCaseProgressForCase(string $caseId): array {
 		$caseTypeId = $this->repository->findCaseTypeId(caseId: $caseId);
 		if ($caseTypeId === null) {
@@ -141,7 +142,7 @@ class MilestoneService implements MilestoneServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
-	#[\Override]
+	#[Override]
 	public function getCaseProgress(string $caseId, string $caseTypeId): array {
 		$definitions = $this->getMilestones(caseTypeId: $caseTypeId);
 		if (count($definitions) === 0) {
@@ -267,7 +268,7 @@ class MilestoneService implements MilestoneServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
-	#[\Override]
+	#[Override]
 	public function markMilestone(
 		string $caseId,
 		string $definitionId,
@@ -349,7 +350,7 @@ class MilestoneService implements MilestoneServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
-	#[\Override]
+	#[Override]
 	public function reverseMilestone(string $caseId, string $definitionId, string $userId, string $reason): bool {
 		$objectService = $this->requireObjectService();
 

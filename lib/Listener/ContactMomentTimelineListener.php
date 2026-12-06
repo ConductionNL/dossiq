@@ -51,6 +51,7 @@ use OCA\Dossiq\Listener\Support\CreatedCaseRecord;
 use OCA\Dossiq\Listener\Support\ReadsPayloadIdentifier;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 
 /**
  * Records one timeline entry per contact logged on a case.
@@ -99,7 +100,7 @@ class ContactMomentTimelineListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		$payload = (new CreatedCaseRecord(slugResolver: $this->slugResolver, schema: self::SCHEMA))->payloadOf(event: $event);
 		if ($payload === null) {

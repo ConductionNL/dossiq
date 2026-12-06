@@ -37,6 +37,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service;
 
 use OCA\Dossiq\Kernel\Contracts\ObjectionDecisionDelegationInterface;
+use Override;
 
 /**
  * Raises and consumes the decidesk `bezwaar-decision` Decision.
@@ -74,7 +75,7 @@ class BezwaarDecisionDelegationService implements ObjectionDecisionDelegationInt
 	 * @spec openspec/specs/remaining-decision-delegation/spec.md
 	 * @spec openspec/specs/remaining-decision-delegation/spec.md#requirement-req-pdrd-002-delegation-fails-closed-when-decidesk-is-unavailable
 	 */
-	#[\Override]
+	#[Override]
 	public function raiseBezwaarDecision(string $objectionId, array $payload): string {
 		return $this->core->raiseDecision(
 			decisionType: ContractDecisionDelegationService::DECISION_TYPE_BEZWAAR_DECISION,

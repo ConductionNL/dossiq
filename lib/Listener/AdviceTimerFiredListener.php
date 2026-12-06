@@ -42,6 +42,7 @@ use OCA\OpenRegister\Event\FlowTimerFiredEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Turns an advice timer's rungs into the reminder and the expiry.
@@ -77,7 +78,7 @@ class AdviceTimerFiredListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		if (($event instanceof FlowTimerFiredEvent) === false) {
 			return;

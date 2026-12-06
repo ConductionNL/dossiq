@@ -36,6 +36,7 @@ use OCP\IUserManager;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
+use Override;
 
 /**
  * Migrate Dossiq automatic actions to OpenRegister flows.
@@ -67,7 +68,7 @@ class MigrateAutomaticActionsToFlowsCommand extends Command {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-page-topology-cleanup/tasks.md
 	 */
-	#[\Override]
+	#[Override]
 	protected function configure(): void {
 		$this->setName(name: 'dossiq:actions:migrate-to-flows')
 			->setDescription(
@@ -91,7 +92,7 @@ class MigrateAutomaticActionsToFlowsCommand extends Command {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-page-topology-cleanup/tasks.md
 	 */
-	#[\Override]
+	#[Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$console = (new MigrationConsole())->writingTo(output: $output, users: $this->userManager);
 		$console->command = 'dossiq:actions:migrate-to-flows';

@@ -35,6 +35,7 @@ use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Repair\Support\RunsUnderSystemIdentity;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use Override;
 
 /**
  * Installs the shipped packages that install on every instance.
@@ -68,7 +69,7 @@ class InstallShippedPackages implements IRepairStep {
 	 *
 	 * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): string {
 		return 'Install the shipped case definition packages for Dossiq';
 	}//end getName()
@@ -108,7 +109,7 @@ class InstallShippedPackages implements IRepairStep {
 	 * @spec openspec/specs/case-types/spec.md
 	 * @spec openspec/changes/repair-updates-installed-packages/specs/case-types/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function run(IOutput $output): void {
 		$outcomes = $this->reloadInstalledPackages();
 

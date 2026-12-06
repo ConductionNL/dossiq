@@ -28,6 +28,7 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IUserManager;
 use Throwable;
+use Override;
 
 /**
  * Admits the handler of a case the document is on (and administrators, whom OpenRegister admits already).
@@ -71,7 +72,7 @@ class FileRestrictionAdmitListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-every-path-that-returns-the-document-or-its-file-honours-the-exception
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		if (is_a($event, self::EVENT) === false
 			|| method_exists($event, 'getFileId') === false

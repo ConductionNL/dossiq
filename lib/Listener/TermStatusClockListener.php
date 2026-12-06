@@ -43,6 +43,7 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Reconciles the term clock with the case's status.
@@ -77,7 +78,7 @@ class TermStatusClockListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/termijnbewaking-schemas/spec.md#requirement-a-term-declares-the-statuses-its-clock-runs-in-with-thresholds-as-days-or-shares-req-tcf-03
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		try {
 			$this->reconcileFrom(event: $event);

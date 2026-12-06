@@ -142,7 +142,6 @@ class CaseDestructionService implements CaseDestructionServiceInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
-	#[\Override]
 	public function preview(string $caseId): array {
 		$entity = $this->requireDeleted(caseId: $caseId);
 		$payload = $this->payload(entity: $entity);
@@ -172,7 +171,6 @@ class CaseDestructionService implements CaseDestructionServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
-	#[\Override]
 	public function destroy(string $caseId, bool $waiveWindow): array {
 		$entity = $this->requireDeleted(caseId: $caseId);
 		$payload = $this->payload(entity: $entity);

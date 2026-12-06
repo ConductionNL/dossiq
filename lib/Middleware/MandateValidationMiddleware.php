@@ -34,6 +34,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Middleware;
 use OCP\IRequest;
 use OCP\IUserSession;
+use Override;
 
 /**
  * Mandate-matrix middleware. Audit-logs every decision (allow + deny).
@@ -119,7 +120,7 @@ class MandateValidationMiddleware extends Middleware {
 	 * @spec openspec/changes/archive/2026-06-13-tenant-zaaksysteem-saas-06-mandate-validation/tasks.md
 	 * @spec openspec/specs/tenant-organisation-boundary/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function beforeController($controller, $methodName): void {
 		$user = $this->userSession->getUser();
 		if ($user === null || $this->context->isBound() === false) {
@@ -167,7 +168,7 @@ class MandateValidationMiddleware extends Middleware {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-tenant-zaaksysteem-saas-06-mandate-validation/tasks.md
 	 */
-	#[\Override]
+	#[Override]
 	public function afterException($controller, $methodName, \Exception $exception): \OCP\AppFramework\Http\Response {
 		if ($exception instanceof MandateDeniedException) {
 			return $this->deniedResponse(exception: $exception);

@@ -42,6 +42,7 @@ use OCA\Dossiq\Kernel\Contracts\CaseTimelineInterface;
 use OCA\Dossiq\Kernel\Contracts\TimelineKindsInterface;
 use OCA\Dossiq\Service\Archival\ReadsConfiguredRows;
 use OCA\Dossiq\Service\SettingsService;
+use Override;
 
 /**
  * Writes the recorded and assessed steps of an interim report on its case's history.
@@ -168,7 +169,7 @@ class InterimReportHistory {
 	 *
 	 * @spec openspec/specs/subsidieverlening-keten/spec.md#scenario-recording-and-assessing-an-interim-report
 	 */
-	#[\Override]
+	#[Override]
 	protected function settings(): SettingsService {
 		return $this->settings;
 	}//end settings()

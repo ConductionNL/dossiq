@@ -29,6 +29,7 @@ namespace OCA\Dossiq\Service\Queue;
 
 use OCA\Dossiq\Kernel\Contracts\QueueSourceStatusInterface;
 use OCP\IL10N;
+use Override;
 
 /**
  * Reports the queue sources that did not answer.
@@ -65,7 +66,7 @@ class QueueSourceStatus implements QueueSourceStatusInterface {
 	 *
 	 * @spec openspec/specs/werkvoorraad-intelligent-queue/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function forReader(string $userId): array {
 		$unavailable = [];
 		foreach ((array)($this->queue->forPerson(userId: $userId)['unavailable'] ?? []) as $source) {

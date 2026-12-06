@@ -49,6 +49,7 @@ use OCP\BackgroundJob\QueuedJob;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Sends the templates of one reached moment.
@@ -96,7 +97,7 @@ class MessageMomentJob extends QueuedJob {
 	 *
 	 * @spec openspec/specs/case-types/spec.md#requirement-a-message-template-goes-out-on-its-moment
 	 */
-	#[\Override]
+	#[Override]
 	protected function run($argument): void {
 		$previous = $this->userSession->getUser();
 		$this->userSession->setVolatileActiveUser(null);

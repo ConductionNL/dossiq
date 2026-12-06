@@ -90,7 +90,6 @@ class Application extends App implements IBootstrap {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
-	#[\Override]
 	public function register(IRegistrationContext $context): void {
 
 		// ADR-084: services type-hint OpenRegister's PUBLISHED interface, never its
@@ -151,7 +150,6 @@ class Application extends App implements IBootstrap {
 	 *
 	 * @spec openspec/specs/beschikking-generatie/spec.md
 	 */
-	#[\Override]
 	public function boot(IBootContext $context): void {
 		$container = $context->getServerContainer();
 

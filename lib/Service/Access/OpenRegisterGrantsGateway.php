@@ -56,6 +56,7 @@ use OCP\App\IAppManager;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Asks OpenRegister who may do what on a case, and passes the answer on.
@@ -247,7 +248,7 @@ class OpenRegisterGrantsGateway implements OpenRegisterGrantsGatewayInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function refusesTheWrite(string $caseId, ?string $userId = null): bool {
 		$provenance = $this->provenanceForCase(
 			caseId: $caseId,

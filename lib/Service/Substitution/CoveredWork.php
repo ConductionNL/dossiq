@@ -36,6 +36,7 @@ use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Service\SubstitutionService;
 use OCP\IUser;
 use OCP\IUserManager;
+use Override;
 
 /**
  * Lists the covered cases a substitute may read, each marked with its absentee.
@@ -73,7 +74,7 @@ class CoveredWork implements CoveredWorkInterface {
 	 *
 	 * @spec openspec/specs/handler-vervanging-waarneming/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function casesFor(IUser $user, ?DateTimeImmutable $date = null): array {
 		$work = $this->substitutions->getSubstitutedWorkFor(userId: $user->getUID(), date: $date);
 

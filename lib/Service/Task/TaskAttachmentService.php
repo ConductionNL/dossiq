@@ -56,6 +56,7 @@ use OCP\IURLGenerator;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
+use Override;
 
 /**
  * Holds a file against an open task and publishes it to the case on completion.
@@ -122,7 +123,7 @@ class TaskAttachmentService implements TaskAttachmentServiceInterface {
 	 *
 	 * @spec openspec/specs/task-management/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function bind(string $caseId, string $taskId, array $file, string $uploader): array {
 		$fileId = trim((string)($file['file'] ?? ''));
 		if (trim($taskId) === '' || $fileId === '') {
@@ -172,7 +173,7 @@ class TaskAttachmentService implements TaskAttachmentServiceInterface {
 	 *
 	 * @spec openspec/specs/task-management/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function release(string $caseId, string $taskId, string $fileId): array {
 		$case = $this->readCase(caseId: $caseId);
 		$kept = self::withoutFile(held: self::allHeld(case: $case), pair: ['taskId' => $taskId, 'fileId' => $fileId]);
@@ -216,7 +217,7 @@ class TaskAttachmentService implements TaskAttachmentServiceInterface {
 	 *
 	 * @spec openspec/specs/task-management/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function publish(string $caseId, string $taskId): int {
 		try {
 			$case = $this->readCase(caseId: $caseId);

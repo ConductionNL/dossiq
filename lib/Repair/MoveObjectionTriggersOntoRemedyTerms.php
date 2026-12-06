@@ -48,6 +48,7 @@ use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Hands every active objection-period trigger to the remedy term of its decision.
@@ -88,7 +89,7 @@ class MoveObjectionTriggersOntoRemedyTerms implements IRepairStep {
 	 *
 	 * @spec openspec/changes/one-term-capability/specs/termijn-binding/spec.md#requirement-what-happens-when-a-remedy-term-expires-is-declared-req-term-one-02
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): string {
 		return 'Move active objection-period triggers onto the remedy term of their decision';
 	}//end getName()
@@ -102,7 +103,7 @@ class MoveObjectionTriggersOntoRemedyTerms implements IRepairStep {
 	 *
 	 * @spec openspec/changes/one-term-capability/specs/termijn-binding/spec.md#requirement-what-happens-when-a-remedy-term-expires-is-declared-req-term-one-02
 	 */
-	#[\Override]
+	#[Override]
 	public function run(IOutput $output): void {
 		$objectService = $this->settingsService->getObjectService();
 		$register = (string)$this->settingsService->getConfigValue('register');

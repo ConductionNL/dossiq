@@ -29,6 +29,7 @@ namespace OCA\Dossiq\Review;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\CaseReviewerAccessInterface;
 use OCA\Dossiq\Kernel\Contracts\ReviewWritesInterface;
+use Override;
 
 /**
  * A person's writes on a review, each followed by the grants a new review needs.
@@ -67,7 +68,7 @@ class ReviewWrites implements ReviewWritesInterface {
 	 *
 	 * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
 	 */
-	#[\Override]
+	#[Override]
 	public function mark(string $caseId, string $documentRef, string $relevance, string $userId): array {
 		$isNew = $this->hasNoReview(caseId: $caseId, documentRef: $documentRef);
 		$review = $this->reviews->mark(caseId: $caseId, documentRef: $documentRef, relevance: $relevance, userId: $userId);
@@ -94,7 +95,7 @@ class ReviewWrites implements ReviewWritesInterface {
 	 *
 	 * @spec openspec/specs/document-review/spec.md#requirement-relevance-is-marked-apart-from-the-verdict-and-reported-req-wrt-001
 	 */
-	#[\Override]
+	#[Override]
 	public function openReviews(string $caseId, array $documentRefs): int {
 		if ($this->configuration !== null && ($this->configuration->forCase(caseId: $caseId)['enabled'] ?? false) !== true) {
 			return 0;
@@ -135,7 +136,7 @@ class ReviewWrites implements ReviewWritesInterface {
 	 *
 	 * @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
 	 */
-	#[\Override]
+	#[Override]
 	public function pagesSeen(string $caseId, string $documentRef, array $pages, ?int $pageCount, string $userId): array {
 		$isNew = $this->hasNoReview(caseId: $caseId, documentRef: $documentRef);
 		$pagesSeen = $this->reviews->pages();

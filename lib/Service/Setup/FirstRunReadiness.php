@@ -41,6 +41,7 @@ use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCP\IAppConfig;
 use RuntimeException;
 use Throwable;
+use Override;
 
 /**
  * Reads the five readiness items, and the tour steps that lost their surface.
@@ -102,7 +103,7 @@ class FirstRunReadiness implements FirstRunReadinessInterface {
 	 *
 	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function report(): array {
 		$reported = [];
 		foreach ($this->declared() as $item) {
@@ -143,7 +144,7 @@ class FirstRunReadiness implements FirstRunReadinessInterface {
 	 *
 	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function brokenTourSteps(?array $manifest = null): array {
 		$manifest = ($manifest ?? $this->manifest());
 		$surfaces = $this->declaredSurfaces(manifest: $manifest);

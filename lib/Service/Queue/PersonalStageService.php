@@ -45,6 +45,7 @@ use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\PersonalStageServiceInterface;
 use OCP\Config\IUserConfig;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Reads and writes one person's private stages.
@@ -104,7 +105,7 @@ class PersonalStageService implements PersonalStageServiceInterface {
 	 *
 	 * @spec openspec/specs/my-work/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function get(string $userId, string $caseId): string {
 		return (string)($this->all(userId: $userId)[$caseId] ?? '');
 	}//end get()
@@ -155,7 +156,7 @@ class PersonalStageService implements PersonalStageServiceInterface {
 	 *
 	 * @spec openspec/specs/my-work/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function set(string $userId, string $caseId, string $stage): string {
 		$stage = self::clipped(stage: $stage);
 

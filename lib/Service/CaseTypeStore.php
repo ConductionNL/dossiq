@@ -208,7 +208,7 @@ class CaseTypeStore implements CaseTypeStoreInterface {
 	 * @spec openspec/specs/zaaktype-versioning/spec.md
 	 * @spec openspec/specs/case-types/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function activeTemplate(string $caseTypeId, string|array|null $named=null): array {
 		$namedId = $this->referenceId(value: $named);
 		if ($namedId !== '') {
@@ -296,7 +296,7 @@ class CaseTypeStore implements CaseTypeStoreInterface {
 	 * @spec openspec/specs/zaaktype-versioning/spec.md
 	 * @spec openspec/specs/case-access-control/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function everyCaseType(array $scope=[]): array {
 		$objectService = $this->settingsService->getObjectService();
 		$register = $this->settingsService->getConfigValue(key: 'register');
@@ -345,7 +345,7 @@ class CaseTypeStore implements CaseTypeStoreInterface {
 	 *
 	 * @spec openspec/specs/case-types/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function rowId(array $row): string {
 		$id = ($row['id'] ?? ($row['uuid'] ?? ''));
 		if ($id === '' && isset($row['@self']) === true && is_array($row['@self']) === true) {

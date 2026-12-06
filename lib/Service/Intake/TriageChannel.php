@@ -30,6 +30,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Intake;
 
 use OCA\Dossiq\Kernel\Contracts\TriageChannelInterface;
+use Override;
 
 /**
  * Names, narrows to and counts the channels of the triage queue.
@@ -75,7 +76,7 @@ class TriageChannel implements TriageChannelInterface {
 	 *
 	 * @spec openspec/specs/intake-from-a-channel/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function annotate(array $items): array {
 		foreach ($items as $index => $item) {
 			$items[$index]['channel'] = $this->channelOf(item: $item);
@@ -94,7 +95,7 @@ class TriageChannel implements TriageChannelInterface {
 	 *
 	 * @spec openspec/specs/intake-from-a-channel/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function narrow(array $items, string $channel): array {
 		$wanted = array_values(
 			array_filter(
@@ -123,7 +124,7 @@ class TriageChannel implements TriageChannelInterface {
 	 *
 	 * @spec openspec/specs/intake-from-a-channel/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function facet(array $items): array {
 		$counts = [];
 		foreach ($items as $item) {

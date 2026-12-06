@@ -44,6 +44,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\Dossiq\Service\Support\TranslatedText;
 use OCA\Dossiq\Service\CaseDocuments\DocumentTypeResolver;
+use Override;
 
 /**
  * The letter of a decision: found on the case by type, linked at recording.
@@ -86,7 +87,7 @@ class DecisionLetter implements DecisionLetterInterface {
 	 *
 	 * @spec openspec/specs/decision-document/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function forCase(string $caseId, string $purpose): array {
 		$declared = $this->drafts->declarationForCase(caseId: $caseId, purpose: $purpose);
 		$typeName = trim((string)($declared['documentType'] ?? ''));
@@ -186,7 +187,7 @@ class DecisionLetter implements DecisionLetterInterface {
 	 *
 	 * @spec openspec/specs/decision-document/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function assertOnCase(string $caseId, string $documentId): void {
 		if ($documentId === '') {
 			return;
@@ -214,7 +215,7 @@ class DecisionLetter implements DecisionLetterInterface {
 	 *
 	 * @spec openspec/specs/decision-document/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function linkDecision(array $result, string $letter): string {
 		if ($letter === '') {
 			$letter = (string)($result['draft']['informatieobject'] ?? '');

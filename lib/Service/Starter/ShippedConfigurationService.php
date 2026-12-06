@@ -27,6 +27,7 @@ namespace OCA\Dossiq\Service\Starter;
 use OCA\Dossiq\Kernel\Contracts\ShippedConfigurationServiceInterface;
 use OCA\Dossiq\Service\Support\TranslatedText;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Reads and writes the provenance of everything dossiq seeded.
@@ -396,7 +397,7 @@ class ShippedConfigurationService implements ShippedConfigurationServiceInterfac
 	 *
 	 * @spec openspec/changes/starter-content-and-templates/specs/case-type-seed-data/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function overview(string $targetSchema, string $objectsKey): ?array {
 		$ledger = $this->targets()->rows(ledgerKey: self::LEDGER, targetSchema: $targetSchema);
 		if ($ledger === null) {
@@ -495,7 +496,7 @@ class ShippedConfigurationService implements ShippedConfigurationServiceInterfac
 	 * @spec openspec/changes/starter-content-and-templates/specs/case-type-seed-data/spec.md
 	 * @spec openspec/changes/package-upgrade-refreshes-untouched-rows/specs/case-types/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function adopt(
 		string $targetSchema,
 		string $objectsKey,
@@ -599,7 +600,7 @@ class ShippedConfigurationService implements ShippedConfigurationServiceInterfac
 	 *
 	 * @spec openspec/changes/starter-content-and-templates/specs/case-type-seed-data/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function adoptOverLocalChange(
 		string $targetSchema,
 		string $objectsKey,

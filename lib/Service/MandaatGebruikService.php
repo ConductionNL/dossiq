@@ -33,6 +33,7 @@ use DateTimeImmutable;
 use OCA\Dossiq\Kernel\Contracts\MandaatGebruikServiceInterface;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Immutable audit log for mandate uses.
@@ -128,7 +129,7 @@ class MandaatGebruikService implements MandaatGebruikServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-mandaat-matrix-05-case-decision-integration/tasks.md
 	 */
-	#[\Override]
+	#[Override]
 	public function getDecisionAuditTrail(string $caseId): array {
 		return $this->usageRows(filters: ['caseId' => $caseId]);
 	}//end getDecisionAuditTrail()

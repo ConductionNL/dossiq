@@ -38,6 +38,7 @@ use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\MandaatCheckService;
 use OCA\Dossiq\Service\Support\TranslatedText;
 use OCP\IL10N;
+use Override;
 
 /**
  * Reads a case type's rights matrix per role.
@@ -105,7 +106,7 @@ class CaseTypeRightsByRole implements CaseTypeRightsByRoleInterface {
 	 * @spec openspec/changes/archive/2026-12-04-case-type-rights-by-role/specs/case-types/spec.md
 	 * @spec openspec/changes/case-type-rights-enforced/specs/case-types/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function rowsFor(string $caseTypeId): ?array {
 		$caseType = $this->resolver->effectiveCaseType(caseTypeId: $caseTypeId);
 		if ($caseType === []) {

@@ -39,6 +39,7 @@ use OCP\EventDispatcher\IEventListener;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Writes an Organisation's status change to its tenant audit trail.
@@ -81,7 +82,7 @@ class OrganisationStatusChangeListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/tenancy-onto-openregister-organisation/specs/tenant-organisation-boundary/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		if (($event instanceof OrganisationUpdatedEvent) === false) {
 			return;

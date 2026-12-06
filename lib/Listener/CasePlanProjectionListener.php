@@ -37,6 +37,7 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Creates the OpenRegister case plan for a newly created case.
@@ -72,7 +73,7 @@ class CasePlanProjectionListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/retire-cmmn-caseplanstate/specs/retire-cmmn-caseplanstate/spec.md#requirement-req-rcmn-001-case-semantics-are-consumed-from-openregister
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		// A draft has no plan; the plan is projected when the draft is sent.
 		$payload = $this->receipt->receivedObject(event: $event, for: self::class);

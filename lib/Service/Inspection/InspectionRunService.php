@@ -44,6 +44,7 @@ use OCA\OpenRegister\Service\Task\TaskAnswer;
 use OCA\OpenRegister\Service\Task\TaskAnswerPayload;
 use RuntimeException;
 use Throwable;
+use Override;
 
 /**
  * Submits and reads inspection runs as tasks.
@@ -104,7 +105,7 @@ class InspectionRunService implements InspectionRunServiceInterface {
 	 *
 	 * @spec openspec/changes/inspection-checklists-onto-task/specs/inspection-checklists/spec.md#requirement-inspection-rapport-creation
 	 */
-	#[\Override]
+	#[Override]
 	public function submit(string $caseId, string $templateId, array $payload, string $actor): array {
 		$template = $this->templateFor(templateId: $templateId);
 		$answers = $this->answers->fromPayload(payload: $payload);
@@ -172,7 +173,7 @@ class InspectionRunService implements InspectionRunServiceInterface {
 	 *
 	 * @spec openspec/changes/inspection-checklists-onto-task/specs/inspection-checklists/spec.md#requirement-inspection-results-are-stored-under-the-schemas-own-property-names
 	 */
-	#[\Override]
+	#[Override]
 	public function runsForCase(string $caseId, string $actor): array {
 		if (trim($caseId) === '' || trim($actor) === '') {
 			return [];
@@ -211,7 +212,7 @@ class InspectionRunService implements InspectionRunServiceInterface {
 	 *
 	 * @spec openspec/changes/inspection-checklists-onto-task/specs/inspection-checklists/spec.md#requirement-inspection-panel-on-case-dashboard
 	 */
-	#[\Override]
+	#[Override]
 	public function asRun(array $task): array {
 		$metadata = $this->arrayOrEmpty(value: ($task['metadata'] ?? []));
 
@@ -356,7 +357,7 @@ class InspectionRunService implements InspectionRunServiceInterface {
 	 *
 	 * @spec openspec/changes/inspection-checklists-onto-task/specs/inspection-checklists/spec.md#requirement-inspection-rapport-creation
 	 */
-	#[\Override]
+	#[Override]
 	public function templateFor(string $templateId): array {
 		$objects = $this->settingsService->getObjectService();
 		$register = $this->settingsService->getConfigValue(key: 'register');

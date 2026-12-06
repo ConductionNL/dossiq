@@ -38,6 +38,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Intake;
 
 use OCA\Dossiq\Kernel\Contracts\IntakeFormBindingInterface;
+use Override;
 
 /**
  * Reads a case type's intake form binding as a form mapping.
@@ -146,7 +147,7 @@ class IntakeFormBinding implements IntakeFormBindingInterface {
 	 *
 	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-case-types-intake-form-must-be-checked-against-the-case-schema-when-it-is-bound
 	 */
-	#[\Override]
+	#[Override]
 	public function mappingFor(array $caseType, ?array $answers = null): array {
 		$fields = $this->fields(caseType: $caseType);
 

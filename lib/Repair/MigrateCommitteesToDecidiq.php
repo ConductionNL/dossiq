@@ -38,6 +38,7 @@ use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
+use Override;
 
 /**
  * Raises a GovernanceBody per local committee and records the mapping.
@@ -76,7 +77,7 @@ class MigrateCommitteesToDecidiq implements IRepairStep {
 	 *
 	 * @spec openspec/changes/migrate-committees-to-decidiq/specs/migrate-committees-to-decidiq/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): string {
 		return 'Dossiq: hold objection advisory committees as governance bodies';
 
@@ -91,7 +92,7 @@ class MigrateCommitteesToDecidiq implements IRepairStep {
 	 *
 	 * @spec openspec/changes/migrate-committees-to-decidiq/specs/migrate-committees-to-decidiq/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function run(IOutput $output): void {
 		$objectService = $this->availableObjectService(output: $output);
 		if ($objectService === null) {

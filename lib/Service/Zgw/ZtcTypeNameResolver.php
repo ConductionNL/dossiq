@@ -33,6 +33,7 @@ use OCA\Dossiq\Kernel\Contracts\ZtcTypeNameResolverInterface;
 use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Support\NormalisesObjectRows;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Turns an informatieobjecttype named by its omschrijving into its uuid, in the request body.
@@ -68,7 +69,7 @@ class ZtcTypeNameResolver implements ZtcTypeNameResolverInterface {
 	 *
 	 * @spec openspec/specs/zgw-api-mapping/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function resolveInformatieobjecttype(array $body): void {
 		$iotValue = $body['informatieobjecttype'] ?? '';
 		if ($iotValue === '') {

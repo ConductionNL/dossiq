@@ -34,6 +34,7 @@ use OCA\Dossiq\Service\Queue\QueueSource;
 use OCA\Dossiq\Service\SubstitutionService;
 use OCP\IL10N;
 use OCP\IUserManager;
+use Override;
 
 /**
  * Cases and tasks routed to the reader by an active substitution.
@@ -76,7 +77,7 @@ class CoveredWorkSource implements QueueSource {
 	 *
 	 * @spec openspec/specs/add-work-queue/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function name(): string {
 		return 'covered-work';
 	}//end name()
@@ -88,7 +89,7 @@ class CoveredWorkSource implements QueueSource {
 	 *
 	 * @spec openspec/specs/add-work-queue/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function label(): string {
 		return $this->l10n->t('Work you are covering');
 	}//end label()
@@ -100,7 +101,7 @@ class CoveredWorkSource implements QueueSource {
 	 *
 	 * @spec openspec/specs/my-work/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function closesWhen(): string {
 		return $this->l10n->t('Covered work leaves when your colleague is back, or when the work is done.');
 	}//end closesWhen()
@@ -112,7 +113,7 @@ class CoveredWorkSource implements QueueSource {
 	 *
 	 * @spec openspec/specs/add-work-queue/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function mechanisms(): array {
 		return ['notification:substitutionRegisteredForSubstitute'];
 	}//end mechanisms()
@@ -126,7 +127,7 @@ class CoveredWorkSource implements QueueSource {
 	 *
 	 * @spec openspec/specs/my-work/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function itemsFor(string $userId): array {
 		$work = $this->substitutions->getSubstitutedWorkFor(userId: $userId);
 

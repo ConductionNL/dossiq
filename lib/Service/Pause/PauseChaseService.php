@@ -68,6 +68,7 @@ use OCA\Dossiq\Service\Timeline\CaseTimeline;
 use OCA\Dossiq\Service\Timeline\TimelineKinds;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Chasing while a case waits on somebody else (REQ-TERM-011).
@@ -136,7 +137,7 @@ class PauseChaseService implements PauseChaseServiceInterface {
 	 *
 	 * @spec openspec/specs/termijn-pause-extension/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function sweep(?DateTimeImmutable $now = null): array {
 		$done = ['chased' => 0, 'escalated' => 0];
 
@@ -164,7 +165,7 @@ class PauseChaseService implements PauseChaseServiceInterface {
 	 *
 	 * @spec openspec/specs/termijn-pause-extension/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function chaseIfDue(array $instance, ?DateTimeImmutable $now = null): bool {
 		$moment = ($now ?? new DateTimeImmutable());
 		$context = $this->contextFor(instance: $instance);

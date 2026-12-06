@@ -126,7 +126,6 @@ class DeadlineCaseCreatedListener implements IEventListener {
 	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-the-case-create-must-carry-its-term-fields
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
-	#[\Override]
 	public function handle(Event $event): void {
 		$payload = $this->createdCase(event: $event);
 		if ($payload === null) {

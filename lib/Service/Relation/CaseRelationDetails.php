@@ -33,6 +33,7 @@ namespace OCA\Dossiq\Service\Relation;
 use OCA\Dossiq\Kernel\Contracts\CaseRelationDetailsInterface;
 use OCA\Dossiq\Service\Support\LanguageMapText;
 use OCP\IUserManager;
+use Override;
 
 /**
  * Adds number, case type, status and handler to related-case rows.
@@ -64,7 +65,7 @@ class CaseRelationDetails implements CaseRelationDetailsInterface {
 	 *
 	 * @spec openspec/specs/related-case-linking/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function describe(array $rows, callable $canRead): array {
 		$run = new RelationDetailsRun(canRead: $canRead);
 		foreach ($rows as $index => $row) {
@@ -155,7 +156,7 @@ class CaseRelationDetails implements CaseRelationDetailsInterface {
 	 *
 	 * @spec openspec/specs/related-case-linking/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function plannedRows(array $planned): array {
 		$rows = [];
 		foreach ($planned as $entry) {

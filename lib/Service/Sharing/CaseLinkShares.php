@@ -39,6 +39,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Reads and writes the `caseShare` records that carry access links.
@@ -90,7 +91,7 @@ class CaseLinkShares implements CaseLinkSharesInterface {
 	 *
 	 * @spec openspec/specs/case-share-via-shares-leaf/spec.md#requirement-the-sharing-tab-names-each-links-state-and-a-holder-never-reads-case-internals-req-cal-04
 	 */
-	#[\Override]
+	#[Override]
 	public function listForCase(string $caseId): array {
 		$found = $this->readRecords(caseId: $caseId);
 
@@ -121,7 +122,7 @@ class CaseLinkShares implements CaseLinkSharesInterface {
 	 *
 	 * @spec openspec/specs/case-share-via-shares-leaf/spec.md#requirement-a-case-share-mints-an-openregister-access-link-req-cal-01
 	 */
-	#[\Override]
+	#[Override]
 	public function belongsToCase(int $linkId, string $caseId): bool {
 		if ($linkId <= 0) {
 			return false;
@@ -148,7 +149,7 @@ class CaseLinkShares implements CaseLinkSharesInterface {
 	 *
 	 * @spec openspec/specs/case-share-via-shares-leaf/spec.md#requirement-a-case-share-mints-an-openregister-access-link-req-cal-01
 	 */
-	#[\Override]
+	#[Override]
 	public function revokeLink(int $linkId, string $userId): bool {
 		return $this->accessLinks->revokeLink(linkId: $linkId, userId: $userId);
 	}//end revokeLink()
@@ -164,7 +165,7 @@ class CaseLinkShares implements CaseLinkSharesInterface {
 	 *
 	 * @spec openspec/specs/case-share-via-shares-leaf/spec.md#requirement-a-case-share-mints-an-openregister-access-link-req-cal-01
 	 */
-	#[\Override]
+	#[Override]
 	public function pauseLink(int $linkId, string $userId, bool $paused): ?array {
 		$updated = $this->accessLinks->setPaused(linkId: $linkId, userId: $userId, paused: $paused);
 		if ($updated !== null) {
@@ -248,7 +249,7 @@ class CaseLinkShares implements CaseLinkSharesInterface {
 	 *
 	 * @spec openspec/specs/case-share-via-shares-leaf/spec.md#requirement-the-sharing-tab-names-each-links-state-and-a-holder-never-reads-case-internals-req-cal-04
 	 */
-	#[\Override]
+	#[Override]
 	public function holderPreview(int $linkId, string $caseId): ?array {
 		foreach ($this->listForCase(caseId: $caseId) as $share) {
 			if ((int)($share['accessLinkId'] ?? 0) !== $linkId) {

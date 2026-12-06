@@ -35,6 +35,7 @@ use OCA\Dossiq\Service\Queue\QueueSource;
 use OCA\Dossiq\Service\Task\EngineTaskInbox;
 use OCP\IL10N;
 use RuntimeException;
+use Override;
 
 /**
  * Open engine tasks assigned to the reader.
@@ -68,7 +69,7 @@ class EngineTaskSource implements QueueSource {
 	 *
 	 * @spec openspec/specs/add-work-queue/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function name(): string {
 		return 'tasks';
 	}//end name()
@@ -80,7 +81,7 @@ class EngineTaskSource implements QueueSource {
 	 *
 	 * @spec openspec/specs/add-work-queue/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function label(): string {
 		return $this->l10n->t('Your open tasks');
 	}//end label()
@@ -92,7 +93,7 @@ class EngineTaskSource implements QueueSource {
 	 *
 	 * @spec openspec/specs/my-work/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function closesWhen(): string {
 		return $this->l10n->t('A task leaves when it is completed or cancelled.');
 	}//end closesWhen()
@@ -104,7 +105,7 @@ class EngineTaskSource implements QueueSource {
 	 *
 	 * @spec openspec/specs/add-work-queue/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function mechanisms(): array {
 		return [
 			'flow:DossiqAskPersonNode',
@@ -133,7 +134,7 @@ class EngineTaskSource implements QueueSource {
 	 * @spec openspec/specs/my-work/spec.md
 	 * @spec openspec/changes/advice-onto-task/tasks.md
 	 */
-	#[\Override]
+	#[Override]
 	public function itemsFor(string $userId): array {
 		$rows = $this->inbox->openForAssignee(actor: $userId);
 

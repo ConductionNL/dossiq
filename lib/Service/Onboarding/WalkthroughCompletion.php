@@ -40,6 +40,7 @@ use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\WalkthroughCompletionInterface;
 use OCP\IConfig;
 use OCP\IUserSession;
+use Override;
 
 /**
  * Reads whether the caller has seen the welcome tour.
@@ -77,7 +78,7 @@ class WalkthroughCompletion implements WalkthroughCompletionInterface {
 	 *
 	 * @spec openspec/specs/first-load-onboarding/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function seen(): bool {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
@@ -107,7 +108,7 @@ class WalkthroughCompletion implements WalkthroughCompletionInterface {
 	 *
 	 * @spec openspec/specs/first-load-onboarding/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function preferences(): ?array {
 		$user = $this->userSession->getUser();
 		if ($user === null) {

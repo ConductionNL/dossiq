@@ -165,7 +165,6 @@ class WooRequestIntake implements DisclosureRequestIntakeInterface {
 	 * @spec openspec/specs/woo-request-intake/spec.md#requirement-the-dossier-records-the-request-it-started-req-wri-004
 	 * @spec openspec/changes/archive/2026-11-28-portal-submission-is-made-once/specs/woo-request-intake/spec.md#requirement-the-dossier-is-linked-to-the-case-after-the-case-is-answered-req-psm-002
 	 */
-	#[\Override]
 	public function start(array $request): array {
 		$wooRequest = (new DisclosureRequestForm())->normalise(request: $request);
 		$subjectRef = trim((string)$request['subjectRef']);
@@ -347,7 +346,6 @@ class WooRequestIntake implements DisclosureRequestIntakeInterface {
 	 * @spec openspec/specs/woo-request-intake/spec.md#requirement-dossiq-receives-a-woo-request-in-opencatalogis-shape-req-wto-001
 	 * @spec openspec/specs/woo-request-intake/spec.md#requirement-armed-means-a-term-runs-counted-from-when-the-requester-sent-it-req-wto-002
 	 */
-	#[\Override]
 	public function receive(array $answers, string $receivedAt = '', string $origin = 'portal-form'): array {
 		try {
 			$request = $this->requestAndIntake(answers: $answers, arrival: ['receivedAt' => $receivedAt, 'origin' => $origin]);

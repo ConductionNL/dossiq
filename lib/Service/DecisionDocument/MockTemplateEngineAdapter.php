@@ -29,6 +29,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\DecisionDocument;
 
+use Override;
+
 /**
  * Mock implementation of the template-engine adapter.
  *
@@ -45,7 +47,7 @@ class MockTemplateEngineAdapter implements TemplateEngineAdapterInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T26
 	 */
-	#[\Override]
+	#[Override]
 	public function render(string $templateId, array $context): array {
 		$payload = json_encode([$templateId, $context], JSON_UNESCAPED_UNICODE);
 		if ($payload === false) {
@@ -70,7 +72,7 @@ class MockTemplateEngineAdapter implements TemplateEngineAdapterInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T26
 	 */
-	#[\Override]
+	#[Override]
 	public function resolveVersion(string $templateId, string $effectiveDate): array {
 		return [
 			'templateId' => $templateId,

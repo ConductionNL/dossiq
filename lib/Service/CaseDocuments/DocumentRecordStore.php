@@ -24,6 +24,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\Files\Node;
 use RuntimeException;
 use Throwable;
+use Override;
 
 /**
  * The OpenRegister side of the document projection: cases, records, joins
@@ -80,7 +81,7 @@ class DocumentRecordStore implements DocumentRecordStoreInterface {
 	 *
 	 * @spec openspec/specs/document-projection/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function findRecord(string $recordId = '', int $fileId = 0): ?array {
 		[$objectService, $register] = $this->requireRegister();
 		$infoSchema = $this->schema(key: 'dossier_informatieobject_schema');
@@ -142,7 +143,7 @@ class DocumentRecordStore implements DocumentRecordStoreInterface {
 	 *
 	 * @spec openspec/specs/document-projection/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function deleteRecord(string $recordId): void {
 		[$objectService, $register] = $this->requireRegister();
 		$objectService->deleteObject(
@@ -163,7 +164,7 @@ class DocumentRecordStore implements DocumentRecordStoreInterface {
 	 *
 	 * @spec openspec/specs/document-projection/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function joinsFor(string $recordId, string $caseId = ''): array {
 		[$objectService, $register] = $this->requireRegister();
 		$filters = ['informatieobject' => $recordId, '_limit' => 200];
@@ -194,7 +195,7 @@ class DocumentRecordStore implements DocumentRecordStoreInterface {
 	 * @spec openspec/specs/document-projection/spec.md
 	 * @spec openspec/changes/woo-requests-gather-documents-from-sources/specs/woo-case-type/spec.md#requirement-every-gathered-document-records-where-it-was-found-req-woo-014
 	 */
-	#[\Override]
+	#[Override]
 	public function ensureJoin(string $caseId, string $recordId, array $extra = []): bool {
 		if ($this->joinsFor(recordId: $recordId, caseId: $caseId) !== []) {
 			return false;
@@ -231,7 +232,7 @@ class DocumentRecordStore implements DocumentRecordStoreInterface {
 	 *
 	 * @spec openspec/specs/document-projection/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function deleteJoins(string $recordId, string $caseId = ''): int {
 		[$objectService, $register] = $this->requireRegister();
 		$joinSchema = $this->schema(key: 'dossier_zaakinformatieobject_schema');
@@ -293,7 +294,7 @@ class DocumentRecordStore implements DocumentRecordStoreInterface {
 	 *
 	 * @spec openspec/specs/document-projection/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function storeFileOnObject(string $objectId, string $fileName, string $content): int {
 		$fileService = $this->settingsService->getFileService();
 		if ($fileService === null) {

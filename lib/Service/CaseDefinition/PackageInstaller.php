@@ -40,6 +40,7 @@ use OCA\Dossiq\Kernel\Contracts\PackageInstallerInterface;
 use OCA\Dossiq\Service\Starter\ShippedConfigurationService;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Installs shipped case definition packages.
@@ -103,7 +104,7 @@ class PackageInstaller implements PackageInstallerInterface {
 	 *
 	 * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function fromRoot(string $root): self {
 		return new self(
 			packages: $this->packages->withRoot(root: $root),
@@ -125,7 +126,7 @@ class PackageInstaller implements PackageInstallerInterface {
 	 *
 	 * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function catalogue(): array {
 		$catalogue = [];
 		foreach ($this->packages->ids() as $id) {
@@ -190,7 +191,7 @@ class PackageInstaller implements PackageInstallerInterface {
 	 *
 	 * @spec openspec/specs/case-types/spec.md#requirement-an-administrator-reloads-the-shipped-templates
 	 */
-	#[\Override]
+	#[Override]
 	public function reloadInstalled(): array {
 		return $this->installEach(wanted: static fn (array $entry): bool => $entry['install'] === 'auto' || $entry['installed'] !== '');
 	}//end reloadInstalled()
@@ -222,7 +223,7 @@ class PackageInstaller implements PackageInstallerInterface {
 	 *
 	 * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function install(string $id): array {
 		return $this->installPackage(id: $id, overLocalChanges: false);
 	}//end install()
@@ -242,7 +243,7 @@ class PackageInstaller implements PackageInstallerInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-package-reinstall-applies-changed-content/specs/case-types/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function installOverLocalChanges(string $id): array {
 		return $this->installPackage(id: $id, overLocalChanges: true);
 	}//end installOverLocalChanges()

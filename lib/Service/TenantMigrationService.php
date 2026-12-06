@@ -49,6 +49,7 @@ use OCP\App\IAppManager;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Migrates legacy procest `tenant` objects to OR Organisations.
@@ -191,7 +192,7 @@ class TenantMigrationService implements TenantMigrationServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-14-migrate-tenant-to-or-tenant/tasks.md
 	 * @spec openspec/changes/tenancy-onto-openregister-organisation/specs/tenant-organisation-boundary/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function migrate(string $mode = self::MODE_APPLY): array {
 		$run = new TenantMigrationRun();
 		$run->dryRun = ($mode === self::MODE_PREVIEW);

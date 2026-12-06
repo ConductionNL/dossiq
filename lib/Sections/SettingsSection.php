@@ -27,6 +27,7 @@ namespace OCA\Dossiq\Sections;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\Settings\IIconSection;
+use Override;
 
 /**
  * Defines the Dossiq section in the Nextcloud admin settings.
@@ -55,7 +56,7 @@ class SettingsSection implements IIconSection {
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function getID(): string {
 		return 'dossiq';
 	}//end getID()
@@ -67,7 +68,7 @@ class SettingsSection implements IIconSection {
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): string {
 		return $this->l->t('Dossiq');
 	}//end getName()
@@ -79,7 +80,7 @@ class SettingsSection implements IIconSection {
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function getPriority(): int {
 		return 75;
 	}//end getPriority()
@@ -91,7 +92,7 @@ class SettingsSection implements IIconSection {
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function getIcon(): string {
 		return $this->urlGenerator->imagePath(appName: 'dossiq', file: 'app-dark.svg');
 	}//end getIcon()

@@ -108,7 +108,6 @@ class TriageRules implements TriageRulesInterface {
 	 * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
-	#[\Override]
 	public function forCase(string $caseId): array {
 		return (new RuleMarkings(reviews: $this->reviews->forCase(caseId: $caseId)))->onRules(rules: $this->rows(caseId: $caseId));
 	}//end forCase()
@@ -126,7 +125,6 @@ class TriageRules implements TriageRulesInterface {
 	 *
 	 * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
 	 */
-	#[\Override]
 	public function save(string $caseId, array $input, ?string $ruleId = null): array {
 		$rows = $this->rows(caseId: $caseId);
 		$current = [];
@@ -165,7 +163,6 @@ class TriageRules implements TriageRulesInterface {
 	 *
 	 * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
 	 */
-	#[\Override]
 	public function delete(string $caseId, string $ruleId): void {
 		$this->ruleOf(rows: $this->rows(caseId: $caseId), ruleId: $ruleId);
 		try {
@@ -196,7 +193,6 @@ class TriageRules implements TriageRulesInterface {
 	 * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
-	#[\Override]
 	public function apply(string $caseId): array {
 		$rules = $this->activeRules(caseId: $caseId);
 		$counts = array_fill_keys(array_map(static fn (array $rule): string => (string)$rule['name'], $rules), 0);

@@ -29,6 +29,7 @@ use OCP\AppFramework\Services\IInitialState;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IL10N;
+use Override;
 
 /**
  * Loads the small script that offers dossiq's New case dialog on Mail's page.
@@ -74,7 +75,7 @@ class MailCreateDialogListener implements IEventListener {
 	 * @spec openspec/specs/friendly-case-create-form/spec.md#requirement-req-fcf-011-the-same-new-case-dialog-from-a-mail
 	 * @spec openspec/changes/dashboard-widgets-translations-on-demand/specs/dashboard-widgets-on-demand/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		if ($this->rendersMailForASignedInUser(event: $event) === false) {
 			return;

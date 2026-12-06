@@ -25,6 +25,7 @@ namespace OCA\Dossiq\Service\AppointmentBackend;
 
 use OCP\Http\Client\IClientService;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Qmatic Orchestra REST API backend for appointment scheduling.
@@ -59,7 +60,7 @@ class QmaticBackend extends RestAppointmentBackend {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
-	#[\Override]
+	#[Override]
 	public function getTimeslots(string $productId, string $locationId, string $date): array {
 		$data = $this->getJson(
 			url: $this->apiUrl . "/branches/{$locationId}/services/{$productId}/dates/{$date}/times",
@@ -94,7 +95,7 @@ class QmaticBackend extends RestAppointmentBackend {
 	 *
 	 * @return array<string, string>
 	 */
-	#[\Override]
+	#[Override]
 	protected function authHeaders(): array {
 		return ['auth-token' => $this->apiKey];
 	}//end authHeaders()
@@ -104,7 +105,7 @@ class QmaticBackend extends RestAppointmentBackend {
 	 *
 	 * @return string
 	 */
-	#[\Override]
+	#[Override]
 	protected function vendor(): string {
 		return 'Qmatic';
 	}//end vendor()
@@ -119,7 +120,7 @@ class QmaticBackend extends RestAppointmentBackend {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
-	#[\Override]
+	#[Override]
 	public function rescheduleAppointment(string $externalId, string $newDateTime): array {
 		$this->cancelAppointment(externalId: $externalId);
 		return $this->bookAppointment(data: ['dateTime' => $newDateTime]);

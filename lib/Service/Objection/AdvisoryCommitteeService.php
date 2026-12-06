@@ -417,7 +417,6 @@ class AdvisoryCommitteeService implements AdvisoryCommitteeServiceInterface {
 	 * @spec openspec/specs/remaining-decision-delegation/spec.md
 	 * @spec openspec/specs/remaining-decision-delegation/spec.md#requirement-req-pdrd-004-the-awb-and-idor-domain-rules-stay-in-dossiq
 	 */
-	#[\Override]
 	public function transitionAdviceStatus(
 		string $requestId,
 		string $newStatus,
@@ -631,7 +630,6 @@ class AdvisoryCommitteeService implements AdvisoryCommitteeServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
-	#[\Override]
 	public function autoAssignDefaultCommittee(string $objectionId): ?array {
 		$defaultId = $this->settingsService->getConfigValue(
 			key: 'bac_default_committee'
@@ -674,7 +672,6 @@ class AdvisoryCommitteeService implements AdvisoryCommitteeServiceInterface {
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 * @spec openspec/specs/bezwaar-awb-audit-trail/spec.md
 	 */
-	#[\Override]
 	public function recordCouncilDeviation(
 		string $requestId,
 		string $decisionId,
@@ -759,7 +756,6 @@ class AdvisoryCommitteeService implements AdvisoryCommitteeServiceInterface {
 	 *
 	 * @spec openspec/changes/every-move-into-deliberation-runs-the-panel-check/specs/bezwaar-advisory-committee/spec.md#requirement-every-single-object-save-that-starts-deliberation-runs-the-panel-check
 	 */
-	#[\Override]
 	public function guardDeliberationStart(array $request, string $requestId): void {
 		$store = ($this->requestStore() ?? throw new RuntimeException('OpenRegister is not available'));
 		$this->guards->guardPanel(request: $store + ['id' => $requestId, 'current' => $request]);

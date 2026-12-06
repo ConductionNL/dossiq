@@ -40,6 +40,7 @@ use OCA\Dossiq\Service\Mandaat\MandaatCsvParser;
 use OCA\Dossiq\Service\Mandaat\MandaatRepository;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use RuntimeException;
+use Override;
 
 /**
  * CSV import of a MandateringsBesluit from a Decidesk export.
@@ -89,7 +90,7 @@ class MandaatImportService implements MandaatImportServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-mandaat-matrix-04-decidesk-import/tasks.md
 	 */
-	#[\Override]
+	#[Override]
 	public function importFromCsv(string $decisionNumber, string $decisionName, string $decideskUuid, string $csvContents): array {
 		$rows = $this->parsedRows(csvContents: $csvContents);
 
@@ -433,7 +434,7 @@ class MandaatImportService implements MandaatImportServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-mandaat-matrix-04-decidesk-import/tasks.md
 	 */
-	#[\Override]
+	#[Override]
 	public function approveImport(string $decisionId): array {
 		$run = new MandateApproval();
 		$run->context = $this->repository->resolveApprovalContext();

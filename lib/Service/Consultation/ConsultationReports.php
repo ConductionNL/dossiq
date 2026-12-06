@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Consultation;
 
 use OCA\Dossiq\Kernel\Contracts\ConsultationReportsInterface;
+use Override;
 
 /**
  * Reads the due-soon list and the bottleneck report.
@@ -58,7 +59,7 @@ class ConsultationReports implements ConsultationReportsInterface {
 	 *
 	 * @spec openspec/specs/consultation-management/spec.md#requirement-advice-requests-due-within-the-warning-offset-are-listed
 	 */
-	#[\Override]
+	#[Override]
 	public function getDueSoonConsultations(?callable $mayRead = null): array {
 		$waiting = $this->repository->getWaitingConsultations();
 		if ($mayRead !== null) {
@@ -78,7 +79,7 @@ class ConsultationReports implements ConsultationReportsInterface {
 	 *
 	 * @spec openspec/specs/consultation-management/spec.md#requirement-advisory-bodies-past-the-bottleneck-threshold-are-flagged
 	 */
-	#[\Override]
+	#[Override]
 	public function getBottlenecks(): array {
 		return $this->terms->bottlenecks(consultations: $this->repository->getRecentConsultations(days: ConsultationTerms::BOTTLENECK_WINDOW_DAYS));
 	}//end getBottlenecks()

@@ -44,6 +44,7 @@ use OCP\EventDispatcher\IEventDispatcher;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
+use Override;
 
 /**
  * Raises decidesk Decisions (via `DecisionRequestedEvent`) for contract /
@@ -196,7 +197,7 @@ class ContractDecisionDelegationService implements ContractDecisionDelegationInt
 	 * @spec openspec/changes/archive/2026-09-09-dossiq-delegation-via-events/specs/contract-decision-delegation/spec.md#requirement-req-pdcd-001-contract-decisions-are-raised-as-decidesk-decisions-via-events
 	 * @spec openspec/changes/archive/2026-09-09-dossiq-delegation-via-events/specs/contract-decision-delegation/spec.md#requirement-req-pdcd-002-delegation-fails-closed-when-decidesk-is-unavailable
 	 */
-	#[\Override]
+	#[Override]
 	public function raiseContractDecision(
 		string $caseRef,
 		string $contractRef,

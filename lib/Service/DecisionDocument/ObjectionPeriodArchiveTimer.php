@@ -45,6 +45,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\FlowTimerEngine;
 use OCA\Dossiq\Service\Term\DayCount;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Keeps one engine timer per active bezwaar trigger in step with the trigger.
@@ -99,7 +100,7 @@ class ObjectionPeriodArchiveTimer implements ObjectionPeriodArchiveTimerInterfac
 	 *
 	 * @spec openspec/changes/archive/2026-11-21-termijnbewaking-op-engine-timers/tasks.md
 	 */
-	#[\Override]
+	#[Override]
 	public function sync(array $trigger): string {
 		$triggerId = (string) ($trigger['id'] ?? ($trigger['uuid'] ?? ($trigger['@self']['id'] ?? '')));
 		if ($triggerId === '') {

@@ -59,6 +59,7 @@ use OCA\Dossiq\Service\WorkingDayCalculator;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Built-in handler for `createTask` automatic actions.
@@ -97,7 +98,7 @@ class CreateTaskHandler implements ActionHandlerInterface, CreateTaskHandlerInte
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(array $actionConfig, array $case, array $transitionContext): ActionResult {
 		try {
 			return $this->create(

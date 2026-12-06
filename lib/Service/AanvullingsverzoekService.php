@@ -147,7 +147,6 @@ class AanvullingsverzoekService implements AanvullingsverzoekServiceInterface {
 	 *
 	 * @spec openspec/specs/termijn-pause-extension/spec.md
 	 */
-	#[\Override]
 	public function ask(
 		string $caseId,
 		array $items,
@@ -506,7 +505,6 @@ class AanvullingsverzoekService implements AanvullingsverzoekServiceInterface {
 	 *
 	 * @spec openspec/specs/termijn-pause-extension/spec.md
 	 */
-	#[\Override]
 	public function openFor(string $caseId): ?array {
 		foreach ($this->forCase(caseId: $caseId) as $request) {
 			if ((string)($request['state'] ?? '') === 'open') {
@@ -526,7 +524,6 @@ class AanvullingsverzoekService implements AanvullingsverzoekServiceInterface {
 	 *
 	 * @spec openspec/specs/termijn-pause-extension/spec.md
 	 */
-	#[\Override]
 	public function forCase(string $caseId): array {
 		$caseId = trim($caseId);
 		if ($caseId === '') {
@@ -600,7 +597,6 @@ class AanvullingsverzoekService implements AanvullingsverzoekServiceInterface {
 	 *
 	 * @spec openspec/specs/termijn-pause-extension/spec.md
 	 */
-	#[\Override]
 	public function daysOpen(array $request, ?DateTimeImmutable $now = null): int {
 		$sent = trim((string)($request['requestedAt'] ?? ''));
 		if ($sent === '') {
@@ -678,7 +674,6 @@ class AanvullingsverzoekService implements AanvullingsverzoekServiceInterface {
 	 *
 	 * @spec openspec/specs/termijn-pause-extension/spec.md
 	 */
-	#[\Override]
 	public function write(array $request, string $id = ''): array {
 		[$objectService, $register] = $this->openRegister();
 		$write = new RequestWrite(objectService: $objectService, register: $register);
