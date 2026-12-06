@@ -177,7 +177,7 @@ class CaseAssignmentService implements CaseAssignmentServiceInterface {
 	 *
 	 * @throws RuntimeException With code `receiver_required`, `case_not_found`, `already_assigned` or `assignment_write_failed`.
 	 *
-	 * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-integration/spec.md#requirement-req-mcp-206-human-approval-of-ai-writes-is-hermiqs-policy
+	 * @spec openspec/specs/mcp-integration/spec.md#requirement-req-mcp-206-human-approval-of-ai-writes-is-hermiqs-policy
 	 */
 	public function reassign(string $caseId, string $toUser, string $actorId): array {
 		$toUser = trim($toUser);
