@@ -1,7 +1,7 @@
 <?php
 
 /**
- * ConsultationTaskRow: one advice task read as the consultation row it stands for.
+ * ConsultationTaskReader: a case's consultations read from their advice tasks.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -22,12 +22,14 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Advice;
 
+use OCA\Dossiq\Service\Task\EngineTaskKeyedGateway;
+
 /**
- * Maps a consultation's task of kind `advice` onto the fields a reader of `consultation` knows (advice-onto-task 4.3).
+ * Reads a case's consultations from their tasks of kind `advice`, in the fields a reader of `consultation` knows (advice-onto-task 4.3).
  *
  * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-cases-consultations-read-the-store-the-setting-names-req-adv-task-05
  */
-final class ConsultationTaskRow {
+class ConsultationTaskReader {
 
 	/**
 	 * The `legacyRef` prefix of a consultation's task.
@@ -44,19 +46,49 @@ final class ConsultationTaskRow {
 	private const METADATA_FIELDS = ['consultationNumber', 'adviceAuthority', 'advisoryBodyId'];
 
 	/**
-	 * Whether a task stands for a consultation row.
+	 * Constructor.
 	 *
-	 * @param array<string, mixed> $task The task row.
+	 * @param AdviceTaskStore        $store Says whether advice is written as tasks.
+	 * @param EngineTaskKeyedGateway $tasks The seam onto OpenRegister's task engine.
+	 */
+	public function __construct(
+		private readonly AdviceTaskStore $store,
+		private readonly EngineTaskKeyedGateway $tasks,
+	) {
+	}//end __construct()
+
+	/**
+	 * The consultations on a case, read from their advice tasks.
 	 *
-	 * @return boolean True when its `legacyRef` names a consultation.
+	 * Only the tasks standing for a `consultation` row, each as that row.
+	 * Null when the schemas are the store or the engine cannot be asked: the
+	 * caller then reads the rows.
+	 *
+	 * @param string $caseId The case.
+	 *
+	 * @return array<int, array<string, mixed>>|null The consultations, or null.
 	 *
 	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-cases-consultations-read-the-store-the-setting-names-req-adv-task-05
 	 */
-	public function standsForConsultation(array $task): bool {
-		$legacy = (string)(((array)($task['metadata'] ?? []))['legacyRef'] ?? '');
+	public function consultationsOn(string $caseId): ?array {
+		if ($this->store->writesTasks() === false) {
+			return null;
+		}
 
-		return str_starts_with($legacy, self::LEGACY_PREFIX) === true && strlen($legacy) > strlen(self::LEGACY_PREFIX);
-	}//end standsForConsultation()
+		$tasks = $this->tasks->tasksOnObject(objectUuid: $caseId);
+		if ($tasks === null) {
+			return null;
+		}
+
+		$consultations = [];
+		foreach ($tasks as $task) {
+			if (($task['kind'] ?? null) === AdviceTaskStore::KIND && $this->standsForConsultation(task: $task) === true) {
+				$consultations[] = $this->fromTask(task: $task, caseId: $caseId);
+			}
+		}
+
+		return $consultations;
+	}//end consultationsOn()
 
 	/**
 	 * One consultation task as the consultation row it stands for.
@@ -132,6 +164,19 @@ final class ConsultationTaskRow {
 	}//end status()
 
 	/**
+	 * Whether a task stands for a consultation row.
+	 *
+	 * @param array<string, mixed> $task The task row.
+	 *
+	 * @return boolean True when its `legacyRef` names a consultation.
+	 */
+	private function standsForConsultation(array $task): bool {
+		$legacy = (string)(((array)($task['metadata'] ?? []))['legacyRef'] ?? '');
+
+		return str_starts_with($legacy, self::LEGACY_PREFIX) === true && strlen($legacy) > strlen(self::LEGACY_PREFIX);
+	}//end standsForConsultation()
+
+	/**
 	 * A text value, or null when it is empty.
 	 *
 	 * @param mixed $value The value.
@@ -139,11 +184,8 @@ final class ConsultationTaskRow {
 	 * @return string|null The trimmed text, or null.
 	 */
 	private function orNull(mixed $value): ?string {
-		$text = trim((string)($value ?? ''));
-		if ($text === '') {
-			return null;
-		}
+		$texts = array_filter([trim((string)($value ?? ''))], static fn (string $text): bool => $text !== '');
 
-		return $text;
+		return (array_shift($texts) ?? null);
 	}//end orNull()
 }//end class

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Tests for ConsultationTaskRow.
+ * Tests for ConsultationTaskReader.
  *
  * @category Tests
  * @package  OCA\Dossiq\Tests\Unit\Service\Advice
@@ -22,17 +22,36 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Advice;
 
-use OCA\Dossiq\Service\Advice\ConsultationTaskRow;
+use OCA\Dossiq\Service\Advice\AdviceTaskStore;
+use OCA\Dossiq\Service\Advice\ConsultationTaskReader;
+use OCA\Dossiq\Service\Task\EngineTaskKeyedGateway;
 use PHPUnit\Framework\TestCase;
 
 /**
- * A consultation's task read as the consultation row it stands for.
+ * A case's consultations read from their tasks, each as the consultation row it stands for.
  *
- * @covers \OCA\Dossiq\Service\Advice\ConsultationTaskRow
+ * @covers \OCA\Dossiq\Service\Advice\ConsultationTaskReader
  *
  * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-cases-consultations-read-the-store-the-setting-names-req-adv-task-05
  */
-class ConsultationTaskRowTest extends TestCase {
+class ConsultationTaskReaderTest extends TestCase {
+
+	/**
+	 * A reader whose store writes tasks (or not) and whose engine lists the given tasks on case-1.
+	 *
+	 * @param boolean                               $writesTasks Whether advice_store is task.
+	 * @param array<int, array<string, mixed>>|null $tasks       The rows the engine answers; null for not asked.
+	 *
+	 * @return ConsultationTaskReader
+	 */
+	private function reader(bool $writesTasks = true, ?array $tasks = []): ConsultationTaskReader {
+		$store = $this->createMock(originalClassName: AdviceTaskStore::class);
+		$store->method('writesTasks')->willReturn($writesTasks);
+		$gateway = $this->createMock(originalClassName: EngineTaskKeyedGateway::class);
+		$gateway->method('tasksOnObject')->with('case-1')->willReturn($tasks);
+
+		return new ConsultationTaskReader(store: $store, tasks: $gateway);
+	}//end reader()
 
 	/**
 	 * A consultation task in the given state.
@@ -65,7 +84,7 @@ class ConsultationTaskRowTest extends TestCase {
 	 * @return void
 	 */
 	public function testATaskReadsAsTheConsultationRow(): void {
-		$row = (new ConsultationTaskRow())->fromTask(
+		$row = $this->reader()->fromTask(
 			task: $this->task(
 				state: 'available',
 				terminal: false,
@@ -106,7 +125,7 @@ class ConsultationTaskRowTest extends TestCase {
 		$task['assignee'] = null;
 		$task['metadata']['mandatory'] = 'yes';
 
-		$row = (new ConsultationTaskRow())->fromTask(task: $task, caseId: 'case-1');
+		$row = $this->reader()->fromTask(task: $task, caseId: 'case-1');
 
 		$this->assertFalse(condition: $row['mandatory']);
 		$this->assertSame(expected: '', actual: $row['assignee']);
@@ -121,11 +140,13 @@ class ConsultationTaskRowTest extends TestCase {
 	 * @return void
 	 */
 	public function testEachStateReadsAsItsStatus(): void {
-		$rows = new ConsultationTaskRow();
+		$rows = $this->reader();
 		$this->assertSame(expected: 'open', actual: $rows->fromTask(task: $this->task(state: 'available', terminal: false), caseId: 'c')['status']);
 		$this->assertSame(expected: 'in_handling', actual: $rows->fromTask(task: $this->task(state: 'active', terminal: false), caseId: 'c')['status']);
-		$this->assertSame(expected: 'advice_uitgebracht', actual: $rows->fromTask(task: $this->task(state: 'completed', terminal: true), caseId: 'c')['status']);
-		$this->assertSame(expected: 'withdrawn', actual: $rows->fromTask(task: $this->task(state: 'cancelled', terminal: true), caseId: 'c')['status']);
+		$answered = $rows->fromTask(task: $this->task(state: 'completed', terminal: true), caseId: 'c');
+		$this->assertSame(expected: 'advice_uitgebracht', actual: $answered['status']);
+		$withdrawn = $rows->fromTask(task: $this->task(state: 'cancelled', terminal: true), caseId: 'c');
+		$this->assertSame(expected: 'withdrawn', actual: $withdrawn['status']);
 
 		$closed = $rows->fromTask(task: $this->task(state: 'completed', terminal: true, metadata: ['processedAt' => '2026-11-12T10:00:00+00:00']), caseId: 'c');
 		$this->assertSame(expected: 'closed', actual: $closed['status']);
@@ -140,16 +161,42 @@ class ConsultationTaskRowTest extends TestCase {
 	}//end testEachStateReadsAsItsStatus()
 
 	/**
-	 * Only a task whose legacyRef names a consultation row stands for one.
+	 * Only the advice tasks whose legacyRef names a consultation row are the case's consultations.
 	 *
 	 * @return void
 	 */
-	public function testOnlyAConsultationLegacyRefStandsForAConsultation(): void {
-		$rows = new ConsultationTaskRow();
-		$this->assertTrue(condition: $rows->standsForConsultation(task: ['metadata' => ['legacyRef' => 'consultation/row-1']]));
-		$this->assertFalse(condition: $rows->standsForConsultation(task: ['metadata' => ['legacyRef' => 'consultation/']]));
-		$this->assertFalse(condition: $rows->standsForConsultation(task: ['metadata' => ['legacyRef' => 'adviesAanvraag/row-1']]));
-		$this->assertFalse(condition: $rows->standsForConsultation(task: ['metadata' => []]));
-		$this->assertFalse(condition: $rows->standsForConsultation(task: []));
-	}//end testOnlyAConsultationLegacyRefStandsForAConsultation()
+	public function testOnlyConsultationTasksAreTheCasesConsultations(): void {
+		$task = function (string $id, ?string $kind, array $metadata): array {
+			$row = $this->task(state: 'available', terminal: false);
+			$row['uuid'] = $id;
+			$row['kind'] = $kind;
+			$row['metadata'] = $metadata;
+			return $row;
+		};
+
+		$consultations = $this->reader(
+			tasks: [
+				$task('task-1', 'advice', ['legacyRef' => 'consultation/row-1', 'mandatory' => true]),
+				$task('task-2', 'advice', ['legacyRef' => 'adviesAanvraag/row-2']),
+				$task('task-3', null, ['legacyRef' => 'consultation/row-3']),
+				$task('task-4', 'advice', ['legacyRef' => 'consultation/']),
+				$task('task-5', 'advice', []),
+			]
+		)->consultationsOn(caseId: 'case-1');
+
+		$this->assertSame(expected: ['row-1'], actual: array_column($consultations, 'id'));
+		$this->assertSame(expected: 'case-1', actual: $consultations[0]['parentCase']);
+		$this->assertTrue(condition: $consultations[0]['mandatory']);
+	}//end testOnlyConsultationTasksAreTheCasesConsultations()
+
+	/**
+	 * Under the schema store, or when the engine cannot be asked, the answer is null: the caller reads the rows.
+	 *
+	 * @return void
+	 */
+	public function testNoConsultationsReadWhenNotAsked(): void {
+		$this->assertNull(actual: $this->reader(writesTasks: false)->consultationsOn(caseId: 'case-1'));
+		$this->assertNull(actual: $this->reader(tasks: null)->consultationsOn(caseId: 'case-1'));
+		$this->assertSame(expected: [], actual: $this->reader()->consultationsOn(caseId: 'case-1'));
+	}//end testNoConsultationsReadWhenNotAsked()
 }//end class

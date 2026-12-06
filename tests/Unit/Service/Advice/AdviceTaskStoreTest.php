@@ -538,38 +538,6 @@ class AdviceTaskStoreTest extends TestCase {
 	}//end testAnAdviceTaskReadsAsTheRowItStandsFor()
 
 	/**
-	 * The case's consultations are its advice tasks that stand for a consultation row, each read as that row.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-cases-consultations-read-the-store-the-setting-names-req-adv-task-05
-	 */
-	public function testConsultationTasksReadAsTheCasesConsultations(): void {
-		$task  = static fn (string $id, ?string $kind, array $metadata): array => [
-			'uuid' => $id, 'title' => 'Brandveiligheid', 'kind' => $kind, 'state' => 'available', 'isTerminal' => false,
-			'outcome' => null, 'dueAt' => '2026-11-20', 'assignee' => null, 'createdAt' => '', 'decidedAt' => '', 'metadata' => $metadata,
-		];
-		$store = $this->storeListing(
-			setting: 'task',
-			tasks: [
-				$task('task-1', 'advice', ['legacyRef' => 'consultation/row-1', 'mandatory' => true]),
-				$task('task-2', 'advice', ['legacyRef' => 'adviesAanvraag/row-2']),
-				$task('task-3', null, ['legacyRef' => 'consultation/row-3']),
-				$task('task-4', 'advice', ['legacyRef' => 'bacAdviceRequest/row-4']),
-			]
-		);
-
-		$consultations = $store->consultationsOn(caseId: 'case-1');
-
-		$this->assertSame(expected: ['row-1'], actual: array_column($consultations, 'id'));
-		$this->assertSame(expected: 'case-1', actual: $consultations[0]['parentCase']);
-		$this->assertTrue(condition: $consultations[0]['mandatory']);
-		$this->assertNull(actual: $this->storeListing(setting: 'schema', tasks: [])->consultationsOn(caseId: 'case-1'));
-		$this->assertNull(actual: $this->storeListing(setting: 'task', tasks: null)->consultationsOn(caseId: 'case-1'));
-		$this->assertSame(expected: [], actual: $this->storeListing(setting: 'task', tasks: [])->consultationsOn(caseId: 'case-1'));
-	}//end testConsultationTasksReadAsTheCasesConsultations()
-
-	/**
 	 * Under the schema store, or when the engine cannot be asked, the answer is null: not asked.
 	 *
 	 * @return void

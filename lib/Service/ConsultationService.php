@@ -253,7 +253,7 @@ class ConsultationService implements ConsultationServiceInterface {
 	 */
 	public function getConsultationsForCase(string $caseId): array {
 		// Advice-onto-task 4.3: the task store answers when the setting names it; the rows when it does not or cannot.
-		return $this->records->taskStore?->consultationsOn(caseId: $caseId) ?? $this->records->repository->getConsultationsForCase(caseId: $caseId);
+		return $this->records->taskReader?->consultationsOn(caseId: $caseId) ?? $this->records->repository->getConsultationsForCase(caseId: $caseId);
 	}//end getConsultationsForCase()
 
 	/**

@@ -203,9 +203,11 @@ task 3.1. The five steps of `tenancy-onto-openregister-organisation`.
       and the department reports read from the task store.
       6 Dec (b-dossiq, the case's consultations): with `advice_store = task`
       `ConsultationService::getConsultationsForCase` answers from
-      `AdviceTaskStore::consultationsOn`: the case's advice tasks whose
+      `ConsultationTaskReader::consultationsOn` (reached through
+      `ConsultationRecords`; `AdviceTaskStore` sits at PHPMD's public-method
+      ceiling): the case's advice tasks whose
       `legacyRef` names a `consultation` row, each as that row
-      (`ConsultationTaskRow`: the row's id, task uuid, case, subject, number,
+      (the row's id, task uuid, case, subject, number,
       authority, advisory body, mandatory, assignee, latest response date;
       status `open`, `in_handling` once taken, `advice_uitgebracht`, `closed`
       with `metadata.processedAt`, `withdrawn` when cancelled). The engine away
@@ -213,8 +215,8 @@ task 3.1. The five steps of `tenancy-onto-openregister-organisation`.
       `getBlockingConsultations` keeps reading the rows, as the advice closing
       guard does, since the obligations it settles live on them; and a task
       cannot tell `received` from `in_handling` (D4, the follower does not
-      claim), so an untaken task reads `open`. Unit: `ConsultationTaskRowTest`
-      4, `AdviceTaskStoreTest` +1, `ConsultationSettingsReadersTest` +2;
+      claim), so an untaken task reads `open`. Unit: `ConsultationTaskReaderTest`
+      5, `ConsultationSettingsReadersTest` +2;
       mutation-checked (the store read, the row guard, each state, the
       closed date, the legacyRef guard). Live with 4.7.
       Open: the department reports (`ConsultationReports` due-soon and

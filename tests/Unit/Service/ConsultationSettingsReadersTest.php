@@ -31,6 +31,7 @@ use DateTimeImmutable;
 use OCA\Dossiq\Controller\ConsultationReportController;
 use OCA\Dossiq\Service\AdviceDelegationService;
 use OCA\Dossiq\Service\Advice\AdviceTaskStore;
+use OCA\Dossiq\Service\Advice\ConsultationTaskReader;
 use OCA\Dossiq\Service\Advice\ConsultationTaskFollower;
 use OCA\Dossiq\Service\Consultation\ConsultationDependencyGraph;
 use OCA\Dossiq\Service\Consultation\ConsultationReports;
@@ -146,7 +147,12 @@ class ConsultationSettingsReadersTest extends TestCase {
 	 *
 	 * @return ConsultationService
 	 */
-	private function service(SettingsReadersObjectStore $store, array $config = [], ?AdviceTaskStore $taskStore = null): ConsultationService {
+	private function service(
+		SettingsReadersObjectStore $store,
+		array $config = [],
+		?AdviceTaskStore $taskStore = null,
+		?ConsultationTaskReader $taskReader = null
+	): ConsultationService {
 		$config += ['register' => 'dossiq', 'consultation_schema' => 'consultation'];
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($store);
@@ -172,6 +178,7 @@ class ConsultationSettingsReadersTest extends TestCase {
 					logger: $logger
 				),
 				taskStore: $taskStore,
+				taskReader: $taskReader,
 			),
 			dates: $this->caseDates(),
 			terms: new ConsultationTerms(settingsService: $settings, today: new DateTimeImmutable('2026-10-24')),
@@ -335,13 +342,14 @@ class ConsultationSettingsReadersTest extends TestCase {
 		$store->rows = [['id' => 'cn-row', 'mandatory' => true, 'status' => 'open']];
 		$fromTasks = [['id' => 'cn-task', 'task' => 'task-1', 'mandatory' => true, 'status' => 'open']];
 
-		$taskStore = $this->createMock(originalClassName: AdviceTaskStore::class);
-		$taskStore->method('consultationsOn')->with('case-1')->willReturn($fromTasks);
-		self::assertSame(expected: $fromTasks, actual: $this->service(store: $store, taskStore: $taskStore)->getConsultationsForCase(caseId: 'case-1'));
+		$reader = $this->createMock(originalClassName: ConsultationTaskReader::class);
+		$reader->method('consultationsOn')->with('case-1')->willReturn($fromTasks);
+		self::assertSame(expected: $fromTasks, actual: $this->service(store: $store, taskReader: $reader)->getConsultationsForCase(caseId: 'case-1'));
 
-		$notAsked = $this->createMock(originalClassName: AdviceTaskStore::class);
+		$notAsked = $this->createMock(originalClassName: ConsultationTaskReader::class);
 		$notAsked->method('consultationsOn')->willReturn(null);
-		self::assertSame(expected: ['cn-row'], actual: array_column($this->service(store: $store, taskStore: $notAsked)->getConsultationsForCase(caseId: 'case-1'), 'id'));
+		$rows = $this->service(store: $store, taskReader: $notAsked)->getConsultationsForCase(caseId: 'case-1');
+		self::assertSame(expected: ['cn-row'], actual: array_column($rows, 'id'));
 		self::assertSame(expected: ['cn-row'], actual: array_column($this->service(store: $store)->getConsultationsForCase(caseId: 'case-1'), 'id'));
 	}//end testTheCasesConsultationsReadTheStoreTheSettingNames()
 
@@ -355,9 +363,10 @@ class ConsultationSettingsReadersTest extends TestCase {
 	public function testTheBlockingGuardKeepsReadingTheRows(): void {
 		$store = new SettingsReadersObjectStore();
 		$store->rows = [['id' => 'cn-row', 'mandatory' => true, 'status' => 'open']];
-		$taskStore = $this->createMock(originalClassName: AdviceTaskStore::class);
-		$taskStore->method('consultationsOn')->willReturn([['id' => 'cn-task', 'mandatory' => true, 'status' => 'in_handling']]);
+		$reader = $this->createMock(originalClassName: ConsultationTaskReader::class);
+		$reader->method('consultationsOn')->willReturn([['id' => 'cn-task', 'mandatory' => true, 'status' => 'in_handling']]);
 
-		self::assertSame(expected: ['cn-row'], actual: array_column($this->service(store: $store, taskStore: $taskStore)->getBlockingConsultations(caseId: 'case-1'), 'id'));
+		$blocking = $this->service(store: $store, taskReader: $reader)->getBlockingConsultations(caseId: 'case-1');
+		self::assertSame(expected: ['cn-row'], actual: array_column($blocking, 'id'));
 	}//end testTheBlockingGuardKeepsReadingTheRows()
 }//end class
