@@ -67,6 +67,25 @@ class SearchingHost {
 			filters: ['title' => 'X']
 		);
 	}//end searchUnscoped()
+
+
+	/**
+	 * Run a search past the read rules with a fixed filter.
+	 *
+	 * @param object     $objectService The store.
+	 * @param int|string $register      The register.
+	 * @param int|string $schema        The schema.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	public function searchPastReadRules(object $objectService, int|string $register, int|string $schema): array {
+		return $this->searchObjectsAsArraysPastReadRules(
+			objectService: $objectService,
+			register: $register,
+			schema: $schema,
+			filters: ['title' => 'X']
+		);
+	}//end searchPastReadRules()
 }//end class
 
 /**
@@ -138,6 +157,24 @@ class SearchesObjectsUnscopedTest extends TestCase {
 		(new SearchingHost())->searchUnscoped(objectService: $store, register: 'dossiq', schema: 'caseType');
 		$this->assertSame(expected: ['method' => 'searchObjectsBySlug', 'rbac' => false, 'multitenancy' => false], actual: $store->call);
 	}//end testAnUnscopedReadDropsRbacAndTenancy()
+
+
+	/**
+	 * A read past the read rules lifts RBAC and keeps the organisation, on both paths.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/security-hardening/spec.md#requirement-a-citizen-lookup-answers-only-the-fields-the-caller-may-read-req-sec-cl-1
+	 */
+	public function testAReadPastTheReadRulesKeepsTheOrganisation(): void {
+		$store = $this->store();
+		(new SearchingHost())->searchPastReadRules(objectService: $store, register: 18, schema: 23);
+		$this->assertSame(expected: ['method' => 'searchObjects', 'rbac' => false, 'multitenancy' => true], actual: $store->call);
+
+		$store = $this->store();
+		(new SearchingHost())->searchPastReadRules(objectService: $store, register: 'dossiq', schema: 'contactmoment');
+		$this->assertSame(expected: ['method' => 'searchObjectsBySlug', 'rbac' => false, 'multitenancy' => true], actual: $store->call);
+	}//end testAReadPastTheReadRulesKeepsTheOrganisation()
 
 
 	/**
