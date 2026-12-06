@@ -87,8 +87,13 @@ class ConsultationTaskListing {
 	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-department-reports-read-the-store-the-setting-names-req-adv-task-06
 	 */
 	public function recent(int $days): ?array {
-		$order = array_filter(['sort' => $this->inbox->scope('SORT_CREATED'), 'sortDescending' => true], static fn (mixed $value): bool => $value !== '');
-		$rows  = $this->consultations(criteria: (count($order) === 2 ? $order : []));
+		$order = [];
+		$sort  = $this->inbox->scope('SORT_CREATED');
+		if ($sort !== '') {
+			$order = ['sort' => $sort, 'sortDescending' => true];
+		}
+
+		$rows = $this->consultations(criteria: $order);
 		if ($rows === null) {
 			return null;
 		}
