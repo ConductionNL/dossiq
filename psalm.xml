@@ -174,7 +174,6 @@
                 <file name="lib/Service/Remedy/RemedyLodging.php"/>
                 <file name="lib/Service/SamenwerkverzoekService.php"/>
                 <file name="lib/Service/Session/SessionService.php"/>
-                <file name="lib/Service/StatusTransitionService.php"/>
                 <file name="lib/Service/Sync/ConflictResolutionService.php"/>
                 <file name="lib/Service/TenantBillingService.php"/>
                 <file name="lib/Service/TenantQuotaService.php"/>
