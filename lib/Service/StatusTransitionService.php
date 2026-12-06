@@ -50,6 +50,8 @@ use OCA\Dossiq\Service\Lifecycle\ProcessOwnedStatusRule;
 use OCA\Dossiq\Service\Transitions\CaseDeclarations;
 use OCA\Dossiq\Service\Transitions\CaseMoveLedger;
 use OCA\Dossiq\Service\Transitions\GuardedMove;
+use OCA\Dossiq\Kernel\Contracts\OpenRegisterCaseMovesInterface;
+use OCA\Dossiq\Lifecycle\CaseMoveNotes;
 use OCA\Dossiq\Service\Transitions\GuardRegistry;
 use OCA\Dossiq\Service\Transitions\TransitionAsk;
 use OCA\Dossiq\Service\Transitions\TransitionAuthorizer;
@@ -111,6 +113,8 @@ class StatusTransitionService implements StatusTransitionServiceInterface {
 	 * @param ProcessOwnedStatusRule $processOwnedStatus Refuses a hand-set status where the case type gives it to the process
 	 * @param CaseDeclarations $declarations What the case declares about its status and its moves
 	 * @param CaseMoveLedger $ledger What a move writes, and what earlier moves wrote
+	 * @param OpenRegisterCaseMovesInterface $moves OpenRegister's moves on the case's edges, and off them
+	 * @param CaseMoveNotes $notes Carries a move to the listener that records it, and the record back
 	 * @param TransitionLabel $labels A transition's label as text.
 	 */
 	public function __construct(
@@ -123,10 +127,12 @@ class StatusTransitionService implements StatusTransitionServiceInterface {
 		private readonly ProcessOwnedStatusRule $processOwnedStatus,
 		private readonly CaseDeclarations $declarations,
 		private readonly CaseMoveLedger $ledger,
+		private readonly OpenRegisterCaseMovesInterface $moves,
+		CaseMoveNotes $notes,
 		TransitionLabel $labels = new TransitionLabel(),
 	) {
-		// The guarded move runs the checks, the stamp and the aftermath
-		// OpenRegister's edges lifecycle runs, so both run one code path.
+		// The guarded move judges a move in dossiq's typed refusals and has
+		// OpenRegister perform it along the case's edges.
 		$this->guardedMove = new GuardedMove(
 			templates: $templateLoader,
 			declarations: $declarations,
@@ -136,6 +142,8 @@ class StatusTransitionService implements StatusTransitionServiceInterface {
 			ledger: $ledger,
 			labels: $labels,
 			logger: $logger,
+			moves: $moves,
+			notes: $notes,
 		);
 	}//end __construct()
 
@@ -393,7 +401,7 @@ class StatusTransitionService implements StatusTransitionServiceInterface {
 			self::FREE_FORM_MOVE,
 			['fromStatus' => (string)($case['status'] ?? ''), 'toStatus' => $toStatusId, 'comment' => $comment, 'actor' => $userId],
 		);
-		$case = $this->saveFreeFormMove(moving: ['caseId' => $caseId, 'case' => $case], toStatusId: $toStatusId);
+		$case = $this->saveFreeFormMove(moving: ['caseId' => $caseId, 'case' => $case, 'userId' => $userId], toStatusId: $toStatusId);
 
 		return $this->recordAndDispatchFreeForm(moved: ['caseId' => $caseId, 'case' => $case], move: $move);
 	}//end executeFreeForm()
@@ -401,7 +409,7 @@ class StatusTransitionService implements StatusTransitionServiceInterface {
 	/**
 	 * Save the case in its new status and retime its terms.
 	 *
-	 * @param array{caseId: string, case: array<string, mixed>} $moving     Case UUID, and the case.
+	 * @param array{caseId: string, case: array<string, mixed>, userId: string} $moving Case UUID, the case, and the administrator.
 	 * @param string                                            $toStatusId Target statusType UUID
 	 *
 	 * @return array<string, mixed> The saved case.
@@ -410,9 +418,20 @@ class StatusTransitionService implements StatusTransitionServiceInterface {
 	 */
 	private function saveFreeFormMove(array $moving, string $toStatusId): array {
 		['caseId' => $caseId, 'case' => $caseData] = $moving;
-		[$case] = $this->ledger->save(
+
+		// Under the edges lifecycle no save may move the status off the edges.
+		// So the stamped fields are saved with the status unchanged, and the
+		// status moves through OpenRegister's audited move off the edges, named
+		// as this administrator's (D-6). It runs no guard, action or event, so
+		// the record, the clocks and the checklist stay dossiq's, below.
+		$this->ledger->save(
 			case: $this->declarations->stamp(case: $caseData, toStatus: $toStatusId),
+			toStatus: (string)($caseData['status'] ?? ''),
+		);
+		$case = $this->moves->moveOffTheEdges(
+			caseId: $caseId,
 			toStatus: $toStatusId,
+			reason: 'Free-form status change by administrator '.(string)($moving['userId'] ?? ''),
 		);
 		$this->declarations->retime(caseId: $caseId, toStatus: $toStatusId);
 

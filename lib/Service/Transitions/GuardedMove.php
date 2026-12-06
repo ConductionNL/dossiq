@@ -22,20 +22,23 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Transitions;
 
+use OCA\Dossiq\Kernel\Contracts\OpenRegisterCaseMovesInterface;
 use OCA\Dossiq\Lifecycle\CaseEdgeGuard;
-use OCA\Dossiq\Lifecycle\CaseMoveAftermath;
-use OCA\Dossiq\Lifecycle\CaseMoveStamp;
+use OCA\Dossiq\Lifecycle\CaseMoveNotes;
 use OCA\Dossiq\Service\WorkflowTemplateLoader;
 use Psr\Log\LoggerInterface;
 
 /**
- * Loads the asked move, judges it, writes it in one save and runs what follows.
+ * Loads the asked move, judges it, and has OpenRegister perform it along the edge.
  *
- * The checks, the stamp and the aftermath are the ones OpenRegister's edges
- * lifecycle runs (`CaseEdgeGuard`, `CaseMoveStamp`, `CaseMoveAftermath`), so a
- * move through the status-transition engine and a move through OpenRegister
- * run one code path (change case-status-on-the-openregister-edges-lifecycle,
- * task 2.4).
+ * The case's status moves on OpenRegister's edges lifecycle (change
+ * case-status-on-the-openregister-edges-lifecycle, 4.1, 4.2). The judgement
+ * here is the courtesy that answers in dossiq's typed refusals (D-9); the rule
+ * is OpenRegister's save path, which runs the same `CaseEdgeGuard`, then
+ * `CaseMoveStamp` on the payload, and after the commit fires the event the
+ * `CaseMoveEffects` listener records, retimes and dispatches on. The move as
+ * the engine knows it travels to that listener, and the written record back,
+ * through `CaseMoveNotes`.
  *
  * @spec openspec/specs/status-transition-engine/spec.md
  */
@@ -49,20 +52,6 @@ final class GuardedMove {
 	private readonly CaseEdgeGuard $edgeGuard;
 
 	/**
-	 * What a move writes on the case in its one save.
-	 *
-	 * @var CaseMoveStamp
-	 */
-	private readonly CaseMoveStamp $moveStamp;
-
-	/**
-	 * What follows a written move: retime, record, dispatch, write back.
-	 *
-	 * @var CaseMoveAftermath
-	 */
-	private readonly CaseMoveAftermath $aftermath;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param WorkflowTemplateLoader $templates     Reads the asked edge from the case's own template
@@ -70,9 +59,11 @@ final class GuardedMove {
 	 * @param TransitionAuthorizer   $authorizer    The groups and roles an edge is open to
 	 * @param GuardRegistry          $guardRegistry Evaluates the typed guards
 	 * @param TransitionSpecReader   $specReader    The edge's guards and actions
-	 * @param CaseMoveLedger         $ledger        What a move writes, and what earlier moves wrote
+	 * @param CaseMoveLedger         $ledger        Reads the case, and re-reads it before the move
 	 * @param TransitionLabel        $labels        A transition's label as text
 	 * @param LoggerInterface        $logger        Notes a move its guards refused
+	 * @param OpenRegisterCaseMovesInterface $moves OpenRegister's moves along the case's edges
+	 * @param CaseMoveNotes          $notes         Carries the move to the listener and its record back
 	 */
 	public function __construct(
 		private readonly WorkflowTemplateLoader $templates,
@@ -83,6 +74,8 @@ final class GuardedMove {
 		private readonly CaseMoveLedger $ledger,
 		private readonly TransitionLabel $labels,
 		private readonly LoggerInterface $logger,
+		private readonly OpenRegisterCaseMovesInterface $moves,
+		private readonly CaseMoveNotes $notes,
 	) {
 		$this->edgeGuard = new CaseEdgeGuard(
 			templates: $templates,
@@ -91,8 +84,6 @@ final class GuardedMove {
 			guardRegistry: $guardRegistry,
 			specReader: $specReader,
 		);
-		$this->moveStamp = new CaseMoveStamp(ledger: $ledger, declarations: $declarations);
-		$this->aftermath = new CaseMoveAftermath(declarations: $declarations, specReader: $specReader, ledger: $ledger);
 	}//end __construct()
 
 	/**
@@ -117,19 +108,22 @@ final class GuardedMove {
 		$step->assertHasTarget();
 
 		// H2: Optimistic concurrency guard. Re-load the case immediately before
-		// writing and abort if its status changed since we read it.
-		$caseAtSave = $this->ledger->reloadUnchanged(caseId: $ask->caseId, readVersion: $step->readVersion(), currentId: $step->currentId());
+		// asking and abort if its status changed since we read it.
+		$this->ledger->reloadUnchanged(caseId: $ask->caseId, readVersion: $step->readVersion(), currentId: $step->currentId());
 
-		[$saved, $savedVersion] = $this->writeMove(step: $step, caseAtSave: $caseAtSave);
+		$this->notes->keepMove(caseId: $ask->caseId, move: $step->move(comment: $comment, evaluatedGuards: $evaluatedGuards));
+		try {
+			$saved = $this->askOpenRegister(ask: $ask, comment: $comment);
+		} finally {
+			// Taken by the listener on a committed move; dropped when the move was refused.
+			$this->notes->takeMove(caseId: $ask->caseId);
+		}
 
-		// After the save: retime the status clocks, record the move, dispatch
-		// the entered status's checklist actions and then the edge's own.
-		$recorded = $this->aftermath->follow(
-			caseId: $ask->caseId,
-			case: $saved,
-			transition: $step->transition,
-			move: $step->move(comment: $comment, evaluatedGuards: $evaluatedGuards)
-		);
+		$savedVersion = (int)(($saved['@self']['version'] ?? ($saved['version'] ?? 0)));
+
+		// The listener wrote the record and dispatched the actions; without its
+		// outcome (an effect failed, it logged why) the move still stands.
+		$recorded = ($this->notes->takeOutcome(caseId: $ask->caseId) ?? [[], []]);
 
 		return [$recorded, $savedVersion];
 	}//end perform()
@@ -187,34 +181,35 @@ final class GuardedMove {
 	}//end assertAllowed()
 
 	/**
-	 * Settle everything this move writes on the case, and write it, once.
+	 * Ask OpenRegister to move the case along the edge, with the move's inputs.
 	 *
-	 * The closing result, the declared stamps and the status land in ONE save:
-	 * two saves is two chances for the bookkeeping to go missing while the
-	 * status lands. REQ-STE-12: a closing move without its result is refused
-	 * here, before the mutation. REQ-STE-5-002: the status mutation happens
-	 * before any side effect, and the `@self.version` read first travels with
-	 * the payload, so the store refuses a write another move got in front of.
+	 * The closing result type and the comment travel as the edge's declared
+	 * inputs; `CaseMoveStamp` takes them off the payload before the save. A
+	 * named user moves as that user; a move with no user (a cascade, a
+	 * decision applied in the background) is dossiq's own and moves as the
+	 * system, after the judgement above.
 	 *
-	 * @param TransitionStep       $step       The move on the case as first read.
-	 * @param array<string, mixed> $caseAtSave The case as re-read immediately before writing.
+	 * @param TransitionAsk $ask     The move as asked.
+	 * @param string|null   $comment The free-form comment.
 	 *
-	 * @return array{0: array<string, mixed>, 1: int} The saved case and its new version.
-	 *
-	 * Fails: When a closing transition carries no result type.
+	 * @return array<string, mixed> The saved case.
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
-	 * @spec openspec/specs/doorlooptijd-dashboard/spec.md
 	 */
-	private function writeMove(TransitionStep $step, array $caseAtSave): array {
-		$toStatus = $step->toStatus();
-		$caseAtSave = $this->moveStamp->stamp(
-			case: $caseAtSave,
-			caseId: $step->ask->caseId,
-			toStatus: $toStatus,
-			resultTypeId: $step->ask->resultTypeId,
-		);
+	private function askOpenRegister(TransitionAsk $ask, ?string $comment): array {
+		$inputs = [];
+		if ($ask->resultTypeId !== null && $ask->resultTypeId !== '') {
+			$inputs['resultType'] = $ask->resultTypeId;
+		}
 
-		return $this->ledger->save(case: $caseAtSave, toStatus: $toStatus, readVersion: $step->readVersion());
-	}//end writeMove()
+		if ($comment !== null && $comment !== '') {
+			$inputs['moveComment'] = $comment;
+		}
+
+		if ($ask->userId === '') {
+			return $this->moves->moveAsSystem(caseId: $ask->caseId, edgeId: $ask->transitionId, inputs: $inputs);
+		}
+
+		return $this->moves->move(caseId: $ask->caseId, edgeId: $ask->transitionId, inputs: $inputs, userId: $ask->userId);
+	}//end askOpenRegister()
 }//end class

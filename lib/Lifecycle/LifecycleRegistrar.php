@@ -28,6 +28,8 @@ namespace OCA\Dossiq\Lifecycle;
 
 use OCA\Dossiq\Kernel\Contracts\OpenRegisterGrantsGatewayInterface;
 use OCA\Dossiq\Kernel\Contracts\StatusTransitionServiceInterface;
+use OCA\Dossiq\Listener\CaseMoveEffects;
+use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -84,5 +86,11 @@ class LifecycleRegistrar {
 				logger: $container->get(LoggerInterface::class),
 			)
 		);
+
+		// The case's status moves on OpenRegister's edges lifecycle: after
+		// every committed move OpenRegister fires this event, and the listener
+		// records it, retimes the clocks and dispatches the actions
+		// (case-status-on-the-openregister-edges-lifecycle D-3).
+		$context->registerEventListener(event: ObjectTransitionedEvent::class, listener: CaseMoveEffects::class);
 	}//end register()
 }//end class
