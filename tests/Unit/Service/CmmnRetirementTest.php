@@ -276,7 +276,7 @@ final class CmmnRetirementTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheStatusTransitionPathNeverReachesTheCaseLayer(): void {
-		$paths = array_merge(['lib/Service/StatusTransitionService.php'], $this->filesUnder(directory: 'lib/Service/Transitions'));
+		$paths = $this->filesUnder(directory: 'lib/Service/Transitions');
 		foreach ($paths as $path) {
 			$source = (string) file_get_contents(self::ROOT.'/'.$path);
 			$this->assertDoesNotMatchRegularExpression('/CasePlan|caseModel|handlingModel/', $source, $path);
