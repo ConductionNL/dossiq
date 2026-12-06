@@ -2,7 +2,7 @@
 
 ### Requirement: The team lead has open cases of her own
 
-The Zuiddrecht example set SHALL assign four open cases to the team lead (cast member marieke), each with a deadline
+The Zuiddrecht example set SHALL assign four open cases to the team lead (the demo account `marieke`, Marieke Jansen; cast key `marieke` is another person), each with a deadline
 given as a date offset and a non-final status, so a "My cases" card on her department page lists cases with a status
 and a deadline.
 
