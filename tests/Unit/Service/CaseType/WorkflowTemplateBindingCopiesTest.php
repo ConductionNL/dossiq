@@ -17,6 +17,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\CaseType;
 
+use OCA\Dossiq\Service\CaseType\CaseTypeChangeRecords;
+use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\CaseRebindService;
 use OCA\Dossiq\Service\CaseType\CaseVersionMove;
 use OCA\Dossiq\Service\CaseTypeStore;
@@ -125,6 +127,10 @@ class WorkflowTemplateBindingCopiesTest extends TestCase {
 	private function argument(string $type, CaseTypeStore $store): object {
 		if ($type === CaseTypeStore::class) {
 			return $store;
+		}
+
+		if ($type === CaseTypeChangeRecords::class) {
+			return new CaseTypeChangeRecords(settingsService: $this->createMock(originalClassName: SettingsService::class), store: $store);
 		}
 
 		return $this->createMock(originalClassName: $type);

@@ -114,7 +114,7 @@ describe('guards', () => {
 			{ checklist: null },
 			{ checklist: JSON.stringify([{ label: 'A', checked: true }, { label: 'B' }, { label: 'C', checked: false }]) },
 		]
-		expect(store.evaluateChecklistGuard({}, tasks)).toEqual({ met: false, message: '2 checklist item(s) not completed: B, C' })
+		expect(store.evaluateChecklistGuard({}, tasks)).toEqual({ met: false, message: '2 checklist items not completed: B, C' })
 		expect(store.evaluateChecklistGuard({}, [{ checklist: [{ label: 'A', checked: true }] }])).toEqual({ met: true, message: '' })
 		expect(store.evaluateGuards([{ type: 'checklist' }], {}, [], [], [], 'open')).toEqual([{ met: true, message: '' }])
 	})

@@ -2,7 +2,6 @@
     "translations": {
         "Address": "Dirección",
         "My cases": "Mis casos",
-        "Result": "Resultado",
         "Send a message": "Enviar un mensaje",
         "Add": "Añadir",
         "Admin-rechten vereist": "Se requieren permisos de administrador",
@@ -95,6 +94,7 @@
         "Read": "Lectura",
         "Reason": "Motivo",
         "Received": "Recibido",
+        "Result": "Resultado",
         "retain": "conservar",
         "Role": "Rol",
         "SLA Compliance %%": "%% de cumplimiento del SLA",

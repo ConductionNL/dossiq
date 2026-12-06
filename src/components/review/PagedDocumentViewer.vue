@@ -28,7 +28,7 @@
 				role="status"
 				data-testid="paged-document-progress">
 				{{
-					t('dossiq', 'Seen {seen} of {total} pages', {
+					n('dossiq', 'Seen {seen} of {total} page', 'Seen {seen} of {total} pages', pageCount, {
 						seen: seenCount,
 						total: pageCount,
 					})
@@ -104,7 +104,7 @@
 </template>
 
 <script>
-import { translate as t } from '@nextcloud/l10n'
+import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { markRaw } from 'vue'
 import {
 	documentFileUrl,
@@ -213,6 +213,7 @@ export default {
 	},
 
 	methods: {
+		n,
 		t,
 
 		/**

@@ -18107,12 +18107,16 @@
 								"treasurer": "Treasurer",
 								"contact": "Contact person"
 							},
+							"primaryPill": true,
 							"labels": {
 								"primary": "Main contact",
 								"empty": "No contact persons yet",
 								"emptyDetail": "Nobody is named yet as speaking for this organisation."
 							},
 							"manage": {
+								"makePrimary": {
+									"label": "Make main contact"
+								},
 								"add": {
 									"label": "Add contact person",
 									"dialogTitle": "Add contact person",

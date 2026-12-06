@@ -53,7 +53,6 @@
         "%s, deadline today": "%s, termijn vandaag",
         "%s, message box": "%s, berichtenbox",
         "%s: consent present.": "%s: toestemming aanwezig.",
-        "Result": "Resultaat",
         "_%1$s (%n complaint, from %2$s to %n)_::_%1$s (%n complaints, from %2$s to %n)_": [
             "%1$s (%n klacht, van %2$s naar %n)",
             "%1$s (%n klachten, van %2$s naar %n)"
@@ -678,6 +677,7 @@
         "Required document missing: %s": "Vereist document ontbreekt: %s",
         "Required field missing: %s": "Vereist veld ontbreekt: %s",
         "Resolve this first, then delete the case.": "Los dat eerst op en verwijder de zaak daarna.",
+        "Result": "Resultaat",
         "retain": "bewaren",
         "Review the batch \"%s\"": "Beoordeel de partij \"%s\"",
         "Revoking refused by OpenRegister:": "Intrekken geweigerd door OpenRegister:",
