@@ -181,7 +181,7 @@ class AdviceRepository {
 		$saved = $this->normalize(result: $advice);
 
 		// Dual-run: the transition follows onto the advice task, when advice_store says so.
-		$this->taskStore?->followAdviceRequest(rowId: (string)$adviceId, update: $update, external: (($saved['type'] ?? '') === 'extern'));
+		$this->taskStore?->followAdviceRequest(rowId: (string)$adviceId, update: $update, row: $saved);
 
 		return $saved;
 	}//end save()

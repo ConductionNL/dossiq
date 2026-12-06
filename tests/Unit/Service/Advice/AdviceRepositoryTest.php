@@ -244,7 +244,7 @@ class AdviceRepositoryTest extends TestCase {
 	 */
 	public function testASavedTransitionFollowsOntoTheTask(): void {
 		$store = $this->createMock(originalClassName: AdviceTaskStore::class);
-		$store->expects($this->once())->method('followAdviceRequest')->with('a1', ['status' => 'received'], false)->willReturn(true);
+		$store->expects($this->once())->method('followAdviceRequest')->with('a1', ['status' => 'received'], ['id' => 'a1', 'status' => 'received'])->willReturn(true);
 
 		$service = $this->objectService(answers: ['patchObject' => static fn (): array => ['id' => 'a1', 'status' => 'received']]);
 		$logger  = $this->createMock(originalClassName: LoggerInterface::class);
@@ -273,7 +273,7 @@ class AdviceRepositoryTest extends TestCase {
 	 */
 	public function testAnExternalRowFollowsAsExternal(): void {
 		$store = $this->createMock(originalClassName: AdviceTaskStore::class);
-		$store->expects($this->once())->method('followAdviceRequest')->with('a1', ['status' => 'received'], true)->willReturn(true);
+		$store->expects($this->once())->method('followAdviceRequest')->with('a1', ['status' => 'received'], ['id' => 'a1', 'type' => 'extern', 'status' => 'received'])->willReturn(true);
 
 		$service = $this->objectService(answers: ['patchObject' => static fn (): array => ['id' => 'a1', 'type' => 'extern', 'status' => 'received']]);
 		$logger  = $this->createMock(originalClassName: LoggerInterface::class);

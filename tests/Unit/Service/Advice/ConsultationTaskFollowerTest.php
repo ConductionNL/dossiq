@@ -99,13 +99,13 @@ class ConsultationTaskFollowerTest extends TestCase {
 	public function testAnAnswerFromTheCaseLinkIsClosedByDossiq(): void {
 		[$follower, $verbs] = $this->follower(setting: 'task', keys: ['dossiq:consultation/cn-1' => 'task-1']);
 
-		$followed = $follower->follow(rowId: 'cn-1', update: ['notes' => 'Welstand: akkoord', 'status' => 'advice_uitgebracht'], answeredOutside: true);
+		$followed = $follower->follow(rowId: 'cn-1', update: ['notes' => 'Welstand: akkoord', 'status' => 'advice_uitgebracht'], response: ['answeredOutside' => true]);
 
 		$this->assertTrue(condition: $followed);
 		$this->assertSame(expected: [['closeBySystem' => ['taskId' => 'task-1', 'outcome' => 'received']]], actual: $verbs->getArrayCopy());
 
 		// A withdrawal is still a cancel by the acting user, wherever it was asked.
-		$follower->follow(rowId: 'cn-1', update: ['status' => 'withdrawn'], answeredOutside: true);
+		$follower->follow(rowId: 'cn-1', update: ['status' => 'withdrawn'], response: ['answeredOutside' => true]);
 		$this->assertArrayHasKey(key: 'cancel', array: $verbs[1]);
 	}//end testAnAnswerFromTheCaseLinkIsClosedByDossiq()
 

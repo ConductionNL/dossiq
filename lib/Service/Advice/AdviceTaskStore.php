@@ -241,16 +241,16 @@ class AdviceTaskStore {
 	 * the schema store, or a row written before `advice_store` was `task`
 	 * (no keyed task) leaves the engine alone.
 	 *
-	 * @param string               $rowId    The adviesAanvraag uuid.
-	 * @param array<string, mixed> $update   The patch the transition wrote on the row.
-	 * @param boolean              $external Whether the row asks an external advisor (`type: extern`).
+	 * @param string               $rowId  The adviesAanvraag uuid.
+	 * @param array<string, mixed> $update The patch the transition wrote on the row.
+	 * @param array<string, mixed> $row    The row as saved; `type: extern` asks an external advisor.
 	 *
 	 * @return boolean Whether a task followed.
 	 *
 	 * @spec openspec/changes/advice-onto-task/tasks.md
 	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-an-external-advice-answered-outside-closes-its-task-req-adv-task-07
 	 */
-	public function followAdviceRequest(string $rowId, array $update, bool $external = false): bool {
+	public function followAdviceRequest(string $rowId, array $update, array $row = []): bool {
 		$status = (string)($update['status'] ?? '');
 		if (in_array($status, ['received', 'expired'], true) === false || $this->writesTasks() === false) {
 			return false;
@@ -265,7 +265,7 @@ class AdviceTaskStore {
 			return $this->tasks->closeAsExpired(taskId: $taskId, reason: 'The advice deadline passed.');
 		}
 
-		if ($external === true) {
+		if (($row['type'] ?? '') === 'extern') {
 			return $this->tasks->closeBySystem(
 				taskId: $taskId,
 				outcome: 'received',

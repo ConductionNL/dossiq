@@ -309,8 +309,8 @@ class ConsultationSettingsReadersTest extends TestCase {
 		$handed = [];
 		$follower = $this->createMock(originalClassName: ConsultationTaskFollower::class);
 		$follower->expects($this->exactly(count: 3))->method('follow')->willReturnCallback(
-			function (string $rowId, array $update, bool $answeredOutside = false) use (&$handed): bool {
-				$handed[] = ['rowId' => $rowId, 'status' => $update['status'], 'notes' => ($update['notes'] ?? null), 'outside' => $answeredOutside];
+			function (string $rowId, array $update, array $response = []) use (&$handed): bool {
+				$handed[] = ['rowId' => $rowId, 'status' => $update['status'], 'notes' => ($update['notes'] ?? null), 'outside' => (($response['answeredOutside'] ?? false) === true)];
 				return true;
 			}
 		);

@@ -319,11 +319,11 @@ class AdviceTaskStoreTest extends TestCase {
 	public function testAReceivedExternalAdviceIsClosedByDossiq(): void {
 		[$store, $verbs] = $this->following(setting: 'task', keys: ['dossiq:adviesAanvraag/row-1' => 'task-1']);
 
-		$this->assertTrue(condition: $store->followAdviceRequest(rowId: 'row-1', update: ['status' => 'received', 'adviceText' => 'Akkoord'], external: true));
+		$this->assertTrue(condition: $store->followAdviceRequest(rowId: 'row-1', update: ['status' => 'received', 'adviceText' => 'Akkoord'], row: ['type' => 'extern']));
 		$this->assertSame(expected: [['closeBySystem' => ['taskId' => 'task-1', 'outcome' => 'received']]], actual: $verbs->getArrayCopy());
 
 		// Its deadline still closes it through the timer path.
-		$store->followAdviceRequest(rowId: 'row-1', update: ['status' => 'expired'], external: true);
+		$store->followAdviceRequest(rowId: 'row-1', update: ['status' => 'expired'], row: ['type' => 'extern']);
 		$this->assertSame(expected: ['closeAsExpired' => 'task-1'], actual: $verbs[1]);
 	}//end testAReceivedExternalAdviceIsClosedByDossiq()
 

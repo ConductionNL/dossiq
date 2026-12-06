@@ -67,16 +67,16 @@ class ConsultationTaskFollower {
 	 * the external advisory body, not by whoever collects it, so its task is
 	 * completed by dossiq as the system actor (advice-onto-task 4.5, option B).
 	 *
-	 * @param string               $rowId           The consultation uuid.
-	 * @param array<string, mixed> $update          The patch the transition wrote on the row.
-	 * @param boolean              $answeredOutside Whether the answer came in through the case link.
+	 * @param string               $rowId    The consultation uuid.
+	 * @param array<string, mixed> $update   The patch the transition wrote on the row.
+	 * @param array<string, mixed> $response The answer as submitted; `answeredOutside` when it came in through the case link.
 	 *
 	 * @return boolean Whether a task followed.
 	 *
 	 * @spec openspec/changes/advice-onto-task/tasks.md
 	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-an-external-advice-answered-outside-closes-its-task-req-adv-task-07
 	 */
-	public function follow(string $rowId, array $update, bool $answeredOutside = false): bool {
+	public function follow(string $rowId, array $update, array $response = []): bool {
 		$status = (string)($update['status'] ?? '');
 		if (in_array($status, self::FOLLOWED, true) === false || $this->store->writesTasks() === false) {
 			return false;
@@ -92,7 +92,7 @@ class ConsultationTaskFollower {
 			return $this->tasks->cancel(taskId: $taskId, reason: 'The consultation was withdrawn.', actor: $actor);
 		}
 
-		if ($answeredOutside === true) {
+		if (($response['answeredOutside'] ?? false) === true) {
 			return $this->tasks->closeBySystem(
 				taskId: $taskId,
 				outcome: 'received',

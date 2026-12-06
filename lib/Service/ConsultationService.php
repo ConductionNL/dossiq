@@ -379,7 +379,7 @@ class ConsultationService implements ConsultationServiceInterface {
 		$this->records->taskStore?->consultationFollower()->follow(
 			rowId: (string)$consultationId,
 			update: $updateData,
-			answeredOutside: (($response['answeredOutside'] ?? false) === true)
+			response: $response
 		);
 
 		$this->logger->info(
