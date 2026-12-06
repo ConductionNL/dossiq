@@ -12,7 +12,8 @@
 	@spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-case-hangs-under-a-programme-by-reference-and-the-progress-figure-names-its-mode-req-plq-08
 -->
 <template>
-	<NcDialog
+	<CnDialog
+		width="form"
 		:name="t('dossiq', 'Link to a programme')"
 		data-testid="link-programme-dialog"
 		@closing="$emit('close')">
@@ -60,15 +61,15 @@
 				{{ t('dossiq', 'Link') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { emit } from '@nextcloud/event-bus'
 import { translate as t } from '@nextcloud/l10n'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcCheckboxRadioSwitch from '@nextcloud/vue/components/NcCheckboxRadioSwitch'
-import NcDialog from '@nextcloud/vue/components/NcDialog'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
 import {
 	fetchProgrammes,
@@ -79,7 +80,7 @@ import {
 export default {
 	name: 'LinkProgrammeDialog',
 
-	components: { NcButton, NcCheckboxRadioSwitch, NcDialog, NcLoadingIcon },
+	components: { NcButton, NcCheckboxRadioSwitch, CnDialog, NcLoadingIcon },
 
 	props: {
 		/** The case to put under a programme. */

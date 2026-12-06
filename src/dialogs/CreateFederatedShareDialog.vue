@@ -1,5 +1,6 @@
 <template>
-	<NcDialog
+	<CnDialog
+		width="form"
 		:open="open"
 		:name="t('dossiq', 'Share case with a remote organisation')"
 		size="normal"
@@ -69,11 +70,12 @@
 				{{ saving ? t('dossiq', 'Sharing...') : t('dossiq', 'Share') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcDialog } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton } from '@nextcloud/vue'
 import { caseShareDialog } from '../mixins/caseShareDialog.js'
 import {
 	FEDERATION_ALLOWED_FIELDS,
@@ -84,7 +86,7 @@ import {
 export default {
 	name: 'CreateFederatedShareDialog',
 	components: {
-		NcDialog,
+		CnDialog,
 		NcButton,
 	},
 
