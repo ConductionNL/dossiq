@@ -29,6 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Queue\Source;
 
+use OCA\Dossiq\Service\Advice\AdviceTaskStore;
 use OCA\Dossiq\Service\Queue\QueueItem;
 use OCA\Dossiq\Service\Queue\QueueSource;
 use OCA\Dossiq\Service\Task\EngineTaskInbox;
@@ -44,16 +45,19 @@ class EngineTaskSource implements QueueSource {
 	/**
 	 * Constructor.
 	 *
-	 * @param EngineTaskInbox $inbox The engine's inbox reader.
-	 * @param IL10N           $l10n  Translations.
+	 * @param EngineTaskInbox      $inbox       The engine's inbox reader.
+	 * @param IL10N                $l10n        Translations.
+	 * @param AdviceTaskStore|null $adviceTasks Says whether advice is read from tasks; null reads it from the schemas.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/my-work/spec.md
+	 * @spec openspec/changes/advice-onto-task/tasks.md
 	 */
 	public function __construct(
 		private readonly EngineTaskInbox $inbox,
 		private readonly IL10N $l10n,
+		private readonly ?AdviceTaskStore $adviceTasks = null,
 	) {
 	}//end __construct()
 
@@ -116,9 +120,14 @@ class EngineTaskSource implements QueueSource {
 	 *
 	 * @return array<int, QueueItem> The items.
 	 *
+	 * While `advice_store` is `task`, an advice task is left to the
+	 * "Advice asked of you" group (`ConsultationSource`), so it is not listed
+	 * twice.
+	 *
 	 * @throws RuntimeException When the engine could not be read.
 	 *
 	 * @spec openspec/specs/my-work/spec.md
+	 * @spec openspec/changes/advice-onto-task/tasks.md
 	 */
 	public function itemsFor(string $userId): array {
 		$rows = $this->inbox->openForAssignee(actor: $userId);
@@ -128,10 +137,12 @@ class EngineTaskSource implements QueueSource {
 			throw new RuntimeException($failure);
 		}
 
+		$adviceElsewhere = ($this->adviceTasks?->writesTasks() === true);
+
 		$items = [];
 		foreach ($rows as $row) {
 			$id = trim((string)($row['uuid'] ?? ($row['id'] ?? '')));
-			if ($id === '') {
+			if ($id === '' || ($adviceElsewhere === true && ($row['kind'] ?? '') === AdviceTaskStore::KIND)) {
 				continue;
 			}
 

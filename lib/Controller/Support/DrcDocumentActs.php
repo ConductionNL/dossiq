@@ -4,11 +4,11 @@
  * The acts of the Documenten API, built once over one set of object calls.
  *
  * Split out of {@see \OCA\Dossiq\Controller\DrcController}: its constructor
- * built seven helpers (create, update, removal, locks, the upload in parts,
- * the download and the reference rules) over one MappedObjectCalls, which
+ * built six helpers (create, update, removal, locks, the upload in parts and
+ * the reference rules) over one MappedObjectCalls, which
  * coupled the controller to every one of them. They are built here, the same
  * way and in the same order, and the controller reaches each through this
- * holder.
+ * holder. The download comes to the file controller from the container.
  *
  * @category Controller
  * @package  OCA\Dossiq\Controller\Support
@@ -27,7 +27,6 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller\Support;
 
 use OCA\Dossiq\Kernel\Contracts\ZgwDocumentServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Service\Zgw\MappedObjectCalls;
@@ -85,20 +84,12 @@ final class DrcDocumentActs {
 	private readonly DrcDocumentRemoval $removal;
 
 	/**
-	 * Answers a document's stored file.
-	 *
-	 * @var DrcDocumentDownload
-	 */
-	private readonly DrcDocumentDownload $download;
-
-	/**
 	 * Constructor: builds every helper over one MappedObjectCalls.
 	 *
 	 * @param ZgwServiceInterface         $zgwService The shared ZGW service.
 	 * @param IRequest                    $request    The incoming request.
 	 * @param IL10N                       $l10n       The localization service.
 	 * @param ZgwDocumentServiceInterface $documents  Stores and reads the document files.
-	 * @param ZgwMappingServiceInterface  $mappings   The ZGW mapping configurations, by resource key.
 	 * @param LoggerInterface             $logger     Where a failure is written.
 	 * @param OpenRegisterBridge $openRegister Reaches OpenRegister's object store (null without OpenRegister).
 	 *
@@ -111,7 +102,6 @@ final class DrcDocumentActs {
 		IRequest $request,
 		IL10N $l10n,
 		ZgwDocumentServiceInterface $documents,
-		ZgwMappingServiceInterface $mappings,
 		LoggerInterface $logger,
 		OpenRegisterBridge $openRegister,
 	) {
@@ -157,15 +147,6 @@ final class DrcDocumentActs {
 			request: $request,
 			referenceRules: $this->referenceRules,
 			objects: $objects,
-			logger: $logger,
-			openRegister: $openRegister
-		);
-		$this->download       = new DrcDocumentDownload(
-			zgwService: $zgwService,
-			documents: $documents,
-			l10n: $l10n,
-			objects: $objects,
-			mappings: $mappings,
 			logger: $logger,
 			openRegister: $openRegister
 		);
@@ -236,15 +217,4 @@ final class DrcDocumentActs {
 	public function removal(): DrcDocumentRemoval {
 		return $this->removal;
 	}//end removal()
-
-	/**
-	 * The download of a document's stored file.
-	 *
-	 * @return DrcDocumentDownload
-	 *
-	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
-	 */
-	public function download(): DrcDocumentDownload {
-		return $this->download;
-	}//end download()
 }//end class

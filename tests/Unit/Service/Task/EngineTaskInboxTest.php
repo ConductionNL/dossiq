@@ -211,6 +211,7 @@ class EngineTaskInboxTest extends TestCase {
 							'dueAt'      => '2026-09-15T00:00:00+00:00',
 							'objectUuid' => 'case-9',
 							'assignee'   => 'user:admin',
+							'kind'       => 'advice',
 							'workflowStepId' => 'st-intake',
 							'checklist'  => [['id' => 'i-1', 'label' => 'Stuk 1', 'checked' => false]],
 						],
@@ -229,6 +230,9 @@ class EngineTaskInboxTest extends TestCase {
 					'dueDate'  => '2026-09-15T00:00:00+00:00',
 					'case'     => 'case-9',
 					'assignee' => 'user:admin',
+					// The kind of work, so the personal queue can group the
+					// advice tasks (advice-onto-task 4.3).
+					'kind'     => 'advice',
 					// Which status asked for the task. It is carried because
 					// `StatusChecklist` narrows a case's tasks to one phase on
 					// it, and the engine has no criteria argument to do that

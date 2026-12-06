@@ -45,6 +45,7 @@ use ReflectionMethod;
 use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Tests\Support\ZrcControllerOver;
 
 /**
  * @covers \OCA\Dossiq\Controller\ZrcNestedController
@@ -142,7 +143,7 @@ class ZrcNestedControllerTest extends TestCase {
 		$nested = new ZrcNestedController(
 			request: $request,
 			zgwService: $zgw,
-			zaken: new ZrcController(
+			zaken: ZrcControllerOver::build(
 				request: $request,
 				zgwService: $zgw,
 				l10n: $this->createMock(originalClassName: IL10N::class),

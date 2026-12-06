@@ -37,6 +37,7 @@ use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
+use OCA\Dossiq\Tests\Support\ZrcControllerOver;
 
 /**
  * A store whose find and delete answers each test sets.
@@ -139,7 +140,7 @@ final class ZrcDestroyCaseTest extends TestCase {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
-		$controller = new ZrcController(
+		$controller = ZrcControllerOver::build(
 			request: $this->createMock(IRequest::class),
 			zgwService: $zgwService,
 			l10n: $l10n,

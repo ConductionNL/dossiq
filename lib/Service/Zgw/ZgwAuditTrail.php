@@ -92,7 +92,7 @@ class ZgwAuditTrail {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+	 * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
 	 */
 	public function listAnswer(IRequest $request, string $zgwApi, string $resource, string $uuid): JSONResponse {
 		return new JSONResponse(data: $this->entries(audited: $this->audited(request: $request, zgwApi: $zgwApi, resource: $resource, uuid: $uuid)));
@@ -109,7 +109,7 @@ class ZgwAuditTrail {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+	 * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
 	 */
 	public function entryAnswer(IRequest $request, string $zgwApi, string $resource, string $uuid, string $auditUuid): JSONResponse {
 		$audited = $this->audited(request: $request, zgwApi: $zgwApi, resource: $resource, uuid: $uuid);
@@ -127,7 +127,7 @@ class ZgwAuditTrail {
 	 *
 	 * @return ZgwAuditedResource
 	 *
-	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+	 * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
 	 */
 	private function audited(IRequest $request, string $zgwApi, string $resource, string $uuid): ZgwAuditedResource {
 		$url = (new ZgwRequestParts())->baseUrl(request: $request, zgwApi: $zgwApi, resource: $resource) . '/' . $uuid;

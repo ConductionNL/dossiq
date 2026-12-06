@@ -42,6 +42,7 @@ use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Tests\Support\ZrcControllerOver;
 
 /**
  * Auth guard tests for ZrcController (issue #634 fix).
@@ -124,7 +125,7 @@ class ZrcControllerAuthTest extends TestCase {
 			statusCode: Http::STATUS_UNAUTHORIZED
 		);
 
-		$this->controller = new ZrcController(
+		$this->controller = ZrcControllerOver::build(
 			request: $this->request,
 			zgwService: $this->zgwService,
 			l10n: $this->l10n,

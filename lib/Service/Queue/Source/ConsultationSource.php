@@ -24,9 +24,12 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Queue\Source;
 
+use OCA\Dossiq\Service\Advice\AdviceTaskStore;
 use OCA\Dossiq\Service\Queue\QueueItem;
 use OCA\Dossiq\Service\SettingsService;
+use OCA\Dossiq\Service\Task\EngineTaskInbox;
 use OCP\IL10N;
+use RuntimeException;
 
 /**
  * Open consultations assigned to the reader.
@@ -51,16 +54,21 @@ class ConsultationSource extends RegisterBackedSource {
 	/**
 	 * Constructor.
 	 *
-	 * @param SettingsService $settings The register configuration.
-	 * @param IL10N           $l10n     Translations.
+	 * @param SettingsService      $settings    The register configuration.
+	 * @param IL10N                $l10n        Translations.
+	 * @param AdviceTaskStore|null $adviceTasks Says whether advice is read from tasks; null reads the rows.
+	 * @param EngineTaskInbox|null $inbox       The engine's inbox, read while advice is read from tasks.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/my-work/spec.md
+	 * @spec openspec/changes/advice-onto-task/tasks.md
 	 */
 	public function __construct(
 		SettingsService $settings,
 		private readonly IL10N $l10n,
+		private readonly ?AdviceTaskStore $adviceTasks = null,
+		private readonly ?EngineTaskInbox $inbox = null,
 	) {
 		parent::__construct(settings: $settings);
 	}//end __construct()
@@ -116,16 +124,82 @@ class ConsultationSource extends RegisterBackedSource {
 	 *
 	 * @return array<int, QueueItem> The items.
 	 *
+	 * While `advice_store` is `task` the reader's open advice tasks are the
+	 * answer (advice-onto-task 4.3), not the consultation rows written beside
+	 * them: the rows would list each request a second time next to its task.
+	 *
+	 * @throws RuntimeException When the engine could not be read.
+	 *
 	 * @spec openspec/specs/my-work/spec.md
 	 * @spec openspec/changes/archive/2026-11-25-advice-and-consultation-on-the-case/specs/advice-management/spec.md#requirement-a-handler-asks-for-advice-from-the-case-req-adv-case-01
+	 * @spec openspec/changes/advice-onto-task/tasks.md
 	 */
 	public function itemsFor(string $userId): array {
+		if ($this->inbox !== null && $this->adviceTasks?->writesTasks() === true) {
+			return $this->adviceTaskItems(userId: $userId, inbox: $this->inbox);
+		}
+
 		return $this->waitingItems(
 			schema: 'consultation',
 			filters: ['assignee' => $userId],
 			itemOf: fn (array $row, string $id): QueueItem => $this->itemOf(row: $row, id: $id)
 		);
 	}//end itemsFor()
+
+	/**
+	 * The reader's open advice tasks, each opening the task.
+	 *
+	 * An inbox that could not be read fails the source, as the tasks group
+	 * does: an empty group would claim nobody asked this person for advice.
+	 *
+	 * @param string          $userId The person.
+	 * @param EngineTaskInbox $inbox  The engine's inbox.
+	 *
+	 * @return array<int, QueueItem> The items.
+	 *
+	 * @throws RuntimeException When the engine could not be read.
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	private function adviceTaskItems(string $userId, EngineTaskInbox $inbox): array {
+		$rows = $inbox->openForAssignee(actor: $userId);
+
+		$failure = trim($inbox->lastError());
+		if ($failure !== '') {
+			throw new RuntimeException($failure);
+		}
+
+		$items = [];
+		foreach ($rows as $row) {
+			$id = trim((string)($row['id'] ?? ''));
+			if ($id === '' || ($row['kind'] ?? '') !== AdviceTaskStore::KIND) {
+				continue;
+			}
+
+			$title = trim((string)($row['title'] ?? ''));
+			if ($title === '') {
+				$title = $id;
+			}
+
+			$due = trim((string)($row['dueDate'] ?? ''));
+			if ($due === '') {
+				$due = null;
+			}
+
+			$items[] = new QueueItem(
+				source: $this->name(),
+				subjectType: 'task',
+				subjectId: $id,
+				title: $title,
+				priority: (string)($row['priority'] ?? ''),
+				dueAt: $due,
+				coveredFor: null,
+				route: ['name' => 'TaskDetail', 'params' => ['id' => $id]]
+			);
+		}
+
+		return $items;
+	}//end adviceTaskItems()
 
 	/**
 	 * The queue item for one waiting consultation.

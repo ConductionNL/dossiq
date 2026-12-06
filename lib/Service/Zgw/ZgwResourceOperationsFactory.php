@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+ * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use Psr\Log\LoggerInterface;
  * and the object store. Built by the container; the decidiq besluit store and records stay null
  * when the container cannot build them (REQ-BRC-022, REQ-BRC-023).
  *
- * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+ * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
  */
 class ZgwResourceOperationsFactory {
 
@@ -64,7 +64,7 @@ class ZgwResourceOperationsFactory {
 	 *
 	 * @return ZgwResourceOperations
 	 *
-	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+	 * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
 	 */
 	public function operationsFor(ZgwService $zgw, ?object $objectService): ZgwResourceOperations {
 		return new ZgwResourceOperations(

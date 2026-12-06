@@ -3811,7 +3811,7 @@ none of them CyclomaticComplexity, NPathComplexity or ExcessiveMethodLength. Of 
 `ZgwService` still carries any: CouplingBetweenObjects 39, ExcessiveClassLength 1,339, ExcessiveClassComplexity 96,
 TooManyMethods 53 and TooManyPublicMethods 31. Those need its 38-method public interface split by concern, which
 touches 63 files in `lib/`; that is a class split with its own risk, not a method decomposition, so it is the new change
-`openspec/changes/zgw-service-split-by-concern`. The remaining StaticAccess (16) and UnusedFormalParameter (13)
+`openspec/changes/archive/2026-12-06-zgw-service-split-by-concern`. The remaining StaticAccess (16) and UnusedFormalParameter (13)
 suppressions were put out of this change's scope at the 2026-10-10 re-rank and stay out; each was checked this run and
 every one still answers a real finding (the inherited-signature ones would trade the suppression for a coupling finding
 with `#[Override]`). The legacy TASK-DECOMP list above was written against the 2026-06 tree; each line now says which

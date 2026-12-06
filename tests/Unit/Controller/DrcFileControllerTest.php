@@ -43,6 +43,7 @@ use ReflectionMethod;
 use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Tests\Support\DrcControllers;
 
 /**
  * @covers \OCA\Dossiq\Controller\DrcFileController
@@ -130,7 +131,7 @@ class DrcFileControllerTest extends TestCase {
 		$this->authOf($zgw)->method('refusal')->willReturn($refused);
 		$this->bridgeOf($zgw)->expects($this->never())->method('objectService');
 
-		$files = new DrcFileController(
+		$files = DrcControllers::files(
 			appName: 'dossiq',
 			request: $this->createMock(originalClassName: IRequest::class),
 			zgwService: $zgw,
