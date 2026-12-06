@@ -380,9 +380,17 @@
             "{count} case selected · see first what changes",
             "{count} cases selected · see first what changes"
         ],
+        "_{count} case_::_{count} cases_": [
+            "{count} case",
+            "{count} cases"
+        ],
         "_{count} document selected_::_{count} documents selected_": [
             "{count} document selected",
             "{count} documents selected"
+        ],
+        "_{count} document_::_{count} documents_": [
+            "{count} document",
+            "{count} documents"
         ],
         "_{count} field added to the case type._::_{count} fields added to the case type._": [
             "{count} field added to the case type.",
