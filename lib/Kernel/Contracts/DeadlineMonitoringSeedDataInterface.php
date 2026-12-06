@@ -33,7 +33,7 @@ namespace OCA\Dossiq\Kernel\Contracts;
  *
  * @spec exclude Structural contract, no functional requirement.
  */
-interface DeadlineMonitoringSeedDataServiceInterface {
+interface DeadlineMonitoringSeedDataInterface {
 
 	/**
 	 * Seed the termijn-definitie example data.

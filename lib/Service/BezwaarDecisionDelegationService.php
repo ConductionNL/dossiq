@@ -36,14 +36,14 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service;
 
-use OCA\Dossiq\Kernel\Contracts\BezwaarDecisionDelegationServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\ObjectionDecisionDelegationInterface;
 
 /**
  * Raises and consumes the decidesk `bezwaar-decision` Decision.
  *
  * @spec openspec/specs/remaining-decision-delegation/spec.md
  */
-class BezwaarDecisionDelegationService implements BezwaarDecisionDelegationServiceInterface {
+class BezwaarDecisionDelegationService implements ObjectionDecisionDelegationInterface {
 	/**
 	 * Constructor.
 	 *
