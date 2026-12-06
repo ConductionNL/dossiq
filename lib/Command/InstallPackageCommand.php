@@ -68,6 +68,7 @@ class InstallPackageCommand extends Command {
 	 *
 	 * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'dossiq:package:install')
 			->setDescription('List or install case definition packages (idempotent).')
@@ -94,6 +95,7 @@ class InstallPackageCommand extends Command {
 	 *
 	 * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$run = $this->runFor(input: $input, output: $output);
 		if ($input->getOption('list') === true) {

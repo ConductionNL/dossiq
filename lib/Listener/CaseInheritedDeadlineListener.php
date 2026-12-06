@@ -109,6 +109,7 @@ class CaseInheritedDeadlineListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/case-types/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		(new PreSaveCheck(logger: $this->logger))->inspect(event: $event, inspect: $this->apply(...));
 	}//end handle()

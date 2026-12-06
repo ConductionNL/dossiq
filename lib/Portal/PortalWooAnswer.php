@@ -96,6 +96,7 @@ class PortalWooAnswer implements PortalWooAnswerInterface {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-requester-answers-a-question-from-mijn-zaken-and-the-answer-lands-on-the-open-request-req-wds-001
 	 */
+	#[\Override]
 	public function submit(WooAnswerSubmission $submission): array {
 		$text = trim($submission->answer);
 		if ($text === '' || mb_strlen($text) > self::MAX_LENGTH) {

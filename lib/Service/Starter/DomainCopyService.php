@@ -111,6 +111,7 @@ class DomainCopyService implements DomainCopyServiceInterface {
 	 *
 	 * @spec openspec/changes/starter-content-and-templates/specs/case-type-seed-data/spec.md
 	 */
+	#[\Override]
 	public function copy(string $domainId, string $name): array {
 		$source = $this->store->row(configKey: self::DOMAINS, id: $domainId);
 		if ($source === null) {

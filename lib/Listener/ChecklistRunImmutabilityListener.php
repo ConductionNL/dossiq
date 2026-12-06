@@ -89,6 +89,7 @@ class ChecklistRunImmutabilityListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/inspection-checklists/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectUpdatingEvent === false && $event instanceof ObjectLeavingEvent === false) {
 			return;

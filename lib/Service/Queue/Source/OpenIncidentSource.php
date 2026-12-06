@@ -63,6 +63,7 @@ class OpenIncidentSource implements QueueSource {
 	 * @return string The name.
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[\Override]
 	public function name(): string {
 		return 'openIncidents';
 	}//end name()
@@ -73,6 +74,7 @@ class OpenIncidentSource implements QueueSource {
 	 * @return string The label.
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[\Override]
 	public function label(): string {
 		return $this->l10n->t('Reports assigned to you');
 	}//end label()
@@ -83,6 +85,7 @@ class OpenIncidentSource implements QueueSource {
 	 * @return string The sentence.
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[\Override]
 	public function closesWhen(): string {
 		return $this->l10n->t('The report is settled, or handed to somebody else.');
 	}//end closesWhen()
@@ -93,6 +96,7 @@ class OpenIncidentSource implements QueueSource {
 	 * @return array<int, string> The mechanisms.
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[\Override]
 	public function mechanisms(): array {
 		return ['incident-assignment'];
 	}//end mechanisms()
@@ -106,6 +110,7 @@ class OpenIncidentSource implements QueueSource {
 	 *
 	 * @spec openspec/specs/case-management/spec.md#requirement-an-incident-carries-its-own-hand-off-req-cm-54
 	 */
+	#[\Override]
 	public function itemsFor(string $userId): array {
 		if ($userId === '') {
 			return [];

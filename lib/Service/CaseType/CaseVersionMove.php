@@ -122,6 +122,7 @@ class CaseVersionMove implements CaseVersionMoveInterface {
 	 *
 	 * @spec openspec/specs/zaaktype-versioning/spec.md
 	 */
+	#[\Override]
 	public function options(string $caseId): array {
 		$case = $this->readCase(caseId: $caseId);
 		$caseTypeId = $this->store->referenceId(value: ($case['caseType'] ?? ''));
@@ -159,6 +160,7 @@ class CaseVersionMove implements CaseVersionMoveInterface {
 	 *
 	 * @spec openspec/specs/zaaktype-versioning/spec.md
 	 */
+	#[\Override]
 	public function preview(string $caseId, string $targetCaseTypeId): array {
 		$case = $this->readCase(caseId: $caseId);
 		$sourceId = $this->store->referenceId(value: ($case['caseType'] ?? ''));
@@ -197,6 +199,7 @@ class CaseVersionMove implements CaseVersionMoveInterface {
 	 *
 	 * @spec openspec/specs/zaaktype-versioning/spec.md
 	 */
+	#[\Override]
 	public function move(string $caseId, string $targetCaseTypeId, string $reason, string $actorUid): array {
 		$reason = $this->requiredReason(reason: $reason);
 		$preview = $this->movablePreview(caseId: $caseId, targetCaseTypeId: $targetCaseTypeId);

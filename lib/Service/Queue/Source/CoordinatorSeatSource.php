@@ -78,6 +78,7 @@ class CoordinatorSeatSource extends RegisterBackedSource {
 	 *
 	 * @spec openspec/specs/add-work-queue/spec.md
 	 */
+	#[\Override]
 	public function name(): string {
 		return 'coordinator-seat';
 	}//end name()
@@ -89,6 +90,7 @@ class CoordinatorSeatSource extends RegisterBackedSource {
 	 *
 	 * @spec openspec/specs/add-work-queue/spec.md
 	 */
+	#[\Override]
 	public function label(): string {
 		return $this->l10n->t('Cases you coordinate');
 	}//end label()
@@ -100,6 +102,7 @@ class CoordinatorSeatSource extends RegisterBackedSource {
 	 *
 	 * @spec openspec/specs/my-work/spec.md
 	 */
+	#[\Override]
 	public function closesWhen(): string {
 		return $this->l10n->t('A case leaves when you hand the seat on, or when it is closed.');
 	}//end closesWhen()
@@ -111,6 +114,7 @@ class CoordinatorSeatSource extends RegisterBackedSource {
 	 *
 	 * @spec openspec/specs/add-work-queue/spec.md
 	 */
+	#[\Override]
 	public function mechanisms(): array {
 		return ['flow:DossiqTxSetStatusNode', 'flow:DossiqTxCreateSubCaseNode'];
 	}//end mechanisms()
@@ -129,6 +133,7 @@ class CoordinatorSeatSource extends RegisterBackedSource {
 	 *
 	 * @spec openspec/specs/my-work/spec.md
 	 */
+	#[\Override]
 	public function itemsFor(string $userId): array {
 		$coordinated = $this->seats->casesCoordinatedBy(uid: $userId);
 		if ($coordinated === []) {

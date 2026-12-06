@@ -93,6 +93,7 @@ class PortalSubmissionLedger implements PortalSubmissionLedgerInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-portal-submission-is-made-once/specs/portal-contribution/spec.md#requirement-a-repeated-portal-submission-returns-the-first-ones-answer-req-psm-001
 	 */
+	#[\Override]
 	public function keyOf(string $header): string {
 		$key = trim($header);
 		if (preg_match(self::KEY, $key) !== 1) {
@@ -115,6 +116,7 @@ class PortalSubmissionLedger implements PortalSubmissionLedgerInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-portal-submission-is-made-once/specs/portal-contribution/spec.md#requirement-a-repeated-portal-submission-returns-the-first-ones-answer-req-psm-001
 	 */
+	#[\Override]
 	public function claim(string $scope, string $subjectRef, string $key): array {
 		$entry = $this->entry(scope: $scope, subjectRef: $subjectRef, key: $key);
 		return $this->claimEntryOrRead(entry: $entry);
@@ -181,6 +183,7 @@ class PortalSubmissionLedger implements PortalSubmissionLedgerInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-portal-submission-is-made-once/specs/portal-contribution/spec.md#requirement-a-repeated-portal-submission-returns-the-first-ones-answer-req-psm-001
 	 */
+	#[\Override]
 	public function remember(string $scope, string $subjectRef, string $key, array $answer): void {
 		$this->cache->set(
 			$this->entry(scope: $scope, subjectRef: $subjectRef, key: $key),
@@ -200,6 +203,7 @@ class PortalSubmissionLedger implements PortalSubmissionLedgerInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-portal-submission-is-made-once/specs/portal-contribution/spec.md#requirement-a-repeated-portal-submission-returns-the-first-ones-answer-req-psm-001
 	 */
+	#[\Override]
 	public function release(string $scope, string $subjectRef, string $key): void {
 		$this->cache->remove($this->entry(scope: $scope, subjectRef: $subjectRef, key: $key));
 	}//end release()

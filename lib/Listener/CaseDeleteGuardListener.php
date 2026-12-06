@@ -125,6 +125,7 @@ class CaseDeleteGuardListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectDeletingEvent === false) {
 			return;

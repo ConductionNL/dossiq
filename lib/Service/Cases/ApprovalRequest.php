@@ -89,6 +89,7 @@ class ApprovalRequest implements ApprovalRequestInterface {
 	 *
 	 * @spec openspec/specs/besluitvorming-leaf/spec.md#requirement-a-case-is-gated-by-the-approval-outcome-decidiq-walks-req-dec-01
 	 */
+	#[\Override]
 	public function raise(string $caseId, string $act, string $userId): array {
 		$case = $this->foundCase(caseId: $caseId);
 		$gate = $this->gateOf(case: $case, act: $act);

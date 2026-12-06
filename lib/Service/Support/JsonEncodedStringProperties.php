@@ -108,6 +108,7 @@ class JsonEncodedStringProperties implements JsonEncodedStringPropertiesInterfac
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[\Override]
 	public function mergeForWrite(array $stored, array $updates, string $schemaSlug): array {
 		return $this->reencode(object: array_merge($stored, $updates), schemaSlug: $schemaSlug);
 	}//end mergeForWrite()

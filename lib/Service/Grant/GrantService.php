@@ -242,6 +242,7 @@ class GrantService implements GrantServiceInterface {
 	 *
 	 * @spec openspec/specs/subsidieverlening-keten/spec.md#requirement-req-sub-002-awb-termijn-binding-for-each-phase
 	 */
+	#[\Override]
 	public function createAanvraag(array $payload, int $termWeken = self::DEFAULT_AANVRAAG_TERMIJN_WEKEN): array {
 		$payload = array_diff_key($payload, CallerIdentity::KEYS);
 		[$objectService, $register, $schema] = $this->resolve(schemaConfigKey: 'subsidie_aanvraag_schema');
@@ -360,6 +361,7 @@ class GrantService implements GrantServiceInterface {
 	 *
 	 * @spec openspec/specs/subsidieverlening-keten/spec.md#requirement-req-sub-002-awb-termijn-binding-for-each-phase
 	 */
+	#[\Override]
 	public function transitionAanvraag(string $id, string $toStatus): array {
 		[$objectService, $register, $schema] = $this->resolve(schemaConfigKey: 'subsidie_aanvraag_schema');
 
@@ -402,6 +404,7 @@ class GrantService implements GrantServiceInterface {
 	 *
 	 * @spec openspec/specs/subsidieverlening-keten/spec.md#requirement-req-sub-002-awb-termijn-binding-for-each-phase
 	 */
+	#[\Override]
 	public function listAanvragen(array $filters = []): array {
 		[$objectService, $register, $schema] = $this->resolve(schemaConfigKey: 'subsidie_aanvraag_schema');
 

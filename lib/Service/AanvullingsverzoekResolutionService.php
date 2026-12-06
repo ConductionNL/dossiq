@@ -98,6 +98,7 @@ class AanvullingsverzoekResolutionService implements SupplementRequestResolution
 	 *
 	 * @spec openspec/specs/termijn-pause-extension/spec.md
 	 */
+	#[\Override]
 	public function recordAnswer(
 		string $caseId,
 		array $received,
@@ -314,6 +315,7 @@ class AanvullingsverzoekResolutionService implements SupplementRequestResolution
 	 *
 	 * @spec openspec/specs/termijn-pause-extension/spec.md
 	 */
+	#[\Override]
 	public function expireIfRunOut(string $caseId, ?DateTimeImmutable $now = null): ?array {
 		$request = $this->requests->openFor(caseId: $caseId);
 		if ($request === null || $this->hasRunOut(request: $request, now: $now) === false) {

@@ -80,6 +80,7 @@ class CaseTypeVersionChain implements CaseTypeVersionChainInterface {
 	 *
 	 * @spec openspec/specs/zaaktype-versioning/spec.md
 	 */
+	#[\Override]
 	public function versionsOf(string $caseTypeId): array {
 		$caseType = $this->store->readCaseType(caseTypeId: $caseTypeId);
 		if ($caseType === []) {

@@ -108,6 +108,7 @@ class ConflictResolutionService implements ConflictResolutionServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-24-inspection-conflict-card/tasks.md
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
+	#[\Override]
 	public function resolve(string $id, string $resolution, string $userId): ConflictResolutionOutcome {
 		$objectService = $this->settings->getObjectService();
 		$register = $this->settings->getConfigValue(key: 'register');

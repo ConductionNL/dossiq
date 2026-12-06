@@ -80,6 +80,7 @@ class RoleTypeVocabularyListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/people-on-the-case/spec.md#requirement-req-poc-002-the-case-schema-shall-declare-the-instances-role-types-as-its-link-vocabulary
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$entity = $this->entityOf(event: $event);
 		if ($entity === null || $this->isRoleType(entity: $entity) === false) {

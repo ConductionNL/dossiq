@@ -71,6 +71,7 @@ class MentionNotificationService implements MentionNotificationServiceInterface 
 	 *
 	 * @spec openspec/specs/ncvue-w2-leaves-adoption/spec.md
 	 */
+	#[\Override]
 	public function notifyMention(
 		string $actorUserId,
 		string $actorDisplayName,

@@ -78,6 +78,7 @@ class ArchivalBaseDateResolver {
 	 * @spec exclude infrastructure plumbing with no requirement of its own; it is
 	 *   exercised through the archival derivation that calls it
 	 */
+	#[\Override]
 	protected function settings(): SettingsService {
 		return $this->settingsService;
 	}//end settings()

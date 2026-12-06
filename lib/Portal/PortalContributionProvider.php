@@ -585,6 +585,7 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 	 *
 	 * @spec openspec/specs/burger-notifications/spec.md
 	 */
+	#[\Override]
 	public function citizenCaseFields(): array {
 		return self::CITIZEN_CASE_FIELDS;
 	}//end citizenCaseFields()

@@ -130,6 +130,7 @@ class CaseRecordImport implements CaseRecordImportInterface {
 	 *
 	 * @spec openspec/specs/case-record-import/spec.md#requirement-every-declared-source-record-is-imported-exactly-once-req-cri-002
 	 */
+	#[\Override]
 	public function run(string $caseType, string $importKey = ''): array {
 		return $this->runAll(request: new RecordImportRequest(caseType: $caseType, importKey: $importKey, dryRun: false));
 	}//end run()
@@ -144,6 +145,7 @@ class CaseRecordImport implements CaseRecordImportInterface {
 	 *
 	 * @spec openspec/specs/case-record-import/spec.md#requirement-every-declared-source-record-is-imported-exactly-once-req-cri-002
 	 */
+	#[\Override]
 	public function dryRun(string $caseType, string $importKey = ''): array {
 		return $this->runAll(request: new RecordImportRequest(caseType: $caseType, importKey: $importKey, dryRun: true));
 	}//end dryRun()
@@ -156,6 +158,7 @@ class CaseRecordImport implements CaseRecordImportInterface {
 	 *
 	 * @spec openspec/specs/case-record-import/spec.md#requirement-declared-imports-run-on-upgrade-req-cri-007
 	 */
+	#[\Override]
 	public function runOnUpgrade(): array {
 		$objectService = $this->settingsService->getObjectService();
 		if ($objectService === null) {

@@ -73,6 +73,7 @@ class StoppingRuleGuard implements IEventListener {
 	 *
 	 * @spec openspec/specs/document-review/spec.md#requirement-a-stopping-rule-is-declared-before-review-and-then-fixed-req-wrs-001
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectUpdatingEvent === true) {
 			$this->inspect(event: $event, stored: ($event->getOldObject() ?? $event->getNewObject()));

@@ -134,6 +134,7 @@ class HermiqAiFeatureClient implements HermiqAiFeatureClientInterface {
 	 *
 	 * @spec openspec/specs/ai-features-on-the-case/spec.md#scenario-the-case-type-screen-shows-where-each-feature-runs
 	 */
+	#[\Override]
 	public function featureResidency(): array {
 		if ($this->isAvailable() === false) {
 			return [];
@@ -191,6 +192,7 @@ class HermiqAiFeatureClient implements HermiqAiFeatureClientInterface {
 	 *
 	 * @spec openspec/specs/ai-features-on-the-case/spec.md#scenario-the-prompts-offered-on-a-case-come-from-hermiq
 	 */
+	#[\Override]
 	public function prompts(string $scope): array {
 		if ($this->isAvailable() === false) {
 			return [];

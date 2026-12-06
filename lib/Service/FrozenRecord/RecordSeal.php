@@ -64,6 +64,7 @@ class RecordSeal implements RecordSealInterface {
 	 *
 	 * @spec openspec/specs/frozen-record/spec.md
 	 */
+	#[\Override]
 	public function seal(FreezeDefinition $definition, array $record, ?DateTimeImmutable $moment = null): array {
 		return [
 			'algorithm' => self::ALGORITHM,

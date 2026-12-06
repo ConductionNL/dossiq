@@ -93,6 +93,7 @@ class ProvisionAssignedGroups implements IRepairStep, ProvisionAssignedGroupsInt
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Provision the Nextcloud groups Dossiq\'s shipped flows assign work to';
 	}//end getName()
@@ -106,6 +107,7 @@ class ProvisionAssignedGroups implements IRepairStep, ProvisionAssignedGroupsInt
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		foreach (self::ASSIGNED_GROUPS as $groupId) {
 			if ($this->groupManager->groupExists($groupId) === true) {

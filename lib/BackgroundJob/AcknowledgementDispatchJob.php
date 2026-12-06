@@ -95,6 +95,7 @@ class AcknowledgementDispatchJob extends QueuedJob {
 	 *
 	 * @spec openspec/specs/burger-notifications/spec.md
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$previous = $this->userSession->getUser();
 		$this->userSession->setVolatileActiveUser(null);

@@ -86,6 +86,7 @@ class WriteObjectHandler implements ActionHandlerInterface {
 	 *
 	 * @spec openspec/changes/transition-writes-an-object/specs/automatic-actions/spec.md
 	 */
+	#[\Override]
 	public function handle(array $actionConfig, array $case, array $transitionContext): ActionResult {
 		try {
 			$registry = $this->registry();

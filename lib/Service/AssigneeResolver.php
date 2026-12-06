@@ -123,6 +123,7 @@ class AssigneeResolver implements AssigneeResolverInterface {
 	 * @spec openspec/specs/email-case-matching/spec.md
 	 * @spec openspec/specs/task-management/spec.md
 	 */
+	#[\Override]
 	public function resolve(string $primary, string $fallback, array $case): string {
 		$primary = trim($primary);
 		if (strcasecmp($primary, self::UNASSIGNED) === 0) {
@@ -261,6 +262,7 @@ class AssigneeResolver implements AssigneeResolverInterface {
 	 *
 	 * @spec openspec/specs/email-case-matching/spec.md
 	 */
+	#[\Override]
 	public function refusalReason(string $fallback): string {
 		$fallback = trim($fallback);
 		if ($fallback === '') {

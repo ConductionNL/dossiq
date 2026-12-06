@@ -66,6 +66,7 @@ class BlockedSenderFilter implements InboundMailFilter {
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
+	#[\Override]
 	public function name(): string {
 		return self::NAME;
 	}//end name()
@@ -77,6 +78,7 @@ class BlockedSenderFilter implements InboundMailFilter {
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
+	#[\Override]
 	public function order(): int {
 		return 50;
 	}//end order()
@@ -90,6 +92,7 @@ class BlockedSenderFilter implements InboundMailFilter {
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
+	#[\Override]
 	public function decide(InboundMessage $message): FilterVerdict {
 		$sender = $message->senderAddress();
 		if ($sender === '' || $this->blocklist->blocks(email: $sender) === false) {

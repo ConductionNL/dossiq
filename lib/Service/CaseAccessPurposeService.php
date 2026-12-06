@@ -109,6 +109,7 @@ class CaseAccessPurposeService implements CaseAccessPurposeServiceInterface {
 	 *
 	 * @spec openspec/specs/case-access-purpose/spec.md#requirement-opening-a-sensitive-case-records-its-purpose
 	 */
+	#[\Override]
 	public function record(string $caseId, string $readerId, string $purpose, string $note): array {
 		$note = trim($note);
 		$this->assertPurpose(purpose: $purpose, note: $note);
@@ -157,6 +158,7 @@ class CaseAccessPurposeService implements CaseAccessPurposeServiceInterface {
 	 *
 	 * @spec openspec/specs/case-access-purpose/spec.md#requirement-the-cases-own-handler-opens-it-without-the-dialog
 	 */
+	#[\Override]
 	public function check(string $caseId, string $readerId): array {
 		['mapper' => $mapper, 'case' => $case, 'categories' => $categories] = $this->purposeRead(caseId: $caseId);
 		if ($categories === []) {

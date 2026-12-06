@@ -73,6 +73,7 @@ class CaseCompleteness implements CaseCompletenessInterface {
 	 *
 	 * @spec openspec/specs/semantic-case-intake/spec.md#requirement-a-case-answers-how-complete-its-application-is
 	 */
+	#[\Override]
 	public function forCase(string $caseId): ?array {
 		$case = $this->cases->loadCase(caseId: $caseId);
 		if ($case === null) {

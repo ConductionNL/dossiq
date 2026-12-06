@@ -104,6 +104,7 @@ class TenantAuditTrailService implements TenantAuditTrailServiceInterface {
 	 *
 	 * @spec openspec/specs/tenant-compliance/spec.md
 	 */
+	#[\Override]
 	public function emit(array $payload): array {
 		$entry = [
 			'ts' => (new DateTimeImmutable('now'))->format(DATE_ATOM),

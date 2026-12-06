@@ -100,6 +100,7 @@ class CaseAnchoredDeadlineListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/archive/2026-11-30-deadlines-anchored-on-case-dates/specs/termijn-binding/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		(new PreSaveCheck(logger: $this->logger))->inspect(event: $event, inspect: $this->apply(...));
 	}//end handle()

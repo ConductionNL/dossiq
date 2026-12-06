@@ -89,6 +89,7 @@ class ResidentQuestionTask implements ResidentQuestionTaskInterface {
 	 *
 	 * @spec openspec/specs/termijn-pause-extension/spec.md#requirement-an-aanvullingsverzoek-is-a-task-in-the-residents-portal-req-avr-06
 	 */
+	#[\Override]
 	public function raise(array $question, string $actor): ?string {
 		$asked = new ResidentQuestion(question: $question);
 		if ($asked->isComplete() === false) {
@@ -138,6 +139,7 @@ class ResidentQuestionTask implements ResidentQuestionTaskInterface {
 	 *
 	 * @spec openspec/specs/termijn-pause-extension/spec.md#requirement-an-aanvullingsverzoek-is-a-task-in-the-residents-portal-req-avr-06
 	 */
+	#[\Override]
 	public function close(string $taskUuid, string $reason, string $source): bool {
 		$taskUuid = trim($taskUuid);
 		if ($taskUuid === '') {

@@ -105,6 +105,7 @@ class CaseDocumentGenerationService implements CaseDocumentGenerationServiceInte
 	 * @spec openspec/specs/beschikking-generatie/spec.md
 	 * @spec openspec/specs/flow-nodes-to-their-owners/spec.md
 	 */
+	#[\Override]
 	public function generate(string $caseId, string $templateId): ActionResult {
 		if (str_starts_with($templateId, self::FILINQ_TEMPLATE) === true) {
 			return $this->generateFromFilinq(caseId: $caseId, templateId: substr($templateId, strlen(self::FILINQ_TEMPLATE)));

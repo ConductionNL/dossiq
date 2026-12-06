@@ -76,6 +76,7 @@ class ProcessingTimeReportService implements ProcessingTimeReportServiceInterfac
 	 *
 	 * @spec openspec/specs/doorlooptijd-dashboard/spec.md
 	 */
+	#[\Override]
 	public function getReport(string $period, ?string $caseType, ?string $view, float $threshold): array {
 		$run            = new ProcessingTimeRun();
 		$run->period    = $period;

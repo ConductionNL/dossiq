@@ -78,6 +78,7 @@ class MilestoneStallActs implements MilestoneStallActsInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-21-termijnbewaking-op-engine-timers/tasks.md
 	 */
+	#[\Override]
 	public function notifyIfStalled(array $case, string $identifier = ''): bool {
 		$row = $this->detector->waitingOn(case: $case);
 		if (self::isNotifiableStall(row: $row, identifier: $identifier) === false) {

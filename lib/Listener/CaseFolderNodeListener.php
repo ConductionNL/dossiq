@@ -94,6 +94,7 @@ class CaseFolderNodeListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/document-projection/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		try {
 			$this->dispatch(event: $event);

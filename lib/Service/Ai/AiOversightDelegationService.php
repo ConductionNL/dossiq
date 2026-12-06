@@ -90,6 +90,7 @@ class AiOversightDelegationService implements AiOversightDelegationServiceInterf
 	 *
 	 * @spec openspec/specs/ai-oversight-surface/spec.md
 	 */
+	#[\Override]
 	public function delegate(array $entry): bool {
 		$userAction = (string)($entry['userAction'] ?? '');
 		if (isset(self::ACTION_MAP[$userAction]) === false) {

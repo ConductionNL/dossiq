@@ -118,6 +118,7 @@ class AiAuditLog implements AiAuditLogInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-07-12-ai-oversight-log/tasks.md#1.1
 	 */
+	#[\Override]
 	public function list(array $filters = [], int $limit = self::DEFAULT_LIMIT, int $offset = 0): array {
 		$limit = $this->clampLimit(limit: $limit);
 		$offset = max(0, $offset);

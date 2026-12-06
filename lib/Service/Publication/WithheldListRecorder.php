@@ -88,6 +88,7 @@ class WithheldListRecorder implements WithheldListRecorderInterface {
 	 *
 	 * @spec openspec/specs/publication-withheld-list/spec.md#requirement-a-publication-records-what-it-withheld-req-pwl-001
 	 */
+	#[\Override]
 	public function record(string $publicationId, array $entries): array {
 		if (class_exists($this->recordClass) === false) {
 			return ['status' => 'not-recorded', 'reason' => self::REASON_TOO_OLD];
@@ -159,6 +160,7 @@ class WithheldListRecorder implements WithheldListRecorderInterface {
 	 *
 	 * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md#requirement-without-opencatalogis-receiving-side-nothing-is-recorded-req-wrw-002
 	 */
+	#[\Override]
 	public function describe(array $answer): string {
 		if (($answer['status'] ?? '') !== 'recorded') {
 			if (($answer['reason'] ?? '') === self::REASON_FAILED) {

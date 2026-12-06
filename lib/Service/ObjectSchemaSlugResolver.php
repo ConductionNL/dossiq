@@ -89,6 +89,7 @@ class ObjectSchemaSlugResolver implements ObjectSchemaSlugResolverInterface {
 	 *
 	 * @spec openspec/specs/bezwaar-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function resolveFromPayload(array $payload): string {
 		return $this->resolve(schema: $this->readSchemaValue(payload: $payload));
 	}//end resolveFromPayload()

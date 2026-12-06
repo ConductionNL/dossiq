@@ -92,6 +92,7 @@ class MandaatRegistryService implements MandaatRegistryServiceInterface {
 	 *
 	 * @spec openspec/specs/mandaat-matrix/spec.md
 	 */
+	#[\Override]
 	public function list(string $schemaConfigKey): array {
 		return $this->registry->list(schemaConfigKey: $schemaConfigKey);
 	}//end list()
@@ -109,6 +110,7 @@ class MandaatRegistryService implements MandaatRegistryServiceInterface {
 	 *
 	 * @spec openspec/specs/mandaat-matrix/spec.md
 	 */
+	#[\Override]
 	public function save(string $schemaConfigKey, array $data, ?string $id = null): array {
 		return $this->registry->save(schemaConfigKey: $schemaConfigKey, data: $data, id: $id);
 	}//end save()
@@ -130,6 +132,7 @@ class MandaatRegistryService implements MandaatRegistryServiceInterface {
 	 *
 	 * @spec openspec/specs/mandaat-matrix/spec.md
 	 */
+	#[\Override]
 	public function deleteRole(string $id): void {
 		$blockers = $this->findRoleReferences(roleId: $id);
 		if ($blockers !== []) {

@@ -135,6 +135,7 @@ class IntakeTermStartListener implements IEventListener {
 	 * @spec openspec/specs/burger-notifications/spec.md#requirement-dossiq-sets-the-receipt-and-start-dates-when-a-case-is-created-req-term-042
 	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-the-case-create-must-carry-its-term-fields
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$entity = $this->clock->receipt->objectBeingReceived(event: $event);
 		if ($entity !== null) {

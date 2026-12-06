@@ -94,6 +94,7 @@ class DisclosureDeliveredSetGuard implements IEventListener {
 	 *
 	 * @spec openspec/specs/woo-delivered-set/spec.md#requirement-a-frozen-set-and-its-assessments-refuse-change-req-wds-002
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectUpdatingEvent === false && $event instanceof ObjectDeletingEvent === false) {
 			return;

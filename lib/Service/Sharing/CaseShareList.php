@@ -79,6 +79,7 @@ class CaseShareList implements CaseShareListInterface {
 	 *
 	 * @spec openspec/specs/case-share-via-shares-leaf/spec.md#requirement-the-case-lists-its-shares-and-a-refused-revoke-is-a-card-notice
 	 */
+	#[\Override]
 	public function rows(string $caseId, string $uid): array {
 		$rows = [];
 		foreach ($this->linkShares->listForCase(caseId: $caseId) as $share) {

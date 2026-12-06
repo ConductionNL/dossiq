@@ -73,6 +73,7 @@ class WalkthroughSeenInitialStateListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/first-load-onboarding/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$this->provideOnOwnPage(
 			event: $event,

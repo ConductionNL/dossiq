@@ -284,6 +284,7 @@ class TakeBackWindow implements TakeBackWindowInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-10-10-routing-by-weight-position-and-area/tasks.md
 	 */
+	#[\Override]
 	public function cancel(string $caseId, string $reason): string {
 		if ($caseId === '') {
 			return self::SKIPPED;

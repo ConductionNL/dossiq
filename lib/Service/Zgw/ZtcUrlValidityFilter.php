@@ -80,6 +80,7 @@ class ZtcUrlValidityFilter implements ZtcUrlValidityFilterInterface {
 	 *
 	 * @spec openspec/specs/zgw-business-rules-compliance/spec.md
 	 */
+	#[\Override]
 	public function filter(array $fieldConfigs, array $data, string $today): array {
 		if (empty($fieldConfigs) === true || $this->openRegister->objectService() === null) {
 			return $data;

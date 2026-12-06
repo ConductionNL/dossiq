@@ -91,6 +91,7 @@ class CaseOutcomeProductIssuer implements CaseOutcomeProductIssuerInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-10-30-portal-permits-as-held-products/tasks.md#2.1
 	 */
+	#[\Override]
 	public function onConcludedDecision(string $caseId, string $decisionId, string $status, ?string $decidedAt): void {
 		try {
 			$this->issueFor(caseId: $caseId, decisionId: $decisionId, status: $status, decidedAt: $decidedAt);

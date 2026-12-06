@@ -75,6 +75,7 @@ class CaseConversationService implements CaseConversationServiceInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[\Override]
 	public function availability(): array {
 		if ($this->broker->isAvailable() === false) {
 			return ['available' => false, 'reason' => self::REASON_NO_TALK];
@@ -95,6 +96,7 @@ class CaseConversationService implements CaseConversationServiceInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[\Override]
 	public function startConversation(string $caseId, ?string $subject = null, ?string $startedBy = null): array {
 		$case = $this->cases->read(caseId: $caseId);
 		if ($case === null) {
@@ -201,6 +203,7 @@ class CaseConversationService implements CaseConversationServiceInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[\Override]
 	public function recordConversationEnd(string $caseId, string $roomId, array $participants, int $durationSeconds): array {
 		$case = $this->cases->read(caseId: $caseId);
 		if ($case === null) {

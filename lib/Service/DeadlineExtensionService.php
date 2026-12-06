@@ -119,6 +119,7 @@ class DeadlineExtensionService implements DeadlineExtensionServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-03-pause-extension/tasks.md
 	 */
+	#[\Override]
 	public function requestExtension(
 		string $termInstanceId,
 		string $rationale,
@@ -295,6 +296,7 @@ class DeadlineExtensionService implements DeadlineExtensionServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-03-pause-extension/tasks.md
 	 */
+	#[\Override]
 	public function requestSupervisorExtension(
 		string $termInstanceId,
 		string $rationale,

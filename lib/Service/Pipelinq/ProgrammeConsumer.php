@@ -92,6 +92,7 @@ class ProgrammeConsumer implements ProgrammeConsumerInterface {
 	 *
 	 * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-case-hangs-under-a-programme-by-reference-and-the-progress-figure-names-its-mode-req-plq-08
 	 */
+	#[\Override]
 	public function linkCase(string $programmeId, string $caseId, string $title = ''): array {
 		$answer = $this->askLinkWork(
 			arguments: [
@@ -254,6 +255,7 @@ class ProgrammeConsumer implements ProgrammeConsumerInterface {
 	 *
 	 * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-case-hangs-under-a-programme-by-reference-and-the-progress-figure-names-its-mode-req-plq-08
 	 */
+	#[\Override]
 	public function programmes(): array {
 		$rows = $this->read(schemaKey: self::PROGRAMME_SCHEMA_KEY, filters: []);
 		if ($rows === null) {
@@ -288,6 +290,7 @@ class ProgrammeConsumer implements ProgrammeConsumerInterface {
 	 *
 	 * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-case-hangs-under-a-programme-by-reference-and-the-progress-figure-names-its-mode-req-plq-08
 	 */
+	#[\Override]
 	public function programmeOf(string $caseId): array {
 		$items = $this->workItemsOf(caseId: $caseId);
 		if ($items === null) {
@@ -441,6 +444,7 @@ class ProgrammeConsumer implements ProgrammeConsumerInterface {
 	 *
 	 * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-closing-case-asks-pipelinq-for-the-satisfaction-survey-and-holds-no-survey-engine-req-plq-07
 	 */
+	#[\Override]
 	public function caseCompleted(array $case, array $party = []): array {
 		$answer = $this->gateway->ask(
 			class: PipelinqGateway::SURVEY_DISPATCH,

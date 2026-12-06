@@ -133,6 +133,7 @@ class CaseSeats implements CaseSeatsInterface {
 	 *
 	 * @spec openspec/specs/people-on-the-case/spec.md#requirement-a-case-carries-a-handler-and-a-coordinator-req-hand-05
 	 */
+	#[\Override]
 	public function seatsOf(array $case): array {
 		$caseId = $this->idOf(row: $case);
 		$binding = $this->coordinatorBinding(caseId: $caseId);
@@ -185,6 +186,7 @@ class CaseSeats implements CaseSeatsInterface {
 	 *
 	 * @spec openspec/specs/people-on-the-case/spec.md#requirement-a-case-carries-a-handler-and-a-coordinator-req-hand-05
 	 */
+	#[\Override]
 	public function nameCoordinator(string $caseId, string $participant, string $displayName = ''): string {
 		$roleTypes = $this->coordinatorRoleTypes();
 		if ($roleTypes === []) {
@@ -276,6 +278,7 @@ class CaseSeats implements CaseSeatsInterface {
 	 *
 	 * @spec openspec/specs/people-on-the-case/spec.md#requirement-a-case-carries-a-handler-and-a-coordinator-req-hand-05
 	 */
+	#[\Override]
 	public function clearCoordinator(string $caseId): string {
 		$existing = $this->coordinatorBinding(caseId: $caseId);
 		$holder = $this->uidOf(participant: (string)($existing['participant'] ?? ''));

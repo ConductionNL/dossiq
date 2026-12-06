@@ -85,6 +85,7 @@ class HandlerActsAsSystem implements HandlerActsAsSystemInterface {
 	 *
 	 * @spec openspec/specs/case-access-control/spec.md
 	 */
+	#[\Override]
 	public function run(string $caseId, IUser $user, string $stepField, array $stepIn, callable $operation): mixed {
 		$this->assertHandler(caseId: $caseId, user: $user);
 		$this->assertAtStep(caseId: $caseId, step: ['field' => $stepField, 'in' => $stepIn]);

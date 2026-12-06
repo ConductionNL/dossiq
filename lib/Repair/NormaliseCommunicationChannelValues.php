@@ -99,6 +99,7 @@ class NormaliseCommunicationChannelValues implements IRepairStep {
 	 *
 	 * @spec openspec/changes/portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Turn every Dossiq case communication channel into a channel slug';
 	}//end getName()
@@ -112,6 +113,7 @@ class NormaliseCommunicationChannelValues implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$this->onceOnSchema(output: $output, work: fn (RepairSchema $target) => $this->convert(target: $target, output: $output));
 	}//end run()

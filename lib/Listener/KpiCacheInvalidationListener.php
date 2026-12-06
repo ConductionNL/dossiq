@@ -105,6 +105,7 @@ class KpiCacheInvalidationListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-add-server-side-kpi-aggregation/tasks.md#T12
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$user = $this->userSession->getUser();
 		if ($this->isObjectChange(event: $event) === false || $user === null) {

@@ -124,6 +124,7 @@ class CaseEmailService implements CaseEmailServiceInterface {
 	 * @spec openspec/specs/inbound-mail-filters/spec.md#requirement-outbound-mail-leaves-through-the-same-account-with-no-dossiq-credential-req-imf-11
 	 * @spec openspec/specs/termijnbewaking-schemas/spec.md#requirement-a-case-type-declares-a-first-response-term-and-the-overrun-is-stored-req-tcf-01
 	 */
+	#[\Override]
 	public function sendEmail(
 		string $caseId,
 		string $to,
@@ -299,6 +300,7 @@ class CaseEmailService implements CaseEmailServiceInterface {
 	 * @spec openspec/specs/inbound-mail-filters/spec.md#requirement-outbound-mail-leaves-through-the-same-account-with-no-dossiq-credential-req-imf-11
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
+	#[\Override]
 	public function recordSentEmail(
 		string $caseId,
 		string $fromAddress,
@@ -394,6 +396,7 @@ class CaseEmailService implements CaseEmailServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
+	#[\Override]
 	public function sendFromTemplate(string $caseId, string $templateId, string $to): array {
 		$template = $this->requireTemplate(templateId: $templateId);
 
@@ -498,6 +501,7 @@ class CaseEmailService implements CaseEmailServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
+	#[\Override]
 	public function resolveVariables(string $template, array $data): string {
 		return $this->substituteVariables(
 			template: $template,
@@ -569,6 +573,7 @@ class CaseEmailService implements CaseEmailServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
+	#[\Override]
 	public function findUnresolvedVariables(string $template, array $data): array {
 		$unresolved = [];
 		preg_match_all('/\{\{(\w+)\}\}/', $template, $matches);
@@ -698,6 +703,7 @@ class CaseEmailService implements CaseEmailServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
+	#[\Override]
 	public function getTemplatesForCaseType(string $caseTypeId): array {
 		return $this->repository->findTemplatesForCaseType(caseTypeId: $caseTypeId);
 	}//end getTemplatesForCaseType()

@@ -104,6 +104,7 @@ class EndOfDayService implements EndOfDayServiceInterface {
 	 *
 	 * @spec openspec/specs/end-of-day-manifest/spec.md#requirement-the-day-lists-are-worked-out-on-the-server
 	 */
+	#[\Override]
 	public function dayFor(string $userId, ?DateTimeImmutable $now=null): array {
 		$now = ($now ?? new DateTimeImmutable());
 		$queue = $this->queue->forPerson(userId: $userId, now: $now);

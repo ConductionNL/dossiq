@@ -70,6 +70,7 @@ class TermInstanceMovesCaseDeadlineListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/termijn-binding/spec.md#requirement-the-case-deadline-is-the-statutory-terms-current-end-req-ote-01
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$entity = $this->savedEntity(event: $event);
 		if ($entity === null || $this->isTermInstance(entity: $entity) === false) {

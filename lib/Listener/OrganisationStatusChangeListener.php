@@ -81,6 +81,7 @@ class OrganisationStatusChangeListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/tenancy-onto-openregister-organisation/specs/tenant-organisation-boundary/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof OrganisationUpdatedEvent) === false) {
 			return;

@@ -71,6 +71,7 @@ class RolePermissionsInitialStateListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/admin-data-access/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$this->provideOnOwnPage(
 			event: $event,

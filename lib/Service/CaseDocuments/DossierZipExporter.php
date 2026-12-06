@@ -74,6 +74,7 @@ class DossierZipExporter implements DossierZipExporterInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T05
 	 */
+	#[\Override]
 	public function collectDocuments(string $caseId, array $selectedIds): array {
 		$file = $this->fileService->getDossierForCase(caseId: $caseId);
 
@@ -115,6 +116,7 @@ class DossierZipExporter implements DossierZipExporterInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T05
 	 */
+	#[\Override]
 	public function buildZipData(array $documents, bool $flatLayout): string {
 		$tmpPath = (string)tempnam(sys_get_temp_dir(), 'dossiq-dossier-');
 		try {

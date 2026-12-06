@@ -108,6 +108,7 @@ class MilestoneStallTimer implements MilestoneStallTimerInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-21-termijnbewaking-op-engine-timers/tasks.md
 	 */
+	#[\Override]
 	public function sync(array $case): string {
 		$caseId = (string) ($case['id'] ?? ($case['uuid'] ?? ($case['@self']['id'] ?? '')));
 		if ($caseId === '') {

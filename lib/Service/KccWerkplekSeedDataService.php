@@ -65,6 +65,7 @@ class KccWerkplekSeedDataService implements KccWerkplekSeedDataServiceInterface 
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-kcc-werkplek-zaaksysteem-bridge/specs.md
 	 */
+	#[\Override]
 	public function seed(): array {
 		$objectService = $this->settingsService->getObjectService();
 		if ($objectService === null) {

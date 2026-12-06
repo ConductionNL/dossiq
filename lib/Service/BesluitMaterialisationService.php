@@ -183,6 +183,7 @@ class BesluitMaterialisationService implements BesluitMaterialisationServiceInte
 	 *
 	 * @spec openspec/changes/archive/2026-09-09-dossiq-delegation-via-events/specs/contract-decision-delegation/spec.md#requirement-req-pdcd-003-the-zgw-besluit-is-materialised-from-the-decisionconcludedevent
 	 */
+	#[\Override]
 	public function materialiseFromConcludedEvent(string $caseId, string $decisionId, array $event): array {
 		$result = (string)($event['outcome'] ?? '');
 		if ($result === '') {

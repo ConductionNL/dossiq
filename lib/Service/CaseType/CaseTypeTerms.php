@@ -68,6 +68,7 @@ class CaseTypeTerms implements CaseTypeTermsInterface {
 	 * @spec openspec/specs/case-types/spec.md
 	 * @spec openspec/changes/archive/2026-11-25-notice-of-default-from-the-case/specs/ingebrekestelling/spec.md#requirement-a-handler-registers-a-notice-of-default-on-the-case-req-ing-case-01
 	 */
+	#[\Override]
 	public function termsFor(string $caseTypeId): ?array {
 		$caseType = $this->resolver->effectiveCaseType(caseTypeId: $caseTypeId);
 		if ($caseType === []) {

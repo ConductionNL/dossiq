@@ -74,6 +74,7 @@ class StufZdsCaseConcludedListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/stuf-zkn-outbound/spec.md#requirement-a-failed-message-still-reaches-the-administrators
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		// Integriq's class, optional at runtime: instanceof on an absent class is
 		// simply false, as in DeliveryConcludedListener.

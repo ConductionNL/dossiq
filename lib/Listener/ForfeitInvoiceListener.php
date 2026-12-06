@@ -75,6 +75,7 @@ class ForfeitInvoiceListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/case-money-is-configuration/spec.md (REQ-DQM-005)
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectUpdatedEvent === false) {
 			return;

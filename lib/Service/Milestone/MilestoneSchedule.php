@@ -169,6 +169,7 @@ class MilestoneSchedule implements MilestoneScheduleInterface {
 	 *
 	 * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/milestone-tracking/spec.md
 	 */
+	#[\Override]
 	public function cycle(array $definitions): array {
 		$search = new CycleSearch(byIdentifier: $this->byIdentifier(definitions: $definitions));
 		foreach (array_keys($search->byIdentifier) as $identifier) {

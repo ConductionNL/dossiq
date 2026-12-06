@@ -89,6 +89,7 @@ class PortalContactDetailsChangedListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (method_exists($event, 'getSubjectRef') === false || method_exists($event, 'getChannel') === false) {
 			return;

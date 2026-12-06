@@ -92,6 +92,7 @@ class TenantService implements TenantServiceInterface {
 	 *
 	 * @spec openspec/specs/tenant-organisation-boundary/spec.md
 	 */
+	#[\Override]
 	public function isPlatformAdmin(string $userId): bool {
 		return $this->groupManager->isAdmin($userId);
 	}//end isPlatformAdmin()
@@ -117,6 +118,7 @@ class TenantService implements TenantServiceInterface {
 	 *
 	 * @spec openspec/changes/tenancy-onto-openregister-organisation/specs/tenant-organisation-boundary/spec.md
 	 */
+	#[\Override]
 	public function ensureAuditAnchor(string $organisationUuid): bool {
 		$uuid = trim($organisationUuid);
 		$objectService = $this->getObjectService();

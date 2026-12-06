@@ -76,6 +76,7 @@ class DigestDispatcher implements DigestDispatcherInterface {
 	 *
 	 * @spec openspec/specs/my-work/spec.md
 	 */
+	#[\Override]
 	public function send(array $digest): string {
 		$objects = $this->settings->getObjectService();
 		$register = trim((string)$this->settings->getConfigValue('register'));

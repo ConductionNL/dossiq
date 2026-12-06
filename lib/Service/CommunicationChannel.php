@@ -139,6 +139,7 @@ class CommunicationChannel implements CommunicationChannelInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md#requirement-a-case-s-communication-channel-is-a-slug-mapped-at-every-boundary-req-portal-024
 	 */
+	#[\Override]
 	public function normalise(mixed $value): array {
 		if (is_scalar($value) === false || trim((string)$value) === '') {
 			return [];

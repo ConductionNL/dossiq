@@ -257,6 +257,7 @@ class CaseRiskAssessmentService implements CaseRiskAssessmentServiceInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[\Override]
 	public function resolve(array $case): array {
 		$assessment = ($case['riskAssessment'] ?? []);
 		if (is_array($assessment) === false) {

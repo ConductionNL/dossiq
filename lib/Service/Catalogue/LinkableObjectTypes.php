@@ -88,6 +88,7 @@ class LinkableObjectTypes implements LinkableObjectTypesInterface {
 	 *
 	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/admin-settings/spec.md
 	 */
+	#[\Override]
 	public function list(): array {
 		$schemas = $this->settingsService->getOpenRegisterClass(class: self::SCHEMAS);
 		if ($schemas === null) {

@@ -116,6 +116,7 @@ class ReviewBatches implements ReviewBatchesInterface {
 	 *
 	 * @spec openspec/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
 	 */
+	#[\Override]
 	public function taken(string $caseId, array $documents): array {
 		$open = [];
 		foreach ($this->everyRow(caseId: $caseId) as $batch) {
@@ -158,6 +159,7 @@ class ReviewBatches implements ReviewBatchesInterface {
 	 * @spec openspec/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
+	#[\Override]
 	public function create(string $caseId, string $name, string $assignee, array $documents, string $userId, array $filter = []): array {
 		$name = trim($name);
 		$this->validate(caseId: $caseId, name: $name, assignee: $assignee, documents: $documents);
@@ -378,6 +380,7 @@ class ReviewBatches implements ReviewBatchesInterface {
 	 *
 	 * @spec openspec/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
 	 */
+	#[\Override]
 	public function forCase(string $caseId, array $assessed): array {
 		$listed = [];
 		foreach ($this->rows(caseId: $caseId) as $batch) {

@@ -100,6 +100,7 @@ class TransferredCaseActListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/federated-case-collaboration/spec.md#requirement-a-transfer-hands-the-case-over-and-the-sender-follows-its-activity-req-crs-42
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		[$caseId, $act] = $this->actOnCase(event: $event);
 		if ($caseId === '' || $act === '') {

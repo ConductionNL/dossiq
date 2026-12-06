@@ -82,6 +82,7 @@ class AmountObjectionService implements AmountObjectionServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-10-bezwaar-rest-api/tasks.md
 	 */
+	#[\Override]
 	public function registerObjection(string $calculationId, string $basis, string $rationale): array {
 		return $this->frozen(
 			run: $this->openCalculation(calculationId: $calculationId),
@@ -146,6 +147,7 @@ class AmountObjectionService implements AmountObjectionServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-10-bezwaar-rest-api/tasks.md
 	 */
+	#[\Override]
 	public function resolveObjection(string $calculationId, int $newAmountCents, string $basis): array {
 		if ($newAmountCents < 0) {
 			throw new RuntimeException('newBedragCents must be >= 0');

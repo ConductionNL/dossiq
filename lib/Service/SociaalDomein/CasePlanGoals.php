@@ -80,6 +80,7 @@ class CasePlanGoals implements CasePlanGoalsInterface {
 	 *
 	 * @spec openspec/specs/dossiq-sociaal-domein-jeugdwet/spec.md#requirement-a-case-plan-holds-interventions-with-a-goal-a-provider-and-dates-req-cpn-01
 	 */
+	#[\Override]
 	public function ofPlan(string $planId): array {
 		if (trim($planId) === '') {
 			return [];
@@ -99,6 +100,7 @@ class CasePlanGoals implements CasePlanGoalsInterface {
 	 *
 	 * @spec openspec/changes/case-goals/specs/case-goals/spec.md#requirement-a-case-can-hold-goals-that-say-what-counts-as-met
 	 */
+	#[\Override]
 	public function ofCase(string $caseId): array {
 		if (trim($caseId) === '') {
 			return [];
@@ -119,6 +121,7 @@ class CasePlanGoals implements CasePlanGoalsInterface {
 	 * @spec openspec/specs/dossiq-sociaal-domein-jeugdwet/spec.md#requirement-a-case-plan-holds-interventions-with-a-goal-a-provider-and-dates-req-cpn-01
 	 * @spec openspec/changes/case-goals/specs/case-goals/spec.md#requirement-a-case-can-hold-goals-that-say-what-counts-as-met
 	 */
+	#[\Override]
 	public function save(array $goal): array {
 		$this->requireOwner(goal: $goal);
 		$this->requireTitle(goal: $goal);
@@ -212,6 +215,7 @@ class CasePlanGoals implements CasePlanGoalsInterface {
 	 *
 	 * @spec openspec/specs/dossiq-sociaal-domein-jeugdwet/spec.md#requirement-a-case-plan-holds-interventions-with-a-goal-a-provider-and-dates-req-cpn-01
 	 */
+	#[\Override]
 	public function close(string $goalId, string $state, string $observation, string $onDate = ''): array {
 		$goal = self::found(goal: $this->store->read(schema: self::SCHEMA, id: $goalId));
 
@@ -235,6 +239,7 @@ class CasePlanGoals implements CasePlanGoalsInterface {
 	 *
 	 * @spec openspec/changes/case-goals/tasks.md#2.1
 	 */
+	#[\Override]
 	public function closeOfCase(string $caseId, string $goalId, string $state, string $observation): array {
 		$goal = $this->store->read(schema: self::SCHEMA, id: $goalId);
 		if ($goal !== null && (trim($caseId) === '' || trim((string)($goal['case'] ?? '')) !== trim($caseId))) {

@@ -234,6 +234,7 @@ class PayoutService implements PayoutServiceInterface {
 	 *
 	 * @spec openspec/specs/payout/spec.md
 	 */
+	#[\Override]
 	public function preparePayoutFrom(string $calculationId, array $input): array {
 		$receipt = null;
 		if ((string)($input['receiptDate'] ?? '') !== '') {
@@ -318,6 +319,7 @@ class PayoutService implements PayoutServiceInterface {
 	 *
 	 * @spec openspec/specs/case-money-is-configuration/spec.md (REQ-DQM-004)
 	 */
+	#[\Override]
 	public function raiseRowInFinance(array $row, array $history = []): array {
 		if ($this->payouts === null) {
 			return $row;
@@ -381,6 +383,7 @@ class PayoutService implements PayoutServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-07-financial-integration/tasks.md
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
+	#[\Override]
 	public function handleCallback(
 		string $reference,
 		string $status,

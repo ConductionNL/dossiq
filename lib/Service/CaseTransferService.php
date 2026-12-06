@@ -97,6 +97,7 @@ class CaseTransferService implements CaseTransferServiceInterface {
 	 *
 	 * @spec openspec/specs/federated-case-collaboration/spec.md#case-transfer-extends-across-federation-with-idempotent-acceptreject-and-a-custody-audit-trail
 	 */
+	#[\Override]
 	public function initiateTransfer(
 		string $caseId,
 		string $sourceOrganization,
@@ -317,6 +318,7 @@ class CaseTransferService implements CaseTransferServiceInterface {
 	 *
 	 * @spec openspec/specs/federated-case-collaboration/spec.md#case-transfer-extends-across-federation-with-idempotent-acceptreject-and-a-custody-audit-trail
 	 */
+	#[\Override]
 	public function acceptTransfer(string $transferId, ?string $remoteCloudId = null, ?string $actingUser = null): array {
 		return $this->completeTransfer(
 			outcome: [
@@ -343,6 +345,7 @@ class CaseTransferService implements CaseTransferServiceInterface {
 	 *
 	 * @spec openspec/specs/federated-case-collaboration/spec.md#case-transfer-extends-across-federation-with-idempotent-acceptreject-and-a-custody-audit-trail
 	 */
+	#[\Override]
 	public function rejectTransfer(
 		string $transferId,
 		string $rejectionReason,
@@ -555,6 +558,7 @@ class CaseTransferService implements CaseTransferServiceInterface {
 	 *
 	 * @spec openspec/specs/federated-case-collaboration/spec.md#local-transfer-acceptreject-requires-case-access-pre-existing-gap-fix
 	 */
+	#[\Override]
 	public function getCaseIdForTransfer(string $transferId): ?string {
 		$objectService = $this->gateway->objectService();
 		if ($objectService === null) {
@@ -607,6 +611,7 @@ class CaseTransferService implements CaseTransferServiceInterface {
 	 *
 	 * @spec openspec/specs/federated-case-collaboration/spec.md#a-read-only-case-share-token-cannot-accept-a-transfer
 	 */
+	#[\Override]
 	public function resolveFederatedTransferShare(string $shareToken, string $transferId): ?array {
 		return $this->shareBroker->resolveTransferShare(shareToken: $shareToken, transferId: $transferId);
 	}//end resolveFederatedTransferShare()
@@ -633,6 +638,7 @@ class CaseTransferService implements CaseTransferServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
+	#[\Override]
 	public function handToTeam(
 		string $caseId,
 		string $targetTeam,
@@ -684,6 +690,7 @@ class CaseTransferService implements CaseTransferServiceInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md#requirement-the-receiving-team-can-refuse-a-handover-back-req-hand-02
 	 */
+	#[\Override]
 	public function acceptHandover(string $transferId, string $acceptedBy): array {
 		return $this->internal->accept(transferId: $transferId, acceptedBy: $acceptedBy);
 	}//end acceptHandover()
@@ -699,6 +706,7 @@ class CaseTransferService implements CaseTransferServiceInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md#requirement-the-receiving-team-can-refuse-a-handover-back-req-hand-02
 	 */
+	#[\Override]
 	public function refuseHandover(string $transferId, string $reason, string $refusedBy): array {
 		return $this->internal->refuse(transferId: $transferId, reason: $reason, refusedBy: $refusedBy);
 	}//end refuseHandover()
@@ -712,6 +720,7 @@ class CaseTransferService implements CaseTransferServiceInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md#requirement-the-receiving-team-can-refuse-a-handover-back-req-hand-02
 	 */
+	#[\Override]
 	public function outstandingHandovers(string $team): array {
 		return $this->internal->outstandingFor(team: $team);
 	}//end outstandingHandovers()

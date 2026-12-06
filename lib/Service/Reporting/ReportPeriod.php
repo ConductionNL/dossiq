@@ -37,6 +37,7 @@ class ReportPeriod implements ReportPeriodInterface {
 	 *
 	 * @spec openspec/specs/analytics-dashboard-surface/spec.md
 	 */
+	#[\Override]
 	public function isPreset(mixed $preset): bool {
 		return is_string($preset) === true && in_array($preset, self::PRESETS, true) === true;
 	}//end isPreset()

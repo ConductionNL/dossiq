@@ -76,6 +76,7 @@ class PersonReachability implements PersonReachabilityInterface {
 	 *
 	 * @spec openspec/specs/party-pages/spec.md#requirement-a-contact-says-how-the-person-can-be-reached
 	 */
+	#[\Override]
 	public function forPerson(string $personId): ?array {
 		$person = $this->person(personId: $personId);
 		if ($person === null) {

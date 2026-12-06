@@ -306,6 +306,7 @@ class OutcomePublisher implements DisclosurePublicationServiceInterface {
 	 * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md#requirement-the-publish-endpoints-find-the-cases-woo-decision-req-wpi-005
 	 * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md#requirement-a-decision-comes-back-to-the-dossier-it-was-asked-from-req-wpi-008
 	 */
+	#[\Override]
 	public function publish(string $caseId, string $decisionId = ''): array {
 		$decisionId = $this->publishableDecisionId(caseId: $caseId, decisionId: $decisionId);
 		if (is_array($decisionId) === true) {
@@ -488,6 +489,7 @@ class OutcomePublisher implements DisclosurePublicationServiceInterface {
 	 * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md
 	 * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md#requirement-the-publish-endpoints-find-the-cases-woo-decision-req-wpi-005
 	 */
+	#[\Override]
 	public function withdraw(string $decisionId, string $caseId = ''): array {
 		$availability = $this->checkAvailability();
 		if ($availability['available'] === false) {

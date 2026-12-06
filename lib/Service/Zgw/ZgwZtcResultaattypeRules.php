@@ -95,6 +95,7 @@ class ZgwZtcResultaattypeRules extends ZgwRulesBase {
 	 *
 	 * @spec openspec/specs/zgw-business-rules-compliance/spec.md
 	 */
+	#[\Override]
 	public function setContext(?object $objectService, ?array $mappingConfig): void {
 		parent::setContext(objectService: $objectService, mappingConfig: $mappingConfig);
 		$this->brondatumValidator->setContext($objectService, $mappingConfig);

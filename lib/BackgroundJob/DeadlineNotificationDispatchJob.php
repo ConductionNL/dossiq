@@ -70,6 +70,7 @@ class DeadlineNotificationDispatchJob extends QueuedJob {
 	 *
 	 * @spec openspec/specs/burger-notifications/spec.md
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$notice = $this->noticeOf(argument: $argument);
 		if ($notice === null) {

@@ -81,6 +81,7 @@ class TermExpiryActsListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/one-term-capability/specs/termijn-binding/spec.md#requirement-what-happens-when-a-remedy-term-expires-is-declared-req-term-one-02
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof FlowTimerFiredEvent) === false || (new TimerFire())->isBreach(event: $event) === false) {
 			return;

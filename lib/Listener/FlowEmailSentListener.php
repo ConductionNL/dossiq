@@ -91,6 +91,7 @@ class FlowEmailSentListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/flow-nodes-to-their-owners/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof FlowEmailSentEvent) === false) {
 			return;

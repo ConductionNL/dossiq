@@ -78,6 +78,7 @@ class AiAuditService implements AiAuditServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
+	#[\Override]
 	public function recordUserAction(
 		string $caseId,
 		string $type,
@@ -201,6 +202,7 @@ class AiAuditService implements AiAuditServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-07-12-ai-oversight-log/tasks.md#1.1
 	 */
+	#[\Override]
 	public function listAuditEntries(array $filters = [], int $limit = 50, int $offset = 0): array {
 		return $this->audit->list(filters: $filters, limit: $limit, offset: $offset);
 	}//end listAuditEntries()

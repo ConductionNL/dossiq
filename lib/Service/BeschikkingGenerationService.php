@@ -103,6 +103,7 @@ class BeschikkingGenerationService implements BeschikkingGenerationServiceInterf
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T04
 	 */
+	#[\Override]
 	public function generateBeschikking(string $caseId, string $outcome, string $motivation): array {
 		$ask = ['caseId' => $caseId, 'outcome' => $outcome, 'motivation' => $motivation];
 		$templateId = $this->templateFor(outcome: $outcome);

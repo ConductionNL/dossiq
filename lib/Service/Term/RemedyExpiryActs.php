@@ -80,6 +80,7 @@ class RemedyExpiryActs implements TermExpiryActsInterface {
 	 *
 	 * @spec openspec/changes/one-term-capability/specs/termijn-binding/spec.md#requirement-what-happens-when-a-remedy-term-expires-is-declared-req-term-one-02
 	 */
+	#[\Override]
 	public function onBreach(array $instance): array {
 		$caseId = trim((string)($instance['case'] ?? ''));
 		$decisionId = trim((string)($instance['decision'] ?? ''));

@@ -88,6 +88,7 @@ class BewijsstukImmutabilityListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/subsidieverlening-keten/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectUpdatingEvent === true) {
 			// The STORED state decides, not the incoming payload.

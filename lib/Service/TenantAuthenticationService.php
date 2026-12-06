@@ -123,6 +123,7 @@ class TenantAuthenticationService implements TenantAuthenticationServiceInterfac
 	 * @spec openspec/specs/tenant-mandate/spec.md#requirement-mandate-matrix-validation-per-action-req-002-d-req-006-d
 	 * @spec openspec/specs/quality-gates/spec.md
 	 */
+	#[\Override]
 	public function validateMandateMatrix(string $tenantId, string $userId, string $action): array {
 		return $this->failClosedDecision(tenantId: $tenantId, request: ['userId' => $userId, 'action' => $action]);
 	}//end validateMandateMatrix()

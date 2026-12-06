@@ -42,6 +42,7 @@ class CasesOverviewWidget extends DashboardPageWidget {
 	 *
 	 * @spec openspec/specs/dashboard/spec.md
 	 */
+	#[\Override]
 	public function getId(): string {
 		// FROZEN at `procest_*` — deliberately NOT renamed with the app id.
 		// Nextcloud's Dashboard app persists each user's chosen widgets by
@@ -62,6 +63,7 @@ class CasesOverviewWidget extends DashboardPageWidget {
 	 *
 	 * @spec openspec/specs/dashboard/spec.md
 	 */
+	#[\Override]
 	public function getTitle(): string {
 		return $this->l10n->t('Cases overview');
 	}//end getTitle()
@@ -74,6 +76,7 @@ class CasesOverviewWidget extends DashboardPageWidget {
 	 *
 	 * @spec openspec/specs/dashboard/spec.md
 	 */
+	#[\Override]
 	public function getOrder(): int {
 		return 10;
 	}//end getOrder()

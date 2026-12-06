@@ -146,6 +146,7 @@ class IntakeFormBinding implements IntakeFormBindingInterface {
 	 *
 	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-case-types-intake-form-must-be-checked-against-the-case-schema-when-it-is-bound
 	 */
+	#[\Override]
 	public function mappingFor(array $caseType, ?array $answers = null): array {
 		$fields = $this->fields(caseType: $caseType);
 

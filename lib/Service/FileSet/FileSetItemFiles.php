@@ -81,6 +81,7 @@ class FileSetItemFiles implements FileSetItemFilesInterface {
 	 *
 	 * @spec openspec/specs/document-compare/spec.md#requirement-an-original-and-the-file-that-went-out-are-compared-side-by-side-req-dcp-001
 	 */
+	#[\Override]
 	public function describe(array $set, int $index): ?array {
 		$item = $this->item(set: $set, index: $index);
 		if ($item === null) {
@@ -111,6 +112,7 @@ class FileSetItemFiles implements FileSetItemFilesInterface {
 	 *
 	 * @spec openspec/specs/document-compare/spec.md#requirement-an-original-and-the-file-that-went-out-are-compared-side-by-side-req-dcp-001
 	 */
+	#[\Override]
 	public function read(array $set, int $index, string $side): ?array {
 		$item = $this->item(set: $set, index: $index);
 		if ($item === null || in_array($side, self::SIDES, true) === false) {

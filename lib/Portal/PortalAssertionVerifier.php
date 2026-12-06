@@ -118,6 +118,7 @@ class PortalAssertionVerifier implements PortalAssertionVerifierInterface {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-resident-starts-a-woo-request-from-the-portal-req-portal-020
 	 */
+	#[\Override]
 	public function verify(string $jwt): ?array {
 		$claims = $this->signedClaims(jwt: $jwt);
 		if ($claims === null) {

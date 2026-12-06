@@ -106,6 +106,7 @@ class BackgroundServiceAccount extends ServiceAccount {
 	 *
 	 * @spec openspec/specs/termijn-pause-extension/spec.md
 	 */
+	#[\Override]
 	protected function configKey(): string {
 		return self::CONFIG_KEY;
 	}//end configKey()
@@ -117,6 +118,7 @@ class BackgroundServiceAccount extends ServiceAccount {
 	 *
 	 * @spec openspec/specs/termijn-pause-extension/spec.md
 	 */
+	#[\Override]
 	public function group(): string {
 		return self::GROUP;
 	}//end group()
@@ -133,6 +135,7 @@ class BackgroundServiceAccount extends ServiceAccount {
 	 *
 	 * @spec openspec/specs/termijn-pause-extension/spec.md
 	 */
+	#[\Override]
 	protected function refuse(string $userId, string $reason): never {
 		$this->logger->error(
 			'Dossiq: no usable background service account, the background jobs write nothing and send nothing',

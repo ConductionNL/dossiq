@@ -68,6 +68,7 @@ class DocumentWriteGate implements DocumentWriteGateInterface {
 	 *
 	 * @spec openspec/specs/document-writes-need-every-case/spec.md#requirement-a-document-write-needs-the-change-right-on-every-case-of-the-document
 	 */
+	#[\Override]
 	public function refusedWrite(IUser $user, string $documentId): ?JSONResponse {
 		$caseId = $this->caseWrites->refusedCase(user: $user, documentId: $documentId);
 		if ($caseId === null) {
@@ -87,6 +88,7 @@ class DocumentWriteGate implements DocumentWriteGateInterface {
 	 *
 	 * @spec openspec/specs/document-writes-need-every-case/spec.md#requirement-a-bulk-document-write-is-refused-whole
 	 */
+	#[\Override]
 	public function refusedBulkMetadata(IUser $user, array $ids): ?JSONResponse {
 		$refused = $this->caseWrites->firstRefused(user: $user, documentIds: $ids);
 		if ($refused === null) {
@@ -109,6 +111,7 @@ class DocumentWriteGate implements DocumentWriteGateInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T05
 	 */
+	#[\Override]
 	public function refusedBulkTransition(IUser $user, array $ids): ?JSONResponse {
 		$refusal = $this->refusedBulkMetadata(user: $user, ids: $ids);
 		if ($refusal !== null) {
@@ -135,6 +138,7 @@ class DocumentWriteGate implements DocumentWriteGateInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T05
 	 */
+	#[\Override]
 	public function updateAll(array $ids, array $metadata): array {
 		return $this->bulk->updateAll(ids: $ids, metadata: $metadata);
 	}//end updateAll()
@@ -168,6 +172,7 @@ class DocumentWriteGate implements DocumentWriteGateInterface {
 	 *
 	 * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-the-who-can-see-this-card-shows-the-exception-and-changes-it
 	 */
+	#[\Override]
 	public function withChangeRight(IUser $user, array $documents): array {
 		return $this->caseWrites->withChangeRight(user: $user, documents: $documents);
 	}//end withChangeRight()

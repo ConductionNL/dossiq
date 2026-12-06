@@ -85,6 +85,7 @@ class ShipAssistantPrompts implements IRepairStep {
 	 *
 	 * @spec openspec/specs/ai-features-on-the-case/spec.md#requirement-dossiq-ships-an-initial-prompt-library-and-stops-owning-it-req-aic-06
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Ship the initial assistant prompt library into hermiq';
 	}//end getName()
@@ -98,6 +99,7 @@ class ShipAssistantPrompts implements IRepairStep {
 	 *
 	 * @spec openspec/specs/ai-features-on-the-case/spec.md#scenario-an-edited-prompt-is-not-overwritten-by-dossiq
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$library = $this->promptLibrary(output: $output);
 		if ($library === null) {

@@ -98,6 +98,7 @@ class SeedVerwerkingsactiviteiten implements IRepairStep {
 	 *
 	 * @spec openspec/specs/avg-verwerkingenlogging/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Seed dossiq verwerkingsactiviteiten catalogue into OpenRegister (draft, upsert-by-code)';
 	}//end getName()
@@ -111,6 +112,7 @@ class SeedVerwerkingsactiviteiten implements IRepairStep {
 	 *
 	 * @spec openspec/specs/avg-verwerkingenlogging/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		if ($this->settingsService->isOpenRegisterAvailable() === false) {
 			$output->warning('OpenRegister is not installed or enabled. Skipping verwerkingsactiviteiten seed.');

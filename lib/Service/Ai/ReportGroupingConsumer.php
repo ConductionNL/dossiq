@@ -115,6 +115,7 @@ class ReportGroupingConsumer implements ReportGroupingConsumerInterface {
 	 *
 	 * @spec openspec/specs/ai-features-on-the-case/spec.md#scenario-two-hundred-reports-read-as-one-item-with-a-count
 	 */
+	#[\Override]
 	public function placeCase(string $caseId): ?array {
 		$case = $this->readCase(caseId: $caseId);
 		if ($case === null) {
@@ -149,6 +150,7 @@ class ReportGroupingConsumer implements ReportGroupingConsumerInterface {
 	 *
 	 * @spec openspec/specs/ai-features-on-the-case/spec.md#scenario-the-near-duplicates-are-visible-beside-the-group
 	 */
+	#[\Override]
 	public function currentGroup(string $caseId): ?array {
 		$case = $this->readCase(caseId: $caseId);
 		if ($case === null) {

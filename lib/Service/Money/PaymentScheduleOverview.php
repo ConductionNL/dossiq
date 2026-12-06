@@ -82,6 +82,7 @@ class PaymentScheduleOverview implements PaymentScheduleOverviewInterface {
 	 *
 	 * @spec openspec/specs/subsidieverlening-keten/spec.md#requirement-a-handler-runs-a-grant-from-its-case-page-req-sub-case-01
 	 */
+	#[\Override]
 	public function forCase(string $caseId, DateTimeImmutable $today): array {
 		$instalments = [];
 		foreach ($this->decisionsOf(caseId: $caseId) as $decision) {

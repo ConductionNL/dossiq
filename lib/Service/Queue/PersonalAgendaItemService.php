@@ -128,6 +128,7 @@ class PersonalAgendaItemService implements PersonalAgendaItemServiceInterface {
 	 *
 	 * @spec openspec/specs/my-work/spec.md
 	 */
+	#[\Override]
 	public function plan(string $userId, string $title, string $startsAt, string $template = ''): array {
 		$title = trim($title);
 		if ($title === '') {

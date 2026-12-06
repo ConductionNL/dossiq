@@ -79,6 +79,7 @@ class ArchiveRequesterNotice implements ArchiveRequesterNoticeInterface {
 	 *
 	 * @spec openspec/specs/burger-notifications/spec.md#requirement-a-requester-notice-goes-out-through-a-real-channel-or-is-recorded-as-not-sent-req-wrn-001
 	 */
+	#[\Override]
 	public function tell(string $caseId): array {
 		if ($this->sender === null) {
 			return $this->notSent(code: 'notice-not-wired', reason: 'No sender is wired, so the requester was not told.');

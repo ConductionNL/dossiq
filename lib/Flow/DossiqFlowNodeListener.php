@@ -123,6 +123,7 @@ class DossiqFlowNodeListener implements IEventListener {
      *
      * @spec openspec/specs/automatic-actions-surface/spec.md
      */
+    #[\Override]
     public function handle(Event $event): void {
         if (($event instanceof RegisterFlowNodesEvent) === false) {
             return;

@@ -67,6 +67,7 @@ class AssignedCasesSource extends RegisterBackedSource {
 	 *
 	 * @spec openspec/specs/add-work-queue/spec.md
 	 */
+	#[\Override]
 	public function name(): string {
 		return 'assigned-cases';
 	}//end name()
@@ -78,6 +79,7 @@ class AssignedCasesSource extends RegisterBackedSource {
 	 *
 	 * @spec openspec/specs/add-work-queue/spec.md
 	 */
+	#[\Override]
 	public function label(): string {
 		return $this->l10n->t('Cases assigned to you');
 	}//end label()
@@ -89,6 +91,7 @@ class AssignedCasesSource extends RegisterBackedSource {
 	 *
 	 * @spec openspec/specs/my-work/spec.md
 	 */
+	#[\Override]
 	public function closesWhen(): string {
 		return $this->l10n->t('A case leaves when it is closed or goes to somebody else.');
 	}//end closesWhen()
@@ -104,6 +107,7 @@ class AssignedCasesSource extends RegisterBackedSource {
 	 * @spec openspec/specs/add-work-queue/spec.md
 	 * @spec openspec/changes/expired-pause-resumes-the-term/tasks.md
 	 */
+	#[\Override]
 	public function mechanisms(): array {
 		return ['notification:caseAssigned', 'notification:caseHandoffIntake', 'notification:termResumedAfterPause'];
 	}//end mechanisms()
@@ -117,6 +121,7 @@ class AssignedCasesSource extends RegisterBackedSource {
 	 *
 	 * @spec openspec/specs/my-work/spec.md
 	 */
+	#[\Override]
 	public function itemsFor(string $userId): array {
 		$schema = $this->caseSchema();
 

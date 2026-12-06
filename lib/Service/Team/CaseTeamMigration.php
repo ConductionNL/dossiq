@@ -125,6 +125,7 @@ class CaseTeamMigration implements CaseTeamMigrationInterface {
 	 *
 	 * @spec openspec/specs/role-routing-via-or-rbac/spec.md#requirement-existing-cases-move-to-the-group-their-role-names-req-team-03
 	 */
+	#[\Override]
 	public function run(bool $apply): array {
 		$store = $this->caseStore();
 		if (is_string($store) === true) {

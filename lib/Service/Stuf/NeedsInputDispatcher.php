@@ -78,6 +78,7 @@ class NeedsInputDispatcher implements NeedsInputDispatcherInterface {
 	 *
 	 * @spec openspec/specs/stuf-zkn-outbound/spec.md#requirement-needs-input-escalation
 	 */
+	#[\Override]
 	public function dispatch(string $type, array $context = []): void {
 		$this->logger->warning(
 			message: 'StUF needs-input event: {type}',

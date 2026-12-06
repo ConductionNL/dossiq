@@ -83,6 +83,7 @@ class CaseResultWriter implements CaseResultWriterInterface {
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
+	#[\Override]
 	public function isFinalStatus(string $statusTypeId): bool {
 		$statusType = $this->findRow(schemaKey: 'status_type_schema', id: $statusTypeId);
 		$flag = ($statusType['isFinal'] ?? false);

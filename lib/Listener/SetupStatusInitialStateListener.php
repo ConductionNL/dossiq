@@ -77,6 +77,7 @@ class SetupStatusInitialStateListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/first-time-setup/spec.md#requirement-a-users-page-does-not-ask-for-the-admin-only-setup-status
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$this->provideOnOwnPage(event: $event, provide: fn () => $this->preloadUnlessAdmin());
 	}//end handle()

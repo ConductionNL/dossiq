@@ -239,6 +239,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md
 	 */
+	#[\Override]
 	public function isOpenRegisterAvailable(): bool {
 		return $this->openRegister->isAvailable();
 	}//end isOpenRegisterAvailable()
@@ -258,6 +259,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
+	#[\Override]
 	public function getObjectService(): ?object {
 		return $this->openRegister->objectService();
 	}//end getObjectService()
@@ -321,6 +323,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md
 	 */
+	#[\Override]
 	public function getFileService(): ?object {
 		return $this->openRegister->fileService();
 	}//end getFileService()
@@ -338,6 +341,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-migrate-parafering-to-or-approval-workflow/tasks.md#P0.1
 	 */
+	#[\Override]
 	public function getOpenRegisterClass(string $class): ?object {
 		return $this->openRegister->classNamed(class: $class);
 	}//end getOpenRegisterClass()
@@ -352,6 +356,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
+	#[\Override]
 	public function loadConfiguration(bool $force): array {
 		return $this->import->loadConfiguration(force: $force);
 	}//end loadConfiguration()
@@ -367,6 +372,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
+	#[\Override]
 	public function getSettings(): array {
 		$config = [];
 		foreach (self::CONFIG_KEYS as $key) {
@@ -392,6 +398,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md
 	 */
+	#[\Override]
 	public function getPublicSettings(): array {
 		$config = $this->getSettings();
 		foreach (self::SECRET_KEYS as $secretKey) {
@@ -416,6 +423,7 @@ class SettingsService implements SettingsServiceInterface {
 	 * @spec openspec/specs/woo-review-reports/spec.md#requirement-both-reports-are-opt-in-per-organisation-off-by-default-req-wrr-001
 	 * @spec openspec/specs/document-clearance/spec.md#requirement-a-documents-clearance-rule-is-declared-on-its-schema-req-dcl-001
 	 */
+	#[\Override]
 	public function updateSettings(array $data): array {
 		$data = $this->withCurrentReportKeys(data: $data);
 		// Refused before anything is written, so a refused save changes nothing.
@@ -526,6 +534,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @spec openspec/specs/requester-identified-at-intake/spec.md#requirement-a-portal-intake-records-how-the-requester-logged-in-and-where
 	 */
+	#[\Override]
 	public function getPortalName(): string {
 		return mb_substr(trim($this->appConfig->getValueString('portaliq', 'portalName', '')), 0, 255);
 	}//end getPortalName()
@@ -540,6 +549,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md
 	 */
+	#[\Override]
 	public function getConfigValue(string $key, string $default = ''): string {
 		$value = $this->appConfig->getValueString(AppIdentity::APP_ID, $key, $default);
 
@@ -629,6 +639,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @spec openspec/specs/kcc-werkplek-zaaksysteem-bridge/spec.md
 	 */
+	#[\Override]
 	public function getKccConfigValue(string $key): string {
 		$default = (self::KCC_DEFAULTS[$key] ?? '');
 		$value = $this->appConfig->getValueString(AppIdentity::APP_ID, $key, $default);
@@ -654,6 +665,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-07-13-woo-publication-via-opencatalogi/design.md#d1
 	 */
+	#[\Override]
 	public function getWooPublicationConfigValue(string $key): string {
 		$default = (self::WOO_PUBLICATION_DEFAULTS[$key] ?? '');
 		$value = $this->appConfig->getValueString(AppIdentity::APP_ID, $key, $default);
@@ -674,6 +686,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md
 	 */
+	#[\Override]
 	public function setConfigValue(string $key, string $value): void {
 		$this->appConfig->setValueString(AppIdentity::APP_ID, $key, $value);
 	}//end setConfigValue()
@@ -698,6 +711,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
+	#[\Override]
 	public function reconcileSchemaConfig(): int {
 		return $this->import->reconcileSchemaConfig();
 	}//end reconcileSchemaConfig()
@@ -727,6 +741,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
+	#[\Override]
 	public function reconcileSchemaDeclarativeConfig(): int {
 		return $this->import->reconcileSchemaDeclarativeConfig();
 	}//end reconcileSchemaDeclarativeConfig()

@@ -87,6 +87,7 @@ class NoticeOfDefaultRows implements NoticeOfDefaultRowsInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-notice-of-default-from-the-case/specs/ingebrekestelling/spec.md
 	 */
+	#[\Override]
 	public function forCase(string $caseId): array {
 		$caseId = trim($caseId);
 		if ($caseId === '') {
@@ -111,6 +112,7 @@ class NoticeOfDefaultRows implements NoticeOfDefaultRowsInterface {
 	 *
 	 * @spec openspec/specs/termijn-reporting/spec.md
 	 */
+	#[\Override]
 	public function list(): array {
 		$objectService = $this->settingsService->getObjectService();
 		$register = (string)$this->settingsService->getConfigValue('register');

@@ -115,6 +115,7 @@ class ReusableProcessStepService implements ReusableProcessStepServiceInterface 
 	 *
 	 * @spec openspec/changes/starter-content-and-templates/specs/template-library/spec.md
 	 */
+	#[\Override]
 	public function usedBy(string $stepId): ?array {
 		$caseTypes = $this->store->rows(configKey: self::CASE_TYPES);
 		if ($caseTypes === null) {
@@ -186,6 +187,7 @@ class ReusableProcessStepService implements ReusableProcessStepServiceInterface 
 	 *
 	 * @spec openspec/changes/starter-content-and-templates/specs/template-library/spec.md
 	 */
+	#[\Override]
 	public function delete(string $stepId): array {
 		$users = $this->usedBy(stepId: $stepId);
 		if ($users === null) {

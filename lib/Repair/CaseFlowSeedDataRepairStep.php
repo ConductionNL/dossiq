@@ -100,6 +100,7 @@ class CaseFlowSeedDataRepairStep implements IRepairStep {
 	 *
 	 * @spec openspec/specs/case-flow-human-steps/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Seed the case type, statuses and demo cases for the Dossiq case flow';
 	}//end getName()
@@ -113,6 +114,7 @@ class CaseFlowSeedDataRepairStep implements IRepairStep {
 	 *
 	 * @spec openspec/specs/case-flow-human-steps/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$run = $this->prepare(output: $output);
 		if ($run === null) {

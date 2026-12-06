@@ -71,6 +71,7 @@ class ReportGroupingOnCreateListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/ai-features-on-the-case/spec.md#requirement-identical-reports-collapse-on-the-case-and-dossiq-decides-what-a-group-means-req-aic-04
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		// A draft is not a report yet; it is grouped when it is sent.
 		$payload = $this->receipt->receivedObject(event: $event, for: self::class);

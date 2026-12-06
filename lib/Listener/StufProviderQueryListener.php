@@ -90,6 +90,7 @@ class StufProviderQueryListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/stuf-integration/spec.md#requirement-dossiq-answers-stuf-provider-questions-through-integriq
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		// Integriq's classes, optional at runtime: instanceof on an absent class is false.
 		if (($event instanceof \OCA\Integriq\Event\StufProviderQueryEvent) === false) {

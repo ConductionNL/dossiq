@@ -76,6 +76,7 @@ class RoleMutationListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/role-based-step-routing/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatedEvent === false
 			&& $event instanceof ObjectUpdatedEvent === false

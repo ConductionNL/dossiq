@@ -88,6 +88,7 @@ class ObjectionAdviceRequestedListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$this->actOnStatusEntry(
 			event: $event,

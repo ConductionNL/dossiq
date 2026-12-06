@@ -80,6 +80,7 @@ class CaseTypeReader implements CaseTypeReaderInterface {
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
+	#[\Override]
 	public function read(string $caseTypeId): array {
 		$row = $this->findRow(schemaKey: 'case_type_schema', id: $caseTypeId);
 
@@ -135,6 +136,7 @@ class CaseTypeReader implements CaseTypeReaderInterface {
 	 *
 	 * @spec openspec/specs/financial-integration/spec.md#requirement-a-case-type-decides-whether-an-unpaid-case-proceeds-req-fee-04
 	 */
+	#[\Override]
 	public function paymentRule(string $caseTypeId): ?array {
 		if ($caseTypeId === '') {
 			return null;
@@ -159,6 +161,7 @@ class CaseTypeReader implements CaseTypeReaderInterface {
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
+	#[\Override]
 	public function isFinalStatus(string $statusTypeId): bool {
 		$row = $this->findRow(schemaKey: 'status_type_schema', id: $statusTypeId);
 
@@ -181,6 +184,7 @@ class CaseTypeReader implements CaseTypeReaderInterface {
 	 *
 	 * @spec openspec/specs/case-types/spec.md
 	 */
+	#[\Override]
 	public function statusPublicLabels(string $statusTypeId): array {
 		// Unrendered: a rendered read resolves each translatable field to the
 		// request's language, and this needs every language the row holds.
@@ -203,6 +207,7 @@ class CaseTypeReader implements CaseTypeReaderInterface {
 	 *
 	 * @spec openspec/specs/case-types/spec.md
 	 */
+	#[\Override]
 	public function statusPublicDescriptions(string $statusTypeId): array {
 		$row = $this->findRow(schemaKey: 'status_type_schema', id: $statusTypeId, view: self::VIEW_STORED);
 

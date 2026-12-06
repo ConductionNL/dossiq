@@ -177,6 +177,7 @@ class CaseFieldRoleProjector implements CaseFieldRoleProjectorInterface {
 	 *
 	 * @spec openspec/specs/security-hardening/spec.md
 	 */
+	#[\Override]
 	public function reapply(): bool {
 		return $this->write(caseTypeId: '', own: []);
 	}//end reapply()

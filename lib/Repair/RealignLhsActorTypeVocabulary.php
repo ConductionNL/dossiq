@@ -101,6 +101,7 @@ class RealignLhsActorTypeVocabulary implements IRepairStep {
 	 *
 	 * @spec openspec/specs/lhs-decision-table/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Realign Dossiq LHS actorType vocabulary (government -> overheid)';
 	}//end getName()
@@ -117,6 +118,7 @@ class RealignLhsActorTypeVocabulary implements IRepairStep {
 	 *
 	 * @spec openspec/specs/lhs-decision-table/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$objectService = $this->settingsService->getObjectService();
 		if ($objectService === null) {

@@ -127,6 +127,7 @@ class BrkApiAdapter implements BrkAdapterInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-07-14-brk-woz-register-adapters/proposal.md
 	 */
+	#[\Override]
 	public function lookupByKadastraleAanduiding(
 		string $municipalityCode,
 		string $section,
@@ -288,6 +289,7 @@ class BrkApiAdapter implements BrkAdapterInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-07-14-brk-woz-register-adapters/proposal.md
 	 */
+	#[\Override]
 	public function lookupObject(string $id, array $context = []): BrkLookupResult {
 		if ($id === '') {
 			return new BrkLookupResult(lookupStatus: 'INVALID_INPUT', parcel: [], dormant: false, extras: ['reason' => 'invalid-id']);
@@ -369,6 +371,7 @@ class BrkApiAdapter implements BrkAdapterInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-07-14-brk-woz-register-adapters/proposal.md
 	 */
+	#[\Override]
 	public function isDormant(): bool {
 		return false;
 	}//end isDormant()

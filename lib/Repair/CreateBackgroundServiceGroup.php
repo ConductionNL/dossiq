@@ -56,6 +56,7 @@ class CreateBackgroundServiceGroup implements IRepairStep {
 	 *
 	 * @spec openspec/specs/termijn-pause-extension/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Create the group the Dossiq background jobs write with';
 	}//end getName()
@@ -69,6 +70,7 @@ class CreateBackgroundServiceGroup implements IRepairStep {
 	 *
 	 * @spec openspec/specs/termijn-pause-extension/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$group = $this->serviceAccount->group();
 		try {

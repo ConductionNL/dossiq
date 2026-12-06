@@ -102,6 +102,7 @@ class FirstRunReadiness implements FirstRunReadinessInterface {
 	 *
 	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
+	#[\Override]
 	public function report(): array {
 		$reported = [];
 		foreach ($this->declared() as $item) {
@@ -142,6 +143,7 @@ class FirstRunReadiness implements FirstRunReadinessInterface {
 	 *
 	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
+	#[\Override]
 	public function brokenTourSteps(?array $manifest = null): array {
 		$manifest = ($manifest ?? $this->manifest());
 		$surfaces = $this->declaredSurfaces(manifest: $manifest);

@@ -88,6 +88,7 @@ class CaseReadStateTriggersListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (is_a($event, self::EVENT) === false || $this->isCase(schema: $event->getSchema()) === false) {
 			return;

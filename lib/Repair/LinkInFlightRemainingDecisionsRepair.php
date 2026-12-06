@@ -134,6 +134,7 @@ class LinkInFlightRemainingDecisionsRepair implements IRepairStep {
 	 *
 	 * @spec openspec/specs/remaining-decision-delegation/spec.md#requirement-req-pdrd-006-in-flight-remaining-decision-cases-are-migrated-without-data-loss
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Link in-flight Dossiq bezwaar/advies/consultatie objects to decidesk Decisions';
 	}//end getName()
@@ -147,6 +148,7 @@ class LinkInFlightRemainingDecisionsRepair implements IRepairStep {
 	 *
 	 * @spec openspec/specs/remaining-decision-delegation/spec.md#requirement-req-pdrd-006-in-flight-remaining-decision-cases-are-migrated-without-data-loss
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$output->info('Linking in-flight bezwaar/advies/consultatie objects to decidesk Decisions...');
 

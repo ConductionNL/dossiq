@@ -62,6 +62,7 @@ class SeedKccWerkplekData implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-kcc-werkplek-zaaksysteem-bridge/specs.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Seed default KCC-werkplek quick-actions and example belplannen';
 	}//end getName()
@@ -75,6 +76,7 @@ class SeedKccWerkplekData implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-kcc-werkplek-zaaksysteem-bridge/specs.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$output->info('Seeding KCC-werkplek defaults...');
 

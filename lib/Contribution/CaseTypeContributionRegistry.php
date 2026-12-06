@@ -178,6 +178,7 @@ class CaseTypeContributionRegistry implements CaseTypeContributionRegistryInterf
 	 *
 	 * @spec openspec/specs/case-types/spec.md
 	 */
+	#[\Override]
 	public function all(): array {
 		$out = [];
 

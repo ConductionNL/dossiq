@@ -73,6 +73,7 @@ class CoveredWork implements CoveredWorkInterface {
 	 *
 	 * @spec openspec/specs/handler-vervanging-waarneming/spec.md
 	 */
+	#[\Override]
 	public function casesFor(IUser $user, ?DateTimeImmutable $date = null): array {
 		$work = $this->substitutions->getSubstitutedWorkFor(userId: $user->getUID(), date: $date);
 

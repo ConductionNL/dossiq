@@ -74,6 +74,7 @@ class CaseStageDatesService implements CaseStageDatesServiceInterface {
 	 *
 	 * @spec openspec/specs/case-types/spec.md
 	 */
+	#[\Override]
 	public function reachedDatesFor(string $caseId, array $statusTypes = []): array {
 		$objectService = $this->settingsService->getObjectService();
 		$register = $this->settingsService->getConfigValue(key: 'register');

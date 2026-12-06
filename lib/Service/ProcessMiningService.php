@@ -104,6 +104,7 @@ class ProcessMiningService implements ProcessMiningServiceInterface {
 	 * @spec openspec/changes/archive/2026-07-14-process-mining-bottlenecks/tasks.md#T01
 	 * @spec openspec/specs/doorlooptijd-dashboard/spec.md
 	 */
+	#[\Override]
 	public function getReport(array $params): array {
 		$report = $this->buildReport(params: $params);
 		return [...$report, ...$this->phases->forPage(caseTypes: $report['caseTypes'])];

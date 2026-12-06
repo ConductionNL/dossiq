@@ -67,6 +67,7 @@ class MigrateTenantsCommand extends Command {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-migrate-tenant-to-or-tenant/tasks.md
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'dossiq:migrate-tenants')
 			->setDescription('Migrate legacy dossiq tenant objects to OpenRegister Organisations (idempotent).')
@@ -88,6 +89,7 @@ class MigrateTenantsCommand extends Command {
 	 * @spec openspec/changes/archive/2026-06-14-migrate-tenant-to-or-tenant/tasks.md
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$dryRun = ($input->getOption('dry-run') === true);
 

@@ -110,6 +110,7 @@ class SetStatusHandler implements ActionHandlerInterface, SetStatusHandlerInterf
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
+	#[\Override]
 	public function handle(array $actionConfig, array $case, array $transitionContext): ActionResult {
 		try {
 			return $this->move(move: new StatusMove(actionConfig: $actionConfig, case: $case));

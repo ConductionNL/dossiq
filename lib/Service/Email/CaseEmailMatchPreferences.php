@@ -106,6 +106,7 @@ class CaseEmailMatchPreferences implements CaseEmailMatchPreferencesInterface {
 	 *
 	 * @spec openspec/specs/email-case-matching/spec.md
 	 */
+	#[\Override]
 	public function optedInUsers(): iterable {
 		return $this->userConfig->searchUsersByValueBool(AppIdentity::APP_ID, self::PREF_ENABLED, true);
 	}//end optedInUsers()
@@ -122,6 +123,7 @@ class CaseEmailMatchPreferences implements CaseEmailMatchPreferencesInterface {
 	 *
 	 * @spec openspec/specs/email-case-matching/spec.md
 	 */
+	#[\Override]
 	public function getUserSettings(string $userId): array {
 		try {
 			return [
@@ -151,6 +153,7 @@ class CaseEmailMatchPreferences implements CaseEmailMatchPreferencesInterface {
 	 *
 	 * @spec openspec/specs/email-case-matching/spec.md
 	 */
+	#[\Override]
 	public function saveUserSettings(string $userId, bool $enabled, int $account): array {
 		if ($account > 0 && $this->messages->ownsAccount(accountId: $account, userId: $userId) === false) {
 			throw new InvalidArgumentException('That Mail account is not yours.');
@@ -224,6 +227,7 @@ class CaseEmailMatchPreferences implements CaseEmailMatchPreferencesInterface {
 	 *
 	 * @spec openspec/specs/email-case-matching/spec.md
 	 */
+	#[\Override]
 	public function getStatus(string $userId): array {
 		$empty = ['lastRunAt' => null, 'linked' => 0, 'scanned' => 0, 'error' => null];
 		try {
@@ -270,6 +274,7 @@ class CaseEmailMatchPreferences implements CaseEmailMatchPreferencesInterface {
 	 *
 	 * @spec openspec/specs/email-case-matching/spec.md
 	 */
+	#[\Override]
 	public function writeStatus(string $userId, int $linked, int $scanned, ?string $error): void {
 		$payload = json_encode(
 			[

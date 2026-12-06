@@ -214,6 +214,7 @@ class IntakePolicy implements IntakePolicyInterface {
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
+	#[\Override]
 	public function mayRunIntake(string $userId): bool {
 		if ($userId === '') {
 			return false;

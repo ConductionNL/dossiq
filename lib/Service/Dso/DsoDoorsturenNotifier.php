@@ -72,6 +72,7 @@ class DsoDoorsturenNotifier implements DsoDoorsturenNotifierInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T07
 	 */
+	#[\Override]
 	public function dispatchDoorgestuurd(
 		array $case,
 		string $caseId,

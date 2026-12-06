@@ -68,6 +68,7 @@ class CaseObjectReference implements CaseObjectReferenceInterface {
 	 *
 	 * @spec openspec/specs/flow-nodes-to-their-owners/spec.md
 	 */
+	#[\Override]
 	public function isCase(?string $register, ?string $schema): bool {
 		$register = strtolower(trim((string)$register));
 		$schema = strtolower(trim((string)$schema));

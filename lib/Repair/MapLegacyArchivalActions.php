@@ -101,6 +101,7 @@ class MapLegacyArchivalActions implements IRepairStep {
 	 *
 	 * @spec openspec/specs/case-types/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Map Dossiq result type archival actions retain and destroy onto bewaren and vernietigen';
 	}//end getName()
@@ -114,6 +115,7 @@ class MapLegacyArchivalActions implements IRepairStep {
 	 *
 	 * @spec openspec/specs/case-types/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$this->onceOnSchema(output: $output, work: fn (RepairSchema $target) => $this->map(target: $target, output: $output));
 	}//end run()

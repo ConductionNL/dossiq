@@ -63,6 +63,7 @@ class ReviewSummary implements ReviewSummaryInterface {
 	 *
 	 * @spec openspec/specs/document-review/spec.md#requirement-relevance-is-marked-apart-from-the-verdict-and-reported-req-wrt-001
 	 */
+	#[\Override]
 	public function forCase(string $caseId): array {
 		$documents = $this->caseDocuments->idsFor(caseId: $caseId);
 		$reviews = $this->reviews->forCase(caseId: $caseId);
@@ -94,6 +95,7 @@ class ReviewSummary implements ReviewSummaryInterface {
 	 *
 	 * @spec openspec/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
 	 */
+	#[\Override]
 	public function assessed(string $caseId): array {
 		$assessed = [];
 		foreach ($this->assessmentRows(caseId: $caseId) as $assessment) {

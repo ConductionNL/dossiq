@@ -93,6 +93,7 @@ class SubCaseService implements SubCaseServiceInterface {
 	 *
 	 * @spec openspec/specs/deelzaak-support/spec.md
 	 */
+	#[\Override]
 	public function createSubCase(string $parentCaseUuid, string $childCaseTypeId, array $childData): array {
 		$refusal = $this->validateCreate(
 			parentCaseUuid: $parentCaseUuid,
@@ -116,6 +117,7 @@ class SubCaseService implements SubCaseServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-deelzaak-support/tasks.md#T01
 	 */
+	#[\Override]
 	public function listSubCases(string $parentCaseUuid): array {
 		if ($parentCaseUuid === '') {
 			return [];
@@ -142,6 +144,7 @@ class SubCaseService implements SubCaseServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-deelzaak-support/tasks.md#T03
 	 */
+	#[\Override]
 	public function getSubCaseCounts(array $parentUuids): array {
 		$counts = $this->initialiseCountBuckets(parentUuids: $parentUuids);
 		if ($counts === []) {
@@ -232,6 +235,7 @@ class SubCaseService implements SubCaseServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-deelzaak-support/tasks.md#T02
 	 */
+	#[\Override]
 	public function getParentCase(string $childCaseUuid): ?array {
 		if ($childCaseUuid === '') {
 			return null;
@@ -269,6 +273,7 @@ class SubCaseService implements SubCaseServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-deelzaak-support/tasks.md#T08
 	 */
+	#[\Override]
 	public function validateCreate(string $parentCaseUuid, string $childCaseTypeId): array {
 		// `validateCreate` receives the PARENT's own UUID (the proposed
 		// parent of a new sub-case), so fetch that case directly rather than
@@ -370,6 +375,7 @@ class SubCaseService implements SubCaseServiceInterface {
 	 *
 	 * @spec openspec/specs/deelzaak-support/spec.md
 	 */
+	#[\Override]
 	public function unlinkSubCases(string $parentCaseUuid): array {
 		$empty = ['unlinked' => 0, 'failed' => 0, 'total' => 0, 'complete' => true];
 

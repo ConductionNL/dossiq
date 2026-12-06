@@ -122,6 +122,7 @@ class EngineInboxQuery implements EngineInboxQueryInterface {
      *
      * @spec openspec/specs/add-work-queue/spec.md#requirement-three-surfaces-one-rule
      */
+    #[\Override]
     public function rows(array $criteria, int $limit, array $failure): array {
         return $this->rowsOf(value: $this->envelope(read: ['criteria' => $criteria, 'limit' => $limit], failure: $failure));
     }//end rows()
@@ -200,6 +201,7 @@ class EngineInboxQuery implements EngineInboxQueryInterface {
      *
      * @spec openspec/specs/add-work-queue/spec.md#requirement-three-surfaces-one-rule
      */
+    #[\Override]
     public function scope(string $name): string {
         $criteriaClass = self::CRITERIA;
         if (defined($criteriaClass . '::' . $name) === false) {

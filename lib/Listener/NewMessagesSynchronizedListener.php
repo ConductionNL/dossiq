@@ -83,6 +83,7 @@ class NewMessagesSynchronizedListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$batch = $this->intakeBatch(event: $event);
 		if ($batch === null) {

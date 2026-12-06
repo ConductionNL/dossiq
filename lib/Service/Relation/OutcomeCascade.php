@@ -98,6 +98,7 @@ class OutcomeCascade implements OutcomeCascadeInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-30-linked-case-with-a-role/specs/linked-case-with-a-role/spec.md#requirement-an-outcome-cascade-runs-its-configured-steps-req-lcr-5
 	 */
+	#[\Override]
 	public function caseOf(string $name, string $targetId): string {
 		$cascade = $this->cascade(name: $name);
 		$target  = $this->target(cascade: $cascade, targetId: $targetId);
@@ -119,6 +120,7 @@ class OutcomeCascade implements OutcomeCascadeInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-30-linked-case-with-a-role/specs/linked-case-with-a-role/spec.md#requirement-an-outcome-cascade-runs-its-configured-steps-req-lcr-5
 	 */
+	#[\Override]
 	public function run(string $name, string $targetId, array $inputs = []): array {
 		$cascade = $this->cascade(name: $name);
 		$steps   = ($cascade['steps'] ?? []);

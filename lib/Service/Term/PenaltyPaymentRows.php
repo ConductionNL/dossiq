@@ -77,6 +77,7 @@ class PenaltyPaymentRows implements PenaltyPaymentRowsInterface {
 	 *
 	 * @spec openspec/specs/termijn-reporting/spec.md#requirement-the-annual-audit-lists-the-forfeited-payments-by-case
 	 */
+	#[\Override]
 	public function forYear(int $year): array {
 		$store = $this->paymentStore();
 		if ($store === null) {

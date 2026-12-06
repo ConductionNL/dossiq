@@ -103,6 +103,7 @@ class AnonymisedCaseExport implements AnonymisedCaseExportInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md#requirement-a-case-list-can-be-exported-anonymised-req-sdc-anon-01
 	 */
+	#[\Override]
 	public function export(array $caseIds, string $userId): array {
 		$ids = $this->listedIds(caseIds: $caseIds);
 		$register = new DossierRegister(settingsService: $this->settingsService);

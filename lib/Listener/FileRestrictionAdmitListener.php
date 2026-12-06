@@ -71,6 +71,7 @@ class FileRestrictionAdmitListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-every-path-that-returns-the-document-or-its-file-honours-the-exception
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (is_a($event, self::EVENT) === false
 			|| method_exists($event, 'getFileId') === false

@@ -113,6 +113,7 @@ class InboundMailIntake implements InboundMailIntakeInterface {
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
+	#[\Override]
 	public function processBatch(array $rows, int $accountId, string $mailbox): array {
 		$counts = [];
 		foreach ($rows as $row) {
@@ -147,6 +148,7 @@ class InboundMailIntake implements InboundMailIntakeInterface {
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
+	#[\Override]
 	public function process(InboundMessage $message): string {
 		$verdict = $this->checks->pipeline->run(message: $message);
 		if ($verdict->outcome === FilterOutcome::REJECT) {
@@ -354,6 +356,7 @@ class InboundMailIntake implements InboundMailIntakeInterface {
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
+	#[\Override]
 	public function fileOnCase(
 		InboundMessage $message,
 		FilterVerdict $verdict,

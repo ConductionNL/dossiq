@@ -105,6 +105,7 @@ class MandaatCheckService implements MandaatCheckServiceInterface {
 	 * @spec openspec/specs/quality-gates/spec.md
 	 * @spec openspec/changes/brp-client-retired/specs/mandaat-matrix/spec.md#requirement-conflict-of-interest-detection
 	 */
+	#[\Override]
 	public function isAuthorized(
 		string $userId,
 		string $decisionType,
@@ -441,6 +442,7 @@ class MandaatCheckService implements MandaatCheckServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-13-mandaat-matrix-08-user-ui/tasks.md
 	 * @spec openspec/specs/quality-gates/spec.md
 	 */
+	#[\Override]
 	public function getApplicableForUser(string $userId, string $caseType = '', string $decisionType = ''): array {
 		$date = new DateTimeImmutable();
 		$roleId = $this->roleIdOf(userId: $userId, date: $date);

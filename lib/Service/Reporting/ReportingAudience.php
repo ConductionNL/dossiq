@@ -91,6 +91,7 @@ class ReportingAudience implements ReportingAudienceInterface {
 	 *
 	 * @spec openspec/specs/security-hardening/spec.md
 	 */
+	#[\Override]
 	public function isInAudience(?IUser $user): bool {
 		if ($user === null) {
 			return false;

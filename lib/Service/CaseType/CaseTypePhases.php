@@ -83,6 +83,7 @@ class CaseTypePhases implements CaseTypePhasesInterface {
 	 *
 	 * @spec openspec/specs/case-types/spec.md
 	 */
+	#[\Override]
 	public function phasesFor(string $caseTypeId): ?array {
 		$caseType = $this->resolver->effectiveCaseType(caseTypeId: $caseTypeId);
 		if ($caseType === []) {

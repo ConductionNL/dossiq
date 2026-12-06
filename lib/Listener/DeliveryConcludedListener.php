@@ -94,6 +94,7 @@ class DeliveryConcludedListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/dossiq-delivers-nothing/specs/besluitvorming-delivery/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		try {
 			// Integriq raises this from its own background work, with nobody

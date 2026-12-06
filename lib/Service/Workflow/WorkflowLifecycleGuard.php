@@ -151,6 +151,7 @@ class WorkflowLifecycleGuard implements WorkflowLifecycleGuardInterface {
 	 *
 	 * @spec openspec/specs/process-step-configuration/spec.md
 	 */
+	#[\Override]
 	public function lastRefusals(): array {
 		return $this->lastRefusals;
 	}//end lastRefusals()
@@ -174,6 +175,7 @@ class WorkflowLifecycleGuard implements WorkflowLifecycleGuardInterface {
 	 *
 	 * @spec openspec/specs/process-step-configuration/spec.md
 	 */
+	#[\Override]
 	public function lastStepConfigErrors(): array {
 		return $this->lastStepConfigErrors;
 	}//end lastStepConfigErrors()
@@ -190,6 +192,7 @@ class WorkflowLifecycleGuard implements WorkflowLifecycleGuardInterface {
 	 *
 	 * @spec openspec/specs/workflow-definition-model/spec.md
 	 */
+	#[\Override]
 	public function statusOf(array $row): string {
 		$status = (string)($row['lifecycleStatus'] ?? '');
 		if ($status === self::STATUS_DRAFT

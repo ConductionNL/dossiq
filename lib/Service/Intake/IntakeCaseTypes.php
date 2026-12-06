@@ -151,6 +151,7 @@ class IntakeCaseTypes implements IntakeCaseTypesInterface {
 	 *
 	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-portal-filing-must-not-be-held-in-an-intermediate-object
 	 */
+	#[\Override]
 	public function caseTypes(): array {
 		$caseTypes = [];
 		foreach (array_keys($this->configured()) as $path) {
@@ -178,6 +179,7 @@ class IntakeCaseTypes implements IntakeCaseTypesInterface {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
+	#[\Override]
 	public function startable(): array {
 		$source = $this->configuredSource(schemaKey: 'case_type_schema');
 		if ($source === null) {
@@ -317,6 +319,7 @@ class IntakeCaseTypes implements IntakeCaseTypesInterface {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-resident-starts-a-joint-case-naming-the-co-applicant-req-portal-034
 	 */
+	#[\Override]
 	public function jointFilings(): array {
 		$source = $this->configuredSource(schemaKey: 'case_type_schema');
 		if ($source === null) {
@@ -341,6 +344,7 @@ class IntakeCaseTypes implements IntakeCaseTypesInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-03-a-report-without-an-account-is-a-case-type/tasks.md
 	 */
+	#[\Override]
 	public function reportable(): array {
 		$source = $this->configuredSource(schemaKey: 'case_type_schema');
 		if ($source === null) {

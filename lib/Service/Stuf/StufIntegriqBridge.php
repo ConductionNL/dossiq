@@ -76,6 +76,7 @@ class StufIntegriqBridge implements StufIntegriqBridgeInterface {
 	 *
 	 * @spec openspec/specs/stuf-zkn-outbound/spec.md#requirement-outbound-stuf-goes-through-integriq
 	 */
+	#[\Override]
 	public function vrijBericht(array $endpoint, string $name, array $payload): array {
 		$event = $this->vrijBerichtEvent(endpoint: $endpoint, request: ['name' => $name, 'payload' => $payload]);
 		$this->dispatcher->dispatchTyped($event);

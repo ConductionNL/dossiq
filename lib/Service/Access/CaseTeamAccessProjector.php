@@ -130,6 +130,7 @@ class CaseTeamAccessProjector implements CaseTeamAccessProjectorInterface {
 	 *
 	 * @spec openspec/specs/case-access-control/spec.md
 	 */
+	#[\Override]
 	public function reapply(): bool {
 		// Asked, not caught: an instance without OpenRegister is an ordinary
 		// state, and a swallowed exception would read the same as a failed write.
@@ -156,6 +157,7 @@ class CaseTeamAccessProjector implements CaseTeamAccessProjectorInterface {
 	 *
 	 * @spec openspec/specs/case-access-control/spec.md
 	 */
+	#[\Override]
 	public function caseTypeTeams(): array {
 		$caseTypes = [];
 		foreach ($this->store->everyCaseType(scope: ['_rbac' => false, '_multitenancy' => false]) as $row) {

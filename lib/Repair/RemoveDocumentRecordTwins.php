@@ -75,6 +75,7 @@ class RemoveDocumentRecordTwins implements IRepairStep {
 	 *
 	 * @spec openspec/specs/document-projection/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Keep one Dossiq document record per file';
 	}//end getName()
@@ -86,6 +87,7 @@ class RemoveDocumentRecordTwins implements IRepairStep {
 	 *
 	 * @spec openspec/specs/document-projection/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$this->onceWithObjectService(
 			output: $output,

@@ -190,6 +190,7 @@ class DerivedStatusService implements DerivedStatusServiceInterface {
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
+	#[\Override]
 	public function statusFor(array $case): ?string {
 		$currentId = (string)($case['status'] ?? '');
 		$verdicts = $this->verdictsFor(case: $case);

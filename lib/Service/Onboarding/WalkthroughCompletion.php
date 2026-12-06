@@ -77,6 +77,7 @@ class WalkthroughCompletion implements WalkthroughCompletionInterface {
 	 *
 	 * @spec openspec/specs/first-load-onboarding/spec.md
 	 */
+	#[\Override]
 	public function seen(): bool {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
@@ -106,6 +107,7 @@ class WalkthroughCompletion implements WalkthroughCompletionInterface {
 	 *
 	 * @spec openspec/specs/first-load-onboarding/spec.md
 	 */
+	#[\Override]
 	public function preferences(): ?array {
 		$user = $this->userSession->getUser();
 		if ($user === null) {

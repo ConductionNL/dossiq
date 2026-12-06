@@ -104,6 +104,7 @@ class PersonalStageService implements PersonalStageServiceInterface {
 	 *
 	 * @spec openspec/specs/my-work/spec.md
 	 */
+	#[\Override]
 	public function get(string $userId, string $caseId): string {
 		return (string)($this->all(userId: $userId)[$caseId] ?? '');
 	}//end get()
@@ -154,6 +155,7 @@ class PersonalStageService implements PersonalStageServiceInterface {
 	 *
 	 * @spec openspec/specs/my-work/spec.md
 	 */
+	#[\Override]
 	public function set(string $userId, string $caseId, string $stage): string {
 		$stage = self::clipped(stage: $stage);
 

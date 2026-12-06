@@ -83,6 +83,7 @@ class HermiqAssistantClient implements HermiqAssistantClientInterface {
 	 *
 	 * @spec openspec/specs/case-assistant-via-hermiq/spec.md
 	 */
+	#[\Override]
 	public function isAvailable(): bool {
 		return $this->appManager->isEnabledForUser('hermiq');
 	}//end isAvailable()

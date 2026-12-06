@@ -104,6 +104,7 @@ class EmailTemplateRepository implements EmailTemplateRepositoryInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-case-email-integration/tasks.md#T04
 	 */
+	#[\Override]
 	public function saveTemplate(array $payload): array {
 		$objectService = $this->settingsService->getObjectService();
 		if ($objectService === null) {

@@ -93,6 +93,7 @@ class ZrcCaseFieldRules extends ZgwRulesBase {
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
+	#[\Override]
 	public function setContext(?object $objectService, ?array $mappingConfig): void {
 		parent::setContext(objectService: $objectService, mappingConfig: $mappingConfig);
 		$this->relations->setContext(objectService: $objectService, mappingConfig: $mappingConfig);

@@ -75,6 +75,7 @@ class TriageChannel implements TriageChannelInterface {
 	 *
 	 * @spec openspec/specs/intake-from-a-channel/spec.md
 	 */
+	#[\Override]
 	public function annotate(array $items): array {
 		foreach ($items as $index => $item) {
 			$items[$index]['channel'] = $this->channelOf(item: $item);
@@ -93,6 +94,7 @@ class TriageChannel implements TriageChannelInterface {
 	 *
 	 * @spec openspec/specs/intake-from-a-channel/spec.md
 	 */
+	#[\Override]
 	public function narrow(array $items, string $channel): array {
 		$wanted = array_values(
 			array_filter(
@@ -121,6 +123,7 @@ class TriageChannel implements TriageChannelInterface {
 	 *
 	 * @spec openspec/specs/intake-from-a-channel/spec.md
 	 */
+	#[\Override]
 	public function facet(array $items): array {
 		$counts = [];
 		foreach ($items as $item) {

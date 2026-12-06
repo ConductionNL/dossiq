@@ -77,6 +77,7 @@ class TermStatusClockListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/termijnbewaking-schemas/spec.md#requirement-a-term-declares-the-statuses-its-clock-runs-in-with-thresholds-as-days-or-shares-req-tcf-03
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		try {
 			$this->reconcileFrom(event: $event);

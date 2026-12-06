@@ -58,6 +58,7 @@ class ConsultationReports implements ConsultationReportsInterface {
 	 *
 	 * @spec openspec/specs/consultation-management/spec.md#requirement-advice-requests-due-within-the-warning-offset-are-listed
 	 */
+	#[\Override]
 	public function getDueSoonConsultations(?callable $mayRead = null): array {
 		$waiting = $this->repository->getWaitingConsultations();
 		if ($mayRead !== null) {
@@ -77,6 +78,7 @@ class ConsultationReports implements ConsultationReportsInterface {
 	 *
 	 * @spec openspec/specs/consultation-management/spec.md#requirement-advisory-bodies-past-the-bottleneck-threshold-are-flagged
 	 */
+	#[\Override]
 	public function getBottlenecks(): array {
 		return $this->terms->bottlenecks(consultations: $this->repository->getRecentConsultations(days: ConsultationTerms::BOTTLENECK_WINDOW_DAYS));
 	}//end getBottlenecks()

@@ -62,6 +62,7 @@ class QueueUrgencySettings implements QueueUrgencySettingsInterface {
 	 *
 	 * @spec openspec/specs/werkvoorraad-intelligent-queue/spec.md
 	 */
+	#[\Override]
 	public function profile(): UrgencyProfile {
 		$profile = new UrgencyProfile(
 			criticalDays: $this->settings->getConfigValue(self::KEY_CRITICAL_DAYS, ''),

@@ -85,6 +85,7 @@ class CaseChangesFeed implements CaseChangesFeedInterface {
 	 *
 	 * @spec openspec/specs/realtime-updates-ui/spec.md
 	 */
+	#[\Override]
 	public function since(string $readerId, DateTimeImmutable $since, array $scope): array {
 		$now = (new DateTimeImmutable())->format(DateTimeInterface::ATOM);
 		$store = $this->auditStore();

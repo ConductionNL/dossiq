@@ -93,6 +93,7 @@ class DigitalPostDeliveredListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/berichtenbox-integration/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (method_exists($event, 'getMessageId') === false || method_exists($event, 'getStatus') === false) {
 			return;

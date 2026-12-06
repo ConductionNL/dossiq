@@ -68,6 +68,7 @@ class CaseDecisionAccessListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-decision-on-a-cases-file-is-changed-by-its-decider-or-a-supervisor-of-that-case-req-cra-006
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof DecisionVisibilityRequestedEvent === true) {
 			$this->answerVisibility(event: $event);

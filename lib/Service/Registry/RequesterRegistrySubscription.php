@@ -93,6 +93,7 @@ class RequesterRegistrySubscription implements RequesterRegistrySubscriptionInte
 	 *
 	 * @spec openspec/changes/contacts-domain/tasks.md#4-the-contact-reference-on-a-contact-moment
 	 */
+	#[\Override]
 	public function subscribe(string $objectUuid): array {
 		$objectUuid = trim($objectUuid);
 		if ($objectUuid === '') {

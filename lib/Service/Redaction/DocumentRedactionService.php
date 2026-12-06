@@ -97,6 +97,7 @@ class DocumentRedactionService implements DocumentRedactionServiceInterface {
 	 * @spec openspec/specs/document-redaction/spec.md#requirement-the-redaction-panel-shows-what-filinq-and-hermiq-detected-req-drd-001
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
+	#[\Override]
 	public function forCase(string $caseId): array {
 		$rows = [];
 		foreach ($this->assessments->partlyPublicAssessments(caseId: $caseId) as $assessment) {
@@ -130,6 +131,7 @@ class DocumentRedactionService implements DocumentRedactionServiceInterface {
 	 *
 	 * @spec openspec/specs/document-redaction/spec.md#requirement-the-redaction-panel-shows-what-filinq-and-hermiq-detected-req-drd-001
 	 */
+	#[\Override]
 	public function detect(string $caseId, string $documentRef, string $userId): array {
 		return $this->detectFor(run: new RedactionRun(caseId: $caseId, documentRef: $documentRef, userId: $userId));
 	}//end detect()
@@ -148,6 +150,7 @@ class DocumentRedactionService implements DocumentRedactionServiceInterface {
 	 *
 	 * @spec openspec/specs/document-redaction/spec.md#requirement-a-redacted-copy-is-written-only-after-a-named-officer-checked-the-entities-req-drd-002
 	 */
+	#[\Override]
 	public function check(string $caseId, string $documentRef, array $entities, string $userId): array {
 		return $this->checkFor(run: new RedactionRun(caseId: $caseId, documentRef: $documentRef, userId: $userId), entities: $entities);
 	}//end check()
@@ -165,6 +168,7 @@ class DocumentRedactionService implements DocumentRedactionServiceInterface {
 	 *
 	 * @spec openspec/specs/document-redaction/spec.md#requirement-a-redacted-copy-is-written-only-after-a-named-officer-checked-the-entities-req-drd-002
 	 */
+	#[\Override]
 	public function redact(string $caseId, string $documentRef, string $userId): array {
 		return $this->redactFor(run: new RedactionRun(caseId: $caseId, documentRef: $documentRef, userId: $userId));
 	}//end redact()
@@ -184,6 +188,7 @@ class DocumentRedactionService implements DocumentRedactionServiceInterface {
 	 *
 	 * @spec openspec/specs/document-redaction/spec.md#requirement-an-officer-can-upload-a-redacted-version-instead-req-drd-004
 	 */
+	#[\Override]
 	public function upload(string $caseId, string $documentRef, string $fileName, string $content, string $userId): array {
 		return $this->uploadFor(
 			run: new RedactionRun(caseId: $caseId, documentRef: $documentRef, userId: $userId),

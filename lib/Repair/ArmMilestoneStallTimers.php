@@ -67,6 +67,7 @@ class ArmMilestoneStallTimers implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-11-21-termijnbewaking-op-engine-timers/tasks.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Arm OpenRegister engine timers for Dossiq milestone stalls';
 	}//end getName()
@@ -80,6 +81,7 @@ class ArmMilestoneStallTimers implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-11-21-termijnbewaking-op-engine-timers/tasks.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$counts = ['armed' => 0, 'stalled' => 0, 'failed' => 0];
 		$sweep = new CaseTimerSweep();

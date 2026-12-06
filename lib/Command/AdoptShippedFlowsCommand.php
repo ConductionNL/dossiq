@@ -80,6 +80,7 @@ class AdoptShippedFlowsCommand extends Command {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'dossiq:flows:adopt')
 			->setDescription(
@@ -114,6 +115,7 @@ class AdoptShippedFlowsCommand extends Command {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$uid = (string)($input->getOption('user') ?? '');
 		if ($uid === '') {

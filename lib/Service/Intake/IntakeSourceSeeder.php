@@ -142,6 +142,7 @@ class IntakeSourceSeeder implements IntakeSourceSeederInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[\Override]
 	public function seed(): array {
 		$empty = $this->nothingSeeded();
 

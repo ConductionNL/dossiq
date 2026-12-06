@@ -72,6 +72,7 @@ class CaseHandleVerbListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-case-access-declared-not-guarded/tasks.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (is_a($event, self::EVENT) === false
 			|| method_exists($event, 'addVerb') === false

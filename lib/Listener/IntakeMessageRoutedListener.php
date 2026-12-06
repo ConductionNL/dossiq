@@ -100,6 +100,7 @@ class IntakeMessageRoutedListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/intake-from-a-channel/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		// Integriq raises this from its own background work, with nobody
 		// signed in, and OpenRegister refuses a write from nobody. A

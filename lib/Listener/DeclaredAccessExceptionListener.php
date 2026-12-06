@@ -71,6 +71,7 @@ class DeclaredAccessExceptionListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/document-access-exception/spec.md#requirement-an-exception-written-straight-onto-a-document-is-applied-as-the-writer-applies-it
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$record = null;
 		$before = null;

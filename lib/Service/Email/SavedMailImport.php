@@ -103,6 +103,7 @@ class SavedMailImport implements SavedMailImportInterface {
 	 *
 	 * @spec openspec/specs/case-email-integration/spec.md
 	 */
+	#[\Override]
 	public function import(string $caseId, string $fileName, string $raw): array {
 		$reason = $this->unreadableInput(caseId: $caseId, raw: $raw);
 		if ($reason !== '') {

@@ -63,6 +63,7 @@ class ActiveOrganisationProfile implements ActiveOrganisationProfileInterface {
 	 *
 	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
+	#[\Override]
 	public function read(): array {
 		$unavailable = ['available' => false, 'name' => '', 'logo' => ''];
 		try {
@@ -94,6 +95,7 @@ class ActiveOrganisationProfile implements ActiveOrganisationProfileInterface {
 	 *
 	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
+	#[\Override]
 	public function isSettled(): bool {
 		$profile = $this->read();
 
@@ -115,6 +117,7 @@ class ActiveOrganisationProfile implements ActiveOrganisationProfileInterface {
 	 *
 	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
+	#[\Override]
 	public function write(array $fields): bool {
 		$name = trim((string)($fields[self::NAME_FIELD] ?? ''));
 		$logo = trim((string)($fields[self::LOGO_FIELD] ?? ''));

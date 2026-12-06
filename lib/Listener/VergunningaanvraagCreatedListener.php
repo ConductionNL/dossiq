@@ -100,6 +100,7 @@ class VergunningaanvraagCreatedListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/vth-dso-integration/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$object = $this->normaliseEventObject(event: $event);
 		if ($object === null) {

@@ -99,6 +99,7 @@ class ObjectionPeriodArchiveTimer implements ObjectionPeriodArchiveTimerInterfac
 	 *
 	 * @spec openspec/changes/archive/2026-11-21-termijnbewaking-op-engine-timers/tasks.md
 	 */
+	#[\Override]
 	public function sync(array $trigger): string {
 		$triggerId = (string) ($trigger['id'] ?? ($trigger['uuid'] ?? ($trigger['@self']['id'] ?? '')));
 		if ($triggerId === '') {

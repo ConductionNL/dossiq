@@ -143,6 +143,7 @@ class CaseRouter implements CaseRouterInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-10-10-routing-by-weight-position-and-area/tasks.md
 	 */
+	#[\Override]
 	public function route(string $caseId, array $rule): array {
 		$case = $this->caseOrFail(caseId: $caseId);
 
@@ -169,6 +170,7 @@ class CaseRouter implements CaseRouterInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-10-10-routing-by-weight-position-and-area/tasks.md
 	 */
+	#[\Override]
 	public function takeBack(string $caseId, string $routedTo, string $routedAt): string {
 		$case = $this->findCase(caseId: $caseId);
 		if ($case === null || $routedTo === '') {

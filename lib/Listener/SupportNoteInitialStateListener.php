@@ -82,6 +82,7 @@ class SupportNoteInitialStateListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/the-support-note-can-be-switched-off/specs/first-load-onboarding/spec.md#requirement-an-administrator-can-switch-the-support-note-off-req-flo-002
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$this->provideOnOwnPage(
 			event: $event,

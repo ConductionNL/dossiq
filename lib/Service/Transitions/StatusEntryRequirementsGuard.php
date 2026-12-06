@@ -67,6 +67,7 @@ class StatusEntryRequirementsGuard implements GuardEvaluatorInterface {
 	 *
 	 * @spec openspec/specs/case-types/spec.md#requirement-rules-are-evaluated-by-the-engines-that-own-the-actions
 	 */
+	#[\Override]
 	public function evaluate(array $guardConfig, array $case, string $userId): GuardResult {
 		$target = trim((string)($guardConfig['toStatus'] ?? ''));
 		$caseTypeId = $this->caseTypeIdOf(case: $case);

@@ -81,6 +81,7 @@ class PersonalQueueService implements PersonalQueueServiceInterface {
 	 *
 	 * @spec openspec/specs/my-work/spec.md
 	 */
+	#[\Override]
 	public function forPerson(string $userId, ?DateTimeImmutable $now = null): array {
 		$now = ($now ?? new DateTimeImmutable());
 		$run = new PersonalQueueRun(userId: $userId, today: $now->format('Y-m-d'));

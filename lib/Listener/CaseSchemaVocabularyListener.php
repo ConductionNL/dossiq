@@ -74,6 +74,7 @@ class CaseSchemaVocabularyListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/people-on-the-case/spec.md#requirement-the-case-schemas-role-vocabulary-survives-a-rewrite-of-the-schema
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof SchemaUpdatedEvent === false) {
 			return;

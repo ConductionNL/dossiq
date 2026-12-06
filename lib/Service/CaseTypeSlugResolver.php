@@ -96,6 +96,7 @@ class CaseTypeSlugResolver implements CaseTypeSlugResolverInterface {
 	 *
 	 * @spec openspec/specs/termijnbewaking-schemas/spec.md
 	 */
+	#[\Override]
 	public function toSlug(string $reference): string {
 		$reference = trim($reference);
 		if ($reference === '') {

@@ -98,6 +98,7 @@ class AutomaticActionFlowMigrator implements AutomaticActionFlowMigratorInterfac
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
+	#[\Override]
 	public function migrate(IUser $user, bool $dryRun): array {
 		$objectService = $this->settingsService->getObjectService();
 		if ($objectService === null) {

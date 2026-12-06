@@ -134,6 +134,7 @@ class CaseTimeline implements CaseTimelineInterface {
 	 *
 	 * @spec openspec/specs/case-history-surface/spec.md
 	 */
+	#[\Override]
 	public function record(
 		string $caseId,
 		string $kind,
@@ -339,6 +340,7 @@ class CaseTimeline implements CaseTimelineInterface {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
+	#[\Override]
 	public function publicEntries(string $caseId, int $limit = 50): array {
 		if (trim($caseId) === '') {
 			return [];

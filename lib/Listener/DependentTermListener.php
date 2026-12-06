@@ -88,6 +88,7 @@ class DependentTermListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		try {
 			$object = (new EventObjectPayload())->firstOf(event: $event, methods: ['getObject', 'getNewObject']);

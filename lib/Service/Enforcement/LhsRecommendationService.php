@@ -117,6 +117,7 @@ class LhsRecommendationService implements LhsRecommendationServiceInterface {
 	 *
 	 * @spec openspec/specs/enforcement-lhs/spec.md
 	 */
+	#[\Override]
 	public function recommend(
 		string $caseId,
 		string $severity,
@@ -189,6 +190,7 @@ class LhsRecommendationService implements LhsRecommendationServiceInterface {
 	 *
 	 * @spec openspec/specs/enforcement-lhs/spec.md
 	 */
+	#[\Override]
 	public function override(
 		string $recommendationId,
 		string $intervention,

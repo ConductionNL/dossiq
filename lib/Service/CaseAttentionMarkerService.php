@@ -189,6 +189,7 @@ class CaseAttentionMarkerService implements CaseAttentionMarkerServiceInterface 
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[\Override]
 	public function contextFor(string $caseId): array {
 		return ($this->conditions?->contextFor(caseId: $caseId) ?? []);
 	}//end contextFor()
@@ -524,6 +525,7 @@ class CaseAttentionMarkerService implements CaseAttentionMarkerServiceInterface 
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[\Override]
 	public function resolve(array $case, ?DateTimeImmutable $now = null, array $context = []): array {
 		$markers = $this->evaluate(case: $case, now: $now, context: $context);
 

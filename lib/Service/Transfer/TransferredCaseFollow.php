@@ -91,6 +91,7 @@ class TransferredCaseFollow implements TransferredCaseFollowInterface {
 	 *
 	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/federated-case-collaboration/spec.md#requirement-a-transfer-hands-the-case-over-and-the-sender-follows-its-activity-req-crs-42
 	 */
+	#[\Override]
 	public function record(string $caseId, string $act, string $actor = ''): bool {
 		$caseId = trim($caseId);
 		if ($caseId === '' || in_array($act, self::ACTS, true) === false) {

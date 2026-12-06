@@ -122,6 +122,7 @@ class BackfillCaseLastActivity implements IRepairStep {
 	 *
 	 * @spec openspec/specs/case-last-activity-at/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Date the last activity of existing cases (lastActivityAt)';
 	}//end getName()
@@ -135,6 +136,7 @@ class BackfillCaseLastActivity implements IRepairStep {
 	 *
 	 * @spec openspec/specs/case-last-activity-at/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		if ($this->appConfig->getValueString(AppIdentity::APP_ID, self::CONFIG_KEY, '') === self::DONE) {
 			return;

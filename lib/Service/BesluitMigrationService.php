@@ -186,6 +186,7 @@ class BesluitMigrationService implements BesluitMigrationServiceInterface {
 	 *
 	 * @spec openspec/specs/zgw-brc/spec.md#requirement-besluiten-move-onto-decidiq-only-when-asked-req-brc-021
 	 */
+	#[\Override]
 	public function migrate(bool $commit): array {
 		$blocked = $this->precondition();
 		if ($blocked !== null) {

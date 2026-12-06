@@ -149,6 +149,7 @@ class VaststellingService implements VaststellingServiceInterface {
 	 *
 	 * @spec openspec/specs/subsidie-settlement-case-costs/spec.md#requirement-settling-a-grant-records-the-settled-amount-on-the-vaststelling-and-writes-nothing-to-the-linked-case-req-ssc-005
 	 */
+	#[\Override]
 	public function finalize(
 		string $determinationId,
 		float $grantedAmount,

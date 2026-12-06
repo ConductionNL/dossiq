@@ -93,6 +93,7 @@ class BounceAction implements BounceActionInterface {
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
+	#[\Override]
 	public function bounce(InboundMessage $message, string $toAddress, string $reason, string $actorId = '', array $results = []): array {
 		$recipient = $this->usableRecipient(message: $message, toAddress: $toAddress);
 		if ($recipient === '') {

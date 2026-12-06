@@ -57,6 +57,7 @@ class LinkedDocumentsReader implements LinkedDocumentsReaderInterface {
 	 *
 	 * @spec openspec/specs/document-projection/spec.md
 	 */
+	#[\Override]
 	public function linkedDocuments(string $caseId): array {
 		$objectService = $this->settingsService->getObjectService();
 		$register = $this->settingsService->getConfigValue('register');

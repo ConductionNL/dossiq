@@ -79,6 +79,7 @@ class MigratePartnersToOrganisations implements IRepairStep {
 	 *
 	 * @spec openspec/specs/partner-organisations/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Move Dossiq partner organisations onto OpenRegister Organisations';
 	}//end getName()
@@ -104,6 +105,7 @@ class MigratePartnersToOrganisations implements IRepairStep {
 	 *
 	 * @spec openspec/specs/partner-organisations/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$summary = ['migrated' => 0, 'skipped' => 0, 'failed' => 0, 'total' => 0];
 

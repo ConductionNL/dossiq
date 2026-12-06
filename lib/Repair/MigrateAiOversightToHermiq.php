@@ -93,6 +93,7 @@ class MigrateAiOversightToHermiq implements IRepairStep {
 	 *
 	 * @spec openspec/specs/ai-oversight-surface/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Replay recorded AI oversight decisions into hermiq';
 	}//end getName()
@@ -106,6 +107,7 @@ class MigrateAiOversightToHermiq implements IRepairStep {
 	 *
 	 * @spec openspec/specs/ai-oversight-surface/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		// THE READ IS FAIL-CLOSED TOO, AND A REFUSED READ LOOKS LIKE AN EMPTY
 		// LOG. A repair step has no session, so OpenRegister resolves the actor

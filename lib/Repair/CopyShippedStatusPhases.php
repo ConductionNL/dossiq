@@ -69,6 +69,7 @@ class CopyShippedStatusPhases implements IRepairStep {
 	 *
 	 * @spec openspec/specs/process-mining/spec.md#requirement-an-existing-install-gets-the-shipped-phases
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Copy the shipped status phases onto stored status types';
 	}//end getName()
@@ -82,6 +83,7 @@ class CopyShippedStatusPhases implements IRepairStep {
 	 *
 	 * @spec openspec/specs/process-mining/spec.md#requirement-an-existing-install-gets-the-shipped-phases
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$store = $this->settingsService->getObjectService();
 		$where = [

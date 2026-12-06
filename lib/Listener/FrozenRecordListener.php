@@ -78,6 +78,7 @@ class FrozenRecordListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/frozen-record/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectUpdatingEvent === true) {
 			$this->onUpdating(event: $event);

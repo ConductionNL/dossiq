@@ -60,6 +60,7 @@ class RestoreDeclaredBackgroundJobs implements IRepairStep {
 	 *
 	 * @spec openspec/specs/background-jobs/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Put the missing Dossiq background jobs back on the job list';
 	}//end getName()
@@ -73,6 +74,7 @@ class RestoreDeclaredBackgroundJobs implements IRepairStep {
 	 *
 	 * @spec openspec/specs/background-jobs/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$declared = (array)($this->appManager->getAppInfo(AppIdentity::APP_ID)['background-jobs'] ?? []);
 		$added = 0;

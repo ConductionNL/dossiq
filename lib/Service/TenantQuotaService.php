@@ -344,6 +344,7 @@ class TenantQuotaService implements TenantQuotaServiceInterface {
 	 *
 	 * @spec openspec/specs/tenant-quotas/spec.md#requirement-real-time-quota-enforcement-req-005-b-req-005-c
 	 */
+	#[\Override]
 	public function quotaRowAsArray(mixed $row): ?array {
 		$data = $this->rowNormaliser->normalise(row: $row)['data'];
 		if ($data === []) {
@@ -481,6 +482,7 @@ class TenantQuotaService implements TenantQuotaServiceInterface {
 	 * @spec openspec/specs/tenant-quotas/spec.md#requirement-tier-based-quota-initialisation-req-005-a-req-005-e
 	 * @spec openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas/spec.md#requirement-the-quota-card-and-the-refusal-read-the-same-limits-req-tq-enf-02
 	 */
+	#[\Override]
 	public function resetIfDue(array $quota): array {
 		if (in_array((string)($quota['quotaType'] ?? ''), self::STANDING_QUOTAS, true) === true) {
 			return $quota;

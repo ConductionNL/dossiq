@@ -93,6 +93,7 @@ class FreezeRegistry implements FreezeRegistryInterface {
 	 *
 	 * @spec openspec/specs/frozen-record/spec.md
 	 */
+	#[\Override]
 	public function forRecord(array $record): ?FreezeDefinition {
 		$self = ($record['@self'] ?? []);
 		$candidate = '';

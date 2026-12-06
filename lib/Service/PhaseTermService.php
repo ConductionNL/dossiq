@@ -101,6 +101,7 @@ class PhaseTermService implements PhaseTermServiceInterface {
 	 *
 	 * @spec openspec/specs/termijn-binding/spec.md
 	 */
+	#[\Override]
 	public function enterPhase(string $caseId, string $caseTypeId, string $statusTypeId, ?DateTimeImmutable $when = null): ?array {
 		if ($caseId === '' || $statusTypeId === '') {
 			return null;

@@ -91,6 +91,7 @@ class RetiredNodeRewriter implements RetiredNodeRewriterInterface {
 	 *
 	 * @spec openspec/specs/automatic-actions/spec.md
 	 */
+	#[\Override]
 	public function rewrite(array $nodes, array $edges): array {
 		$run = new NodeRewrite();
 		$run->edges = $edges;

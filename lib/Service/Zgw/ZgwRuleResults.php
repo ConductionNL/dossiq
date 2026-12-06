@@ -78,6 +78,7 @@ class ZgwRuleResults implements ZgwRuleResultsInterface {
 	 *
 	 * @spec openspec/specs/zgw-business-rules-compliance/spec.md
 	 */
+	#[\Override]
 	public function notVerified(string $rule, string $object, string $cause): array {
 		$this->logNotVerified(rule: $rule, object: $object, cause: $cause);
 

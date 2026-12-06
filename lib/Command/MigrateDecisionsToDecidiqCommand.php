@@ -58,6 +58,7 @@ class MigrateDecisionsToDecidiqCommand extends Command {
 	 *
 	 * @spec openspec/specs/zgw-brc/spec.md#requirement-besluiten-move-onto-decidiq-only-when-asked-req-brc-021
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'dossiq:migrate-besluiten')
 			->setDescription(
@@ -80,6 +81,7 @@ class MigrateDecisionsToDecidiqCommand extends Command {
 	 *
 	 * @spec openspec/specs/zgw-brc/spec.md#requirement-besluiten-move-onto-decidiq-only-when-asked-req-brc-021
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$commit = ($input->getOption('commit') === true);
 

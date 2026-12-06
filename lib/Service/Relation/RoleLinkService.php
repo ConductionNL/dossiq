@@ -86,6 +86,7 @@ class RoleLinkService implements RoleLinkServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-30-linked-case-with-a-role/specs/linked-case-with-a-role/spec.md#requirement-the-case-says-which-required-roles-are-missing-req-lcr-3
 	 */
+	#[\Override]
 	public function rolesFor(string $caseId): array {
 		$location = new RoleLinkRegister(
 			objectService: $this->reads()->objectService(),
@@ -120,6 +121,7 @@ class RoleLinkService implements RoleLinkServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-30-linked-case-with-a-role/tasks.md#2.2
 	 */
+	#[\Override]
 	public function roleTo(string $caseId, string $targetSchema): ?string {
 		$location = new RoleLinkRegister(
 			objectService: $this->reads()->objectService(),
@@ -152,6 +154,7 @@ class RoleLinkService implements RoleLinkServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-30-linked-case-with-a-role/specs/linked-case-with-a-role/spec.md#requirement-linking-a-case-with-a-role-writes-the-relation-and-the-record-req-lcr-2
 	 */
+	#[\Override]
 	public function link(string $caseId, string $role, string $targetId, array $payload = []): array {
 		$caseId   = trim($caseId);
 		$targetId = trim($targetId);

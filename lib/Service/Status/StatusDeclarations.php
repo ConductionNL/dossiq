@@ -151,6 +151,7 @@ class StatusDeclarations implements StatusDeclarationsInterface {
 	 *
 	 * @spec openspec/specs/doorlooptijd-dashboard/spec.md
 	 */
+	#[\Override]
 	public function applyStatusChange(array $case, string $toStatus, ?DateTimeImmutable $now = null): array {
 		return $this->dwell->applyStatusChange(case: $case, toStatus: $toStatus, now: $now);
 	}//end applyStatusChange()

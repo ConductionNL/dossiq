@@ -74,6 +74,7 @@ class AccruingAmountSettler implements AccruingAmountSettlerInterface {
 	 *
 	 * @spec openspec/specs/accruing-amount/spec.md
 	 */
+	#[\Override]
 	public function settle(
 		string $schemaConfigKey,
 		string $id,

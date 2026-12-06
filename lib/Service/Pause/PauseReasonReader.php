@@ -138,6 +138,7 @@ class PauseReasonReader implements PauseReasonReaderInterface {
 	 *
 	 * @spec openspec/specs/termijn-pause-extension/spec.md
 	 */
+	#[\Override]
 	public function caseTypeForCase(string $caseId): array {
 		$context = $this->declarations->caseContext(caseId: $caseId);
 		if ($context['caseType'] === '') {

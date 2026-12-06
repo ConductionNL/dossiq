@@ -69,6 +69,7 @@ class DsoObjectRepository implements DsoObjectRepositoryInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T07
 	 */
+	#[\Override]
 	public function findZaak(string $caseId): ?array {
 		try {
 			return $this->loadZaak(caseId: $caseId);
@@ -112,6 +113,7 @@ class DsoObjectRepository implements DsoObjectRepositoryInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T07
 	 */
+	#[\Override]
 	public function findSamenwerkverzoek(string $samenwerkId): ?array {
 		try {
 			return $this->loadSamenwerkverzoek(samenwerkId: $samenwerkId);
@@ -162,6 +164,7 @@ class DsoObjectRepository implements DsoObjectRepositoryInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T07
 	 */
+	#[\Override]
 	public function fetchDashboard(
 		array $params,
 		string $activiteitgroep,

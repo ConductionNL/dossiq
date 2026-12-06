@@ -102,6 +102,7 @@ class IntakeRequirements implements IntakeRequirementsInterface {
 	 *
 	 * @spec openspec/specs/semantic-case-intake/spec.md
 	 */
+	#[\Override]
 	public function declarationFor(array $caseType): array {
 		$declared = ($caseType[self::PROPERTY] ?? null);
 		if (is_array($declared) === false) {
@@ -194,6 +195,7 @@ class IntakeRequirements implements IntakeRequirementsInterface {
 	 *
 	 * @spec openspec/specs/semantic-case-intake/spec.md
 	 */
+	#[\Override]
 	public function assertCreatable(array $case, array $caseType): void {
 		$missing = $this->missingBeforeCreation(case: $case, caseType: $caseType);
 		if ($missing === []) {

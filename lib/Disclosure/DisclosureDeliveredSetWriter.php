@@ -100,6 +100,7 @@ class DisclosureDeliveredSetWriter implements DisclosureDeliveredSetWriterInterf
 	 *
 	 * @spec openspec/specs/woo-delivered-set/spec.md#requirement-every-delivery-writes-a-set-with-its-own-identity-and-manifest-req-wds-001
 	 */
+	#[\Override]
 	public function deliver(string $caseId, string $decisionId, array $delivered, callable $send): array {
 		try {
 			$setId = $this->idOf(row: $this->open(caseId: $caseId, decisionId: $decisionId, delivered: $delivered));
@@ -408,6 +409,7 @@ class DisclosureDeliveredSetWriter implements DisclosureDeliveredSetWriterInterf
 	 *
 	 * @spec openspec/specs/woo-delivered-set/spec.md#requirement-a-frozen-set-and-its-assessments-refuse-change-req-wds-002
 	 */
+	#[\Override]
 	public function markWithdrawn(string $caseId, string $publicationId): void {
 		$store = $this->store();
 		foreach ($this->frozenSets(caseId: $caseId) as $set) {
@@ -490,6 +492,7 @@ class DisclosureDeliveredSetWriter implements DisclosureDeliveredSetWriterInterf
 	 *
 	 * @spec openspec/specs/woo-delivered-set/spec.md#requirement-a-frozen-set-and-its-assessments-refuse-change-req-wds-002
 	 */
+	#[\Override]
 	public function frozenSets(string $caseId): array {
 		[$objectService, $register, $schema] = $this->store();
 		$rows = $this->searchObjectsAsArraysUnscoped(

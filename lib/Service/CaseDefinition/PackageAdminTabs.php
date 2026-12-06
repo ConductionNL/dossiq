@@ -83,6 +83,7 @@ class PackageAdminTabs implements PackageAdminTabsInterface {
 	 * @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end
 	 * @spec openspec/changes/archive/2026-12-04-admin-settings-tabs/tasks.md
 	 */
+	#[\Override]
 	public function installed(): array {
 		$declared = [];
 		foreach ($this->packages->ids() as $id) {

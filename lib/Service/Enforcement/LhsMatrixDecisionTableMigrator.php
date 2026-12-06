@@ -126,6 +126,7 @@ class LhsMatrixDecisionTableMigrator implements LhsMatrixDecisionTableMigratorIn
 	 *
 	 * @spec openspec/specs/lhs-decision-table/spec.md
 	 */
+	#[\Override]
 	public function migrate(IUser $user, bool $dryRun): array {
 		$objectService = $this->settingsService->getObjectService();
 		if ($objectService === null) {

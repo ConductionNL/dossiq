@@ -130,6 +130,7 @@ class ApplicantTermNote implements ApplicantTermNoteInterface {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-applicant-reads-the-decision-date-and-the-state-of-the-term-req-wds-002
 	 */
+	#[\Override]
 	public function fieldsFor(array $case, string $deadline, callable $extensionPeriod): array {
 		$date = substr(trim($deadline), 0, 10);
 		if ($date === '') {
@@ -158,6 +159,7 @@ class ApplicantTermNote implements ApplicantTermNoteInterface {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-applicant-reads-the-decision-date-and-the-state-of-the-term-req-wds-002
 	 */
+	#[\Override]
 	public function noteIn(array $case, callable $extensionPeriod, string $language): string {
 		$words = (self::WORDS[$language] ?? self::WORDS['nl']);
 		if (($case['waitingOnApplicant'] ?? false) === true) {

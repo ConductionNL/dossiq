@@ -70,6 +70,7 @@ class MigrateCaseTeamsToGroups implements IRepairStep {
 	 *
 	 * @spec openspec/specs/role-routing-via-or-rbac/spec.md#requirement-existing-cases-move-to-the-group-their-role-names-req-team-03
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Move the team of existing cases from an organisation role to its Nextcloud group';
 	}//end getName()
@@ -83,6 +84,7 @@ class MigrateCaseTeamsToGroups implements IRepairStep {
 	 *
 	 * @spec openspec/specs/role-routing-via-or-rbac/spec.md#requirement-existing-cases-move-to-the-group-their-role-names-req-team-03
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		try {
 			$report = $this->migration->run(apply: true);

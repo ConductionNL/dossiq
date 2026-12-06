@@ -65,6 +65,7 @@ class FlowDecisionSubject implements FlowDecisionSubjectInterface {
 	 *
 	 * @spec openspec/specs/flow-nodes-to-their-owners/spec.md
 	 */
+	#[\Override]
 	public function caseIdOf(object $event): string {
 		$caseId = trim($this->read(event: $event, getter: 'getSubjectId'));
 		if ($this->read(event: $event, getter: 'getSourceApp') !== self::SOURCE_APP || $caseId === '') {

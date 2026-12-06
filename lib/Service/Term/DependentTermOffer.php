@@ -203,6 +203,7 @@ class DependentTermOffer implements DependentTermOfferInterface {
 	 *
 	 * @spec openspec/specs/related-case-linking/spec.md#requirement-a-moved-term-is-offered-to-its-dependents-req-rcl-11
 	 */
+	#[\Override]
 	public function offer(string $sourceCaseId, string $sourceTitle, int $daysImpact): int {
 		if ($daysImpact <= 0) {
 			return 0;
@@ -278,6 +279,7 @@ class DependentTermOffer implements DependentTermOfferInterface {
 	 *
 	 * @spec openspec/specs/related-case-linking/spec.md#requirement-a-moved-term-is-offered-to-its-dependents-req-rcl-11
 	 */
+	#[\Override]
 	public function accept(string $taskId, ?string $actor): array {
 		$offer = $this->offerOn(taskId: $taskId);
 		if ($offer === null) {
@@ -384,6 +386,7 @@ class DependentTermOffer implements DependentTermOfferInterface {
 	 *
 	 * @spec openspec/specs/related-case-linking/spec.md#requirement-a-moved-term-is-offered-to-its-dependents-req-rcl-11
 	 */
+	#[\Override]
 	public function decline(string $taskId, ?string $actor): bool {
 		if ($this->offerOn(taskId: $taskId) === null) {
 			return false;

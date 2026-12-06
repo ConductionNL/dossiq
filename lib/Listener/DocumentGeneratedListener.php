@@ -93,6 +93,7 @@ class DocumentGeneratedListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/flow-nodes-to-their-owners/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof DocumentGeneratedEvent) === false) {
 			return;

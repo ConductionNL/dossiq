@@ -137,6 +137,7 @@ class RenameDutchSchemaSlugs implements IRepairStep {
 	 *  migration. Pointing this at an existing spec would report conformance to a
 	 *  requirement that says nothing about it.
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Rename Dutch Dossiq schema slugs';
 	}//end getName()
@@ -152,6 +153,7 @@ class RenameDutchSchemaSlugs implements IRepairStep {
 	 *  migration. Pointing this at an existing spec would report conformance to a
 	 *  requirement that says nothing about it.
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$schemaIds = $this->inScopeSchemaIds();
 		if ($schemaIds === []) {

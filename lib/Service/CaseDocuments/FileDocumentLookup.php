@@ -56,6 +56,7 @@ class FileDocumentLookup implements FileDocumentLookupInterface {
 	 *
 	 * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-every-path-that-returns-the-document-or-its-file-honours-the-exception
 	 */
+	#[\Override]
 	public function recordIdOfFile(int $fileId): string {
 		$objectService = $this->settingsService->getObjectService();
 		$register = $this->settingsService->getConfigValue('register');

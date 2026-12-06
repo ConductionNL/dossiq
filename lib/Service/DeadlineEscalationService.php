@@ -145,6 +145,7 @@ class DeadlineEscalationService implements DeadlineEscalationServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-04-daily-scan-escalation/tasks.md
 	 * @spec openspec/specs/case-priority/spec.md
 	 */
+	#[\Override]
 	public function notifyThreshold(array $instance, int $threshold): bool {
 		if ($this->isDue(instance: $instance, threshold: $threshold) === false) {
 			return false;

@@ -94,6 +94,7 @@ class ObjectTypeCatalogue implements ObjectTypeCatalogueInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-catalogue-object-types/specs/catalogue/spec.md
 	 */
+	#[\Override]
 	public function list(): array {
 		$register = $this->settingsService->getConfigValue(key: 'register');
 		$schema = $this->settingsService->getConfigValue(key: 'case_object_schema');

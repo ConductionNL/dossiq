@@ -103,6 +103,7 @@ class EmailTemplateService implements EmailTemplateServiceInterface {
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md
 	 */
+	#[\Override]
 	public function recordMailboxStatus(string $status, string $message): void {
 		$this->integrationStatus->record(key: 'mailbox', status: $status, message: $message);
 	}//end recordMailboxStatus()
@@ -117,6 +118,7 @@ class EmailTemplateService implements EmailTemplateServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-case-email-integration/tasks.md#T04
 	 */
+	#[\Override]
 	public function createTemplate(string $caseTypeId, array $data): array {
 		$payload = [
 			'caseType' => $caseTypeId,
@@ -143,6 +145,7 @@ class EmailTemplateService implements EmailTemplateServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-case-email-integration/tasks.md#T04
 	 */
+	#[\Override]
 	public function updateTemplate(string $templateId, array $data): array {
 		$existing = $this->repository->findTemplate(templateId: $templateId);
 		if ($existing === null) {
@@ -236,6 +239,7 @@ class EmailTemplateService implements EmailTemplateServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-case-email-integration/tasks.md#T04
 	 */
+	#[\Override]
 	public function listTemplates(string $caseTypeId): array {
 		return $this->repository->findActiveByCaseType(caseTypeId: $caseTypeId);
 	}//end listTemplates()
@@ -255,6 +259,7 @@ class EmailTemplateService implements EmailTemplateServiceInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 */
+	#[\Override]
 	public function getAvailableVariables(string $caseTypeId): array {
 		return [
 			'case' => [
@@ -298,6 +303,7 @@ class EmailTemplateService implements EmailTemplateServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-case-email-integration/tasks.md#T04
 	 */
+	#[\Override]
 	public function prefillDraft(string $caseId, string $templateId): array {
 		$template = ['subject' => '', 'body' => ''];
 		if ($templateId !== self::BLANK_TEMPLATE_ID) {

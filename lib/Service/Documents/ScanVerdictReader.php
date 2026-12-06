@@ -142,6 +142,7 @@ class ScanVerdictReader implements ScanVerdictReaderInterface {
 	 *
 	 * @spec openspec/specs/document-zaakdossier/spec.md
 	 */
+	#[\Override]
 	public function verdictFor(int $fileId): array {
 		if ($this->scannerPresent() === false) {
 			return $this->notScanned(present: false);

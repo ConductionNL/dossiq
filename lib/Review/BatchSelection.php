@@ -83,6 +83,7 @@ class BatchSelection implements BatchSelectionInterface {
 	 *
 	 * @spec openspec/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
 	 */
+	#[\Override]
 	public function select(string $caseId, array $documents, array $filter): array {
 		if ($filter === []) {
 			return array_values(array_unique(array_map('strval', $documents)));

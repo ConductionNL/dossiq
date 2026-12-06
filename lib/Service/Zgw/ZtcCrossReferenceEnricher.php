@@ -108,6 +108,7 @@ class ZtcCrossReferenceEnricher implements ZtcCrossReferenceEnricherInterface {
 	 *
 	 * @spec openspec/specs/zgw-business-rules-compliance/spec.md
 	 */
+	#[\Override]
 	public function enrich(string $resource, array $data, string $baseUrl): array {
 		$objectService = $this->openRegister->objectService();
 		$uuid = $data['uuid'] ?? '';

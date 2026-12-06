@@ -188,6 +188,7 @@ final class QueueItem implements JsonSerializable {
 	 * @spec openspec/specs/add-work-queue/spec.md
 	 * @spec openspec/specs/handler-vervanging-waarneming/spec.md#requirement-active-substitution-must-route-the-absent-handlers-workload-to-the-waarnemer
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		$wire = [
 			'id' => $this->identity(),

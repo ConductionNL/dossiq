@@ -80,6 +80,7 @@ class MoveAction implements MoveActionInterface {
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
+	#[\Override]
 	public function move(
 		InboundMessage $message,
 		string $target,
