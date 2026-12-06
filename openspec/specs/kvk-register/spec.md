@@ -77,3 +77,31 @@ package; no class, schema or route is named after the Handelsregister.
 - WHEN the clerk picks "10711 Brood- en banketbakkerijen" and "47241 Winkels in brood en banketbakkerswerk" under Activiteiten (SBI)
 - THEN the case answers `sbiActiviteiten` with both codes
 - AND the form offers only the codes of the list
+
+### Requirement: The company record keeps the facts a portal shows of it
+
+The `kvkCompany` schema SHALL declare `tradeNames`, `registrationChannel`, `activityDescription`,
+`representationNote`, `contactDetails` (phone, email, website, messageBox) and `pendingChange` (title,
+reportedOn, caseReference), and on its items `activityCodes[].kind`, `activityCodes[].note`,
+`establishments[].tradeNames`, `establishments[].postalAddress` and `establishments[].addressShielding`. All are
+optional; a record without them MUST save and read as before.
+
+#### Scenario: The seed writes the company's contact details
+- **WHEN** a client patches Bakkerij De Gouden Korst with `contactDetails.phone` "033 123 45 67 (voorbeeldnummer)"
+- **THEN** reading the record returns that phone number instead of dropping the property
+
+#### Scenario: A record without the new fields
+- **WHEN** an example set writes a company with only kvkNumber, tradeName and legalForm
+- **THEN** it saves without a validation error
+
+### Requirement: A company record says when the register last changed it
+
+The kvkCompany schema SHALL declare `lastChangedAt` (date-time), the moment the register last changed the entry. It MUST be optional.
+
+#### Scenario: Gouden Korst changed this morning
+- **WHEN** the seed writes Bakkerij De Gouden Korst with lastChangedAt today 09:14
+- **THEN** reading the record answers lastChangedAt with that moment
+
+#### Scenario: A record without it
+- **WHEN** a company record has no lastChangedAt
+- **THEN** it still validates

@@ -18200,7 +18200,7 @@
 									"noPrimary": "No main contact yet"
 								},
 								"link": {
-									"label": "All {total} contact persons",
+									"label": "{total||All }{total} {total|contact person|contact persons}",
 									"tab": "org-contact-persons"
 								}
 							}
