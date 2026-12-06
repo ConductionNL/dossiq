@@ -43,6 +43,7 @@ use OCA\OpenRegister\Service\ObjectAction\ObjectActionRunnerInterface;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionTarget;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use RuntimeException;
 use Throwable;
 
 /**
@@ -147,17 +148,20 @@ class TaskCompletionAction {
 	}//end run()
 
 	/**
-	 * Whether the case's schema declares the action: true, false, or null when it cannot be asked.
+	 * Whether the case's schema declares the action: true, false, or null when the case is not found.
 	 *
 	 * Asked BEFORE a task is completed, so a declaration that stopped
 	 * resolving refuses the completion instead of completing without its
 	 * effect (ADR-102, as `TaskEffects::unresolved()` does for `effects[]`).
-	 * Null is not a refusal: "could not ask" is not "not declared".
+	 * A store that cannot be read refuses too (decision 224, guards refuse
+	 * when unsure): the error is logged and thrown as `unresolvable_effect`.
 	 *
 	 * @param string $key    The declared action key.
 	 * @param string $caseId The case.
 	 *
 	 * @return bool|null The answer.
+	 *
+	 * @throws RuntimeException `unresolvable_effect:<key>` when the declarations cannot be read.
 	 *
 	 * @spec openspec/specs/task-management/spec.md
 	 */
@@ -175,7 +179,7 @@ class TaskCompletionAction {
 			);
 		} catch (Throwable $e) {
 			$this->logger->warning('Dossiq: could not read the case schema\'s declared actions: '.$e->getMessage(), ['case' => $caseId]);
-			return null;
+			throw new RuntimeException('unresolvable_effect:'.$key, 0, $e);
 		}
 
 		return array_key_exists($key, $definitions);

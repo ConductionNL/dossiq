@@ -16,7 +16,8 @@
   @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 -->
 <template>
-	<NcDialog
+	<CnDialog
+		width="form"
 		:name="t('dossiq', 'Propose the award')"
 		data-testid="award-propose"
 		@closing="$emit('close')">
@@ -65,14 +66,14 @@
 				{{ saving ? t('dossiq', 'Saving …') : t('dossiq', 'Propose') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { showSuccess } from '@nextcloud/dialogs'
 import { translate as t } from '@nextcloud/l10n'
 import NcButton from '@nextcloud/vue/components/NcButton'
-import NcDialog from '@nextcloud/vue/components/NcDialog'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
 import HandshakeOutline from 'vue-material-design-icons/HandshakeOutline.vue'
 import { readScoringSheet, refusalOf, walkBidTransition } from '../services/bidAwardApi.js'
@@ -95,7 +96,7 @@ function totalText(total) {
 export default {
 	name: 'AwardProposeDialog',
 
-	components: { NcButton, NcDialog, NcSelect, HandshakeOutline },
+	components: { NcButton, CnDialog, NcSelect, HandshakeOutline },
 
 	props: {
 		/** The case uuid whose award is proposed. */

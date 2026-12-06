@@ -16,7 +16,8 @@
   @spec openspec/specs/complaint-management/spec.md#requirement-the-handler-records-a-sessions-minutes-from-the-case-req-cmp-ct-06
 -->
 <template>
-	<NcDialog
+	<CnDialog
+		width="form"
 		:name="t('dossiq', 'Record minutes')"
 		data-testid="session-minutes"
 		@closing="$emit('close')">
@@ -69,16 +70,16 @@
 				{{ saving ? t('dossiq', 'Saving …') : t('dossiq', 'Save') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { showSuccess } from '@nextcloud/dialogs'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import NcButton from '@nextcloud/vue/components/NcButton'
-import NcDialog from '@nextcloud/vue/components/NcDialog'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
 import NcTextArea from '@nextcloud/vue/components/NcTextArea'
 import FileDocumentEditOutline from 'vue-material-design-icons/FileDocumentEditOutline.vue'
@@ -119,7 +120,7 @@ function idOf(session) {
 export default {
 	name: 'SessionMinutesDialog',
 
-	components: { FileDocumentEditOutline, NcButton, NcDialog, NcSelect, NcTextArea },
+	components: { FileDocumentEditOutline, NcButton, CnDialog, NcSelect, NcTextArea },
 
 	props: {
 		/** The case uuid whose session gets its minutes. */

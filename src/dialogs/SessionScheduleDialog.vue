@@ -16,7 +16,8 @@
   @spec openspec/changes/archive/2026-12-03-complaints-are-a-case-type/tasks.md#2.3
 -->
 <template>
-	<NcDialog
+	<CnDialog
+		width="form"
 		:name="t('dossiq', 'Plan a session')"
 		data-testid="session-schedule"
 		@closing="$emit('close')">
@@ -80,17 +81,17 @@
 				{{ saving ? t('dossiq', 'Saving …') : t('dossiq', 'Plan') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { showSuccess } from '@nextcloud/dialogs'
 import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcDateTimePicker from '@nextcloud/vue/components/NcDateTimePicker'
-import NcDialog from '@nextcloud/vue/components/NcDialog'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
 import CalendarClock from 'vue-material-design-icons/CalendarClock.vue'
@@ -119,7 +120,7 @@ function refusalOf(e, fallback) {
 export default {
 	name: 'SessionScheduleDialog',
 
-	components: { CalendarClock, NcButton, NcDateTimePicker, NcDialog, NcSelect, NcTextField },
+	components: { CalendarClock, NcButton, NcDateTimePicker, CnDialog, NcSelect, NcTextField },
 
 	props: {
 		/** The case uuid whose session is planned. */
