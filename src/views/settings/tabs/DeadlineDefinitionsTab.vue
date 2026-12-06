@@ -157,7 +157,7 @@
 
 <script>
 import axios from '@nextcloud/axios'
-import { translate as t } from '@nextcloud/l10n'
+import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcEmptyContent, NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
 import TimerSand from 'vue-material-design-icons/TimerSand.vue'
@@ -389,10 +389,10 @@ export default {
 		formatDuur(def) {
 			const weeks = Number(def.standardDurationWeeks || 0)
 			if (weeks > 0) {
-				return t('dossiq', '{n} weeks', { n: weeks })
+				return n('dossiq', '{n} week', '{n} weeks', weeks, { n: weeks })
 			}
 			const days = Number(def.standardDurationDays || def.duurDagen || def.duur || 0)
-			return days ? t('dossiq', '{n} days', { n: days }) : '—'
+			return days ? n('dossiq', '{n} day', '{n} days', days, { n: days }) : '—'
 		},
 
 		/**
