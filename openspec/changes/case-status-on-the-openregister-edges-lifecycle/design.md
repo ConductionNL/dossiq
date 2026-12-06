@@ -191,3 +191,27 @@ guards, `TransitionAuthorizer`, `TransitionSpecReader`, `TransitionPreconditions
 `OfferedTransitions` (the panel's reasons, D-2), `CaseMoveLedger`,
 `SideEffectDispatcher` and the action handlers, `ProcessOwnedStatusRule`,
 `TransitionLabel`, `CaseActionList` (its payment-first rule moves into the guard).
+
+## D-9 What a refusal answers
+
+Today a refused move answers in two typed shapes that the case page and the bulk
+action read: a `RefusedException` (a rule name, a sentence, 403 or 422) and a
+`GuardFailedException` (409 with the list of failed guards, each with its type
+and message). OpenRegister's guard contract carries one message, and its refusal
+is a 422 with that message. Routing the move through `transition()` alone would
+flatten both shapes, and the case page would lose the per-guard list
+(REQ-STE-11, REQ-TRD-01).
+
+So `CaseEdgeGuard` gets a second, richer entry point beside `check()`:
+`refusal(case, edgeId, userId)`, which runs the same checks and returns the
+first refusal as a typed value (rule, sentence, HTTP status, failed guards) or
+null. `check()` is `refusal()` reduced to a message. The controllers, the bulk
+action and the MCP tools call `refusal()` first and answer in today's shapes;
+only when it returns null do they call `transition()`, where OpenRegister runs
+`check()` again as the rule that also holds for every other writer. The
+pre-flight is the courtesy, the guard in the save path is the rule, the same
+split the engine already makes between offering and performing.
+
+Consequence for task 2.4: wiring the guard into `StatusTransitionService`'s
+pre-move check must keep the typed exceptions, so it goes through `refusal()`,
+not `check()`.
