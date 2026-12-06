@@ -158,7 +158,7 @@ final class SupervisionScheduleProposal {
 	 * @return float The hours.
 	 */
 	private function hoursOf(array $category, int $count): float {
-		return $count * max(0.0, (float)($category['hoursPerInspection'] ?? 0));
+		return (float)$count * max(0.0, (float)($category['hoursPerInspection'] ?? 0));
 	}//end hoursOf()
 
 	/**
@@ -176,7 +176,7 @@ final class SupervisionScheduleProposal {
 	private function categoryProposal(array $category, float $share, array $workdays): array {
 		$visits = [];
 		foreach ($this->profiles(category: $category) as $profile => $count) {
-			$visits = array_merge($visits, array_fill(0, (int)floor($count * $share), $profile));
+			$visits = array_merge($visits, array_fill(0, (int)floor((float)$count * $share), $profile));
 		}
 
 		$dated = [];
@@ -217,7 +217,7 @@ final class SupervisionScheduleProposal {
 		foreach (self::PROFILES as $profile) {
 			foreach ($rows as $row) {
 				if (is_array($row) === true && ($row['profile'] ?? '') === $profile) {
-					$visits = max(0, (int)($row['objects'] ?? 0)) * max(0.0, (float)($row['visitsPerYear'] ?? 0));
+					$visits = (float)max(0, (int)($row['objects'] ?? 0)) * max(0.0, (float)($row['visitsPerYear'] ?? 0));
 					$counts[$profile] = ($counts[$profile] ?? 0) + (int)ceil($visits);
 				}
 			}

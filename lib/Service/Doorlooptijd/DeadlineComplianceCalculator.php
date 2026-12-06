@@ -200,7 +200,7 @@ class DeadlineComplianceCalculator implements DeadlineComplianceCalculatorInterf
 			return 100;
 		}
 
-		return (int)round(($counts['onTime'] / $total) * 100.0);
+		return (int)round(((float)$counts['onTime'] / (float)$total) * 100.0);
 	}//end percentOnTime()
 
 	/**

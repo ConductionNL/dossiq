@@ -92,7 +92,7 @@ class CriterionScorer {
 
 			$weight = $this->value->numberOf(value: ($criterion['weight'] ?? null));
 			if ($weight !== null) {
-				$label .= ' (' . round($weight * 100.0, 1) . '%)';
+				$label .= ' (' . (string)round($weight * 100.0, 1) . '%)';
 			}
 
 			$labels[$key] = $label;

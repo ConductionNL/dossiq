@@ -139,7 +139,7 @@ class SentimentService implements SentimentServiceInterface {
 
 		if ($matches > 0) {
 			// Average and clamp to [-1, 1].
-			$score = max(-1.0, min(1.0, ($score / max(1, (int)ceil($matches / 2.0)))));
+			$score = max(-1.0, min(1.0, ((float)$score / (float)max(1, (int)ceil((float)$matches / 2.0)))));
 		}
 
 		return $score;

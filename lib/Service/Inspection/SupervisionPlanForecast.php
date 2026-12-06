@@ -58,7 +58,7 @@ final class SupervisionPlanForecast {
 
 		$monthsGone = max(1, ((int)$today->format('n') - 1));
 		$pace       = round($completed / $monthsGone, 1);
-		$projected  = min($target, (int)round($completed / $monthsGone * 12.0));
+		$projected  = min($target, (int)round((float)$completed / (float)$monthsGone * 12.0));
 		if ($projected >= $target) {
 			return [];
 		}
