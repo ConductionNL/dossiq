@@ -188,7 +188,7 @@ function unexplainedPauseSentence(term, t) {
 	const chases = chasesOf(term)
 	return chases === 0
 		? t('dossiq', 'Suspended')
-		: t('dossiq', 'Suspended, {chases} reminders sent', { chases })
+		: n('dossiq', 'Suspended, {chases} reminder sent', 'Suspended, {chases} reminders sent', chases, { chases })
 }
 
 /**

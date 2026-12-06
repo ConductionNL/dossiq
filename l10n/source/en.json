@@ -352,9 +352,17 @@
             "Resume {count} case",
             "Resume {count} cases"
         ],
+        "_Seen {seen} of {total} page_::_Seen {seen} of {total} pages_": [
+            "Seen {seen} of {total} page",
+            "Seen {seen} of {total} pages"
+        ],
         "_Suspend {count} case_::_Suspend {count} cases_": [
             "Suspend {count} case",
             "Suspend {count} cases"
+        ],
+        "_Suspended, {chases} reminder sent_::_Suspended, {chases} reminders sent_": [
+            "Suspended, {chases} reminder sent",
+            "Suspended, {chases} reminders sent"
         ],
         "_This case type names a change nobody recognises as a reason to mark a case unread: %s. Nothing watches it, so the case type behaves as if it had named nothing._::_This case type names %n changes nobody recognises as a reason to mark a case unread: %s. Nothing watches them, so the case type behaves as if it had named nothing._": [
             "This case type names a change nobody recognises as a reason to mark a case unread: %s. Nothing watches it, so the case type behaves as if it had named nothing.",
@@ -9255,6 +9263,7 @@
         "Seed Key": "Seed Key",
         "Seeded at": "Seeded at",
         "seen": "seen",
+        "Seen {seen} of {total} page": "Seen {seen} of {total} page",
         "Seen {seen} of {total} pages": "Seen {seen} of {total} pages",
         "Select a case": "Select a case",
         "Select a case to relate.": "Select a case to relate.",
@@ -10174,6 +10183,7 @@
         "Suspend {count} cases": "Suspend {count} cases",
         "Suspend, resume or extend the term": "Suspend, resume or extend the term",
         "Suspended": "Suspended",
+        "Suspended, {chases} reminder sent": "Suspended, {chases} reminder sent",
         "Suspended, {chases} reminders sent": "Suspended, {chases} reminders sent",
         "Suspended: {reason}. No reminder sent yet.": "Suspended: {reason}. No reminder sent yet.",
         "Suspended: {reason}. One reminder sent.": "Suspended: {reason}. One reminder sent.",

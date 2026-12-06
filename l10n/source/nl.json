@@ -352,9 +352,17 @@
             "{count} zaak hervatten",
             "{count} zaken hervatten"
         ],
+        "_Seen {seen} of {total} page_::_Seen {seen} of {total} pages_": [
+            "{seen} van {total} pagina gezien",
+            "{seen} van {total} pagina's gezien"
+        ],
         "_Suspend {count} case_::_Suspend {count} cases_": [
             "{count} zaak opschorten",
             "{count} zaken opschorten"
+        ],
+        "_Suspended, {chases} reminder sent_::_Suspended, {chases} reminders sent_": [
+            "Opgeschort, {chases} herinnering verstuurd",
+            "Opgeschort, {chases} herinneringen verstuurd"
         ],
         "_This case type names a change nobody recognises as a reason to mark a case unread: %s. Nothing watches it, so the case type behaves as if it had named nothing._::_This case type names %n changes nobody recognises as a reason to mark a case unread: %s. Nothing watches them, so the case type behaves as if it had named nothing._": [
             "Dit zaaktype noemt een wijziging die niemand herkent als reden om een zaak ongelezen te maken: %s. Niets let erop, dus het zaaktype gedraagt zich alsof het niets noemde.",
@@ -9255,6 +9263,7 @@
         "Seed Key": "Seedsleutel",
         "Seeded at": "Ingezaaid op",
         "seen": "gezien",
+        "Seen {seen} of {total} page": "{seen} van {total} pagina gezien",
         "Seen {seen} of {total} pages": "{seen} van {total} pagina's gezien",
         "Select a case": "Selecteer een zaak",
         "Select a case to relate.": "Selecteer een zaak om te koppelen.",
@@ -10174,6 +10183,7 @@
         "Suspend {count} cases": "{count} zaken opschorten",
         "Suspend, resume or extend the term": "Opschorten, hervatten of de termijn verlengen",
         "Suspended": "Opgeschort",
+        "Suspended, {chases} reminder sent": "Opgeschort, {chases} herinnering verstuurd",
         "Suspended, {chases} reminders sent": "Opgeschort, {chases} herinneringen verstuurd",
         "Suspended: {reason}. No reminder sent yet.": "Opgeschort: {reason}. Nog geen herinnering verstuurd.",
         "Suspended: {reason}. One reminder sent.": "Opgeschort: {reason}. Eén herinnering verstuurd.",
