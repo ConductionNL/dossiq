@@ -46,13 +46,13 @@ class QuotaLimitLabel {
 	 */
 	public function label(IL10N $l, string $quotaType, int $limit): string {
 		if ($quotaType === 'active_users') {
-			return $l->t('%s users', [(string)$limit]);
+			return $l->n('%n user', '%n users', $limit);
 		}
 
 		if ($quotaType === 'storage_mb') {
 			return $l->t('%s MB of storage', [(string)$limit]);
 		}
 
-		return $l->t('%s cases per month', [(string)$limit]);
+		return $l->n('%n case per month', '%n cases per month', $limit);
 	}//end label()
 }//end class

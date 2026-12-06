@@ -572,8 +572,8 @@
         "digest": "7b03ca22831b40389a55a96d91ea99c8a9e7d7992b9a34c5c314682034809123"
     },
     "lib/Settings/dossiq_register.json::adviesAanvraag": {
-        "version": "1.2.0",
-        "digest": "9bf77da0d9040cee20f572242a57f89219e95e434fbbf0e7bdcb602f7a6d2802"
+        "version": "1.3.0",
+        "digest": "f18e4924fa3daaec5633689ec5d7eb48855e4ed6c45d90704c6bb878e35eb545"
     },
     "lib/Settings/dossiq_register.json::advisoryBody": {
         "version": "1.1.1",
@@ -914,6 +914,10 @@
     "lib/Settings/register.d/25-unregistered-organisation.json::unregisteredOrganisation": {
         "version": "1.0.1",
         "digest": "06585bdb81dea76eebcbeba0b259cb5e43561c7fcab8521d3856b603cfb89708"
+    },
+    "lib/Settings/register.d/26-person-relation-ended.json::brpPerson": {
+        "version": "1.10.0",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
     "lib/Settings/register.d/30-beschikking.json::beschikking": {
         "version": "1.4.0",
