@@ -309,7 +309,7 @@ class ExternalConsultationLinkService implements ExternalConsultationLinkService
 		$notes = (string)($share['advisoryBody'] ?? '') . ': ' . (string)$newest['message'];
 		$recorded = $this->consultations->submitResponse(
 			consultationId: $answer['consultationId'],
-			response: ['advice' => $answer['advice'], 'notes' => $notes]
+			response: ['advice' => $answer['advice'], 'notes' => $notes, 'answeredOutside' => true]
 		);
 
 		$this->linkShares->markCollected(shareId: (string)($share['id'] ?? $share['uuid'] ?? ''), noteId: (int)$newest['id']);

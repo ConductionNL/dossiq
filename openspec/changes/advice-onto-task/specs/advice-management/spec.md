@@ -97,3 +97,25 @@ The due-soon list (`GET /api/consultations/due-soon`) and the bottleneck report 
 - **GIVEN** `advice_store` is `task` and the task engine cannot be reached
 - **WHEN** the due-soon list or the bottleneck report is asked for
 - **THEN** it SHALL be built from the `consultation` rows
+
+### Requirement: An external advice answered outside closes its task (REQ-ADV-TASK-07)
+
+When `advice_store` is `task`, an advice whose advisor has no engine identity SHALL still end its task when the answer is recorded: the handler marking an external advice request (`type: extern`) as received, and an answer collected from the case link onto its consultation, SHALL complete the advice task with outcome `received`, recorded as completed by `dossiq` with the reason on the task's audit. A task that is already closed SHALL be left as it ended. A request to the consultation's answer endpoint SHALL NOT be able to claim that its answer came in through the case link. Until an external advisory body can identify at the portal, the case link SHALL remain the external path.
+
+#### Scenario: The handler records an external advice as received
+
+- **GIVEN** `advice_store` is `task` and an open external advice request to the Welstandscommissie on a case
+- **WHEN** the handler records the advice as received
+- **THEN** its advice task SHALL be completed with outcome `received` and `dossiq` as who completed it
+
+#### Scenario: An answer collected from the case link closes the consultation's task
+
+- **GIVEN** `advice_store` is `task` and a consultation of the Brandweer answered through the case link
+- **WHEN** the handler collects the answer
+- **THEN** the consultation SHALL read `advice_uitgebracht` and its task SHALL be completed with outcome `received` by `dossiq`, not by the handler
+
+#### Scenario: A request body cannot claim an outside answer
+
+- **GIVEN** a case worker posts an answer to a consultation with `answeredOutside` in the body
+- **WHEN** the answer is recorded
+- **THEN** the key SHALL be dropped and the task SHALL follow as an answer by that case worker

@@ -233,6 +233,7 @@ class ExternalConsultationLinkServiceTest extends TestCase {
 				[
 					'advice' => 'positive',
 					'notes' => 'Brandweer Midden-Nederland: Geen bezwaar tegen de vergunning.',
+					'answeredOutside' => true,
 				]
 			)
 			->willReturn(['id' => 'cn-1', 'advice' => 'positive']);

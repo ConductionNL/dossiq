@@ -374,8 +374,13 @@ class ConsultationService implements ConsultationServiceInterface {
 		$updateData = $this->adviceChanges(advies: $advies, response: $response);
 
 		$this->patchObjectAsArray(objectService: $objectService, register: $register, schema: $schema, id: (string)$consultationId, changes: $updateData);
-		// Advice-onto-task 4.3: the answer completes the consultation's task while both stores are written.
-		$this->records->taskStore?->consultationFollower()->follow(rowId: (string)$consultationId, update: $updateData);
+		// Advice-onto-task 4.3: the answer completes the consultation's task while both stores are written;
+		// 4.5: an answer collected from the case link is completed by dossiq.
+		$this->records->taskStore?->consultationFollower()->follow(
+			rowId: (string)$consultationId,
+			update: $updateData,
+			response: $response
+		);
 
 		$this->logger->info(
 			'Consultation ' . $consultationId . ' advice submitted: ' . $advies,

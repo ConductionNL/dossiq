@@ -244,7 +244,7 @@ class AdviceRepositoryTest extends TestCase {
 	 */
 	public function testASavedTransitionFollowsOntoTheTask(): void {
 		$store = $this->createMock(originalClassName: AdviceTaskStore::class);
-		$store->expects($this->once())->method('followAdviceRequest')->with('a1', ['status' => 'received'])->willReturn(true);
+		$store->expects($this->once())->method('followAdviceRequest')->with('a1', ['status' => 'received'], ['id' => 'a1', 'status' => 'received'])->willReturn(true);
 
 		$service = $this->objectService(answers: ['patchObject' => static fn (): array => ['id' => 'a1', 'status' => 'received']]);
 		$logger  = $this->createMock(originalClassName: LoggerInterface::class);
@@ -265,6 +265,23 @@ class AdviceRepositoryTest extends TestCase {
 			// The refusal is the point: the task is left alone.
 		}
 	}//end testASavedTransitionFollowsOntoTheTask()
+
+	/**
+	 * The saved row says whether the advice is external, so its task can be closed by dossiq (4.5).
+	 *
+	 * @return void
+	 */
+	public function testAnExternalRowFollowsAsExternal(): void {
+		$store = $this->createMock(originalClassName: AdviceTaskStore::class);
+		$store->expects($this->once())->method('followAdviceRequest')->with('a1', ['status' => 'received'], ['id' => 'a1', 'type' => 'extern', 'status' => 'received'])->willReturn(true);
+
+		$service = $this->objectService(answers: ['patchObject' => static fn (): array => ['id' => 'a1', 'type' => 'extern', 'status' => 'received']]);
+		$logger  = $this->createMock(originalClassName: LoggerInterface::class);
+		$saved   = (new AdviceRepository(settingsService: $this->settings(objectService: $service), logger: $logger, taskStore: $store))
+			->save(update: ['status' => 'received'], adviceId: 'a1');
+
+		$this->assertSame(expected: 'extern', actual: $saved['type']);
+	}//end testAnExternalRowFollowsAsExternal()
 
 	public function testAFailingSaveIsLoggedAndRefusedWithoutDetail(): void {
 		$service = $this->objectService(['patchObject' => static function (): never {

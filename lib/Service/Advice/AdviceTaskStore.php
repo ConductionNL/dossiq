@@ -234,19 +234,24 @@ class AdviceTaskStore {
 	 *
 	 * `received` completes the task with outcome `received` and the advice
 	 * text as its result, by the acting user, which the engine allows the assignee
-	 * only (an external advisor answers through the portal task, D7).
-	 * `expired` closes it through the engine's timer path. Any other status,
+	 * only. An external advice has no engine party who could complete it: its
+	 * advisor answers through the case link or to the handler, so its task is
+	 * completed by dossiq as the system actor (advice-onto-task 4.5, option B;
+	 * the portal task path waits for eHerkenning). `expired` closes it through
+	 * the engine's timer path. Any other status,
 	 * the schema store, or a row written before `advice_store` was `task`
 	 * (no keyed task) leaves the engine alone.
 	 *
 	 * @param string               $rowId  The adviesAanvraag uuid.
 	 * @param array<string, mixed> $update The patch the transition wrote on the row.
+	 * @param array<string, mixed> $row    The row as saved; `type: extern` asks an external advisor.
 	 *
 	 * @return boolean Whether a task followed.
 	 *
 	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-an-external-advice-answered-outside-closes-its-task-req-adv-task-07
 	 */
-	public function followAdviceRequest(string $rowId, array $update): bool {
+	public function followAdviceRequest(string $rowId, array $update, array $row = []): bool {
 		$status = (string)($update['status'] ?? '');
 		if (in_array($status, ['received', 'expired'], true) === false || $this->writesTasks() === false) {
 			return false;
@@ -259,6 +264,14 @@ class AdviceTaskStore {
 
 		if ($status === 'expired') {
 			return $this->tasks->closeAsExpired(taskId: $taskId, reason: 'The advice deadline passed.');
+		}
+
+		if (($row['type'] ?? '') === 'extern') {
+			return $this->tasks->closeBySystem(
+				taskId: $taskId,
+				outcome: 'received',
+				reason: 'The external advice was recorded as received by the handler.'
+			);
 		}
 
 		// The advice text is the answer's result. The conclusion and the
