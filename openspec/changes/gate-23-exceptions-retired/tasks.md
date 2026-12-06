@@ -20,6 +20,7 @@ Decided on 5 December 2026 (proposal.md, Decision): option C, the exceptions sta
 
 - [ ] 3.1 Before 2027-01-31, re-argue ADR-005 at its sunset: renew it with a new date that names only what still has no OpenRegister target (`StatusTransitionService`, `BulkStatusTransitionService`), and drop the paths that retired.
   - Open: due in January 2027.
+  - 6 Dec 2026 (dossiq-1): change `case-status-on-the-openregister-edges-lifecycle` plans the retirement of `StatusTransitionService` onto OpenRegister's edges lifecycle; once it lands, the renewal names only what it leaves.
 
 ## 4. One OpenRegister change per missing capability (option B, in order)
 
