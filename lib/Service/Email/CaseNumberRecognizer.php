@@ -57,6 +57,7 @@ use OCA\Dossiq\Support\SuppressesWarnings;
 use OCP\IUser;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * The case-number recognizer and its identifier resolution.
@@ -111,7 +112,7 @@ class CaseNumberRecognizer implements CaseNumberRecognizerInterface {
 	 *
 	 * @spec openspec/specs/email-case-matching/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function validatePattern(string $pattern): ?string {
 		if (trim($pattern) === '') {
 			return 'The pattern is empty.';

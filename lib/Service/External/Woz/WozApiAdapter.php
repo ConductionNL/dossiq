@@ -57,6 +57,7 @@ use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Live Kadaster Haal Centraal WOZ Bevragen API adapter (test / live tiers).
@@ -112,7 +113,7 @@ class WozApiAdapter implements WozAdapterInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-07-14-brk-woz-register-adapters/proposal.md
 	 */
-	#[\Override]
+	#[Override]
 	public function lookupAddress(
 		string $postcode,
 		string $houseNumber,
@@ -180,7 +181,7 @@ class WozApiAdapter implements WozAdapterInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-07-14-brk-woz-register-adapters/proposal.md
 	 */
-	#[\Override]
+	#[Override]
 	public function lookupByNummeraanduiding(string $addressDesignationId, array $context = []): WozLookupResult {
 		if ($addressDesignationId === '') {
 			return new WozLookupResult(
@@ -288,7 +289,7 @@ class WozApiAdapter implements WozAdapterInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-07-14-brk-woz-register-adapters/proposal.md
 	 */
-	#[\Override]
+	#[Override]
 	public function lookupByWozObjectNummer(string $wozobjectnummer, array $context = []): WozLookupResult {
 		if ($wozobjectnummer === '') {
 			return new WozLookupResult(lookupStatus: 'INVALID_INPUT', wozObject: [], dormant: false, extras: ['reason' => 'invalid-wozobjectnummer']);
@@ -370,7 +371,7 @@ class WozApiAdapter implements WozAdapterInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-07-14-brk-woz-register-adapters/proposal.md
 	 */
-	#[\Override]
+	#[Override]
 	public function isDormant(): bool {
 		return false;
 	}//end isDormant()

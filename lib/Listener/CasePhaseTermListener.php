@@ -49,6 +49,7 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Starting and stopping a phase clock as the case moves (REQ-TERM-061).
@@ -83,7 +84,7 @@ class CasePhaseTermListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/termijn-binding/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectUpdatedEvent) === false) {
 			return;

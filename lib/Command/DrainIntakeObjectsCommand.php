@@ -132,7 +132,6 @@ class DrainIntakeObjectsCommand extends Command {
 	 *
 	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-portal-filing-must-not-be-held-in-an-intermediate-object
 	 */
-	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'dossiq:intake:drain-portaalverzoek')
 			->setDescription(
@@ -157,7 +156,6 @@ class DrainIntakeObjectsCommand extends Command {
 	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-portal-filing-must-not-be-held-in-an-intermediate-object
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
-	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$apply = (bool)$input->getOption('apply');
 		$register = $this->settingsService->getConfigValue('register');

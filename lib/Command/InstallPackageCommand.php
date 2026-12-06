@@ -38,6 +38,7 @@ use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
+use Override;
 
 /**
  * Lists and installs case definition packages.
@@ -68,7 +69,7 @@ class InstallPackageCommand extends Command {
 	 *
 	 * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	protected function configure(): void {
 		$this->setName(name: 'dossiq:package:install')
 			->setDescription('List or install case definition packages (idempotent).')
@@ -95,7 +96,7 @@ class InstallPackageCommand extends Command {
 	 *
 	 * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$run = $this->runFor(input: $input, output: $output);
 		if ($input->getOption('list') === true) {

@@ -40,6 +40,7 @@ use OCA\Dossiq\Service\CaseDocuments\InformatieobjectMetadataNormaliser;
 use OCA\Dossiq\Service\CaseDocuments\InformatieobjectStatusLifecycle;
 use OCA\Dossiq\Service\CaseDocuments\UploadedDocumentWriter;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Service orchestrating the ZGW DRC zaakdossier.
@@ -206,7 +207,7 @@ class CaseDocumentsService implements CaseDocumentsServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T02
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
-	#[\Override]
+	#[Override]
 	public function linkExistingInformatieobject(string $caseId, string $infoObjectId): array {
 		return $this->records->link(caseId: $caseId, infoObjectId: $infoObjectId);
 	}//end linkExistingInformatieobject()
@@ -227,7 +228,7 @@ class CaseDocumentsService implements CaseDocumentsServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T02
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
-	#[\Override]
+	#[Override]
 	public function unlinkInformatieobject(string $caseId, string $infoObjectId): bool {
 		return $this->records->unlink(caseId: $caseId, infoObjectId: $infoObjectId);
 	}//end unlinkInformatieobject()
@@ -245,7 +246,7 @@ class CaseDocumentsService implements CaseDocumentsServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T02
 	 */
-	#[\Override]
+	#[Override]
 	public function transitionStatus(string $infoObjectId, string $newStatus): array {
 		return $this->statusLifecycle->transition(infoObjectId: $infoObjectId, newStatus: $newStatus);
 	}//end transitionStatus()
@@ -281,7 +282,7 @@ class CaseDocumentsService implements CaseDocumentsServiceInterface {
 	 * @spec openspec/specs/document-zaakdossier/spec.md#requirement-req-zak-015-the-correspondents-are-on-screen-and-can-be-filtered
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
-	#[\Override]
+	#[Override]
 	public function getDossierForCase(string $caseId, string $correspondent = ''): array {
 		$documents = $this->records->documentsOf(caseId: $caseId);
 
@@ -322,7 +323,7 @@ class CaseDocumentsService implements CaseDocumentsServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T02
 	 */
-	#[\Override]
+	#[Override]
 	public function groupByType(array $documents): array {
 		$groups = [];
 		foreach ($documents as $doc) {
@@ -360,7 +361,7 @@ class CaseDocumentsService implements CaseDocumentsServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T02
 	 */
-	#[\Override]
+	#[Override]
 	public function bulkTransitionStatus(array $infoObjectIds, string $newStatus): array {
 		return $this->statusLifecycle->transitionMany(infoObjectIds: $infoObjectIds, newStatus: $newStatus);
 	}//end bulkTransitionStatus()
@@ -382,7 +383,7 @@ class CaseDocumentsService implements CaseDocumentsServiceInterface {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
-	#[\Override]
+	#[Override]
 	public function updateMetadata(string $infoObjectId, array $metadata): array {
 		$current = $this->records->find(infoObjectId: $infoObjectId);
 

@@ -30,6 +30,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service;
 
 use OCA\Dossiq\Kernel\Contracts\SentimentServiceInterface;
+use Override;
 
 /**
  * Trigger-word detection and sentiment scoring for KCC contactmomenten.
@@ -77,7 +78,7 @@ class SentimentService implements SentimentServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-kcc-werkplek-zaaksysteem-bridge/tasks.md#T09
 	 */
-	#[\Override]
+	#[Override]
 	public function analyzeSentiment(string $text, array $triggerWords): array {
 		$haystack = ' ' . mb_strtolower(trim($text)) . ' ';
 		$foundTriggers = $this->triggersIn(haystack: $haystack, triggerWords: $triggerWords);

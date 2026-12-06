@@ -76,6 +76,7 @@ use OCP\Migration\IRepairStep;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Retires the `dossiq.demo` schema fork and restores the register's identity.
@@ -148,7 +149,7 @@ class RepairDemoDataSchemaFork implements IRepairStep {
 	 * @spec exclude No canonical spec covers repairing the damage of a
 	 *  defective demo import; see the class docblock.
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): string {
 		return 'Retire the dossiq.demo schema fork and restore the Dossiq register title';
 	}//end getName()
@@ -163,7 +164,7 @@ class RepairDemoDataSchemaFork implements IRepairStep {
 	 * @spec exclude No canonical spec covers repairing the damage of a
 	 *  defective demo import; see the class docblock.
 	 */
-	#[\Override]
+	#[Override]
 	public function run(IOutput $output): void {
 		if (in_array('openregister', $this->appManager->getInstalledApps(), true) === false) {
 			$output->info('Demo-fork repair: OpenRegister is not installed; nothing to repair.');

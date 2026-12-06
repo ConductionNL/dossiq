@@ -90,7 +90,6 @@ class BackfillInformatieobjectMetadata implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T09
 	 */
-	#[\Override]
 	public function getName(): string {
 		return 'Back-fill ZGW informatieobject metadata for existing Dossiq dossier files';
 	}//end getName()
@@ -104,7 +103,6 @@ class BackfillInformatieobjectMetadata implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T09
 	 */
-	#[\Override]
 	public function run(IOutput $output): void {
 		$objectService = $this->settingsService->getObjectService();
 		if ($objectService === null) {

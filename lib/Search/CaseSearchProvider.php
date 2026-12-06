@@ -69,7 +69,7 @@ class CaseSearchProvider implements IProvider {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function getId(): string {
 		return 'dossiq_cases';
 	}//end getId()
@@ -81,7 +81,7 @@ class CaseSearchProvider implements IProvider {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): string {
 		return $this->l10n->t('Cases');
 	}//end getName()

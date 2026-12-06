@@ -36,6 +36,7 @@ use OCA\Dossiq\Service\CaseDefinition\WorkflowDeployer;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use ZipArchive;
+use Override;
 
 /**
  * Service for importing case type definitions from ZIP archives.
@@ -99,7 +100,7 @@ class CaseDefinitionImportService implements CaseDefinitionImportServiceInterfac
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
-	#[\Override]
+	#[Override]
 	public function validatePackage(string $zipPath): array {
 		return $this->validator->validatePackage(zipPath: $zipPath);
 	}//end validatePackage()
@@ -116,7 +117,7 @@ class CaseDefinitionImportService implements CaseDefinitionImportServiceInterfac
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
-	#[\Override]
+	#[Override]
 	public function importCaseDefinition(
 		string $zipPath,
 		string $strategy = 'skip',

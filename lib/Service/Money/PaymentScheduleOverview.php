@@ -32,6 +32,7 @@ use OCA\Dossiq\Kernel\Contracts\PaymentScheduleOverviewInterface;
 use OCA\Dossiq\Kernel\Contracts\SettlementOverviewInterface;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\ReadsRegisterRows;
+use Override;
 
 /**
  * The instalments and totals of the payment schedules on one case.
@@ -82,7 +83,7 @@ class PaymentScheduleOverview implements PaymentScheduleOverviewInterface {
 	 *
 	 * @spec openspec/specs/subsidieverlening-keten/spec.md#requirement-a-handler-runs-a-grant-from-its-case-page-req-sub-case-01
 	 */
-	#[\Override]
+	#[Override]
 	public function forCase(string $caseId, DateTimeImmutable $today): array {
 		$instalments = [];
 		foreach ($this->decisionsOf(caseId: $caseId) as $decision) {

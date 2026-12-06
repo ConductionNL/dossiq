@@ -34,6 +34,7 @@ namespace OCA\Dossiq\Service\Access;
 use OCA\Dossiq\Kernel\Contracts\RolePermissionsInterface;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use Override;
 
 /**
  * Maps group membership to the manifest's role permissions.
@@ -93,7 +94,7 @@ class RolePermissions implements RolePermissionsInterface {
 	 *
 	 * @spec openspec/specs/admin-data-access/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function forCurrentUser(): array {
 		$user = $this->userSession->getUser();
 		if ($user === null) {

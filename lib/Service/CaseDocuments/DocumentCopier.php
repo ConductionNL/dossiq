@@ -35,6 +35,7 @@ use OCP\Files\File;
 use OCP\Files\IRootFolder;
 use OCP\IUser;
 use Throwable;
+use Override;
 
 /**
  * Copies readable documents to another case, one result per document.
@@ -72,7 +73,7 @@ class DocumentCopier implements DocumentCopierInterface {
 	 *
 	 * @spec openspec/specs/documents-copy-to-case/spec.md#requirement-documents-are-copied-to-a-case-the-caller-may-add-to
 	 */
-	#[\Override]
+	#[Override]
 	public function copyAll(IUser $user, array $ids, string $targetCaseId): array {
 		$results = [];
 		foreach ($ids as $id) {

@@ -113,7 +113,6 @@ class DailyDigestJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/my-work/spec.md
 	 */
-	#[\Override]
 	protected function run($argument): void {
 		if (in_array('openregister', $this->appManager->getInstalledApps(), true) === false) {
 			return;

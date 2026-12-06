@@ -37,6 +37,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\Dossiq\Service\Transitions\TransitionLabel;
+use Override;
 
 /**
  * Service for loading and activating zaaktype templates.
@@ -94,7 +95,7 @@ class TemplateLibraryService implements TemplateLibraryServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
-	#[\Override]
+	#[Override]
 	public function listTemplates(): array {
 		$templates = [];
 
@@ -166,7 +167,7 @@ class TemplateLibraryService implements TemplateLibraryServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
-	#[\Override]
+	#[Override]
 	public function loadTemplate(string $templateId): ?array {
 		foreach ($this->templateFiles() as $file) {
 			$content = file_get_contents($file);
@@ -209,7 +210,7 @@ class TemplateLibraryService implements TemplateLibraryServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
-	#[\Override]
+	#[Override]
 	public function activateTemplate(string $templateId): array {
 		$template = $this->caseTypeTemplate(templateId: $templateId);
 

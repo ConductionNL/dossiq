@@ -47,6 +47,7 @@ use Psr\Container\ContainerInterface;
 use OCP\IL10N;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Asks decidiq whether the acting person holds the authority for a transition.
@@ -104,7 +105,7 @@ class DelegatedAuthorityGuard implements GuardEvaluatorInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-delegated-authority-guard/specs/status-transition-engine/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function evaluate(array $guardConfig, array $case, string $userId): GuardResult {
 		$config = ($guardConfig + $this->defaults);
 

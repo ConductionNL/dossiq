@@ -69,6 +69,7 @@ use OCA\Dossiq\Kernel\Contracts\DisclosureReceivedAnswersInterface;
 use OCA\Dossiq\Kernel\Contracts\DisclosureRequestIntakeInterface;
 use OCA\Dossiq\Service\Transitions\StatusPublicLabels;
 use OCP\L10N\IFactory;
+use Override;
 
 /**
  * Declares what an external Portaliq subject may see and do in Dossiq.
@@ -585,7 +586,7 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 	 *
 	 * @spec openspec/specs/burger-notifications/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function citizenCaseFields(): array {
 		return self::CITIZEN_CASE_FIELDS;
 	}//end citizenCaseFields()

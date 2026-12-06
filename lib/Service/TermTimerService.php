@@ -44,6 +44,7 @@ use OCA\Dossiq\Service\Term\TermEndRoll;
 use OCA\Dossiq\Service\Term\TermTimerConfigs;
 use OCA\Dossiq\Service\Term\WorkingDayRoll;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Arms, suspends, resumes, extends and cancels engine timers for AWB terms.
@@ -181,7 +182,7 @@ class TermTimerService implements TermTimerServiceInterface {
 	 *
 	 * @spec openspec/specs/termijnbewaking-schemas/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function rollTermEndFor(
 		DateTimeImmutable $date,
 		array $definitie = [],
@@ -229,7 +230,7 @@ class TermTimerService implements TermTimerServiceInterface {
 	 * @spec openspec/specs/termijn-binding/spec.md#requirement-a-term-is-late-only-from-the-day-after-its-last-day-everywhere-req-ote-05
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
-	#[\Override]
+	#[Override]
 	public function armBeslistermijn(array $instance, array $definitie): ?string {
 		$instanceId = (string)($instance['id'] ?? '');
 		$start = $this->dates->tryParse($instance['startDate'] ?? null);
@@ -321,7 +322,7 @@ class TermTimerService implements TermTimerServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-21-termijnbewaking-op-engine-timers/tasks.md
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
-	#[\Override]
+	#[Override]
 	public function suspendBeslistermijn(array $instance, string $reason, ?DateTimeImmutable $until): bool {
 		return $this->calls->suspend(timerId: (string)($instance['engineTimerId'] ?? ''), reason: $reason, until: $until);
 	}//end suspendBeslistermijn()
@@ -381,7 +382,7 @@ class TermTimerService implements TermTimerServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-21-termijnbewaking-op-engine-timers/tasks.md
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
-	#[\Override]
+	#[Override]
 	public function cancelForInstance(string $instanceId, string $reason): int {
 		return $this->calls->cancel(instanceId: $instanceId, reason: $reason);
 	}//end cancelForInstance()

@@ -103,6 +103,7 @@ use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Copy per-user preferences from the procest app id to dossiq.
@@ -169,7 +170,7 @@ class MigrateUserPreferences implements IRepairStep {
 	 *  capability spec describes the rename, and pointing this at an existing
 	 *  one would claim conformance to a requirement that says nothing about it.
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): string {
 		return 'Copy Dossiq per-user preferences from the procest app id to dossiq';
 	}//end getName()
@@ -185,7 +186,7 @@ class MigrateUserPreferences implements IRepairStep {
 	 *  oc_preferences rows between namespaces and adds no behaviour of its own.
 	 *  The preferences it preserves are specified where they are read.
 	 */
-	#[\Override]
+	#[Override]
 	public function run(IOutput $output): void {
 		$this->migrated = 0;
 		$this->alreadyPresent = 0;

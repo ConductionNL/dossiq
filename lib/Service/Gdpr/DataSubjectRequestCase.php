@@ -57,6 +57,7 @@ use OCA\Dossiq\Service\Timeline\CaseTimeline;
 use OCA\Dossiq\Service\Timeline\TimelineKinds;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use OCA\Dossiq\Service\Transitions\FourEyesRule;
+use Override;
 
 /**
  * Drives OpenRegister's data subject rights from a dossiq case.
@@ -120,7 +121,7 @@ class DataSubjectRequestCase implements DataSubjectRequestCaseInterface {
 	 *
 	 * @spec openspec/specs/avg-processing-surface/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function preview(string $caseId): array {
 		$case = $this->requireCase(caseId: $caseId);
 		self::refuseUnlessErasure(case: $case);
@@ -250,7 +251,7 @@ class DataSubjectRequestCase implements DataSubjectRequestCaseInterface {
 	 *
 	 * @spec openspec/specs/avg-processing-surface/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function run(string $caseId): array {
 		$case = $this->requireCase(caseId: $caseId);
 		$previewId = self::previewIdOf(case: $case);
@@ -325,7 +326,7 @@ class DataSubjectRequestCase implements DataSubjectRequestCaseInterface {
 	 *
 	 * @spec openspec/specs/avg-processing-surface/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function requestExport(string $caseId): array {
 		$case = $this->requireCase(caseId: $caseId);
 		self::refuseIfErasure(case: $case);
@@ -391,7 +392,7 @@ class DataSubjectRequestCase implements DataSubjectRequestCaseInterface {
 	 *
 	 * @spec openspec/specs/avg-processing-surface/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function exportState(string $caseId): array {
 		$case = $this->requireCase(caseId: $caseId);
 		$exportId = trim((string)($case['subjectExportId'] ?? ''));

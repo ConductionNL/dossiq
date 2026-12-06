@@ -39,6 +39,7 @@ namespace OCA\Dossiq\Service\SociaalDomein;
 use OCA\Dossiq\Kernel\Contracts\HouseholdCasesInterface;
 use OCA\Dossiq\Service\Support\LanguageMapText;
 use OCA\Dossiq\Service\Support\TrustedRevealRead;
+use Override;
 
 /**
  * Builds the household rows of a case.
@@ -76,7 +77,7 @@ class HouseholdCases implements HouseholdCasesInterface {
 	 *
 	 * @spec openspec/specs/dossiq-sociaal-domein-avg-consent/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function householdBsns(array $case): array {
 		$plan = $this->planOf(case: $case);
 		if ($plan === null) {
@@ -155,7 +156,7 @@ class HouseholdCases implements HouseholdCasesInterface {
 	 *
 	 * @spec openspec/specs/dossiq-sociaal-domein-avg-consent/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function ownDomain(array $case): string {
 		$cache = [];
 		$type  = $this->caseType(id: (string)($case['caseType'] ?? ''), cache: $cache);
@@ -177,7 +178,7 @@ class HouseholdCases implements HouseholdCasesInterface {
 	 *
 	 * @spec openspec/specs/dossiq-sociaal-domein-avg-consent/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function sameDomain(array $case, array $bsns, callable $canRead): array {
 		$caseTypes = [];
 		$ownType   = $this->caseType(id: (string)($case['caseType'] ?? ''), cache: $caseTypes);
@@ -217,7 +218,7 @@ class HouseholdCases implements HouseholdCasesInterface {
 	 *
 	 * @spec openspec/specs/dossiq-sociaal-domein-avg-consent/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function readCase(string $caseId): ?array {
 		return $this->store->read(schema: 'case', id: $caseId);
 	}//end readCase()
@@ -276,7 +277,7 @@ class HouseholdCases implements HouseholdCasesInterface {
 	 *
 	 * @spec openspec/specs/dossiq-sociaal-domein-avg-consent/spec.md#requirement-another-domain-answers-only-that-a-case-exists-req-xdv-01
 	 */
-	#[\Override]
+	#[Override]
 	public function otherDomains(array $bsns, string $ownDomain, string $ground, string $requester): array {
 		$this->existence->assertGround(ground: $ground);
 

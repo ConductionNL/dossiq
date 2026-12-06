@@ -65,6 +65,7 @@ use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
+use Override;
 
 /**
  * Bezwaar decision service: draft, publish, and apply to the linked
@@ -162,7 +163,7 @@ class DecisionService implements DecisionServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
-	#[\Override]
+	#[Override]
 	public function draft(string $objectionId, array $payload): array {
 		$payload = array_diff_key($payload, CallerIdentity::KEYS);
 		$store = $this->requireDecisionStore();
@@ -211,7 +212,7 @@ class DecisionService implements DecisionServiceInterface {
 	 *
 	 * @spec openspec/specs/bezwaar-decision/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function caseIdForObjection(string $objectionId): ?string {
 		$objectionId = trim($objectionId);
 		if ($objectionId === '') {
@@ -250,7 +251,7 @@ class DecisionService implements DecisionServiceInterface {
 	 *
 	 * @spec openspec/specs/bezwaar-decision/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function caseIdForDecision(string $decisionId): ?string {
 		$decisionId = trim($decisionId);
 		if ($decisionId === '') {
@@ -299,7 +300,7 @@ class DecisionService implements DecisionServiceInterface {
 	 * @spec openspec/specs/remaining-decision-delegation/spec.md#requirement-req-pdrd-002-delegation-fails-closed-when-decidesk-is-unavailable
 	 * @spec openspec/specs/remaining-decision-delegation/spec.md#requirement-req-pdrd-004-the-awb-and-idor-domain-rules-stay-in-dossiq
 	 */
-	#[\Override]
+	#[Override]
 	public function publish(string $decisionId): array {
 		$store = $this->requireDecisionStore() + ['decisionId' => $decisionId];
 		$current = $this->findObjectAsArray(

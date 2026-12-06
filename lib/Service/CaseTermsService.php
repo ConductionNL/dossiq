@@ -53,6 +53,7 @@ use OCA\Dossiq\Service\Term\TermDefinitionReadings;
 use OCA\Dossiq\Service\Term\TermMoveHistory;
 use OCA\Dossiq\Service\Term\WorkingDayRoll;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Binding, reading and reporting the four clocks on a case.
@@ -108,7 +109,7 @@ class CaseTermsService implements CaseTermsServiceInterface {
 	 * @spec openspec/specs/termijn-binding/spec.md
 	 * @spec openspec/specs/termijn-binding/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function bindForCase(
 		string $caseId,
 		string $caseTypeId,
@@ -529,7 +530,7 @@ class CaseTermsService implements CaseTermsServiceInterface {
 	 * @spec openspec/specs/termijn-reporting/spec.md
 	 * @spec openspec/changes/archive/2026-11-30-deadlines-anchored-on-case-dates/specs/termijn-binding/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function overviewFor(string $caseId, ?DateTimeImmutable $now = null): array {
 		$context = $this->sources->declarations->caseContext(caseId: $caseId);
 
@@ -557,7 +558,7 @@ class CaseTermsService implements CaseTermsServiceInterface {
 	 * @spec openspec/specs/termijn-binding/spec.md
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
-	#[\Override]
+	#[Override]
 	public function citizenTermsFor(string $caseId, ?DateTimeImmutable $now = null): array {
 		return (new TermKind())->citizenVisible($this->termsForCase(caseId: $caseId, now: $now));
 	}//end citizenTermsFor()

@@ -33,6 +33,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Reads and writes the `documentReview` of each document on a case.
@@ -80,7 +81,7 @@ class DocumentRelevance implements DocumentRelevanceInterface {
 	 *
 	 * @spec openspec/specs/document-review/spec.md#requirement-relevance-is-marked-apart-from-the-verdict-and-reported-req-wrt-001
 	 */
-	#[\Override]
+	#[Override]
 	public function isAvailable(): bool {
 		return $this->settingsService->getObjectService() !== null
 			&& $this->settingsService->getConfigValue('register') !== ''
@@ -107,7 +108,7 @@ class DocumentRelevance implements DocumentRelevanceInterface {
 	 * @spec openspec/specs/document-review/spec.md#requirement-relevance-is-marked-apart-from-the-verdict-and-reported-req-wrt-001
 	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-rule-of-the-case-reads-the-whole-case-req-cra-011
 	 */
-	#[\Override]
+	#[Override]
 	public function forCase(string $caseId): array {
 		if ($this->isAvailable() === false || $caseId === '') {
 			return [];
@@ -202,7 +203,7 @@ class DocumentRelevance implements DocumentRelevanceInterface {
 	 *
 	 * @spec openspec/specs/document-review/spec.md#requirement-relevance-is-marked-apart-from-the-verdict-and-reported-req-wrt-001
 	 */
-	#[\Override]
+	#[Override]
 	public function outstanding(string $caseId, array $documentIds, array $assessed): array {
 		$available = $this->isAvailable();
 		$reviews = [];
@@ -305,7 +306,7 @@ class DocumentRelevance implements DocumentRelevanceInterface {
 	 *
 	 * @spec openspec/changes/a-verdict-marks-its-document-in-scope/specs/document-review/spec.md#requirement-a-verdict-on-an-unmarked-document-marks-it-in-scope-req-wrt-006
 	 */
-	#[\Override]
+	#[Override]
 	public function markInScopeWhereUnmarked(string $caseId, array $documentRefs, string $userId): int {
 		if ($this->isAvailable() === false || $caseId === '' || $documentRefs === []) {
 			return 0;
@@ -334,7 +335,7 @@ class DocumentRelevance implements DocumentRelevanceInterface {
 	 *
 	 * @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
 	 */
-	#[\Override]
+	#[Override]
 	public function pages(): PagesSeen {
 		return new PagesSeen(reviews: $this, depth: new ReviewDepth());
 	}//end pages()
@@ -350,7 +351,7 @@ class DocumentRelevance implements DocumentRelevanceInterface {
 	 *
 	 * @spec openspec/specs/document-review/spec.md#requirement-relevance-is-marked-apart-from-the-verdict-and-reported-req-wrt-001
 	 */
-	#[\Override]
+	#[Override]
 	public function save(array $review): array {
 		if ($this->isAvailable() === false) {
 			throw $this->unstored(previous: null);

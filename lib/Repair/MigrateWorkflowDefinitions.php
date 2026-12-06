@@ -88,7 +88,6 @@ class MigrateWorkflowDefinitions implements IRepairStep {
 	 *
 	 * @spec openspec/specs/workflow-definition-model/spec.md
 	 */
-	#[\Override]
 	public function getName(): string {
 		return 'Backfill workflowTemplate definitions for existing caseTypes';
 	}//end getName()
@@ -102,7 +101,6 @@ class MigrateWorkflowDefinitions implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
-	#[\Override]
 	public function run(IOutput $output): void {
 		if ($this->settingsService->isOpenRegisterAvailable() === false) {
 			$output->warning('OpenRegister not available — skipping workflow backfill.');

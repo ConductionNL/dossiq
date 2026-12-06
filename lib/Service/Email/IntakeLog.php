@@ -48,6 +48,7 @@ use OCA\Dossiq\Service\Timeline\TimelineKinds;
 use OCP\AppFramework\Utility\ITimeFactory;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Records what happened to every inbound message.
@@ -217,7 +218,7 @@ class IntakeLog implements IntakeLogInterface {
 	 *
 	 * @spec openspec/specs/intake-from-a-channel/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function recordChannelMessage(
 		string $channel,
 		string $channelMessageId,
@@ -279,7 +280,7 @@ class IntakeLog implements IntakeLogInterface {
 	 *
 	 * @spec openspec/specs/intake-from-a-channel/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function findChannelEntry(string $channel, string $channelMessageId): ?array {
 		if (trim($channel) === '' || trim($channelMessageId) === '') {
 			return null;
@@ -396,7 +397,7 @@ class IntakeLog implements IntakeLogInterface {
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function amend(string $entryId, array $changes): bool {
 		$target = $this->target();
 		if ($entryId === '' || $target === null) {
@@ -431,7 +432,7 @@ class IntakeLog implements IntakeLogInterface {
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function find(string $entryId): ?array {
 		$target = $this->target();
 		if ($entryId === '' || $target === null) {
@@ -463,7 +464,7 @@ class IntakeLog implements IntakeLogInterface {
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function search(array $filters = []): array {
 		$target = $this->target();
 		if ($target === null) {

@@ -35,6 +35,7 @@ use OCA\Dossiq\Repair\Support\RunsUnderSystemIdentity;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Repair step that seeds termijnbewaking demo data into OpenRegister.
@@ -71,7 +72,7 @@ class SeedDeadlineMonitoringData implements IRepairStep {
 	 *
 	 * @spec openspec/specs/termijnbewaking-schemas/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): string {
 		return 'Seed demo TermijnDefinities for Dossiq termijnbewaking';
 	}//end getName()
@@ -85,7 +86,7 @@ class SeedDeadlineMonitoringData implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-01-schemas-and-seed/tasks.md
 	 */
-	#[\Override]
+	#[Override]
 	public function run(IOutput $output): void {
 		$output->info('Seeding termijnbewaking definitions...');
 

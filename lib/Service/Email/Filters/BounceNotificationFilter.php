@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Email\Filters;
 
 use OCA\Dossiq\Service\Email\InboundMessage;
+use Override;
 
 /**
  * Refuses a delivery failure notification.
@@ -65,7 +66,7 @@ class BounceNotificationFilter implements InboundMailFilter {
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function name(): string {
 		return self::NAME;
 	}//end name()
@@ -77,7 +78,7 @@ class BounceNotificationFilter implements InboundMailFilter {
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function order(): int {
 		return 20;
 	}//end order()
@@ -91,7 +92,7 @@ class BounceNotificationFilter implements InboundMailFilter {
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function decide(InboundMessage $message): FilterVerdict {
 		$reason = ($this->headerReason(message: $message) ?? $this->senderReason(message: $message));
 		if ($reason !== null) {

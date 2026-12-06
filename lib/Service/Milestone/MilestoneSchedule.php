@@ -51,6 +51,7 @@ namespace OCA\Dossiq\Service\Milestone;
 use DateTimeImmutable;
 use OCA\Dossiq\Kernel\Contracts\MilestoneScheduleInterface;
 use OCA\Dossiq\Service\WorkingDayCalculator;
+use Override;
 
 /**
  * Projects the milestone timeline of one case.
@@ -169,7 +170,7 @@ class MilestoneSchedule implements MilestoneScheduleInterface {
 	 *
 	 * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/milestone-tracking/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function cycle(array $definitions): array {
 		$search = new CycleSearch(byIdentifier: $this->byIdentifier(definitions: $definitions));
 		foreach (array_keys($search->byIdentifier) as $identifier) {

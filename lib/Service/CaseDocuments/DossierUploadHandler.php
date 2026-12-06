@@ -41,6 +41,7 @@ use OCA\Dossiq\Service\QuotaGate;
 use OCA\Dossiq\Service\CaseDocumentsService;
 use OCP\IUser;
 use RuntimeException;
+use Override;
 
 /**
  * Decodes, screens and stores dossier document uploads.
@@ -95,7 +96,7 @@ class DossierUploadHandler implements DossierUploadHandlerInterface {
 	 *
 	 * @spec openspec/specs/authz-bypass-fixes/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function hasCaseUploadAccess(IUser $user, string $caseId): bool {
 		return $this->caseAccessGuard->allowsHandle(caseId: $caseId, user: $user);
 	}//end hasCaseUploadAccess()
@@ -116,7 +117,7 @@ class DossierUploadHandler implements DossierUploadHandlerInterface {
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T05
 	 * @spec openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas/spec.md#requirement-the-quota-card-and-the-refusal-read-the-same-limits-req-tq-enf-02
 	 */
-	#[\Override]
+	#[Override]
 	public function uploadOne(string $caseId, array $file, array $metadata): array {
 		$name = (string)($file['name'] ?? '');
 		try {
@@ -217,7 +218,7 @@ class DossierUploadHandler implements DossierUploadHandlerInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T05
 	 */
-	#[\Override]
+	#[Override]
 	public function decodeMetadata(mixed $raw): array {
 		if (is_array($raw) === true) {
 			return $raw;
@@ -242,7 +243,7 @@ class DossierUploadHandler implements DossierUploadHandlerInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T05
 	 */
-	#[\Override]
+	#[Override]
 	public function normaliseUploadedFiles(mixed $uploaded): array {
 		if (is_array($uploaded) === false || isset($uploaded['name']) === false) {
 			return [];
@@ -278,7 +279,7 @@ class DossierUploadHandler implements DossierUploadHandlerInterface {
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T05
 	 * @spec openspec/specs/document-redaction/spec.md#requirement-an-officer-can-upload-a-redacted-version-instead-req-drd-004
 	 */
-	#[\Override]
+	#[Override]
 	public function isExecutable(string $name, string $tmpName): bool {
 		$extension = strtolower((string)pathinfo($name, PATHINFO_EXTENSION));
 		if (in_array($extension, self::BLOCKED_EXTENSIONS, true) === true) {

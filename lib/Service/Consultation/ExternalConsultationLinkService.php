@@ -44,6 +44,7 @@ use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectNotesQuery;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use Override;
 
 /**
  * Invites an external advisory body over a case access link, and collects the
@@ -105,7 +106,7 @@ class ExternalConsultationLinkService implements ExternalConsultationLinkService
 	 *
 	 * @spec openspec/specs/case-share-via-shares-leaf/spec.md#requirement-an-external-consultation-rides-the-links-comment-capability-req-cal-03
 	 */
-	#[\Override]
+	#[Override]
 	public function invite(string $consultationId, string $userId, ?string $password = null): array {
 		[$consultation, $caseId, $body] = $this->invitable(consultationId: $consultationId);
 
@@ -233,7 +234,7 @@ class ExternalConsultationLinkService implements ExternalConsultationLinkService
 	 *
 	 * @spec openspec/specs/case-share-via-shares-leaf/spec.md#requirement-an-external-consultation-rides-the-links-comment-capability-req-cal-03
 	 */
-	#[\Override]
+	#[Override]
 	public function collect(string $consultationId, string $advice): array {
 		$consultation = $this->consultations->getConsultation(consultationId: $consultationId);
 		if ($consultation === null) {

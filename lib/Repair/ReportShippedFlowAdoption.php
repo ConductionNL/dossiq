@@ -50,6 +50,7 @@ use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Reports which shipped flows still need an owner before they can dispatch.
@@ -77,7 +78,7 @@ class ReportShippedFlowAdoption implements IRepairStep {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): string {
 		return 'Report which of Dossiq\'s shipped flows still need to be adopted';
 	}//end getName()
@@ -91,7 +92,7 @@ class ReportShippedFlowAdoption implements IRepairStep {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function run(IOutput $output): void {
 		$census = $this->readCensus();
 		if ($census === null) {

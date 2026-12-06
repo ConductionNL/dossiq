@@ -54,6 +54,7 @@ use OCP\EventDispatcher\IEventListener;
 use OCP\IL10N;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Reject `location` saves whose `source = bag` claim is malformed, unknown to
@@ -127,7 +128,7 @@ class LocationBagValidationListener implements IEventListener, LocationBagValida
 	 *
 	 * @spec openspec/specs/bag-location-save-validation/spec.md#requirement-a-bag-location-is-checked-through-integriq-where-the-check-is-switched-on
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		(new PreSaveCheck(logger: $this->logger))->inspect(event: $event, inspect: $this->inspect(...));
 	}//end handle()

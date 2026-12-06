@@ -42,6 +42,7 @@ namespace OCA\Dossiq\Service\External;
 
 use OCA\Dossiq\Kernel\Contracts\IntegrationModeInterface;
 use OCP\IAppConfig;
+use Override;
 
 /**
  * Reads the per-integration `integration.<name>.mode` config tier.
@@ -90,7 +91,7 @@ final class IntegrationMode implements IntegrationModeInterface {
 	 *
 	 * @spec openspec/specs/external-integration-test-wiring/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function resolve(string $integration, array $allowed): string {
 		$raw = $this->appConfig->getValueString(
 			self::APP_ID,
@@ -117,7 +118,7 @@ final class IntegrationMode implements IntegrationModeInterface {
 	 *
 	 * @spec openspec/specs/external-integration-test-wiring/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function setting(string $integration, string $key, string $default = ''): string {
 		$raw = $this->appConfig->getValueString(
 			self::APP_ID,

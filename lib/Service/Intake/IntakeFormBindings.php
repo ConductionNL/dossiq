@@ -32,6 +32,7 @@ use OCA\Dossiq\Service\CaseFieldWriter;
 use OCA\Dossiq\Service\SettingsService;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use Override;
 
 /**
  * The stored Forms bindings of the case types.
@@ -72,7 +73,7 @@ class IntakeFormBindings implements IntakeFormBindingsInterface {
 	 *
 	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-publishing-a-case-type-must-re-check-the-forms-bound-to-it
 	 */
-	#[\Override]
+	#[Override]
 	public function boundCaseTypes(): array {
 		$objectService = $this->settingsService->getObjectService();
 		$register = $this->settingsService->getConfigValue('register');
@@ -138,7 +139,7 @@ class IntakeFormBindings implements IntakeFormBindingsInterface {
 	 *
 	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-publishing-a-case-type-must-re-check-the-forms-bound-to-it
 	 */
-	#[\Override]
+	#[Override]
 	public function unbind(string $caseTypeId): void {
 		$objectService = $this->settingsService->getObjectService();
 		$register = $this->settingsService->getConfigValue('register');

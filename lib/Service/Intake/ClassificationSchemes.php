@@ -44,6 +44,7 @@ use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\ClassificationSchemesInterface;
 use OCA\Dossiq\Service\CaseDocuments\DeclaredClassificationLevels;
 use OCP\IAppConfig;
+use Override;
 
 /**
  * Which classification schemes resolve on this instance, and to what.
@@ -114,7 +115,7 @@ class ClassificationSchemes implements ClassificationSchemesInterface {
 	 *
 	 * @spec openspec/specs/semantic-case-intake/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function resolves(string $scheme): bool {
 		$name = trim($scheme);
 		if ($name === '') {
@@ -133,7 +134,7 @@ class ClassificationSchemes implements ClassificationSchemesInterface {
 	 *
 	 * @spec openspec/specs/semantic-case-intake/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function valuesOf(string $scheme): array {
 		$schemes = $this->schemes();
 		$name = trim($scheme);

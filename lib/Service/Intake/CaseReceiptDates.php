@@ -41,6 +41,7 @@ use OCA\Dossiq\Kernel\Contracts\CaseReceiptDatesInterface;
 use OCA\Dossiq\Service\CaseDateNormaliser;
 use OCA\Dossiq\Service\CaseTypeStore;
 use Throwable;
+use Override;
 
 /**
  * The fields a new case is missing for its receipt and start dates.
@@ -86,7 +87,7 @@ class CaseReceiptDates implements CaseReceiptDatesInterface {
 	 * @spec openspec/specs/burger-notifications/spec.md#requirement-dossiq-sets-the-receipt-and-start-dates-when-a-case-is-created-req-term-042
 	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-the-case-create-must-carry-its-term-fields
 	 */
-	#[\Override]
+	#[Override]
 	public function changesFor(array $case, string $termStartsAt = ''): array {
 		$day = $this->receiptDayOf(case: $case);
 		$changes = [];
@@ -129,7 +130,7 @@ class CaseReceiptDates implements CaseReceiptDatesInterface {
 	 *
 	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-the-case-create-must-carry-its-term-fields
 	 */
-	#[\Override]
+	#[Override]
 	public function startDateFor(array $case, string $termStartsAt): string {
 		return $this->startDayOf(receiptDay: $this->receiptDayOf(case: $case), termStartsAt: $termStartsAt);
 	}//end startDateFor()

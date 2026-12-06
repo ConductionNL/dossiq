@@ -39,6 +39,7 @@ use OCP\EventDispatcher\IEventListener;
 use OCP\IL10N;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Refuses the delete of a published or used case type, and removes the
@@ -89,7 +90,7 @@ class CaseTypeDeleteGuard implements IEventListener {
 	 *
 	 * @spec openspec/specs/case-types/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectDeletingEvent === false) {
 			return;

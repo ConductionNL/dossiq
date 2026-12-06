@@ -43,6 +43,7 @@ use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Maps stored grounds once per row, marked, idempotent and non-fatal.
@@ -108,7 +109,7 @@ class MapDisclosureRefusalGroundCodes implements IRepairStep {
 	 *
 	 * @spec openspec/specs/woo-refusal-grounds/spec.md#requirement-stored-codes-are-mapped-never-guessed-req-wrg-006
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): string {
 		return 'Map the Woo refusal grounds stored on assessments and decisions onto the settled list';
 	}//end getName()
@@ -122,7 +123,7 @@ class MapDisclosureRefusalGroundCodes implements IRepairStep {
 	 *
 	 * @spec openspec/specs/woo-refusal-grounds/spec.md#requirement-stored-codes-are-mapped-never-guessed-req-wrg-006
 	 */
-	#[\Override]
+	#[Override]
 	public function run(IOutput $output): void {
 		$target = $this->mappingTarget(output: $output);
 		if ($target === null) {

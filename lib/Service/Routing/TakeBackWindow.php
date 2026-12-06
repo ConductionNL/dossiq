@@ -45,6 +45,7 @@ use OCA\OpenRegister\Kernel\Contracts\TimerChange;
 use OCA\OpenRegister\Kernel\Contracts\TimerSubjectRef;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Arms and cancels the take-back timer of one routed case.
@@ -284,7 +285,7 @@ class TakeBackWindow implements TakeBackWindowInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-10-10-routing-by-weight-position-and-area/tasks.md
 	 */
-	#[\Override]
+	#[Override]
 	public function cancel(string $caseId, string $reason): string {
 		if ($caseId === '') {
 			return self::SKIPPED;

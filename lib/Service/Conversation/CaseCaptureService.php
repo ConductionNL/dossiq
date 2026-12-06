@@ -39,6 +39,7 @@ use OCA\Dossiq\Kernel\Contracts\CaseCaptureServiceInterface;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use RuntimeException;
+use Override;
 
 /**
  * Files a capture as a case document.
@@ -102,7 +103,7 @@ class CaseCaptureService implements CaseCaptureServiceInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function attachCapture(
 		string $caseId,
 		string $fileName,

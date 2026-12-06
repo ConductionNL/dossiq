@@ -38,6 +38,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\OCS\OCSBadRequestException;
+use Override;
 
 /**
  * Persists routing rules / agents and drives the routing engine.
@@ -74,7 +75,7 @@ class RoutingRuleService implements RoutingRuleServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-kcc-klantcontact-integratie/tasks.md#TASK-KCC-17
 	 */
-	#[\Override]
+	#[Override]
 	public function listRules(): array {
 		[$objectService, $register, $schema] = $this->resolve(schemaKey: 'routing_rule_schema');
 		$results = $objectService->findAll(['filters' => ['register' => (int)$register, 'schema' => (int)$schema]]);
@@ -92,7 +93,7 @@ class RoutingRuleService implements RoutingRuleServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-kcc-klantcontact-integratie/tasks.md#TASK-KCC-17
 	 */
-	#[\Override]
+	#[Override]
 	public function createRule(array $data): array {
 		$payload = $this->validateRule(data: $data);
 		[$objectService, $register, $schema] = $this->resolve(schemaKey: 'routing_rule_schema');
@@ -116,7 +117,7 @@ class RoutingRuleService implements RoutingRuleServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-kcc-klantcontact-integratie/tasks.md#TASK-KCC-17
 	 */
-	#[\Override]
+	#[Override]
 	public function updateRule(string $id, array $data): array {
 		$payload = $this->validateRule(data: $data);
 		[$objectService, $register, $schema] = $this->resolve(schemaKey: 'routing_rule_schema');
@@ -137,7 +138,7 @@ class RoutingRuleService implements RoutingRuleServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-kcc-klantcontact-integratie/tasks.md#TASK-KCC-17
 	 */
-	#[\Override]
+	#[Override]
 	public function deleteRule(string $id): void {
 		[$objectService, $register, $schema] = $this->resolve(schemaKey: 'routing_rule_schema');
 		$objectService->deleteObject(new ObjectDeletion(uuid: $id, target: new ObjectFindTarget(register: $register, schema: $schema)));
@@ -153,7 +154,7 @@ class RoutingRuleService implements RoutingRuleServiceInterface {
 	 *
 	 * @spec openspec/specs/kcc-routing/spec.md#requirement-routing-rules-evaluate-through-the-shared-decision-table-engine
 	 */
-	#[\Override]
+	#[Override]
 	public function route(array $contactMoment, ?\DateTimeImmutable $now = null): array {
 		$rules = $this->listRules();
 		$routing = $this->tableRouting->route(rules: $rules, contactMoment: $contactMoment, now: $now);

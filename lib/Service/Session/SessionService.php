@@ -85,7 +85,6 @@ class SessionService implements SessionServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-04-case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-a-case-type-declares-the-sessions-a-case-holds-req-css-1
 	 */
-	#[\Override]
 	public function sessionsFor(string $caseId): array {
 		$objectService = $this->reads()->objectService();
 		$register      = $this->settingsService->getConfigValue(key: 'register');
@@ -119,7 +118,6 @@ class SessionService implements SessionServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-04-case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-planning-a-session-keeps-the-inspection-floor-and-the-invitee-roles-req-css-2
 	 */
-	#[\Override]
 	public function schedule(
 		string $caseId,
 		string $sessionKey,
@@ -216,7 +214,6 @@ class SessionService implements SessionServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-04-case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-a-party-waives-only-a-session-declared-waivable-req-css-4
 	 */
-	#[\Override]
 	public function waive(
 		string $caseId,
 		string $sessionKey,
@@ -387,7 +384,6 @@ class SessionService implements SessionServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-04-case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-attendance-and-minutes-follow-the-session-definition-req-css-3
 	 */
-	#[\Override]
 	public function recordAttendance(string $sessionId, array $entries): array {
 		if ($entries === []) {
 			throw new InvalidArgumentException('Give at least one attendance entry.');
@@ -431,7 +427,6 @@ class SessionService implements SessionServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-04-case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-attendance-and-minutes-follow-the-session-definition-req-css-3
 	 */
-	#[\Override]
 	public function addMinutes(string $sessionId, array $payload): array {
 		$session = $this->loadSession(sessionId: $sessionId);
 		$this->assertDenialKept(session: $session, payload: $payload);

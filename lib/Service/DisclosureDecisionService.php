@@ -141,7 +141,6 @@ class DisclosureDecisionService implements DisclosureDecisionServiceInterface {
 	 * @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
-	#[\Override]
 	public function assembleDecision(string $caseId, array $decisionData = [], string $letter = ''): array {
 		// Guard: all documents must be assessed before a besluit can be created.
 		$this->assertAllDocumentsAssessed(caseId: $caseId);
@@ -230,7 +229,6 @@ class DisclosureDecisionService implements DisclosureDecisionServiceInterface {
 	 *
 	 * @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
 	 */
-	#[\Override]
 	public function unseenPages(string $caseId): array {
 		return ($this->pagesSeen?->unseenInCase(caseId: $caseId) ?? []);
 	}//end unseenPages()

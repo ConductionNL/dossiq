@@ -43,6 +43,7 @@ use OCP\IUserSession;
 use OCP\Notification\IManager as INotificationManager;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Resolves the background service account and runs job writes as it.
@@ -106,7 +107,7 @@ class BackgroundServiceAccount extends ServiceAccount {
 	 *
 	 * @spec openspec/specs/termijn-pause-extension/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	protected function configKey(): string {
 		return self::CONFIG_KEY;
 	}//end configKey()
@@ -118,7 +119,7 @@ class BackgroundServiceAccount extends ServiceAccount {
 	 *
 	 * @spec openspec/specs/termijn-pause-extension/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function group(): string {
 		return self::GROUP;
 	}//end group()
@@ -135,7 +136,7 @@ class BackgroundServiceAccount extends ServiceAccount {
 	 *
 	 * @spec openspec/specs/termijn-pause-extension/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	protected function refuse(string $userId, string $reason): never {
 		$this->logger->error(
 			'Dossiq: no usable background service account, the background jobs write nothing and send nothing',

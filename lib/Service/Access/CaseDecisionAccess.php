@@ -31,6 +31,7 @@ namespace OCA\Dossiq\Service\Access;
 use OCA\Dossiq\Kernel\Contracts\CaseDecisionAccessInterface;
 use OCA\Dossiq\Service\CaseTypeStore;
 use OCA\Dossiq\Service\SettingsService;
+use Override;
 
 /**
  * Who may change a decision on a case's object: a supervisor of every guarded case it belongs to.
@@ -77,7 +78,7 @@ class CaseDecisionAccess implements CaseDecisionAccessInterface {
 	 *
 	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-decision-on-a-cases-file-is-changed-by-its-decider-or-a-supervisor-of-that-case-req-cra-006
 	 */
-	#[\Override]
+	#[Override]
 	public function mayChange(string $objectUuid, string $userId): ?bool {
 		$guarded = false;
 		foreach ($this->casesOf(objectUuid: $objectUuid) as $case) {
@@ -113,7 +114,7 @@ class CaseDecisionAccess implements CaseDecisionAccessInterface {
 	 *
 	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-supervisor-of-the-case-sees-a-hidden-decision-on-its-file-req-cra-007
 	 */
-	#[\Override]
+	#[Override]
 	public function maySee(string $objectUuid, string $userId): bool {
 		return $this->mayChange(objectUuid: $objectUuid, userId: $userId) === true;
 	}//end maySee()

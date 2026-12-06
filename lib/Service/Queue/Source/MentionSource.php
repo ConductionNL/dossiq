@@ -28,6 +28,7 @@ use OCA\Dossiq\Service\Queue\MentionQueueRecords;
 use OCA\Dossiq\Service\Queue\QueueItem;
 use OCA\Dossiq\Service\Queue\QueueSource;
 use OCP\IL10N;
+use Override;
 
 /**
  * Open mentions of the reader.
@@ -58,7 +59,7 @@ class MentionSource implements QueueSource {
 	 *
 	 * @spec openspec/specs/add-work-queue/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function name(): string {
 		return 'mentions';
 	}//end name()
@@ -70,7 +71,7 @@ class MentionSource implements QueueSource {
 	 *
 	 * @spec openspec/specs/add-work-queue/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function label(): string {
 		return $this->l10n->t('You were mentioned');
 	}//end label()
@@ -82,7 +83,7 @@ class MentionSource implements QueueSource {
 	 *
 	 * @spec openspec/specs/my-work/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function closesWhen(): string {
 		return $this->l10n->t('A mention leaves once you have opened what you were mentioned in.');
 	}//end closesWhen()
@@ -94,7 +95,7 @@ class MentionSource implements QueueSource {
 	 *
 	 * @spec openspec/specs/add-work-queue/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function mechanisms(): array {
 		return [];
 	}//end mechanisms()
@@ -113,7 +114,7 @@ class MentionSource implements QueueSource {
 	 *
 	 * @spec openspec/specs/my-work/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function itemsFor(string $userId): array {
 		$items = [];
 		foreach ($this->records->openFor(userId: $userId) as $row) {

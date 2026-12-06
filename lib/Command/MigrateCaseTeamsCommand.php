@@ -39,6 +39,7 @@ use Symfony\Component\Console\Helper\Table;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
+use Override;
 
 /**
  * Run the team migration and list the cases it could not map.
@@ -67,7 +68,7 @@ class MigrateCaseTeamsCommand extends Command {
 	 *
 	 * @spec openspec/specs/role-routing-via-or-rbac/spec.md#requirement-existing-cases-move-to-the-group-their-role-names-req-team-03
 	 */
-	#[\Override]
+	#[Override]
 	protected function configure(): void {
 		$this->setName(name: 'dossiq:teams:migrate')
 			->setDescription(
@@ -91,7 +92,7 @@ class MigrateCaseTeamsCommand extends Command {
 	 *
 	 * @spec openspec/specs/role-routing-via-or-rbac/spec.md#requirement-existing-cases-move-to-the-group-their-role-names-req-team-03
 	 */
-	#[\Override]
+	#[Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$dryRun = (bool)$input->getOption('dry-run');
 		$report = $this->migration->run(apply: $dryRun === false);

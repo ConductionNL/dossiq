@@ -58,6 +58,7 @@ use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Removes the stored IMAP connection and its password.
@@ -118,7 +119,7 @@ class RetireImapCredentials implements IRepairStep {
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): string {
 		return 'Remove the stored mailbox and SMTP passwords now that Nextcloud Mail holds the account';
 	}//end getName()
@@ -132,7 +133,7 @@ class RetireImapCredentials implements IRepairStep {
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function run(IOutput $output): void {
 		$removed = 0;
 		foreach ([AppIdentity::APP_ID, self::OLD_APP_ID] as $appId) {

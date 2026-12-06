@@ -114,7 +114,6 @@ class RewriteRetiredFlowNodes implements IRepairStep {
 	 *
 	 * @spec openspec/specs/automatic-actions/spec.md
 	 */
-	#[\Override]
 	public function getName(): string {
 		return 'Rewrite Dossiq flows that still use a retired step type';
 	}//end getName()
@@ -128,7 +127,6 @@ class RewriteRetiredFlowNodes implements IRepairStep {
 	 *
 	 * @spec openspec/specs/automatic-actions/spec.md
 	 */
-	#[\Override]
 	public function run(IOutput $output): void {
 		$this->rewriteFlows(output: $output);
 		$this->reportRetiredActions(output: $output);

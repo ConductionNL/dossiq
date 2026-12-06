@@ -42,6 +42,7 @@ use OCA\Dossiq\Service\Transitions\ActionHandlerInterface;
 use OCA\Dossiq\Service\Transitions\ActionHandlerRegistry;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Reads, checks and runs the effects a task declared.
@@ -88,7 +89,7 @@ class TaskEffects implements TaskEffectsInterface {
 	 *
 	 * @spec openspec/specs/task-management/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function declaredOn(array $task): array {
 		return $this->typedEffects(effects: $this->rawEffects(task: $task));
 	}//end declaredOn()
@@ -191,7 +192,7 @@ class TaskEffects implements TaskEffectsInterface {
 	 *
 	 * @spec openspec/specs/task-management/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function run(array $effects, array $case, array $context): array {
 		if ($effects !== []) {
 			// Deprecated for one release (OpenRegister object-actions-declared-and-run

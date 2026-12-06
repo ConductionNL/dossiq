@@ -43,6 +43,7 @@ use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
+use Override;
 
 /**
  * Links in-flight contract/besluitvorming cases forward to decidesk Decisions.
@@ -97,7 +98,7 @@ class LinkInFlightContractDecisionsRepair implements IRepairStep {
 	 *
 	 * @spec openspec/specs/contract-decision-delegation/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): string {
 		return 'Link in-flight Dossiq contract/besluitvorming cases to decidesk Decisions';
 	}//end getName()
@@ -111,7 +112,7 @@ class LinkInFlightContractDecisionsRepair implements IRepairStep {
 	 *
 	 * @spec openspec/specs/contract-decision-delegation/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function run(IOutput $output): void {
 		$output->info('Linking in-flight contract/besluitvorming cases to decidesk Decisions...');
 

@@ -33,6 +33,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\AppFramework\Db\DoesNotExistException;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Writes one entry on OpenRegister's audit trail of each Woo case a throughput read covered.
@@ -91,7 +92,7 @@ class DisclosureReportReadLog implements DisclosureReportReadLogInterface {
 	 *
 	 * @spec openspec/specs/woo-review-reports/spec.md#requirement-throughput-per-reviewer-per-day-read-by-the-named-group-only-req-wrr-002
 	 */
-	#[\Override]
+	#[Override]
 	public function recordThroughputRead(string $readerId, array $scope, array $caseIds): array {
 		$caseIds = array_values(array_unique(array_filter($caseIds, static fn (string $id): bool => $id !== '')));
 		if ($caseIds === []) {

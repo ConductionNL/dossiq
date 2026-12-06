@@ -40,6 +40,7 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Syncs the bezwaartermijn timer on every save that moved its dates or switch.
@@ -84,7 +85,7 @@ class ObjectionPeriodArchiveTimerListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/archive/2026-11-21-termijnbewaking-op-engine-timers/tasks.md
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		try {
 			$saved = $this->timedChange(event: $event, schemaKey: ObjectionPeriodArchiveTriggerInterface::SCHEMA_CONFIG_KEY);

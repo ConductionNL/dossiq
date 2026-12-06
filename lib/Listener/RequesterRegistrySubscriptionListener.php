@@ -30,6 +30,7 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * When a case names a BRP person or KvK company as its requester, keep that
@@ -69,7 +70,7 @@ class RequesterRegistrySubscriptionListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/contacts-domain/tasks.md#4-the-contact-reference-on-a-contact-moment
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		try {
 			if (($event instanceof ObjectCreatedEvent) === true) {

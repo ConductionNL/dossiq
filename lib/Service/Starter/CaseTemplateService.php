@@ -27,6 +27,7 @@ namespace OCA\Dossiq\Service\Starter;
 use OCA\Dossiq\Kernel\Contracts\CaseTemplateServiceInterface;
 use OCA\Dossiq\Service\Support\CallerIdentity;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Saves a case as a template, and starts a case from one.
@@ -118,7 +119,7 @@ class CaseTemplateService implements CaseTemplateServiceInterface {
 	 *
 	 * @spec openspec/changes/starter-content-and-templates/specs/template-library/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function templates(string $caseTypeId = ''): ?array {
 		$filters = [self::PROPERTY => true];
 		if ($caseTypeId !== '') {
@@ -150,7 +151,7 @@ class CaseTemplateService implements CaseTemplateServiceInterface {
 	 *
 	 * @spec openspec/changes/starter-content-and-templates/specs/template-library/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function startFrom(string $templateId, array $overrides = []): array {
 		$overrides = array_diff_key($overrides, CallerIdentity::KEYS);
 		$template = $this->store->row(configKey: self::CASES, id: $templateId);

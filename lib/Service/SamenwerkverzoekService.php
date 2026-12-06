@@ -97,7 +97,6 @@ class SamenwerkverzoekService implements SamenwerkverzoekServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T05
 	 * @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end/specs/vth-admin-settings/spec.md#requirement-a-case-that-came-in-through-dso-can-be-forwarded-or-shared-from-the-case-req-vas-dso-01
 	 */
-	#[\Override]
 	public function initiateSamenwerking(
 		string $caseId,
 		string $aangezochtGezag,
@@ -168,7 +167,6 @@ class SamenwerkverzoekService implements SamenwerkverzoekServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T05
 	 */
-	#[\Override]
 	public function respondToSamenwerking(string $samenwerkId, bool $accept, string $advies): array {
 		$objectService = $this->getObjectService();
 
@@ -369,7 +367,6 @@ class SamenwerkverzoekService implements SamenwerkverzoekServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T05
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
-	#[\Override]
 	public function authorizeSamenwerkMutation(IUser $user): void {
 		try {
 			$groupManager = $this->container->get('OCP\IGroupManager');

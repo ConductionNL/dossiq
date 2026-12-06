@@ -31,6 +31,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service;
 
 use OCA\Dossiq\Kernel\Contracts\CaseTypeViewsInterface;
+use Override;
 
 /**
  * The view of the case list for one case type, and its menu entry.
@@ -84,7 +85,7 @@ final class CaseTypeViews implements CaseTypeViewsInterface {
 	 *
 	 * @spec openspec/changes/case-type-pins-are-views/specs/case-type-navigation/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function views(array $caseTypes): array {
 		$views = [];
 		foreach ($caseTypes as $caseType) {
@@ -119,7 +120,7 @@ final class CaseTypeViews implements CaseTypeViewsInterface {
 	 *
 	 * @spec openspec/specs/case-lists/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function declaredViews(): array {
 		$decoded = json_decode((string)file_get_contents(__DIR__ . '/../Settings/case-type-views.json'), true);
 		$views = [];
@@ -148,7 +149,7 @@ final class CaseTypeViews implements CaseTypeViewsInterface {
 	 *
 	 * @spec openspec/specs/case-lists/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function instanceViews(array $byIdentifier): array {
 		$views = [];
 		foreach ($this->declaredViews() as $view) {
@@ -183,7 +184,7 @@ final class CaseTypeViews implements CaseTypeViewsInterface {
 	 *
 	 * @spec openspec/changes/case-type-pins-are-views/specs/case-type-navigation/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function menuEntries(array $caseTypes): array {
 		return array_map(
 			function (array $caseType): array {

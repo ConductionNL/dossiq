@@ -145,7 +145,6 @@ class BeschikkingService implements BeschikkingServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T05
 	 * @spec openspec/specs/beschikking-generatie/spec.md
 	 */
-	#[\Override]
 	public function compose(string $caseId, ?string $templateId = null, array $overrides = []): array {
 		if ($caseId === '') {
 			throw new RuntimeException('zaakId_required');
@@ -261,7 +260,6 @@ class BeschikkingService implements BeschikkingServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T06
 	 */
-	#[\Override]
 	public function find(string $decisionId): ?array {
 		return $this->repository->find(decisionId: $decisionId);
 	}//end find()
@@ -280,7 +278,6 @@ class BeschikkingService implements BeschikkingServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T07
 	 * @spec openspec/specs/quality-gates/spec.md
 	 */
-	#[\Override]
 	public function akkoord(string $decisionId, string $approvedBy): array {
 		$decision = $this->repository->requireBeschikking(decisionId: $decisionId);
 		$current = (string)($decision['currentStatus'] ?? '');
@@ -371,7 +368,6 @@ class BeschikkingService implements BeschikkingServiceInterface {
 	 * @spec openspec/changes/signing-through-filinq/specs/libresign-besluit-signing/spec.md#requirement-a-document-is-signed-through-filinq
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
-	#[\Override]
 	public function onderteken(string $decisionId, string $tspProvider, string $signatory): array {
 		return $this->signatureRequest->request(decisionId: $decisionId, tspProvider: $tspProvider, signatory: $signatory);
 	}//end onderteken()
@@ -397,7 +393,6 @@ class BeschikkingService implements BeschikkingServiceInterface {
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-case-records-the-day-its-decision-was-sent-req-cap-001
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
-	#[\Override]
 	public function verzend(string $decisionId, string $actor): array {
 		return $this->sending->send(decisionId: $decisionId, actor: $actor);
 	}//end verzend()
@@ -414,7 +409,6 @@ class BeschikkingService implements BeschikkingServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T11
 	 */
-	#[\Override]
 	public function updateFields(string $decisionId, array $updates): array {
 		$decision = $this->repository->requireBeschikking(decisionId: $decisionId);
 
@@ -474,7 +468,6 @@ class BeschikkingService implements BeschikkingServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T10
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
-	#[\Override]
 	public function exportAuditPacket(string $decisionId): string {
 		return $this->archive->auditPacket(decisionId: $decisionId);
 	}//end exportAuditPacket()
@@ -512,7 +505,6 @@ class BeschikkingService implements BeschikkingServiceInterface {
 	 * @spec openspec/specs/beschikking-generatie/spec.md
 	 * @spec openspec/specs/numbered-document-series/spec.md
 	 */
-	#[\Override]
 	public function issueSuccessor(string $originalId, string $kind, array $overrides = [], ?string $templateId = null): array {
 		return $this->issue(
 			request: new SuccessorRequest(originalId: $originalId, kind: $kind, overrides: $overrides, templateId: $templateId)

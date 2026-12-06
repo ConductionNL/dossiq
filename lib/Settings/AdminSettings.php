@@ -33,6 +33,7 @@ use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\ServerVersion;
 use OCP\Settings\IDelegatedSettings;
+use Override;
 
 /**
  * Provides the admin settings form for the Dossiq application.
@@ -102,7 +103,7 @@ class AdminSettings implements IDelegatedSettings {
 	 * @spec openspec/specs/admin-settings/spec.md
 	 * @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end
 	 */
-	#[\Override]
+	#[Override]
 	public function getForm(): TemplateResponse {
 		$version = $this->appManager->getAppVersion(appId: AppIdentity::APP_ID);
 
@@ -183,7 +184,7 @@ class AdminSettings implements IDelegatedSettings {
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function getSection(): string {
 		return 'dossiq';
 	}//end getSection()
@@ -195,7 +196,7 @@ class AdminSettings implements IDelegatedSettings {
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function getPriority(): int {
 		return 10;
 	}//end getPriority()
@@ -207,7 +208,7 @@ class AdminSettings implements IDelegatedSettings {
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): ?string {
 		return null;
 	}//end getName()
@@ -223,7 +224,7 @@ class AdminSettings implements IDelegatedSettings {
 	 *
 	 * @spec openspec/changes/archive/2026-12-04-admin-settings-tabs/specs/admin-settings/spec.md#requirement-the-admin-page-is-one-delegated-settings-panel
 	 */
-	#[\Override]
+	#[Override]
 	public function getAuthorizedAppConfig(): array {
 		return [AppIdentity::APP_ID => self::MAIL_TAB_KEYS];
 	}//end getAuthorizedAppConfig()

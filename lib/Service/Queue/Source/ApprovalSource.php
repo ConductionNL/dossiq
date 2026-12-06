@@ -27,6 +27,7 @@ namespace OCA\Dossiq\Service\Queue\Source;
 use OCA\Dossiq\Service\Queue\QueueItem;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\IL10N;
+use Override;
 
 /**
  * Open advice requests addressed to the reader.
@@ -77,7 +78,7 @@ class ApprovalSource extends RegisterBackedSource {
 	 *
 	 * @spec openspec/specs/add-work-queue/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function name(): string {
 		return 'approvals';
 	}//end name()
@@ -89,7 +90,7 @@ class ApprovalSource extends RegisterBackedSource {
 	 *
 	 * @spec openspec/specs/add-work-queue/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function label(): string {
 		return $this->l10n->t('Waiting for your signature');
 	}//end label()
@@ -101,7 +102,7 @@ class ApprovalSource extends RegisterBackedSource {
 	 *
 	 * @spec openspec/specs/my-work/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function closesWhen(): string {
 		return $this->l10n->t('A request leaves when you sign it, or when it is withdrawn.');
 	}//end closesWhen()
@@ -113,7 +114,7 @@ class ApprovalSource extends RegisterBackedSource {
 	 *
 	 * @spec openspec/specs/add-work-queue/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function mechanisms(): array {
 		return [];
 	}//end mechanisms()
@@ -128,7 +129,7 @@ class ApprovalSource extends RegisterBackedSource {
 	 * @spec openspec/specs/my-work/spec.md
 	 * @spec openspec/changes/archive/2026-11-25-advice-and-consultation-on-the-case/specs/advice-management/spec.md#requirement-a-handler-asks-for-advice-from-the-case-req-adv-case-01
 	 */
-	#[\Override]
+	#[Override]
 	public function itemsFor(string $userId): array {
 		return $this->waitingItems(
 			schema: 'adviesAanvraag',

@@ -36,6 +36,7 @@ namespace OCA\Dossiq\Service\Email\Filters;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Service\Email\InboundMessage;
 use OCP\IAppConfig;
+use Override;
 
 /**
  * Refuses a message this app sent itself.
@@ -73,7 +74,7 @@ class OwnNotificationLoopFilter implements InboundMailFilter {
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function name(): string {
 		return self::NAME;
 	}//end name()
@@ -88,7 +89,7 @@ class OwnNotificationLoopFilter implements InboundMailFilter {
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function order(): int {
 		return 10;
 	}//end order()
@@ -102,7 +103,7 @@ class OwnNotificationLoopFilter implements InboundMailFilter {
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function decide(InboundMessage $message): FilterVerdict {
 		if ($message->hasHeader(name: self::NOTIFICATION_HEADER) === true) {
 			return new FilterVerdict(

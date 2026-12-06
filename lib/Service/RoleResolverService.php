@@ -44,6 +44,7 @@ use OCA\Dossiq\Service\Routing\RoutingStrategyMissingException;
 use OCA\Dossiq\Service\Routing\StrategyRegistry;
 use OCA\Dossiq\Service\Support\ObjectArray;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Central role-routing engine.
@@ -100,7 +101,7 @@ class RoleResolverService implements RoleResolverServiceInterface {
 	 *
 	 * @spec openspec/specs/role-based-step-routing/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function normaliseRule(array $entry): ?array {
 		$rule = $entry['routingRule'] ?? null;
 		if (is_array($rule) === true && isset($rule['strategy']) === true) {
@@ -156,7 +157,7 @@ class RoleResolverService implements RoleResolverServiceInterface {
 	 * @spec openspec/specs/role-based-step-routing/spec.md
 	 * @spec openspec/specs/quality-gates/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function resolve(array $rule, array $case): array {
 		$strategyName = $this->registeredStrategy(rule: $rule);
 		$caseId = (string)($case['id'] ?? ($case['uuid'] ?? ''));
@@ -354,7 +355,7 @@ class RoleResolverService implements RoleResolverServiceInterface {
 	 *
 	 * @spec openspec/specs/role-based-step-routing/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function invalidateCache(string $caseId): void {
 		$this->cache->forget(caseId: $caseId);
 	}//end invalidateCache()

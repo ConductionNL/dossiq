@@ -40,6 +40,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Lists, creates and deletes besluitinformatieobjecten.
@@ -84,7 +85,7 @@ class BrcDocumentLinkHandler implements BrcDocumentLinkHandlerInterface {
 	 *
 	 * @spec openspec/specs/zgw-business-rules-compliance/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function index(IRequest $request): JSONResponse {
 		$bio = $this->bioRequest(request: $request);
 		if ($bio instanceof JSONResponse) {
@@ -142,7 +143,7 @@ class BrcDocumentLinkHandler implements BrcDocumentLinkHandlerInterface {
 	 *
 	 * @spec openspec/specs/zgw-business-rules-compliance/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function create(IRequest $request): JSONResponse {
 		$bio = $this->bioRequest(request: $request);
 		if ($bio instanceof JSONResponse) {
@@ -269,7 +270,7 @@ class BrcDocumentLinkHandler implements BrcDocumentLinkHandlerInterface {
 	 *
 	 * @spec openspec/specs/zgw-business-rules-compliance/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function destroy(IRequest $request, string $uuid): JSONResponse {
 		$bio = $this->bioRequest(request: $request);
 		if ($bio instanceof JSONResponse) {

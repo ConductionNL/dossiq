@@ -41,6 +41,7 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Withdraws the statutory term a newly written one takes over from.
@@ -86,7 +87,7 @@ class OneStatutoryTermPerCaseListener implements IEventListener {
 	 * @spec openspec/specs/termijn-binding/spec.md
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		$entity = $this->createdTermInstance(event: $event);
 		if ($entity === null) {

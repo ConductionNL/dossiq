@@ -39,6 +39,7 @@ use DateTimeImmutable;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\CasePlanReviewInterface;
 use OCA\Dossiq\Service\Support\StoredArray;
+use Override;
 
 /**
  * Record a plan review, and answer whether a plan is due for one.
@@ -74,7 +75,7 @@ class CasePlanReview implements CasePlanReviewInterface {
 	 *
 	 * @spec openspec/specs/dossiq-sociaal-domein-jeugdwet/spec.md#requirement-a-plan-is-reviewed-and-the-review-is-recorded-req-cpn-03
 	 */
-	#[\Override]
+	#[Override]
 	public function isDue(array $plan, string $today = ''): bool {
 		$due = trim((string)($plan['reviewDate'] ?? ''));
 		if ($due === '') {
@@ -103,7 +104,7 @@ class CasePlanReview implements CasePlanReviewInterface {
 	 *
 	 * @spec openspec/specs/dossiq-sociaal-domein-jeugdwet/spec.md#requirement-a-plan-is-reviewed-and-the-review-is-recorded-req-cpn-03
 	 */
-	#[\Override]
+	#[Override]
 	public function record(
 		string $planId,
 		string $reviewedBy,

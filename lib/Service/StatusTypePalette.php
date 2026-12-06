@@ -29,6 +29,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service;
 
 use OCA\Dossiq\Kernel\Contracts\StatusTypePaletteInterface;
+use Override;
 
 /**
  * The board colour of each shipped status name, and what each shipped row held before.
@@ -250,7 +251,7 @@ final class StatusTypePalette implements StatusTypePaletteInterface {
 	 *
 	 * @spec openspec/specs/case-types/spec.md#requirement-a-shipped-status-takes-the-colour-its-boards-draw
 	 */
-	#[\Override]
+	#[Override]
 	public function recolour(array $row): ?string {
 		$target = $this->boardColourOf(row: $row);
 		$current = ($row['colour'] ?? null);

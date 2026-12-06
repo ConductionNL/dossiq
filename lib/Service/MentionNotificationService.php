@@ -38,6 +38,7 @@ use OCA\Dossiq\Service\Queue\MentionQueueRecords;
 use OCP\Notification\IManager;
 use OCP\Notification\INotification;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Service for sending Nextcloud notifications for note `@mention`s.
@@ -71,7 +72,7 @@ class MentionNotificationService implements MentionNotificationServiceInterface 
 	 *
 	 * @spec openspec/specs/ncvue-w2-leaves-adoption/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function notifyMention(
 		string $actorUserId,
 		string $actorDisplayName,

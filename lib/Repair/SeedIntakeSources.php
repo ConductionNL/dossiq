@@ -44,6 +44,7 @@ use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Seeds dossiq's intake channels into OpenRegister's intake-sources register.
@@ -75,7 +76,7 @@ class SeedIntakeSources implements IRepairStep {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): string {
 		return 'Seed dossiq intake channels into the OpenRegister intake-sources register';
 	}//end getName()
@@ -89,7 +90,7 @@ class SeedIntakeSources implements IRepairStep {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function run(IOutput $output): void {
 		if ($this->settingsService->isOpenRegisterAvailable() === false) {
 			$output->warning('OpenRegister is not installed or enabled. Skipping the intake-source seed.');
