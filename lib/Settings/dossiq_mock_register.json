@@ -2530,7 +2530,7 @@
           }
         },
         "icon": "FolderAccountOutline",
-        "version": "1.13.0",
+        "version": "1.13.1",
         "x-schema-org": "schema:Project",
         "x-zgw-equivalent": "Zaak",
         "x-openregister-archival": {
@@ -2624,7 +2624,45 @@
               "from": "caseType",
               "field": "initialStatus"
             },
-            "provider": "OCA\\Dossiq\\Lifecycle\\CaseActionProvider"
+            "edges": {
+              "schema": "workflowTemplate",
+              "pin": "workflowTemplate",
+              "match": {
+                "caseType": "caseType",
+                "variant": "variant"
+              },
+              "matchIfEmpty": {
+                "variant": "standaard"
+              },
+              "where": {
+                "isActive": true
+              },
+              "list": "transitions",
+              "keys": {
+                "id": "id",
+                "from": "fromStatus",
+                "to": "toStatus",
+                "label": "label"
+              },
+              "defaults": {
+                "requires": "OCA\\Dossiq\\Lifecycle\\CaseEdgeGuard",
+                "actions": [
+                  {
+                    "action": "OCA\\Dossiq\\Lifecycle\\CaseMoveStamp"
+                  }
+                ],
+                "inputs": [
+                  {
+                    "field": "resultType",
+                    "required": false
+                  },
+                  {
+                    "field": "moveComment",
+                    "required": false
+                  }
+                ]
+              }
+            }
           },
           "objectNameField": "title",
           "objectDescriptionField": "description",
