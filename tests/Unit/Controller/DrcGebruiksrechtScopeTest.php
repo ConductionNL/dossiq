@@ -43,6 +43,7 @@ use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
 use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
+use OCA\Dossiq\Tests\Support\DrcControllers;
 
 /**
  * OpenRegister's search path, with the int cast that loses a slug.
@@ -269,7 +270,7 @@ final class DrcGebruiksrechtScopeTest extends TestCase {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
-		return new DrcController(
+		return DrcControllers::documents(
 			appName: 'dossiq',
 			request: $this->createMock(IRequest::class),
 			zgwService: $zgwService,

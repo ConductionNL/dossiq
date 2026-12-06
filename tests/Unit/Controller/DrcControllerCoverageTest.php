@@ -50,6 +50,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
+use OCA\Dossiq\Tests\Support\DrcControllers;
 
 /**
  * The OpenRegister ObjectService surface DrcController calls, without a lock system.
@@ -326,7 +327,7 @@ class DrcControllerCoverageTest extends TestCase {
 	 * @return DrcController
 	 */
 	private function controller(ZgwService $zgw, array $params = []): DrcController {
-		return new DrcController(...$this->controllerArgs(zgw: $zgw, params: $params));
+		return DrcControllers::documents(...$this->controllerArgs(zgw: $zgw, params: $params));
 	}//end controller()
 
 	/**
@@ -338,7 +339,7 @@ class DrcControllerCoverageTest extends TestCase {
 	 * @return DrcFileController
 	 */
 	private function files(ZgwService $zgw, array $params = []): DrcFileController {
-		return new DrcFileController(...$this->controllerArgs(zgw: $zgw, params: $params));
+		return DrcControllers::files(...$this->controllerArgs(zgw: $zgw, params: $params));
 	}//end files()
 
 	/**

@@ -43,6 +43,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\UnlockRequest;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
+use OCA\Dossiq\Tests\Support\DrcControllers;
 
 /**
  * The OpenRegister ObjectService surface these paths call, without a lock system.
@@ -143,7 +144,7 @@ class DrcFlatListAuditAndLockFallbackTest extends TestCase {
 	 * @return DrcController
 	 */
 	private function controller(array $params=[]): DrcController {
-		return new DrcController(...$this->controllerArgs(params: $params));
+		return DrcControllers::documents(...$this->controllerArgs(params: $params));
 	}//end controller()
 
 	/**
@@ -152,7 +153,7 @@ class DrcFlatListAuditAndLockFallbackTest extends TestCase {
 	 * @return DrcFileController
 	 */
 	private function files(): DrcFileController {
-		return new DrcFileController(...$this->controllerArgs(params: []));
+		return DrcControllers::files(...$this->controllerArgs(params: []));
 	}//end files()
 
 	/**
