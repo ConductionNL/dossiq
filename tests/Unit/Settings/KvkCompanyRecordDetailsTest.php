@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/company-record-details/proposal.md
+ * @spec openspec/specs/kvk-register/spec.md#requirement-the-company-record-keeps-the-facts-a-portal-shows-of-it
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use PHPUnit\Framework\TestCase;
  * OpenRegister's magic tables drop an undeclared property on save without an error, so a key the
  * schema does not declare would be lost silently.
  *
- * @spec openspec/changes/company-record-details/proposal.md
+ * @spec openspec/specs/kvk-register/spec.md#requirement-the-company-record-keeps-the-facts-a-portal-shows-of-it
  */
 class KvkCompanyRecordDetailsTest extends TestCase {
 
@@ -95,6 +95,9 @@ class KvkCompanyRecordDetailsTest extends TestCase {
 		self::assertSame(expected: 'HR-2026-0431', actual: $data['pendingChange']['caseReference']);
 		self::assertSame(expected: 'www.degoudenkorst.example', actual: $data['contactDetails']['website']);
 		self::assertSame(expected: '{{datetime:0 09:14}}', actual: $data['lastChangedAt']);
+		self::assertSame(expected: '{{date:-5}}', actual: $data['incorporatedOn']);
+		self::assertSame(expected: '{{date:-3}}', actual: $data['registeredOn']);
+		self::assertSame(expected: 3, actual: $data['employees']);
 		self::assertSame(expected: ['10.71', '47.24', '47.81'], actual: array_column($data['activityCodes'], 'code'));
 		self::assertCount(expectedCount: 1, haystack: $data['establishments']);
 		self::assertSame(expected: 'Nee, dit is ook je winkeladres', actual: $data['establishments'][0]['addressShielding']);
