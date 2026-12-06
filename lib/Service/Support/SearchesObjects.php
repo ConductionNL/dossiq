@@ -106,21 +106,10 @@ trait SearchesObjects {
 	 *
 	 * @spec openspec/specs/security-hardening/spec.md#requirement-a-citizen-lookup-answers-only-the-fields-the-caller-may-read-req-sec-cl-1
 	 */
-	protected function searchObjectsAsArraysPastReadRules(
-		object $objectService,
-		int|string $register,
-		int|string $schema,
-		array $filters = [],
-	): array {
-		return $this->searchObjectsWithin(
-			search: new ObjectSearch(
-				objectService: $objectService,
-				register: $register,
-				schema: $schema,
-				filters: $filters,
-				scope: ['_rbac' => false]
-			)
-		);
+	protected function searchObjectsAsArraysPastReadRules(object $objectService, int|string $register, int|string $schema, array $filters = []): array {
+		$search = new ObjectSearch(objectService: $objectService, register: $register, schema: $schema, filters: $filters, scope: ['_rbac' => false]);
+
+		return $this->searchObjectsWithin(search: $search);
 	}//end searchObjectsAsArraysPastReadRules()
 
 	/**
