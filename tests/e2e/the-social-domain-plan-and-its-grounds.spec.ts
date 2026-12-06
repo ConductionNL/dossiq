@@ -35,9 +35,11 @@
 import { expect, test } from '@playwright/test'
 import {
 	createObject,
+	ensureCaseType,
 	getRequestToken,
 	objectId,
 	RUN_PREFIX,
+	seedCase,
 } from './helpers/fixtures.ts'
 
 /** The household this whole spec is about. */
@@ -73,9 +75,19 @@ test.describe('The family plan, and the ground a cross-domain lookup runs on', (
 		})
 		const token = await getRequestToken(api)
 
+		// A plan write needs the right to change the plan's case
+		// (FamilyPlanAccess), so the plan points at a real case this run owns,
+		// not at a made-up id no case check can answer.
+		const caseType = await ensureCaseType(api, token)
+		const planCase = objectId(
+			await seedCase(api, token, {
+				title: `${RUN_PREFIX} family plan case`,
+				caseType: caseType.id,
+			}),
+		)
 		planId = objectId(
 			await createObject(api, token, 'gezinsplan', {
-				caseId: `${RUN_PREFIX}-case`,
+				caseId: planCase,
 				preparedBy: 'admin',
 				// Last month, so the plan is stale and says so.
 				reviewDate: YESTERDAY,
