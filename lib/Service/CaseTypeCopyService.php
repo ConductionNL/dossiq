@@ -329,7 +329,7 @@ class CaseTypeCopyService implements CaseTypeCopyServiceInterface {
 	private function carryChildren(CaseTypeDerivation $derivation, array $created): array {
 		$newCaseTypeId = (string)$created['id'];
 		$statusMap = $this->copyEveryChild(derivation: $derivation, newCaseTypeId: $newCaseTypeId);
-		$templateMap = $this->copyTemplates(derivation: $derivation, newCaseTypeId: $newCaseTypeId);
+		$templateMap = $this->copyTemplates(derivation: $derivation, newCaseTypeId: $newCaseTypeId, statusMap: $statusMap);
 
 		$target = $derivation->target;
 		$created = $this->references->repoint(
@@ -412,12 +412,18 @@ class CaseTypeCopyService implements CaseTypeCopyServiceInterface {
 	/**
 	 * Copy the workflow templates for a version; a duplicate carries none.
 	 *
-	 * @param CaseTypeDerivation $derivation    The source case type.
-	 * @param string             $newCaseTypeId The new case type's id.
+	 * A template's moves name statuses by id, so a copied template is pointed
+	 * at the new version's own statuses (see saveChild()).
+	 *
+	 * @param CaseTypeDerivation    $derivation    The source case type.
+	 * @param string                $newCaseTypeId The new case type's id.
+	 * @param array<string, string> $statusMap     Old status id to new status id.
 	 *
 	 * @return array<string, string> Old template id to new template id.
+	 *
+	 * @spec openspec/specs/zaaktype-versioning/spec.md#requirement-a-new-version-carries-the-workflow-of-the-version-it-succeeds-req-zv-07
 	 */
-	private function copyTemplates(CaseTypeDerivation $derivation, string $newCaseTypeId): array {
+	private function copyTemplates(CaseTypeDerivation $derivation, string $newCaseTypeId, array $statusMap): array {
 		if ($derivation->asVersion !== true) {
 			return [];
 		}
@@ -427,7 +433,8 @@ class CaseTypeCopyService implements CaseTypeCopyServiceInterface {
 			copy: new CaseTypeChildCopy(
 				target: $derivation->target,
 				configKey: self::WORKFLOW_TEMPLATE_CONFIG_KEY,
-				newCaseTypeId: $newCaseTypeId
+				newCaseTypeId: $newCaseTypeId,
+				statusMap: $statusMap
 			)
 		);
 	}//end copyTemplates()
@@ -478,9 +485,54 @@ class CaseTypeCopyService implements CaseTypeCopyServiceInterface {
 	private function saveChild(CaseTypeChildCopy $copy, array $child): mixed {
 		$payload = $this->stripIdentity(data: $child);
 		$payload['caseType'] = $copy->newCaseTypeId;
+		$payload = $this->transitionsOnNewStatuses(payload: $payload, statusMap: $copy->statusMap);
 
 		return $copy->target->save(payload: $payload);
 	}//end saveChild()
+
+	/**
+	 * A workflow template's moves, pointed at the new version's statuses and stored as the JSON string the schema holds.
+	 *
+	 * The read answers `transitions` decoded, and the schema stores a string,
+	 * so a template copied as read was refused ("should be type 'string or
+	 * null' but is 'array'") and the new version carried no lifecycle. Its
+	 * moves also named the old version's statuses. A status the map does not
+	 * know (a wildcard, a status of another type) is kept as it is.
+	 *
+	 * @param array<string, mixed>  $payload   The child payload.
+	 * @param array<string, string> $statusMap Old status id to new status id.
+	 *
+	 * @return array<string, mixed> The payload, its transitions re-encoded when it has any.
+	 *
+	 * @spec openspec/specs/zaaktype-versioning/spec.md#requirement-a-new-version-carries-the-workflow-of-the-version-it-succeeds-req-zv-07
+	 */
+	private function transitionsOnNewStatuses(array $payload, array $statusMap): array {
+		$transitions = ($payload['transitions'] ?? null);
+		if (is_string($transitions) === true) {
+			$transitions = json_decode($transitions, true);
+		}
+
+		if (is_array($transitions) === false) {
+			return $payload;
+		}
+
+		foreach ($transitions as $index => $transition) {
+			if (is_array($transition) === false) {
+				continue;
+			}
+
+			foreach (['fromStatus', 'toStatus'] as $end) {
+				$status = ($transition[$end] ?? null);
+				if (is_string($status) === true && isset($statusMap[$status]) === true) {
+					$transitions[$index][$end] = $statusMap[$status];
+				}
+			}
+		}
+
+		$payload['transitions'] = json_encode($transitions);
+
+		return $payload;
+	}//end transitionsOnNewStatuses()
 
 	/**
 	 * Log a child that could not be copied and record it as not carried.

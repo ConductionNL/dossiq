@@ -164,7 +164,7 @@ async function seedParentWithSubCase(
 async function seedParentWithChildren(options: {
 	children: Array<Record<string, unknown>>
 	title?: string
-}): Promise<{ parentId: string; children: any[]; statusName: string }> {
+}): Promise<{ parentId: string; children: any[]; statusNames: string[] }> {
 	const api = await request.newContext({ storageState: STORAGE_STATE })
 	try {
 		const token = await getRequestToken(api)
@@ -193,10 +193,19 @@ async function seedParentWithChildren(options: {
 			})
 			children.push(await showObject(api, 'case', objectId(created)))
 		}
-		const status = children.length > 0
-			? await showObject(api, 'statusType', String(children[0].status ?? ''))
-			: null
-		return { parentId, children, statusName: String(status?.name ?? '') }
+		// The page prints the status in the reader's language (the stored
+		// 'Ontvangen' reads 'Received' in English), so both spellings count.
+		const statusNames: string[] = []
+		if (children.length > 0) {
+			const statusId = String(children[0].status ?? '')
+			statusNames.push(String((await showObject(api, 'statusType', statusId)).name ?? ''))
+			const english = await api.get(
+				`/index.php/apps/openregister/api/objects/dossiq/statusType/${statusId}`,
+				{ headers: { 'OCS-APIRequest': 'true', 'Accept-Language': 'en' } },
+			)
+			statusNames.push(String((await english.json().catch(() => ({})))?.name ?? ''))
+		}
+		return { parentId, children, statusNames: statusNames.filter((name) => name !== '') }
 	} finally {
 		await api.dispose()
 	}
@@ -487,7 +496,7 @@ test.describe('Sub-cases list + create (deelzaak-support REQ — section / creat
 		// fields because it cannot be: it is read-only and materialised from
 		// `startDate`, so the fixture reads the stored row back and this test
 		// asserts the value the server computed.
-		const { parentId, children, statusName } = await seedParentWithChildren({
+		const { parentId, children, statusNames } = await seedParentWithChildren({
 			children: [{ assignee: SUB_CASE_ASSIGNEE, startDate: '2026-09-01' }],
 		})
 		const child = children[0]
@@ -551,7 +560,7 @@ test.describe('Sub-cases list + create (deelzaak-support REQ — section / creat
 			'the row must carry the status the sub-case was seeded with',
 		).toContainText(
 			new RegExp(
-				`${escapeForRegExp(String(child.status))}|${escapeForRegExp(statusName)}`,
+				[String(child.status), ...statusNames].map(escapeForRegExp).join('|'),
 			),
 		)
 
