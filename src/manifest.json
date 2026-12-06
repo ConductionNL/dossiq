@@ -3508,7 +3508,7 @@
 						"id": "case-terms",
 						"type": "data",
 						"title": "Terms and payment",
-						"_note": "The statutory block: what the law gives you for this case, and what happens to the file afterwards. Every field here already existed on the schema and every one of them carried `visible: false`, which drops a property from every schema-driven surface at once, so the fields were declared and unreadable rather than merely unplaced. `statutoryTerm` is the type's processing deadline copied onto the case: the design asked for `extend` plus the include path `caseType.processingDeadline`, but a data widget builds its fields from the schema's OWN properties, so a dotted include matches nothing and renders nothing, and the stat-caption fallback interpolates only an endpoint payload. `hideEmpty` stays off on purpose: a case with no statutory term must show the row empty, because an absent term is itself the thing a handler is looking for. THE ARCHIVAL HALF MOVED OUT of this widget and no longer has a card of its own. `archiveNomination`, `archiveActionDate` and `archiveStatus` are still written on the case for its ZGW consumers, but they are read from `@self._retention`, the one place any app can ask an object what happens to it and when, and they surface in the object metadata panel under its Archiving category alongside every other `@self` fact. A data widget cannot bind that, because it builds its fields from the schema's own properties and reads them off the top level of the record. The separate `case-archival` card that briefly held them is gone: it duplicated a category the metadata panel already groups, and it spent five rows of the right column saying what the panel says in five.",
+						"_note": "The statutory block: what the law gives you for this case, and what happens to the file afterwards. Every field here already existed on the schema and every one of them carried `visible: false`, which drops a property from every schema-driven surface at once, so the fields were declared and unreadable rather than merely unplaced. `statutoryTerm` is the type's processing deadline copied onto the case: the design asked for `extend` plus the include path `caseType.processingDeadline`, but a data widget builds its fields from the schema's OWN properties, so a dotted include matches nothing and renders nothing, and the stat-caption fallback interpolates only an endpoint payload. `hideEmpty` stays off on purpose: a case with no statutory term must show the row empty, because an absent term is itself the thing a handler is looking for. THE ARCHIVAL HALF MOVED OUT of this widget and no longer has a card of its own. `archiveNomination`, `archiveActionDate` and `archiveStatus` are still written on the case for its ZGW consumers, but they are read from `@self._retention`, the one place any app can ask an object what happens to it and when, and they surface in the object metadata panel under its Archiving category alongside every other `@self` fact. A data widget cannot bind that, because it builds its fields from the schema's own properties and reads them off the top level of the record. The separate `case-archival` card that briefly held them is gone: it duplicated a category the metadata panel already groups, and it spent five rows of the right column saying what the panel says in five. THE ORDER IS PINNED by `order` overrides: `include` only filters, and the library sorts fields by `order`, then alphabetically, so Contract came first and the statutory term and legal basis folded under 'Show all 7 fields' in a three-row cell. The cell is six rows, the height of `cmmn-case-plan` beside it, so the seven fields fit and the three rows under the old cell are no longer empty.",
 						"content": {
 							"title": "Terms and payment",
 							"columns": 2,
@@ -3525,8 +3525,15 @@
 							"overrides": {
 								"statutoryTerm": {
 									"readOnly": false,
-									"editable": false
-								}
+									"editable": false,
+									"order": 1
+								},
+								"legalBasis": { "order": 2 },
+								"paymentState": { "order": 3 },
+								"paymentStateCheckedAt": { "order": 4 },
+								"contract": { "order": 5 },
+								"paymentIndication": { "order": 6 },
+								"lastPaymentDate": { "order": 7 }
 							}
 						}
 					},
@@ -6453,7 +6460,7 @@
 						"gridX": 0,
 						"gridY": 13,
 						"gridWidth": 4,
-						"gridHeight": 3,
+						"gridHeight": 6,
 						"showTitle": true
 					},
 					{
