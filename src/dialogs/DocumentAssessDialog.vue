@@ -24,7 +24,7 @@
 	@spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('dossiq', 'Assess documents')"
 		size="large"
 		data-testid="document-assess-dialog"
@@ -198,16 +198,16 @@
 				{{ busy ? t('dossiq', 'Saving…') : t('dossiq', 'Save assessment') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { emit } from '@nextcloud/event-bus'
 import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import NcButton from '@nextcloud/vue/components/NcButton'
-import NcDialog from '@nextcloud/vue/components/NcDialog'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
 import PagedDocumentViewer from '../components/review/PagedDocumentViewer.vue'
 import { caseDialogTokenAware } from '../mixins/caseDialog.js'
@@ -253,7 +253,7 @@ export default {
 
 	components: {
 		NcButton,
-		NcDialog,
+		CnDialog,
 		NcSelect,
 		PagedDocumentViewer,
 	},

@@ -62,6 +62,11 @@ const stubs = {
 		template:
 			'<div><button data-testid="stub-dialog-closing" @click="$emit(\'closing\')" /><slot /><slot name="actions" /></div>',
 	},
+	CnDialog: {
+		emits: ['closing'],
+		template:
+			'<div><button data-testid="stub-dialog-closing" @click="$emit(\'closing\')" /><slot /><slot name="actions" /></div>',
+	},
 	NcButton: {
 		props: ['disabled'],
 		emits: ['click'],

@@ -31,6 +31,7 @@ vi.mock('@nextcloud/vue', () => ({
 	},
 	NcNoteCard: { name: 'NcNoteCard', props: ['type'], template: '<div :class="\'note-\' + type"><slot /></div>' },
 }))
+vi.mock('@conduction/nextcloud-vue', async (importOriginal) => ({ ...(await importOriginal()), CnDialog: { ...(await import('@nextcloud/vue')).NcDialog, name: 'CnDialog' } }))
 
 const { default: RedactionAssistDialog } = await import('../../src/dialogs/RedactionAssistDialog.vue')
 
