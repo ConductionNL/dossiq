@@ -214,6 +214,8 @@ OC.L10N.register(
         "_{applied} of {total} case changed_::_{applied} of {total} cases changed_": ["{applied} van {total} zaak gewijzigd","{applied} van {total} zaken gewijzigd"],
         "_{count} case moved without all of its automatic actions. Its status record shows which._::_{count} cases moved without all of their automatic actions. Their status records show which._": ["{count} zaak is verplaatst, maar niet al haar automatische acties zijn uitgevoerd. De statusregistratie laat zien welke.","{count} zaken zijn verplaatst, maar niet al hun automatische acties zijn uitgevoerd. De statusregistraties laten zien welke."],
         "_{count} case selected · see first what changes_::_{count} cases selected · see first what changes_": ["{count} zaak geselecteerd · eerst zien wat er verandert","{count} zaken geselecteerd · eerst zien wat er verandert"],
+        "_{count} case_::_{count} cases_": ["{count} zaak","{count} zaken"],
+        "_{count} document_::_{count} documents_": ["{count} document","{count} documenten"],
         "_{count} field added to the case type._::_{count} fields added to the case type._": ["{count} veld toegevoegd aan het zaaktype.","{count} velden toegevoegd aan het zaaktype."],
         "_{count} open case_::_{count} open cases_": ["{count} open zaak","{count} open zaken"],
         "_{count} working day in this status_::_{count} working days in this status_": ["{count} werkdag in deze status","{count} werkdagen in deze status"],

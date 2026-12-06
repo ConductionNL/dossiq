@@ -9,7 +9,7 @@
  *
  * @spec openspec/specs/admin-settings/spec.md
  */
-import { getCanonicalLocale, translate as t } from '@nextcloud/l10n'
+import { getCanonicalLocale, translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { SEARCH_INDEX_COMMAND } from '../services/searchIndexApi.js'
 
 /**
@@ -71,10 +71,10 @@ export function durationText(seconds) {
 export function indexedText(indexed) {
 	const parts = []
 	if (indexed && Number.isFinite(Number(indexed.case))) {
-		parts.push(t('dossiq', '{count} cases', { count: formatCount(indexed.case) }))
+		parts.push(n('dossiq', '{count} case', '{count} cases', Number(indexed.case), { count: formatCount(indexed.case) }))
 	}
 	if (indexed && Number.isFinite(Number(indexed.document))) {
-		parts.push(t('dossiq', '{count} documents', { count: formatCount(indexed.document) }))
+		parts.push(n('dossiq', '{count} document', '{count} documents', Number(indexed.document), { count: formatCount(indexed.document) }))
 	}
 	return parts.length > 0 ? parts.join(', ') : t('dossiq', 'nothing yet')
 }

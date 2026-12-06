@@ -55,6 +55,8 @@ OC.L10N.register(
         "_{applied} of {total} case changed_::_{applied} of {total} cases changed_": ["{applied} of {total} case changed","{applied} of {total} cases changed"],
         "_{count} case moved without all of its automatic actions. Its status record shows which._::_{count} cases moved without all of their automatic actions. Their status records show which._": ["{count} case moved without all of its automatic actions. Its status record shows which.","{count} cases moved without all of their automatic actions. Their status records show which."],
         "_{count} case selected · see first what changes_::_{count} cases selected · see first what changes_": ["{count} case selected · see first what changes","{count} cases selected · see first what changes"],
+        "_{count} case_::_{count} cases_": ["{count} case","{count} cases"],
+        "_{count} document_::_{count} documents_": ["{count} document","{count} documents"],
         "_{count} field added to the case type._::_{count} fields added to the case type._": ["{count} field added to the case type.","{count} fields added to the case type."],
         "_{count} open case_::_{count} open cases_": ["{count} open case","{count} open cases"],
         "_{count} working day in this status_::_{count} working days in this status_": ["{count} working day in this status","{count} working days in this status"],

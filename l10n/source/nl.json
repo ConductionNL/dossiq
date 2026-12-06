@@ -372,6 +372,14 @@
             "{count} zaak geselecteerd · eerst zien wat er verandert",
             "{count} zaken geselecteerd · eerst zien wat er verandert"
         ],
+        "_{count} case_::_{count} cases_": [
+            "{count} zaak",
+            "{count} zaken"
+        ],
+        "_{count} document_::_{count} documents_": [
+            "{count} document",
+            "{count} documenten"
+        ],
         "_{count} field added to the case type._::_{count} fields added to the case type._": [
             "{count} veld toegevoegd aan het zaaktype.",
             "{count} velden toegevoegd aan het zaaktype."
