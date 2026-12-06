@@ -187,7 +187,7 @@ class PayoutReader implements PayoutReaderInterface {
 			'payableId' => (string)($payout['payableId'] ?? ''),
 			'penaltyPaymentCalculation' => (string)($payout['correlationId'] ?? ''),
 			'reference' => (string)($payout['reference'] ?? ''),
-			'amount' => (int)round(((float)($payout['amount'] ?? 0)) * 100),
+			'amount' => (int)round(((float)($payout['amount'] ?? 0)) * 100.0),
 			'status' => $status,
 			'actualPaymentDate' => (string)($payout['paidOn'] ?? ''),
 			'betalingsreferentie' => (string)($payout['bankReference'] ?? ''),

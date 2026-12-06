@@ -194,7 +194,7 @@ class MilestoneService implements MilestoneServiceInterface {
 			}
 		}
 
-		$percentage = (int)round(($reached / $total) * 100);
+		$percentage = (int)round(($reached / $total) * 100.0);
 
 		return [
 			'milestones' => $milestones,

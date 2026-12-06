@@ -342,7 +342,7 @@ class SupervisionPlannedMap {
 		$dLng = deg2rad($lng2 - $lng1);
 		$a    = (sin($dLat / 2) ** 2) + (cos(deg2rad($lat1)) * cos(deg2rad($lat2)) * (sin($dLng / 2) ** 2));
 
-		return 6371.0 * 2 * atan2(sqrt($a), sqrt(1 - $a));
+		return 6371.0 * 2.0 * atan2(sqrt($a), sqrt(1.0 - $a));
 	}//end kilometres()
 
 	/**

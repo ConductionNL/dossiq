@@ -240,7 +240,7 @@ class DeadlineReportingService implements DeadlineReportingServiceInterface {
 				'year' => (int)$year,
 				'decided' => $decided,
 				'withinTerm' => $met,
-				'share' => (int)round(($met / $decided) * 100),
+				'share' => (int)round(($met / $decided) * 100.0),
 			],
 		];
 	}//end quarterSummary()

@@ -196,7 +196,7 @@ class ReportViews {
 
 		$rework = 0.0;
 		if ($transitions > 0) {
-			$rework = (round(($weighted / $transitions) * 10) / 10);
+			$rework = (round(($weighted / $transitions) * 10.0) / 10.0);
 		}
 
 		return ['totalCases' => $totalCases, 'rework' => $rework];

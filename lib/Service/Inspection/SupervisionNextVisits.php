@@ -82,7 +82,7 @@ final class SupervisionNextVisits {
 			return [];
 		}
 
-		$interval = max(1, (int)round(12 / $visitsPerYear));
+		$interval = max(1, (int)round(12.0 / $visitsPerYear));
 		if ($interval < 12) {
 			return $this->perMonth(objects: $objects, interval: $interval, today: $today);
 		}

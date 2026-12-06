@@ -173,7 +173,7 @@ class ConnectionTestService implements ConnectionTestServiceInterface {
 	 * @return array<string, mixed> The answer, timed.
 	 */
 	private static function timed(array $result, float $started): array {
-		$result['responseTimeMs'] = (int)round(((microtime(true) - $started) * 1000));
+		$result['responseTimeMs'] = (int)round(((microtime(true) - $started) * 1000.0));
 		$result['measuredAt'] = gmdate('c');
 
 		return $result;

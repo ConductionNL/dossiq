@@ -438,6 +438,6 @@ class ProcessingTimeCalculator {
 			return null;
 		}
 
-		return (int)round(($part / $whole) * 100);
+		return (int)round(($part / $whole) * 100.0);
 	}//end percent()
 }//end class

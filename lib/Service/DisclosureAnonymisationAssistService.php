@@ -189,7 +189,7 @@ class DisclosureAnonymisationAssistService implements AnonymisationAssistService
 			ruleSpans: $ruleSpans,
 			ask: ['text' => $text, 'context' => $this->documentContext(documentRef: $request->documentRef)]
 		);
-		$request->responseTimeMs = (int)((microtime(true) - $startTime) * 1000);
+		$request->responseTimeMs = (int)((microtime(true) - $startTime) * 1000.0);
 		$request->textLength = strlen($text);
 		$request->ruleSpanCount = count($ruleSpans);
 

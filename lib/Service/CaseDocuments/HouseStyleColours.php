@@ -86,7 +86,7 @@ final class HouseStyleColours {
 		$out = '';
 		foreach (str_split($hex, 2) as $channel) {
 			$value = hexdec($channel);
-			$out .= sprintf('%02X', (int)round(($value * (1 - $weight)) + ($target * $weight)));
+			$out .= sprintf('%02X', (int)round(($value * (1.0 - $weight)) + ($target * $weight)));
 		}
 
 		return $out;
