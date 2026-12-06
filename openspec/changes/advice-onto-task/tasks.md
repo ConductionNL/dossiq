@@ -165,6 +165,23 @@ task 3.1. The five steps of `tenancy-onto-openregister-organisation`.
       `simpleCasePage`, `adviceRequestsCardPin` (order now the endpoint's).
       Open: the consultations page, the department inbox and the personal
       queue.
+      6 Dec (b-dossiq, personal queue): with `advice_store = task` the
+      "Advice asked of you" group (`ConsultationSource`) lists the reader's
+      open tasks of kind `advice` from the engine inbox, each opening the
+      task (`TaskDetail`), instead of the consultation rows written beside
+      them; "Your open tasks" (`EngineTaskSource`) leaves those tasks out,
+      so a request is listed once. Under `schema` both read as before. An
+      inbox that cannot be read fails the group, as the tasks group does.
+      `EngineTaskInbox` now hands back each task's `kind`. Unit:
+      `ConsultationSourceTest` +3, `EngineTaskSourceTest` +1,
+      `EngineTaskInboxTest` updated; each mutation-checked. Survey of what
+      is left: there is no consultations PAGE over `consultation` in the
+      manifest (`MdoOverleggen` lists `mdoOverleg`); the consultation reads
+      that remain on the rows are the case's consultations
+      (`GET /api/consultations/case/{caseId}`) and the department reports
+      (`/api/consultations/due-soon`, `/bottlenecks`,
+      `ConsultationReports`), which is what "department inbox" names.
+      Open: those two.
 - [x] 4.4 `bacAdviceRequest` gains `task`; the `Bezwaar advies` flow creates
       the task and writes its uuid there.
       5 Dec (or-10): `bacAdviceRequest` 1.0.4 has `task` (register.d/72).
