@@ -135,7 +135,9 @@ class CaseMoveEffects implements IEventListener {
 		$case = $entity->getObject();
 		$caseId = (string)$entity->getUuid();
 		$case['id'] = ($case['id'] ?? $caseId);
-		if ($caseId === '' || $this->slugResolver->resolveFromPayload(payload: $case) !== 'case') {
+		// The entity's data carries no `@self`, so its schema is read off the entity.
+		$schemaOf = ['@self' => ['schema' => (string)$entity->getSchema()]];
+		if ($caseId === '' || $this->slugResolver->resolveFromPayload(payload: array_replace($schemaOf, $case)) !== 'case') {
 			return;
 		}
 

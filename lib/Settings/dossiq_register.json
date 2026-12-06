@@ -1944,7 +1944,7 @@
                     }
                 },
                 "icon": "FolderAccountOutline",
-                "version": "1.54.5",
+                "version": "1.54.6",
                 "x-schema-org": "schema:Project",
                 "x-zgw-equivalent": "Zaak",
                 "x-openregister-archival": {
