@@ -84,8 +84,8 @@
         "digest": "7f4d46785ced125954d2a0d0cc29021458aa6056b5f594a814f375934f92b55d"
     },
     "lib/Settings/dossiq_mock_register.json::case": {
-        "version": "1.13.0",
-        "digest": "f96b0b14875d02dd2b315b0fb64e2e116446b3fa5e157607998d18bfd930a76c"
+        "version": "1.13.1",
+        "digest": "6b8066c2500506049e739c87a26055577419f9bfe43d5e0799e1c48eb871eaff"
     },
     "lib/Settings/dossiq_mock_register.json::case-location": {
         "version": "1.0.0",
@@ -612,8 +612,8 @@
         "digest": "d192c5258cfac5265db0ba34a5b226609855f6eac2abd56b6873df27df76427d"
     },
     "lib/Settings/dossiq_register.json::case": {
-        "version": "1.54.5",
-        "digest": "788dc01c8ce2da43bf6da1196ac6bcd57be0d25d6aa6f21aaa8bb14733d15110"
+        "version": "1.54.6",
+        "digest": "2b0a66f8c729ea954816fbadb144ad5052dfed529857bae649148ed05d6eac29"
     },
     "lib/Settings/dossiq_register.json::case-location": {
         "version": "1.1.0",
@@ -908,7 +908,7 @@
         "digest": "913f693d98c9025f53585f6e355a1fb178ab58647247a59b4bdb840bab407516"
     },
     "lib/Settings/register.d/25-brp-kvk.json::kvkCompany": {
-        "version": "1.8.0",
+        "version": "1.10.0",
         "digest": "246ca7d38a8c946fe5e81190e023190abc57eba78527cca430bf32ab00ff9c04"
     },
     "lib/Settings/register.d/25-unregistered-organisation.json::unregisteredOrganisation": {
@@ -1924,7 +1924,7 @@
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
     "lib/Settings/register.d/99-case-lifecycle-final.json::case": {
-        "version": "1.82.0",
+        "version": "1.83.0",
         "digest": "4dfb0a6d77c83c768b103710a4c9c7299f7dcf243f5d8efc5c83aa7af8eed1ca"
     },
     "lib/Settings/register.d/99-case-macro-rights.json::case": {

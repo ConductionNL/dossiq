@@ -537,8 +537,65 @@
 				"legalStatus": "{{cast:goudenkorst.legalStatus}}",
 				"statutorySeat": "{{cast:goudenkorst.statutorySeat}}",
 				"financialYearEnd": "{{cast:goudenkorst.financialYearEnd}}",
-				"activityCodes": "{{cast:goudenkorst.activityCodes}}",
-				"establishments": "{{cast:goudenkorst.establishments}}",
+				"lastChangedAt": "{{datetime:0 09:14}}",
+				"tradeNames": ["{{cast:goudenkorst.name}}", "De Gouden Korst Banket"],
+				"registrationChannel": "Online via Mijn KVK, afgerond op KVK-kantoor Utrecht",
+				"activityDescription": "het bakken en verkopen van brood, banket en taarten op bestelling, in de winkel en op de markt.",
+				"representationNote": "Er zijn geen gevolmachtigden ingeschreven.",
+				"contactDetails": {
+					"phone": "033 123 45 67 (voorbeeldnummer)",
+					"email": "{{cast:goudenkorst.email}}",
+					"website": "www.degoudenkorst.example",
+					"messageBox": "{{cast:goudenkorst.name}}"
+				},
+				"pendingChange": {
+					"title": "Nevenvestiging Marktplein 4, 3811 LP Amersfoort",
+					"reportedOn": "{{date:-5}}",
+					"caseReference": "HR-2026-0431"
+				},
+				"activityCodes": [
+					{
+						"code": "10.71",
+						"description": "Vervaardiging van brood en vers banketbakkerswerk",
+						"main": true,
+						"kind": "Hoofdactiviteit",
+						"note": "Hoofdactiviteit"
+					},
+					{
+						"code": "47.24",
+						"description": "Winkels in brood en banket",
+						"main": false,
+						"kind": "Nevenactiviteit",
+						"note": "De winkel aan de Broodmarkt"
+					},
+					{
+						"code": "47.81",
+						"description": "Markthandel in voedings- en genotmiddelen",
+						"main": false,
+						"kind": "Nevenactiviteit",
+						"note": "De kraam op de zaterdagmarkt"
+					}
+				],
+				"establishments": [
+					{
+						"identifier": "{{cast:goudenkorst.vestigingsnummer}}",
+						"name": "{{cast:goudenkorst.name}}",
+						"address": {
+							"street": "{{cast:goudenkorst.address.street}}",
+							"houseNumber": "12",
+							"postcode": "{{cast:goudenkorst.address.postcode}}",
+							"place": "{{cast:goudenkorst.address.city}}",
+							"country": "Nederland"
+						},
+						"main": true,
+						"commercial": true,
+						"employees": 3,
+						"startedOn": "{{date:-5}}",
+						"tradeNames": ["{{cast:goudenkorst.name}}", "De Gouden Korst Banket"],
+						"postalAddress": "Zelfde als het bezoekadres",
+						"addressShielding": "Nee, dit is ook je winkeladres"
+					}
+				],
 				"officers": "{{cast:goudenkorst.officers}}"
 			}
 		},

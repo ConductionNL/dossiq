@@ -117,7 +117,6 @@
                 <file name="lib/BulkAction/TransitionCasesAction.php"/>
                 <file name="lib/Controller/HealthController.php"/>
                 <file name="lib/Controller/MetricsController.php"/>
-                <file name="lib/Lifecycle/CaseActionProvider.php"/>
                 <file name="lib/Mcp/DossiqScannableServices.php"/>
                 <!-- These classes sit at PHPMD's coupling ceiling (13), and
                      the attribute counts as one more dependency there. They
