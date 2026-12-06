@@ -252,6 +252,7 @@ import TimerOutline from 'vue-material-design-icons/TimerOutline.vue'
 import TimerSandEmpty from 'vue-material-design-icons/TimerSandEmpty.vue'
 import TimerSandFull from 'vue-material-design-icons/TimerSandFull.vue'
 import Translate from 'vue-material-design-icons/Translate.vue'
+import TrashCanOutline from 'vue-material-design-icons/TrashCanOutline.vue'
 import TrayArrowDown from 'vue-material-design-icons/TrayArrowDown.vue'
 import TrayArrowUp from 'vue-material-design-icons/TrayArrowUp.vue'
 import TrayFull from 'vue-material-design-icons/TrayFull.vue'
@@ -502,6 +503,7 @@ export default {
 	TimerSandEmpty,
 	TimerSandFull,
 	Translate,
+	TrashCanOutline,
 	TrayArrowDown,
 	TrayArrowUp,
 	TrayFull,
