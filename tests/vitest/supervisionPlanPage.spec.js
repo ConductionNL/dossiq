@@ -16,6 +16,7 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 import en from '../../l10n/source/en.json'
 import nl from '../../l10n/source/nl.json'
+import fieldInspection from '../../src/manifest.d/72-field-inspection.json'
 import fragment from '../../src/manifest.d/99-supervision-plan.json'
 import manifest from '../../src/manifest.json'
 
@@ -83,6 +84,13 @@ describe('the Supervision plan page', () => {
 	it('draws a category\'s bar between its name and its figure, the line under the bar', () => {
 		// @spec openspec/changes/supervision-plan-page/tasks.md#task-4
 		expect(widget('supervision-plan-per-category').content.bar).toEqual({ valueField: 'completed', maxField: 'planned', placement: 'middle' })
+	})
+
+	it('links the category card to the inspections in the field, as the board does', () => {
+		// @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+		const link = widget('supervision-plan-per-category').content.headerLink
+		expect(link).toEqual({ label: 'Inspections in the field', route: 'FieldInspection' })
+		expect(fieldInspection.pages.some((p) => p.id === link.route)).toBe(true)
 	})
 
 	it('lists the route clusters beside the map and puts the schedule table, which the board does not draw, last', () => {
@@ -248,6 +256,7 @@ describe('the Supervision plan page', () => {
 		for (const w of page.config.widgets) {
 			texts.add(w.title)
 			if (w.subtitle) texts.add(w.subtitle)
+			if (w.content.headerLink?.label) texts.add(w.content.headerLink.label)
 			for (const key of ['label', 'caption', 'submitLabel', 'emptyText', 'emptyLabel', 'meta', 'trailing', 'title']) {
 				if (typeof w.content[key] === 'string' && w.content[key] !== '') texts.add(w.content[key])
 			}
