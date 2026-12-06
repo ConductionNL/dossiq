@@ -327,6 +327,10 @@
             "%n zaak geanonimiseerd geëxporteerd",
             "%n zaken geanonimiseerd geëxporteerd"
         ],
+        "_Extend the term of {count} case_::_Extend the term of {count} cases_": [
+            "Termijn van {count} zaak verlengen",
+            "Termijn van {count} zaken verlengen"
+        ],
         "_Link to %n document_::_Link to %n documents_": [
             "Link naar %n document",
             "Link naar %n documenten"
@@ -336,17 +340,37 @@
             "Nog niet gekoppeld: %n aanvragen wachten"
         ],
         "_related[caseObject][case][objectUrl]": "Object",
+        "_Resume {count} case_::_Resume {count} cases_": [
+            "{count} zaak hervatten",
+            "{count} zaken hervatten"
+        ],
+        "_Suspend {count} case_::_Suspend {count} cases_": [
+            "{count} zaak opschorten",
+            "{count} zaken opschorten"
+        ],
         "_This case type names a change nobody recognises as a reason to mark a case unread: %s. Nothing watches it, so the case type behaves as if it had named nothing._::_This case type names %n changes nobody recognises as a reason to mark a case unread: %s. Nothing watches them, so the case type behaves as if it had named nothing._": [
             "Dit zaaktype noemt een wijziging die niemand herkent als reden om een zaak ongelezen te maken: %s. Niets let erop, dus het zaaktype gedraagt zich alsof het niets noemde.",
             "Dit zaaktype noemt %n wijzigingen die niemand herkent als reden om een zaak ongelezen te maken: %s. Niets let erop, dus het zaaktype gedraagt zich alsof het niets noemde."
+        ],
+        "_What changes: {count} case_::_What changes: {count} cases_": [
+            "Wat er verandert: {count} zaak",
+            "Wat er verandert: {count} zaken"
         ],
         "_You moved the case, but {count} automatic action did not run. Its status record shows which._::_You moved the case, but {count} automatic actions did not run. Its status record shows which._": [
             "U hebt de zaak verplaatst, maar {count} automatische actie is niet uitgevoerd. De statusregistratie laat zien welke.",
             "U hebt de zaak verplaatst, maar {count} automatische acties zijn niet uitgevoerd. De statusregistratie laat zien welke."
         ],
+        "_{applied} of {total} case changed_::_{applied} of {total} cases changed_": [
+            "{applied} van {total} zaak gewijzigd",
+            "{applied} van {total} zaken gewijzigd"
+        ],
         "_{count} case moved without all of its automatic actions. Its status record shows which._::_{count} cases moved without all of their automatic actions. Their status records show which._": [
             "{count} zaak is verplaatst, maar niet al haar automatische acties zijn uitgevoerd. De statusregistratie laat zien welke.",
             "{count} zaken zijn verplaatst, maar niet al hun automatische acties zijn uitgevoerd. De statusregistraties laten zien welke."
+        ],
+        "_{count} case selected · see first what changes_::_{count} cases selected · see first what changes_": [
+            "{count} zaak geselecteerd · eerst zien wat er verandert",
+            "{count} zaken geselecteerd · eerst zien wat er verandert"
         ],
         "_{count} field added to the case type._::_{count} fields added to the case type._": [
             "{count} veld toegevoegd aan het zaaktype.",
@@ -3995,6 +4019,7 @@
         "Extend deadline": "Termijn verlengen",
         "Extend term": "Termijn verlengen",
         "Extend the term": "Termijn verlengen",
+        "Extend the term of {count} case": "Termijn van {count} zaak verlengen",
         "Extend the term of {count} cases": "Termijn van {count} zaken verlengen",
         "Extended permit procedure with public consultation, 26 week procedure": "Uitgebreide vergunningprocedure met openbare consultatie, 26 weken procedure",
         "Extended procedure (26 weeks)": "Uitgebreide procedure (26 weken)",
@@ -8880,6 +8905,7 @@
         "Results": "Resultaten",
         "Resume": "Hervatten",
         "Resume this case": "Deze zaak hervatten",
+        "Resume {count} case": "{count} zaak hervatten",
         "Resume {count} cases": "{count} zaken hervatten",
         "Retain": "Bewaren",
         "retain": "bewaren",
@@ -10091,6 +10117,7 @@
         "Suspend the term": "Termijn opschorten",
         "Suspend the term, prepare the message Supplementary information": "Termijn opschorten, bericht Aanvullende gegevens klaarzetten",
         "Suspend this case": "Deze zaak opschorten",
+        "Suspend {count} case": "{count} zaak opschorten",
         "Suspend {count} cases": "{count} zaken opschorten",
         "Suspend, resume or extend the term": "Opschorten, hervatten of de termijn verlengen",
         "Suspended": "Opgeschort",
@@ -12925,6 +12952,7 @@
         "What can I arrange": "Wat kan ik regelen",
         "What can still be done about it, which is the only part of a refusal a handler can act on.": "Wat er nog aan gedaan kan worden, en dat is het enige deel van een weigering waar een behandelaar iets mee kan.",
         "What changed": "Wat er veranderde",
+        "What changes: {count} case": "Wat er verandert: {count} zaak",
         "What changes: {count} cases": "Wat er verandert: {count} zaken",
         "What comes next": "Wat hierna komt",
         "What corrective action will be taken...": "Welke corrigerende actie wordt ondernomen...",
@@ -14094,6 +14122,7 @@
         "{amount}, fixed": "{amount}, vastgesteld",
         "{amount}, running since {date}": "{amount}, loopt sinds {date}",
         "{application, from}: the source number kept in formerReferences.": "{application, from}: het bronnummer dat in formerReferences bewaard blijft.",
+        "{applied} of {total} case changed": "{applied} van {total} zaak gewijzigd",
         "{applied} of {total} cases changed": "{applied} van {total} zaken gewijzigd",
         "{asker} asks for this case": "{asker} vraagt om deze zaak",
         "{assessed}/{total} documents assessed": "{assessed}/{total} documenten beoordeeld",
@@ -14129,6 +14158,7 @@
         "{count} case": "{count} zaak",
         "{count} case moved without all of its automatic actions. Its status record shows which.": "{count} zaak is verplaatst, maar niet al haar automatische acties zijn uitgevoerd. De statusregistratie laat zien welke.",
         "{count} case selected": "{count} zaak geselecteerd",
+        "{count} case selected · see first what changes": "{count} zaak geselecteerd · eerst zien wat er verandert",
         "{count} case types · version {version}": "{count} zaaktypen · versie {version}",
         "{count} cases": "{count} zaken",
         "{count} cases in selection": "{count} zaken in selectie",
