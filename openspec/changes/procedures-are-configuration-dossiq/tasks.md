@@ -49,7 +49,7 @@ Lane order, waits and file coordination: hydra `openspec/changes/procedures-are-
     `mandaat_decidesk_connection`, `mandaat_default_extension_days` and `mandaat_auto_finalize_approved` have no
     reader in dossiq; they get one in decidiq's registry or are retired with it (stored values kept until then).
   - Open (5 Dec 2026): ten Mandaat* classes move into decidiq; its own change in decidiq first (registry), then the generic guard here.
-- [ ] **T13** R11 renames: `Zaakdossier` to case documents, `Deelzaak` to sub-case
+- [x] **T13** R11 renames: `Zaakdossier` to case documents, `Deelzaak` to sub-case
   - PHP half of `Deelzaak`: `Service\SubCase`, `SubCaseService`, `SubCaseServiceInterface`, `SubCaseController` (the `/api/deelzaken` paths stay, they are the published API). Frontend half: `SubCaseCreateModal`, `useSubCaseStore` (store id `subCase`), `subCaseApi.js`, `subCaseHelpers.js`. Left: the schema.
   - Fragment filenames (5 Dec 2026): `register.d/45-deelzaak-seed.json` is now `45-sub-case-demo.json` and
     `70-document-zaakdossier.json` is `70-documents-of-the-case.json` (both keep their merge position), and
@@ -58,6 +58,16 @@ Lane order, waits and file coordination: hydra `openspec/changes/procedures-are-
     `zaakinformatieobject`) are the ZGW DRC standard's own names and stay with the standards adapter, and the spec
     capability `document-zaakdossier` keeps its name until it is archived under a new one.
   - PHP half of `Zaakdossier`: `Service\CaseDocuments`, `CaseDocumentsService`, `CaseDocumentsServiceInterface`, `CaseDocumentsController`, `CaseDocumentsDownloadController` (the `/api/cases/{caseId}/dossier` and `/api/informatieobjecten` paths are unchanged).
+  - Closed (6 Dec 2026, lane dossiq-1): no code file or class is named after `Deelzaak` or `Zaakdossier` any more
+    (`git ls-files` on development a723c9e6 lists only archived changes, `docs/Features/deelzaak-support.md` and the two
+    spec capabilities). What still carries the words is not a code name, and it stays: (a) ZGW standard names in the
+    standards adapter (`deelzaaktypen` in the ZTC mapping, the ZRC refusal code `deelzaak-als-hoofdzaak`), same as the
+    `informatieobject` slugs above; (b) the stored relation type key `deelzaak` in `x-openregister-relation-types` and
+    on `parentCase`, which sits beside `vervolg` and the other Dutch keys, is written into existing objects' relations
+    and already shows as "sub-case of" in English, so renaming it is a data migration for no visible change; (c) the
+    published `/api/deelzaken` paths. Stored and published names are contracts, not code names. The spec capabilities
+    `deelzaak-support` and `document-zaakdossier` and the feature page keep their names until a change archives them
+    under new ones. DECISION (dossiq-1) in COORDINATOR-QUEUE.md.
 - [x] **T14** gate-119 baseline `.hydra/procedure-names.json`, then shrink it with every lane
   - The baseline is `.procedure-code-baseline.json` at the repo root (AGENTS.md, decision 182; the
     quality-gates spec names it as gate-119's input), not `.hydra/procedure-names.json`. It shrank with every
