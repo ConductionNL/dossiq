@@ -14,6 +14,7 @@ namespace OCA\Dossiq\Tests\Unit\Lifecycle;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Lifecycle\CaseEdgeGuard;
 use OCA\Dossiq\Service\Transitions\CaseDeclarations;
+use OCA\Dossiq\Service\Transitions\GuardFailedException;
 use OCA\Dossiq\Service\Transitions\GuardRegistry;
 use OCA\Dossiq\Service\Transitions\TransitionAuthorizer;
 use OCA\Dossiq\Service\Transitions\TransitionSpecReader;
@@ -165,5 +166,51 @@ class CaseEdgeGuardTest extends TestCase {
 		$this->guards->method('evaluateAll')->willReturn([]);
 
 		$this->guard()->check(object: $case, action: 'edge-start', userId: '');
+	}
+
+	/**
+	 * refusal() answers today's typed shapes: 403 for an unauthorized caller.
+	 */
+	public function testRefusalForUnauthorizedIsForbidden(): void {
+		$this->templates->method('getTransitionForCase')->willReturn(self::EDGE);
+		$this->authorizer->method('isTransitionGroupAuthorized')->willReturn(false);
+
+		$refusal = $this->guard()->refusal(object: self::CASE_DATA, action: 'edge-start', userId: 'stagiair');
+
+		$this->assertInstanceOf(RefusedException::class, $refusal);
+		$this->assertSame(CaseEdgeGuard::RULE_NOT_AUTHORIZED, $refusal->getRule());
+		$this->assertSame(RefusedException::STATUS_FORBIDDEN, $refusal->getStatus());
+	}
+
+	/**
+	 * refusal() lists every failed guard, as the case page shows them.
+	 */
+	public function testRefusalListsEveryFailedGuard(): void {
+		$this->templates->method('getTransitionForCase')->willReturn(self::EDGE);
+		$this->authorizer->method('isTransitionGroupAuthorized')->willReturn(true);
+		$this->guards->method('evaluateAll')->willReturn([
+			['type' => 'checklist', 'passed' => true, 'failureMessage' => null],
+			['type' => 'requiredField', 'passed' => false, 'failureMessage' => 'Vul eerst de titel in.'],
+			['type' => 'capacity', 'passed' => false, 'failureMessage' => 'De status zit vol.'],
+		]);
+
+		$refusal = $this->guard()->refusal(object: self::CASE_DATA, action: 'edge-start', userId: 'behandelaar');
+
+		$this->assertInstanceOf(GuardFailedException::class, $refusal);
+		$this->assertSame(['requiredField', 'capacity'], array_column($refusal->getFailedGuards(), 'type'));
+	}
+
+	/**
+	 * refusal() passes a declaration's own refusal through unchanged, and is null when everything holds.
+	 */
+	public function testRefusalPassesDeclarationThroughAndIsNullWhenAllowed(): void {
+		$withheld = new RefusedException(rule: 'transition-withheld', sentence: 'De zienswijze is nog niet binnen.', status: RefusedException::STATUS_REFUSED);
+		$this->templates->method('getTransitionForCase')->willReturn(self::EDGE);
+		$this->declarations->method('assertOpen')->willReturnOnConsecutiveCalls($this->throwException($withheld), null);
+		$this->authorizer->method('isTransitionGroupAuthorized')->willReturn(true);
+		$this->guards->method('evaluateAll')->willReturn([]);
+
+		$this->assertSame($withheld, $this->guard()->refusal(object: self::CASE_DATA, action: 'edge-start', userId: 'behandelaar'));
+		$this->assertNull($this->guard()->refusal(object: self::CASE_DATA, action: 'edge-start', userId: 'behandelaar'));
 	}
 }

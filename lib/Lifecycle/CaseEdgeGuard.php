@@ -35,6 +35,7 @@ namespace OCA\Dossiq\Lifecycle;
 
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\Transitions\CaseDeclarations;
+use OCA\Dossiq\Service\Transitions\GuardFailedException;
 use OCA\Dossiq\Service\Transitions\GuardRegistry;
 use OCA\Dossiq\Service\Transitions\TransitionAuthorizer;
 use OCA\Dossiq\Service\Transitions\TransitionSpecReader;
@@ -59,6 +60,16 @@ class CaseEdgeGuard implements LifecycleGuardInterface {
 	 * The refusal for a caller outside the edge's groups and roles, as TransitionStep words it.
 	 */
 	public const NOT_AUTHORIZED = 'You are not in a group this move is open to.';
+
+	/**
+	 * The rule name of a refusal for an edge the case's template does not list.
+	 */
+	public const RULE_NOT_IN_ROUTES = 'transition-not-in-routes';
+
+	/**
+	 * The rule name of a refusal for a caller outside the edge's groups and roles, as TransitionStep names it.
+	 */
+	public const RULE_NOT_AUTHORIZED = 'transition-unauthorized';
 
 	/**
 	 * The refusal for a failed guard that carries no message of its own.
@@ -98,53 +109,95 @@ class CaseEdgeGuard implements LifecycleGuardInterface {
 	 */
 	#[Override]
 	public function check(array $object, string $action, string $userId): GuardResult {
+		$refusal = $this->refusal(object: $object, action: $action, userId: $userId);
+		if ($refusal === null) {
+			return $this->verdict->allow();
+		}
+
+		return $this->verdict->deny($this->messageOf(refusal: $refusal));
+	}//end check()
+
+	/**
+	 * The first refusal of one edge for one case and one user, typed as the engine throws it, or null.
+	 *
+	 * A RefusedException carries the rule, the sentence and the HTTP status; a
+	 * GuardFailedException carries every failed guard, as the case page lists
+	 * them (design D-9). Callers that answer a person use this before asking
+	 * OpenRegister to perform the move, which runs check() again.
+	 *
+	 * @param array<string, mixed> $object The case
+	 * @param string               $action The edge id
+	 * @param string               $userId The acting user, '' for the system
+	 *
+	 * @return RefusedException|GuardFailedException|null
+	 *
+	 * @spec openspec/specs/status-transition-engine/spec.md
+	 */
+	public function refusal(array $object, string $action, string $userId): RefusedException|GuardFailedException|null {
 		$transition = $this->templates->getTransitionForCase(case: $object, transitionId: $action);
 		if ($transition === null) {
-			return $this->verdict->deny(self::NOT_IN_ROUTES);
+			return new RefusedException(rule: self::RULE_NOT_IN_ROUTES, sentence: self::NOT_IN_ROUTES, status: RefusedException::STATUS_REFUSED);
 		}
 
 		try {
 			$this->declarations->assertOpen(transition: $transition, case: $object, caseId: $this->caseIdOf(object: $object), userId: $userId);
 		} catch (RefusedException $refused) {
-			return $this->verdict->deny($refused->getSentence());
+			return $refused;
 		}
 
 		if ($this->authorizer->isTransitionGroupAuthorized(transition: $transition, userId: $userId) === false) {
-			return $this->verdict->deny(self::NOT_AUTHORIZED);
+			return new RefusedException(rule: self::RULE_NOT_AUTHORIZED, sentence: self::NOT_AUTHORIZED, status: RefusedException::STATUS_FORBIDDEN);
 		}
 
-		return $this->guardsVerdict(transition: $transition, object: $object, userId: $userId);
-	}//end check()
+		$failed = $this->failedGuards(transition: $transition, object: $object, userId: $userId);
+		if ($failed !== []) {
+			return new GuardFailedException(failedGuards: $failed);
+		}
+
+		return null;
+	}//end refusal()
 
 	/**
-	 * The typed and implicit guards' verdict: the first failure's message, or allow.
+	 * The guards that failed, typed and implicit, in evaluation order.
 	 *
 	 * @param array<string, mixed> $transition The edge
 	 * @param array<string, mixed> $object     The case
 	 * @param string               $userId     The acting user
 	 *
-	 * @return GuardResult
+	 * @return array<int, array<string, mixed>>
 	 */
-	private function guardsVerdict(array $transition, array $object, string $userId): GuardResult {
+	private function failedGuards(array $transition, array $object, string $userId): array {
 		$guards = $this->specReader->guardsWithImplicit(
 			transition: $transition,
 			approvalsWired: $this->guardRegistry->knows(type: GuardRegistry::APPROVAL_GATE),
 			entryGuardWired: $this->guardRegistry->knows(type: GuardRegistry::STATUS_ENTRY_REQUIREMENTS),
 		);
 
-		foreach ($this->guardRegistry->evaluateAll(guards: $guards, case: $object, userId: $userId) as $evaluated) {
-			if (($evaluated['passed'] ?? false) !== true) {
-				$message = (string)($evaluated['failureMessage'] ?? '');
-				if ($message === '') {
-					$message = self::GUARD_FAILED;
-				}
+		$evaluated = $this->guardRegistry->evaluateAll(guards: $guards, case: $object, userId: $userId);
 
-				return $this->verdict->deny($message);
-			}
+		return array_values(array_filter($evaluated, static fn (array $guard): bool => ($guard['passed'] ?? false) !== true));
+	}//end failedGuards()
+
+	/**
+	 * The one message a typed refusal reduces to: the sentence, or the first failed guard's message.
+	 *
+	 * @param RefusedException|GuardFailedException $refusal The refusal
+	 *
+	 * @return string
+	 */
+	private function messageOf(RefusedException|GuardFailedException $refusal): string {
+		if ($refusal instanceof RefusedException) {
+			return $refusal->getSentence();
 		}
 
-		return $this->verdict->allow();
-	}//end guardsVerdict()
+		$first = ($refusal->getFailedGuards()[0] ?? []);
+		$message = (string)($first['failureMessage'] ?? '');
+		if ($message === '') {
+			return self::GUARD_FAILED;
+		}
+
+		return $message;
+	}//end messageOf()
 
 	/**
 	 * The case's id from the object OpenRegister passes.
