@@ -52,6 +52,7 @@ import {
 	objectId,
 	RUN_PREFIX,
 	seedCase,
+	seedLinearLifecycle,
 	seedStateMachine,
 	showObject,
 	updateObject,
@@ -261,8 +262,12 @@ test.describe('Case lifecycle — state machine', () => {
 			)
 		const decision = await status('Besluitvorming', 3, false)
 		const received = await status('Ontvangen', 1, false)
-		await status('Afgehandeld', 4, true)
+		const closed = await status('Afgehandeld', 4, true)
 		const handling = await status('In behandeling', 2, false)
+		// Status moves run on OpenRegister's edges: a case is created in its
+		// lifecycle's initial status and reaches another one only along an
+		// edge, so the board type gets a lifecycle over its four statuses.
+		await seedLinearLifecycle(api, token, boardType, [received, handling, decision, closed])
 
 		// Two cases received, one in handling, none in decision.
 		for (const [title, statusId] of [
