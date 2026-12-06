@@ -16769,7 +16769,8 @@
 								"params": {
 									"key": "@object.masterEntityRef",
 									"status": "all"
-								}
+								},
+								"zeroWhenMissing": true
 							}
 						},
 						"requires": {

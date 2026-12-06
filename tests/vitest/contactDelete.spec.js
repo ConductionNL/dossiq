@@ -28,7 +28,7 @@ describe('DqContact Delete contact', () => {
 	it('always asks first, naming the cases and tickets that hang on the contact', () => {
 		expect(action.confirm).toBe(true)
 		expect(action.confirmCounts.cases).toEqual({ register: 'dossiq', schema: 'case', filter: { requester: '@objectId' } })
-		expect(action.confirmCounts.tickets.url).toBe('/apps/dossiq/api/parties/open-tickets/list')
+		expect(action.confirmCounts.tickets).toMatchObject({ url: '/apps/dossiq/api/parties/open-tickets/list', zeroWhenMissing: true })
 		expect(action.confirmMessage).toContain('{count.cases}')
 		expect(action.confirmMessage).toContain('{count.tickets}')
 		expect(action.confirmMessageWithoutCounts).not.toMatch(/\{/)
