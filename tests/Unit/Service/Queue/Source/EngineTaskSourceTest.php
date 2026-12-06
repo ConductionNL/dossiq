@@ -56,24 +56,30 @@ class EngineTaskSourceTest extends TestCase {
 		$this->assertNull($items[0]->coveredFor);
 	}//end testOpenTasksBecomeRowsWithTheirDueDate()
 
+	/**
+	 * Advice tasks are left to the advice group, and only under the task store.
+	 *
+	 * @return void
+	 */
 	public function testAdviceTasksAreLeftToTheAdviceGroupOnlyUnderTheTaskStore(): void {
-		$this->inbox->method('openForAssignee')->willReturn(
-			[
-				['id' => 't-1', 'title' => 'Beoordeel aanvraag', 'kind' => ''],
-				['id' => 't-2', 'title' => 'Welstandsadvies', 'kind' => 'advice'],
-			]
-		);
-		$this->inbox->method('lastError')->willReturn('');
+		$rows = [
+			['id' => 't-1', 'title' => 'Beoordeel aanvraag', 'kind' => ''],
+			['id' => 't-2', 'title' => 'Welstandsadvies', 'kind' => 'advice'],
+		];
+		$this->inbox->expects($this->any())->method(constraint: 'openForAssignee')->willReturn(value: $rows);
+		$this->inbox->expects($this->any())->method(constraint: 'lastError')->willReturn(value: '');
 
 		$ids = static fn (array $items): array => array_map(static fn ($item): string => $item->subjectId, $items);
-		foreach ([true => ['t-1'], false => ['t-1', 't-2']] as $tasks => $expected) {
-			$store = $this->createMock(AdviceTaskStore::class);
-			$store->method('writesTasks')->willReturn((bool)$tasks);
+		foreach ([[true, ['t-1']], [false, ['t-1', 't-2']]] as [$tasks, $expected]) {
+			$store = $this->createMock(originalClassName: AdviceTaskStore::class);
+			$store->expects($this->any())->method(constraint: 'writesTasks')->willReturn(value: $tasks);
 
-			$this->assertSame($expected, $ids((new EngineTaskSource($this->inbox, $this->l10n(), $store))->itemsFor('alice')));
+			$source = new EngineTaskSource(inbox: $this->inbox, l10n: $this->l10n(), adviceTasks: $store);
+			$this->assertSame(expected: $expected, actual: $ids($source->itemsFor(userId: 'alice')));
 		}
 
-		$this->assertSame(['t-1', 't-2'], $ids((new EngineTaskSource($this->inbox, $this->l10n()))->itemsFor('alice')), 'no store: nothing is left out');
+		$plain = new EngineTaskSource(inbox: $this->inbox, l10n: $this->l10n());
+		$this->assertSame(expected: ['t-1', 't-2'], actual: $ids($plain->itemsFor(userId: 'alice')), message: 'no store: nothing is left out');
 	}//end testAdviceTasksAreLeftToTheAdviceGroupOnlyUnderTheTaskStore()
 
 	public function testAnInboxThatCouldNotBeReadFailsTheSource(): void {
