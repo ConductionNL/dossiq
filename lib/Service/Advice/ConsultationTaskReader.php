@@ -169,8 +169,10 @@ class ConsultationTaskReader {
 	 * @param array<string, mixed> $task The task row.
 	 *
 	 * @return boolean True when its `legacyRef` names a consultation.
+	 *
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-cases-consultations-read-the-store-the-setting-names-req-adv-task-05
 	 */
-	private function standsForConsultation(array $task): bool {
+	public function standsForConsultation(array $task): bool {
 		$legacy = (string)(((array)($task['metadata'] ?? []))['legacyRef'] ?? '');
 
 		return str_starts_with($legacy, self::LEGACY_PREFIX) === true && strlen($legacy) > strlen(self::LEGACY_PREFIX);

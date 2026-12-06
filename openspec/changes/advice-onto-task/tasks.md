@@ -221,6 +221,19 @@ task 3.1. The five steps of `tenancy-onto-openregister-organisation`.
       closed date, the legacyRef guard). Live with 4.7.
       Open: the department reports (`ConsultationReports` due-soon and
       bottlenecks) read from the task store.
+      6 Dec (b-dossiq, the department reports): with `advice_store = task`
+      `ConsultationReports` builds the due-soon list and the bottleneck
+      report from `ConsultationTaskListing` (REQ-ADV-TASK-06): one
+      department-wide inbox read of tasks of kind `advice` (`SCOPE_ALL`,
+      asked as `dossiq` with `isAdmin`; open ones for due-soon, newest first
+      and kept inside the 30-day window for bottlenecks), each standing for a
+      `consultation` row read as `ConsultationTaskReader::fromTask` reads it,
+      with the task's object as `parentCase` so the reader filter still asks
+      per case. Schema store, or an engine that cannot be asked
+      (`EngineInboxQuery::lastError`), answers the rows. Unit:
+      `ConsultationTaskListingTest` 5, `ConsultationReportsTest` +2; 8 of 8
+      mutations killed. Live with 4.7. With this every read 4.3 names is on
+      the setting; 4.3 stays open only for its live check in 4.7.
 - [x] 4.4 `bacAdviceRequest` gains `task`; the `Bezwaar advies` flow creates
       the task and writes its uuid there.
       5 Dec (or-10): `bacAdviceRequest` 1.0.4 has `task` (register.d/72).
