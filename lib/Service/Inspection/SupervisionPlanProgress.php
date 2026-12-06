@@ -24,7 +24,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/supervision-plan-page/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-1
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use DateTimeImmutable;
 /**
  * Count a plan's inspections per category and per quarter.
  *
- * @spec openspec/changes/supervision-plan-page/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-1
  */
 final class SupervisionPlanProgress {
 
@@ -64,8 +64,8 @@ final class SupervisionPlanProgress {
 	 *
 	 * @return array<string, mixed> Totals, the completion share, capacity and demand, per category and per quarter.
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-1
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-4
 	 */
 	public function measure(array $plan, array $categories, array $inspections, ?DateTimeImmutable $today=null, string $period=self::YEAR): array {
 		$year       = (int)($plan['year'] ?? 0);
@@ -150,7 +150,7 @@ final class SupervisionPlanProgress {
 	 *
 	 * @return list<array<string, mixed>> Category, profile, objects, visits per year and demand per row.
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-2
 	 */
 	public function riskRows(array $categories): array {
 		$rows = [];
@@ -192,7 +192,7 @@ final class SupervisionPlanProgress {
 	 *
 	 * @return list<array<string, mixed>> Profile, objects, visits per year, its words' parts and the demand.
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-4
 	 */
 	public function riskProfiles(array $categories): array {
 		$grouped = [];
@@ -255,7 +255,7 @@ final class SupervisionPlanProgress {
 	 *
 	 * @return list<array<string, mixed>> One row, or none on track, outside the plan's year or without a target.
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-4
 	 */
 	private static function forecast(int $target, int $completed, int $year, ?DateTimeImmutable $today): array {
 		$today = ($today ?? new DateTimeImmutable());
@@ -306,7 +306,7 @@ final class SupervisionPlanProgress {
 	 *
 	 * @return string The uuid, '' when it has none.
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-1
 	 */
 	public function idOf(array $record): string {
 		$self = $record['@self'] ?? [];
@@ -324,7 +324,7 @@ final class SupervisionPlanProgress {
 	 *
 	 * @return int The demand; the planned count when the category names no risk frequency.
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-1
 	 */
 	public function demandOf(array $category): int {
 		$rows = $category['riskFrequency'] ?? [];

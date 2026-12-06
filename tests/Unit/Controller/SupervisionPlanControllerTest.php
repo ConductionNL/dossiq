@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/supervision-plan-page/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-1
  */
 
 declare(strict_types=1);
@@ -208,7 +208,7 @@ class SupervisionPlanControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-2
 	 */
 	public function testTheFiguresOfAYear(): void {
 		$found = $this->controller(read: $this->found(), year: ['status' => 200, 'id' => 'plan-2026'])->progressForYear(year: '2026');
@@ -231,7 +231,7 @@ class SupervisionPlanControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-3
 	 */
 	public function testTheProposalOfAYear(): void {
 		$found = $this->controller(read: $this->found(), from: '2026-01-05', year: ['status' => 200, 'id' => 'plan-2026'])
@@ -255,7 +255,7 @@ class SupervisionPlanControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-4
 	 */
 	public function testTheFiguresOfAYearDownloadAsCsv(): void {
 		$csv = $this->controller(read: $this->found(), year: ['status' => 200, 'id' => 'plan-2026'], format: 'csv')
@@ -282,7 +282,7 @@ class SupervisionPlanControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-4
 	 */
 	public function testTheProposalOfAYearDownloadsAsCsv(): void {
 		$json = $this->controller(read: $this->found(), from: '2026-01-05', year: ['status' => 200, 'id' => 'plan-2026'])

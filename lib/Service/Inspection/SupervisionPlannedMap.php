@@ -24,7 +24,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/supervision-plan-page/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-2
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use DateTimeImmutable;
 /**
  * Number a month's planned inspections and place them at their case's address.
  *
- * @spec openspec/changes/supervision-plan-page/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-2
  */
 class SupervisionPlannedMap {
 
@@ -57,7 +57,7 @@ class SupervisionPlannedMap {
 	 *                              `markerNumber` and `label`), plus `month` (Y-m), `total` (planned
 	 *                              that month), `placed` and `unplaced` (rows without an address point).
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-2
 	 */
 	public function place(array $inspections, array $categories, array $locations, DateTimeImmutable $month): array {
 		$monthKey = $month->format('Y-m');
@@ -355,7 +355,7 @@ class SupervisionPlannedMap {
 	 *
 	 * @return array<string, mixed>|null `lat`, `lng` and `address`, or null.
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-2
 	 */
 	public function pointOf(array $records): ?array {
 		$best = null;
@@ -384,7 +384,7 @@ class SupervisionPlannedMap {
 	 *
 	 * @return string The id, '' for none.
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-2
 	 */
 	public static function caseIdOf(string $reference): string {
 		$reference = rtrim(trim($reference), '/');

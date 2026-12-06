@@ -21,7 +21,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+ * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-4
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use OCP\IL10N;
 /**
  * Word the next visits of each risk profile row.
  *
- * @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+ * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-4
  */
 final class SupervisionNextVisitWords {
 
@@ -46,7 +46,7 @@ final class SupervisionNextVisitWords {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-4
 	 */
 	public function __construct(
 		private readonly IL10N $l10n,
@@ -61,7 +61,7 @@ final class SupervisionNextVisitWords {
 	 *
 	 * @return list<array<string, mixed>> The rows; `nextInspections` is '' where nothing comes up.
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-4
 	 */
 	public function addTo(array $rows): array {
 		return array_map(
@@ -77,7 +77,7 @@ final class SupervisionNextVisitWords {
 	 *
 	 * @return string The line.
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-4
 	 */
 	public function line(array $visits): string {
 		$parts = [];

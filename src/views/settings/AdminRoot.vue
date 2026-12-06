@@ -1615,7 +1615,7 @@ export default {
 		 * the VTH tab are counted (board DqSupervisionPlan).
 		 *
 		 * @return {string} The address.
-		 * @spec openspec/changes/supervision-plan-page/specs/vth-module/spec.md#requirement-the-supervision-plan-has-a-page-of-its-own
+		 * @spec openspec/specs/vth-module/spec.md#requirement-the-supervision-plan-has-a-page-of-its-own
 		 */
 		supervisionPlanPageUrl() {
 			return generateUrl('/apps/dossiq/inspection-plan')

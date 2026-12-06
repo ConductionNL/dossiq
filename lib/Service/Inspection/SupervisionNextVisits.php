@@ -25,7 +25,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+ * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-4
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use DateTimeImmutable;
 /**
  * A risk profile's next visits, per month or per year.
  *
- * @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+ * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-4
  */
 final class SupervisionNextVisits {
 
@@ -54,7 +54,7 @@ final class SupervisionNextVisits {
 	 *
 	 * @return list<array<string, mixed>> The rows, each with `nextVisits` (see forProfile()).
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-4
 	 */
 	public function addTo(array $rows, DateTimeImmutable $today): array {
 		return array_map(
@@ -75,7 +75,7 @@ final class SupervisionNextVisits {
 	 * @return list<array{count: int, month?: string, years?: list<int>}> Per month (`month`, YYYY-MM) or per calendar
 	 *                                                                    year (`years`); none without objects or visits.
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-4
 	 */
 	public function forProfile(int $objects, float $visitsPerYear, DateTimeImmutable $today): array {
 		if ($objects <= 0 || $visitsPerYear <= 0.0) {

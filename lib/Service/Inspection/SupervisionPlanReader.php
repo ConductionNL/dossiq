@@ -21,7 +21,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/supervision-plan-page/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-1
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use Throwable;
 /**
  * One plan with its categories and, when asked, their inspections.
  *
- * @spec openspec/changes/supervision-plan-page/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-1
  */
 class SupervisionPlanReader {
 	use SearchesObjects;
@@ -72,7 +72,7 @@ class SupervisionPlanReader {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-1
 	 */
 	public function __construct(
 		private readonly SettingsServiceInterface $settings,
@@ -90,7 +90,7 @@ class SupervisionPlanReader {
 	 * @return array<string, mixed> `status` FOUND with `plan`, `categories` and, when asked,
 	 *                              `inspections`; or only NOT_FOUND, UNCONFIGURED or BROKEN.
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-1
 	 */
 	public function read(string $id, bool $withInspections): array {
 		$objectService = $this->settings->getObjectService();
@@ -136,7 +136,7 @@ class SupervisionPlanReader {
 	 *
 	 * @return array{status: int, id?: string} FOUND with the id, NOT_FOUND, BROKEN or UNCONFIGURED.
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-2
 	 */
 	public function idForYear(int $year): array {
 		$objectService = $this->settings->getObjectService();
@@ -171,7 +171,7 @@ class SupervisionPlanReader {
 	 * @return array<string, list<array<string, mixed>>> The records per case id; a case
 	 *                                                  without any, or a failed read, has none.
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-2
 	 */
 	public function locationsOfCases(array $caseIds): array {
 		$objectService = $this->settings->getObjectService();
