@@ -40,6 +40,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Consultation;
 
 use OCA\Dossiq\Kernel\AppIdentity;
+use OCA\Dossiq\Service\Advice\ConsultationTaskReader;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\ConfiguredSchemaRows;
 use OCA\Dossiq\Service\Support\SearchesObjects;
@@ -69,12 +70,14 @@ class ConsultationRepository {
 	/**
 	 * Constructor.
 	 *
-	 * @param SettingsService $settingsService Settings service
-	 * @param LoggerInterface $logger Logger
+	 * @param SettingsService             $settingsService Settings service
+	 * @param LoggerInterface             $logger          Logger
+	 * @param ConsultationTaskReader|null $taskReader      The case's consultations from their tasks (advice-onto-task 4.3).
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
 		private readonly LoggerInterface $logger,
+		private readonly ?ConsultationTaskReader $taskReader = null,
 	) {
 		$this->rows = new ConfiguredSchemaRows(settingsService: $settingsService);
 	}//end __construct()
@@ -94,6 +97,22 @@ class ConsultationRepository {
 			filters: ['parentCase' => $caseId, '_limit' => 100]
 		);
 	}//end getConsultationsForCase()
+
+	/**
+	 * The case's consultations from the store the `advice_store` setting names.
+	 *
+	 * The task store answers when the setting names it; the rows when it
+	 * does not or the engine cannot be asked (advice-onto-task 4.3).
+	 *
+	 * @param string $caseId The parent case UUID
+	 *
+	 * @return array<int, array<string, mixed>> List of consultations
+	 *
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-cases-consultations-read-the-store-the-setting-names-req-adv-task-05
+	 */
+	public function consultationsOnCase(string $caseId): array {
+		return $this->taskReader?->consultationsOn(caseId: $caseId) ?? $this->getConsultationsForCase(caseId: $caseId);
+	}//end consultationsOnCase()
 
 	/**
 	 * Get a single consultation by ID.
