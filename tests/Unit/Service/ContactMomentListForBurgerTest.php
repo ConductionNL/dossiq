@@ -50,7 +50,7 @@ class ContactMomentListForBurgerTest extends TestCase {
 	 * @return ContactMomentService
 	 */
 	private function service(object $store): ContactMomentService {
-		$settings = $this->createMock(SettingsService::class);
+		$settings = $this->createMock(originalClassName: SettingsService::class);
 		$settings->method('getObjectService')->willReturn($store);
 		$settings->method('getConfigValue')->willReturnMap([
 			['register', '', '18'],
@@ -59,8 +59,8 @@ class ContactMomentListForBurgerTest extends TestCase {
 
 		return new ContactMomentService(
 			settingsService: $settings,
-			userSession: $this->createMock(IUserSession::class),
-			logger: $this->createMock(LoggerInterface::class),
+			userSession: $this->createMock(originalClassName: IUserSession::class),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
 			dates: $this->caseDates(),
 		);
 	}//end service()
