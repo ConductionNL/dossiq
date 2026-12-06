@@ -33,6 +33,6 @@ describe.each(['ContactDetail', 'OrganisationDetail'])('%s overview', (id) => {
 	it('puts the tickets before the latest contact moments', () => {
 		const config = pages.find((page) => page.id === id).config
 		const overview = config.widgets.find((widget) => widget.type === 'tabs').content.tabs[0]
-		expect(overview.widgetIds.filter((widgetId) => !widgetId.startsWith('org-'))).toEqual(['contact-card', 'contact-open-cases', 'contact-open-tickets', 'contact-latest-moments'])
+		expect(overview.widgetIds.filter((widgetId) => !widgetId.startsWith('org-'))).toEqual(['contact-card', 'contact-open-cases', 'contact-open-tickets', ...(id === 'ContactDetail' ? ['contact-latest-documents'] : []), 'contact-latest-moments', ...(id === 'ContactDetail' ? ['contact-notes'] : [])])
 	})
 })
