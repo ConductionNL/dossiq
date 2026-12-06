@@ -107,7 +107,7 @@ final class SupervisionPlanProgress {
 			'categories'    => $shown,
 			'quarters'      => $quarters,
 			'quarter'       => $quarter,
-			'forecast'      => self::forecast(
+			'forecast'      => (new SupervisionPlanForecast())->project(
 				target: $target,
 				completed: $yearDone,
 				year: (int)($plan['year'] ?? 0),
@@ -214,67 +214,10 @@ final class SupervisionPlanProgress {
 				<=> [($rank[$right['profile']] ?? 3), $right['profile'], -$right['visitsPerYear']]
 		);
 
-		return array_map(static fn (array $row): array => array_merge($row, self::rateInWords(visitsPerYear: $row['visitsPerYear'])), $rows);
+		$rate = new SupervisionVisitRate();
+
+		return array_map(static fn (array $row): array => array_merge($row, $rate->inWords(visitsPerYear: $row['visitsPerYear'])), $rows);
 	}//end riskProfiles()
-
-	/**
-	 * A visit rate's words' parts: every N months, every N years, or yearly.
-	 *
-	 * @param float $visitsPerYear The visits per year.
-	 *
-	 * @return array<string, int|bool> One of `everyMonths`, `everyYears` or `yearly`; none for no visits.
-	 */
-	private static function rateInWords(float $visitsPerYear): array {
-		if ($visitsPerYear <= 0.0) {
-			return [];
-		}
-
-		if (abs($visitsPerYear - 1.0) < 0.001) {
-			return ['yearly' => true];
-		}
-
-		if ($visitsPerYear > 1.0) {
-			return ['everyMonths' => max(1, (int)round(12 / $visitsPerYear))];
-		}
-
-		return ['everyYears' => max(2, (int)round(1 / $visitsPerYear))];
-	}//end rateInWords()
-
-	/**
-	 * Where the plan ends at the pace so far, for the board's forecast notice under the quarter tiles.
-	 *
-	 * Only a plan of the running year that falls short has a forecast, as the board draws the notice
-	 * only then. The pace is the inspections completed per month gone by; the projection is that pace
-	 * over the twelve months. The row carries `offTrack` and the inspections a month still needed
-	 * (`neededPerMonth`, from this month to December).
-	 *
-	 * @param int                    $target    The inspections in the plan.
-	 * @param int                    $completed The inspections completed.
-	 * @param int                    $year      The plan's year.
-	 * @param DateTimeImmutable|null $today     The day; now when null.
-	 *
-	 * @return list<array<string, mixed>> One row, or none on track, outside the plan's year or without a target.
-	 *
-	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-4
-	 */
-	private static function forecast(int $target, int $completed, int $year, ?DateTimeImmutable $today): array {
-		$today = ($today ?? new DateTimeImmutable());
-		if ($target <= 0 || $year !== (int)$today->format('Y')) {
-			return [];
-		}
-
-		$monthsGone = max(1, ((int)$today->format('n') - 1));
-		$pace       = round($completed / $monthsGone, 1);
-		$projected  = min($target, (int)round($completed / $monthsGone * 12));
-		if ($projected >= $target) {
-			return [];
-		}
-
-		$monthsLeft = (13 - (int)$today->format('n'));
-		$needed     = (int)ceil(max(0, $target - $completed) / $monthsLeft);
-
-		return [['pace' => $pace, 'projected' => $projected, 'target' => $target, 'offTrack' => true, 'neededPerMonth' => $needed]];
-	}//end forecast()
 
 	/**
 	 * The quarter the reader is in, for the board's four tiles: today's quarter in the

@@ -42,6 +42,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Dossiq\Listener\Registrar\CaseTypeListenerRegistrar
  * @covers \OCA\Dossiq\Listener\Registrar\CaseTypePortalGuardRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\CaseTermListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\CaseFactsListenerRegistrar
  */
 class CaseTypeListenerRegistrarTest extends TestCase {
 	use RecordsRegistrations;
