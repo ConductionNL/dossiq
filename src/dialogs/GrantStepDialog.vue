@@ -10,7 +10,8 @@
   @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
 -->
 <template>
-	<NcDialog
+	<CnDialog
+		width="form"
 		:name="name"
 		:data-testid="testid"
 		@closing="$emit('close')">
@@ -48,18 +49,18 @@
 				{{ saving ? t('dossiq', 'Saving …') : submitLabel }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import NcButton from '@nextcloud/vue/components/NcButton'
-import NcDialog from '@nextcloud/vue/components/NcDialog'
 import { t } from './grantChain.js'
 
 export default {
 	name: 'GrantStepDialog',
 
-	components: { NcButton, NcDialog },
+	components: { NcButton, CnDialog },
 
 	props: {
 		/** The dialog's title. */
