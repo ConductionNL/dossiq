@@ -13,13 +13,16 @@ namespace OCA\Dossiq\Tests\Unit\Lifecycle;
 
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Lifecycle\CaseEdgeGuard;
+use OCA\Dossiq\Lifecycle\ClosingEdgeInputs;
 use OCA\Dossiq\Service\Transitions\CaseDeclarations;
 use OCA\Dossiq\Service\Transitions\GuardFailedException;
 use OCA\Dossiq\Service\Transitions\GuardRegistry;
 use OCA\Dossiq\Service\Transitions\TransitionAuthorizer;
+use OCA\Dossiq\Service\Transitions\TransitionDeclarations;
 use OCA\Dossiq\Service\Transitions\TransitionSpecReader;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Lifecycle\LifecycleGuardContext;
+use OCP\IL10N;
 use OCA\Dossiq\Service\WorkflowTemplateLoader;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -289,5 +292,72 @@ class CaseEdgeGuardTest extends TestCase {
 		);
 
 		$this->assertTrue(condition: $result->isAllowed());
+	}
+
+	/**
+	 * The guard as OpenRegister's inputs source, over the given closing choice.
+	 *
+	 * @param array<string, mixed> $choice What TransitionDeclarations answers for the edge.
+	 */
+	private function inputsGuard(array $choice): CaseEdgeGuard {
+		$moves = $this->createMock(TransitionDeclarations::class);
+		$moves->method('closingChoice')->with(self::EDGE, self::CASE_DATA)->willReturn($choice);
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(static fn (string $text): string => 'nl:' . $text);
+
+		return new CaseEdgeGuard(
+			templates: $this->templates,
+			declarations: $this->declarations,
+			authorizer: $this->authorizer,
+			guardRegistry: $this->guards,
+			specReader: $this->specReader,
+			inputs: new ClosingEdgeInputs(moves: $moves, l10n: $l10n),
+		);
+	}
+
+	/**
+	 * A closing edge asks for the result, required, out of the case type's results.
+	 */
+	public function testAClosingEdgeAsksForTheResultOutOfTheCaseTypesResults(): void {
+		$this->templates->method('getTransitionForCase')->with(self::CASE_DATA, 'edge-start')->willReturn(self::EDGE);
+
+		$inputs = $this->inputsGuard(['closesCase' => true, 'resultTypes' => [['id' => 'rt-1', 'name' => 'Toegekend'], ['id' => 'rt-2', 'name' => 'Afgewezen']]])
+			->inputsFor(object: self::CASE_DATA, action: 'edge-start', userId: 'behandelaar');
+
+		$this->assertSame(
+			[['field' => 'resultType', 'required' => true, 'label' => 'nl:Result', 'options' => [['value' => 'rt-1', 'label' => 'Toegekend'], ['value' => 'rt-2', 'label' => 'Afgewezen']]]],
+			$inputs
+		);
+	}
+
+	/**
+	 * A closing edge of a case type without results still asks for one, without options.
+	 */
+	public function testAClosingEdgeWithoutResultsStillAsksForOne(): void {
+		$this->templates->method('getTransitionForCase')->willReturn(self::EDGE);
+
+		$this->assertSame(
+			[['field' => 'resultType', 'required' => true, 'label' => 'nl:Result']],
+			$this->inputsGuard(['closesCase' => true, 'resultTypes' => []])->inputsFor(object: self::CASE_DATA, action: 'edge-start', userId: '')
+		);
+	}
+
+	/**
+	 * Any other edge asks for nothing.
+	 */
+	public function testAnOrdinaryEdgeAsksForNothing(): void {
+		$this->templates->method('getTransitionForCase')->willReturn(self::EDGE);
+
+		$this->assertSame([], $this->inputsGuard(['closesCase' => false, 'resultTypes' => []])->inputsFor(object: self::CASE_DATA, action: 'edge-start', userId: ''));
+	}
+
+	/**
+	 * An edge the case's template does not list asks for nothing; without the declarations reader the declared inputs stay.
+	 */
+	public function testAnUnlistedEdgeAsksForNothingAndNoReaderKeepsTheDeclaredInputs(): void {
+		$this->templates->method('getTransitionForCase')->willReturn(null);
+
+		$this->assertSame([], $this->inputsGuard(['closesCase' => true, 'resultTypes' => []])->inputsFor(object: self::CASE_DATA, action: 'edge-gone', userId: ''));
+		$this->assertNull($this->guard()->inputsFor(object: self::CASE_DATA, action: 'edge-start', userId: ''));
 	}
 }

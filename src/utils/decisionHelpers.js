@@ -118,7 +118,7 @@ function notYetEffective(decision) {
 function expiringSoon(decision, diffDays) {
 	return {
 		status: 'expiring_soon',
-		label: t('dossiq', 'Expires in {days} days', { days: diffDays }),
+		label: n('dossiq', 'Expires in {days} day', 'Expires in {days} days', diffDays, { days: diffDays }),
 		style: 'validity--warning',
 		remaining: t('dossiq', 'Expires {date}', {
 			date: formatDecisionDate(decision.expiryDate),
