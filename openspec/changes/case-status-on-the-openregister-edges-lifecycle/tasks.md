@@ -32,6 +32,7 @@
 ## 4. Switch
 
 - [ ] 4.1 The `case` schema's lifecycle block becomes the D-1 `edges` block; `provider` removed.
+  - Rehearsed 6 Dec 2026 (dossiq-1) on the sandbox only, not committed: NC 34.0.6 + PostgreSQL 16, OpenRegister main b71a21d7, dossiq development 60a4f900 with the demo seed; the case schema's `provider` replaced by D-1's `edges` block through the schema API. All 15 open cases are offered exactly the moves the provider offered (same edge ids, targets, blocked flags). One move along an edge with `moveComment` answers 200, the status changes and neither `moveComment` nor `resultType` is stored on the case. No status record is written: `CaseMoveEffects` is not registered as a listener on `ObjectTransitionedEvent` yet. So the PR that lands 4.1 also registers it in `Application::register()` (with 4.2, D-7 step 3), or every move through OpenRegister loses its record, timers and actions.
 - [ ] 4.2 Repoint the callers per D-4 to OpenRegister's `TransitionEngine`.
 - [ ] 4.3 The free-form administrator move per D-6 (`SystemApproval`, or kept and named in ADR-005).
 - [ ] 4.4 Live: on Nextcloud 34 + PostgreSQL 16 with OpenRegister main, a listed edge moves; an off-edge PUT is refused `lifecycle-invalid-transition`; a guard refusal shows today's reason on the case page; a move with a failing automatic action reports the partial outcome; a bulk transition refuses per case; the case page's offered moves match those before the switch for the seeded case types.
