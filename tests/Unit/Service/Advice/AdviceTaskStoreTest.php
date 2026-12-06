@@ -145,14 +145,28 @@ class AdviceTaskStoreTest extends TestCase {
 				'requester' => 'behandelaar',
 				'performerType' => 'user',
 				'assignee' => 'welstand',
-				'kind' => 'advice',
 				'status' => 'available',
+				'kind' => 'advice',
 				'onceKey' => 'dossiq:adviesAanvraag/row-1',
 				'metadata' => ['route' => 'case', 'legacyRef' => 'adviesAanvraag/row-1'],
 			],
 			actual: $this->written[0]['task']
 		);
 	}//end testAnInternalAdviceRequestIsAnAssignedAdviceTask()
+
+	/**
+	 * A request the timer expired on its first save is written as an expired task, not an open one.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	public function testARequestExpiredOnItsFirstSaveIsWrittenExpired(): void {
+		$this->store(setting: 'task')->fileAdviceRequest(request: array_merge(self::request(), ['status' => 'expired']), rowId: 'row-1');
+
+		$this->assertSame(expected: 'done', actual: $this->written[0]['task']['status']);
+		$this->assertSame(expected: 'expired', actual: $this->written[0]['task']['outcome']);
+	}//end testARequestExpiredOnItsFirstSaveIsWrittenExpired()
 
 	/**
 	 * An external advisor is a party on the task, never its assignee.

@@ -125,6 +125,87 @@ final class AdviceRequestFilingTest extends TestCase {
 	}//end testTheSavedRequestCarriesItsDecisionReference()
 
 	/**
+	 * Only the reference is patched on, so a request the timer expired on its first save stays expired.
+	 *
+	 * The store expires the request on save, as the advice timer listener
+	 * does for a deadline already past; writing the first save's copy back
+	 * whole would put `requested` over it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/advice-management/spec.md
+	 */
+	public function testThePatchedReferenceLeavesAnExpiredRequestExpired(): void {
+		$delegation = $this->createMock(originalClassName: AdviceDelegationService::class);
+		$delegation->method('raiseAdviceDecision')->willReturn('decision-9');
+
+		$store = new class {
+			/**
+			 * The stored row.
+			 *
+			 * @var array<string, mixed>
+			 */
+			public array $row = [];
+
+			/**
+			 * The patches applied.
+			 *
+			 * @var list<array<string, mixed>>
+			 */
+			public array $patches = [];
+
+			/**
+			 * Save the request; the timer expires it at once.
+			 *
+			 * @param array<string, mixed> $object  The object.
+			 * @param object               $options The save options.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function saveObject(array $object, object $options): array {
+				$this->row = array_merge($object, ['id' => 'advice-3', 'status' => 'expired']);
+				return array_merge($object, ['id' => 'advice-3']);
+			}//end saveObject()
+
+			/**
+			 * Merge a patch onto the stored row.
+			 *
+			 * @param object $patch The patch.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function patchObject(object $patch): array {
+				$this->patches[] = ['id' => $patch->objectId, 'data' => $patch->data];
+				$this->row = array_merge($this->row, $patch->data);
+				return $this->row;
+			}//end patchObject()
+		};
+
+		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings->method('getConfigValue')->willReturnMap([['advies_aanvraag_schema', '', 'advies-v2']]);
+		$tasks = $this->createMock(originalClassName: AdviceTaskStore::class);
+		$tasks->expects($this->once())->method('fileAdviceRequest')
+			->with($this->callback(static fn (array $request): bool => $request['status'] === 'expired'), 'advice-3')
+			->willReturn('task-3');
+		$filing = new AdviceRequestFiling(delegation: $delegation, settingsService: $settings, logger: new NullLogger(), taskStore: $tasks);
+
+		$saved = $filing->file(
+			advice: [
+				'objectService' => $store,
+				'register' => 'reg',
+				'data' => [],
+				'payload' => ['case' => 'case-1', 'advisor' => 'alice', 'status' => 'requested', 'deadline' => '2026-12-01'],
+			]
+		);
+
+		// The answer and the task beside it carry the status the row holds.
+		self::assertSame(expected: 'expired', actual: $saved['status']);
+		self::assertSame(expected: [['id' => 'advice-3', 'data' => ['decisionRef' => 'decision-9']]], actual: $store->patches);
+		self::assertSame(expected: 'expired', actual: $store->row['status']);
+		self::assertSame(expected: 'decision-9', actual: $store->row['decisionRef']);
+	}//end testThePatchedReferenceLeavesAnExpiredRequestExpired()
+
+	/**
 	 * A store that answers the saved entity, as OpenRegister does, still yields the record.
 	 *
 	 * @return void
