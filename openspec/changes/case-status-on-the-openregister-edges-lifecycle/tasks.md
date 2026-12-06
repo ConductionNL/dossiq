@@ -15,6 +15,7 @@
 - [ ] 2.3 `CaseMoveEffects` listens to `ObjectTransitionedEvent` for a case: retime, status record, checklist actions then `automaticActions`, write-back of the outcome (D-3); unit tests. Measure whether a client can move a case's status by a plain save; if so, record that move from the post-save update event too.
   - Listener built 6 Dec 2026 (dossiq-1): `lib/Listener/CaseMoveEffects.php` (retime, record, checklist then edge actions, write-back; a failing effect is logged, never thrown into the committed move; a rule's move is recorded `via: automatic`), test stub for OpenRegister's `ObjectTransitionedEvent`, 4 unit tests, phpcs/phpstan/phpmd clean. Still open here: the record's `comment` is null because the event carries none (4.2 must hand the request's comment over, for example as a transition input the stamp keeps for the listener), and the plain-save measurement (live). Not registered yet: 2.4.
 - [ ] 2.4 `CaseActionProvider` calls the guard, the stamp and the effects instead of `StatusTransitionService`; the existing provider and transition tests stay green.
+  - 6 Dec 2026 (dossiq-1): not started on purpose. The engine's refusals are typed (D-9: 403/422 rule, 409 with failedGuards) and `check()` returns a message only; first add `CaseEdgeGuard::refusal()` (typed) with `check()` built on it, then make the engine's pre-move check use `refusal()` and its after-move steps the stamp's and the listener's code.
 
 ## 3. OpenRegister (D-5)
 
