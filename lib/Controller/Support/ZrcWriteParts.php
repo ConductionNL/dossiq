@@ -240,4 +240,15 @@ class ZrcWriteParts {
 			logger: $this->caseParts->logger
 		);
 	}//end caseRemoval()
+
+	/**
+	 * The parts that read or check one zaak, which these paths build on.
+	 *
+	 * @return ZrcCaseParts
+	 *
+	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+	 */
+	public function caseParts(): ZrcCaseParts {
+		return $this->caseParts;
+	}//end caseParts()
 }//end class
