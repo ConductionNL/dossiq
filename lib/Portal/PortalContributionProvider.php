@@ -69,7 +69,6 @@ use OCA\Dossiq\Kernel\Contracts\DisclosureReceivedAnswersInterface;
 use OCA\Dossiq\Kernel\Contracts\DisclosureRequestIntakeInterface;
 use OCA\Dossiq\Service\Transitions\StatusPublicLabels;
 use OCP\L10N\IFactory;
-use Throwable;
 
 /**
  * Declares what an external Portaliq subject may see and do in Dossiq.
@@ -339,94 +338,9 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 	public const INSPECTOR_GROUP = 'Inspecties';
 
 	/**
-	 * The page names that differ from their collection's label.
-	 *
-	 * THE SITE ALREADY HAS "MIJN ZAKEN" AND "BERICHTEN". Its own case list
-	 * merges every app's cases and its own inbox merges every app's messages,
-	 * so dossiq's pages under those names read as the same item twice. The
-	 * pages stay: opening a case from the site's case list, or from the link
-	 * in a notice, needs a page that shows `mijnZaken`, and only the
-	 * `berichten` page offers the reply. They carry what they add instead.
-	 *
-	 * @var array<string, string>
-	 */
-	private const CITIZEN_PAGE_LABELS = [
-		'overzicht' => 'Overzicht',
-		'mijnZaken' => 'Uw zaak',
-		'berichten' => 'Berichten',
-		'verzoeken' => 'Mijn verzoeken',
-		SharedCaseCollection::ID => 'Gedeelde zaken',
-	];
-
-	/**
 	 * The group a company's pages sit in (site-business-and-authorisation D1).
 	 */
 	public const BUSINESS_GROUP = 'Uw bedrijf';
-
-	/**
-	 * The resident's page labels, with the running cases named as the company's.
-	 */
-	private const BUSINESS_PAGE_LABELS = [
-		'overzicht' => 'Overzicht',
-		'mijnZaken' => 'Uw zaak',
-		'berichten' => 'Berichten',
-		'verzoeken' => 'Verzoeken van uw bedrijf',
-		'lopendeZaken' => 'Lopende zaken van uw bedrijf',
-		SharedCaseCollection::ID => 'Gedeelde zaken',
-	];
-
-	/**
-	 * The inspector's collections, by id: each scoped by `assignedInspectorRef`,
-	 * listable at trust `low`, with the fields an inspector reads.
-	 *
-	 * @var array<string, array{schema: string, label: string, fields: array<int, string>}>
-	 */
-	private const INSPECTOR_COLLECTIONS = [
-		'inspectieRapporten' => [
-			'schema' => 'inspectieRapport',
-			'label' => 'Mijn inspecties',
-			'fields' => [
-				'case',
-				'checklist',
-				'inspectionDate',
-				'location',
-				'result',
-				'failedItems',
-				'remarks',
-				'followUpRequired',
-			],
-		],
-		'checklistRuns' => [
-			'schema' => 'inspectionChecklistRun',
-			'label' => 'Mijn checklists',
-			'fields' => [
-				'case',
-				'template',
-				'templateVersion',
-				'startedAt',
-				'completedAt',
-				'submittedAt',
-				'status',
-				'overallResult',
-				'followUpType',
-				'syncState',
-			],
-		],
-	];
-
-	/**
-	 * The fields an inspector's checklist submission may write.
-	 *
-	 * @var array<int, string>
-	 */
-	private const SUBMITTED_CHECKLIST_FIELDS = [
-		'responses',
-		'overallResult',
-		'followUpType',
-		'photos',
-		'completedAt',
-		'status',
-	];
 
 	/**
 	 * Builds the declared pages (no dependencies, so `new` still works).
@@ -445,37 +359,25 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 	 * PortalContributionProvider()` working: the manifest below is still pure
 	 * data, and only {@see self::caseTimeline()} needs the reader.
 	 *
-	 * {@see self::caseDocuments()} needs the documents reader, optional for
-	 * the same reason.
-	 *
-	 * {@see self::messageBoxRecipient()} needs the recipient reader, optional
-	 * for the same reason.
-	 *
-	 * {@see self::caseMessages()} needs the messages reader, optional for the
-	 * same reason.
+	 * The per-case reads ({@see self::caseDocuments()}, {@see self::caseSteps()},
+	 * {@see self::caseMessages()}, {@see self::messageBoxRecipient()},
+	 * {@see self::reportThreadFacts()}) go through {@see PortalCaseReaders},
+	 * optional for the same reason.
 	 *
 	 * @param CaseTimelineInterface|null              $timeline   The one reader of the public feed, or null.
-	 * @param PortalCaseDocuments|null       $documents  The documents a resident may see on a case, or null.
-	 * @param PortalMessageBoxRecipient|null $messageBox Who a portal letter goes to in the message box, or null.
-	 * @param PortalCaseSteps|null           $steps      Where a case stands in its type's public steps, or null.
-	 * @param PortalCaseMessages|null        $messages   The resident's messages on a case, or null.
+	 * @param PortalCaseReaders|null              $readers    The documents, message-box recipient, steps, messages and report facts readers, or null.
 	 * @param DisclosureRequestIntakeInterface|null          $wooRequests Opens the case for a Woo request a portal form sent, or null.
 	 * @param IntakeCaseTypesInterface|null           $caseTypes  The case type each case-opening action opens and the joint filings, or
 	 *                                                   null, which leaves those actions out.
 	 * @param SettingsServiceInterface|null           $settings   Reads the text shown above Mijn zaken.
-	 * @param PortalReportFacts|null                  $reportFacts What a reporter sees about the case of a report, or null.
 	 * @param IFactory|null                           $l10n       Dossiq's translations, so the overview reads in the portal's language, or null.
 	 */
 	public function __construct(
 		private readonly ?CaseTimelineInterface $timeline = null,
-		private readonly ?PortalCaseDocuments $documents = null,
-		private readonly ?PortalMessageBoxRecipient $messageBox = null,
-		private readonly ?PortalCaseSteps $steps = null,
-		private readonly ?PortalCaseMessages $messages = null,
+		private readonly ?PortalCaseReaders $readers = null,
 		private readonly ?DisclosureRequestIntakeInterface $wooRequests = null,
 		private readonly ?IntakeCaseTypesInterface $caseTypes = null,
 		private readonly ?SettingsServiceInterface $settings = null,
-		private readonly ?PortalReportFacts $reportFacts = null,
 		?IFactory $l10n = null,
 	) {
 		$this->pages = new PortalPages(l10n: $l10n);
@@ -523,11 +425,11 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	public function messageBoxRecipient(string $messageId): ?string {
-		if ($this->messageBox === null) {
+		if ($this->readers === null) {
 			return null;
 		}
 
-		return $this->messageBox->forMessage(messageId: $messageId);
+		return $this->readers->messageBoxRecipient(messageId: $messageId);
 	}//end messageBoxRecipient()
 
 	/**
@@ -545,11 +447,11 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	public function caseDocuments(string $caseId): array {
-		if ($this->documents === null) {
+		if ($this->readers === null) {
 			return [];
 		}
 
-		return $this->documents->forCase(caseId: $caseId);
+		return $this->readers->caseDocuments(caseId: $caseId);
 	}//end caseDocuments()
 
 	/**
@@ -565,11 +467,11 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 	 * @spec openspec/changes/archive/2026-12-03-a-report-without-an-account-is-a-case-type/tasks.md
 	 */
 	public function reportThreadFacts(string $reportId): array {
-		if ($this->reportFacts === null) {
+		if ($this->readers === null) {
 			return [];
 		}
 
-		return $this->reportFacts->forReport(reportId: $reportId);
+		return $this->readers->reportThreadFacts(reportId: $reportId);
 	}//end reportThreadFacts()
 
 	/**
@@ -587,11 +489,11 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	public function caseMessages(string $caseId): array {
-		if ($this->messages === null) {
+		if ($this->readers === null) {
 			return [];
 		}
 
-		return $this->messages->forCase(caseId: $caseId);
+		return $this->readers->caseMessages(caseId: $caseId);
 	}//end caseMessages()
 
 	/**
@@ -607,11 +509,11 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-case-hands-the-portal-its-steps-req-srpd-003
 	 */
 	public function caseSteps(string $caseId): array {
-		if ($this->steps === null) {
+		if ($this->readers === null) {
 			return [];
 		}
 
-		return $this->steps->forCase(caseId: $caseId);
+		return $this->readers->caseSteps(caseId: $caseId);
 	}//end caseSteps()
 
 	/**
@@ -634,23 +536,7 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 			return [];
 		}
 
-		try {
-			$entries = $this->timeline->publicEntries(caseId: $caseId);
-		} catch (Throwable $e) {
-			// THE BOUNDARY OWNS THIS DECISION, AND IT IS MADE ONCE. The reader
-			// logs at warning and rethrows rather than reporting an empty
-			// timeline it did not establish. Here, at the edge of a foreign
-			// app that renders our contribution, a timeline that could not be
-			// read must cost the citizen the history and not the page. The
-			// null branch above answers the same empty list for the same
-			// reason, so the two absences a portal can meet are handled in one
-			// place instead of two.
-			return [];
-		}//end try
-
-		// An entry written with its message in other languages reads in the
-		// portal's language, as the case's labels and steps do.
-		return $this->pages->words->entriesSpoken(entries: $entries);
+		return $this->pages->words->publicEntriesSpoken(timeline: $this->timeline, caseId: $caseId);
 	}//end caseTimeline()
 
 	/**
@@ -724,8 +610,8 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 			// a company (site-business-and-authorisation D1). A portal that keeps
 			// portaliq's eHerkenning preset gets `supplier` instead, with the
 			// procurement pages and the case collection beside them.
-			'business' => $this->citizenContribution(group: self::BUSINESS_GROUP, labels: self::BUSINESS_PAGE_LABELS),
-			'inspector' => $this->inspectorContribution(),
+			'business' => $this->citizenContribution(group: self::BUSINESS_GROUP, labels: PortalPages::BUSINESS_PAGE_LABELS),
+			'inspector' => (new InspectorPortalContribution(pages: $this->pages))->contribution(),
 			// Any audience Dossiq does not serve → null (fail-closed; ADR-005).
 			default => null,
 		};
@@ -803,7 +689,7 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 	 * @spec openspec/specs/friendly-case-create-form/spec.md
 	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
-	private function citizenContribution(string $group=self::CITIZEN_GROUP, array $labels=self::CITIZEN_PAGE_LABELS): array {
+	private function citizenContribution(string $group=self::CITIZEN_GROUP, array $labels=PortalPages::CITIZEN_PAGE_LABELS): array {
 		$manifest = new CitizenManifest(
 			caseTypes: $this->filingCaseTypes(),
 			caseListIntro: ($this->settings?->getConfigValue(key: 'portal_intro_text') ?? ''),
@@ -845,110 +731,6 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 			'reportThreadFacts' => 'reportThreadFacts',
 		];
 	}//end citizenContribution()
-
-	/**
-	 * Manifest for the `inspector` audience (an EXTERNAL field inspector).
-	 *
-	 * `subject.subjectRef` is the external inspector's pseudonymous portal
-	 * reference — they have no Nextcloud account, so scoping is by the additive
-	 * `assignedInspectorRef` (DEFAULT subjectRef), NOT the internal `inspector`
-	 * NC-user-UID column. Two read collections, field-projected to the
-	 * inspector's own result-level data (large/internal columns — the frozen
-	 * `templateSnapshot`, raw per-item `responses`, `photos` blobs — are
-	 * dropped):
-	 *
-	 *  - `inspectieRapporten` (`inspectieRapport`, scope `assignedInspectorRef`)
-	 *    — the inspector's assigned/completed inspection reports.
-	 *  - `checklistRuns` (`inspectionChecklistRun`, scope `assignedInspectorRef`)
-	 *    — their checklist runs and lifecycle/result state.
-	 *
-	 * One write ships: `submitChecklistRun`. It is an UPDATE on a run the
-	 * inspector is already assigned, not a create, and that is what removes the
-	 * write-IDOR the submit was deferred over rather than guarding it. The old
-	 * shape had the client send `case` and `template`, which the flat writer
-	 * could not verify against the assignment; this one accepts neither. What
-	 * arrives is the inspector's own answers, and the status is stamped by the
-	 * server through `set`, so a run cannot be submitted as anything else.
-	 *
-	 * minTrust is `low` (Portaliq's password edge) pending an inspector identity
-	 * broker.
-	 *
-	 * A run given to an external inspector is now an OpenRegister portal task
-	 * (inspection-checklists-onto-task 4.3): it shows in their portal task
-	 * list, and `completeChecklistTask` completes it. The two collections and
-	 * `submitChecklistRun` stay until the run schemas retire (task 5).
-	 *
-	 * @return array<string, mixed> The inspector manifest.
-	 *
-	 * @spec openspec/changes/archive/2026-09-09-move-portals-to-portaliq/tasks.md#T1
-	 */
-	private function inspectorContribution(): array {
-		$contribution = [
-			'label' => self::INSPECTOR_GROUP,
-			'collections' => $this->inspectorCollections(),
-			'actions' => [$this->submitChecklistRunAction(), ChecklistTaskAction::DEFINITION],
-			'notifications' => [],
-		];
-		$contribution['pages'] = $this->pages->forCollections(
-			collections: $contribution['collections'],
-			actions: $contribution['actions'],
-			group: self::INSPECTOR_GROUP
-		);
-
-		return $contribution;
-
-	}//end inspectorContribution()
-
-	/**
-	 * The inspector's collections, scoped by `assignedInspectorRef` at trust `low`.
-	 *
-	 * @return array<int, array<string, mixed>>
-	 *
-	 * @spec openspec/changes/archive/2026-09-09-move-portals-to-portaliq/tasks.md#T1
-	 */
-	private function inspectorCollections(): array {
-		$collections = [];
-		foreach (self::INSPECTOR_COLLECTIONS as $id => $collection) {
-			$collections[] = [
-				'id' => $id,
-				'register' => self::REGISTER,
-				'schema' => $collection['schema'],
-				'scopeField' => 'assignedInspectorRef',
-				'label' => $collection['label'],
-				'listable' => true,
-				'minTrust' => 'low',
-				'fields' => $collection['fields'],
-			];
-		}
-
-		return $collections;
-
-	}//end inspectorCollections()
-
-	/**
-	 * The inspector's one write: submit a checklist run they are assigned.
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @spec openspec/changes/archive/2026-09-09-move-portals-to-portaliq/tasks.md#T1
-	 */
-	private function submitChecklistRunAction(): array {
-		return [
-			'id' => 'submitChecklistRun',
-			'type' => 'update',
-			'label' => 'Checklist indienen',
-			'register' => self::REGISTER,
-			'schema' => 'inspectionChecklistRun',
-			'scopeField' => 'assignedInspectorRef',
-			'minTrust' => 'low',
-			'fields' => self::SUBMITTED_CHECKLIST_FIELDS,
-			// The transition is the server's. `status` is whitelisted only
-			// so this may write it; the value comes from here and never from
-			// the request.
-			'set' => ['status' => 'submitted'],
-		];
-
-	}//end submitChecklistRunAction()
 
 	/**
 	 * The case type each filing action opens (decision 179, Q8).
