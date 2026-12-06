@@ -310,7 +310,7 @@ describe('BulkTransitionDialog, the rehearsal is not the act', () => {
 			wrapper.get('[data-testid="bulk-job-progress"]').attributes('data-props'),
 		)
 		expect(handed.job.state).toBe('previewed')
-		expect(handed.labels.commit).toBe('Apply to {total} cases')
+		expect(handed.labels.commit).toBe('Apply to {total} {total|case|cases}')
 	})
 
 	it('the rehearsed job replaces the form, so the counts are what is read next', async () => {
