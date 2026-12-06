@@ -31,17 +31,12 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Listener\Registrar;
 
 use OCA\Dossiq\Listener\CaseInheritedDeadlineListener;
-use OCA\Dossiq\Listener\CaseOpeningDefaultsListener;
 use OCA\Dossiq\Listener\CasePortalThemeListener;
-use OCA\Dossiq\Listener\RequestCaseFactsListener;
-use OCA\Dossiq\Listener\CaseTeamAccessListener;
 use OCA\Dossiq\Listener\CaseTypeParentCycleListener;
 use OCA\Dossiq\Listener\CaseTypeStatusActionKeysListener;
 use OCA\Dossiq\Listener\RequestReadsForgetListener;
 use OCA\Dossiq\Listener\MilestoneDependencyCycleListener;
-use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
-use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 
@@ -111,7 +106,8 @@ class CaseTypeListenerRegistrar {
 	 */
 	public function register(IRegistrationContext $context): void {
 		$this->registerSavingListeners(context: $context);
-		$this->registerSavedListeners(context: $context);
+		// A case's facts from its case type: opening defaults, a request's case facts, team access.
+		(new CaseFactsListenerRegistrar())->register(context: $context);
 		// The statutory term's deadline and the applicant's note, after the
 		// inherited deadline (method-decomposition 8cs).
 		(new CaseTermListenerRegistrar())->register(context: $context);
@@ -154,36 +150,5 @@ class CaseTypeListenerRegistrar {
 				priority: self::INHERITED_DEADLINE_PRIORITY
 			);
 		}
-
-		// A case created through the API or a dialog opens the way the
-		// intake's cases do: its case type's team, handler and first status
-		// where the writer gave none (CaseOpeningDefaults).
-		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: CaseOpeningDefaultsListener::class);
-
-		// A request written without the send (an example set, an import)
-		// carries its case's portal account, title and theme as a sent one
-		// does, the fields the portal reads it by.
-		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: RequestCaseFactsListener::class);
 	}//end registerSavingListeners()
-
-	/**
-	 * Register the listener that projects a saved case type's handling teams onto the case access rules.
-	 *
-	 * @param IRegistrationContext $context The registration context.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/case-access-control/spec.md
-	 */
-	private function registerSavedListeners(IRegistrationContext $context): void {
-		// A saved case type writes its handling teams onto the case schema's
-		// access rules (case-access-by-handling-team). After the save, so the
-		// projector reads the row as it now is.
-		foreach ([ObjectCreatedEvent::class, ObjectUpdatedEvent::class] as $event) {
-			$context->registerEventListener(
-				event: $event,
-				listener: CaseTeamAccessListener::class
-			);
-		}
-	}//end registerSavedListeners()
 }//end class
