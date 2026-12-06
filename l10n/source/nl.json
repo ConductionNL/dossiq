@@ -319,9 +319,17 @@
             "Gemiddelde van {scored} van {count} beoordelaar, scores 0 tot 10 per criterium",
             "Gemiddelde van {scored} van {count} beoordelaars, scores 0 tot 10 per criterium"
         ],
+        "_deadline {days} day ago_::_deadline {days} days ago_": [
+            "deadline {days} dag geleden",
+            "deadline {days} dagen geleden"
+        ],
         "_every %n year_::_every %n years_": [
             "elk jaar",
             "elke %n jaar"
+        ],
+        "_Expires in {days} day_::_Expires in {days} days_": [
+            "Vervalt over {days} dag",
+            "Vervalt over {days} dagen"
         ],
         "_Exported %n case anonymised_::_Exported %n cases anonymised_": [
             "%n zaak geanonimiseerd geëxporteerd",
@@ -412,9 +420,21 @@
             "{days} dag",
             "{days} dagen"
         ],
+        "_{hours} hour ago_::_{hours} hours ago_": [
+            "{hours} uur geleden",
+            "{hours} uur geleden"
+        ],
         "_{hours} hour_::_{hours} hours_": [
             "{hours} uur",
             "{hours} uur"
+        ],
+        "_{n} day_::_{n} days_": [
+            "{n} dag",
+            "{n} dagen"
+        ],
+        "_{n} week_::_{n} weeks_": [
+            "{n} week",
+            "{n} weken"
         ],
         "_{total} case without an address_::_{total} cases without an address_": [
             "{total} zaak zonder adres",
@@ -3048,6 +3068,7 @@
         "Deadline window opens": "Termijn opent op",
         "Deadline within 7 days": "Termijn binnen 7 dagen",
         "deadline yesterday": "deadline gisteren",
+        "deadline {days} day ago": "deadline {days} dag geleden",
         "deadline {days} days ago": "deadline {days} dagen geleden",
         "deadline {deadline|date}": "termijn {deadline|date}",
         "Deadline:": "Termijn:",
@@ -3992,6 +4013,7 @@
         "expired": "verlopen",
         "Expires": "Verloopt",
         "Expires at": "Verloopt op",
+        "Expires in {days} day": "Vervalt over {days} dag",
         "Expires in {days} days": "Vervalt over {days} dagen",
         "Expires On": "Vervalt op",
         "Expires this week": "Verloopt deze week",
@@ -14296,6 +14318,7 @@
         "{group}, unclaimed": "{group}, niet geclaimd",
         "{handler}": "{handler}",
         "{hours} hour": "{hours} uur",
+        "{hours} hour ago": "{hours} uur geleden",
         "{hours} hours": "{hours} uur",
         "{hours} hours ago": "{hours} uur geleden",
         "{hour}:00": "{hour}.00 uur",
@@ -14349,6 +14372,7 @@
         "{n} changes waiting for sync": "{n} wijzigingen wachten op synchronisatie",
         "{n} conflicts": "{n} conflicten",
         "{n} data warnings": "{n} datawaarschuwingen",
+        "{n} day": "{n} dag",
         "{n} days": "{n} dagen",
         "{n} days overdue": "{n} dagen te laat",
         "{n} days remaining": "Nog {n} dagen",
@@ -14365,6 +14389,7 @@
         "{n} tenders, announced on TED": "{n} aanbestedingen, aangekondigd op TED",
         "{n} update": "{n} bijgewerkt",
         "{n} via customer contact": "{n} via klantcontact",
+        "{n} week": "{n} week",
         "{n} weeks": "{n} weken",
         "{n} years": "{n} jaar",
         "{occurrences|count} opened so far": "{occurrences|count} tot nu toe geopend",

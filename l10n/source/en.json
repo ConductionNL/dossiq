@@ -319,9 +319,17 @@
             "Average of {scored} of {count} evaluator, scores 0 to 10 per criterion",
             "Average of {scored} of {count} evaluators, scores 0 to 10 per criterion"
         ],
+        "_deadline {days} day ago_::_deadline {days} days ago_": [
+            "deadline {days} day ago",
+            "deadline {days} days ago"
+        ],
         "_every %n year_::_every %n years_": [
             "every %n year",
             "every %n years"
+        ],
+        "_Expires in {days} day_::_Expires in {days} days_": [
+            "Expires in {days} day",
+            "Expires in {days} days"
         ],
         "_Exported %n case anonymised_::_Exported %n cases anonymised_": [
             "Exported %n case anonymised",
@@ -412,9 +420,21 @@
             "{days} day",
             "{days} days"
         ],
+        "_{hours} hour ago_::_{hours} hours ago_": [
+            "{hours} hour ago",
+            "{hours} hours ago"
+        ],
         "_{hours} hour_::_{hours} hours_": [
             "{hours} hour",
             "{hours} hours"
+        ],
+        "_{n} day_::_{n} days_": [
+            "{n} day",
+            "{n} days"
+        ],
+        "_{n} week_::_{n} weeks_": [
+            "{n} week",
+            "{n} weeks"
         ],
         "_{total} case without an address_::_{total} cases without an address_": [
             "{total} case without an address",
@@ -3048,6 +3068,7 @@
         "Deadline window opens": "Deadline window opens",
         "Deadline within 7 days": "Deadline within 7 days",
         "deadline yesterday": "deadline yesterday",
+        "deadline {days} day ago": "deadline {days} day ago",
         "deadline {days} days ago": "deadline {days} days ago",
         "deadline {deadline|date}": "deadline {deadline|date}",
         "Deadline:": "Deadline:",
@@ -3992,6 +4013,7 @@
         "expired": "expired",
         "Expires": "Expires",
         "Expires at": "Expires at",
+        "Expires in {days} day": "Expires in {days} day",
         "Expires in {days} days": "Expires in {days} days",
         "Expires On": "Expires On",
         "Expires this week": "Expires this week",
@@ -14296,6 +14318,7 @@
         "{group}, unclaimed": "{group}, unclaimed",
         "{handler}": "{handler}",
         "{hours} hour": "{hours} hour",
+        "{hours} hour ago": "{hours} hour ago",
         "{hours} hours": "{hours} hours",
         "{hours} hours ago": "{hours} hours ago",
         "{hour}:00": "{hour}:00",
@@ -14349,6 +14372,7 @@
         "{n} changes waiting for sync": "{n} changes waiting for sync",
         "{n} conflicts": "{n} conflicts",
         "{n} data warnings": "{n} data warnings",
+        "{n} day": "{n} day",
         "{n} days": "{n} days",
         "{n} days overdue": "{n} days overdue",
         "{n} days remaining": "{n} days remaining",
@@ -14365,6 +14389,7 @@
         "{n} tenders, announced on TED": "{n} tenders, announced on TED",
         "{n} update": "{n} update",
         "{n} via customer contact": "{n} via customer contact",
+        "{n} week": "{n} week",
         "{n} weeks": "{n} weeks",
         "{n} years": "{n} years",
         "{occurrences|count} opened so far": "{occurrences|count} opened so far",
