@@ -20,10 +20,11 @@
  * does not, because most Dutch employers do not close on it every year and
  * the organisation that does says so on its own calendar.
  *
- * So a complaint received on Monday 3 May 2027 has its Awb acknowledgement
- * term five working days later, and the two lists answer different days:
- * Monday 10 May from the administered calendar, Tuesday 11 May from the
- * built-in list. One assertion, and it can only pass one way.
+ * So a case received on Monday 3 May 2027 on a type whose statutory term
+ * counts five working days has that term end on different days per list:
+ * Tuesday 11 May from the administered calendar, Wednesday 12 May from the
+ * built-in list (Ascension Day, 6 May, is closed on both). One assertion, and
+ * it can only pass one way.
  *
  * NOTHING HERE WRITES TO A CALENDAR. The openregister suite seeds its own
  * calendar rather than editing `nl-national`, which every other suite reads,
@@ -34,12 +35,22 @@
 import type { APIRequestContext } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
-import { getRequestToken, REGISTER, RUN_PREFIX } from './helpers/fixtures.ts'
+import {
+	cleanupRunObjects,
+	createObject,
+	getRequestToken,
+	listObjects,
+	objectId,
+	RUN_PREFIX,
+	seedCase,
+	seedStateMachine,
+	showObject,
+} from './helpers/fixtures.ts'
 import { unprivilegedContext } from './helpers/principals.ts'
 import { expectRefused, NO_PERMISSION } from './helpers/refusals.ts'
 
-/** The app's own API, which is the door a handler's action goes through. */
-const APP_API = `/index.php/apps/${REGISTER}`
+/** The term's length, in working days. */
+const WORKING_DAYS = 5
 
 /** Monday, and the Wednesday of that week is 5 May. */
 const RECEIVED = '2027-05-03'
@@ -66,32 +77,46 @@ test.describe('The working week is the administered one', () => {
 	})
 
 	test.afterAll(async () => {
+		await cleanupRunObjects(api, token)
 		await api.dispose()
 	})
 
 	// @e2e openspec/specs/termijnbewaking-schemas/spec.md#every-working-day-answer-reads-the-administered-calendar
-	test('a complaint term counts 5 May, because the calendar does', async () => {
-		const response = await api.post(`${APP_API}/api/complaints`, {
-			headers: {
-				requesttoken: token,
-				'OCS-APIRequest': 'true',
-				'Content-Type': 'application/json',
-			},
-			data: {
-				complainant: { name: 'admin' },
-				subject: `${RUN_PREFIX} werkweek`,
-				summary: `${RUN_PREFIX} werkweek`,
-				description:
-					'A complaint whose acknowledgement term crosses Bevrijdingsdag.',
-				receiptDate: RECEIVED,
-			},
+	test('a working-day term counts 5 May, because the calendar does', async () => {
+		// A complaint is a case of its case type now (complaints-are-a-case-type),
+		// and the /api/complaints door this used is gone. The same wiring is
+		// reached through the case: a case type whose statutory term counts
+		// working days, and a case received on the Monday. The created-case
+		// listener starts the term from receipt and counts it on the calendar.
+		const machine = await seedStateMachine(api, token)
+		const caseType = await showObject(api, 'caseType', machine.caseTypeId)
+		await createObject(api, token, 'deadlineDefinition', {
+			caseType: String(caseType.identifier),
+			legalBasis: 'Awb 6:9',
+			validFrom: '2026-01-01',
+			standardDurationDays: WORKING_DAYS,
+			countingMode: 'workingDays',
 		})
 
-		expect(response.status(), await response.text()).toBeLessThan(300)
-		const complaint = await response.json()
-		const deadline = String(
-			complaint.acknowledgementOfReceiptDeadline ?? '',
-		).slice(0, 10)
+		const filed = await seedCase(api, token, {
+			title: `${RUN_PREFIX} werkweek`,
+			caseType: machine.caseTypeId,
+			registrationDate: `${RECEIVED}T10:00:00+02:00`,
+		})
+
+		let deadline = ''
+		await expect
+			.poll(
+				async () => {
+					const terms = await listObjects(api, 'deadlineInstance', {
+						case: objectId(filed),
+					})
+					deadline = String(terms[0]?.endDateCalculated ?? '').slice(0, 10)
+					return deadline
+				},
+				{ timeout: 30_000, message: 'the case starts its statutory term' },
+			)
+			.not.toBe('')
 
 		expect(
 			deadline,
