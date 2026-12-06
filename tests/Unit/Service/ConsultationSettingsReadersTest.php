@@ -95,6 +95,24 @@ class SettingsReadersObjectStore {
 	}//end saveObject()
 
 	/**
+	 * Find a stored row by id, or null.
+	 *
+	 * @param string $id      The id.
+	 * @param mixed  $options The find options.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	public function find(string $id, mixed $options = null): ?array {
+		foreach ($this->rows as $row) {
+			if (($row['id'] ?? null) === $id) {
+				return $row;
+			}
+		}
+
+		return null;
+	}//end find()
+
+	/**
 	 * Patch an object.
 	 *
 	 * @param string               $objectId The id.
@@ -288,8 +306,10 @@ class ConsultationSettingsReadersTest extends TestCase {
 			}
 		);
 
-		$service = $this->service(store: new SettingsReadersObjectStore(), taskStore: $taskStore);
-		$service->submitResponse(consultationId: 'cn-1', response: ['advies' => 'positive', 'notes' => 'Akkoord']);
+		$store = new SettingsReadersObjectStore();
+		$store->rows = [['id' => 'cn-2', 'status' => 'open']];
+		$service = $this->service(store: $store, taskStore: $taskStore);
+		$service->submitResponse(consultationId: 'cn-1', response: ['advice' => 'positive', 'notes' => 'Akkoord']);
 		$service->updateStatus(consultationId: 'cn-2', newStatus: 'withdrawn');
 
 		self::assertSame(
