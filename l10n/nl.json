@@ -1013,6 +1013,6 @@
         "zaaktype is required when a scope related to zaken is specified.": "zaaktype is verplicht wanneer een scope m.b.t. zaken is opgegeven.",
         "ZGW APIs": "ZGW API's",
         "ZIP export failed": "ZIP-export mislukt",
-        "{percent}% of recorded transitions revisit a status the case had already left. A high rework rate usually means guard conditions or handler routing need a closer look.": "{percent}% van de geregistreerde overgangen keert terug naar een status die de zaak al had verlaten. Een hoog herbewerkingspercentage duidt meestal op voorwaarden of routering die nader onderzoek verdienen."
+        "{percent} of recorded transitions revisit a status the case had already left. A high rework rate usually means guard conditions or handler routing need a closer look.": "{percent} van de geregistreerde overgangen keert terug naar een status die de zaak al had verlaten. Een hoog herbewerkingspercentage duidt meestal op voorwaarden of routering die nader onderzoek verdienen."
     }
 }

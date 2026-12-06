@@ -124,6 +124,26 @@ class ReportViewsTest extends TestCase {
 	}//end testReworkNotice()
 
 	/**
+	 * The notice survives Nextcloud's L10N, which formats every text with vsprintf.
+	 *
+	 * '{percent}% of' read '% o' as a directive with no argument and threw, so
+	 * the process-mining report answered 500 whenever the notice showed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/process-mining-bottlenecks/spec.md
+	 */
+	public function testReworkNoticeSurvivesVsprintf(): void {
+		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n->method('t')->willReturnCallback(static fn (string $text, array $parameters = []): string => vsprintf(format: $text, values: $parameters));
+		$views = new ReportViews(l10n: $l10n);
+
+		$summary = $views->summary(caseTypes: [['caseVolume' => 1, 'reworkPercent' => 25, 'transitionCount' => 4]]);
+
+		self::assertStringStartsWith(prefix: '25% of recorded transitions revisit a status', string: (string)$summary['reworkNotice']);
+	}//end testReworkNoticeSurvivesVsprintf()
+
+	/**
 	 * Every type's bottlenecks in one ranking, highest score first, capped.
 	 *
 	 * @return void
