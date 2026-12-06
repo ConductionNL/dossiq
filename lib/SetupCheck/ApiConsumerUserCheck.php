@@ -106,11 +106,11 @@ class ApiConsumerUserCheck implements ISetupCheck {
 			return $outcome->success($this->l10n->t('Every OpenRegister API consumer runs as a Nextcloud user.'));
 		}
 
+		// phpcs:ignore Generic.Files.LineLength.MaxExceeded
+		$advice = $this->l10n->t('Their ZGW calls read OpenRegister without a signed-in user, and see nothing once OpenRegister lets only signed-in callers read by default. Link an enabled user to each one on the OpenRegister API keys screen.');
+
 		return $outcome->warning(
-			$this->l10n->t('These API consumers have no usable Nextcloud user: %s.', [implode(', ', $without)]).' '.$this->l10n->t(
-				// phpcs:ignore Generic.Files.LineLength.MaxExceeded
-				'Their ZGW calls read OpenRegister without a signed-in user, and see nothing once OpenRegister lets only signed-in callers read by default. Link an enabled user to each one on the OpenRegister API keys screen.'
-			)
+			$this->l10n->t('These API consumers have no usable Nextcloud user: %s.', [implode(', ', $without)]).' '.$advice
 		);
 	}//end run()
 
