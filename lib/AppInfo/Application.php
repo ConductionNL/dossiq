@@ -113,6 +113,8 @@ class Application extends App implements IBootstrap {
 		$context->registerSetupCheck(\OCA\Dossiq\SetupCheck\BackgroundServiceAccountCheck::class);
 		// Says when no DSO verzoek becomes a case.
 		$context->registerSetupCheck(\OCA\Dossiq\SetupCheck\DsoIntakeCheck::class);
+		// Names the API consumers whose ZGW calls would run without a user.
+		$context->registerSetupCheck(\OCA\Dossiq\SetupCheck\ApiConsumerUserCheck::class);
 		// Tells the sync frame's conflict card that the resolve endpoint is there.
 		$context->registerCapability(\OCA\Dossiq\Capabilities::class);
 
