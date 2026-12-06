@@ -364,9 +364,21 @@
             "Opgeschort, {chases} herinnering verstuurd",
             "Opgeschort, {chases} herinneringen verstuurd"
         ],
+        "_The decision and the publication wait until every required page is seen: {pages} page in {documents} to go._::_The decision and the publication wait until every required page is seen: {pages} pages in {documents} to go._": [
+            "Besluit en publiceren wachten tot elke verplichte pagina is gezien: nog {pages} pagina in {documents}.",
+            "Besluit en publiceren wachten tot elke verplichte pagina is gezien: nog {pages} pagina's in {documents}."
+        ],
         "_The erasure did not finish. {count} record still holds this person._::_The erasure did not finish. {count} records still hold this person._": [
             "De verwijdering is niet voltooid. {count} record bevat deze persoon nog.",
             "De verwijdering is niet voltooid. {count} records bevatten deze persoon nog."
+        ],
+        "_The sample is drawn from the {count} document that is not relevant or not marked yet. Judging a sampled document does not change its marking._::_The sample is drawn from the {count} documents that are not relevant or not marked yet. Judging a sampled document does not change its marking._": [
+            "De steekproef wordt getrokken uit het {count} document dat niet relevant of nog niet gemarkeerd is. Een document in de steekproef beoordelen verandert de markering niet.",
+            "De steekproef wordt getrokken uit de {count} documenten die niet relevant of nog niet gemarkeerd zijn. Een document in de steekproef beoordelen verandert de markering niet."
+        ],
+        "_This case type allows a suspension of at most {max} day._::_This case type allows a suspension of at most {max} days._": [
+            "Dit zaaktype staat een opschorting van maximaal {max} dag toe.",
+            "Dit zaaktype staat een opschorting van maximaal {max} dagen toe."
         ],
         "_This case type names a change nobody recognises as a reason to mark a case unread: %s. Nothing watches it, so the case type behaves as if it had named nothing._::_This case type names %n changes nobody recognises as a reason to mark a case unread: %s. Nothing watches them, so the case type behaves as if it had named nothing._": [
             "Dit zaaktype noemt een wijziging die niemand herkent als reden om een zaak ongelezen te maken: %s. Niets let erop, dus het zaaktype gedraagt zich alsof het niets noemde.",
@@ -400,6 +412,10 @@
             "{count} checklistitem niet afgerond: {items}",
             "{count} checklistitems niet afgerond: {items}"
         ],
+        "_{count} day_::_{count} days_": [
+            "{count} dag",
+            "{count} dagen"
+        ],
         "_{count} document selected_::_{count} documents selected_": [
             "{count} document geselecteerd",
             "{count} documenten geselecteerd"
@@ -419,6 +435,10 @@
         "_{count} open case_::_{count} open cases_": [
             "{count} open zaak",
             "{count} open zaken"
+        ],
+        "_{count} time_::_{count} times_": [
+            "{count} keer",
+            "{count} keer"
         ],
         "_{count} working day in this status_::_{count} working days in this status_": [
             "{count} werkdag in deze status",
@@ -483,6 +503,10 @@
         "_{total} object, {shown} on this page_::_{total} objects, {shown} on this page_": [
             "{total} object, {shown} op deze pagina",
             "{total} objecten, {shown} op deze pagina"
+        ],
+        "_{translated} of {total} label_::_{translated} of {total} labels_": [
+            "{translated} van {total} label",
+            "{translated} van {total} labels"
         ],
         "_{weeks} week_::_{weeks} weeks_": [
             "{weeks} week",
@@ -1061,7 +1085,7 @@
         "After the court ruling, an appeal (hoger beroep) can be filed at the Council of State (ABRvS) or the Central Appeals Tribunal (CRvB).": "Na de gerechtelijke uitspraak kan hoger beroep worden ingesteld bij de Raad van State (ABRvS) of de Centrale Raad van Beroep (CRvB).",
         "After the decision dossiq writes the publication text and watches the objection period.": "Na het besluit maakt dossiq de bekendmakingstekst en bewaakt de bezwaartermijn",
         "After the final award you create the contract. It joins the other contracts.": "Na de definitieve gunning maak je het contract aan. Het komt bij de andere contracten te staan.",
-        "After {days} days, at most {count} times, to the address the request went to. Each reminder goes on the timeline with a count. If it stays quiet after the last one, the case tells the team lead once.": "Na {days} dagen, hoogstens {count} keer, naar het adres waar het verzoek naartoe ging. Elke herinnering komt op de tijdlijn met een teller. Blijft het stil na de laatste, dan meldt de zaak dat één keer aan de teamleider.",
+        "After {days}, at most {times}, to the address the request went to. Each reminder goes on the timeline with a count. If it stays quiet after the last one, the case tells the team lead once.": "Na {days}, hoogstens {times}, naar het adres waar het verzoek naartoe ging. Elke herinnering komt op de tijdlijn met een teller. Blijft het stil na de laatste, dan meldt de zaak dat één keer aan de teamleider.",
         "Afwijzing": "Afwijzing",
         "Against": "Tegen",
         "Age Consent Requirement": "Leeftijdseis voor toestemming",
@@ -1324,7 +1348,7 @@
         "Apply selected ({count})": "Geselecteerde toepassen ({count})",
         "Apply the rules to {count} document": "Regels toepassen op {count} document",
         "Apply the rules to {count} documents": "Regels toepassen op {count} documenten",
-        "Apply to {total} cases": "Toepassen op {total} zaken",
+        "Apply to {total} {total|case|cases}": "Toepassen op {total} {total|zaak|zaken}",
         "Applying…": "Toepassen…",
         "Appointment": "Afspraak",
         "Appointment not found": "Afspraak niet gevonden",
@@ -4377,7 +4401,7 @@
         "Finish or abort the case with a result, or archive a case that has ended, with a reason in its journal.": "Rond de zaak af of breek hem af met een resultaat, of archiveer een beëindigde zaak, met een reden in het journaal.",
         "Finish the Woo request": "Woo-verzoek afronden",
         "Finished": "Afgesloten",
-        "Finished. {processed} of {total} cases done.": "Klaar. {processed} van {total} zaken gedaan.",
+        "Finished. {processed} of {total} {total|case|cases} done.": "Klaar. {processed} van {total} {total|zaak|zaken} gedaan.",
         "Finishing role": "Rol die afrondt",
         "First accrual day (= ontvangstDatum + 14d grace, unless regime overrides)": "Eerste dag waarover de dwangsom loopt (ontvangstDatum plus 14 dagen respijt, tenzij het regime anders bepaalt)",
         "First date the bezwaardossier is available for inspection (Awb art. 7:4)": "Eerste dag waarop het bezwaardossier ter inzage ligt (Awb art. 7:4)",
@@ -6960,7 +6984,7 @@
         "Nothing has been delivered for publication from this case yet": "Vanuit deze zaak is nog niets aangeleverd voor publicatie",
         "Nothing has been delivered for publication from this case yet. Publish (Woo) under More writes the delivered set.": "Vanuit deze zaak is nog niets aangeleverd voor publicatie. Publiceren (Woo) onder Meer maakt de aangeleverde set.",
         "Nothing has been seeded yet.": "Er is nog niets geplaatst.",
-        "Nothing has been written yet. This is what would happen to {total} cases.": "Er is nog niets weggeschreven. Dit zou er met {total} zaken gebeuren.",
+        "Nothing has been written yet. This is what would happen to {total} {total|case|cases}.": "Er is nog niets weggeschreven. Dit zou er met {total} {total|zaak|zaken} gebeuren.",
         "Nothing has happened on this case yet": "Er is nog niets gebeurd op deze zaak",
         "Nothing has happened to this organisation yet": "Er is nog niets met deze organisatie gebeurd",
         "Nothing has happened to this task yet": "Er is nog niets met deze taak gebeurd",
@@ -9128,7 +9152,7 @@
         "Running cases": "Lopende zaken",
         "Running deadlines": "Lopende termijnen",
         "Running terms": "Lopende termijnen",
-        "Running. {processed} of {total} cases done.": "Bezig. {processed} van {total} zaken gedaan.",
+        "Running. {processed} of {total} {total|case|cases} done.": "Bezig. {processed} van {total} {total|zaak|zaken} gedaan.",
         "Runs a flow after the object is stored.": "Start een flow nadat de zaak is opgeslagen.",
         "Runs in statuses": "Loopt in statussen",
         "Runs one status transition over every selected case, through the transition engine.": "Voert één statusovergang uit op elke geselecteerde zaak, via de overgangsmotor.",
@@ -9993,7 +10017,7 @@
         "Stop this act": "Stop deze actie",
         "Stopped": "Gestopt",
         "Stopped on": "Gestopt op",
-        "Stopped. {processed} of {total} cases were done first.": "Gestopt. {processed} van {total} zaken waren al gedaan.",
+        "Stopped. {processed} of {total} {total|case|cases} {processed|was|were} done first.": "Gestopt. {processed} van {total} {total|zaak|zaken} {processed|was|waren} al gedaan.",
         "Stopping after the case it is on.": "Stopt na de zaak waar hij mee bezig is.",
         "Stopping rule": "Stopregel",
         "Stopping rule and how much was found": "Stopregel en hoeveel er gevonden is",
@@ -10489,7 +10513,7 @@
         "The act could not be started.": "De actie kon niet gestart worden.",
         "The act could not be stopped.": "De actie kon niet gestopt worden.",
         "The act is still running, but its progress could not be read.": "De actie loopt nog, maar de voortgang kon niet gelezen worden.",
-        "The act stopped on an error after {processed} of {total} cases.": "De actie stopte op een fout na {processed} van {total} zaken.",
+        "The act stopped on an error after {processed} of {total} {total|case|cases}.": "De actie stopte op een fout na {processed} van {total} {total|zaak|zaken}.",
         "The act this approval gates.": "De handeling waar deze goedkeuring voor staat.",
         "The act this case moved in, so everything it touched can be read together.": "De handeling waarin deze zaak meebewoog, zodat alles wat die raakte samen te lezen is.",
         "The act's own identifier, stable across renames.": "Het eigen kenmerk van de handeling, stabiel bij hernoemen.",
@@ -10949,7 +10973,8 @@
         "The decidiq decision type slug the approval is walked as, for example besluit-approval. Recorded so a handler can find the walk in decidiq.": "De slug van het decidiq-besluittype waaronder de goedkeuring wordt doorlopen, bijvoorbeeld besluit-approval. Vastgelegd zodat een behandelaar de doorloop in decidiq kan terugvinden.",
         "The decidiq governance body (uuid) whose domain policy decides this approval, for example the teamleiders' body in the operations domain. Sent with the approval request; decidiq decides the walk under that body's domain. A gate that names none is refused when asked for, with the missing body named: decidiq would file it under the restricted domain, where nothing can be decided (decision 30 Nov 2026).": "Het bestuursorgaan in decidiq (uuid) waarvan het domeinbeleid over deze goedkeuring beslist, bijvoorbeeld het orgaan van de teamleiders in het domein bedrijfsvoering. Meegestuurd met het goedkeuringsverzoek; decidiq bepaalt de route onder het domein van dat orgaan. Een poort die er geen noemt wordt geweigerd wanneer erom gevraagd wordt, met het ontbrekende orgaan genoemd: decidiq zou het anders onder het beperkte domein archiveren, waar niets kan worden besloten (besluit 30 nov 2026).",
         "The decision and the public documents go to opencatalogi. Anyone can find and read them afterwards.": "Het besluit en de openbare documenten gaan naar opencatalogi. Iedereen kan ze daarna vinden en lezen.",
-        "The decision and the publication wait until every required page is seen: {pages} pages in {documents} documents to go.": "Besluit en publiceren wachten tot elke verplichte pagina is gezien: nog {pages} pagina's in {documents} documenten.",
+        "The decision and the publication wait until every required page is seen: {pages} page in {documents} to go.": "Besluit en publiceren wachten tot elke verplichte pagina is gezien: nog {pages} pagina in {documents}.",
+        "The decision and the publication wait until every required page is seen: {pages} pages in {documents} to go.": "Besluit en publiceren wachten tot elke verplichte pagina is gezien: nog {pages} pagina's in {documents}.",
         "The decision could not be drafted.": "De beschikking kon niet worden opgesteld.",
         "The decision could not be published.": "Het besluit kon niet worden gepubliceerd.",
         "The decision could not be recorded.": "Het besluit kon niet worden vastgelegd.",
@@ -11706,6 +11731,7 @@
         "The same flow and the same steps as on the canvas; what you change here is there too.": "Dezelfde flow en dezelfde stappen als op het canvas; wat je hier wijzigt, wijzigt daar ook.",
         "The same time the phase table counts, grouped by who held the case. Time no status record attributed is listed as not recorded.": "Dezelfde tijd die de statustabel telt, gegroepeerd naar wie de zaak had. Tijd die geen statusregel aan iemand toeschrijft staat onder niet vastgelegd.",
         "The samenwerkingsverband or partner organisation the group belongs to.": "Het samenwerkingsverband of de partnerorganisatie waar de groep bij hoort.",
+        "The sample is drawn from the {count} document that is not relevant or not marked yet. Judging a sampled document does not change its marking.": "De steekproef wordt getrokken uit het {count} document dat niet relevant of nog niet gemarkeerd is. Een document in de steekproef beoordelen verandert de markering niet.",
         "The sample is drawn from the {count} documents that are not relevant or not marked yet. Judging a sampled document does not change its marking.": "De steekproef wordt getrokken uit de {count} documenten die niet relevant of nog niet gemarkeerd zijn. Een document in de steekproef beoordelen verandert de markering niet.",
         "The sampled documents.": "De documenten in de steekproef.",
         "The schema a reference points at, by slug. This is how a field holds another case or a catalogued object instead of text.": "Het schema waar een verwijzing naar wijst, met de slug. Zo bevat een veld een andere zaak of een object uit een catalogus in plaats van tekst.",
@@ -12127,6 +12153,7 @@
         "This case still has sub-cases.": "Deze zaak heeft nog deelzaken.",
         "this case type": "dit zaaktype",
         "This case type accepts": "Dit zaaktype accepteert",
+        "This case type allows a suspension of at most {max} day.": "Dit zaaktype staat een opschorting van maximaal {max} dag toe.",
         "This case type allows a suspension of at most {max} days.": "Dit zaaktype staat een opschorting van maximaal {max} dagen toe.",
         "This case type allows no sub-process to be started by hand.": "Dit zaaktype kent geen deelproces dat je zelf kunt starten.",
         "This case type asks for a few things before the case exists. Answer them and the case is opened.": "Dit zaaktype vraagt een paar dingen voordat de zaak bestaat. Vul ze in en de zaak wordt geopend.",
@@ -14266,7 +14293,6 @@
         "{count} cases": "{count} zaken",
         "{count} cases in selection": "{count} zaken in selectie",
         "{count} cases moved without all of their automatic actions. Their status records show which.": "{count} zaken zijn verplaatst, maar niet al hun automatische acties zijn uitgevoerd. De statusregistraties laten zien welke.",
-        "{count} cases on this page are selected.": "{count} zaken op deze pagina zijn geselecteerd.",
         "{count} cases selected": "{count} zaken geselecteerd",
         "{count} cases selected · see first what changes": "{count} zaken geselecteerd · eerst zien wat er verandert",
         "{count} changed": "{count} gewijzigd",
@@ -14323,6 +14349,8 @@
         "{count} sub-cases": "{count} deelzaken",
         "{count} task": "{count} taak",
         "{count} tasks": "{count} taken",
+        "{count} time": "{count} keer",
+        "{count} times": "{count} keer",
         "{count} week left": "nog {count} week",
         "{count} weeks left": "nog {count} weken",
         "{count} with a verdict": "{count} met een oordeel",
@@ -14331,6 +14359,7 @@
         "{count} working days": "{count} werkdagen",
         "{count} working days in this status": "{count} werkdagen in deze status",
         "{count} you may not write": "{count} mag je niet schrijven",
+        "{count} {count|case|cases} on this page {count|is|are} selected.": "{count} {count|zaak|zaken} op deze pagina {count|is|zijn} geselecteerd.",
         "{count}, of which {final} final": "{count}, waarvan {final} eindstatussen",
         "{courtReference} · filed {appellantFilingDate|date}": "{courtReference} · ingediend {appellantFilingDate|date}",
         "{date}, {start} to {end}": "{date}, {start} tot {end}",
@@ -14564,6 +14593,7 @@
         "{total} with access": "{total} rechthebbenden",
         "{tradeName}": "{tradeName}",
         "{translated} of {total}": "{translated} van {total}",
+        "{translated} of {total} label": "{translated} van {total} label",
         "{translated} of {total} labels": "{translated} van {total} labels",
         "{type}": "{type}",
         "{type} asks for these in that status, and this case does not carry them yet.": "{type} vraagt hierom in die status, en deze zaak heeft ze nog niet.",

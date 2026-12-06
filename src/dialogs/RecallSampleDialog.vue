@@ -21,9 +21,11 @@
 		<div class="recall-sample">
 			<p>
 				{{
-					t(
+					n(
 						'dossiq',
+						'The sample is drawn from the {count} document that is not relevant or not marked yet. Judging a sampled document does not change its marking.',
 						'The sample is drawn from the {count} documents that are not relevant or not marked yet. Judging a sampled document does not change its marking.',
+						nullSetSize,
 						{ count: nullSetSize },
 					)
 				}}
@@ -64,7 +66,7 @@
 import { CnDialog } from '@conduction/nextcloud-vue'
 import { getCurrentUser } from '@nextcloud/auth'
 import axios from '@nextcloud/axios'
-import { translate as t } from '@nextcloud/l10n'
+import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
@@ -94,6 +96,7 @@ export default {
 
 	methods: {
 		t,
+		n,
 
 		/**
 		 * Ask the server to draw the sample.

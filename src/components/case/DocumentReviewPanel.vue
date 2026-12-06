@@ -87,12 +87,14 @@
 					role="status"
 					data-testid="document-review-unseen">
 					{{
-						t(
+						n(
 							'dossiq',
-							'The decision and the publication wait until every required page is seen: {pages} pages in {documents} documents to go.',
+							'The decision and the publication wait until every required page is seen: {pages} page in {documents} to go.',
+							'The decision and the publication wait until every required page is seen: {pages} pages in {documents} to go.',
+							unseenPageCount,
 							{
 								pages: unseenPageCount,
-								documents: unseenDocumentCount,
+								documents: n('dossiq', '{count} document', '{count} documents', unseenDocumentCount, { count: unseenDocumentCount }),
 							},
 						)
 					}}
