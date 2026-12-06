@@ -102,12 +102,12 @@ class TermInstanceStoreGoldenTest extends TestCase {
 			['id' => 'engine', 'startDate' => '2026-12-07', 'status' => 'withdrawn'],
 			['id' => 'written', 'startDate' => '2026-12-06', 'status' => 'lopend'],
 		];
-		$this->assertSame('written', $store->latestForCase('case-1')['id']);
+		$this->assertSame(expected: 'written', actual: $store->latestForCase('case-1')['id']);
 		$this->objects->rows = [
 			['id' => 'old', 'startDate' => '2026-12-01', 'status' => 'withdrawn'],
 			['id' => 'new', 'startDate' => '2026-12-07', 'status' => 'withdrawn'],
 		];
-		$this->assertSame('new', $store->latestForCase('case-1')['id']);
+		$this->assertSame(expected: 'new', actual: $store->latestForCase('case-1')['id']);
 
 		$this->objects->rows = [];
 		$this->assertSame([], $store->allForCase('case-1'));
