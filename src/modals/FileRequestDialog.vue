@@ -1,12 +1,12 @@
 <!-- SPDX-License-Identifier: EUPL-1.2 -->
 <!-- SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl> -->
 <template>
-	<NcModal size="normal" @close="$emit('close')">
+	<CnDialog
+		:name="t('dossiq', 'Request a file from a party')"
+		width="form"
+		size="normal"
+		@closing="$emit('close')">
 		<div class="file-request-dialog">
-			<h2 class="file-request-dialog__title">
-				{{ t('dossiq', 'Request a file from a party') }}
-			</h2>
-
 			<p class="file-request-dialog__lead">
 				{{
 					t(
@@ -85,24 +85,25 @@
 				data-testid="file-request-error">
 				{{ error }}
 			</p>
-
-			<div class="file-request-dialog__actions">
-				<NcButton @click="$emit('close')">
-					{{ t('dossiq', 'Cancel') }}
-				</NcButton>
-				<NcButton
-					variant="primary"
-					:disabled="selected === '' || sending"
-					data-testid="file-request-send"
-					@click="send">
-					{{ t('dossiq', 'Send the request') }}
-				</NcButton>
-			</div>
 		</div>
-	</NcModal>
+
+		<template #actions>
+			<NcButton @click="$emit('close')">
+				{{ t('dossiq', 'Cancel') }}
+			</NcButton>
+			<NcButton
+				variant="primary"
+				:disabled="selected === '' || sending"
+				data-testid="file-request-send"
+				@click="send">
+				{{ t('dossiq', 'Send the request') }}
+			</NcButton>
+		</template>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { translate as t } from '@nextcloud/l10n'
@@ -111,7 +112,6 @@ import {
 	NcButton,
 	NcCheckboxRadioSwitch,
 	NcLoadingIcon,
-	NcModal,
 	NcTextField,
 } from '@nextcloud/vue'
 import { caseDialog } from '../mixins/caseDialog.js'
@@ -138,7 +138,7 @@ export default {
 		NcButton,
 		NcCheckboxRadioSwitch,
 		NcLoadingIcon,
-		NcModal,
+		CnDialog,
 		NcTextField,
 	},
 
@@ -283,10 +283,6 @@ export default {
 	padding: calc(var(--default-grid-baseline) * 4);
 }
 
-.file-request-dialog__title {
-	margin: 0;
-}
-
 .file-request-dialog__lead,
 .file-request-dialog__empty {
 	margin: 0;
@@ -322,11 +318,5 @@ export default {
 .file-request-dialog__error {
 	margin: 0;
 	color: var(--color-error);
-}
-
-.file-request-dialog__actions {
-	display: flex;
-	justify-content: flex-end;
-	gap: calc(var(--default-grid-baseline) * 2);
 }
 </style>

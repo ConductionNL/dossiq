@@ -1,12 +1,13 @@
 <!-- SPDX-License-Identifier: EUPL-1.2 -->
 <!-- SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl> -->
 <template>
-	<NcModal v-if="open" size="normal" @close="$emit('close')">
+	<CnDialog
+		v-if="open"
+		:name="t('dossiq', 'Version history')"
+		width="form"
+		size="normal"
+		@closing="$emit('close')">
 		<div class="dossier-version-panel">
-			<h4 class="dossier-version-panel__title">
-				{{ t('dossiq', 'Version history') }}
-			</h4>
-
 			<NcEmptyContent
 				v-if="hasNoFile"
 				class="dossier-version-panel__refusal"
@@ -73,15 +74,16 @@
 				</li>
 			</ul>
 		</div>
-	</NcModal>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { emit } from '@nextcloud/event-bus'
 import { generateUrl } from '@nextcloud/router'
-import { NcButton, NcEmptyContent, NcLoadingIcon, NcModal } from '@nextcloud/vue'
+import { NcButton, NcEmptyContent, NcLoadingIcon } from '@nextcloud/vue'
 import History from 'vue-material-design-icons/History.vue'
 import { caseDialogResolved } from '../mixins/caseDialog.js'
 import { fileNodeDialog } from '../mixins/fileNodeDialog.js'
@@ -152,7 +154,7 @@ export default {
 		NcButton,
 		NcEmptyContent,
 		NcLoadingIcon,
-		NcModal,
+		CnDialog,
 		History,
 	},
 

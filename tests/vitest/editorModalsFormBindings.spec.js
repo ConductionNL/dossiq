@@ -34,11 +34,11 @@ function control(name) {
 	})
 }
 
+vi.mock('@conduction/nextcloud-vue', async () => ({ CnDialog: (await import('./helpers/ncFormStubs.js')).ncFormStubs().CnDialog }))
 vi.mock('@nextcloud/vue', () => ({
 	NcButton: control('NcButton'),
 	NcCheckboxRadioSwitch: control('NcCheckboxRadioSwitch'),
 	NcLoadingIcon: control('NcLoadingIcon'),
-	NcModal: control('NcModal'),
 	NcSelect: control('NcSelect'),
 	NcTextField: control('NcTextField'),
 }))
@@ -130,7 +130,7 @@ describe('MandaatEditor form bindings', () => {
 		expect(w.emitted('save')[0][0]).toMatchObject({ mandateNumber: 'M-1', competenceType: 'doormandaat' })
 
 		cancel.vm.$emit('click')
-		w.findComponent({ name: 'NcModal' }).vm.$emit('close')
+		w.findComponent({ name: 'CnDialog' }).vm.$emit('closing')
 		expect(w.emitted('close')).toHaveLength(2)
 	})
 })
@@ -195,7 +195,7 @@ describe('DeadlineDefinitionEditor form bindings', () => {
 		expect(w.emitted('save')[0][0]).toMatchObject({ case_type: 'ct-1', basis: 'Awb 4:13', duurDagen: 56 })
 
 		cancel.vm.$emit('click')
-		w.findComponent({ name: 'NcModal' }).vm.$emit('close')
+		w.findComponent({ name: 'CnDialog' }).vm.$emit('closing')
 		expect(w.emitted('close')).toHaveLength(2)
 	})
 })

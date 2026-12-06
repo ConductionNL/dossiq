@@ -37,10 +37,10 @@ function control(name) {
 	})
 }
 
+vi.mock('@conduction/nextcloud-vue', async () => ({ CnDialog: (await import('./helpers/ncFormStubs.js')).ncFormStubs().CnDialog }))
 vi.mock('@nextcloud/vue', () => ({
 	NcEmptyContent: control('NcEmptyContent'),
 	NcLoadingIcon: control('NcLoadingIcon'),
-	NcModal: control('NcModal'),
 }))
 
 const { default: DossierExportPanel } =
@@ -95,7 +95,7 @@ describe('DossierExportPanel', () => {
 		const wrapper = mountPanel({ open: false, caseId: 'case-1' })
 		await flushPromises()
 		expect(mockGet).not.toHaveBeenCalled()
-		expect(wrapper.find('.NcModal').exists()).toBe(false)
+		expect(wrapper.find('.nc-frame').exists()).toBe(false)
 
 		await wrapper.setProps({ open: true })
 		await flushPromises()
@@ -157,7 +157,7 @@ describe('DossierExportPanel', () => {
 		const wrapper = mountPanel({ open: true, caseId: 'case-1' })
 		await flushPromises()
 
-		wrapper.findComponent({ name: 'NcModal' }).vm.$emit('close')
+		wrapper.findComponent({ name: 'CnDialog' }).vm.$emit('closing')
 
 		expect(wrapper.emitted('close')).toHaveLength(1)
 	})

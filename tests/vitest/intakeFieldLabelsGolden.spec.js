@@ -9,7 +9,8 @@
 
 import { describe, expect, it, vi } from 'vitest'
 
-vi.mock('@nextcloud/vue', () => ({ NcButton: {}, NcModal: {}, NcSelect: {}, NcTextField: {} }))
+vi.mock('@nextcloud/vue', () => ({ NcButton: {}, NcSelect: {}, NcTextField: {} }))
+vi.mock('@conduction/nextcloud-vue', () => ({ CnDialog: {} }))
 
 const { methods } = (await import('../../src/modals/IntakeRequirementsModal.vue')).default
 
