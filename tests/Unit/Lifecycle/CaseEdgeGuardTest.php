@@ -213,4 +213,53 @@ class CaseEdgeGuardTest extends TestCase {
 		$this->assertSame($withheld, $this->guard()->refusal(object: self::CASE_DATA, action: 'edge-start', userId: 'behandelaar'));
 		$this->assertNull($this->guard()->refusal(object: self::CASE_DATA, action: 'edge-start', userId: 'behandelaar'));
 	}
+
+	/**
+	 * judge() keeps every evaluated guard, passed or not, for the status record.
+	 */
+	public function testJudgeKeepsEveryEvaluationWhenTheMoveMayGo(): void {
+		$evaluated = [
+			['type' => 'checklist', 'passed' => true, 'failureMessage' => null],
+			['type' => 'requiredField', 'passed' => true, 'failureMessage' => null],
+		];
+		$this->authorizer->method('isTransitionGroupAuthorized')->willReturn(true);
+		$this->guards->method('evaluateAll')->willReturn($evaluated);
+		$this->templates->expects($this->never())->method('getTransitionForCase');
+
+		$judgement = $this->guard()->judge(transition: self::EDGE, object: self::CASE_DATA, caseId: 'case-1', userId: 'behandelaar');
+
+		$this->assertNull($judgement->refusal);
+		$this->assertSame($evaluated, $judgement->evaluatedGuards);
+	}
+
+	/**
+	 * judge() answers a failed guard with only the failures, and keeps all evaluations beside it.
+	 */
+	public function testJudgeSeparatesFailuresFromEvaluations(): void {
+		$evaluated = [
+			['type' => 'checklist', 'passed' => true, 'failureMessage' => null],
+			['type' => 'requiredField', 'passed' => false, 'failureMessage' => 'Vul eerst de titel in.'],
+		];
+		$this->authorizer->method('isTransitionGroupAuthorized')->willReturn(true);
+		$this->guards->method('evaluateAll')->willReturn($evaluated);
+
+		$judgement = $this->guard()->judge(transition: self::EDGE, object: self::CASE_DATA, caseId: 'case-1', userId: 'behandelaar');
+
+		$this->assertInstanceOf(GuardFailedException::class, $judgement->refusal);
+		$this->assertSame([$evaluated[1]], $judgement->refusal->getFailedGuards());
+		$this->assertSame($evaluated, $judgement->evaluatedGuards);
+	}
+
+	/**
+	 * judge() hands the declarations the case id it is given, not one read from the object.
+	 */
+	public function testJudgeUsesTheGivenCaseId(): void {
+		$this->declarations->expects($this->once())->method('assertOpen')->with(self::EDGE, self::CASE_DATA, 'asked-id', 'behandelaar');
+		$this->authorizer->method('isTransitionGroupAuthorized')->willReturn(false);
+
+		$judgement = $this->guard()->judge(transition: self::EDGE, object: self::CASE_DATA, caseId: 'asked-id', userId: 'behandelaar');
+
+		$this->assertInstanceOf(RefusedException::class, $judgement->refusal);
+		$this->assertSame([], $judgement->evaluatedGuards);
+	}
 }

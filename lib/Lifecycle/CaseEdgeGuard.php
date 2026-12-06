@@ -139,26 +139,51 @@ class CaseEdgeGuard implements LifecycleGuardInterface {
 			return new RefusedException(rule: self::RULE_NOT_IN_ROUTES, sentence: self::NOT_IN_ROUTES, status: RefusedException::STATUS_REFUSED);
 		}
 
-		try {
-			$this->declarations->assertOpen(transition: $transition, case: $object, caseId: $this->caseIdOf(object: $object), userId: $userId);
-		} catch (RefusedException $refused) {
-			return $refused;
-		}
-
-		if ($this->authorizer->isTransitionGroupAuthorized(transition: $transition, userId: $userId) === false) {
-			return new RefusedException(rule: self::RULE_NOT_AUTHORIZED, sentence: self::NOT_AUTHORIZED, status: RefusedException::STATUS_FORBIDDEN);
-		}
-
-		$failed = $this->failedGuards(transition: $transition, object: $object, userId: $userId);
-		if ($failed !== []) {
-			return new GuardFailedException(failedGuards: $failed);
-		}
-
-		return null;
+		return $this->judge(transition: $transition, object: $object, caseId: $this->caseIdOf(object: $object), userId: $userId)->refusal;
 	}//end refusal()
 
 	/**
-	 * The guards that failed, typed and implicit, in evaluation order.
+	 * Judge one loaded edge for one case and one user: the first refusal, and every guard evaluated.
+	 *
+	 * The checks run in the engine's order: what must be settled first, four
+	 * eyes and payment first, the groups and roles the edge is open to, then
+	 * the typed guards with the implicit ones. The status-transition engine
+	 * calls this with the edge it already loaded, so the move it writes and
+	 * the refusal it answers come from this one place.
+	 *
+	 * @param array<string, mixed> $transition The edge
+	 * @param array<string, mixed> $object     The case
+	 * @param string               $caseId     The case's id
+	 * @param string               $userId     The acting user, '' for the system
+	 *
+	 * @return EdgeJudgement
+	 *
+	 * @spec openspec/specs/status-transition-engine/spec.md
+	 */
+	public function judge(array $transition, array $object, string $caseId, string $userId): EdgeJudgement {
+		try {
+			$this->declarations->assertOpen(transition: $transition, case: $object, caseId: $caseId, userId: $userId);
+		} catch (RefusedException $refused) {
+			return new EdgeJudgement(refusal: $refused);
+		}
+
+		if ($this->authorizer->isTransitionGroupAuthorized(transition: $transition, userId: $userId) === false) {
+			return new EdgeJudgement(
+				refusal: new RefusedException(rule: self::RULE_NOT_AUTHORIZED, sentence: self::NOT_AUTHORIZED, status: RefusedException::STATUS_FORBIDDEN)
+			);
+		}
+
+		$evaluated = $this->evaluatedGuards(transition: $transition, object: $object, userId: $userId);
+		$failed = array_values(array_filter($evaluated, static fn (array $guard): bool => ($guard['passed'] ?? false) !== true));
+		if ($failed !== []) {
+			return new EdgeJudgement(refusal: new GuardFailedException(failedGuards: $failed), evaluatedGuards: $evaluated);
+		}
+
+		return new EdgeJudgement(refusal: null, evaluatedGuards: $evaluated);
+	}//end judge()
+
+	/**
+	 * Every guard evaluated, typed and implicit, in evaluation order.
 	 *
 	 * @param array<string, mixed> $transition The edge
 	 * @param array<string, mixed> $object     The case
@@ -166,17 +191,15 @@ class CaseEdgeGuard implements LifecycleGuardInterface {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 */
-	private function failedGuards(array $transition, array $object, string $userId): array {
+	private function evaluatedGuards(array $transition, array $object, string $userId): array {
 		$guards = $this->specReader->guardsWithImplicit(
 			transition: $transition,
 			approvalsWired: $this->guardRegistry->knows(type: GuardRegistry::APPROVAL_GATE),
 			entryGuardWired: $this->guardRegistry->knows(type: GuardRegistry::STATUS_ENTRY_REQUIREMENTS),
 		);
 
-		$evaluated = $this->guardRegistry->evaluateAll(guards: $guards, case: $object, userId: $userId);
-
-		return array_values(array_filter($evaluated, static fn (array $guard): bool => ($guard['passed'] ?? false) !== true));
-	}//end failedGuards()
+		return $this->guardRegistry->evaluateAll(guards: $guards, case: $object, userId: $userId);
+	}//end evaluatedGuards()
 
 	/**
 	 * The one message a typed refusal reduces to: the sentence, or the first failed guard's message.

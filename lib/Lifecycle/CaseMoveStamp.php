@@ -87,15 +87,37 @@ class CaseMoveStamp implements ContextLifecycleActionInterface {
 			return $case;
 		}
 
-		$case = $this->ledger->close(
+		return $this->stamp(
 			case: $case,
 			caseId: $this->caseIdOf(case: $case, previous: $context->previousData),
 			toStatus: $toStatus,
 			resultTypeId: $resultTypeId
 		);
+	}//end execute()
+
+	/**
+	 * Close the case when the target closes it, and stamp the entered status's declared fields.
+	 *
+	 * The one place a moving case gets its closing result, end date, archival
+	 * future and declared stamps, for OpenRegister's save path and for the
+	 * status-transition engine alike (REQ-STE-12, -13).
+	 *
+	 * @param array<string, mixed> $case         The case about to be saved
+	 * @param string               $caseId       The case's id
+	 * @param string               $toStatus     The status the case enters
+	 * @param string|null          $resultTypeId The chosen result type of a closing move, or null
+	 *
+	 * @return array<string, mixed> The case to save
+	 *
+	 * @throws \RuntimeException When a closing move carries no result type.
+	 *
+	 * @spec openspec/specs/status-transition-engine/spec.md
+	 */
+	public function stamp(array $case, string $caseId, string $toStatus, ?string $resultTypeId): array {
+		$case = $this->ledger->close(case: $case, caseId: $caseId, toStatus: $toStatus, resultTypeId: $resultTypeId);
 
 		return $this->declarations->stamp(case: $case, toStatus: $toStatus);
-	}//end execute()
+	}//end stamp()
 
 	/**
 	 * The chosen result type the move carries, or null.

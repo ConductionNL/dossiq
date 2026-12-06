@@ -49,11 +49,11 @@ use OCA\Dossiq\Kernel\Contracts\StatusTransitionServiceInterface;
 use OCA\Dossiq\Service\Lifecycle\ProcessOwnedStatusRule;
 use OCA\Dossiq\Service\Transitions\CaseDeclarations;
 use OCA\Dossiq\Service\Transitions\CaseMoveLedger;
+use OCA\Dossiq\Service\Transitions\GuardedMove;
 use OCA\Dossiq\Service\Transitions\GuardRegistry;
 use OCA\Dossiq\Service\Transitions\TransitionAsk;
 use OCA\Dossiq\Service\Transitions\TransitionAuthorizer;
 use OCA\Dossiq\Service\Transitions\TransitionSpecReader;
-use OCA\Dossiq\Service\Transitions\TransitionStep;
 use OCA\Dossiq\Service\Transitions\TransitionLabel;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
@@ -93,6 +93,13 @@ class StatusTransitionService implements StatusTransitionServiceInterface {
 	];
 
 	/**
+	 * Loads, judges, writes and follows a guarded move.
+	 *
+	 * @var GuardedMove
+	 */
+	private readonly GuardedMove $guardedMove;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param WorkflowTemplateLoader $templateLoader Active workflowTemplate loader
@@ -108,16 +115,28 @@ class StatusTransitionService implements StatusTransitionServiceInterface {
 	 */
 	public function __construct(
 		private readonly WorkflowTemplateLoader $templateLoader,
-		private readonly GuardRegistry $guardRegistry,
+		GuardRegistry $guardRegistry,
 		private readonly TransitionAuthorizer $authorizer,
-		private readonly TransitionSpecReader $specReader,
+		TransitionSpecReader $specReader,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
 		private readonly ProcessOwnedStatusRule $processOwnedStatus,
 		private readonly CaseDeclarations $declarations,
 		private readonly CaseMoveLedger $ledger,
-		private readonly TransitionLabel $labels = new TransitionLabel(),
+		TransitionLabel $labels = new TransitionLabel(),
 	) {
+		// The guarded move runs the checks, the stamp and the aftermath
+		// OpenRegister's edges lifecycle runs, so both run one code path.
+		$this->guardedMove = new GuardedMove(
+			templates: $templateLoader,
+			declarations: $declarations,
+			authorizer: $authorizer,
+			guardRegistry: $guardRegistry,
+			specReader: $specReader,
+			ledger: $ledger,
+			labels: $labels,
+			logger: $logger,
+		);
 	}//end __construct()
 
 	/**
@@ -279,88 +298,10 @@ class StatusTransitionService implements StatusTransitionServiceInterface {
 	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/ai-assistance/spec.md#requirement-the-assistant-carries-out-a-case-action-after-the-handler-confirms-it-req-crs-24
 	 */
 	public function executeAsked(TransitionAsk $ask, ?string $comment): array {
-		$step = $this->stepFor(ask: $ask);
-		$eval = $this->assertTransitionAllowed(step: $step);
+		[$recorded, $version] = $this->guardedMove->perform(ask: $ask, comment: $comment);
 
-		return $this->carryOut(step: $step, move: ['evaluatedGuards' => $eval, 'comment' => $comment]);
+		return ($this->moveResult(caseId: $ask->caseId, recorded: $recorded) + ['version' => $version]);
 	}//end executeAsked()
-
-	/**
-	 * Write an allowed move, retime the status clocks, record it and dispatch its actions.
-	 *
-	 * @param TransitionStep $step The allowed move on the loaded case, asked for its case UUID
-	 * @param array{evaluatedGuards: array<int, array<string, mixed>>, comment: string|null} $move The guard evaluation
-	 *        results, and the optional comment
-	 *
-	 * @return array{
-	 *     status: string,
-	 *     statusRecord: array<string, mixed>,
-	 *     dispatchedActions: array<int, array<string, mixed>>,
-	 *     failedActions: array<int, array{type: string, error: string}>,
-	 *     version: int,
-	 * }
-	 *
-	 * @throws RuntimeException When the transition names no target status, or the case changed since it was read
-	 *
-	 * @spec openspec/specs/status-transition-engine/spec.md
-	 */
-	private function carryOut(TransitionStep $step, array $move): array {
-		$caseId = $step->ask->caseId;
-		$toStatus = $step->toStatus();
-		if ($toStatus === '') {
-			throw new RuntimeException('transition_missing_to_status');
-		}
-
-		// H2: Optimistic concurrency guard — re-load the case immediately before writing
-		// and abort if its status changed since we read it (concurrent transition executed
-		// between our guard evaluation and our save).
-		$caseAtSave = $this->ledger->reloadUnchanged(caseId: $caseId, readVersion: $step->readVersion(), currentId: $step->currentId());
-
-		[$saved, $savedVersion] = $this->writeMove(step: $step, caseAtSave: $caseAtSave);
-
-		// Stop the clock on the status the case left, start one on the status
-		// it entered when that status declares a maximum. After the save, and
-		// never before it: a timer armed for a move that then failed to persist
-		// would breach about a status the case is not in.
-		$this->declarations->retime(caseId: $caseId, toStatus: $toStatus);
-
-		$recorded = $this->recordAndDispatch(
-			step: $step->withCaseData(caseData: $saved),
-			move: $step->move(comment: $move['comment'], evaluatedGuards: $move['evaluatedGuards'])
-		);
-
-		return ($this->moveResult(caseId: $caseId, recorded: $recorded) + ['version' => $savedVersion]);
-	}//end carryOut()
-
-	/**
-	 * Load the case and the transition a move asks for.
-	 *
-	 * @param TransitionAsk $ask The move as asked.
-	 *
-	 * @return TransitionStep The move on the loaded case.
-	 *
-	 * @throws RuntimeException When the case or the transition does not exist.
-	 */
-	private function stepFor(TransitionAsk $ask): TransitionStep {
-		$loaded = $this->ledger->load(caseId: $ask->caseId);
-		if ($loaded === null) {
-			throw new RuntimeException('case_not_found');
-		}
-
-		$transition = $this->templateLoader->getTransitionForCase(case: $loaded, transitionId: $ask->transitionId);
-		if ($transition === null) {
-			throw new RuntimeException('transition_not_found');
-		}
-
-		// The move is recorded with its label's source text. A recorded label
-		// names an act (FourEyesRule reads who performed it), so it must not
-		// depend on the language of the person who moved the case.
-		if (array_key_exists('label', $transition) === true) {
-			$transition['label'] = $this->labels->source(transition: $transition);
-		}
-
-		return new TransitionStep(ask: $ask, caseData: $loaded, transition: $transition);
-	}//end stepFor()
 
 	/**
 	 * What to tell the caller happened, and which actions did not.
@@ -422,123 +363,6 @@ class StatusTransitionService implements StatusTransitionServiceInterface {
 
 		return $outcome;
 	}//end actionOutcome()
-
-	/**
-	 * Settle everything this move writes on the case, and write it, once.
-	 *
-	 * Three things land in ONE save, and each of them was a separate write at
-	 * some point in this method's history: the closing result, the dwell
-	 * bookkeeping, and the status itself. Two saves is two chances for one of
-	 * them not to happen, and the one that goes missing is always the
-	 * bookkeeping rather than the status, so the case ends up in a status whose
-	 * arrival nothing recorded.
-	 *
-	 * REQ-STE-12: a closing transition carries its result or it does not
-	 * happen, and the refusal is raised HERE, before the mutation, so a case
-	 * refused for want of a result is left untouched rather than closed and
-	 * then patched.
-	 *
-	 * REQ-STE-5-002: the status mutation happens before any side effect. The
-	 * `@self.version` read at the top of `execute()` travels with the payload,
-	 * so the store still refuses a write that another transition got in front
-	 * of.
-	 *
-	 * @param TransitionStep       $step       The move on the case as first read.
-	 * @param array<string, mixed> $caseAtSave The case as re-read immediately before writing.
-	 *
-	 * @return array{0: array<string, mixed>, 1: int} The saved case and its new version.
-	 *
-	 * @throws RuntimeException When a closing transition carries no result type.
-	 *
-	 * @spec openspec/specs/status-transition-engine/spec.md
-	 * @spec openspec/specs/doorlooptijd-dashboard/spec.md
-	 */
-	private function writeMove(TransitionStep $step, array $caseAtSave): array {
-		$toStatus = $step->toStatus();
-		$caseAtSave = $this->ledger->close(
-			case: $caseAtSave,
-			caseId: $step->ask->caseId,
-			toStatus: $toStatus,
-			resultTypeId: $step->ask->resultTypeId,
-		);
-
-		$caseAtSave = $this->declarations->stamp(case: $caseAtSave, toStatus: $toStatus);
-
-		return $this->ledger->save(case: $caseAtSave, toStatus: $toStatus, readVersion: $step->readVersion());
-	}//end writeMove()
-
-	/**
-	 * Write the statusRecord for a transition and run its side effects.
-	 *
-	 * Both halves live here because the record's id is the correlation key the
-	 * dispatched actions are written back onto: splitting them would mean
-	 * passing that id back and forth for no gain.
-	 *
-	 * @param TransitionStep       $step The move on the SAVED case (side effects read the new status)
-	 * @param array<string, mixed> $move What the status record says (TransitionStep::move())
-	 *
-	 * @return array{0: array<string, mixed>, 1: array<int, array<string, mixed>>}
-	 *         The statusRecord and the dispatched-action results
-	 *
-	 * @spec openspec/specs/status-transition-engine/spec.md
-	 */
-	private function recordAndDispatch(TransitionStep $step, array $move): array {
-		$record = $this->ledger->record(caseId: $step->ask->caseId, move: $move);
-
-		// The status the case just entered brings its own work. The checklist
-		// actions go FIRST, so the tasks a phase asks for exist before whatever
-		// the transition itself does with them: a notification that lists the
-		// case's open tasks is otherwise sent one dispatch too early.
-		$actions = array_merge(
-			$this->declarations->checklistActions(statusTypeId: $step->toStatus(), case: $step->caseData, actor: $step->ask->userId),
-			$this->specReader->extractActions(transition: $step->transition),
-		);
-		$dispatched = $this->ledger->dispatch(actions: $actions, case: $step->caseData, move: $move, record: $record);
-
-		// Update the statusRecord with the actual dispatched-action results.
-		return [$this->ledger->writeBack(record: $record, dispatched: $dispatched), $dispatched];
-	}//end recordAndDispatch()
-
-	/**
-	 * Re-evaluate every server-side precondition for a transition.
-	 *
-	 * @param TransitionStep $step The move on the loaded case, with the acting user
-	 *
-	 * @return array<int, array<string, mixed>> The guard evaluation results
-	 *
-	 * @throws RuntimeException A RefusedException when the from-status or group authorization
-	 *                          gate rejects, a GuardFailedException when any guard fails
-	 */
-	private function assertTransitionAllowed(TransitionStep $step): array {
-		$step->assertStartsFromCurrent();
-		$ask = $step->ask;
-
-		// The dependency is re-asked on the server, for the reason the guards
-		// are: the list a browser holds was true when it was fetched, and the
-		// advice request can have arrived since. Withholding is the courtesy;
-		// this is the rule.
-		$this->declarations->assertOpen(transition: $step->transition, case: $step->caseData, caseId: $ask->caseId, userId: $ask->userId);
-
-		$step->assertGroupAuthorized(
-			authorized: $this->authorizer->isTransitionGroupAuthorized(transition: $step->transition, userId: $ask->userId)
-		);
-
-		// Defence in depth — re-evaluate guards on the server side.
-		$eval = $this->guardRegistry->evaluateAll(
-			guards: $this->evaluateGuards(transition: $step->transition),
-			case: $step->caseData,
-			userId: $ask->userId,
-		);
-		$failed = array_values(array_filter($eval, static fn (array $guard): bool => $guard['passed'] === false));
-		// @phpstan-ignore greaterThan.alwaysFalse (PHPDoc type marks passed as bool, but runtime values may differ)
-		if (count($failed) > 0) {
-			$this->logger->info('StatusTransitionService: guards failed', ['caseId' => $ask->caseId, 'transitionId' => $ask->transitionId]);
-		}
-
-		$step->assertGuardsPassed(failed: $failed);
-
-		return $eval;
-	}//end assertTransitionAllowed()
 
 	/**
 	 * Execute an admin-only free-form transition for caseTypes without an active workflow template.
@@ -745,35 +569,6 @@ class StatusTransitionService implements StatusTransitionServiceInterface {
 	// ------------------------------------------------------------------
 	// Internal helpers
 	// ------------------------------------------------------------------
-
-	/**
-	 * The guards a transition is subject to: its own, plus the implicit ones.
-	 *
-	 * The status checklist is appended to EVERY transition rather than left to
-	 * the template, because the list it enforces is authored on the status. A
-	 * guard a template has to remember is a guard the next case type forgets,
-	 * and a required item that only holds one road out of a phase holds
-	 * nothing at all.
-	 *
-	 * It goes LAST, so a role guard still hides a transition before the
-	 * checklist has anything to say about it.
-	 *
-	 * @param array<string, mixed> $transition The transition definition
-	 *
-	 * @return array<int, array<string, mixed>> The guards to evaluate
-	 *
-	 * @spec openspec/specs/status-transition-engine/spec.md
-	 */
-	private function evaluateGuards(array $transition): array {
-		// The implicit guards (the status checklist, the status capacity and
-		// the walked approval) come from the one list the offer and the move
-		// both read.
-		return $this->specReader->guardsWithImplicit(
-			transition: $transition,
-			approvalsWired: $this->guardRegistry->knows(type: GuardRegistry::APPROVAL_GATE),
-			entryGuardWired: $this->guardRegistry->knows(type: GuardRegistry::STATUS_ENTRY_REQUIREMENTS),
-		);
-	}//end evaluateGuards()
 
 	/**
 	 * Resolve a user UID either from the explicit parameter or IUserSession.

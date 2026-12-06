@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Listener;
 
 use OCA\Dossiq\Kernel\Contracts\ObjectSchemaSlugResolverInterface;
+use OCA\Dossiq\Lifecycle\CaseMoveAftermath;
 use OCA\Dossiq\Service\Transitions\CaseDeclarations;
 use OCA\Dossiq\Service\Transitions\CaseMoveLedger;
 use OCA\Dossiq\Service\Transitions\TransitionLabel;
@@ -63,6 +64,13 @@ class CaseMoveEffects implements IEventListener {
 	public const VIA_AUTOMATIC = 'automatic';
 
 	/**
+	 * Retimes, records, dispatches and writes back, as the engine does.
+	 *
+	 * @var CaseMoveAftermath
+	 */
+	private readonly CaseMoveAftermath $aftermath;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ObjectSchemaSlugResolverInterface $slugResolver Tells a case from any other object
@@ -76,12 +84,13 @@ class CaseMoveEffects implements IEventListener {
 	public function __construct(
 		private readonly ObjectSchemaSlugResolverInterface $slugResolver,
 		private readonly WorkflowTemplateLoader $templates,
-		private readonly CaseDeclarations $declarations,
-		private readonly TransitionSpecReader $specReader,
-		private readonly CaseMoveLedger $ledger,
+		CaseDeclarations $declarations,
+		TransitionSpecReader $specReader,
+		CaseMoveLedger $ledger,
 		private readonly TransitionLabel $labels,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->aftermath = new CaseMoveAftermath(declarations: $declarations, specReader: $specReader, ledger: $ledger);
 	}//end __construct()
 
 	/**
@@ -128,23 +137,16 @@ class CaseMoveEffects implements IEventListener {
 		}
 
 		$transition = ($this->templates->getTransitionForCase(case: $case, transitionId: $event->getAction()) ?? []);
-		$toStatus = $event->getTo();
 		$actor = (string)($event->getUserId() ?? '');
 
-		$this->declarations->retime(caseId: $caseId, toStatus: $toStatus);
-
-		$move = $this->move(event: $event, transition: $transition, actor: $actor);
-		$record = $this->ledger->record(caseId: $caseId, move: $move);
-
-		// The entered status's checklist actions go first, so the tasks it asks
-		// for exist before the edge's own actions refer to them.
-		$actions = array_merge(
-			$this->declarations->checklistActions(statusTypeId: $toStatus, case: $case, actor: $actor),
-			$this->specReader->extractActions(transition: $transition),
+		$this->aftermath->follow(
+			caseId: $caseId,
+			case: $case,
+			transition: $transition,
+			move: $this->move(event: $event, transition: $transition, actor: $actor)
 		);
-		$dispatched = $this->ledger->dispatch(actions: $actions, case: $case, move: $move, record: $record);
-		$this->ledger->writeBack(record: $record, dispatched: $dispatched);
 	}//end carryOut()
+
 
 	/**
 	 * The move as the status record holds it.
