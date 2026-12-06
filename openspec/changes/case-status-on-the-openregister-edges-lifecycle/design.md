@@ -124,3 +124,47 @@ Each step is its own PR and leaves development green.
 - A list page asks for available actions per case. OpenRegister memoises one
   definition per (schema, match values); pinned cases on the same version share
   one lookup.
+
+## D-8 Moves a flow or an automatic action makes
+
+`SetStatusHandler` (the `setStatus` automatic action, and the flow node
+`DossiqTxSetStatusNode` over the same handler) moves a case to a status named by
+role or name, resolved in the case's own case type. Under the edges mode that
+write is checked against the edge list like any other. The handler picks the
+edge out of the current status whose `toStatus` is the resolved target and
+performs it through `TransitionEngine::transition()` as the system. With no such
+edge it refuses with the edge mode's own refusal, as a handler would be refused;
+it does not fall back to a free write. A shipped flow that relied on moving a
+case off its routes is a template fault the refusal now names.
+
+## Inventory (task 1.1, 6 December 2026, development 22bd055b)
+
+Callers of `StatusTransitionService` / `StatusTransitionServiceInterface`:
+
+| Caller | Methods called | Target |
+| --- | --- | --- |
+| `Controller/StatusTransitionController` | `getAvailableTransitions`, `execute`, `executeFreeForm`, `replay` | `availableActions`, `transition`; free-form D-6; `replay` (status history) moves to `CaseMoveLedger`, which already holds it |
+| `Controller/CaseLifecycleController` | `isAdmin` | `TransitionAuthorizer::isAdmin()` (the engine only forwards to it) |
+| `BulkAction/TransitionCasesAction` | `getAvailableTransitions`, `execute` | `availableActions`, `transition` per case |
+| `Service/Mcp/CaseTools` | `getAvailableTransitions`, `executeAsked` | `availableActions`, `transition` |
+| `Service/Relation/OutcomeCascade` | `execute` | `transition` as the system |
+| `Service/Objection/DecisionService` | `execute` | `transition` as the system |
+| `Lifecycle/CaseActionProvider` | `getAvailableTransitions`, `execute` | removed with the provider |
+| `Lifecycle/LifecycleRegistrar` | builds the provider | registers `CaseEdgeGuard` and `CaseMoveEffects` instead |
+| `Service/ContractBindings` | binds the interface | binding removed |
+
+Only comments name the engine in `DsoCaseService`, `CaseFieldWriter`,
+`ProcessMiningService`, `CaseTypeStore`, `ZrcSubResourceRules` and
+`WorkflowTemplateLoader`; their docblocks are repointed in 5.1.
+
+Classes that go with the engine (5.1): `StatusTransitionService`,
+`Kernel/Contracts/StatusTransitionServiceInterface`, `Lifecycle/CaseActionProvider`,
+`Service/Transitions/TransitionStep` (only the engine uses it). `TransitionAsk`
+stays while `StatusMoveEntry` (timeline) reads it.
+
+Classes the guard and the action reuse, so they stay: `GuardRegistry` and its
+guards, `TransitionAuthorizer`, `TransitionSpecReader`, `TransitionPreconditions`,
+`TransitionDeclarations`, `CaseDeclarations`, `FourEyesRule`, `CapacityGuard`,
+`OfferedTransitions` (the panel's reasons, D-2), `CaseMoveLedger`,
+`SideEffectDispatcher` and the action handlers, `ProcessOwnedStatusRule`,
+`TransitionLabel`, `CaseActionList` (its payment-first rule moves into the guard).
