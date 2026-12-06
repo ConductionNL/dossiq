@@ -813,8 +813,24 @@ export async function expectFlowUnderVersions(
 	const shown = flow!.description.trim() !== ''
 		? flow!.description.trim().slice(0, 40)
 		: flow!.version
+	// The card's cell shows a few rows; a case type with more flows than fit
+	// (Handhavingszaak: two routes and a draft, with tied version numbers so
+	// the order is not fixed) folds the rest behind View all, which opens the
+	// workflow definitions list filtered to this case type.
+	const inCard = card.first().getByRole('row').filter({ hasText: shown }).first()
+	const viewAll = card.first().getByRole('link', { name: /^View all/ })
 	await expect(
-		card.first().getByRole('row').filter({ hasText: shown }).first(),
-		`the Versions card should list the flow ${flowTitle}`,
+		inCard.or(viewAll).first(),
+		`the Versions card should list the flow ${flowTitle} or lead to it`,
 	).toBeVisible({ timeout: 30_000 })
+	if (await inCard.isVisible()) {
+		return
+	}
+	await viewAll.click()
+	await expect(page).toHaveURL(/\/settings\/workflow-definitions/)
+	await expect(
+		page.getByRole('row').filter({ hasText: flowTitle }).first(),
+		`View all on the Versions card should list the flow ${flowTitle}`,
+	).toBeVisible({ timeout: 30_000 })
+	await page.goBack()
 }
