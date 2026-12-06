@@ -279,8 +279,8 @@
             "Used this period: 80 of 100 cases per month."
         ],
         "one": [
-            "Your organisation is close to its limit of 1 cases per month",
-            "Used this period: 1 of 1 cases per month."
+            "Your organisation is close to its limit of 1 case per month",
+            "Used this period: 1 of 1 case per month."
         ],
         "negative": [
             "Your organisation is close to its limit of 0 cases per month",
