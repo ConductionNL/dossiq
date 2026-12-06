@@ -65,6 +65,13 @@ class PublicCaseSurvivorController extends Controller {
 	private const TOKEN_SERVICE_CLASS = 'OCA\\OpenRegister\\Service\\CaseTokenService';
 
 	/**
+	 * OpenRegister's access-link service: a share now mints one of these.
+	 *
+	 * @var string
+	 */
+	private const ACCESS_LINK_SERVICE_CLASS = 'OCA\\OpenRegister\\Service\\Sharing\\AccessLinkService';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param string           $appName         The app name.
@@ -107,6 +114,10 @@ class PublicCaseSurvivorController extends Controller {
 	public function survivor(string $token): JSONResponse {
 		$resolved = $this->resolveToken(token: $token);
 		$objectId = (string)($resolved['object']['id'] ?? '');
+		if ($objectId === '') {
+			$objectId = $this->accessLinkCase(anchor: $token);
+		}
+
 		if ($objectId === '') {
 			return $this->notFound();
 		}
@@ -158,6 +169,50 @@ class PublicCaseSurvivorController extends Controller {
 
 		return $resolved;
 	}//end resolveToken()
+
+	/**
+	 * The case a live access link names, or '' when it names none this endpoint may follow.
+	 *
+	 * A share mints an OpenRegister access link rather than a case token, and
+	 * the merged case's public link SHALL show the survivor's status whichever
+	 * of the two the applicant holds (REQ-CM-38). Only a live link to an object
+	 * is followed, and only one without a password: this endpoint takes no
+	 * password, so a protected link keeps answering only through OpenRegister's
+	 * own link endpoint. A link that does not resolve is not logged: every case
+	 * token is tried here too.
+	 *
+	 * @param string $anchor The link's anchor, as the page holds it.
+	 *
+	 * @return string The case id, or ''.
+	 *
+	 * @spec openspec/specs/case-management/spec.md#requirement-the-old-number-still-finds-the-case-req-cm-38
+	 */
+	private function accessLinkCase(string $anchor): string {
+		$links = $this->settingsService->getOpenRegisterClass(class: self::ACCESS_LINK_SERVICE_CLASS);
+		if ($links === null || method_exists($links, 'resolve') === false) {
+			return '';
+		}
+
+		try {
+			$link = $links->resolve($anchor);
+		} catch (Throwable) {
+			return '';
+		}
+
+		if (is_object($link) === false
+			|| method_exists($link, 'getSubjectType') === false
+			|| method_exists($link, 'getSubjectId') === false
+			|| method_exists($link, 'hasPassword') === false
+		) {
+			return '';
+		}
+
+		if ($link->getSubjectType() !== 'object' || $link->hasPassword() === true) {
+			return '';
+		}
+
+		return (string)$link->getSubjectId();
+	}//end accessLinkCase()
 
 	/**
 	 * Render one case the way the public token endpoint renders one: RBAC
