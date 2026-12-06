@@ -71,7 +71,7 @@
 					</span>
 					<span class="case-terms-tab__hint">
 						{{
-							t('dossiq', '{done} of {total} phases done', {
+							n('dossiq', '{done} of {total} phase done', '{done} of {total} phases done', progress.phasesTotal || 0, {
 								done: progress.phasesDone || 0,
 								total: progress.phasesTotal || 0,
 							})

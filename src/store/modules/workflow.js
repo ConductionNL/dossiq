@@ -711,9 +711,11 @@ export const useWorkflowStore = defineStore('workflow', {
 				if (unchecked.length > 0) {
 					return {
 						met: false,
-						message: t(
+						message: n(
 							'dossiq',
-							'{count} checklist item(s) not completed: {items}',
+							'{count} checklist item not completed: {items}',
+							'{count} checklist items not completed: {items}',
+							unchecked.length,
 							{
 								count: unchecked.length,
 								items: unchecked.map((i) => i.label).join(', '),

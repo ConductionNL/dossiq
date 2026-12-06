@@ -344,9 +344,17 @@
             "Resume {count} case",
             "Resume {count} cases"
         ],
+        "_Seen {seen} of {total} page_::_Seen {seen} of {total} pages_": [
+            "Seen {seen} of {total} page",
+            "Seen {seen} of {total} pages"
+        ],
         "_Suspend {count} case_::_Suspend {count} cases_": [
             "Suspend {count} case",
             "Suspend {count} cases"
+        ],
+        "_The erasure did not finish. {count} record still holds this person._::_The erasure did not finish. {count} records still hold this person._": [
+            "The erasure did not finish. {count} record still holds this person.",
+            "The erasure did not finish. {count} records still hold this person."
         ],
         "_This case type names a change nobody recognises as a reason to mark a case unread: %s. Nothing watches it, so the case type behaves as if it had named nothing._::_This case type names %n changes nobody recognises as a reason to mark a case unread: %s. Nothing watches them, so the case type behaves as if it had named nothing._": [
             "This case type names a change nobody recognises as a reason to mark a case unread: %s. Nothing watches it, so the case type behaves as if it had named nothing.",
@@ -371,6 +379,10 @@
         "_{count} case selected · see first what changes_::_{count} cases selected · see first what changes_": [
             "{count} case selected · see first what changes",
             "{count} cases selected · see first what changes"
+        ],
+        "_{count} checklist item not completed: {items}_::_{count} checklist items not completed: {items}_": [
+            "{count} checklist item not completed: {items}",
+            "{count} checklist items not completed: {items}"
         ],
         "_{count} document selected_::_{count} documents selected_": [
             "{count} document selected",
@@ -412,9 +424,17 @@
             "{days} day",
             "{days} days"
         ],
+        "_{done} of {total} phase done_::_{done} of {total} phases done_": [
+            "{done} of {total} phase done",
+            "{done} of {total} phases done"
+        ],
         "_{hours} hour_::_{hours} hours_": [
             "{hours} hour",
             "{hours} hours"
+        ],
+        "_{n} conflict_::_{n} conflicts_": [
+            "{n} conflict",
+            "{n} conflicts"
         ],
         "_{total} case without an address_::_{total} cases without an address_": [
             "{total} case without an address",
@@ -9225,6 +9245,7 @@
         "Seed Key": "Seed Key",
         "Seeded at": "Seeded at",
         "seen": "seen",
+        "Seen {seen} of {total} page": "Seen {seen} of {total} page",
         "Seen {seen} of {total} pages": "Seen {seen} of {total} pages",
         "Select a case": "Select a case",
         "Select a case to relate.": "Select a case to relate.",
@@ -10984,6 +11005,7 @@
         "The engine that renders the template: filinq (the default) or vendor:<source> for a document vendor reached through integriq, such as vendor:smartdocuments or vendor:xential.": "The engine that renders the template: filinq (the default) or vendor:<source> for a document vendor reached through integriq, such as vendor:smartdocuments or vendor:xential.",
         "The engines Filinq reports: Filinq itself and each document vendor that is active in Integriq.": "The engines Filinq reports: Filinq itself and each document vendor that is active in Integriq.",
         "The entry of notificationMoments that tells the applicant. Leaving the moment out of that list is what switches the message off, which publication warns about.": "The entry of notificationMoments that tells the applicant. Leaving the moment out of that list is what switches the message off, which publication warns about.",
+        "The erasure did not finish. {count} record still holds this person.": "The erasure did not finish. {count} record still holds this person.",
         "The erasure did not finish. {count} records still hold this person.": "The erasure did not finish. {count} records still hold this person.",
         "The escalation rungs, in days before the end of the term, on which the handler of the case gets a notification. 0 is the day the term runs out. Leave it empty and the escalation is recorded without telling anyone, which is how every term behaved before this was declarable.": "The escalation rungs, in days before the end of the term, on which the handler of the case gets a notification. 0 is the day the term runs out. Leave it empty and the escalation is recorded without telling anyone, which is how every term behaved before this was declarable.",
         "The estimated distance to the labour market": "The estimated distance to the labour market",
@@ -14190,7 +14212,9 @@
         "{count} cases selected": "{count} cases selected",
         "{count} cases selected · see first what changes": "{count} cases selected · see first what changes",
         "{count} changed": "{count} changed",
+        "{count} checklist item not completed: {items}": "{count} checklist item not completed: {items}",
         "{count} checklist item(s) not completed: {items}": "{count} checklist item(s) not completed: {items}",
+        "{count} checklist items not completed: {items}": "{count} checklist items not completed: {items}",
         "{count} day": "{count} day",
         "{count} day late": "{count} day late",
         "{count} day left": "{count} day left",
@@ -14267,6 +14291,7 @@
         "{displayName}": "{displayName}",
         "{done} of {total}": "{done} of {total}",
         "{done} of {total} done": "{done} of {total} done",
+        "{done} of {total} phase done": "{done} of {total} phase done",
         "{done} of {total} phases done": "{done} of {total} phases done",
         "{done} of {total} questions completed": "{done} of {total} questions completed",
         "{engine} (not available)": "{engine} (not available)",
@@ -14347,6 +14372,7 @@
         "{number} · {subject}": "{number} · {subject}",
         "{n} breaches": "{n} breaches",
         "{n} changes waiting for sync": "{n} changes waiting for sync",
+        "{n} conflict": "{n} conflict",
         "{n} conflicts": "{n} conflicts",
         "{n} data warnings": "{n} data warnings",
         "{n} days": "{n} days",
