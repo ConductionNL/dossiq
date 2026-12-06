@@ -53,6 +53,32 @@ let caseId = ''
 let documentId = ''
 let decidiqInstalled = false
 
+/**
+ * Store a one-step approval route in decidiq's register, the way an
+ * administrator saves one, and answer it as `instantiate` takes it.
+ *
+ * @param name The route's name, which the refusal names.
+ * @return The stored route.
+ */
+async function storedRoute(name: string): Promise<any> {
+	const created = await api.post(
+		'/index.php/apps/openregister/api/objects/decidiq/approval-route',
+		{
+			headers: { requesttoken: token, 'Content-Type': 'application/json' },
+			data: {
+				name,
+				subjectType: 'informatieobject',
+				active: true,
+				steps: [
+					{ order: 1, stageType: 'advisory', actorType: 'person', actor: 'admin', label: 'Concept review' },
+				],
+			},
+		},
+	)
+	expect(created.ok(), `storing the route answered ${created.status()} ${await created.text()}`).toBeTruthy()
+	return await created.json()
+}
+
 test.beforeAll(async ({ playwright, baseURL }) => {
 	api = await playwright.request.newContext({ baseURL })
 	token = await getRequestToken(api)
@@ -117,10 +143,14 @@ test.describe('dossiq reads the route and never decides it', () => {
 
 		const held = await api.post(`${DECIDIQ_API}/approval-routes/instantiate`, {
 			headers: { requesttoken: token, 'Content-Type': 'application/json' },
+			// decidiq holds a route only from a `route` (without one it answers
+			// 400 'route, subject and subjectSchema are required'). A stored
+			// route and not an `adhoc` one: an ad-hoc route writes no template
+			// row, so it has no name the refusal below could carry.
 			data: {
 				subject: documentId,
 				subjectSchema: 'informatieobject',
-				name: `${RUN_PREFIX} concept review`,
+				route: await storedRoute(`${RUN_PREFIX} concept review`),
 			},
 		})
 		expect(held.ok(), `holding a route answered ${held.status()}`).toBeTruthy()
