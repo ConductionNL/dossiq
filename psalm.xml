@@ -74,6 +74,16 @@
         <file name="tests/Stubs/AppHost/Observability/MetricsEngine.php" />
     </stubs>
     <issueHandlers>
+        <UndefinedMethod>
+            <errorLevel type="suppress">
+                <!-- Listeners on another app's event, matched with is_a()
+                     against the class NAME so dossiq loads without that app.
+                     The methods called are the event's own, after the match. -->
+                <file name="lib/Listener/CaseReadStateTriggersListener.php"/>
+                <file name="lib/Listener/CaseTypeRightsRowsListener.php"/>
+                <file name="lib/Listener/ExampleSetInstalledListener.php"/>
+            </errorLevel>
+        </UndefinedMethod>
         <MissingOverrideAttribute>
             <errorLevel type="suppress">
                 <!-- These classes implement or extend an OpenRegister class.
