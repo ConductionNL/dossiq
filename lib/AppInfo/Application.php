@@ -33,6 +33,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\AppInfo;
 
 use OCA\Dossiq\AppInfo\Registrar\BootRegistrar;
+use OCA\Dossiq\AppInfo\Registrar\PlatformHookRegistrar;
 use OCA\Dossiq\AppInfo\Registrar\WiringRegistrar;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Mcp\DossiqScannableServices;
@@ -108,13 +109,10 @@ class Application extends App implements IBootstrap {
 			'OCA\OpenRegister\Service\ObjectService'
 		);
 
-		// The background jobs write as an account an admin picks, never as
-		// Anonymous and never with RBAC off; the overview says when none is set.
-		$context->registerSetupCheck(\OCA\Dossiq\SetupCheck\BackgroundServiceAccountCheck::class);
 		// Says when no DSO verzoek becomes a case.
 		$context->registerSetupCheck(\OCA\Dossiq\SetupCheck\DsoIntakeCheck::class);
-		// Names the API consumers whose ZGW calls would run without a user.
-		$context->registerSetupCheck(\OCA\Dossiq\SetupCheck\ApiConsumerUserCheck::class);
+		// The account-facing setup checks and the unified search provider.
+		(new PlatformHookRegistrar())->register(context: $context);
 		// Tells the sync frame's conflict card that the resolve endpoint is there.
 		$context->registerCapability(\OCA\Dossiq\Capabilities::class);
 
@@ -128,9 +126,6 @@ class Application extends App implements IBootstrap {
 			'OCA\\OpenRegister\\Mcp\\IMcpScannableServices::dossiq',
 			DossiqScannableServices::class
 		);
-
-		// Cases in the top bar's unified search, from any app.
-		$context->registerSearchProvider(\OCA\Dossiq\Search\CaseSearchProvider::class);
 
 		// App config keys read with a default, such as the top bar's search words.
 		$context->registerConfigLexicon(ConfigLexicon::class);
