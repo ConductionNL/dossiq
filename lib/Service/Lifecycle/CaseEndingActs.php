@@ -50,8 +50,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Lifecycle;
 
-use DateTimeImmutable;
 use OCA\Dossiq\Exception\RefusedException;
+use OCA\Dossiq\Kernel\Contracts\OpenRegisterCaseMovesInterface;
 use OCA\Dossiq\Service\Support\LanguageMapText;
 use OCA\Dossiq\Service\Transitions\CaseResultWriter;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
@@ -101,6 +101,8 @@ class CaseEndingActs {
 	 * @param CaseArchiveState $archiveState The platform's archive marker, which
 	 *                                       is the state the lists read.
 	 * @param LanguageMapText $text A translatable title or name as one string.
+	 * @param OpenRegisterCaseMovesInterface|null $moves Moves the status off the case's edges; without it the ending saves the status
+	 *                                                   directly, as before the edges lifecycle
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
@@ -113,6 +115,7 @@ class CaseEndingActs {
 		private readonly LoggerInterface $logger,
 		private readonly CaseArchiveState $archiveState,
 		LanguageMapText $text = new LanguageMapText(),
+		private readonly ?OpenRegisterCaseMovesInterface $moves = null,
 	) {
 		$this->landings = new EndingLanding(
 			results: $results,
@@ -315,7 +318,7 @@ class CaseEndingActs {
 	private function archiveEndDate(array $case): string {
 		$endDate = (string)($case['endDate'] ?? '');
 		if ($endDate === '') {
-			return (new DateTimeImmutable())->format('Y-m-d');
+			return date('Y-m-d');
 		}
 
 		return $endDate;
@@ -622,6 +625,15 @@ class CaseEndingActs {
 	 * @spec exclude one step of end(), which carries the requirement
 	 */
 	private function writeEnding(array $case, array $ending): void {
+		// Under the edges lifecycle a save may only follow an edge, and an
+		// ending may skip phases, so the ending is saved with the status
+		// unchanged and the status moves off the edges (design D-6 of
+		// case-status-on-the-openregister-edges-lifecycle), as a reopen does.
+		$offTheEdges = ($this->moves !== null && $ending['from'] !== '' && $ending['from'] !== $ending['status']);
+		if ($offTheEdges === true) {
+			$case['status'] = $ending['from'];
+		}
+
 		$case = $this->journal->append(
 			case: $case,
 			entry: [
@@ -633,6 +645,9 @@ class CaseEndingActs {
 			],
 		);
 		$this->store->saveCase(case: $case);
+		if ($offTheEdges === true) {
+			$this->moves->moveOffTheEdges(caseId: $ending['caseId'], toStatus: $ending['status'], reason: ucfirst($ending['act']).': '.$ending['reason']);
+		}
 
 		$this->store->writeStatusRecord(
 			move: [

@@ -89,7 +89,7 @@
 				</span>
 				<span class="mandaat-import__counter mandaat-import__counter--alert">
 					{{
-						t('dossiq', '{n} conflicts', {
+						n('dossiq', '{n} conflict', '{n} conflicts', previewResult.summary?.conflicts || 0, {
 							n: previewResult.summary?.conflicts || 0,
 						})
 					}}
@@ -101,7 +101,7 @@
 
 <script>
 import axios from '@nextcloud/axios'
-import { translate as t } from '@nextcloud/l10n'
+import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
 import CheckBold from 'vue-material-design-icons/CheckBold.vue'
@@ -123,6 +123,7 @@ export default {
 	},
 
 	methods: {
+		n,
 		t,
 		/**
 		 * @param {Event} e The originating DOM event.

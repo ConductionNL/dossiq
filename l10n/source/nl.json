@@ -364,6 +364,10 @@
             "Opgeschort, {chases} herinnering verstuurd",
             "Opgeschort, {chases} herinneringen verstuurd"
         ],
+        "_The erasure did not finish. {count} record still holds this person._::_The erasure did not finish. {count} records still hold this person._": [
+            "De verwijdering is niet voltooid. {count} record bevat deze persoon nog.",
+            "De verwijdering is niet voltooid. {count} records bevatten deze persoon nog."
+        ],
         "_This case type names a change nobody recognises as a reason to mark a case unread: %s. Nothing watches it, so the case type behaves as if it had named nothing._::_This case type names %n changes nobody recognises as a reason to mark a case unread: %s. Nothing watches them, so the case type behaves as if it had named nothing._": [
             "Dit zaaktype noemt een wijziging die niemand herkent als reden om een zaak ongelezen te maken: %s. Niets let erop, dus het zaaktype gedraagt zich alsof het niets noemde.",
             "Dit zaaktype noemt %n wijzigingen die niemand herkent als reden om een zaak ongelezen te maken: %s. Niets let erop, dus het zaaktype gedraagt zich alsof het niets noemde."
@@ -391,6 +395,10 @@
         "_{count} case_::_{count} cases_": [
             "{count} zaak",
             "{count} zaken"
+        ],
+        "_{count} checklist item not completed: {items}_::_{count} checklist items not completed: {items}_": [
+            "{count} checklistitem niet afgerond: {items}",
+            "{count} checklistitems niet afgerond: {items}"
         ],
         "_{count} document selected_::_{count} documents selected_": [
             "{count} document geselecteerd",
@@ -436,6 +444,10 @@
             "{days} dag",
             "{days} dagen"
         ],
+        "_{done} of {total} phase done_::_{done} of {total} phases done_": [
+            "{done} van {total} fase klaar",
+            "{done} van {total} fasen klaar"
+        ],
         "_{hours} hour ago_::_{hours} hours ago_": [
             "{hours} uur geleden",
             "{hours} uur geleden"
@@ -443,6 +455,10 @@
         "_{hours} hour_::_{hours} hours_": [
             "{hours} uur",
             "{hours} uur"
+        ],
+        "_{n} conflict_::_{n} conflicts_": [
+            "{n} conflict",
+            "{n} conflicten"
         ],
         "_{n} day_::_{n} days_": [
             "{n} dag",
@@ -5887,6 +5903,7 @@
         "Make a new version": "Nieuwe versie maken",
         "Make and open": "Maken en openen",
         "Make any status transition, whichever group it is authorised for": "Elke statusovergang maken, voor welke groep die ook is toegestaan",
+        "Make main contact": "Hoofdcontact maken",
         "Make sure the objection advisory committee is held as a governance body, and note its id on the objection.": "Zorg dat de bezwaaradviescommissie als bestuursorgaan bestaat, en noteer haar id op het bezwaar.",
         "Make the batch": "Partij maken",
         "Manage API keys": "API-sleutels beheren",
@@ -11024,6 +11041,7 @@
         "The engine that renders the template: filinq (the default) or vendor:<source> for a document vendor reached through integriq, such as vendor:smartdocuments or vendor:xential.": "De engine die het sjabloon opmaakt: filinq (de standaard) of vendor:<source> voor een documentleverancier die via integriq wordt bereikt, zoals vendor:smartdocuments of vendor:xential.",
         "The engines Filinq reports: Filinq itself and each document vendor that is active in Integriq.": "De engines die Filinq meldt: Filinq zelf en elke documentleverancier die actief is in Integriq.",
         "The entry of notificationMoments that tells the applicant. Leaving the moment out of that list is what switches the message off, which publication warns about.": "De regel uit notificationMoments die de aanvrager inlicht. Het moment uit die lijst weglaten is wat het bericht uitzet, en daar waarschuwt publicatie over.",
+        "The erasure did not finish. {count} record still holds this person.": "De verwijdering is niet voltooid. {count} record bevat deze persoon nog.",
         "The erasure did not finish. {count} records still hold this person.": "De verwijdering is niet voltooid. {count} records bevatten deze persoon nog.",
         "The escalation rungs, in days before the end of the term, on which the handler of the case gets a notification. 0 is the day the term runs out. Leave it empty and the escalation is recorded without telling anyone, which is how every term behaved before this was declarable.": "De escalatietreden, in dagen voor het einde van de termijn, waarop de behandelaar van de zaak een melding krijgt. 0 is de dag waarop de termijn verloopt. Laat het leeg en de escalatie wordt vastgelegd zonder iemand te melden, zoals elke termijn zich gedroeg voordat dit instelbaar was.",
         "The estimated distance to the labour market": "Ingeschatte afstand tot de arbeidsmarkt",
@@ -14230,7 +14248,9 @@
         "{count} cases selected": "{count} zaken geselecteerd",
         "{count} cases selected · see first what changes": "{count} zaken geselecteerd · eerst zien wat er verandert",
         "{count} changed": "{count} gewijzigd",
+        "{count} checklist item not completed: {items}": "{count} checklistitem niet afgerond: {items}",
         "{count} checklist item(s) not completed: {items}": "{count} checklistitem(s) niet afgerond: {items}",
+        "{count} checklist items not completed: {items}": "{count} checklistitems niet afgerond: {items}",
         "{count} day": "{count} dag",
         "{count} day late": "{count} dag te laat",
         "{count} day left": "nog {count} dag",
@@ -14308,6 +14328,7 @@
         "{document.title}": "{document.title}",
         "{done} of {total}": "{done} van {total}",
         "{done} of {total} done": "{done} van {total} klaar",
+        "{done} of {total} phase done": "{done} van {total} fase klaar",
         "{done} of {total} phases done": "{done} van {total} fasen klaar",
         "{done} of {total} questions completed": "{done} van {total} vragen ingevuld",
         "{engine} (not available)": "{engine} (niet beschikbaar)",
@@ -14389,6 +14410,7 @@
         "{number} · {subject}": "{number} · {subject}",
         "{n} breaches": "{n} overschrijdingen",
         "{n} changes waiting for sync": "{n} wijzigingen wachten op synchronisatie",
+        "{n} conflict": "{n} conflict",
         "{n} conflicts": "{n} conflicten",
         "{n} data warnings": "{n} datawaarschuwingen",
         "{n} day": "{n} dag",
