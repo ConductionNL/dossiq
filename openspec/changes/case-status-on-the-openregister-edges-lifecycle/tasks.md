@@ -2,7 +2,8 @@
 
 ## 1. Before anything moves
 
-- [ ] 1.1 Inventory every caller of `StatusTransitionService` and `StatusTransitionServiceInterface` and the D-4 target per caller; list the `lib/Service/Transitions/` classes only the engine uses (they go in 5.1).
+- [x] 1.1 Inventory every caller of `StatusTransitionService` and `StatusTransitionServiceInterface` and the D-4 target per caller; list the `lib/Service/Transitions/` classes only the engine uses (they go in 5.1).
+  - Done 6 Dec 2026 (dossiq-1): design.md "Inventory"; it adds D-8 (moves a flow or a `setStatus` action makes) and task 4.6.
 - [ ] 1.2 Measure on the live instances: every open case resolves to exactly one template (its pin when set, else one active definition on its case type and route), and no case pins a template that cannot be read.
 
 ## 2. Guard and action behind the provider (D-2, D-3)
@@ -13,7 +14,8 @@
 
 ## 3. OpenRegister (D-5)
 
-- [ ] 3.1 OpenRegister change `lifecycle-edges-pin-and-defaults` written, built and archived on main (`edges.pin`, `edges.defaults`, validator, unit tests, live check).
+- [x] 3.1 OpenRegister change `lifecycle-edges-pin-and-defaults` written, built and archived on main (`edges.pin`, `edges.defaults`, validator, unit tests, live check).
+  - Done 6 Dec 2026 (dossiq-1): openregister#12893 (build) and #12898 (live check on NC 34 + PG 16, archived). A malformed pin or defaults is reported advisory at schema save, like every `lifecycle-edges-*` code.
 
 ## 4. Switch
 
@@ -22,6 +24,7 @@
 - [ ] 4.3 The free-form administrator move per D-6 (`SystemApproval`, or kept and named in ADR-005).
 - [ ] 4.4 Live: on Nextcloud 34 + PostgreSQL 16 with OpenRegister main, a listed edge moves; an off-edge PUT is refused `lifecycle-invalid-transition`; a guard refusal shows today's reason on the case page; a move with a failing automatic action reports the partial outcome; a bulk transition refuses per case; the case page's offered moves match those before the switch for the seeded case types.
 - [ ] 4.5 The e2e specs that cite REQ-STE-11, -14, -41 and REQ-TRD-01 to -03 run green against the live stack.
+- [ ] 4.6 `SetStatusHandler` (setStatus action, flow node) performs the edge to its target through `TransitionEngine` as the system, refusing when no edge leads there (D-8); unit tests.
 
 ## 5. Retire
 
