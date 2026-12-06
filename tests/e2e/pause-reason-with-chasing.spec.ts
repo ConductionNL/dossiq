@@ -191,7 +191,7 @@ test.describe('A pause names a reason, and the reason chases', () => {
 		const response = await ask(api, token, cases.reason, REASON)
 		expect(
 			response.ok(),
-			'the ask must succeed on a case with a running term',
+			`the ask must succeed on a case with a running term -> ${response.status()} ${await response.text()}`,
 		).toBeTruthy()
 		expect((await response.json()).suspended).toBe(true)
 
@@ -222,7 +222,10 @@ test.describe('A pause names a reason, and the reason chases', () => {
 				data: { items: ['Bankafschrift'], complete: true },
 			},
 		)
-		expect(resumed.ok(), 'the aanvulling must be accepted').toBeTruthy()
+		expect(
+			resumed.ok(),
+			`the aanvulling must be accepted -> ${resumed.status()} ${await resumed.text()}`,
+		).toBeTruthy()
 
 		const terms = await termsOn(api, cases.resume)
 		expect(
