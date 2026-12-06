@@ -29,7 +29,6 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller\Support;
 
-use OCA\Dossiq\Exception\CaseHeldException;
 use OCA\Dossiq\Exception\HeldCaseErrors;
 use OCA\Dossiq\Kernel\Contracts\CaseRelationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
@@ -198,7 +197,7 @@ class ZrcCaseRemoval {
 			if ($held !== null) {
 				return new JSONResponse(
 					data: ($held->toResponseBody() + ['detail' => $held->getMessage()]),
-					statusCode: CaseHeldException::STATUS
+					statusCode: $held->getCode()
 				);
 			}
 
