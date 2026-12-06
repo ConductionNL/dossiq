@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Lifecycle;
 
+use OCA\Dossiq\Lifecycle\CaseMoveNotes;
 use OCA\Dossiq\Lifecycle\CaseMoveStamp;
 use OCA\Dossiq\Service\Transitions\CaseDeclarations;
 use OCA\Dossiq\Service\Transitions\CaseMoveLedger;
@@ -95,5 +96,34 @@ class CaseMoveStampTest extends TestCase {
 			->stamp(case: ['status' => 'st-afgehandeld'], caseId: 'case-9', toStatus: 'st-afgehandeld', resultTypeId: 'rt-toegekend');
 
 		$this->assertTrue($saved['stamped']);
+	}
+
+	/**
+	 * The move's comment is kept for the status record and never stored on the case.
+	 */
+	public function testCommentIsKeptForTheRecordAndNotStored(): void {
+		$this->ledger->method('close')->willReturnArgument(0);
+		$this->declarations->method('stamp')->willReturnArgument(0);
+		$notes = new CaseMoveNotes();
+
+		$saved = (new CaseMoveStamp(ledger: $this->ledger, declarations: $this->declarations, notes: $notes))
+			->execute(context: $this->context(after: ['id' => 'case-1', 'status' => 'st-behandeling', 'moveComment' => 'Dossier is compleet'], before: ['id' => 'case-1', 'status' => 'st-ontvangen']));
+
+		$this->assertSame(['id' => 'case-1', 'status' => 'st-behandeling'], $saved);
+		$this->assertSame('Dossier is compleet', $notes->take(caseId: 'case-1'));
+		$this->assertNull($notes->take(caseId: 'case-1'));
+	}
+
+	/**
+	 * A save that does not move the case keeps no comment, and still never stores it.
+	 */
+	public function testNoMoveKeepsNoComment(): void {
+		$notes = new CaseMoveNotes();
+
+		$saved = (new CaseMoveStamp(ledger: $this->ledger, declarations: $this->declarations, notes: $notes))
+			->execute(context: $this->context(after: ['id' => 'case-1', 'status' => 'st-ontvangen', 'moveComment' => 'x'], before: ['id' => 'case-1', 'status' => 'st-ontvangen']));
+
+		$this->assertSame(['id' => 'case-1', 'status' => 'st-ontvangen'], $saved);
+		$this->assertNull($notes->take(caseId: 'case-1'));
 	}
 }

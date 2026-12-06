@@ -15,14 +15,22 @@
     "keys": { "id": "id", "from": "fromStatus", "to": "toStatus", "label": "label" },
     "defaults": {
       "requires": "OCA\\Dossiq\\Lifecycle\\CaseEdgeGuard",
-      "actions": [{ "action": "OCA\\Dossiq\\Lifecycle\\CaseMoveStamp" }]
+      "actions": [{ "action": "OCA\\Dossiq\\Lifecycle\\CaseMoveStamp" }],
+      "inputs": [
+        { "field": "resultType", "required": false },
+        { "field": "moveComment", "required": false }
+      ]
     }
   }
 }
 ```
 
 `initial` is unchanged. `pin` and `defaults` are the two OpenRegister additions
-(D-5). `match` plus `where` reproduce `WorkflowTemplateLoader::getActiveTemplate()`
+(D-5); `defaults.inputs` came with openregister#13096 (`lifecycle-edges-carry-inputs`),
+because an edge without `inputs` refuses any payload. `resultType` and
+`moveComment` are not case properties: `CaseMoveStamp` takes both off the payload
+before the save, and keeps the comment in `CaseMoveNotes` for the status record
+`CaseMoveEffects` writes after the commit. `match` plus `where` reproduce `WorkflowTemplateLoader::getActiveTemplate()`
 for a case without a pin: the case type's active definition on the case's route.
 An absent `variant` on both sides means the default route, which OpenRegister's
 "empty matches empty" rule already gives.
