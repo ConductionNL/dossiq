@@ -8575,6 +8575,7 @@
 						"label": "Overdue",
 						"filter": {
 							"scope": "all",
+							"isTerminal": false,
 							"overdue": true
 						}
 					},
