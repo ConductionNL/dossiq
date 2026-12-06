@@ -209,7 +209,7 @@ class DraftCaseTest extends TestCase {
 		$this->drafts->begin(caseId: 'case-1');
 		$this->drafts->promote(caseId: 'case-1');
 
-		$this->assertNull(actual: $this->case['deadline'], message: 'dossiq must not compute the deadline itself');
+		$this->assertNull(actual: ($this->case['deadline'] ?? null), message: 'dossiq must not compute the deadline itself');
 	}//end testPromotingLeavesTheDeadlineToTheRegister()
 
 	/**
