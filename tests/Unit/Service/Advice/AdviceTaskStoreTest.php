@@ -272,12 +272,6 @@ class AdviceTaskStoreTest extends TestCase {
 				return true;
 			}
 		);
-		$tasks->method('cancel')->willReturnCallback(
-			function (string $taskId, ?string $reason, ?string $actor) use ($verbs): bool {
-				$verbs[] = ['cancel' => compact('taskId', 'reason', 'actor')];
-				return true;
-			}
-		);
 
 		$session = $this->createMock(originalClassName: IUserSession::class);
 		$user = null;
@@ -356,75 +350,20 @@ class AdviceTaskStoreTest extends TestCase {
 	}//end testNothingFollowsWithoutATaskOrAFollowingStatus()
 
 	/**
-	 * An answered consultation completes its task as received, by the acting user, with the notes as result.
+	 * The consultation follower works through this store's engine seam and setting.
 	 *
 	 * @return void
 	 */
-	public function testAnAnsweredConsultationCompletesItsTask(): void {
+	public function testTheConsultationFollowerUsesThisStore(): void {
 		[$store, $verbs] = $this->following(setting: 'task', keys: ['dossiq:consultation/cn-1' => 'task-1']);
-
-		$followed = $store->followConsultation(
-			rowId: ' cn-1 ',
-			update: ['advice' => 'positive', 'notes' => 'Akkoord', 'status' => 'advice_uitgebracht']
-		);
-
-		$this->assertTrue(condition: $followed);
-		$this->assertSame(
-			expected: [['complete' => ['taskId' => 'task-1', 'outcome' => 'received', 'resultText' => 'Akkoord', 'actor' => 'welstand']]],
-			actual: $verbs->getArrayCopy()
-		);
-	}//end testAnAnsweredConsultationCompletesItsTask()
-
-	/**
-	 * Without notes the result is empty; in a background job there is no actor.
-	 *
-	 * @return void
-	 */
-	public function testAnAnsweredConsultationWithoutNotesOrUser(): void {
-		[$store, $verbs] = $this->following(setting: 'task', keys: ['dossiq:consultation/cn-1' => 'task-1'], uid: null);
-
-		$store->followConsultation(rowId: 'cn-1', update: ['status' => 'advice_uitgebracht', 'notes' => ' ']);
-
-		$this->assertNull(actual: $verbs[0]['complete']['resultText']);
-		$this->assertNull(actual: $verbs[0]['complete']['actor']);
-	}//end testAnAnsweredConsultationWithoutNotesOrUser()
-
-	/**
-	 * A withdrawn consultation cancels its task, by the acting user, with a reason.
-	 *
-	 * @return void
-	 */
-	public function testAWithdrawnConsultationCancelsItsTask(): void {
-		[$store, $verbs] = $this->following(setting: 'task', keys: ['dossiq:consultation/cn-1' => 'task-1']);
-
-		$this->assertTrue(condition: $store->followConsultation(rowId: 'cn-1', update: ['status' => 'withdrawn']));
-		$this->assertSame(
-			expected: [['cancel' => ['taskId' => 'task-1', 'reason' => 'The consultation was withdrawn.', 'actor' => 'welstand']]],
-			actual: $verbs->getArrayCopy()
-		);
-	}//end testAWithdrawnConsultationCancelsItsTask()
-
-	/**
-	 * Received, in handling and closed, the schema store, or a consultation without a task leave the engine alone.
-	 *
-	 * @return void
-	 */
-	public function testAConsultationFollowsOnlyAnAnswerOrAWithdrawal(): void {
-		[$store, $verbs] = $this->following(setting: 'task', keys: ['dossiq:consultation/cn-1' => 'task-1', 'dossiq:adviesAanvraag/row-1' => 'task-2']);
-		foreach (['open', 'received', 'in_handling', 'closed'] as $status) {
-			$this->assertFalse(condition: $store->followConsultation(rowId: 'cn-1', update: ['status' => $status]), message: $status);
-		}
-
-		$this->assertFalse(condition: $store->followConsultation(rowId: 'cn-1', update: ['latestResponseDate' => '2026-12-31']));
-		$this->assertFalse(condition: $store->followConsultation(rowId: 'cn-2', update: ['status' => 'withdrawn']));
-		$this->assertFalse(condition: $store->followConsultation(rowId: 'row-1', update: ['status' => 'withdrawn']), message: 'An advice request key is not a consultation key');
+		$this->assertTrue(condition: $store->consultationFollower()->follow(rowId: 'cn-1', update: ['status' => 'advice_uitgebracht']));
+		$this->assertSame(expected: 'task-1', actual: $verbs[0]['complete']['taskId']);
+		$this->assertSame(expected: 'welstand', actual: $verbs[0]['complete']['actor']);
 
 		[$schemaStore, $schemaVerbs] = $this->following(setting: 'schema', keys: ['dossiq:consultation/cn-1' => 'task-1']);
-		$this->assertFalse(condition: $schemaStore->followConsultation(rowId: 'cn-1', update: ['status' => 'withdrawn']));
-
-		$this->assertSame(expected: [], actual: $verbs->getArrayCopy());
+		$this->assertFalse(condition: $schemaStore->consultationFollower()->follow(rowId: 'cn-1', update: ['status' => 'advice_uitgebracht']));
 		$this->assertSame(expected: [], actual: $schemaVerbs->getArrayCopy());
-	}//end testAConsultationFollowsOnlyAnAnswerOrAWithdrawal()
+	}//end testTheConsultationFollowerUsesThisStore()
 	/**
 	 * A store whose engine knows the given keys and records every import.
 	 *

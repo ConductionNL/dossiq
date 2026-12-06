@@ -277,47 +277,15 @@ class AdviceTaskStore {
 	}//end followAdviceRequest()
 
 	/**
-	 * Follow a consultation's answer or withdrawal onto its task while both stores are written.
+	 * The follower that ends a consultation's task as its row ends (advice-onto-task 4.3).
 	 *
-	 * `advice_uitgebracht` completes the task with outcome `received` and the
-	 * response notes as its result, by the acting user; `withdrawn` cancels
-	 * it. Every other status leaves the task as it is: `received` and
-	 * `in_handling` would claim it for whoever moved the row, who is not
-	 * always the advisor, and `closed` only follows an answer, which already
-	 * completed the task. A refusal by the engine (it lets only the assignee
-	 * or an administrator complete) is logged by the gateway and never fails
-	 * the transition.
-	 *
-	 * @param string               $rowId  The consultation uuid.
-	 * @param array<string, mixed> $update The patch the transition wrote on the row.
-	 *
-	 * @return boolean Whether a task followed.
+	 * @return ConsultationTaskFollower
 	 *
 	 * @spec openspec/changes/advice-onto-task/tasks.md
 	 */
-	public function followConsultation(string $rowId, array $update): bool {
-		$status = (string)($update['status'] ?? '');
-		if (in_array($status, ['advice_uitgebracht', 'withdrawn'], true) === false || $this->writesTasks() === false) {
-			return false;
-		}
-
-		$taskId = $this->tasks->keyedTaskId(key: 'dossiq:consultation/' . trim($rowId));
-		if ($taskId === '') {
-			return false;
-		}
-
-		$actor = $this->session?->getUser()?->getUID();
-		if ($status === 'withdrawn') {
-			return $this->tasks->cancel(taskId: $taskId, reason: 'The consultation was withdrawn.', actor: $actor);
-		}
-
-		$resultText = null;
-		if (is_string($update['notes'] ?? null) === true && trim($update['notes']) !== '') {
-			$resultText = $update['notes'];
-		}
-
-		return $this->tasks->completeWithResult(taskId: $taskId, outcome: 'received', resultText: $resultText, actor: $actor);
-	}//end followConsultation()
+	public function consultationFollower(): ConsultationTaskFollower {
+		return new ConsultationTaskFollower(store: $this, tasks: $this->tasks, session: $this->session);
+	}//end consultationFollower()
 
 	/**
 	 * Write the task for a consultation (design D2 stack B).

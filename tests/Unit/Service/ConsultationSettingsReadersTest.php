@@ -31,6 +31,7 @@ use DateTimeImmutable;
 use OCA\Dossiq\Controller\ConsultationReportController;
 use OCA\Dossiq\Service\AdviceDelegationService;
 use OCA\Dossiq\Service\Advice\AdviceTaskStore;
+use OCA\Dossiq\Service\Advice\ConsultationTaskFollower;
 use OCA\Dossiq\Service\Consultation\ConsultationDependencyGraph;
 use OCA\Dossiq\Service\Consultation\ConsultationReports;
 use OCA\Dossiq\Service\Consultation\ConsultationRepository;
@@ -290,7 +291,7 @@ class ConsultationSettingsReadersTest extends TestCase {
 	}//end testACreatedConsultationReachesTheTaskStore()
 
 	/**
-	 * An answer and a withdrawal reach the advice_store gateway with the row id and what was written.
+	 * An answer and a withdrawal reach the task follower with the row id and what was written.
 	 *
 	 * @spec openspec/changes/advice-onto-task/tasks.md
 	 *
@@ -298,8 +299,8 @@ class ConsultationSettingsReadersTest extends TestCase {
 	 */
 	public function testAnAnswerAndAWithdrawalReachTheTaskStore(): void {
 		$handed = [];
-		$taskStore = $this->createMock(originalClassName: AdviceTaskStore::class);
-		$taskStore->expects($this->exactly(2))->method('followConsultation')->willReturnCallback(
+		$follower = $this->createMock(originalClassName: ConsultationTaskFollower::class);
+		$follower->expects($this->exactly(count: 2))->method('follow')->willReturnCallback(
 			function (string $rowId, array $update) use (&$handed): bool {
 				$handed[] = ['rowId' => $rowId, 'status' => $update['status'], 'notes' => ($update['notes'] ?? null)];
 				return true;
@@ -308,6 +309,8 @@ class ConsultationSettingsReadersTest extends TestCase {
 
 		$store = new SettingsReadersObjectStore();
 		$store->rows = [['id' => 'cn-2', 'status' => 'open']];
+		$taskStore = $this->createMock(originalClassName: AdviceTaskStore::class);
+		$taskStore->method('consultationFollower')->willReturn($follower);
 		$service = $this->service(store: $store, taskStore: $taskStore);
 		$service->submitResponse(consultationId: 'cn-1', response: ['advice' => 'positive', 'notes' => 'Akkoord']);
 		$service->updateStatus(consultationId: 'cn-2', newStatus: 'withdrawn');
