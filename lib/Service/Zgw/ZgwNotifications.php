@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+ * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use Psr\Log\LoggerInterface;
  * Publishes the notification of a ZGW create, update or delete on the API's channel,
  * under the resource's register key.
  *
- * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+ * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
  */
 class ZgwNotifications {
 
@@ -63,7 +63,7 @@ class ZgwNotifications {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+	 * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
 	 */
 	public function publish(string $zgwApi, string $resource, string $resourceUrl, string $action): void {
 		$this->notificationService->publish(
@@ -86,7 +86,7 @@ class ZgwNotifications {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-guards-refuse-when-unsure/specs/zgw-business-rules-compliance/spec.md
-	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+	 * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
 	 */
 	public function deleted(IRequest $request, string $zgwApi, string $resource, string $uuid): void {
 		try {

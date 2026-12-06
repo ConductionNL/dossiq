@@ -53,6 +53,7 @@ use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Tests\Support\ZrcControllerOver;
 
 /**
  * Wire-contract tests for ZrcController.
@@ -136,7 +137,7 @@ class ZrcControllerContractTest extends TestCase {
 
 		$this->l10n->method('t')->willReturnArgument(0);
 
-		$this->controller = new ZrcController(
+		$this->controller = ZrcControllerOver::build(
 			request: $this->request,
 			zgwService: $this->zgwService,
 			l10n: $this->l10n,

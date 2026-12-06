@@ -38,6 +38,7 @@ use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
+use OCA\Dossiq\Tests\Support\DrcControllers;
 
 /**
  * The object service methods a delete reads through.
@@ -138,7 +139,7 @@ class DrcRelationSearchGoldenTest extends TestCase {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
-		return new DrcController(
+		return DrcControllers::documents(
 			appName: 'dossiq',
 			request: $this->createMock(IRequest::class),
 			zgwService: $zgw,

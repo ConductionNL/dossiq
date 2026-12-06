@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+ * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use Psr\Log\LoggerInterface;
  * Builds the lister, the reader, the writer, the stored-object reader and the deleter of a
  * ZGW resource once, so a create and its store share one inbound and outbound mapping.
  *
- * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+ * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
  */
 class ZgwResourceParts {
 
@@ -67,7 +67,7 @@ class ZgwResourceParts {
 	 *
 	 * @return ZgwResourceList
 	 *
-	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+	 * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
 	 */
 	public function lister(): ZgwResourceList {
 		return ($this->parts['list'] ??= new ZgwResourceList(
@@ -83,7 +83,7 @@ class ZgwResourceParts {
 	 *
 	 * @return ZgwResourceShow
 	 *
-	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+	 * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
 	 */
 	public function reader(): ZgwResourceShow {
 		return ($this->parts['show'] ??= new ZgwResourceShow(zgw: $this->zgw, objectService: $this->objectService, logger: $this->logger));
@@ -94,7 +94,7 @@ class ZgwResourceParts {
 	 *
 	 * @return ZgwResourceWrite
 	 *
-	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+	 * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
 	 */
 	public function writer(): ZgwResourceWrite {
 		if (isset($this->parts['write']) === false) {
@@ -116,7 +116,7 @@ class ZgwResourceParts {
 	 *
 	 * @return ZgwStoredObject
 	 *
-	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+	 * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
 	 */
 	public function storedObject(): ZgwStoredObject {
 		return ($this->parts['stored'] ??= new ZgwStoredObject(zgw: $this->zgw, objectService: $this->objectService));
@@ -127,7 +127,7 @@ class ZgwResourceParts {
 	 *
 	 * @return ZgwResourceDestroy
 	 *
-	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+	 * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
 	 */
 	public function destroyer(): ZgwResourceDestroy {
 		return ($this->parts['destroy'] ??= new ZgwResourceDestroy(zgw: $this->zgw, rules: $this->writeRules(), objectService: $this->objectService));
@@ -138,7 +138,7 @@ class ZgwResourceParts {
 	 *
 	 * @return ZgwBusinessRulesService
 	 *
-	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+	 * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
 	 */
 	public function rules(): ZgwBusinessRulesService {
 		return $this->rules;

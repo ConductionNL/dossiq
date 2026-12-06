@@ -37,6 +37,7 @@ use RuntimeException;
 use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
+use OCA\Dossiq\Tests\Support\DrcControllers;
 
 /**
  * ObjectService stub for the DRC create path.
@@ -133,7 +134,7 @@ class DrcFileIdStampContractTest extends TestCase {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
-		$this->controller = new DrcController(
+		$this->controller = DrcControllers::documents(
 			appName: 'dossiq',
 			request: $this->request,
 			zgwService: $this->zgwService,

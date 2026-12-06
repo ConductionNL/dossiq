@@ -41,6 +41,7 @@ use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
 use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
+use OCA\Dossiq\Tests\Support\ZrcControllerOver;
 
 /**
  * The object store, deleting for real and losing a slug exactly as the real
@@ -159,7 +160,7 @@ final class ZrcDestroyCascadeScopeTest extends TestCase {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
-		return new ZrcController(
+		return ZrcControllerOver::build(
 			request: $this->createMock(IRequest::class),
 			zgwService: $zgwService,
 			l10n: $l10n,

@@ -48,6 +48,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Service\Zgw\ZgwParentStateResolver;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
+use OCA\Dossiq\Tests\Support\ZrcControllerOver;
 
 /**
  * An object store fake that records what the controller asks of it.
@@ -254,7 +255,7 @@ class ZrcControllerCoverageTest extends TestCase {
 			static fn (string $text, array $params = []): string => vsprintf($text, $params)
 		);
 
-		return new ZrcController(
+		return ZrcControllerOver::build(
 			request: $this->request,
 			zgwService: $this->zgw,
 			l10n: $l10n,
