@@ -53,7 +53,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\CaseDocumentsDownloadController;
 use OCA\Dossiq\Http\RangeStreamResponse;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\CaseDocuments\DossierZipExporter;
 use OCA\Dossiq\Service\CaseDocuments\InformatieobjectReader;
 use OCP\AppFramework\Http;
@@ -112,9 +112,9 @@ class CaseDocumentsDownloadControllerContractTest extends TestCase {
 	/**
 	 * The per-case guard (used by the sibling downloadZip endpoint).
 	 *
-	 * @var CaseAccessGuard|MockObject
+	 * @var CaseAccessQuestion|MockObject
 	 */
-	private CaseAccessGuard $caseAccessGuard;
+	private CaseAccessQuestion $caseAccessGuard;
 
 	/**
 	 * The controller under test.
@@ -136,7 +136,7 @@ class CaseDocumentsDownloadControllerContractTest extends TestCase {
 		$this->zipExporter = $this->createMock(DossierZipExporter::class);
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
-		$this->caseAccessGuard = $this->createMock(CaseAccessGuard::class);
+		$this->caseAccessGuard = $this->createMock(CaseAccessQuestion::class);
 
 		$this->controller = new CaseDocumentsDownloadController(
 			appName: 'dossiq',
@@ -203,7 +203,7 @@ class CaseDocumentsDownloadControllerContractTest extends TestCase {
 
 		$this->reader->expects($this->once())
 			->method('loadReadable')
-			->with($this->anything(), 'io-vertrouwelijk')
+			->with('io-vertrouwelijk')
 			->willReturn($denial);
 
 		$this->reader->expects($this->never())->method('contentFor');
@@ -261,7 +261,7 @@ class CaseDocumentsDownloadControllerContractTest extends TestCase {
 
 		$this->reader->expects($this->once())
 			->method('loadReadable')
-			->with($this->anything(), 'eio-9')
+			->with('eio-9')
 			->willReturn($denial);
 
 		$this->reader->expects($this->never())->method('contentFor');

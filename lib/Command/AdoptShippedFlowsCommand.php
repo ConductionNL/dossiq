@@ -43,6 +43,7 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
+use Override;
 
 /**
  * Adopt (and optionally enable) the flows dossiq ships.
@@ -80,6 +81,7 @@ class AdoptShippedFlowsCommand extends Command {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[Override]
 	protected function configure(): void {
 		$this->setName(name: 'dossiq:flows:adopt')
 			->setDescription(
@@ -114,6 +116,7 @@ class AdoptShippedFlowsCommand extends Command {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$uid = (string)($input->getOption('user') ?? '');
 		if ($uid === '') {

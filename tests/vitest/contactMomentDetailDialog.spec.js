@@ -14,6 +14,7 @@ import ContactMomentDetailDialog from '../../src/dialogs/ContactMomentDetailDial
 
 const STUBS = {
 	NcDialog: { name: 'NcDialog', props: ['name'], template: '<div><h2>{{ name }}</h2><slot /><slot name="actions" /></div>' },
+	CnDialog: { name: 'CnDialog', props: ['name'], template: '<div><h2>{{ name }}</h2><slot /><slot name="actions" /></div>' },
 	NcButton: { props: ['href'], emits: ['click'], template: '<a v-if="href" :href="href"><slot /></a><button v-else @click="$emit(\'click\')"><slot /></button>' },
 }
 

@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#requirement-a-case-type-declares-which-ai-features-are-on-and-where-they-appear-req-aic-01
+ * @spec openspec/specs/ai-features-on-the-case/spec.md#requirement-a-case-type-declares-which-ai-features-are-on-and-where-they-appear-req-aic-01
  */
 
 declare(strict_types=1);
@@ -58,7 +58,7 @@ class CaseTypeAiFeaturesDeclarationTest extends TestCase {
 	}//end testTheDeclarationIsAPropertyOfTheCaseType()
 
 	/**
-	 * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#scenario-dossiq-offers-no-provider-choice
+	 * @spec openspec/specs/ai-features-on-the-case/spec.md#scenario-dossiq-offers-no-provider-choice
 	 */
 	public function testTheCaseTypeCarriesNoProviderModelOrResidency(): void {
 		foreach (array_keys($this->caseTypeProperties()) as $key) {

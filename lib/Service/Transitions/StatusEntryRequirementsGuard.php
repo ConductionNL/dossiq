@@ -34,6 +34,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Transitions;
 
 use OCA\Dossiq\Service\CaseType\CaseConditionEvaluator;
+use Override;
 
 /**
  * Refuses entering a status while one of its required documents is missing.
@@ -67,6 +68,7 @@ class StatusEntryRequirementsGuard implements GuardEvaluatorInterface {
 	 *
 	 * @spec openspec/specs/case-types/spec.md#requirement-rules-are-evaluated-by-the-engines-that-own-the-actions
 	 */
+	#[Override]
 	public function evaluate(array $guardConfig, array $case, string $userId): GuardResult {
 		$target = trim((string)($guardConfig['toStatus'] ?? ''));
 		$caseTypeId = $this->caseTypeIdOf(case: $case);

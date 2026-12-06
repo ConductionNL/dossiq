@@ -7,10 +7,10 @@
  * listed item opens. Nothing here is named after a procedure; the package
  * only declares which lists its tab has, and the server says what it installed.
  *
- * @spec openspec/changes/vth-cases-run-end-to-end
+ * @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end
  */
 
-import { translate as t } from '@nextcloud/l10n'
+import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 
 /**
@@ -26,7 +26,7 @@ export const PACKAGE_LISTS = ['caseTypes', 'flows', 'feeRules', 'templates', 'co
  *
  * @param {string} list The list name.
  * @return {string} The heading, or the name for a list this page does not know.
- * @spec openspec/changes/vth-cases-run-end-to-end
+ * @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end
  */
 export function packageListLabel(list) {
 	const labels = {
@@ -50,7 +50,7 @@ export function packageListLabel(list) {
  * @param {string} list The list name.
  * @param {string} id The item id.
  * @return {string} The URL, or ''.
- * @spec openspec/changes/vth-cases-run-end-to-end
+ * @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end
  */
 export function packageItemUrl(list, id) {
 	const item = encodeURIComponent(String(id ?? ''))
@@ -73,7 +73,7 @@ export function packageItemUrl(list, id) {
  *
  * @param {string} status The status the row holds.
  * @return {string} The status in words, or '' for none.
- * @spec openspec/changes/vth-cases-run-end-to-end
+ * @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end
  */
 export function packageItemStatus(status) {
 	const statuses = {
@@ -86,11 +86,39 @@ export function packageItemStatus(status) {
 }
 
 /**
+ * How a list's row on the package card reads its state: how many of its items
+ * are published and how many are drafts (the flows), nothing for a list whose
+ * items carry no such state, and "Nothing loaded" for an empty list.
+ *
+ * @param {Array<{status: string}>} items The list's items, as the server lists them.
+ * @return {string} The state in words, or ''.
+ * @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end
+ */
+export function packageListState(items) {
+	const rows = Array.isArray(items) ? items : []
+	if (rows.length === 0) {
+		return t('dossiq', 'Nothing loaded')
+	}
+
+	const published = rows.filter((item) => item?.status === 'published').length
+	const draft = rows.filter((item) => item?.status === 'draft').length
+	const parts = []
+	if (published > 0) {
+		parts.push(n('dossiq', '%n published', '%n published', published))
+	}
+	if (draft > 0) {
+		parts.push(n('dossiq', '%n draft', '%n drafts', draft))
+	}
+
+	return parts.join(' · ')
+}
+
+/**
  * The tabs of the installed packages, as the admin settings page lists them.
  *
  * @param {Array<object>} packages The installed packages with a tab, from the server.
  * @return {Array<{id: string, label: string}>} One tab per package.
- * @spec openspec/changes/vth-cases-run-end-to-end
+ * @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end
  */
 export function packageTabsOf(packages) {
 	return (Array.isArray(packages) ? packages : [])

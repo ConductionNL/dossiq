@@ -43,6 +43,7 @@ use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\Dossiq\Service\Task\EngineTaskGateway;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * The pull: request, accept, refuse, escalate.
@@ -140,6 +141,7 @@ class CaseTakeoverRequest implements CaseTakeoverRequestInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md#requirement-a-colleague-may-ask-the-holder-for-a-case-req-cus-02
 	 */
+	#[Override]
 	public function request(string $caseId, string $requestedBy, string $reason): array {
 		$caseId = trim($caseId);
 		$requestedBy = trim($requestedBy);
@@ -294,6 +296,7 @@ class CaseTakeoverRequest implements CaseTakeoverRequestInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md#requirement-a-colleague-may-ask-the-holder-for-a-case-req-cus-02
 	 */
+	#[Override]
 	public function accept(string $takeoverId, string $acceptedBy, string $caseId): array {
 		return $this->acceptOpen(record: $this->requireOpenRequest(takeoverId: $takeoverId, caseId: $caseId), acceptedBy: $acceptedBy);
 	}//end accept()
@@ -343,6 +346,7 @@ class CaseTakeoverRequest implements CaseTakeoverRequestInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md#requirement-a-colleague-may-ask-the-holder-for-a-case-req-cus-02
 	 */
+	#[Override]
 	public function refuse(string $takeoverId, string $reason, string $refusedBy, string $caseId): array {
 		$reason = trim($reason);
 		$this->assertReasonGiven(reason: $reason, sentence: 'A refusal without a reason is not an answer, so nothing was recorded.');
@@ -464,6 +468,7 @@ class CaseTakeoverRequest implements CaseTakeoverRequestInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md#requirement-a-colleague-may-ask-the-holder-for-a-case-req-cus-02
 	 */
+	#[Override]
 	public function onCase(string $caseId): array {
 		$caseId = trim($caseId);
 		if ($caseId === '') {

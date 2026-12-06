@@ -1,0 +1,24 @@
+{
+  "_note": "tenders-run-on-the-tender-case-type 4.2 (board DqContracts Prestaties: 'Klachten 1 via klantcontact', 'Afgeleid uit de registers (leveringen, SLA-overschrijdingen, klantcontact), niet apart bijgehouden'). DECISION (lane, 4 Dec 2026): a complaint about a supplier arrives as a KCC contact moment of nature complaint, and that contact moment names the supplier it is about. The supplier's Prestaties card counts the contact moments that name it with nature complaint; dossiq counts nothing itself and keeps no complaint record of its own beside the contact moment. contactmoment moves to 1.10.0 so an existing instance re-imports the schema. A fragment per ADR-037.",
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V."
+  },
+  "components": {
+    "schemas": {
+      "contactmoment": {
+        "version": "1.10.0",
+        "properties": {
+          "supplier": {
+            "type": "string",
+            "format": "uuid",
+            "$ref": "supplier",
+            "title": "Supplier",
+            "description": "The supplier the contact is about, when it concerns a supplier's work (for example a complaint about a delivery). A complaint that names a supplier counts on that supplier's performance.",
+            "facetable": true
+          }
+        }
+      }
+    }
+  }
+}

@@ -39,6 +39,7 @@ use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Moves dossiq's stored decision tables into OpenRegister's register.
@@ -76,6 +77,7 @@ class MoveDecisionTablesToOpenRegister implements IRepairStep {
 	 *
 	 * @spec openspec/changes/decision-tables-live-in-openregister/specs/decision-tables/spec.md
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Move dossiq decision tables into OpenRegister\'s decision-tables register';
 	}//end getName()
@@ -89,6 +91,7 @@ class MoveDecisionTablesToOpenRegister implements IRepairStep {
 	 *
 	 * @spec openspec/changes/decision-tables-live-in-openregister/specs/decision-tables/spec.md
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		// An upgrade has no session: without a system identity OpenRegister
 		// refuses every write as Anonymous and the upgrade still reads fine.

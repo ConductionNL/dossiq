@@ -9,7 +9,7 @@
  * nothing itself. Also checks that the tender case page offers it as a header
  * action.
  *
- * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+ * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
  */
 
 import { flushPromises, mount } from '@vue/test-utils'
@@ -32,6 +32,7 @@ vi.mock('@nextcloud/dialogs', () => ({ showSuccess: (...a) => mockSuccess(...a) 
 
 const STUBS = {
 	NcDialog: { template: '<div><slot /><slot name="actions" /></div>' },
+	CnDialog: { template: '<div><slot /><slot name="actions" /></div>' },
 	NcButton: {
 		props: ['disabled'],
 		emits: ['click'],

@@ -21,7 +21,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ namespace OCA\Dossiq\Service\DecisionDocument;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSendRun;
-use OCA\Dossiq\Service\StateMachineService;
+use OCA\Dossiq\Service\DecisionMoves;
 use RuntimeException;
 
 /**
@@ -41,14 +41,14 @@ use RuntimeException;
  * which delegates `verzend()` here.
  *
  * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T09
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class DecisionDocumentSending {
 
 	/**
 	 * Constructor.
 	 *
-	 * @param StateMachineService      $stateMachine  The state-machine guard.
+	 * @param DecisionMoves      $stateMachine  The state-machine guard.
 	 * @param DecisionDocumentRepository    $repository    Beschikking persistence.
 	 * @param DecisionDocumentDispatch      $dispatch      The transport, and what its outcome puts on the case timeline.
 	 * @param DecisionObjectionTerm $objectionTerm The declared days, the term and the clock a send starts.
@@ -56,7 +56,7 @@ class DecisionDocumentSending {
 	 * @return void
 	 */
 	public function __construct(
-		private readonly StateMachineService $stateMachine,
+		private readonly DecisionMoves $stateMachine,
 		private readonly DecisionDocumentRepository $repository,
 		private readonly DecisionDocumentDispatch $dispatch,
 		private readonly DecisionObjectionTerm $objectionTerm,
@@ -82,7 +82,7 @@ class DecisionDocumentSending {
 	 * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T09
 	 * @spec openspec/specs/burger-notifications/spec.md#requirement-a-requester-notice-goes-out-through-a-real-channel-or-is-recorded-as-not-sent-req-wrn-001
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-case-records-the-day-its-decision-was-sent-req-cap-001
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function send(string $decisionId, string $actor): array {
 		$run = new DecisionDocumentSendRun(decisionId: $decisionId, actor: $actor);
@@ -114,13 +114,13 @@ class DecisionDocumentSending {
 	 *
 	 * @throws RuntimeException On a missing beschikking or invalid transition.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function prepareSending(DecisionDocumentSendRun $run): void {
 		$run->decision = $this->repository->requireBeschikking(decisionId: $run->decisionId);
 		$run->current = (string)($run->decision['currentStatus'] ?? '');
 
-		if ($this->stateMachine->validateTransition($run->current, 'sent') === false) {
+		if ($this->stateMachine->allowsMove(decisionId: $run->decisionId, nextStatus: 'sent') === false) {
 			throw new RuntimeException('invalid_transition');
 		}
 
@@ -134,7 +134,7 @@ class DecisionDocumentSending {
 	 *
 	 * @return array<string, mixed> The beschikking to save.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function sentDecision(DecisionDocumentSendRun $run): array {
 		$decision = $run->decision;

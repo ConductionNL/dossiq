@@ -27,6 +27,7 @@ const subCaseStore = { validateSubCase: vi.fn() }
 vi.mock('../../src/store/modules/subCase.js', () => ({ useSubCaseStore: () => subCaseStore }))
 
 vi.mock('@nextcloud/vue', async () => (await import('./helpers/ncFormStubs.js')).ncFormStubs())
+vi.mock('@conduction/nextcloud-vue', async (importOriginal) => ({ ...(await importOriginal()), CnDialog: (await import('./helpers/ncFormStubs.js')).ncFormStubs().CnDialog }))
 
 const { default: SubCaseCreateModal } = await import('../../src/modals/SubCaseCreateModal.vue')
 
@@ -202,7 +203,7 @@ describe('SubCaseCreateModal mounted', () => {
 		await wrapper.find('.nc-button--tertiary').trigger('click')
 		expect(wrapper.emitted('close')).toHaveLength(1)
 
-		const dialog = wrapper.findComponent({ name: 'NcDialog' })
+		const dialog = wrapper.findComponent({ name: 'CnDialog' })
 		dialog.vm.$emit('update:open', true)
 		expect(wrapper.emitted('close')).toHaveLength(1)
 		dialog.vm.$emit('update:open', false)

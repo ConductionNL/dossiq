@@ -30,6 +30,7 @@ use OCP\App\IAppManager;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Reads and writes the quota limits that the Organisation owns.
@@ -118,6 +119,7 @@ class OrganisationQuotaLimits implements OrganisationQuotaLimitsInterface {
 	 *
 	 * @spec openspec/specs/tenant-quotas/spec.md#requirement-tier-based-quota-initialisation-req-005-a-req-005-e
 	 */
+	#[Override]
 	public function read(string $tenantId, string $quotaType): ?int {
 		$column = (self::COLUMNS[$quotaType] ?? null);
 		if ($column === null) {
@@ -148,6 +150,7 @@ class OrganisationQuotaLimits implements OrganisationQuotaLimitsInterface {
 	 *
 	 * @spec openspec/specs/tenant-quotas/spec.md#requirement-tier-based-quota-initialisation-req-005-a-req-005-e
 	 */
+	#[Override]
 	public function write(string $tenantId, string $quotaType, ?int $limit): bool {
 		$column = (self::COLUMNS[$quotaType] ?? null);
 		$mapper = $this->getOrganisationMapper();

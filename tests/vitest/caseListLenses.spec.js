@@ -480,9 +480,14 @@ describe('Tasks index lenses', () => {
 	it('asks the engine for the two due windows rather than deriving them', () => {
 		// `overdue` is the engine's own derived filter, so dossiq stops
 		// comparing a date string against a `dueDate` column that no longer
-		// exists. The week window is a real pair of instants.
+		// exists. The week window is a real pair of instants. The engine's
+		// `overdue` compares the deadline with now and nothing else, so the
+		// lens asks for open tasks too: a task completed after its deadline
+		// is not overdue (the Cases Overdue lens leaves closed cases out the
+		// same way; seen listed on the Zuiddrecht set, 5 Dec 2026).
 		expect(chip('Tasks', 'Overdue').filter).toEqual({
 			scope: 'all',
+			isTerminal: false,
 			overdue: true,
 		})
 		expect(chip('Tasks', 'Deadline this week').filter).toEqual({

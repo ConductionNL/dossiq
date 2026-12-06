@@ -3,8 +3,9 @@ SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 SPDX-License-Identifier: EUPL-1.2
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		v-if="isOpen"
+		width="form"
 		:name="t('dossiq', 'Ask for missing information')"
 		size="normal"
 		data-testid="aanvulling-vragen-modal"
@@ -79,16 +80,16 @@ SPDX-License-Identifier: EUPL-1.2
 				</NcButton>
 			</div>
 		</div>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import {
 	NcButton,
-	NcDialog,
 	NcNoteCard,
 	NcSelect,
 	NcTextArea,
@@ -155,7 +156,7 @@ export default {
 	name: 'AanvullingVragenModal',
 	components: {
 		NcButton,
-		NcDialog,
+		CnDialog,
 		NcNoteCard,
 		NcSelect,
 		NcTextArea,

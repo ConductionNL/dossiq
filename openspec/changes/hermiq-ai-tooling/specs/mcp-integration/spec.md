@@ -90,11 +90,17 @@ Every curated (two-segment) Dossiq tool MUST explicitly declare a `reach` from t
 
 ### Requirement: REQ-MCP-206 — Human approval of AI writes is hermiq's policy
 
-Whether an AI write waits for a human (Hermiq `ApprovalService`, EU AI Act Art. 14 human oversight) MUST be decided by hermiq's policy alone (decision 176). Dossiq MUST NOT declare an approval floor or an approval posture on any tool, and MUST NOT ship a grant or a `#noapproval` waiver. What dossiq owes is a classification hermiq can gate on: every curated write tool MUST declare `readOnlyHint: false` and its `scope`, so that `ToolGrantResolver::requiresGrant()` classifies it as a write and hermiq holds every invocation an agent was not explicitly granted as a pending approval. An operator who wants a write to run without a human grants it per agent, or waives the confirmation on one grant entry with hermiq's `#noapproval` fragment; both are hermiq settings, made in hermiq.
+Whether an AI write waits for a human (Hermiq `ApprovalService`, EU AI Act Art. 14 human oversight) MUST be decided by hermiq's policy alone (decision 176). Dossiq MUST NOT declare an approval floor or an approval posture on any tool, and MUST NOT ship a grant or a `#noapproval` waiver. What dossiq owes is a classification hermiq can gate on: every curated write tool MUST declare `readOnlyHint: false` and its `scope`, so that `ToolGrantResolver::requiresGrant()` classifies it as a write: an agent not granted it is not offered it. A granted write waits for a human when hermiq's policy classifies it `confirm` (an organisation guardrail policy entry; hermiq confirms reach `external` by default), and one grant entry can waive that with hermiq's `#noapproval` fragment; both are hermiq settings, made in hermiq.
 
-#### Scenario: Reassignment waits for a human when the agent holds no grant
+#### Scenario: An agent without the grant cannot reassign
 
 - **GIVEN** an agent with no grant for `dossiq.reassignCase`
+- **WHEN** it is asked to move a case to another handler
+- **THEN** the tool SHALL NOT be offered to it and no case SHALL move
+
+#### Scenario: Reassignment waits for a human when hermiq's policy says so
+
+- **GIVEN** an agent granted `dossiq.reassignCase` and an organisation guardrail policy in hermiq that classifies it `confirm`
 - **WHEN** it is told "Henk is out sick — move his open bezwaar cases to Fatima" and invokes `dossiq.case.search(filters: { assignee: "henk", isFinalStatus: false })` followed by `dossiq.reassignCase` per case
 - **THEN** each reassignment SHALL pend as an approval in hermiq and no case SHALL move until a user approves it
 - **AND** approved reassignments SHALL execute through `CaseAssignmentService::reassign()` with its normal notifications

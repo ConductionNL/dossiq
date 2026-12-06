@@ -10,7 +10,7 @@
  * `POST /api/appointments/{appointmentId}/no-show` and
  * `POST /api/bezwaar/hearings/{sessionId}/attendance`. There is nothing in
  * those signatures to authorise against, so each one first resolves the owning
- * case and then applies the ordinary `CaseAccessGuard` check. Three services
+ * case and then applies the ordinary `CaseAccessQuestion` check. Three services
  * needed exactly the same lookup; it lives here once rather than three times.
  *
  * FAILS CLOSED. Every branch that cannot establish the owning case returns
@@ -44,6 +44,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Resolves the owning case of a child object, failing closed.
@@ -107,6 +108,7 @@ class OwningCaseResolver implements OwningCaseResolverInterface {
 	 *
 	 * @spec openspec/specs/authz-bypass-fixes/spec.md
 	 */
+	#[Override]
 	public function resolveVia(
 		string $objectId,
 		string $schemaKey,

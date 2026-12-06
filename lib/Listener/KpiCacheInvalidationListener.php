@@ -40,6 +40,7 @@ use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Invalidates per-user KPI caches on any OpenRegister object mutation.
@@ -105,6 +106,7 @@ class KpiCacheInvalidationListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-add-server-side-kpi-aggregation/tasks.md#T12
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		$user = $this->userSession->getUser();
 		if ($this->isObjectChange(event: $event) === false || $user === null) {

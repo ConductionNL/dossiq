@@ -41,6 +41,7 @@ use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCP\Files\IRootFolder;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Lists a case's documents and loads one with its file content.
@@ -85,6 +86,7 @@ class DisclosureCaseDocuments implements DisclosureCaseDocumentsInterface {
 	 *
 	 * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md#requirement-the-publication-carries-the-woo-journey-fields-req-wpi-007
 	 */
+	#[Override]
 	public function idsFor(string $caseId): array {
 		$objectService = $this->settingsService->getObjectService();
 		$register = $this->settingsService->getConfigValue('register');
@@ -120,6 +122,7 @@ class DisclosureCaseDocuments implements DisclosureCaseDocumentsInterface {
 	 *
 	 * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md#requirement-the-publication-carries-the-woo-journey-fields-req-wpi-007
 	 */
+	#[Override]
 	public function load(string $documentId): ?array {
 		$document = $this->meta(documentId: $documentId);
 		if ($document === null) {
@@ -138,6 +141,7 @@ class DisclosureCaseDocuments implements DisclosureCaseDocumentsInterface {
 	 *
 	 * @spec openspec/specs/document-review/spec.md#requirement-review-depth-is-set-per-document-type-on-the-case-type-and-recorded-req-wrt-004
 	 */
+	#[Override]
 	public function meta(string $documentId): ?array {
 		$objectService = $this->settingsService->getObjectService();
 		$register = $this->settingsService->getConfigValue('register');

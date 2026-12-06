@@ -311,7 +311,7 @@ class CaseDocumentsControllerContractTest extends TestCase {
 
 		$this->reader->expects($this->once())
 			->method('guardReadable')
-			->with($user, 'io-confidential')
+			->with('io-confidential')
 			->willReturn($refusal);
 		$this->fileService->expects($this->never())->method('linkExistingInformatieobject');
 
@@ -372,7 +372,7 @@ class CaseDocumentsControllerContractTest extends TestCase {
 
 		$this->reader->expects($this->once())
 			->method('guardReadable')
-			->with($user, 'io-confidential')
+			->with('io-confidential')
 			->willReturn($refusal);
 		$this->fileService->expects($this->never())->method('unlinkInformatieobject');
 
@@ -421,7 +421,7 @@ class CaseDocumentsControllerContractTest extends TestCase {
 		);
 
 		$this->reader->method('guardReadable')->willReturnCallback(
-			static function (IUser $user, string $infoObjectId): ?JSONResponse {
+			static function (string $infoObjectId): ?JSONResponse {
 				if ($infoObjectId === 'io-secret') {
 					return new JSONResponse(data: ['error' => 'denied'], statusCode: Http::STATUS_FORBIDDEN);
 				}
@@ -501,7 +501,7 @@ class CaseDocumentsControllerContractTest extends TestCase {
 		);
 
 		$this->reader->method('guardReadable')->willReturnCallback(
-			static fn (IUser $user, string $infoObjectId) => (
+			static fn (string $infoObjectId) => (
 				$infoObjectId === 'doc-b' ? new JSONResponse([], Http::STATUS_FORBIDDEN) : null
 			)
 		);

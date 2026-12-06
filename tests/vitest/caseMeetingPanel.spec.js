@@ -20,8 +20,8 @@ const page = readJson('src', 'menu-layout.simple.json').pages.find((entry) => en
 const tab = page.configPatch.widgets['case-panels'].content.tabs.find((entry) => entry.id === 'case-social-meetings')
 const panel = page.configAppend.widgets.find((widget) => widget.id === 'case-social-meeting-panel')
 const routes = fs.readFileSync(path.join(ROOT, 'appinfo', 'routes.php'), 'utf8')
-const en = readJson('l10n', 'en.json').translations
-const nl = readJson('l10n', 'nl.json').translations
+const en = readJson('l10n', 'source', 'en.json').translations
+const nl = readJson('l10n', 'source', 'nl.json').translations
 
 describe('the Case meeting tab draws the meeting panel', () => {
 	it('stacks the panel over the list of meetings, behind the sociaal-domein permission', () => {

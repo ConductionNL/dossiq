@@ -19,7 +19,7 @@
  * and refusalSentence() turns it into words naming the feature and the reason,
  * because a generic failure sends a handler to the wrong person.
  *
- * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#requirement-a-request-that-reads-a-document-carries-the-reference-and-a-refusal-is-shown-as-one-req-aic-03
+ * @spec openspec/specs/ai-features-on-the-case/spec.md#requirement-a-request-that-reads-a-document-carries-the-reference-and-a-refusal-is-shown-as-one-req-aic-03
  */
 import axios from '@nextcloud/axios'
 import { translate as t } from '@nextcloud/l10n'
@@ -40,7 +40,7 @@ export class AiFeatureRefusal extends Error {
 	 * @param {string} feature The feature slug.
 	 * @param {string} reason The refusing side's own sentence.
 	 * @param {string|null} gate The gate that refused, when one was named.
-	 * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#scenario-an-unredacted-document-is-refused-in-words-a-handler-can-act-on
+	 * @spec openspec/specs/ai-features-on-the-case/spec.md#scenario-an-unredacted-document-is-refused-in-words-a-handler-can-act-on
 	 */
 	constructor(feature, reason, gate) {
 		super(reason)
@@ -60,7 +60,7 @@ export class AiFeatureRefusal extends Error {
  * @param {string} request.instruction What the feature should do with the document.
  * @return {Promise<{feature: string, documentReference: string, output: string, notices: Array<string>}>} hermiq's answer.
  * @throws {AiFeatureRefusal} When the reference is missing, or hermiq refuses.
- * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#scenario-a-document-reading-feature-without-a-reference-never-reaches-hermiq
+ * @spec openspec/specs/ai-features-on-the-case/spec.md#scenario-a-document-reading-feature-without-a-reference-never-reaches-hermiq
  */
 export async function runFeatureOnDocument({ feature, documentReference, instruction }) {
 	const reference = String(documentReference ?? '').trim()
@@ -99,7 +99,7 @@ function refusalOr(feature, error) {
  * @param {AiFeatureRefusal} refusal The refusal.
  * @param {string} featureLabel The feature's name as the handler knows it.
  * @return {string} The sentence.
- * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#scenario-an-unredacted-document-is-refused-in-words-a-handler-can-act-on
+ * @spec openspec/specs/ai-features-on-the-case/spec.md#scenario-an-unredacted-document-is-refused-in-words-a-handler-can-act-on
  */
 export function refusalSentence(refusal, featureLabel) {
 	if (refusal.gate === MISSING_REFERENCE) {

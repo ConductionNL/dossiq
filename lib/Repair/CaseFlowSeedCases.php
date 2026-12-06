@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
 
 declare(strict_types=1);
@@ -58,7 +58,7 @@ class CaseFlowSeedCases {
 	 *
 	 * @return integer The cases created.
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 * @spec openspec/specs/case-flow-human-steps/spec.md
 	 */
 	public function plant(CaseFlowSeedRun $run, string $caseTypeId): int {
@@ -78,7 +78,7 @@ class CaseFlowSeedCases {
 	 *
 	 * @return integer How many cases were created.
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 * @spec openspec/specs/case-flow-human-steps/spec.md
 	 */
 	private function seedCases(CaseFlowSeedRun $run, array $statusesByName): int {
@@ -112,7 +112,7 @@ class CaseFlowSeedCases {
 	 *
 	 * @return array<string,mixed> The case to write.
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 * @spec openspec/specs/case-flow-human-steps/spec.md
 	 */
 	private function seedCaseRow(array $case, string $caseTypeId, array $statusesByName): array {
@@ -140,7 +140,7 @@ class CaseFlowSeedCases {
 	 *
 	 * @return integer 1 when created, 0 otherwise.
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 * @spec openspec/specs/case-flow-human-steps/spec.md
 	 */
 	private function saveSeedCase(CaseFlowSeedRun $run, array $case): int {

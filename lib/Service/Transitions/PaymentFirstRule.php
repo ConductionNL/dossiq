@@ -4,10 +4,10 @@
  * The payment rule on the transition engine's write path
  *
  * A case type can declare that a case waits for its leges before it is handled
- * (`paymentRequiredBeforeHandling`, REQ-FEE-04). OpenRegister's lifecycle
- * actions already refuse such a move ({@see \OCA\Dossiq\Lifecycle\CaseActionList::whyPaymentBlocks()}),
- * but the engine's own route, `POST /api/case/{caseId}/transition`, wrote the
- * move without asking: an unpaid aanvraag on a case type that requires payment
+ * (`paymentRequiredBeforeHandling`, REQ-FEE-04). The edge guard
+ * ({@see \OCA\Dossiq\Lifecycle\CaseEdgeGuard}) runs this rule on every move.
+ * Before it, the engine's own route, `POST /api/case/{caseId}/transition`,
+ * wrote the move without asking: an unpaid aanvraag on a case type that requires payment
  * first moved on with a 200 (live, 30 Nov 2026, fees-and-payments-on-the-case).
  * A rule one write path checks and the other does not is a suggestion.
  *

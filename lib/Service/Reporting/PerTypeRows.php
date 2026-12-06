@@ -23,7 +23,7 @@ namespace OCA\Dossiq\Service\Reporting;
  * of one case type's tally.
  *
  * @spec openspec/specs/termijn-reporting/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class PerTypeRows {
 
@@ -50,7 +50,7 @@ class PerTypeRows {
 				'caseType' => (string)$key,
 				'caseTypeTitle' => $title,
 				...$figures,
-				'penaltyTotalEuros' => round(((int)($figures['dwangsomTotalCents'] ?? 0)) / 100, 2),
+				'penaltyTotalEuros' => round(((int)($figures['penaltyTotalCents'] ?? 0)) / 100, 2),
 			];
 		}
 
@@ -65,7 +65,7 @@ class PerTypeRows {
 	 * @return string The CSV.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-09-reporting-dashboard/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function csv(array $perType): string {
 		$lines = [implode(',', $this->csvHeader())];
@@ -84,7 +84,7 @@ class PerTypeRows {
 	 *
 	 * @return array<string, mixed> The counted figures.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function counts(array $b, ?float $binnenPct): array {
 		return [
@@ -110,14 +110,14 @@ class PerTypeRows {
 	 *
 	 * @return float The average.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function averageDays(array $durations): float {
 		$avg = 0.0;
 
 		$count = count($durations);
 		if ($count > 0) {
-			$avg = round(array_sum($durations) / $count, 1);
+			$avg = round((float)array_sum($durations) / (float)$count, 1);
 		}
 
 		return $avg;
@@ -129,7 +129,7 @@ class PerTypeRows {
 	 * @return array<int, string> The header.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-09-reporting-dashboard/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function csvHeader(): array {
 		return [
@@ -153,18 +153,18 @@ class PerTypeRows {
 	 * @return string The line.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-09-reporting-dashboard/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function csvLine(string $type, $row): string {
 		$line = [
 			$type,
-			(string)($row['totaal'] ?? 0),
-			(string)($row['binnenTermijnPct'] ?? ''),
-			(string)($row['gemiddeldeDoorlooptijdDagen'] ?? 0),
-			(string)($row['verlengingen'] ?? 0),
-			(string)($row['overschrijdingen'] ?? 0),
-			(string)($row['ingebrekestellingen'] ?? 0),
-			(string)($row['dwangsomTotalCents'] ?? 0),
+			(string)($row['total'] ?? 0),
+			(string)($row['withinTermPct'] ?? ''),
+			(string)($row['averageProcessingDays'] ?? 0),
+			(string)($row['extensions'] ?? 0),
+			(string)($row['overruns'] ?? 0),
+			(string)($row['noticesOfDefault'] ?? 0),
+			(string)($row['penaltyTotalCents'] ?? 0),
 		];
 
 		return implode(',', $line);

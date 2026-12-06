@@ -32,6 +32,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\CaseDocuments;
 
 use OCA\Dossiq\Kernel\Contracts\MailPartiesReportInterface;
+use Override;
 
 /**
  * The parties of a case's collected mail, counted.
@@ -67,6 +68,7 @@ class MailPartiesReport implements MailPartiesReportInterface {
 	 *
 	 * @spec openspec/specs/woo-review-reports/spec.md#requirement-the-collection-reported-by-sender-recipient-and-domain-req-wrr-004
 	 */
+	#[Override]
 	public function forCase(string $caseId): array {
 		$mails = $this->provenance->mailForCase(caseId: $caseId);
 		$tally = ['unreadable' => 0, 'senders' => [], 'recipients' => [], 'domains' => []];
@@ -134,6 +136,7 @@ class MailPartiesReport implements MailPartiesReportInterface {
 	 *
 	 * @spec openspec/specs/woo-review-reports/spec.md#requirement-the-collection-reported-by-sender-recipient-and-domain-req-wrr-004
 	 */
+	#[Override]
 	public function toCsv(array $report): string {
 		$stream = fopen('php://memory', 'r+');
 		fputcsv($stream, ['kind', 'party', 'count'], escape: '');

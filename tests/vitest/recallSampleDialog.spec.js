@@ -21,6 +21,7 @@ vi.mock('@nextcloud/auth', () => ({ getCurrentUser: () => mockUser() }))
 
 const STUBS = {
 	NcDialog: { template: '<div><slot /><slot name="actions" /></div>' },
+	CnDialog: { template: '<div><slot /><slot name="actions" /></div>' },
 	NcButton: { emits: ['click'], template: '<button v-bind="$attrs" @click="$emit(\'click\')"><slot /></button>' },
 	NcTextField: { props: ['modelValue'], template: '<input :value="modelValue" />' },
 }

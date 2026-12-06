@@ -6,7 +6,7 @@
  * 🔑 THE PROJECTION EXISTS FOR THE LIST, NOT FOR THE DECISION. A handler
  * filtering the case list on "payment outstanding" cannot ask shillinq once
  * per row, so the case carries one word. Every DECISION about the money reads
- * shillinq live: {@see \OCA\Dossiq\Lifecycle\CaseActionProvider} asks at the
+ * shillinq live: {@see \OCA\Dossiq\Service\Transitions\PaymentFirstRule} asks at the
  * moment it must refuse or allow, so a case that this sweep has not reached
  * yet is never handled on a stale word.
  *
@@ -121,7 +121,7 @@ class PaymentStateProjectionJob extends TimedJob {
 	 * @return void
 	 *
 	 * @spec openspec/specs/financial-integration/spec.md#requirement-the-payment-state-is-on-the-case-and-read-from-shillinq-req-fee-02
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function work(): void {
 		if ($this->appManager->isInstalled(CasePaymentReaderInterface::MONEY_APP) === false) {

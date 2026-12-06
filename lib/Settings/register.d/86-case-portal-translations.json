@@ -1,0 +1,24 @@
+{
+  "_note": "case-words-in-the-portals-language. The case carries the words the applicant reads (statusPublicLabel, termNote) in Dutch; portalTranslations holds them in the other languages the statusType and the term note are written in, so a portal read in English shows 'In progress' and not 'In behandeling'. portaliq's PortalFieldProjector reads a field in the reader's language from it and never shows the map itself. Written by dossiq only.",
+  "components": {
+    "schemas": {
+      "case": {
+        "properties": {
+          "portalTranslations": {
+            "type": "object",
+            "readOnly": true,
+            "title": "Applicant words in other languages",
+            "description": "The words the applicant reads, per language besides Dutch: {\"en\": {\"statusPublicLabel\": \"In progress\", \"termNote\": \"We extended the term by four weeks.\"}}. Set by dossiq on every save of the case, from the statusType's public label (or its name when it has none) and the term note; a reason the handler typed stays in the words it was typed in. Not by hand.",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "visible": false
+          }
+        }
+      }
+    }
+  }
+}

@@ -23,7 +23,7 @@
  *  - a row must equal the candidate exactly on `identifier`;
  *  - exactly one case may match; two visible cases with one number link to
  *    neither, because picking one would be a guess;
- *  - the case must pass `CaseAccessGuard::hasCaseReadAccess()`, the per-case
+ *  - the case must pass `CaseAccessQuestion::allowsRead()`, the per-case
  *    check every dossiq case endpoint uses: the owner handles the case, is
  *    among its assignees, or is an administrator.
  *
@@ -50,13 +50,14 @@ namespace OCA\Dossiq\Service\Email;
 
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\CaseNumberRecognizerInterface;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\Dossiq\Support\SuppressesWarnings;
 use OCP\IUser;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * The case-number recognizer and its identifier resolution.
@@ -84,12 +85,12 @@ class CaseNumberRecognizer implements CaseNumberRecognizerInterface {
 	 * Constructor.
 	 *
 	 * @param SettingsService $settingsService The configured pattern.
-	 * @param CaseAccessGuard $caseAccess      The per-case read check.
+	 * @param CaseAccessQuestionInterface $caseAccess      The per-case read check.
 	 * @param LoggerInterface $logger          Logger.
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
-		private readonly CaseAccessGuard $caseAccess,
+		private readonly CaseAccessQuestionInterface $caseAccess,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -111,6 +112,7 @@ class CaseNumberRecognizer implements CaseNumberRecognizerInterface {
 	 *
 	 * @spec openspec/specs/email-case-matching/spec.md
 	 */
+	#[Override]
 	public function validatePattern(string $pattern): ?string {
 		if (trim($pattern) === '') {
 			return 'The pattern is empty.';
@@ -286,7 +288,7 @@ class CaseNumberRecognizer implements CaseNumberRecognizerInterface {
 		}
 
 		$uuid = $this->idOf(row: $hits[0]);
-		if ($uuid === '' || $this->caseAccess->hasCaseReadAccess(caseId: $uuid, user: $scope->owner) === false) {
+		if ($uuid === '' || $this->caseAccess->allowsRead(caseId: $uuid, user: $scope->owner) === false) {
 			return null;
 		}
 

@@ -38,6 +38,7 @@ use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Gives each stored status type without a phase the shipped one. Idempotent, non-fatal.
@@ -69,6 +70,7 @@ class CopyShippedStatusPhases implements IRepairStep {
 	 *
 	 * @spec openspec/specs/process-mining/spec.md#requirement-an-existing-install-gets-the-shipped-phases
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Copy the shipped status phases onto stored status types';
 	}//end getName()
@@ -82,6 +84,7 @@ class CopyShippedStatusPhases implements IRepairStep {
 	 *
 	 * @spec openspec/specs/process-mining/spec.md#requirement-an-existing-install-gets-the-shipped-phases
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		$store = $this->settingsService->getObjectService();
 		$where = [

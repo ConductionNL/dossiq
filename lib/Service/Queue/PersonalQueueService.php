@@ -36,6 +36,7 @@ use DateTimeImmutable;
 use OCA\Dossiq\Kernel\Contracts\PersonalQueueServiceInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Assembles a person's queue out of the declared sources.
@@ -51,10 +52,11 @@ class PersonalQueueService implements PersonalQueueServiceInterface {
 	 * @param QueueViewPreferences $preferences What the reader changed about their own view.
 	 * @param LoggerInterface      $logger      Logger.
 	 * @param QueueItemLifecycle   $lifecycle   Whether an item still stands for this
-	 *                                          person. LAST and defaulted, like
+	 *                                          person. Defaulted, like
 	 *                                          `QueueItem::$waiting` and for the same
 	 *                                          reason: every existing construction of
 	 *                                          this service keeps working unchanged.
+	 * @param ReportGroupFold|null $reportGroups Folds a group of reports into one item; null folds nothing.
 	 *
 	 * @return void
 	 *
@@ -66,6 +68,7 @@ class PersonalQueueService implements PersonalQueueServiceInterface {
 		private readonly QueueViewPreferences $preferences,
 		private readonly LoggerInterface $logger,
 		private readonly QueueItemLifecycle $lifecycle = new QueueItemLifecycle(),
+		private readonly ?ReportGroupFold $reportGroups = null,
 	) {
 	}//end __construct()
 
@@ -79,6 +82,7 @@ class PersonalQueueService implements PersonalQueueServiceInterface {
 	 *
 	 * @spec openspec/specs/my-work/spec.md
 	 */
+	#[Override]
 	public function forPerson(string $userId, ?DateTimeImmutable $now = null): array {
 		$now = ($now ?? new DateTimeImmutable());
 		$run = new PersonalQueueRun(userId: $userId, today: $now->format('Y-m-d'));
@@ -89,7 +93,14 @@ class PersonalQueueService implements PersonalQueueServiceInterface {
 			$this->readSource(run: $run, source: $source);
 		}
 
-		return $this->viewOf(run: $run, ordered: $this->ordering->order(items: $run->items, now: $now));
+		$ordered = $this->ordering->order(items: $run->items, now: $now);
+		// A group of reports reads as one item with its count (after ordering,
+		// so the item kept is the group's most pressing report).
+		if ($this->reportGroups !== null) {
+			$ordered = $this->reportGroups->fold(ordered: $ordered, groups: $this->reportGroups->groupsOf(items: $run->items));
+		}
+
+		return $this->viewOf(run: $run, ordered: $ordered);
 	}//end forPerson()
 
 	/**

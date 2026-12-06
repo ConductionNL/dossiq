@@ -1,0 +1,33 @@
+{
+  "_note": "one-term-capability D3: the bezwaartermijn is the remedy term. What happens when it runs out is declared on the case type's remedy as `onExpiry`, a list of acts from a closed set the term core runs on the breach rung (first act: archiveDecision, the decision moves to archived through its own lifecycle). The remedy instance names the decision it was bound for in `decision`, so the act knows which one. An objection lodged in time completes the instance, so no act runs. A fragment of its own per ADR-037.",
+  "components": {
+    "schemas": {
+      "caseType": {
+        "properties": {
+          "remedy": {
+            "properties": {
+              "onExpiry": {
+                "type": "array",
+                "title": "When the term runs out",
+                "description": "What happens to the decision once the remedy term ran out without an objection. archiveDecision archives the decision. Leave it empty and nothing happens.",
+                "items": {
+                  "type": "string",
+                  "enum": ["archiveDecision"]
+                }
+              }
+            }
+          }
+        }
+      },
+      "deadlineInstance": {
+        "properties": {
+          "decision": {
+            "type": "string",
+            "title": "Decision",
+            "description": "The decision a remedy term runs against. Empty on every other kind of term."
+          }
+        }
+      }
+    }
+  }
+}

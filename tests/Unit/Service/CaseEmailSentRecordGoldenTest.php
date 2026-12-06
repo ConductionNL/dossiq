@@ -101,6 +101,7 @@ class CaseEmailSentRecordGoldenTest extends TestCase {
 					['recipient' => 'anna@example.test', 'subject' => 'Uw aanvraag', 'documentId' => 'msg-7', 'delivery' => 'sent', 'sender' => 'zaken@gemeente.test'],
 					'public',
 					[],
+					[],
 				],
 			],
 			$this->calls

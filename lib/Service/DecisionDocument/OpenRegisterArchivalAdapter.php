@@ -38,6 +38,7 @@ use DateTimeImmutable;
 use Exception;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * OpenRegister-backed implementation of the archival adapter.
@@ -83,6 +84,7 @@ class OpenRegisterArchivalAdapter implements ArchivalAdapterInterface {
 	 *
 	 * @spec openspec/specs/archief-edepot-handover/spec.md
 	 */
+	#[Override]
 	public function ingest(string $decisionId, string $fileId, array $tmloMetadata): array {
 		$destructionDate = $this->destructionDateOf(tmloMetadata: $tmloMetadata);
 

@@ -8,7 +8,7 @@
  * the procurement and contract figures the contracts register counts.
  * The tender case type lists them in its side column.
  *
- * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md
+ * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md
  */
 
 import fs from 'fs'
@@ -19,8 +19,8 @@ const ROOT = path.resolve(__dirname, '../..')
 const readJson = (...parts) => JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
 const caseDetail = readJson('src', 'menu-layout.simple.json').pages.find((page) => page.id === 'CaseDetail').config
 const notice = caseDetail.sideColumn.find((entry) => typeof entry === 'object' && entry.id === 'side-tender-confidential')
-const tenderType = readJson('lib', 'Settings', 'packages', 'aanbesteding', 'case-type.json').caseType
-const nl = readJson('l10n', 'nl.json').translations
+const tenderType = readJson('lib', 'Settings', 'packages', 'aanbesteding', 'case-type.json').caseType.find((row) => row.title === 'Aanbesteding')
+const nl = readJson('l10n', 'source', 'nl.json').translations
 
 describe('DqTender side column', () => {
 	it('lists Termijn, Wie, the confidentiality notice, Contract, the self-declarations and the figures before Status', () => {
@@ -60,7 +60,7 @@ describe('DqTender side column', () => {
 		expect(notices.content).toMatchObject({ register: 'dossiq', schema: 'publicationNotice', filter: { tender: '@objectId', targetPlatform: 'ted-ojeu' } })
 		expect(nl[notices.content.columns[0].enumLabels.gunningsbericht]).toBe('Aankondiging van een gegunde opdracht')
 		expect(nl[notices.content.columns[3].enumLabels.confirmed]).toBe('Gepubliceerd')
-		expect(tenderType.overviewCards).toEqual(['case-tender-ranking', 'case-overview-sections', 'case-tender-notices'])
+		expect(tenderType.overviewCards).toEqual(['case-tender-ranking', 'case-overview-sections', 'case-tender-material-change', 'case-tender-notices'])
 	})
 
 	it('gives the board tender the board\'s three TED notices, the award notice still a draft', () => {

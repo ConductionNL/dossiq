@@ -25,6 +25,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Ask OpenRegister to keep a case's requester current from its source register.
@@ -93,6 +94,7 @@ class RequesterRegistrySubscription implements RequesterRegistrySubscriptionInte
 	 *
 	 * @spec openspec/changes/contacts-domain/tasks.md#4-the-contact-reference-on-a-contact-moment
 	 */
+	#[Override]
 	public function subscribe(string $objectUuid): array {
 		$objectUuid = trim($objectUuid);
 		if ($objectUuid === '') {

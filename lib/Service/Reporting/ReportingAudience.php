@@ -19,6 +19,7 @@ use OCA\Dossiq\Kernel\Contracts\ReportingAudienceInterface;
 use OCA\Dossiq\Service\Support\ReadsGroupMembership;
 use OCP\IGroupManager;
 use OCP\IUser;
+use Override;
 
 /**
  * The gate a fleet-wide reporting endpoint asks before it answers.
@@ -91,6 +92,7 @@ class ReportingAudience implements ReportingAudienceInterface {
 	 *
 	 * @spec openspec/specs/security-hardening/spec.md
 	 */
+	#[Override]
 	public function isInAudience(?IUser $user): bool {
 		if ($user === null) {
 			return false;

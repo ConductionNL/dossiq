@@ -47,7 +47,7 @@ use Psr\Log\LoggerInterface;
  * the workload shows is the workload scope's answer.
  *
  * @spec openspec/specs/werkvoorraad-intelligent-queue/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class WorkQueueController extends Controller {
 	/**
@@ -62,7 +62,7 @@ class WorkQueueController extends Controller {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		IRequest $request,
@@ -163,7 +163,7 @@ class WorkQueueController extends Controller {
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/specs/werkvoorraad-intelligent-queue/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	#[NoAdminRequired]
 	public function workload(): JSONResponse {

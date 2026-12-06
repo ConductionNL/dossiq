@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 
+use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Service\Zgw\ZgwRuleResults;
 use OCA\Dossiq\Service\Zgw\ZtcCrossReferenceEnricher;
 use OCA\Dossiq\Service\Zgw\ZtcHelperFactory;
@@ -30,6 +31,7 @@ use OCA\Dossiq\Service\Zgw\ZtcUrlValidityFilter;
 use OCA\Dossiq\Service\ZgwService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * Each helper the factory builds is the real implementation, wired to the collaborator it was given.
@@ -48,18 +50,31 @@ use Psr\Log\LoggerInterface;
  * @spec exclude Structural factory, no functional requirement.
  */
 final class ZtcHelperFactoryTest extends TestCase {
+
+	use StubsZgwServiceParts;
 	/**
-	 * A ZGW service without OpenRegister, which must be asked exactly once.
+	 * A ZGW service whose mappings are never asked for (no store, nothing to look up).
 	 *
 	 * @return ZgwService
 	 */
 	private function zgwAskedOnce(): ZgwService {
 		$zgw = $this->createMock(originalClassName: ZgwService::class);
-		$zgw->expects($this->once())->method('getObjectService')->willReturn(null);
 		$zgw->expects($this->never())->method('loadMappingConfig');
 
 		return $zgw;
 	}//end zgwAskedOnce()
+
+	/**
+	 * A bridge without OpenRegister, which must be asked exactly once.
+	 *
+	 * @return OpenRegisterBridge
+	 */
+	private function bridgeAskedOnce(): OpenRegisterBridge {
+		$bridge = $this->createMock(originalClassName: OpenRegisterBridge::class);
+		$bridge->expects($this->once())->method('objectService')->willReturn(null);
+
+		return $bridge;
+	}//end bridgeAskedOnce()
 
 	/**
 	 * The type-name resolver looks an omschrijving up through the given service, and finds no store.
@@ -68,9 +83,9 @@ final class ZtcHelperFactoryTest extends TestCase {
 	 */
 	public function testTheTypeNameResolverAsksTheGivenService(): void {
 		$zgw = $this->zgwAskedOnce();
-		$zgw->expects($this->never())->method('updateCachedBodyField');
+		$this->partsOf($zgw)->expects($this->never())->method('replaceField');
 
-		$resolver = (new ZtcHelperFactory())->ztcTypeNameResolver(zgwService: $zgw);
+		$resolver = (new ZtcHelperFactory())->ztcTypeNameResolver(zgwService: $zgw, openRegister: $this->bridgeAskedOnce(), logger: $this->createMock(originalClassName: LoggerInterface::class));
 
 		$this->assertInstanceOf(expected: ZtcTypeNameResolver::class, actual: $resolver);
 		$resolver->resolveInformatieobjecttype(body: ['informatieobjecttype' => 'Brief']);
@@ -82,7 +97,11 @@ final class ZtcHelperFactoryTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheEnricherAsksTheGivenService(): void {
-		$enricher = (new ZtcHelperFactory())->ztcCrossReferenceEnricher(zgwService: $this->zgwAskedOnce());
+		$enricher = (new ZtcHelperFactory())->ztcCrossReferenceEnricher(
+			zgwService: $this->zgwAskedOnce(),
+			openRegister: $this->bridgeAskedOnce(),
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
+		);
 
 		$this->assertInstanceOf(expected: ZtcCrossReferenceEnricher::class, actual: $enricher);
 		$this->assertSame(
@@ -97,7 +116,7 @@ final class ZtcHelperFactoryTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheValidityFilterAsksTheGivenService(): void {
-		$filter = (new ZtcHelperFactory())->ztcUrlValidityFilter(zgwService: $this->zgwAskedOnce());
+		$filter = (new ZtcHelperFactory())->ztcUrlValidityFilter(zgwService: $this->zgwAskedOnce(), openRegister: $this->bridgeAskedOnce());
 		$data = ['informatieobjecttypen' => ['https://nc/catalogi/v1/informatieobjecttypen/x']];
 
 		$this->assertInstanceOf(expected: ZtcUrlValidityFilter::class, actual: $filter);

@@ -35,6 +35,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @uses \OCA\Dossiq\Portal\PortalContributionProvider
  * @uses \OCA\Dossiq\Portal\PortalPages
+ * @uses \OCA\Dossiq\Portal\DeclaredRows
  * @uses \OCA\Dossiq\Portal\PortalConversation
  */
 class CitizenManifestTest extends TestCase {
@@ -127,4 +128,29 @@ class CitizenManifestTest extends TestCase {
 		$this->assertSame(expected: 'ct-woo-v2', actual: $caseTypeOf(new CitizenManifest(caseTypes: ['startWooVerzoekAlgemeen' => ' ct-woo-v2 '])));
 		$this->assertSame(expected: WooRequestIntake::CASE_TYPE_ID, actual: $caseTypeOf(new CitizenManifest()));
 	}//end testTheWooRequestOpensTheCurrentVersion()
+	/**
+	 * site-business-and-authorisation D2 / 2.1: every case a resident or a
+	 * company files names the party portaliq writes (`kvk:<n>` for an
+	 * eHerkenning company, else `subject:<ref>`), so the company's cases list
+	 * for the company and a mandate reaches them.
+	 *
+	 * @spec openspec/changes/archive/2026-12-04-site-business-and-authorisation/tasks.md#2-party-and-branch
+	 *
+	 * @return void
+	 */
+	public function testEveryCaseFilingNamesThePartyField(): void {
+		$manifest = new CitizenManifest(caseTypes: ['createBezwaar' => 'ct-bezwaar', 'createKlacht' => 'ct-klacht']);
+		$filings  = array_filter(
+			$manifest->actions(),
+			static fn (array $action): bool => (($action['type'] ?? '') === 'create' && ($action['schema'] ?? '') === 'case')
+		);
+
+		$ids = array_column($filings, 'id');
+		sort($ids);
+		$named = ['createBezwaar', 'createKlacht', 'startWooVerzoekAlgemeen'];
+		$this->assertSame(expected: $named, actual: array_values(array_intersect($ids, $named)));
+		foreach ($filings as $action) {
+			$this->assertSame(expected: CitizenManifest::PARTY_FIELD, actual: ($action['partyField'] ?? null), message: (string)$action['id']);
+		}
+	}//end testEveryCaseFilingNamesThePartyField()
 }//end class

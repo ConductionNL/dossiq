@@ -1,84 +1,238 @@
 {
-  "caseType": {
-    "id": "d2b26387-ec33-533a-bd75-4ded3719a932",
-    "identifier": "aanbesteding",
-    "title": "Aanbesteding",
-    "category": "Inkoop en leveranciers",
-    "description": "Aanbesteding van een opdracht: voorbereiding, publicatie, inschrijving, beoordeling en gunning.",
-    "purpose": "Een opdracht rechtmatig en transparant gunnen aan de inschrijver met de beste prijs-kwaliteitverhouding.",
-    "trigger": "Een inkoopbehoefte boven de drempel voor de gekozen procedure.",
-    "subject": "Aanbesteding",
-    "processingDeadline": "P26W",
-    "extensionAllowed": false,
-    "suspensionAllowed": true,
-    "internalOrExternal": "intern",
-    "publicationRequired": true,
-    "isDraft": false,
-    "confidentiality": "zaakvertrouwelijk",
-    "initialStatus": "775cbdfe-31e7-5ec8-8405-f2ff35d32fa4",
-    "tenderChain": true,
-    "headerActions": [
-      "tender-answer-publish",
-      "award-propose"
-    ],
-    "primaryAction": "award-propose",
-    "sideCards": [
-      "case-tile-deadline",
-      "side-social-people",
-      "side-tender-confidential",
-      "side-case-contract",
-      "side-tender-declarations",
-      "side-procurement-figures",
-      "case-banner-stack"
-    ],
-    "overviewCards": [
-      "case-tender-ranking",
-      "case-overview-sections",
-      "case-tender-material-change",
-      "case-tender-notices"
-    ],
-    "overviewSections": [
-      {
-        "id": "procedure",
-        "title": "Procedure",
-        "columns": 2,
-        "rows": [
-          {
-            "label": "Procedure",
-            "field": "procedureSoort"
+  "caseType": [
+    {
+      "id": "d2b26387-ec33-533a-bd75-4ded3719a932",
+      "identifier": "aanbesteding",
+      "title": "Aanbesteding",
+      "category": "Inkoop en leveranciers",
+      "description": "Aanbesteding van een opdracht: voorbereiding, publicatie, inschrijving, beoordeling en gunning.",
+      "purpose": "Een opdracht rechtmatig en transparant gunnen aan de inschrijver met de beste prijs-kwaliteitverhouding.",
+      "trigger": "Een inkoopbehoefte boven de drempel voor de gekozen procedure.",
+      "subject": "Aanbesteding",
+      "processingDeadline": "P26W",
+      "extensionAllowed": false,
+      "suspensionAllowed": true,
+      "internalOrExternal": "intern",
+      "publicationRequired": true,
+      "isDraft": false,
+      "confidentiality": "zaakvertrouwelijk",
+      "initialStatus": "775cbdfe-31e7-5ec8-8405-f2ff35d32fa4",
+      "tenderChain": true,
+      "headerActions": [
+        "tender-answer-publish",
+        "award-propose"
+      ],
+      "primaryAction": "award-propose",
+      "sideCards": [
+        "case-tile-deadline",
+        "side-social-people",
+        "side-tender-confidential",
+        "side-case-contract",
+        "side-tender-declarations",
+        "side-procurement-figures",
+        "case-banner-stack"
+      ],
+      "overviewCards": [
+        "case-tender-ranking",
+        "case-overview-sections",
+        "case-tender-material-change",
+        "case-tender-notices"
+      ],
+      "overviewSections": [
+        {
+          "id": "procedure",
+          "title": "Procedure",
+          "columns": 2,
+          "rows": [
+            {
+              "label": "Procedure",
+              "field": "procedureSoort"
+            },
+            {
+              "label": "Geraamde waarde",
+              "field": "geraamdeWaarde"
+            },
+            {
+              "label": "Drempel",
+              "field": "drempel"
+            },
+            {
+              "label": "Percelen",
+              "field": "percelen"
+            },
+            {
+              "label": "Publicatie",
+              "field": "publicatie"
+            },
+            {
+              "label": "Gunningscriterium",
+              "field": "gunningscriterium"
+            },
+            {
+              "label": "Vragenronde",
+              "field": "vragenronde"
+            },
+            {
+              "label": "Sluiting",
+              "field": "sluiting"
+            }
+          ]
+        }
+      ],
+      "nextStep": {
+        "field": "statusStage",
+        "stages": {
+          "voorbereiding": {
+            "title": "Wat nu? Stap 1: voorbereiding",
+            "checklist": [
+              {
+                "label": "De opdracht, de raming en de drempel zijn vastgelegd"
+              },
+              {
+                "label": "Selectie- en gunningscriteria met hun weging staan vast"
+              },
+              {
+                "label": "De aankondiging is opgesteld"
+              }
+            ],
+            "after": "Daarna: naar stap 2, publicatie"
           },
-          {
-            "label": "Geraamde waarde",
-            "field": "geraamdeWaarde"
+          "publicatie": {
+            "title": "Wat nu? Stap 2: publicatie",
+            "checklist": [
+              {
+                "label": "De aankondiging staat op TenderNed"
+              },
+              {
+                "label": "De vragen van de inschrijvers zijn beantwoord in de nota van inlichtingen"
+              }
+            ],
+            "after": "Daarna: naar stap 4, de inschrijvingen"
           },
-          {
-            "label": "Drempel",
-            "field": "drempel"
+          "inschrijving": {
+            "title": "Wat nu? Stap 4: inschrijvingen",
+            "source": {
+              "url": "/apps/dossiq/api/cases/@objectId/scoring/matrix"
+            },
+            "checklist": [
+              {
+                "label": [
+                  "{@source.received|plural:inschrijving:inschrijvingen} ontvangen voor de sluiting op {@source.closesOn|date}",
+                  "{@source.received|plural:inschrijving:inschrijvingen} ontvangen voor de sluiting",
+                  "De inschrijvingen zijn ontvangen voor de sluiting"
+                ],
+                "doneWhen": {
+                  "field": "@source.received",
+                  "op": "gt",
+                  "value": 0
+                }
+              },
+              {
+                "label": "Een te late inschrijving is gemarkeerd"
+              }
+            ],
+            "after": "Daarna: naar stap 5, beoordeling"
           },
-          {
-            "label": "Percelen",
-            "field": "percelen"
+          "beoordeling": {
+            "title": "Wat nu? Stap 5: beoordeling",
+            "source": {
+              "url": "/apps/dossiq/api/cases/@objectId/scoring/matrix"
+            },
+            "checklist": [
+              {
+                "label": [
+                  "{@source.received|plural:inschrijving:inschrijvingen} ontvangen voor de sluiting op {@source.closesOn|date}",
+                  "{@source.received|plural:inschrijving:inschrijvingen} ontvangen voor de sluiting",
+                  "De inschrijvingen zijn ontvangen voor de sluiting"
+                ],
+                "doneWhen": {
+                  "field": "@source.received",
+                  "op": "gt",
+                  "value": 0
+                }
+              },
+              {
+                "label": "Uitsluitingsgronden en geschiktheid gecontroleerd",
+                "doneWhen": {
+                  "all": [
+                    {
+                      "field": "@source.received",
+                      "op": "gt",
+                      "value": 0
+                    },
+                    {
+                      "field": "@source.unassessed",
+                      "op": "eq",
+                      "value": 0
+                    }
+                  ]
+                }
+              },
+              {
+                "label": [
+                  "{@source.evaluators|words:Nul:Eén:Twee:Drie:Vier:Vijf:Zes:Zeven:Acht:Negen:Tien:Elf:Twaalf} van de {@source.expectedEvaluators|words:nul:één:twee:drie:vier:vijf:zes:zeven:acht:negen:tien:elf:twaalf} beoordelaars hebben hun scores ingevuld",
+                  "De beoordelaars hebben hun scores ingevuld"
+                ],
+                "doneWhen": {
+                  "field": "@source.awaitingEvaluators",
+                  "op": "eq",
+                  "value": 0
+                }
+              }
+            ],
+            "after": "Daarna: naar stap 6, voorlopige gunning"
           },
-          {
-            "label": "Publicatie",
-            "field": "publicatie"
+          "gunning": {
+            "title": "Wat nu? Stap 6: voorlopige gunning",
+            "checklist": [
+              {
+                "label": "Het gunningsbesluit is verstuurd aan alle inschrijvers"
+              },
+              {
+                "label": "De standstilltermijn van twintig dagen is verstreken zonder open bezwaar"
+              }
+            ],
+            "after": "Daarna: de definitieve gunning en het contract"
           },
-          {
-            "label": "Gunningscriterium",
-            "field": "gunningscriterium"
-          },
-          {
-            "label": "Vragenronde",
-            "field": "vragenronde"
-          },
-          {
-            "label": "Sluiting",
-            "field": "sluiting"
+          "gegund": {
+            "title": "Wat nu? Contract",
+            "checklist": [
+              {
+                "label": "Het contract staat bij de andere contracten"
+              },
+              {
+                "label": "Het gunningsbericht is gepubliceerd"
+              }
+            ],
+            "after": "Daarna: de zaak afsluiten"
           }
-        ]
-      }
-    ]
-  },
+        }
+      },
+      "subCaseTypes": [
+        "14db1386-9585-5645-9f45-74483ea5322d"
+      ]
+    },
+    {
+      "id": "14db1386-9585-5645-9f45-74483ea5322d",
+      "identifier": "tender-calibration",
+      "title": "Consensusoverleg",
+      "category": "Inkoop en leveranciers",
+      "description": "Een overleg van de beoordelaars van een aanbesteding waarin zij uiteenlopende scores bespreken en tot overeenstemming komen. Hangt als deelzaak onder de aanbesteding.",
+      "purpose": "De beoordelaars zijn het eens over de scores, zodat de rangorde vaststaat.",
+      "trigger": "De scores van de beoordelaars lopen uiteen of het beoordelingsteam wil ze samen vaststellen.",
+      "subject": "Consensus over de scores van een aanbesteding",
+      "processingDeadline": "P14D",
+      "extensionAllowed": true,
+      "extensionPeriod": "P7D",
+      "suspensionAllowed": false,
+      "internalOrExternal": "intern",
+      "publicationRequired": false,
+      "isDraft": false,
+      "confidentiality": "zaakvertrouwelijk",
+      "initialStatus": "93e9ca9f-1199-56f2-a229-5c08a478cda2",
+      "stepProgress": true
+    }
+  ],
   "propertyDefinitions": [
     {
       "id": "cbc480ae-b7d9-5bc2-8ffd-97fdacf623ff",
@@ -186,7 +340,8 @@
       "isFinal": false,
       "caseType": "d2b26387-ec33-533a-bd75-4ded3719a932",
       "role": "intake",
-      "colour": "blue"
+      "colour": "blue",
+      "stage": "voorbereiding"
     },
     {
       "id": "82c84a55-e40e-5860-9dbf-12cfdc7d5b90",
@@ -197,7 +352,8 @@
       "isFinal": false,
       "caseType": "d2b26387-ec33-533a-bd75-4ded3719a932",
       "role": "in-progress",
-      "colour": "green"
+      "colour": "green",
+      "stage": "publicatie"
     },
     {
       "id": "e533aa01-968c-5407-98af-c870c79a71df",
@@ -207,7 +363,8 @@
       "order": 3,
       "isFinal": false,
       "caseType": "d2b26387-ec33-533a-bd75-4ded3719a932",
-      "colour": "purple"
+      "colour": "purple",
+      "stage": "inschrijving"
     },
     {
       "id": "f7d821cb-59f6-52b4-bc18-772734ad5336",
@@ -218,7 +375,8 @@
       "isFinal": false,
       "caseType": "d2b26387-ec33-533a-bd75-4ded3719a932",
       "role": "review",
-      "colour": "purple"
+      "colour": "purple",
+      "stage": "beoordeling"
     },
     {
       "id": "c6314335-bd99-5577-af9a-4520bf3bfa15",
@@ -228,7 +386,8 @@
       "order": 5,
       "isFinal": false,
       "caseType": "d2b26387-ec33-533a-bd75-4ded3719a932",
-      "colour": "teal"
+      "colour": "teal",
+      "stage": "gunning"
     },
     {
       "id": "6545bbed-3022-56e6-a4c0-4e241d6cbd72",
@@ -238,7 +397,8 @@
       "isFinal": true,
       "caseType": "d2b26387-ec33-533a-bd75-4ded3719a932",
       "role": "closed",
-      "colour": "green"
+      "colour": "green",
+      "stage": "gegund"
     },
     {
       "id": "75d3e370-0966-5da7-9a89-e2da989ce41f",
@@ -248,6 +408,46 @@
       "order": 90,
       "isFinal": true,
       "caseType": "d2b26387-ec33-533a-bd75-4ded3719a932",
+      "colour": "grey"
+    },
+    {
+      "id": "93e9ca9f-1199-56f2-a229-5c08a478cda2",
+      "name": "Gepland",
+      "description": "Het overleg is gepland; de beoordelaars krijgen een uitnodiging.",
+      "order": 1,
+      "isFinal": false,
+      "caseType": "14db1386-9585-5645-9f45-74483ea5322d",
+      "role": "intake",
+      "colour": "orange"
+    },
+    {
+      "id": "5715f8d4-37ad-516c-a747-c238cf21dbf4",
+      "name": "Overleg",
+      "description": "De beoordelaars bespreken de scores die uiteenlopen.",
+      "order": 2,
+      "isFinal": false,
+      "caseType": "14db1386-9585-5645-9f45-74483ea5322d",
+      "role": "in-progress",
+      "colour": "purple"
+    },
+    {
+      "id": "a4f73754-e589-58a6-bba8-d45aaf27ea10",
+      "name": "Overeenstemming bereikt",
+      "description": "De beoordelaars zijn het eens; hun ingeleverde scores zijn gekalibreerd.",
+      "order": 3,
+      "isFinal": true,
+      "caseType": "14db1386-9585-5645-9f45-74483ea5322d",
+      "role": "closed",
+      "colour": "green"
+    },
+    {
+      "id": "9ca7a315-d59c-53f8-ab0c-e0abb056a386",
+      "offPath": true,
+      "name": "Geen overeenstemming",
+      "description": "Het overleg leidde niet tot overeenstemming; de scores blijven ingeleverd.",
+      "order": 90,
+      "isFinal": true,
+      "caseType": "14db1386-9585-5645-9f45-74483ea5322d",
       "colour": "grey"
     }
   ],
@@ -264,6 +464,7 @@
       "name": "Beoordelaar",
       "description": "Beoordeelt de inschrijvingen",
       "genericRole": "advisor",
+      "scoresSubmissions": true,
       "caseType": "d2b26387-ec33-533a-bd75-4ded3719a932"
     },
     {
@@ -272,6 +473,20 @@
       "description": "Neemt de gunningsbeslissing",
       "genericRole": "decision_maker",
       "caseType": "d2b26387-ec33-533a-bd75-4ded3719a932"
+    },
+    {
+      "id": "c7fc8ae7-ecda-5e6b-90af-4727246b4bf7",
+      "name": "Voorzitter",
+      "description": "Leidt het overleg en legt de uitkomst vast",
+      "genericRole": "handler",
+      "caseType": "14db1386-9585-5645-9f45-74483ea5322d"
+    },
+    {
+      "id": "0f281529-c5e8-530b-860f-9af410f0734f",
+      "name": "Beoordelaar",
+      "description": "Bespreekt de eigen scores in het overleg",
+      "genericRole": "advisor",
+      "caseType": "14db1386-9585-5645-9f45-74483ea5322d"
     }
   ]
 }

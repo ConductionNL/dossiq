@@ -30,6 +30,7 @@ namespace OCA\Dossiq\Service\FrozenRecord;
 
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\FrozenRecordGuardInterface;
+use Override;
 
 /**
  * The freeze rule, with no knowledge of which record it guards.
@@ -56,6 +57,7 @@ class FrozenRecordGuard implements FrozenRecordGuardInterface {
 	 *
 	 * @spec openspec/specs/frozen-record/spec.md
 	 */
+	#[Override]
 	public function isFrozen(FreezeDefinition $definition, array $stored): bool {
 		return $definition->freezesAt(status: (string)($stored[$definition->statusField] ?? ''));
 	}//end isFrozen()
@@ -73,6 +75,7 @@ class FrozenRecordGuard implements FrozenRecordGuardInterface {
 	 *
 	 * @spec openspec/specs/frozen-record/spec.md
 	 */
+	#[Override]
 	public function assertUpdatable(FreezeDefinition $definition, array $stored, array $incoming): void {
 		$write = ['stored' => $stored, 'incoming' => $incoming];
 		$this->assertWriteOnceHeld(definition: $definition, write: $write);
@@ -121,6 +124,7 @@ class FrozenRecordGuard implements FrozenRecordGuardInterface {
 	 *
 	 * @spec openspec/specs/frozen-record/spec.md
 	 */
+	#[Override]
 	public function assertDeletable(FreezeDefinition $definition, array $stored): void {
 		if ($this->isFrozen(definition: $definition, stored: $stored) === true) {
 			throw $this->refusal(definition: $definition);
@@ -138,6 +142,7 @@ class FrozenRecordGuard implements FrozenRecordGuardInterface {
 	 *
 	 * @spec openspec/specs/frozen-record/spec.md
 	 */
+	#[Override]
 	public function isFreezing(FreezeDefinition $definition, array $stored, array $incoming): bool {
 		return $this->isFrozen(definition: $definition, stored: $stored) === false
 			&& $this->isFrozen(definition: $definition, stored: $incoming) === true;
@@ -152,6 +157,7 @@ class FrozenRecordGuard implements FrozenRecordGuardInterface {
 	 *
 	 * @spec openspec/specs/frozen-record/spec.md
 	 */
+	#[Override]
 	public function refusal(FreezeDefinition $definition): RefusedException {
 		return new RefusedException(
 			rule: $definition->rule,
@@ -220,7 +226,7 @@ class FrozenRecordGuard implements FrozenRecordGuardInterface {
 	 *
 	 * @return bool True when equal.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function same(mixed $left, mixed $right): bool {
 		$canonical = new CanonicalValue();

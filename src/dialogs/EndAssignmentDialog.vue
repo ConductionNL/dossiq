@@ -3,7 +3,8 @@
   SPDX-License-Identifier: EUPL-1.2
 -->
 <template>
-	<NcDialog
+	<CnDialog
+		width="confirm"
 		:open="true"
 		:name="t('dossiq', 'End role assignment')"
 		@update:open="
@@ -44,16 +45,17 @@
 				{{ t('dossiq', 'End assignment') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
-import { NcButton, NcDialog } from '@nextcloud/vue'
+import { NcButton } from '@nextcloud/vue'
 
 export default {
 	name: 'EndAssignmentDialog',
-	components: { NcButton, NcDialog },
+	components: { NcButton, CnDialog },
 	props: {
 		// RoleAssignmentsTable passes `:assignment="ending"`. The dialog acts
 		// on it through its own emit rather than rendering it, and the declaration

@@ -43,6 +43,7 @@ use OCP\Migration\IRepairStep;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use Override;
 
 /**
  * Seeds the dossiq verwerkingsactiviteiten catalogue into OpenRegister (draft, upsert-by-code).
@@ -98,6 +99,7 @@ class SeedVerwerkingsactiviteiten implements IRepairStep {
 	 *
 	 * @spec openspec/specs/avg-verwerkingenlogging/spec.md
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Seed dossiq verwerkingsactiviteiten catalogue into OpenRegister (draft, upsert-by-code)';
 	}//end getName()
@@ -111,6 +113,7 @@ class SeedVerwerkingsactiviteiten implements IRepairStep {
 	 *
 	 * @spec openspec/specs/avg-verwerkingenlogging/spec.md
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		if ($this->settingsService->isOpenRegisterAvailable() === false) {
 			$output->warning('OpenRegister is not installed or enabled. Skipping verwerkingsactiviteiten seed.');
@@ -187,6 +190,8 @@ class SeedVerwerkingsactiviteiten implements IRepairStep {
 	 * @param array<string, mixed> $definition A catalogue definition with a code.
 	 *
 	 * @return string `created` or `updated`.
+	 *
+	 * @psalm-return 'created'|'updated'
 	 */
 	private function seedOne(object $mapper, array $definition): string {
 		$code = (string)($definition['code'] ?? '');

@@ -14,7 +14,7 @@ import { describe, expect, it } from 'vitest'
 
 const read = (file) => JSON.parse(fs.readFileSync(path.resolve(__dirname, '../..', file), 'utf8'))
 const manifest = read('src/manifest.json')
-const nl = read('l10n/nl.json').translations
+const nl = read('l10n/source/nl.json').translations
 
 describe('the Roles rows as the board draws them', () => {
 	const caseDetail = manifest.pages.find((page) => page.id === 'CaseDetail')

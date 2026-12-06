@@ -15,7 +15,7 @@ import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 const read = (file) => JSON.parse(fs.readFileSync(path.resolve(__dirname, '../..', file), 'utf8'))
-const nl = read('l10n/nl.json').translations
+const nl = read('l10n/source/nl.json').translations
 
 function fullRoles() {
 	const caseDetail = read('src/manifest.json').pages.find((page) => page.id === 'CaseDetail')

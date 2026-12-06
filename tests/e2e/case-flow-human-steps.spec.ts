@@ -201,9 +201,11 @@ test.describe('Case flow — human steps', () => {
 
 		const types = nodes.map((n) => String(n.type ?? ''))
 
-		// The human steps are the point of the change.
+		// The human steps are the point of the change. They are OpenRegister's
+		// user-task node now (ask-person-onto-the-user-task-node 2.1), which
+		// replaced dossiq.askPerson in the shipped flows.
 		expect(
-			types.filter((t) => t === 'dossiq.askPerson').length,
+			types.filter((t) => t === 'openregister.user-task').length,
 		).toBeGreaterThanOrEqual(2)
 		// Decisions are decidiq's now (dossiq-decisions-to-decidiq): the flow
 		// asks decidiq for them.

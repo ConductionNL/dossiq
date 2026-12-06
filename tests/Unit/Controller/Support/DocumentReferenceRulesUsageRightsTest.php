@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -22,6 +22,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 use OCA\Dossiq\Controller\Support\DocumentReferenceRules;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Service\Zgw\MappedObjectCalls;
+use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCP\IL10N;
 use OCP\AppFramework\Http\JSONResponse;
 use PHPUnit\Framework\TestCase;
@@ -39,6 +40,8 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Dossiq\Service\Zgw\ZgwSearchScopes
  */
 class DocumentReferenceRulesUsageRightsTest extends TestCase {
+
+	use StubsObjectStoreBridge;
 
 	/**
 	 * A document uuid.
@@ -66,8 +69,7 @@ class DocumentReferenceRulesUsageRightsTest extends TestCase {
 		$this->store->objects[self::DOC] = ['id' => self::DOC, 'title' => 'Besluit', 'usageRightsIndication' => true];
 
 		$zgwService = $this->createMock(originalClassName: ZgwServiceInterface::class);
-		$zgwService->method('getObjectService')->willReturn(value: $this->store);
-		$zgwService->method('getLogger')->willReturn(value: $this->createMock(originalClassName: LoggerInterface::class));
+		$this->bridgeOf($zgwService)->method('objectService')->willReturn(value: $this->store);
 		$zgwService->method('loadMappingConfig')->willReturnCallback(
 			callback: static fn (string $api, string $resource): array => match ($resource) {
 				'gebruiksrechten' => $grMapping,
@@ -78,7 +80,9 @@ class DocumentReferenceRulesUsageRightsTest extends TestCase {
 		return new DocumentReferenceRules(
 			zgwService: $zgwService,
 			l10n: $this->createMock(originalClassName: IL10N::class),
-			objects: new MappedObjectCalls()
+			objects: new MappedObjectCalls(),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			openRegister: $this->bridgeOf($zgwService)
 		);
 	}//end usageRights()
 

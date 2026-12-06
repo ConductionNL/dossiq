@@ -41,6 +41,7 @@ use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCP\IAppConfig;
 use RuntimeException;
 use Throwable;
+use Override;
 
 /**
  * Reads the five readiness items, and the tour steps that lost their surface.
@@ -102,6 +103,7 @@ class FirstRunReadiness implements FirstRunReadinessInterface {
 	 *
 	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
+	#[Override]
 	public function report(): array {
 		$reported = [];
 		foreach ($this->declared() as $item) {
@@ -142,6 +144,7 @@ class FirstRunReadiness implements FirstRunReadinessInterface {
 	 *
 	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
+	#[Override]
 	public function brokenTourSteps(?array $manifest = null): array {
 		$manifest = ($manifest ?? $this->manifest());
 		$surfaces = $this->declaredSurfaces(manifest: $manifest);
@@ -348,7 +351,8 @@ class FirstRunReadiness implements FirstRunReadinessInterface {
 	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	private function hasPublishedCaseType(): bool {
-		$rows = $this->search(schemaKey: 'case_type_schema', filters: ['isDraft' => false]);
+		// One published case type answers the question: do not read them all.
+		$rows = $this->search(schemaKey: 'case_type_schema', filters: ['isDraft' => false, '_limit' => 1]);
 
 		return $rows !== [];
 	}//end hasPublishedCaseType()

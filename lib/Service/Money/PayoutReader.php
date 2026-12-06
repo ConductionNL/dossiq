@@ -34,6 +34,7 @@ use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\PayoutReaderInterface;
 use OCA\Shillinq\Event\PayablesRequestedEvent;
 use OCP\EventDispatcher\IEventDispatcher;
+use Override;
 
 /**
  * Asks the finance app for dossiq's payouts.
@@ -159,6 +160,7 @@ class PayoutReader implements PayoutReaderInterface {
 	 *
 	 * @spec openspec/specs/case-money-is-configuration/spec.md (REQ-DQM-004)
 	 */
+	#[Override]
 	public function holds(string $reference): bool {
 		foreach (($this->payouts() ?? []) as $payout) {
 			if ((string)($payout['reference'] ?? '') === $reference) {
@@ -185,7 +187,7 @@ class PayoutReader implements PayoutReaderInterface {
 			'payableId' => (string)($payout['payableId'] ?? ''),
 			'penaltyPaymentCalculation' => (string)($payout['correlationId'] ?? ''),
 			'reference' => (string)($payout['reference'] ?? ''),
-			'amount' => (int)round(((float)($payout['amount'] ?? 0)) * 100),
+			'amount' => (int)round(((float)($payout['amount'] ?? 0)) * 100.0),
 			'status' => $status,
 			'actualPaymentDate' => (string)($payout['paidOn'] ?? ''),
 			'betalingsreferentie' => (string)($payout['bankReference'] ?? ''),

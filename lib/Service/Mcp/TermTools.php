@@ -32,7 +32,7 @@ namespace OCA\Dossiq\Service\Mcp;
 
 use InvalidArgumentException;
 use OCA\Dossiq\Kernel\Contracts\TermToolsInterface;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Service\CaseDateNormaliser;
 use OCA\Dossiq\Service\DeadlineExtensionService;
 use OCA\Dossiq\Service\DeadlinePauseService;
@@ -54,7 +54,7 @@ class TermTools implements TermToolsInterface {
 	 * Constructor.
 	 *
 	 * @param IUserSession             $userSession The caller's session.
-	 * @param CaseAccessGuard          $caseAccess  Answers whether the caller may change the case.
+	 * @param CaseAccessQuestionInterface          $caseAccess  Answers whether the caller may change the case.
 	 * @param TermService           $terms       Reads a term instance.
 	 * @param DeadlineExtensionService $extension   Owns verdaging.
 	 * @param DeadlinePauseService     $pause       Owns opschorting and resuming.
@@ -62,7 +62,7 @@ class TermTools implements TermToolsInterface {
 	 */
 	public function __construct(
 		private readonly IUserSession $userSession,
-		private readonly CaseAccessGuard $caseAccess,
+		private readonly CaseAccessQuestionInterface $caseAccess,
 		private readonly TermService $terms,
 		private readonly DeadlineExtensionService $extension,
 		private readonly DeadlinePauseService $pause,
@@ -227,7 +227,7 @@ class TermTools implements TermToolsInterface {
 			return $this->error(code: 'deadline_not_found', message: 'That term could not be found on a case.');
 		}
 
-		if ($this->caseAccess->hasCaseMutationAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->caseAccess->allowsHandle(caseId: $caseId, user: $user) === false) {
 			return $this->error(code: 'forbidden', message: 'You may not change this case.');
 		}
 

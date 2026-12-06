@@ -13,10 +13,11 @@
   inspection floor and invitee roles, and a refusal stays in the dialog in
   the server's words. The handler chairs the session.
 
-  @spec openspec/changes/complaints-are-a-case-type/tasks.md#2.3
+  @spec openspec/changes/archive/2026-12-03-complaints-are-a-case-type/tasks.md#2.3
 -->
 <template>
-	<NcDialog
+	<CnDialog
+		width="form"
 		:name="t('dossiq', 'Plan a session')"
 		data-testid="session-schedule"
 		@closing="$emit('close')">
@@ -80,17 +81,17 @@
 				{{ saving ? t('dossiq', 'Saving …') : t('dossiq', 'Plan') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { showSuccess } from '@nextcloud/dialogs'
 import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcDateTimePicker from '@nextcloud/vue/components/NcDateTimePicker'
-import NcDialog from '@nextcloud/vue/components/NcDialog'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
 import CalendarClock from 'vue-material-design-icons/CalendarClock.vue'
@@ -119,7 +120,7 @@ function refusalOf(e, fallback) {
 export default {
 	name: 'SessionScheduleDialog',
 
-	components: { CalendarClock, NcButton, NcDateTimePicker, NcDialog, NcSelect, NcTextField },
+	components: { CalendarClock, NcButton, NcDateTimePicker, CnDialog, NcSelect, NcTextField },
 
 	props: {
 		/** The case uuid whose session is planned. */
@@ -147,7 +148,7 @@ export default {
 		 *
 		 * @return {Array<{id: string, label: string}>}
 		 *
-		 * @spec openspec/changes/complaints-are-a-case-type/tasks.md#2.3
+		 * @spec openspec/changes/archive/2026-12-03-complaints-are-a-case-type/tasks.md#2.3
 		 */
 		sessionOptions() {
 			return this.definitions.map((def) => ({ id: def.key, label: def.label || def.key }))
@@ -158,7 +159,7 @@ export default {
 		 *
 		 * @return {object|null}
 		 *
-		 * @spec openspec/changes/complaints-are-a-case-type/tasks.md#2.3
+		 * @spec openspec/changes/archive/2026-12-03-complaints-are-a-case-type/tasks.md#2.3
 		 */
 		selected() {
 			return this.definitions.find((def) => def.key === this.sessionKey) ?? null
@@ -169,7 +170,7 @@ export default {
 		 *
 		 * @return {Array<string>}
 		 *
-		 * @spec openspec/changes/complaints-are-a-case-type/tasks.md#2.3
+		 * @spec openspec/changes/archive/2026-12-03-complaints-are-a-case-type/tasks.md#2.3
 		 */
 		roles() {
 			return Array.isArray(this.selected?.inviteeRoles) ? this.selected.inviteeRoles : []
@@ -180,7 +181,7 @@ export default {
 		 *
 		 * @return {Array<{role: string, name: string}>}
 		 *
-		 * @spec openspec/changes/complaints-are-a-case-type/tasks.md#2.3
+		 * @spec openspec/changes/archive/2026-12-03-complaints-are-a-case-type/tasks.md#2.3
 		 */
 		invitees() {
 			return this.roles
@@ -193,7 +194,7 @@ export default {
 		 *
 		 * @return {boolean}
 		 *
-		 * @spec openspec/changes/complaints-are-a-case-type/tasks.md#2.3
+		 * @spec openspec/changes/archive/2026-12-03-complaints-are-a-case-type/tasks.md#2.3
 		 */
 		canPlan() {
 			return this.selected !== null
@@ -216,7 +217,7 @@ export default {
 		 *
 		 * @return {Promise<void>}
 		 *
-		 * @spec openspec/changes/complaints-are-a-case-type/tasks.md#2.3
+		 * @spec openspec/changes/archive/2026-12-03-complaints-are-a-case-type/tasks.md#2.3
 		 */
 		async load() {
 			this.loading = true
@@ -242,7 +243,7 @@ export default {
 		 * @param {string} value What the handler typed.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/complaints-are-a-case-type/tasks.md#2.3
+		 * @spec openspec/changes/archive/2026-12-03-complaints-are-a-case-type/tasks.md#2.3
 		 */
 		setName(role, value) {
 			this.names = { ...this.names, [role]: value }
@@ -253,7 +254,7 @@ export default {
 		 *
 		 * @return {Promise<void>}
 		 *
-		 * @spec openspec/changes/complaints-are-a-case-type/tasks.md#2.3
+		 * @spec openspec/changes/archive/2026-12-03-complaints-are-a-case-type/tasks.md#2.3
 		 */
 		async plan() {
 			if (this.canPlan === false || this.saving) {

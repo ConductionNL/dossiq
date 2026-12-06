@@ -29,6 +29,7 @@ use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\Dossiq\Service\Support\SystemOperation;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Gives a case its number when OpenRegister has not.
@@ -160,6 +161,7 @@ class CaseNumberService implements CaseNumberServiceInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[Override]
 	public function assign(array $case): string {
 		if (trim((string)($case['identifier'] ?? '')) !== '') {
 			return '';

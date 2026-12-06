@@ -39,6 +39,7 @@ use OCA\Dossiq\Listener\Support\ActsOnStatusEntry;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Auto-assigns the default BAC when bezwaar enters "Hearing planned".
@@ -88,6 +89,7 @@ class ObjectionAdviceRequestedListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		$this->actOnStatusEntry(
 			event: $event,

@@ -36,6 +36,7 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use Override;
 
 /**
  * Hands the URL of a saved, active map layer to the remembered hosts.
@@ -84,6 +85,7 @@ class MapLayerHostListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/gis-integration/spec.md#requirement-the-map-can-show-layers-from-an-arcgis-service-req-crs-41
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectCreatedEvent || $event instanceof ObjectUpdatedEvent) === false) {
 			return;

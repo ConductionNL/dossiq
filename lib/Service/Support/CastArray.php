@@ -43,7 +43,7 @@ final class CastArray {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function toArray(mixed $value): array {
 		if (is_array($value) === true) {

@@ -57,7 +57,7 @@ use Throwable;
  * Decides whether a deleted case may be destroyed, then has it destroyed.
  *
  * @spec openspec/specs/case-management/spec.md
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
 class CaseDestructionService implements CaseDestructionServiceInterface {
 
@@ -117,7 +117,7 @@ class CaseDestructionService implements CaseDestructionServiceInterface {
 	 * @param IGroupManager $groupManager Reads the caller's groups.
 	 * @param LoggerInterface $logger Structured logger.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly CaseRecycleService $recycle,
@@ -169,7 +169,7 @@ class CaseDestructionService implements CaseDestructionServiceInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function destroy(string $caseId, bool $waiveWindow): array {
 		$entity = $this->requireDeleted(caseId: $caseId);
@@ -379,7 +379,7 @@ class CaseDestructionService implements CaseDestructionServiceInterface {
 	 *
 	 * @return array<string, mixed> The record.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function destructionContext(object $entity, array $scope, ?array $window, bool $waived): array {
 		$user = $this->userSession->getUser();
@@ -426,7 +426,7 @@ class CaseDestructionService implements CaseDestructionServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function fallbackRecord(object $entity, array $context, string $actor): void {
 		$mapper = $this->settingsService->getOpenRegisterClass(class: CaseRecycleService::AUDIT_MAPPER);

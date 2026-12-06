@@ -24,7 +24,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Cases;
 
 
 use OCA\Dossiq\Exception\RefusedException;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\Cases\HandlerActsAsSystem;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
@@ -46,9 +46,9 @@ class HandlerActsAsSystemTest extends TestCase {
 	/**
 	 * The guard.
 	 *
-	 * @var CaseAccessGuard&MockObject
+	 * @var CaseAccessQuestion&MockObject
 	 */
-	private CaseAccessGuard&MockObject $guard;
+	private CaseAccessQuestion&MockObject $guard;
 
 	/**
 	 * The case store.
@@ -77,7 +77,7 @@ class HandlerActsAsSystemTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->guard = $this->createMock(CaseAccessGuard::class);
+		$this->guard = $this->createMock(CaseAccessQuestion::class);
 		$this->store = $this->createMock(CaseStatusStore::class);
 		$this->settings = $this->createMock(SettingsService::class);
 		$this->user = $this->createMock(IUser::class);
@@ -98,7 +98,7 @@ class HandlerActsAsSystemTest extends TestCase {
 	 * @return void
 	 */
 	public function testACallerWhoIsNotTheHandlerIsRefusedFirst(): void {
-		$this->guard->expects($this->once())->method('hasCaseMutationAccess')
+		$this->guard->expects($this->once())->method('allowsHandle')
 			->with('case-1', $this->user)->willReturn(false);
 		$this->store->expects($this->never())->method('loadCase');
 		$ran = false;
@@ -144,7 +144,7 @@ class HandlerActsAsSystemTest extends TestCase {
 	 * @return void
 	 */
 	public function testACaseNotAtTheStepIsRefused(?array $case): void {
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->store->expects($this->once())->method('loadCase')->with('case-1')->willReturn($case);
 		$this->settings->expects($this->never())->method('getObjectService');
 		$ran = false;
@@ -169,7 +169,7 @@ class HandlerActsAsSystemTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutAnObjectServiceTheActRunsDirectly(): void {
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->store->method('loadCase')->willReturn(['phase' => 'decide', 'isFinalStatus' => false]);
 		$this->settings->expects($this->once())->method('getObjectService')->willReturn(null);
 
@@ -204,7 +204,7 @@ class HandlerActsAsSystemTest extends TestCase {
 				return ['system' => $operation()];
 			}//end runAsSystem()
 		};
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->store->method('loadCase')->willReturn(['phase' => 'assess', 'isFinalStatus' => '0']);
 		$this->settings->method('getObjectService')->willReturn($objectService);
 
@@ -220,7 +220,7 @@ class HandlerActsAsSystemTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnObjectServiceWithoutRunAsSystemRunsTheActDirectly(): void {
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->store->method('loadCase')->willReturn(['phase' => 'assess']);
 		$this->settings->method('getObjectService')->willReturn(new \stdClass());
 

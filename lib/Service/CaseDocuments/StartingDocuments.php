@@ -11,6 +11,11 @@
  * Generic: which types offer a starting document, and what the file holds,
  * is configuration in a package or an example set. No code names a type.
  *
+ * When the administrator switches it on, the copy takes the organisation's
+ * house style (StartingDocumentStyler, from HouseStyleSource): the name,
+ * colours and logo the type declares the file carries
+ * (`documentType.startingFileStyle`).
+ *
  * @category Service
  * @package  OCA\Dossiq\Service\CaseDocuments
  *
@@ -75,6 +80,8 @@ class StartingDocuments {
 	 * @param CaseTypeResolver     $resolver        The case type and its ancestors.
 	 * @param CaseDocumentsService $documents       Files a document on a case.
 	 * @param IFactory             $l10nFactory     The reader's language, for the type's name.
+	 * @param CaseFolderNames      $folderNames     The names already in the case's folder.
+	 * @param HouseStyleSource     $houseStyle      The house style a copy follows, when switched on.
 	 *
 	 * @return void
 	 */
@@ -84,6 +91,8 @@ class StartingDocuments {
 		private readonly CaseTypeResolver $resolver,
 		private readonly CaseDocumentsService $documents,
 		private readonly IFactory $l10nFactory,
+		private readonly CaseFolderNames $folderNames,
+		private readonly HouseStyleSource $houseStyle,
 	) {
 	}//end __construct()
 
@@ -131,7 +140,7 @@ class StartingDocuments {
 			return 0;
 		}
 
-		$content = (string)file_get_contents($path);
+		$content = $this->styled(type: $type, content: (string)file_get_contents($path));
 		$name = $this->textOf(value: ($type['name'] ?? null));
 		$summary = $this->documents->uploadDocument(
 			caseId: $caseId,
@@ -149,6 +158,30 @@ class StartingDocuments {
 
 		return (int)($record['fileId'] ?? 0);
 	}//end file()
+
+	/**
+	 * The starting file in the organisation's house style, when switched on and the type declares what to swap.
+	 *
+	 * @param array<string, mixed> $type    The document type row.
+	 * @param string               $content The starting file's bytes.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/specs/case-management/spec.md#requirement-a-starting-document-can-follow-the-organisations-house-style
+	 */
+	private function styled(array $type, string $content): string {
+		$style = ($type[StartingDocumentStyler::FIELD] ?? null);
+		if (is_array($style) === false || $style === []) {
+			return $content;
+		}
+
+		$house = $this->houseStyle->current();
+		if ($house === null) {
+			return $content;
+		}
+
+		return (new StartingDocumentStyler())->apply(content: $content, style: $style, house: $house);
+	}//end styled()
 
 	/**
 	 * A name or description in the reader's language: the rows carry language maps.
@@ -273,9 +306,19 @@ class StartingDocuments {
 	 * @return string
 	 */
 	private function freeName(string $caseId, string $fileName): string {
+		// The names in the case's folder, where the new file lands; the whole
+		// dossier only when the folder cannot be listed.
+		$names = $this->folderNames->namesOf(caseId: $caseId);
+		if ($names === null) {
+			$names = array_map(
+				static fn (mixed $document): string => (string)($document['fileName'] ?? ''),
+				(array)($this->documents->getDossierForCase(caseId: $caseId)['informatieobjecten'] ?? [])
+			);
+		}
+
 		$taken = [];
-		foreach ((array)($this->documents->getDossierForCase(caseId: $caseId)['informatieobjecten'] ?? []) as $document) {
-			$taken[strtolower((string)($document['fileName'] ?? ''))] = true;
+		foreach ($names as $name) {
+			$taken[strtolower($name)] = true;
 		}
 
 		$base = pathinfo($fileName, PATHINFO_FILENAME);

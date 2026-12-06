@@ -84,6 +84,11 @@ describe('every mechanism reaches the queue by declaring itself', () => {
 			// record existed and the person who had to act on it found out by
 			// opening the case.
 			'OpenIncidentSource',
+			// #7917. A supplier qualification ending within 90 days (or ended)
+			// is a renewal the account manager has to chase; the rule
+			// qualificationExpiringOfficers asks a person, so it declares a
+			// source rather than reaching them only by notification.
+			'QualificationRenewalSource',
 		])
 	})
 
@@ -121,6 +126,9 @@ describe('every mechanism reaches the queue by declaring itself', () => {
 			hide: '/apps/dossiq/api/personal-queue/groups/{group}/hide',
 			show: '/apps/dossiq/api/personal-queue/groups/{group}/show',
 			emptyText: 'Nothing is waiting on you.',
+			// #8104: a folded report group reads as one item with its count
+			// ("200 reports in this group") under the title.
+			subField: 'groupNote',
 		})
 		expect(page('PersonalQueue').config.layout.map((cell) => cell.widgetId)).toEqual([widgets[0].id])
 	})

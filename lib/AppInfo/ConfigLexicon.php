@@ -31,6 +31,7 @@ use OCP\Config\Lexicon\Entry;
 use OCP\Config\Lexicon\ILexicon;
 use OCP\Config\Lexicon\Strictness;
 use OCP\Config\ValueType;
+use Override;
 
 /**
  * The declared app config keys. Every other dossiq key keeps working as
@@ -58,6 +59,7 @@ class ConfigLexicon implements ILexicon {
 	 *
 	 * @spec openspec/specs/workplace/spec.md#requirement-dossiq-words-the-search-field
 	 */
+	#[Override]
 	public function getStrictness(): Strictness {
 		return Strictness::IGNORE;
 	}//end getStrictness()
@@ -69,6 +71,7 @@ class ConfigLexicon implements ILexicon {
 	 *
 	 * @spec openspec/specs/workplace/spec.md#requirement-dossiq-words-the-search-field
 	 */
+	#[Override]
 	public function getAppConfigs(): array {
 		return [
 			new Entry(
@@ -87,6 +90,7 @@ class ConfigLexicon implements ILexicon {
 	 *
 	 * @spec openspec/specs/workplace/spec.md#requirement-dossiq-words-the-search-field
 	 */
+	#[Override]
 	public function getUserConfigs(): array {
 		return [];
 	}//end getUserConfigs()

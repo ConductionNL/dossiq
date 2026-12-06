@@ -17,7 +17,7 @@ import { describe, expect, it } from 'vitest'
 const ROOT = path.resolve(__dirname, '../..')
 const admin = fs.readFileSync(path.join(ROOT, 'src/views/settings/AdminRoot.vue'), 'utf8')
 const connections = JSON.parse(fs.readFileSync(path.join(ROOT, 'lib/Settings/connections.json'), 'utf8'))
-const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n/nl.json'), 'utf8')).translations
+const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n/source/nl.json'), 'utf8')).translations
 
 /**
  * @param {string} tab The tab id.
@@ -61,7 +61,7 @@ describe('the Geavanceerd admin tab', () => {
 
 describe('no stub ships on the admin page', () => {
 	/**
-	 * @spec openspec/changes/admin-dead-settings-cards-removed/specs/admin-settings/spec.md#requirement-no-admin-card-promises-what-it-does-not-do
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-no-admin-card-promises-what-it-does-not-do
 	 */
 	it('has no "this panel will host" placeholder and no mandate settings card nothing reads', () => {
 		const fields = fs.readFileSync(path.join(ROOT, 'src/views/settings/adminFields.js'), 'utf8')

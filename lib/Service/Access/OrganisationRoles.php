@@ -31,6 +31,7 @@ namespace OCA\Dossiq\Service\Access;
 use OCA\Dossiq\Kernel\Contracts\OrganisationRolesInterface;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use Override;
 
 /**
  * Reads the organisation roles.
@@ -73,6 +74,7 @@ class OrganisationRoles implements OrganisationRolesInterface {
 	 *
 	 * @spec openspec/changes/case-type-rights-enforced/specs/case-types/spec.md
 	 */
+	#[Override]
 	public function allUnscoped(): array {
 		return $this->read(scope: ['_rbac' => false, '_multitenancy' => false]);
 	}//end allUnscoped()

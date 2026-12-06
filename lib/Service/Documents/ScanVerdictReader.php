@@ -46,6 +46,7 @@ use OCA\Dossiq\Kernel\Contracts\ScanVerdictReaderInterface;
 use OCP\App\IAppManager;
 use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Reads the verdict `files_antivirus` recorded for a file id.
@@ -142,6 +143,7 @@ class ScanVerdictReader implements ScanVerdictReaderInterface {
 	 *
 	 * @spec openspec/specs/document-zaakdossier/spec.md
 	 */
+	#[Override]
 	public function verdictFor(int $fileId): array {
 		if ($this->scannerPresent() === false) {
 			return $this->notScanned(present: false);

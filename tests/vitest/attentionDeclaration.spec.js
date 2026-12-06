@@ -195,8 +195,8 @@ describe('the declared item is the dashboard\'s own "First today" card', () => {
 describe('every text of the declaration is translated', () => {
 	// LaunchPad translates with THIS app's catalogues, on the server.
 	const catalogues = {
-		en: readJson('l10n', 'en.json').translations,
-		nl: readJson('l10n', 'nl.json').translations,
+		en: readJson('l10n', 'source', 'en.json').translations,
+		nl: readJson('l10n', 'source', 'nl.json').translations,
 	}
 
 	it('has the title, the reason and the action label in English and in Dutch', () => {

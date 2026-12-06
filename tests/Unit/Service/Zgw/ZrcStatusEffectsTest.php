@@ -24,11 +24,11 @@ namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 
 use OCA\Dossiq\Service\Archival\ArchivalNominationDeriver;
 use OCA\Dossiq\Service\CaseDateNormaliser;
+use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Service\Zgw\ZrcEindstatus;
 use OCA\Dossiq\Service\Zgw\ZrcStatusEffects;
 use OCA\Dossiq\Service\Zgw\ZrcUsageRights;
 use OCA\Dossiq\Service\ZgwMappingService;
-use OCA\Dossiq\Service\ZgwService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -149,17 +149,19 @@ class ZrcStatusEffectsTest extends TestCase {
 		];
 	}
 
-	protected function zgw(): ZgwService {
+	protected function mappings(): ZgwMappingService {
 		$mappings = $this->createMock(ZgwMappingService::class);
 		$mappings->method('getMapping')->willReturnCallback(
 			fn (string $key): ?array => (in_array($key, $this->unmapped, true) === true || isset(self::SCHEMAS[$key]) === false)
 				? null
 				: ['sourceRegister' => '1', 'sourceSchema' => self::SCHEMAS[$key]]
 		);
-		$zgw = $this->createMock(ZgwService::class);
-		$zgw->method('getZgwMappingService')->willReturn($mappings);
-		$zgw->method('getObjectService')->willReturn($this->store);
-		$zgw->method('getLogger')->willReturn($this->logger);
+		return $mappings;
+	}
+
+	protected function zgw(): OpenRegisterBridge {
+		$zgw = $this->createMock(OpenRegisterBridge::class);
+		$zgw->method('objectService')->willReturn($this->store);
 		return $zgw;
 	}
 
@@ -186,13 +188,16 @@ class ZrcStatusEffectsTest extends TestCase {
 	 * @return object
 	 */
 	protected function effects(): object {
-		$zgw = $this->zgw();
+		$zgw      = $this->zgw();
+		$mappings = $this->mappings();
 		return new ZrcStatusEffects(
-			zgwService: $zgw,
+			openRegister: $zgw,
+			mappings: $mappings,
+			logger: $this->logger,
 			dates: $this->dates(),
 			archivalDeriver: $this->deriver(),
-			usageRights: new ZrcUsageRights(zgwService: $zgw),
-			eindstatus: new ZrcEindstatus(zgwService: $zgw),
+			usageRights: new ZrcUsageRights(openRegister: $zgw, mappings: $mappings, logger: $this->logger),
+			eindstatus: new ZrcEindstatus(openRegister: $zgw, mappings: $mappings),
 		);
 	}
 

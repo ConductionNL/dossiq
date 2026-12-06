@@ -30,6 +30,7 @@ use OCP\App\IAppManager;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Finds satellite rows pointing at a tenant that does not exist.
@@ -81,7 +82,7 @@ class SatelliteOrphanScanner implements SatelliteOrphanScannerInterface {
 	 *
 	 * @var array<int, string>
 	 */
-	private const TIER_TEMPLATE_REFS = [
+	public const TIER_TEMPLATE_REFS = [
 		'00000000-0000-0000-0000-000000000000',
 		'00000000-0000-0000-0000-000000000001',
 		'00000000-0000-0000-0000-000000000002',
@@ -127,6 +128,7 @@ class SatelliteOrphanScanner implements SatelliteOrphanScannerInterface {
 	 *
 	 * @spec openspec/changes/tenancy-onto-openregister-organisation/tasks.md
 	 */
+	#[Override]
 	public function reportOrphans(): array {
 		$report = $this->emptyReport();
 
@@ -269,7 +271,7 @@ class SatelliteOrphanScanner implements SatelliteOrphanScannerInterface {
 	 *
 	 * @spec openspec/changes/tenancy-onto-openregister-organisation/tasks.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function tenantResolves(array &$tenants, string $tenantRef): bool {
 		if (array_key_exists($tenantRef, $tenants['resolves']) === false) {

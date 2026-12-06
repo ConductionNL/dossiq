@@ -20,7 +20,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Kernel\AppIdentity;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Service\CaseMeeting\CaseMeetingPanel;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -42,14 +42,14 @@ class CaseMeetingController extends Controller {
 	 *
 	 * @param IRequest                 $request     The request.
 	 * @param IUserSession             $userSession The signed-in user.
-	 * @param CaseAccessGuardInterface $guard       Whether the user may read the case.
+	 * @param CaseAccessQuestionInterface $guard       Whether the user may read the case.
 	 * @param CaseMeetingPanel         $panel       The panel.
 	 * @param LoggerInterface          $logger      Where a failed read is logged.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly IUserSession $userSession,
-		private readonly CaseAccessGuardInterface $guard,
+		private readonly CaseAccessQuestionInterface $guard,
 		private readonly CaseMeetingPanel $panel,
 		private readonly LoggerInterface $logger,
 	) {
@@ -72,7 +72,7 @@ class CaseMeetingController extends Controller {
 			return new JSONResponse(['message' => 'unauthenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		if ($this->guard->hasCaseReadAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->guard->allowsRead(caseId: $caseId, user: $user) === false) {
 			return new JSONResponse(['ok' => false, 'reason' => 'access_denied'], Http::STATUS_FORBIDDEN);
 		}
 

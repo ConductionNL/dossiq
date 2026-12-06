@@ -45,6 +45,7 @@ use OCA\OpenRegister\Kernel\Contracts\TimerChange;
 use OCA\OpenRegister\Kernel\Contracts\TimerSubjectRef;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Arms and cancels the take-back timer of one routed case.
@@ -196,6 +197,11 @@ class TakeBackWindow implements TakeBackWindowInterface {
 			'purpose'         => 'due',
 			'legalEffect'     => 'none',
 			'sla'             => $window,
+			// The window is the routed person's to meet, so it is counted on
+			// their working pattern (openregister working-calendar-admin
+			// REQ-WCA-006). Statutory case terms do not pass a person: a
+			// handler's leave does not stop a legal deadline.
+			'person'          => $routed->routedTo,
 			'escalationRules' => $this->escalationRules(),
 			'anchorEvent'     => 'case_routed',
 			'anchorEventAt'   => $routed->routedAt,
@@ -279,6 +285,7 @@ class TakeBackWindow implements TakeBackWindowInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-10-10-routing-by-weight-position-and-area/tasks.md
 	 */
+	#[Override]
 	public function cancel(string $caseId, string $reason): string {
 		if ($caseId === '') {
 			return self::SKIPPED;

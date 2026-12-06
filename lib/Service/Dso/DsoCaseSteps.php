@@ -32,7 +32,7 @@ use OCA\Dossiq\Service\Lifecycle\CaseJournal;
  * and the fields a DSO status change writes, the journal entry among them.
  *
  * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T03
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class DsoCaseSteps {
 	/**
@@ -58,7 +58,7 @@ final class DsoCaseSteps {
 	 *
 	 * @return array<string, mixed> The fields.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function statusChanges(array $case, array $change): array {
 		$changes = ['dsoStatus' => $change['newStatus']];

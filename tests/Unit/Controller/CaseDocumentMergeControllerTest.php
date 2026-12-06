@@ -21,7 +21,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\CaseDocumentMergeController;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\FilinqMergeClient;
 use OCP\AppFramework\Http;
 use OCP\IL10N;
@@ -46,8 +46,8 @@ class CaseDocumentMergeControllerTest extends TestCase {
 	 * @return CaseDocumentMergeController
 	 */
 	private function controller(FilinqMergeClient&MockObject $merges, bool $mutate = true): CaseDocumentMergeController {
-		$guard = $this->createMock(originalClassName: CaseAccessGuard::class);
-		$guard->method('hasCaseMutationAccess')->willReturn(value: $mutate);
+		$guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
+		$guard->method('allowsHandle')->willReturn(value: $mutate);
 		$session = $this->createMock(originalClassName: IUserSession::class);
 		$session->method('getUser')->willReturn(value: $this->createMock(originalClassName: IUser::class));
 		$l10n = $this->createMock(originalClassName: IL10N::class);

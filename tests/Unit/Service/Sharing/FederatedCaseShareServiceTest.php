@@ -265,7 +265,7 @@ final class FederatedCaseShareServiceTest extends TestCase {
 		$saves = $this->callsOf(kind: 'saveObject');
 		$this->assertSame(['saveObject', $pending, 5, 11], $saves[0]);
 		$this->assertSame(
-			[['createOutgoingShare', ['scope' => 'object', 'register' => '5', 'schema' => '11', 'objectUri' => 'fshare-1', 'sharedWith' => 'bob@partner.example', 'permissions' => 'read']]],
+			[['createOutgoingShare', ['scope' => 'object', 'register' => '5', 'schema' => '11', 'objectUri' => 'fshare-1', 'sharedWith' => 'bob@partner.example', 'permissions' => 'read', 'crosses' => ['data']]]],
 			$this->callsOf(kind: 'createOutgoingShare')
 		);
 		$this->assertSame(['status' => 'active', 'federationShareId' => 77], array_intersect_key($saves[1][1], ['status' => 1, 'federationShareId' => 1]));

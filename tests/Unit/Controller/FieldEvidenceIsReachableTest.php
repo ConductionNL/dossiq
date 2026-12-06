@@ -20,7 +20,7 @@
  * dropped on every write and read back as zero.
  *
  * MUTATION-CHECKED 2026-09-18, five of them, each reddening the named test:
- *   - dropping the `hasCaseMutationAccess` branch reddens
+ *   - dropping the `allowsHandle` branch reddens
  *     testSomebodyElsesInspectionIsRefused;
  *   - not calling `queueTranscriptionIfSpoken()` reddens
  *     testAVoiceMemoIsQueuedForTranscription;
@@ -52,7 +52,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\FieldEvidenceController;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\EvidenceMetadataService;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\TranscriptionService;
@@ -71,7 +71,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\EvidenceMetadataService
  * @uses \OCA\Dossiq\Service\TranscriptionService
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\CaseAccessGuard
+ * @uses \OCA\Dossiq\Service\Access\CaseAccessQuestion
  * @uses \OCA\Dossiq\Service\SettingsService
  *
  * @spec openspec/changes/mobiel-inspectie-offline/tasks.md#task-8
@@ -385,8 +385,8 @@ class FieldEvidenceIsReachableTest extends TestCase {
 			$session->method('getUser')->willReturn(null);
 		}
 
-		$guard = $this->createMock(originalClassName: CaseAccessGuard::class);
-		$guard->method('hasCaseMutationAccess')->willReturn($mayWrite);
+		$guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
+		$guard->method('allowsHandle')->willReturn($mayWrite);
 
 		$settings = $this->settings(configured: $configured);
 

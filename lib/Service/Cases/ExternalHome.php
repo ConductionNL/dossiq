@@ -52,6 +52,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Cases;
 
 use OCA\Dossiq\Kernel\Contracts\ExternalHomeInterface;
+use Override;
 
 /**
  * Reads a case's external-home declaration, and says what it means for an act.
@@ -136,6 +137,7 @@ class ExternalHome implements ExternalHomeInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md#requirement-a-case-may-be-homed-in-another-application-req-hand-04
 	 */
+	#[Override]
 	public function whereTheWorkIs(array $case): string {
 		$declaration = $this->declarationOn(case: $case);
 		if ($declaration === []) {

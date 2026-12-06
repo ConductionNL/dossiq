@@ -18,6 +18,7 @@ use OCA\Dossiq\Service\Transitions\FourEyesRule;
 use OCA\Dossiq\Service\Transitions\TransitionPreconditions;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
+use OCA\Dossiq\Tests\Support\AuthoredText;
 
 /**
  * What `lib/Settings/templates/avg-verzoek.json` declares, and whether anything reads it.
@@ -139,7 +140,7 @@ class DataSubjectRequestTemplateTest extends TestCase {
 				}
 			}
 
-			self::assertNotSame('', $pinned, (string)$transition['label'] . ' closes any request kind');
+			self::assertNotSame('', $pinned, AuthoredText::plain($transition['label'] ?? '') . ' closes any request kind');
 			$closes[] = $pinned;
 		}
 
@@ -159,8 +160,8 @@ class DataSubjectRequestTemplateTest extends TestCase {
 		self::assertNotSame([], $names);
 
 		foreach ((array)($this->template['workflowTemplate']['transitions'] ?? []) as $transition) {
-			self::assertContains((string)$transition['fromStatusName'], $names, (string)$transition['label']);
-			self::assertContains((string)$transition['toStatusName'], $names, (string)$transition['label']);
+			self::assertContains((string)$transition['fromStatusName'], $names, AuthoredText::plain($transition['label'] ?? ''));
+			self::assertContains((string)$transition['toStatusName'], $names, AuthoredText::plain($transition['label'] ?? ''));
 		}
 	}//end testEveryTransitionNamesADeclaredStatus()
 

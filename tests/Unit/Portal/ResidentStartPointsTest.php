@@ -33,6 +33,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\Dossiq\Portal\PortalPages
+ * @uses \OCA\Dossiq\Portal\DeclaredRows
  * @uses   \OCA\Dossiq\Portal\PortalContributionProvider
  * @uses   \OCA\Dossiq\Portal\CitizenManifest
  * @uses   \OCA\Dossiq\Portal\PortalConversation
@@ -137,7 +138,7 @@ class ResidentStartPointsTest extends TestCase {
 		$ids = array_column($pages, 'id');
 
 		// `fileRequest` already starts the verzoeken page, so it gets no second page.
-		$this->assertSame(['overzicht', 'mijnZaken', 'verzoeken', 'askSomething'], $ids);
+		$this->assertSame(['overzicht', 'mijnZaken', 'verzoeken', 'askSomething', 'mijnDocumenten'], $ids);
 		$this->assertSame(
 			[['type' => 'cta', 'page' => 'askSomething', 'label' => 'Iets vragen', 'icon' => 'chat', 'groupHeading' => 'Wat kan ik regelen', 'groupLead' => 'Dit kunt u meteen online regelen.']],
 			array_values(array_filter($pages[0]['blocks'], static fn (array $b): bool => $b['type'] === 'cta'))

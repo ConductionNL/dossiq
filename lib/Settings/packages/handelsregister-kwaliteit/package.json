@@ -2,7 +2,7 @@
   "id": "handelsregister-kwaliteit",
   "title": "Handelsregister: kwaliteit, handhaving en producten",
   "summary": "Seven case types for register quality, enforcement and products.",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "requires": [],
   "parts": [
     "case-type",

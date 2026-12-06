@@ -49,6 +49,7 @@ use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 
 /**
  * Homes the file of every stored document join.
@@ -96,6 +97,7 @@ class DocumentJoinHomingListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/document-projection/spec.md
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectCreatedEvent) === false && ($event instanceof ObjectUpdatedEvent) === false) {
 			return;
@@ -182,7 +184,7 @@ class DocumentJoinHomingListener implements IEventListener {
 	 *
 	 * @return array<string, mixed>|null The payload, or null when it cannot be read.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function payload(Event $event): ?array {
 		$object = null;

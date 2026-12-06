@@ -66,7 +66,7 @@ class SettingValueRules implements SettingValueRulesInterface {
 
 		foreach (self::NUMBERS as $key => $rule) {
 			if (array_key_exists($key, $data) === true && $this->inBounds(value: $data[$key], rule: $rule) === false) {
-				throw new RefusedException(rule: self::RULE_OUT_OF_RANGE, sentence: $key.': 0 - '.$rule['max'], status: 400);
+				throw new RefusedException(rule: self::RULE_OUT_OF_RANGE, sentence: $key.': 0 - '.(string)$rule['max'], status: 400);
 			}
 		}
 

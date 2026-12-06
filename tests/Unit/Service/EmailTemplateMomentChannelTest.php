@@ -38,7 +38,7 @@ use Psr\Log\NullLogger;
  *
  * @covers \OCA\Dossiq\Service\EmailTemplateService
  *
- * @spec openspec/changes/case-type-messages-moment-channel/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md#requirement-a-message-template-says-when-and-how-it-goes-out
  */
 class EmailTemplateMomentChannelTest extends TestCase {
 

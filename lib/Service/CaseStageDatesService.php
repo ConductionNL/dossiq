@@ -33,6 +33,7 @@ use OCA\Dossiq\Kernel\Contracts\CaseStageDatesServiceInterface;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use Override;
 /**
  * Reads when one case reached each status.
  *
@@ -74,6 +75,7 @@ class CaseStageDatesService implements CaseStageDatesServiceInterface {
 	 *
 	 * @spec openspec/specs/case-types/spec.md
 	 */
+	#[Override]
 	public function reachedDatesFor(string $caseId, array $statusTypes = []): array {
 		$objectService = $this->settingsService->getObjectService();
 		$register = $this->settingsService->getConfigValue(key: 'register');

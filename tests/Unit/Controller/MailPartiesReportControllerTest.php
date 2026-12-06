@@ -24,7 +24,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\MailPartiesReportController;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\CaseDocuments\MailPartiesReport;
 use OCA\Dossiq\Disclosure\DisclosureReportSwitches;
 use OCP\AppFramework\Http;
@@ -95,8 +95,8 @@ class MailPartiesReportControllerTest extends TestCase {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => $text);
 		$readable = $this->readableCases;
-		$guard = $this->createMock(CaseAccessGuard::class);
-		$guard->method('hasCaseReadAccess')->willReturnCallback(
+		$guard = $this->createMock(CaseAccessQuestion::class);
+		$guard->method('allowsRead')->willReturnCallback(
 			static fn (string $caseId, IUser $user): bool => in_array($caseId, $readable, true)
 		);
 

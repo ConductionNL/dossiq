@@ -48,6 +48,7 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
+use Override;
 
 /**
  * Start an allowed flow for a case, and plan a follow-up case.
@@ -99,6 +100,7 @@ class CaseFlowActions implements CaseFlowActionsInterface {
 	 *
 	 * @spec openspec/specs/workflow-definition-engine/spec.md
 	 */
+	#[Override]
 	public function startableFlows(string $caseId): array {
 		$uuids = $this->startableFlowIds(caseId: $caseId);
 		if ($uuids === []) {
@@ -192,6 +194,7 @@ class CaseFlowActions implements CaseFlowActionsInterface {
 	 *
 	 * @spec openspec/specs/workflow-definition-engine/spec.md
 	 */
+	#[Override]
 	public function plan(
 		string $caseId,
 		string $caseTypeId,
@@ -359,6 +362,7 @@ class CaseFlowActions implements CaseFlowActionsInterface {
 	 *
 	 * @spec openspec/specs/workflow-definition-engine/spec.md
 	 */
+	#[Override]
 	public function planned(string $caseId): array {
 		$query = new PlannedFlowQuery(caseId: $caseId, today: new DateTimeImmutable('today'));
 
@@ -449,6 +453,7 @@ class CaseFlowActions implements CaseFlowActionsInterface {
 	 *
 	 * @spec openspec/specs/workflow-definition-engine/spec.md
 	 */
+	#[Override]
 	public function stopSeries(string $caseId, string $flowId, string $uid): array {
 		return $this->ledger->stopSeries(caseId: $caseId, flowId: $flowId, uid: $uid);
 	}//end stopSeries()
@@ -462,6 +467,7 @@ class CaseFlowActions implements CaseFlowActionsInterface {
 	 *
 	 * @spec openspec/specs/workflow-definition-engine/spec.md
 	 */
+	#[Override]
 	public function retireSpent(?DateTimeImmutable $today = null): int {
 		return $this->ledger->retireSpent(today: $today);
 	}//end retireSpent()
@@ -502,7 +508,7 @@ class CaseFlowActions implements CaseFlowActionsInterface {
 	 *
 	 * @return array<int, string> The flow uuids.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function flowIdsOfType(StartableFlowLookup $lookup, array $caseRow): array {
 		$caseTypeId = (string)($caseRow['caseType'] ?? '');
@@ -571,7 +577,7 @@ class CaseFlowActions implements CaseFlowActionsInterface {
 	 *
 	 * @return array<string, mixed>|null The object, or null.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function fetch(StartableFlowLookup $lookup, string $schema, string $id): ?array {
 		if ($id === '') {

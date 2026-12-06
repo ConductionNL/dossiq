@@ -24,7 +24,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
  * @spec openspec/specs/termijn-binding/spec.md
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
 
 declare(strict_types=1);
@@ -34,6 +34,7 @@ namespace OCA\Dossiq\Listener\Registrar;
 use OCA\Dossiq\Listener\ApplicantTermNoteListener;
 use OCA\Dossiq\Listener\CaseAnchoredDeadlineListener;
 use OCA\Dossiq\Listener\CaseDeadlineFollowsTermListener;
+use OCA\Dossiq\Listener\TermSaveMovesCaseDeadlineListener;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
@@ -45,6 +46,11 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
  */
 class CaseTermListenerRegistrar {
 	/**
+	 * After every other listener on a save, so the term is followed as it will be stored.
+	 */
+	public const TERM_FOLLOW_PRIORITY = -1000;
+
+	/**
 	 * Register the term deadline and the applicant's term note listeners.
 	 *
 	 * @param IRegistrationContext $context The registration context.
@@ -53,7 +59,7 @@ class CaseTermListenerRegistrar {
 	 *
 	 * @spec openspec/specs/termijn-binding/spec.md
 	 * @spec openspec/changes/archive/2026-11-30-deadlines-anchored-on-case-dates/specs/termijn-binding/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function register(IRegistrationContext $context): void {
 		// CREATE AND UPDATE: a case type's deadlineRule counts from dates on
@@ -73,6 +79,18 @@ class CaseTermListenerRegistrar {
 			listener: CaseDeadlineFollowsTermListener::class,
 			priority: CaseTypeListenerRegistrar::TERM_DEADLINE_PRIORITY
 		);
+
+		// Create and update of a TERM inside a system operation (an example set
+		// install): OpenRegister withholds the after-save events there, so the
+		// term moves its case's deadline before it is stored. Last, so it sees
+		// what the other listeners changed in the save.
+		foreach ([ObjectCreatingEvent::class, ObjectUpdatingEvent::class] as $event) {
+			$context->registerEventListener(
+				event: $event,
+				listener: TermSaveMovesCaseDeadlineListener::class,
+				priority: self::TERM_FOLLOW_PRIORITY
+			);
+		}
 
 		// Create and update: a case created with its dates (an example set,
 		// an import) is never updated, so a create alone must carry them too.

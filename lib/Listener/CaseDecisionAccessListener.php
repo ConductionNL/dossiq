@@ -34,6 +34,7 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Allow or refuse a change to another reviewer's decision on a case's object,
@@ -68,6 +69,7 @@ class CaseDecisionAccessListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-decision-on-a-cases-file-is-changed-by-its-decider-or-a-supervisor-of-that-case-req-cra-006
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if ($event instanceof DecisionVisibilityRequestedEvent === true) {
 			$this->answerVisibility(event: $event);

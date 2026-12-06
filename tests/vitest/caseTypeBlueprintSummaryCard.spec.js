@@ -14,7 +14,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it, vi } from 'vitest'
-import nl from '../../l10n/nl.json'
+import nl from '../../l10n/source/nl.json'
 import manifest from '../../src/manifest.json'
 
 const mockGet = vi.fn()

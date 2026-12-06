@@ -17,8 +17,8 @@ import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
-const nl = read('l10n/nl.json').translations
-const en = read('l10n/en.json').translations
+const nl = read('l10n/source/nl.json').translations
+const en = read('l10n/source/en.json').translations
 const page = read('src/manifest.d/72-field-inspection.json').pages[0]
 const widget = (id) => page.config.widgets.find((entry) => entry.id === id)
 const conflictSchema = read('lib/Settings/register.d/40-mobiel-inspectie-offline.json').components.schemas.conflictRecord

@@ -44,7 +44,7 @@ final class FindsMappedObjectsTest extends TestCase {
 				return ['uuid' => $uuid, 'register' => $register, 'schema' => $schema];
 			}//end find()
 		};
-		$zgwService = new class($objectService) {
+		$openRegister = new class($objectService) {
 			/**
 			 * Constructor.
 			 *
@@ -58,12 +58,12 @@ final class FindsMappedObjectsTest extends TestCase {
 			 *
 			 * @return object
 			 */
-			public function getObjectService(): object {
+			public function objectService(): object {
 				return $this->objectService;
-			}//end getObjectService()
+			}//end objectService()
 		};
 
-		return new class($zgwService) {
+		return new class($openRegister) {
 			use FindsMappedObjects;
 
 			private const UUID_PATTERN = '/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i';
@@ -71,9 +71,9 @@ final class FindsMappedObjectsTest extends TestCase {
 			/**
 			 * Constructor.
 			 *
-			 * @param object $zgwService The ZGW service.
+			 * @param object $openRegister Reaches the object store.
 			 */
-			public function __construct(private readonly object $zgwService) {
+			public function __construct(private readonly object $openRegister) {
 			}//end __construct()
 
 			/**

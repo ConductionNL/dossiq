@@ -63,7 +63,7 @@ class ObjectListenerRegistrarTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tenders-run-on-the-tender-case-type
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type
 	 */
 	public function testTheClosingDateMarkerIsOnTheCreateAndTheAdmissionGuardOnTheUpdate(): void {
 		$registered = $this->registrations();

@@ -32,6 +32,7 @@ use DateTimeImmutable;
 use OCA\Dossiq\Kernel\Contracts\CaseCustodyQueryInterface;
 use OCA\Dossiq\Service\SettingsService;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Who held this case on a date, and which cases a unit held in a period.
@@ -78,6 +79,7 @@ class CaseCustodyQuery implements CaseCustodyQueryInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md#requirement-case-ownership-is-a-dated-chain-of-holdings-req-cus-01
 	 */
+	#[Override]
 	public function holderOn(string $caseId, string $asOf): ?array {
 		$moment = (new StoredInstant())->parse(value: $asOf);
 		if ($moment === null) {
@@ -117,6 +119,7 @@ class CaseCustodyQuery implements CaseCustodyQueryInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md#requirement-case-ownership-is-a-dated-chain-of-holdings-req-cus-01
 	 */
+	#[Override]
 	public function heldBy(string $organisationUnit, string $from, string $to): array {
 		$organisationUnit = trim($organisationUnit);
 		$windowStart = (new StoredInstant())->parse(value: $from);

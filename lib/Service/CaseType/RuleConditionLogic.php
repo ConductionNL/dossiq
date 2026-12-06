@@ -246,6 +246,8 @@ class RuleConditionLogic {
 	 * @param mixed $value The authored value.
 	 *
 	 * @return mixed The value to compare with.
+	 *
+	 * @psalm-suppress InvalidOperand A numeric string plus 0 is PHP's own int-or-float reading, wanted here.
 	 */
 	private function typed(mixed $value): mixed {
 		if (is_string($value) === true && is_numeric($value) === true) {

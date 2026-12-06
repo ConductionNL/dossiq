@@ -209,6 +209,22 @@ class DeclareTimelineKindsTest extends TestCase {
 	}//end testEveryKindIsDeclared()
 
 	/**
+	 * Every kind declares the field that carries its message in other
+	 * languages, so OpenRegister keeps it rather than dropping it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-case-timeline-reads-in-the-portals-language
+	 */
+	public function testEveryKindKeepsItsTranslations(): void {
+		$this->step()->run($this->repairOutput());
+
+		foreach ($this->kinds->kinds as $slug => $kind) {
+			$this->assertSame(expected: ['type' => 'object'], actual: $kind['properties'][TimelineKinds::TRANSLATIONS_FIELD], message: $slug);
+		}
+	}//end testEveryKindKeepsItsTranslations()
+
+	/**
 	 * The standard notes are seeded alongside the kinds.
 	 *
 	 * @return void

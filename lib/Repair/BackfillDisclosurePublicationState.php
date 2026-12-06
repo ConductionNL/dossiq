@@ -39,6 +39,7 @@ use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Copies each Woo decision's publication state onto its case. Idempotent, non-fatal.
@@ -92,6 +93,7 @@ class BackfillDisclosurePublicationState implements IRepairStep {
 	 *
 	 * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md#requirement-publication-status-surfaced-on-the-woo-assessment-view
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Show the Woo publication state on existing Woo cases';
 	}//end getName()
@@ -105,6 +107,7 @@ class BackfillDisclosurePublicationState implements IRepairStep {
 	 *
 	 * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md#requirement-publication-status-surfaced-on-the-woo-assessment-view
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		if ($this->appConfig->getValueString(AppIdentity::APP_ID, self::CONFIG_KEY, '') === self::VERSION) {
 			return;

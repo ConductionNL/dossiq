@@ -33,7 +33,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Service\Email\MailMatchSources;
 use Generator;
 use InvalidArgumentException;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\CaseEmailMatchService;
 use OCA\Dossiq\Service\CaseMergeService;
 use OCA\Dossiq\Service\Cases\CaseMergeRelink;
@@ -541,8 +541,8 @@ class CaseEmailMatchServiceTest extends TestCase {
 			}
 		);
 
-		$guard = $this->createMock(CaseAccessGuard::class);
-		$guard->method('hasCaseReadAccess')->willReturnCallback(
+		$guard = $this->createMock(CaseAccessQuestion::class);
+		$guard->method('allowsRead')->willReturnCallback(
 			function (string $caseId, IUser $user): bool {
 				if (in_array($caseId, $this->guardThrowsFor, true) === true) {
 					throw new RuntimeException('guard broke');

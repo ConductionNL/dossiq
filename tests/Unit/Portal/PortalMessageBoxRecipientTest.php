@@ -30,6 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Portal;
 
+use OCA\Dossiq\Portal\PortalCaseReaders;
 use OCA\Dossiq\Portal\PortalContributionProvider;
 use OCA\Dossiq\Portal\PortalMessageBoxRecipient;
 use OCA\Dossiq\Service\SettingsService;
@@ -42,6 +43,7 @@ use Psr\Log\NullLogger;
  * @covers \OCA\Dossiq\Portal\PortalMessageBoxRecipient
  * @covers \OCA\Dossiq\Portal\PortalContributionProvider
  * @uses   \OCA\Dossiq\Portal\PortalPages
+ * @uses \OCA\Dossiq\Portal\DeclaredRows
  * @uses   \OCA\Dossiq\Portal\CitizenManifest
  * @uses   \OCA\Dossiq\Portal\PortalConversation
  */
@@ -140,7 +142,7 @@ class PortalMessageBoxRecipientTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheInboxDeclaresTheRecipientMethod(): void {
-		$provider = new PortalContributionProvider(messageBox: $this->service());
+		$provider = new PortalContributionProvider(readers: new PortalCaseReaders(messageBox: $this->service()));
 		$inbox = null;
 		foreach ($provider->getContribution(['audience' => 'client'])['collections'] as $collection) {
 			if ($collection['id'] === 'berichten') {

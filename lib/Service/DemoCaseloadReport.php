@@ -38,6 +38,7 @@ use OCA\Dossiq\Kernel\Contracts\DemoCaseloadReportInterface;
 use OCA\Dossiq\Service\Task\EngineTaskInbox;
 use OCP\IUserSession;
 use RuntimeException;
+use Override;
 
 /**
  * Reports the caseload buckets the dashboard reads.
@@ -78,6 +79,7 @@ class DemoCaseloadReport implements DemoCaseloadReportInterface {
 	 *
 	 * @spec openspec/specs/dossiq-app-scaffold/spec.md
 	 */
+	#[Override]
 	public function buckets(?DateTimeImmutable $now = null): array {
 		$now = ($now ?? new DateTimeImmutable('today'));
 		$objectService = $this->gateway->objectService();

@@ -1,5 +1,5 @@
 {
-	"_note": "Every call of t() or n() in the server tree whose first argument is not a string literal, with where its keys come from. 'tree': the keys are string literals somewhere in lib/, templates/ or appinfo/, so scripts/backend-l10n-keys.js already counts them as backend keys. 'external': the keys come from outside that tree and are listed under 'keys'. npm run check:backend-l10n fails on a site missing here or listed here and gone.",
+	"_note": "Every call of t() or n() in the server tree whose first argument is not a string literal, with where its keys come from. 'tree': the keys are string literals in the PHP or XML of lib/, templates/ or appinfo/, so scripts/backend-l10n-keys.js already counts them as backend keys; a site whose keys sit in a JSON file there names that file under 'json' (JSON is not read otherwise). 'external': the keys come from outside that tree and are listed under 'keys'. npm run check:backend-l10n fails on a site missing here or listed here and gone.",
 	"_meta": {
 		"spdx-license": "EUPL-1.2",
 		"spdx-copyright": "2026 Conduction B.V."
@@ -9,13 +9,9 @@
 			"source": "tree",
 			"from": "the access-purpose refusals' sentences, written in lib/ where each is thrown"
 		},
-		"lib/Controller/CaseActsController.php::refusedUnlessHandler::$sentence": {
+		"lib/Controller/Support/CaseActCalls.php::translated::$sentence": {
 			"source": "tree",
-			"from": "the literal two lines above the call"
-		},
-		"lib/Controller/CaseActsController.php::answered::$sentence": {
-			"source": "tree",
-			"from": "the literal two lines above the call"
+			"from": "the literal each caller passes as sentence: (CaseActCalls, CaseActsController::refusedUnlessHandler)"
 		},
 		"lib/Controller/PortalWooRequestController.php::refusalBody::$sentence": {
 			"source": "tree",
@@ -24,6 +20,18 @@
 		"lib/Controller/Support/AutorisatieScopeFields.php::missingRequiredFields::$field['reason']": {
 			"source": "tree",
 			"from": "the 'reason' literals of the field list in the same class"
+		},
+		"lib/Flow/DossiqCaseApprovalNode.php::refusal::$sentence": {
+			"source": "tree",
+			"from": "RefusedException sentences of ApprovalRequest and the approval gate, written in lib/ where each is thrown; an empty sentence falls back to the exception message, untranslated"
+		},
+		"lib/Flow/DossiqCaseHoldNode.php::refusal::$sentence": {
+			"source": "tree",
+			"from": "RefusedException sentences of CaseHoldActs, written in lib/ where each is thrown; an empty sentence falls back to the exception message, untranslated"
+		},
+		"lib/Flow/DossiqCaseEndingNode.php::refusal::$sentence": {
+			"source": "tree",
+			"from": "RefusedException sentences of the case endings (finish, abort, archive), written in lib/ where each is thrown; an empty sentence falls back to the exception message, untranslated"
 		},
 		"lib/Controller/Support/TranslatesRefusals.php::refusalSentence::$sentence": {
 			"source": "tree",
@@ -44,6 +52,14 @@
 		"lib/Portal/OverviewWords.php::say::$english": {
 			"source": "tree",
 			"from": "the English keys of WORDS in the same class"
+		},
+		"lib/Service/CaseAttentionConditionService.php::adviceOverdue::$singular": {
+			"source": "tree",
+			"from": "the singular and plural literals assigned just above the call in the same method"
+		},
+		"lib/Service/CaseAttentionConditionService.php::say::$text": {
+			"source": "tree",
+			"from": "the literal reasons its callers in the same class pass"
 		}
 	}
 }

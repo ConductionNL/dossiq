@@ -44,6 +44,7 @@ use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Service\WorkingDayCalculator;
 use OCA\OpenRegister\Service\Flow\Timer\SlaAddition;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Rolls a term end onto the first ordinary day the calendar allows.
@@ -182,6 +183,7 @@ class TermEndRoll implements TermEndRollInterface {
 	 *
 	 * @spec openspec/specs/termijnbewaking-schemas/spec.md
 	 */
+	#[Override]
 	public function calendarAnswers(): bool {
 		return ($this->settingsService->getOpenRegisterClass(TermTimerService::CALENDAR_SERVICE_CLASS) !== null
 			&& $this->settingsService->getOpenRegisterClass(TermTimerService::SLA_CALCULATOR_CLASS) !== null);

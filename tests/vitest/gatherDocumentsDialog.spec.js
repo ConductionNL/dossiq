@@ -173,6 +173,7 @@ async function mountDialog(sources = SOURCES, plan = RECORDED_PLAN) {
 		global: {
 			stubs: {
 				NcDialog: { template: '<div><slot /><slot name="actions" /></div>' },
+				CnDialog: { template: '<div><slot /><slot name="actions" /></div>' },
 				NcButton: {
 					props: ['disabled'],
 					emits: ['click'],

@@ -22,10 +22,12 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 
+use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Service\Zgw\ZtcCrossReferenceEnricher;
 use OCA\Dossiq\Service\ZgwService;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 
 /**
  * What the enricher does when there is nothing stored to expand.
@@ -122,7 +124,6 @@ class ZtcCrossReferenceEnricherEdgesTest extends TestCase {
 	 */
 	private function zgw(object $objectService, array $unmapped = []): ZgwService {
 		$zgw = $this->createMock(originalClassName: ZgwService::class);
-		$zgw->method('getObjectService')->willReturn($objectService);
 		$zgw->method('loadMappingConfig')->willReturnCallback(
 			static fn (string $api, string $resource): ?array => match (in_array($resource, $unmapped, true)) {
 				true => null,
@@ -137,6 +138,22 @@ class ZtcCrossReferenceEnricherEdgesTest extends TestCase {
 	}//end zgw()
 
 	/**
+	 * A bridge that answers the given object store.
+	 *
+	 * @param object             $objectService The object service.
+	 * @param array<int, string> $unmapped      Unused; mirrors zgw().
+	 *
+	 * @return OpenRegisterBridge
+	 */
+	private function bridgeFor(object $objectService, array $unmapped = []): OpenRegisterBridge {
+		unset($unmapped);
+		$bridge = $this->createMock(originalClassName: OpenRegisterBridge::class);
+		$bridge->method('objectService')->willReturn($objectService);
+
+		return $bridge;
+	}//end bridgeFor()
+
+	/**
 	 * Without a besluittypen mapping a besluittype comes back as it went in, and nothing is read.
 	 *
 	 * @return void
@@ -145,7 +162,7 @@ class ZtcCrossReferenceEnricherEdgesTest extends TestCase {
 		$objects = $this->objects(finds: ['besluittypen:' . self::BT => ['caseTypes' => [self::ZT]]]);
 		$data = ['uuid' => self::BT, 'omschrijving' => 'Besluit'];
 
-		$enriched = (new ZtcCrossReferenceEnricher(zgwService: $this->zgw(objectService: $objects, unmapped: ['besluittypen'])))
+		$enriched = (new ZtcCrossReferenceEnricher(zgwService: $this->zgw(objectService: $objects, unmapped: ['besluittypen']), openRegister: $this->bridgeFor(objectService: $objects, unmapped: ['besluittypen']), logger: $this->createMock(originalClassName: LoggerInterface::class)))
 			->enrich(resource: 'besluittypen', data: $data, baseUrl: self::BASE);
 
 		$this->assertSame(expected: $data, actual: $enriched);
@@ -161,7 +178,7 @@ class ZtcCrossReferenceEnricherEdgesTest extends TestCase {
 	public function testAZaaktypeThatStoresNoListsGetsEmptyListsAndNoRelatedLookup(): void {
 		$objects = $this->objects(finds: ['zaaktypen:' . self::ZT => ['identifier' => 'ZT-1', 'subCaseTypes' => [], 'decisionTypes' => 'none']]);
 
-		$enriched = (new ZtcCrossReferenceEnricher(zgwService: $this->zgw(objectService: $objects)))
+		$enriched = (new ZtcCrossReferenceEnricher(zgwService: $this->zgw(objectService: $objects), openRegister: $this->bridgeFor(objectService: $objects), logger: $this->createMock(originalClassName: LoggerInterface::class)))
 			->enrich(resource: 'zaaktypen', data: ['uuid' => self::ZT], baseUrl: self::BASE);
 
 		$this->assertSame(

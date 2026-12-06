@@ -135,6 +135,7 @@
         "remedy": {
           "enabled": true,
           "kind": "bezwaar",
+          "onExpiry": ["archiveDecision"],
           "termDays": 42,
           "body": "het college van burgemeester en wethouders",
           "caseType": "b3c1a000-0000-4000-a000-00000000be2a"
@@ -652,7 +653,7 @@
         "isFinal": true,
         "role": "closed",
         "colour": "green",
-        "publicLabel": {"nl": "Afgehandeld", "en": "Completed"},
+        "publicLabel": {"nl": "Afgerond", "en": "Completed"},
         "publicDescription": "Uw verzoek is afgehandeld."
       },
       {

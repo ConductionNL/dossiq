@@ -29,6 +29,7 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
+use Override;
 
 /**
  * Runs `openregister.object-write` on the case, with the case's answers addressable by name.
@@ -86,6 +87,7 @@ class WriteObjectHandler implements ActionHandlerInterface {
 	 *
 	 * @spec openspec/changes/transition-writes-an-object/specs/automatic-actions/spec.md
 	 */
+	#[Override]
 	public function handle(array $actionConfig, array $case, array $transitionContext): ActionResult {
 		try {
 			$registry = $this->registry();

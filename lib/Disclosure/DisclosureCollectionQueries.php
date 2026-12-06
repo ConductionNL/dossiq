@@ -40,6 +40,7 @@ use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCP\Files\File;
 use OCP\Files\IRootFolder;
 use RuntimeException;
+use Override;
 
 /**
  * Stores and re-runs the searches of a Woo case.
@@ -87,6 +88,7 @@ class DisclosureCollectionQueries implements DisclosureCollectionQueriesInterfac
 	 *
 	 * @spec openspec/specs/woo-case-type/spec.md#requirement-the-selecting-query-is-saved-and-can-be-re-run-req-wrc-004
 	 */
+	#[Override]
 	public function store(string $caseId, array $search, string $userId): array {
 		$saved = $this->save(row: $this->searchRow(search: $search, run: ['case' => $caseId, 'runBy' => $userId]), uuid: '');
 		$this->access->reconcileAfterCreate(caseId: $caseId, created: 1);
@@ -143,6 +145,7 @@ class DisclosureCollectionQueries implements DisclosureCollectionQueriesInterfac
 	 *
 	 * @spec openspec/specs/woo-case-type/spec.md#requirement-the-selecting-query-is-saved-and-can-be-re-run-req-wrc-004
 	 */
+	#[Override]
 	public function forCase(string $caseId): array {
 		[$objectService, $register, $schema] = $this->target();
 		$filters = ['case' => $caseId, '_limit' => 500];
@@ -164,6 +167,7 @@ class DisclosureCollectionQueries implements DisclosureCollectionQueriesInterfac
 	 *
 	 * @spec openspec/specs/woo-case-type/spec.md#requirement-the-selecting-query-is-saved-and-can-be-re-run-req-wrc-004
 	 */
+	#[Override]
 	public function rerun(string $caseId, string $queryId, string $userId): array {
 		$query = $this->storedQuery(caseId: $caseId, queryId: $queryId);
 

@@ -21,7 +21,7 @@ const readJson = (...parts) => JSON.parse(fs.readFileSync(path.join(ROOT, ...par
 const fragment = readJson('lib', 'Settings', 'register.d', '99-case-type-special-data.json')
 const categories = fragment.components.schemas.caseType.properties.specialDataCategories.items.enum
 const simple = readJson('src', 'menu-layout.simple.json')
-const nl = readJson('l10n', 'nl.json').translations
+const nl = readJson('l10n', 'source', 'nl.json').translations
 
 /**
  * Every object in a tree.

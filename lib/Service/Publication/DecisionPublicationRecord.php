@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -33,7 +33,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * Builds, marks and saves the publication record on a decision.
  *
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
 class DecisionPublicationRecord {
 
@@ -42,7 +42,7 @@ class DecisionPublicationRecord {
 	 *
 	 * @param SettingsService $settingsService Names the register and the decision schema the decision is saved in.
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
@@ -58,7 +58,7 @@ class DecisionPublicationRecord {
 	 *
 	 * @return array<string, mixed> The decision.
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function published(array $decision, array $published, mixed $category): array {
 		$decision['wooPublication'] = [
@@ -79,7 +79,7 @@ class DecisionPublicationRecord {
 	 *
 	 * @return array<string, mixed> The decision.
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function withdrawn(array $decision): array {
 		$decision['wooPublication']['status'] = OutcomePublisher::STATUS_WITHDRAWN;
@@ -97,7 +97,7 @@ class DecisionPublicationRecord {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function save(object $objectService, string $decisionId, array $decision): void {
 		$register = $this->settingsService->getConfigValue('register');

@@ -91,7 +91,7 @@
 import { lazyComponent } from '@conduction/nextcloud-vue'
 import { leafTab } from './integrations/leafTabs.js'
 import { createCaseWithDuplicateCheck } from './services/createCaseWithDuplicateCheck.js'
-import { caseTypeServedLayout } from './services/servedRegistrationForm.js'
+import { caseTypeServedDraft, caseTypeServedLayout } from './services/servedRegistrationForm.js'
 import {
 	exportAnonymisedSelection,
 	extendTermSelection,
@@ -131,6 +131,7 @@ const RequesterProjection = lazyComponent(() => import('./components/initiator/R
 const AdviceRequestDialog = lazyComponent(() => import('./dialogs/AdviceRequestDialog.vue'), 'AdviceRequestDialog')
 const AdviceResponseDialog = lazyComponent(() => import('./dialogs/AdviceResponseDialog.vue'), 'AdviceResponseDialog')
 const AnswerPublishDialog = lazyComponent(() => import('./dialogs/AnswerPublishDialog.vue'), 'AnswerPublishDialog')
+const TenderEvaluationMatrix = lazyComponent(() => import('./components/case/TenderEvaluationMatrix.vue'), 'TenderEvaluationMatrix')
 const BidScoreDialog = lazyComponent(() => import('./dialogs/BidScoreDialog.vue'), 'BidScoreDialog')
 const CreateRecordDialog = lazyComponent(() => import('./dialogs/CreateRecordDialog.vue'), 'CreateRecordDialog')
 const InterimReportRecordDialog = lazyComponent(() => import('./dialogs/InterimReportRecordDialog.vue'), 'InterimReportRecordDialog')
@@ -454,7 +455,7 @@ const registry = {
 		_note: "CaseDetail `advice-from-decision-table` header action, board DqEnforcement (REQ-LHS-CASE-01). Reads the inputs and outcomes of the decision table the case type names from /api/decision-advice/case/{caseId}/form, asks /api/decision-advice/recommend (the server stores the advice on the case) and records acceptance or a deviation with a reason through /api/decision-advice/override, which refuses a deviation without one. Named for what it does, not for a procedure: the case type's configuration decides which table it asks.",
 	},
 
-	// @spec openspec/changes/tenders-run-on-the-tender-case-type/specs/dossiq-procurement-tender-management/spec.md#requirement-a-tender-is-worked-end-to-end-on-its-case-page-req-tnd-case-01
+	// @spec openspec/specs/dossiq-procurement-tender-management/spec.md#requirement-a-tender-is-worked-end-to-end-on-its-case-page-req-tnd-case-01
 	AnswerPublishDialog: {
 		kind: 'modal',
 		component: AnswerPublishDialog,
@@ -470,7 +471,7 @@ const registry = {
 		_note: "A notice's action that creates one record with values the manifest fixes, after the reader confirms (board DqTender, Rectificatie aanmaken: a draft corrigendum for the tender, from the material change notice). Posts to OpenRegister's object endpoint and refreshes the page; the schema's own rules answer the write. Generic over register, schema and values.",
 	},
 
-	// @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+	// @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 	BidScoreDialog: {
 		kind: 'modal',
 		component: BidScoreDialog,
@@ -478,7 +479,7 @@ const registry = {
 		_note: "CaseDetail `bid-score` header action, board DqTender (REQ-TND-CASE-01). Reads the case's scoring sheet (GET /api/cases/{caseId}/scoring: the formula the case names in `scoringFormula`, the values the case holds under the formula's variable names, the values the evaluator enters per bid, and the admissible bids), and posts the entered values for one bid; the server applies the formula (FormulaScorer), with price and lowestPrice read from the bids, and stores the caller's evaluation with its weightedTotal, which the Evaluation card ranks by. Computes nothing itself.",
 	},
 
-	// @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
+	// @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
 	InterimReportRecordDialog: {
 		kind: 'modal',
 		component: InterimReportRecordDialog,
@@ -486,7 +487,7 @@ const registry = {
 		_note: "CaseDetail `interim-report-record` header action (REQ-SUB-CASE-01). Reads the case's grant executions (GET /api/cases/{caseId}/grant-chain), picks the only one or lets the handler pick, and posts the report's number, period and progress to POST /api/subsidies/uitvoeringen/{id}/tussenrapportages.",
 	},
 
-	// @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
+	// @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
 	InterimReportAssessDialog: {
 		kind: 'modal',
 		component: InterimReportAssessDialog,
@@ -494,14 +495,14 @@ const registry = {
 		_note: "CaseDetail `interim-report-assess` header action (REQ-SUB-CASE-01). Lists the case's interim reports not assessed yet (GET /api/cases/{caseId}/grant-chain) and posts the assessment voldoende, with an optional approved amount, to POST /api/subsidies/tussenrapportages/{id}/beoordelen; the route stores the assessor from the session. Rejection and partial approval have no route, so they are not offered.",
 	},
 
-	// @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
+	// @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
 	GrantSettleDialog: {
 		kind: 'modal',
 		component: GrantSettleDialog,
 		propsSchema: {},
 		_note: "CaseDetail `grant-settle` header action (REQ-SUB-CASE-01). Lists the case's settlements not determined yet with the granted amount, the advances and the actual costs as stored (GET /api/cases/{caseId}/grant-chain), and posts the three figures to POST /api/subsidies/vaststellingen/{id}/vast; the server settles and proposes a draft recovery when the advances exceed the settled amount, which the dialog reports.",
 	},
-	// @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
+	// @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
 	GrantRecoverDialog: {
 		kind: 'modal',
 		component: GrantRecoverDialog,
@@ -522,21 +523,21 @@ const registry = {
 		propsSchema: {},
 		_note: "CaseDetail `record-finding` header action (decision 2026-11-30 option (b)). Reads the verdicts the case type declares (GET /api/cases/{caseId}/findings) and posts the verdict with its motivation to the same path; the finding is its own record on the case and the result is still picked at close.",
 	},
-	// @spec openspec/changes/complaints-are-a-case-type/tasks.md#2.3
+	// @spec openspec/changes/archive/2026-12-03-complaints-are-a-case-type/tasks.md#2.3
 	SessionScheduleDialog: {
 		kind: 'modal',
 		component: SessionScheduleDialog,
 		propsSchema: {},
 		_note: "CaseDetail `session-schedule` header action (complaints-are-a-case-type 2.3, REQ-CSS-2). Reads the sessions the case type declares (GET /api/cases/{caseId}/sessions, from caseType.sessions[]), takes when, where and one name per invitee role, and posts the plan to POST /api/cases/{caseId}/sessions; the server keeps the inspection floor and the invitee roles and the caller chairs the session.",
 	},
-	// @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md#requirement-the-handler-records-a-sessions-minutes-from-the-case-req-cmp-ct-06
+	// @spec openspec/specs/complaint-management/spec.md#requirement-the-handler-records-a-sessions-minutes-from-the-case-req-cmp-ct-06
 	SessionMinutesDialog: {
 		kind: 'modal',
 		component: SessionMinutesDialog,
 		propsSchema: {},
 		_note: "CaseDetail `session-minutes` header action (complaints-are-a-case-type 4.2, board DqComplaints 'Verslag vastleggen'). Reads the case's sessions (GET /api/cases/{caseId}/sessions), offers those without minutes, and posts the minutes to POST /api/cases/{caseId}/sessions/{sessionId}/minutes; the server closes the session as held and marks the case (sessionMinutesAt) so its checklist ticks the step.",
 	},
-	// @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+	// @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 	AwardProposeDialog: {
 		kind: 'modal',
 		component: AwardProposeDialog,
@@ -554,7 +555,7 @@ const registry = {
 		_note: "CaseDetail `notice-of-default-register` header action, boards DqCase and DqDeadlines. Posts to /api/notices-of-default with the case id, so the server picks the case's statutory decision term, checks the caller may change the case, and refuses a notice while the term runs (409, nothing stored). A form over the noticeOfDefault schema would store a premature notice and start no accrual.",
 	},
 
-	// @spec openspec/changes/vth-cases-run-end-to-end
+	// @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end
 	DsoForwardDialog: {
 		kind: 'modal',
 		component: DsoForwardDialog,
@@ -562,7 +563,7 @@ const registry = {
 		_note: "CaseDetail `dso-forward` header action, on a case whose source is the DSO. Posts to /api/dso/cases/{caseId}/doorsturen, where the server checks the caller may change the case, sends the forward and records it on the case history; a declared form over a schema could not send anything to the DSO.",
 	},
 
-	// @spec openspec/changes/vth-cases-run-end-to-end
+	// @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end
 	DsoCollaborationDialog: {
 		kind: 'modal',
 		component: DsoCollaborationDialog,
@@ -830,6 +831,14 @@ const registry = {
 		_note: "Named by `layoutFrom` on every `new-case` open-form action: when the handler picks a case type, the create dialog asks buildiq's `buildiq-registration-form` leaf on it (desk audience and channel) and draws the served fields first, in the administrator's order, under their section labels; fields the form does not serve keep their manifest place after them. Without buildiq, without a form for the type or with a failed read the dialog stays as the manifest built it. The hidden presets and the channel are written on save by caseCreateWithDuplicateCheck, not here.",
 	},
 
+	// The caller's own draft of that served form, offered on the create dialog (competitor-parity-2026-09 15.4).
+	// @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+	caseTypeServedDraft: {
+		kind: 'handler',
+		handler: caseTypeServedDraft,
+		_note: "Named by `draftFrom` on every `new-case` open-form action: when the handler picks a case type, the drafts buildiq answers beside the served form (only the caller's own) are read, and the newest of that form is offered with Restore and Discard, never applied by itself. Discard leaves the draft in buildiq. Shares the leaf read with caseTypeServedLayout. Without buildiq or without a draft nothing is offered.",
+	},
+
 	// --- Send digital post, the CaseDetail header action (digital-post-consumes-integriq). ---
 	// @spec openspec/specs/berichtenbox-integration/spec.md
 	BerichtenboxComposeDialog: {
@@ -978,6 +987,18 @@ const registry = {
 		component: CaseOverviewSections,
 		...PANEL_WIDGET_META,
 		_note: 'The cards a case type declares in overviewSections, on the Overview tab.',
+	},
+
+	// --- The evaluation matrix of a tender (tenders-run-on-the-tender-case-type 4.2, board DqTender). ---
+	// @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#4.2
+	'tender-evaluation-matrix': {
+		// @custom-widget-ratchet exclude the board's columns are the tender's own award criteria, one per awardCriterion record with its weight, and each cell averages the handed-in evaluations of one bid; an object-list has fixed manifest columns and lists one row per evaluation record, so it can draw neither the per-bidder rows nor criterion columns that differ per tender
+		kind: 'widget',
+		// A titled card on the Overview and in the Evaluation tab, titled from the definition.
+		chrome: 'card',
+		component: TenderEvaluationMatrix,
+		...PANEL_WIDGET_META,
+		_note: 'Board DqTender Beoordelingsmatrix: per admissible bid the average score per award criterion, the average total and the rank, over GET /api/cases/{caseId}/scoring/matrix, which averages and ranks; Enter my scores opens the Score bid dialog and the matrix is read again after.',
 	},
 
 	'case-conversations-pane': {
@@ -1134,7 +1155,7 @@ const registry = {
 	// A `component:` tab for the same reason CaseTermsTab is: no CnObjectSidebar
 	// built-in can read the case type's declaration, ask hermiq where a feature
 	// runs, run one on a document, or read the report group.
-	// @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md
+	// @spec openspec/specs/ai-features-on-the-case/spec.md
 	CaseAiFeaturesPanel: {
 		kind: 'page',
 		component: CaseAiFeaturesPanel,

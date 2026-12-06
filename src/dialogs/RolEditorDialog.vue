@@ -5,7 +5,8 @@
   Role create/edit dialog — own file per ADR-004 modal-isolation.
 -->
 <template>
-	<NcDialog
+	<CnDialog
+		width="form"
 		:open="true"
 		:name="title"
 		size="normal"
@@ -83,17 +84,18 @@
 				{{ t('dossiq', 'Save') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
-import { NcButton, NcDialog, NcSelect, NcTextField } from '@nextcloud/vue'
+import { NcButton, NcSelect, NcTextField } from '@nextcloud/vue'
 import { formEditor } from '../mixins/formEditor.js'
 
 export default {
 	name: 'RolEditorDialog',
-	components: { NcButton, NcDialog, NcSelect, NcTextField },
+	components: { NcButton, CnDialog, NcSelect, NcTextField },
 	mixins: [formEditor],
 	props: {
 		role: { type: Object, default: null },

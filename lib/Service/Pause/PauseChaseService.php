@@ -68,6 +68,7 @@ use OCA\Dossiq\Service\Timeline\CaseTimeline;
 use OCA\Dossiq\Service\Timeline\TimelineKinds;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Chasing while a case waits on somebody else (REQ-TERM-011).
@@ -136,6 +137,7 @@ class PauseChaseService implements PauseChaseServiceInterface {
 	 *
 	 * @spec openspec/specs/termijn-pause-extension/spec.md
 	 */
+	#[Override]
 	public function sweep(?DateTimeImmutable $now = null): array {
 		$done = ['chased' => 0, 'escalated' => 0];
 
@@ -163,6 +165,7 @@ class PauseChaseService implements PauseChaseServiceInterface {
 	 *
 	 * @spec openspec/specs/termijn-pause-extension/spec.md
 	 */
+	#[Override]
 	public function chaseIfDue(array $instance, ?DateTimeImmutable $now = null): bool {
 		$moment = ($now ?? new DateTimeImmutable());
 		$context = $this->contextFor(instance: $instance);
@@ -317,7 +320,7 @@ class PauseChaseService implements PauseChaseServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function recordChased(PauseStep $step): void {
 		$this->termService->updateTermijnInstance(
@@ -417,7 +420,7 @@ class PauseChaseService implements PauseChaseServiceInterface {
 	 *
 	 * @return bool True when the escalation was recorded.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function escalate(PauseStep $step): bool {
 		$reason = $step->reason;
@@ -451,7 +454,7 @@ class PauseChaseService implements PauseChaseServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function recordStep(PauseStep $step): void {
 		$this->termService->recordEvent(

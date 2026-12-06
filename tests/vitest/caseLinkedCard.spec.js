@@ -49,7 +49,7 @@ describe('the Linked side card on the case page', () => {
 			(card) => typeof card === 'object' && card.id === 'side-work-instruction',
 		)
 		expect(instruction.content.emptyText).toBe('This case type names no work instruction yet')
-		const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'nl.json'), 'utf8')).translations
+		const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'source', 'nl.json'), 'utf8')).translations
 		expect(nl['Nothing linked yet']).toBe('Nog niets gekoppeld')
 		expect(nl['This case type names no work instruction yet']).toBe('Dit zaaktype noemt nog geen werkinstructie')
 	})
@@ -71,7 +71,7 @@ describe('the Linked side card on the case page', () => {
 		for (const leaves of [linked.content.leaves, fullCase.widgets.find((widget) => widget.id === 'case-linked').content.leaves]) {
 			expect(leaves).toContainEqual({ id: 'shillinq-financial-documents-panel', noun: 'fees and payments' })
 		}
-		const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n/nl.json'), 'utf8')).translations
+		const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n/source/nl.json'), 'utf8')).translations
 		expect(nl['fees and payments']).toBe('leges en betalingen')
 	})
 

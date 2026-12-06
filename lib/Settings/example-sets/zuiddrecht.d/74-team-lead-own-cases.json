@@ -1,0 +1,269 @@
+{
+	"$comment": "The team lead's own open cases, as the department page's 'My cases' card (board LpDepartment) lists them: four environmental permits assigned to Marieke Jansen, due today, tomorrow, in three days and in sixteen days, in progress, in decision making and received. Each start date is its deadline minus the case type's 56-day term, so the computed deadline agrees with the declared one. The assignee is the demo account `marieke` (Marieke Jansen, the team lead whose page this is), which launchpad's demo seed creates: she is no cast person, and cast key `marieke` is Marieke Visser of Functioneel beheer.",
+	"objects": [
+		{
+			"key": "teamleider-kapvergunning-lindes-lindelaan",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "omgevingsvergunning"
+					}
+				},
+				"stap1": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "In behandeling"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"title": "Kapvergunning lindes Lindelaan",
+				"geometry": "{\"type\": \"Point\", \"coordinates\": [4.6655, 51.8161]}",
+				"description": "Drie lindes langs de Lindelaan staan scheef na de storm. Een bewoner vraagt ze te kappen en te vervangen.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status}}",
+				"intakeChannel": "website",
+				"confidentiality": "intern",
+				"assignee": "marieke",
+				"assignedGroup": "zuiddrecht-vergunningen",
+				"startDate": "{{date:-56}}",
+				"deadline": "{{date:0}}",
+				"receivedAt": "{{datetime:-56 09:10}}",
+				"currentStatusEnteredAt": "{{datetime:-53 10:30}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:stap1}}",
+						"enteredAt": "{{datetime:-56 09:10}}"
+					},
+					{
+						"status": "{{lookup:status}}",
+						"enteredAt": "{{datetime:-53 10:30}}"
+					}
+				],
+				"tags": [
+					"lindelaan",
+					"kap"
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{object:veld-omgevingsvergunning-locatie.id}}",
+						"name": "locatie",
+						"value": "Lindelaan 20, Zuiddrecht"
+					}
+				]
+			}
+		},
+		{
+			"key": "teamleider-uitweg-havenkade",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "omgevingsvergunning"
+					}
+				},
+				"stap1": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"stap2": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "In behandeling"
+					}
+				},
+				"status": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Besluitvorming"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"title": "Uitweg Havenkade 3",
+				"geometry": "{\"type\": \"Point\", \"coordinates\": [4.6731, 51.8124]}",
+				"description": "Een ondernemer vraagt een tweede uitweg voor zijn bedrijfspand aan de Havenkade. Het ontwerpbesluit ligt klaar.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status}}",
+				"intakeChannel": "website",
+				"confidentiality": "intern",
+				"assignee": "marieke",
+				"assignedGroup": "zuiddrecht-vergunningen",
+				"startDate": "{{date:-55}}",
+				"deadline": "{{date:1}}",
+				"receivedAt": "{{datetime:-55 09:10}}",
+				"currentStatusEnteredAt": "{{datetime:-15 14:05}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:stap1}}",
+						"enteredAt": "{{datetime:-55 09:10}}"
+					},
+					{
+						"status": "{{lookup:stap2}}",
+						"enteredAt": "{{datetime:-52 10:30}}"
+					},
+					{
+						"status": "{{lookup:status}}",
+						"enteredAt": "{{datetime:-15 14:05}}"
+					}
+				],
+				"tags": [
+					"havenkade",
+					"uitweg"
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{object:veld-omgevingsvergunning-locatie.id}}",
+						"name": "locatie",
+						"value": "Havenkade 3, Zuiddrecht"
+					}
+				]
+			}
+		},
+		{
+			"key": "teamleider-tribune-stadshaven",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "omgevingsvergunning"
+					}
+				},
+				"stap1": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "In behandeling"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"title": "Tijdelijke tribune evenement Stadshaven",
+				"geometry": "{\"type\": \"Point\", \"coordinates\": [4.6744, 51.8131]}",
+				"description": "De organisatie van het havenfestival wil een tijdelijke tribune op de kade van de Stadshaven bouwen. Het advies over constructieve veiligheid is gevraagd.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status}}",
+				"intakeChannel": "website",
+				"confidentiality": "intern",
+				"assignee": "marieke",
+				"assignedGroup": "zuiddrecht-vergunningen",
+				"startDate": "{{date:-53}}",
+				"deadline": "{{date:3}}",
+				"receivedAt": "{{datetime:-53 09:10}}",
+				"currentStatusEnteredAt": "{{datetime:-50 10:30}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:stap1}}",
+						"enteredAt": "{{datetime:-53 09:10}}"
+					},
+					{
+						"status": "{{lookup:status}}",
+						"enteredAt": "{{datetime:-50 10:30}}"
+					}
+				],
+				"tags": [
+					"stadshaven",
+					"evenement"
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{object:veld-omgevingsvergunning-locatie.id}}",
+						"name": "locatie",
+						"value": "Stadshaven, Zuiddrecht"
+					}
+				]
+			}
+		},
+		{
+			"key": "teamleider-dakkapel-kerkstraat",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "omgevingsvergunning"
+					}
+				},
+				"status": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"title": "Dakkapel Kerkstraat 12",
+				"geometry": "{\"type\": \"Point\", \"coordinates\": [4.6689, 51.8152]}",
+				"description": "Een bewoner wil een dakkapel aan de voorkant van Kerkstraat 12. De aanvraag is binnen; de tekening mist nog.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status}}",
+				"intakeChannel": "website",
+				"confidentiality": "intern",
+				"assignee": "marieke",
+				"assignedGroup": "zuiddrecht-vergunningen",
+				"startDate": "{{date:-40}}",
+				"deadline": "{{date:16}}",
+				"receivedAt": "{{datetime:-40 09:10}}",
+				"currentStatusEnteredAt": "{{datetime:-40 09:10}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status}}",
+						"enteredAt": "{{datetime:-40 09:10}}"
+					}
+				],
+				"tags": [
+					"kerkstraat",
+					"bouwen"
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{object:veld-omgevingsvergunning-locatie.id}}",
+						"name": "locatie",
+						"value": "Kerkstraat 12, Zuiddrecht"
+					}
+				]
+			}
+		}
+	]
+}

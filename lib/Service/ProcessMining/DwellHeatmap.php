@@ -164,7 +164,7 @@ final class DwellHeatmap {
 		$middle = intdiv($count, 2);
 		$median = $values[$middle];
 		if ($count % 2 === 0) {
-			$median = (($values[$middle - 1] + $values[$middle]) / 2);
+			$median = (((float)$values[$middle - 1] + (float)$values[$middle]) / 2.0);
 		}
 
 		return round($median, 1);

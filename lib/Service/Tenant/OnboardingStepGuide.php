@@ -32,6 +32,7 @@ use OCA\Dossiq\Kernel\Contracts\OnboardingStepGuideInterface;
 use OCA\Dossiq\Service\TenantOnboardingService;
 use OCP\IL10N;
 use OCP\IURLGenerator;
+use Override;
 
 /**
  * Adds `isNext`, `note` and, on the next step, `action` to each onboarding step.
@@ -72,6 +73,7 @@ class OnboardingStepGuide implements OnboardingStepGuideInterface {
 	 *
 	 * @spec openspec/specs/tenant-onboarding/spec.md#requirement-onboarding-checklist-and-progress-dashboard-req-003-a-req-003-d
 	 */
+	#[Override]
 	public function withGuidance(array $progress): array {
 		$byStep = array_column($progress['steps'], null, 'step');
 		$ordered = [];
@@ -138,7 +140,8 @@ class OnboardingStepGuide implements OnboardingStepGuideInterface {
 		}
 
 		if ($status === 'completed') {
-			$when = date_create_immutable((string)($row['completedAt'] ?? ''));
+			// IL10N::l() formats only a mutable \DateTime; anything else, an immutable one included, reads as 1 Jan 1970.
+			$when = date_create((string)($row['completedAt'] ?? ''));
 			if ((string)($row['completedAt'] ?? '') === '' || $when === false) {
 				return $this->l10n->t('Done');
 			}

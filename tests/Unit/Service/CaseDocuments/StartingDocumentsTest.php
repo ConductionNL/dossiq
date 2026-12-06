@@ -27,6 +27,8 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\CaseDocuments;
 
 use OCA\Dossiq\Service\Access\CaseRecordLookup;
+use OCA\Dossiq\Service\CaseDocuments\CaseFolderNames;
+use OCA\Dossiq\Service\CaseDocuments\HouseStyleSource;
 use OCA\Dossiq\Service\CaseDocuments\StartingDocuments;
 use OCA\Dossiq\Service\CaseDocumentsService;
 use OCA\Dossiq\Service\CaseTypeResolver;
@@ -38,6 +40,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\Dossiq\Service\CaseDocuments\StartingDocuments
  * @uses   \OCA\Dossiq\Service\Support\LanguageMapText
+ * @uses   \OCA\Dossiq\Service\CaseDocuments\StartingDocumentStyler
  */
 class StartingDocumentsTest extends TestCase {
 
@@ -65,9 +68,35 @@ class StartingDocumentsTest extends TestCase {
 	 */
 	private array $onCase = [];
 
+	/**
+	 * The file names in the case's folder, null when the folder cannot be listed.
+	 *
+	 * @var list<string>|null
+	 */
+	private ?array $inFolder = [];
+
+	/**
+	 * How often the whole dossier was read.
+	 *
+	 * @var integer
+	 */
+	private int $dossierReads = 0;
+
+	/**
+	 * The house style, null while starting documents do not follow it.
+	 *
+	 * @var array{name: string, primary: string, logo: string}|null
+	 */
+	private ?array $house = null;
+
 	protected function setUp(): void {
 		$this->documents = $this->createMock(CaseDocumentsService::class);
-		$this->documents->method('getDossierForCase')->willReturnCallback(fn (): array => ['informatieobjecten' => $this->onCase]);
+		$this->documents->method('getDossierForCase')->willReturnCallback(
+			function (): array {
+				$this->dossierReads++;
+				return ['informatieobjecten' => $this->onCase];
+			}
+		);
 		$this->documents->method('uploadDocument')->willReturnCallback(
 			function (string $caseId, string $fileName, string $content, array $metadata): array {
 				$this->uploads[] = ['caseId' => $caseId, 'fileName' => $fileName, 'content' => $content, 'metadata' => $metadata];
@@ -105,7 +134,21 @@ class StartingDocumentsTest extends TestCase {
 		$l10n = $this->createMock(IFactory::class);
 		$l10n->method('findLanguage')->willReturn('nl');
 
-		return new StartingDocuments(cases: $cases, caseTypes: $caseTypes, resolver: $resolver, documents: $this->documents, l10nFactory: $l10n);
+		$folderNames = $this->createMock(originalClassName: CaseFolderNames::class);
+		$folderNames->method('namesOf')->willReturnCallback(fn (): ?array => $this->inFolder);
+
+		$houseStyle = $this->createMock(originalClassName: HouseStyleSource::class);
+		$houseStyle->method('current')->willReturnCallback(fn (): ?array => $this->house);
+
+		return new StartingDocuments(
+			cases: $cases,
+			caseTypes: $caseTypes,
+			resolver: $resolver,
+			documents: $this->documents,
+			l10nFactory: $l10n,
+			folderNames: $folderNames,
+			houseStyle: $houseStyle
+		);
 	}//end service()
 
 	/**
@@ -161,12 +204,29 @@ class StartingDocumentsTest extends TestCase {
 	}//end testMakingOneFilesTheStartingFileOnTheCaseUnderItsType()
 
 	public function testASecondOneIsNumberedRatherThanWrittenOverTheFirst(): void {
-		$this->onCase = [['fileName' => 'Collegeadvies 2026-0042.docx'], ['fileName' => 'collegeadvies 2026-0042 (2).docx']];
+		$this->inFolder = ['Collegeadvies 2026-0042.docx', 'collegeadvies 2026-0042 (2).docx'];
 
 		$this->service(types: [self::advice()])->file(caseId: self::CASE_ID, documentTypeId: self::ADVICE);
 
 		self::assertSame('Collegeadvies 2026-0042 (3).docx', $this->uploads[0]['fileName']);
+		// The names come from the case's folder; the whole dossier is not read for them.
+		self::assertSame(expected: 0, actual: $this->dossierReads);
 	}//end testASecondOneIsNumberedRatherThanWrittenOverTheFirst()
+
+	/**
+	 * A folder that cannot be listed is not read as an empty one: the dossier's names count.
+	 *
+	 * @return void
+	 */
+	public function testAFolderThatCannotBeListedFallsBackToTheDossier(): void {
+		$this->inFolder = null;
+		$this->onCase = [['fileName' => 'Collegeadvies 2026-0042.docx']];
+
+		$this->service(types: [self::advice()])->file(caseId: self::CASE_ID, documentTypeId: self::ADVICE);
+
+		self::assertSame(expected: 'Collegeadvies 2026-0042 (2).docx', actual: $this->uploads[0]['fileName']);
+		self::assertSame(expected: 1, actual: $this->dossierReads);
+	}//end testAFolderThatCannotBeListedFallsBackToTheDossier()
 
 	public function testATypeTheCaseTypeDoesNotOfferIsNotFiled(): void {
 		$service = $this->service(types: [self::advice()]);
@@ -185,4 +245,26 @@ class StartingDocumentsTest extends TestCase {
 		self::assertSame(self::SHIPPED, $advice[0]['startingFile']);
 		self::assertFileExists(__DIR__ . '/../../../../lib/Settings/' . self::SHIPPED);
 	}//end testTheBesluitvormingPackageOffersTheCollegeadviesOnCollegeBesluit()
+	public function testASwitchedOnHouseStyleRestylesTheCopyTheTypeDeclares(): void {
+		$this->house = ['name' => 'Gemeente Baarn', 'primary' => '1A7ABF', 'logo' => ''];
+		$advice = self::advice() + ['startingFileStyle' => ['organisation' => 'Gemeente Zuiddrecht', 'colours' => ['3669A5' => 'primary']]];
+
+		$this->service(types: [$advice])->file(caseId: self::CASE_ID, documentTypeId: self::ADVICE);
+
+		$shipped = (string)file_get_contents(__DIR__ . '/../../../../lib/Settings/' . self::SHIPPED);
+		self::assertNotSame($shipped, $this->uploads[0]['content']);
+		self::assertSame('PK', substr($this->uploads[0]['content'], 0, 2));
+	}//end testASwitchedOnHouseStyleRestylesTheCopyTheTypeDeclares()
+
+	public function testWithoutTheSwitchOrADeclarationTheCopyIsTheShippedFile(): void {
+		$shipped = (string)file_get_contents(__DIR__ . '/../../../../lib/Settings/' . self::SHIPPED);
+		$declared = self::advice() + ['startingFileStyle' => ['organisation' => 'Gemeente Zuiddrecht']];
+
+		$this->service(types: [$declared])->file(caseId: self::CASE_ID, documentTypeId: self::ADVICE);
+		$this->house = ['name' => 'Gemeente Baarn', 'primary' => '1A7ABF', 'logo' => ''];
+		$this->service(types: [self::advice()])->file(caseId: self::CASE_ID, documentTypeId: self::ADVICE);
+
+		self::assertSame($shipped, $this->uploads[0]['content']);
+		self::assertSame($shipped, $this->uploads[1]['content']);
+	}//end testWithoutTheSwitchOrADeclarationTheCopyIsTheShippedFile()
 }//end class

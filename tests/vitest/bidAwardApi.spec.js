@@ -6,7 +6,7 @@
  * case's route and normalised, a bid transition goes to OpenRegister's
  * transition endpoint, and a refusal keeps the server's own words.
  *
- * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+ * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
  */
 
 import { beforeEach, describe, expect, it, vi } from 'vitest'

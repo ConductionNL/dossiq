@@ -9,8 +9,10 @@
  * `AdminSettings` provides the installed packages that declare one as the
  * initial state `packageAdminTabs` (PackageAdminTabs::installed(), read from
  * the shipped-set ledger), `AdminRoot.vue` adds one tab per entry, and
- * `PackageAdminTab.vue` draws one section per declared list
- * (`section-package-<id>-<list>`) with one row per installed item
+ * `PackageAdminTab.vue` draws one card "Installed by <package> <version>"
+ * (board DqVthSettings, last card) with a row per declared list
+ * (`section-package-<id>-<list>`: count and state); its Open button
+ * (`package-open-<list>`) unfolds one row per installed item
  * (`package-item-<list>`).
  *
  * THE EXPECTATIONS COME FROM THE PACKAGE, NOT FROM THIS FILE: the six case
@@ -109,13 +111,19 @@ async function providedPackageTabs(page: Page): Promise<any[]> {
 }
 
 /**
- * The rows of one list on a package tab: each label and the state it shows.
+ * The items of one list on a package tab, unfolded through its Open button:
+ * each label and the state it shows.
  *
  * @param tab  The package tab.
  * @param list The list name.
  * @return The rows.
  */
 async function rowsOf(tab: Locator, list: string): Promise<Array<{ label: string; status: string; href: string }>> {
+	const open = tab.getByTestId(`package-open-${list}`)
+	if ((await open.count()) > 0 && (await open.getAttribute('aria-expanded')) !== 'true') {
+		await open.click()
+		await expect(open).toHaveAttribute('aria-expanded', 'true')
+	}
 	return tab.locator(`[data-testid="package-item-${list}"]`).evaluateAll((items) =>
 		items.map((item) => {
 			const label = item.querySelector(':scope > a, :scope > span:not(.dq-package-tab__status)')
@@ -141,7 +149,7 @@ test.describe('A package shows its configuration on its own admin tab', () => {
 		await api?.dispose()
 	})
 
-	// @e2e openspec/changes/vth-cases-run-end-to-end/specs/vth-admin-settings/spec.md#scenario-the-vth-tab-lists-what-the-package-installed
+	// @e2e openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end/specs/vth-admin-settings/spec.md#scenario-the-vth-tab-lists-what-the-package-installed
 	test('the VTH tab lists what the package installed', async ({ page }) => {
 		const vth = await catalogueEntry('vth')
 		test.skip(!vth?.installed, 'the vth package is not installed on this instance')
@@ -160,9 +168,21 @@ test.describe('A package shows its configuration on its own admin tab', () => {
 
 		const tab = page.getByTestId('package-tab-vth')
 		await expect(tab).toBeVisible({ timeout: PAGE_LOAD_MS })
+		await expect(tab.locator('[id="section-package-vth"]'), 'one card for what the package installed').toBeVisible()
 		for (const list of MANIFEST.adminTab.lists as string[]) {
-			await expect(tab.locator(`[id="section-package-vth-${list}"]`), `the ${list} section`).toBeVisible()
+			await expect(tab.locator(`[id="section-package-vth-${list}"]`), `the ${list} row`).toBeVisible()
 		}
+		const countOf = async (list: string): Promise<string> =>
+			((await tab.locator(`[id="section-package-vth-${list}"] td`).nth(1).textContent()) ?? '').trim()
+		expect(await countOf('caseTypes'), 'the case types row counts them').toBe(String(CASE_TYPE_TITLES.length))
+		expect(await countOf('flows'), 'the flows row counts them').toBe(String(FLOWS.length))
+		expect(await countOf('checklists'), 'the checklists row counts them').toBe(String(CHECKLIST_TITLES.length))
+		const published = FLOWS.filter((flow) => flow.status === 'published').length
+		const drafts = FLOWS.filter((flow) => flow.status === 'draft').length
+		await expect(
+			tab.locator('[id="section-package-vth-flows"] td').nth(2),
+			'the flows row says how many are published and how many are drafts',
+		).toHaveText(`${published} published · ${drafts} ${drafts === 1 ? 'draft' : 'drafts'}`)
 
 		const caseTypes = await rowsOf(tab, 'caseTypes')
 		expect(caseTypes.map((row) => row.label).sort(), 'the six case types').toEqual([...CASE_TYPE_TITLES].sort())
@@ -188,7 +208,7 @@ test.describe('A package shows its configuration on its own admin tab', () => {
 		await expect(page.locator('[id="section-intake-activities"]')).toBeVisible()
 	})
 
-	// @e2e openspec/changes/vth-cases-run-end-to-end/specs/vth-admin-settings/spec.md#scenario-an-uninstalled-package-has-no-tab
+	// @e2e openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end/specs/vth-admin-settings/spec.md#scenario-an-uninstalled-package-has-no-tab
 	test('an uninstalled package has no tab', async ({ page }) => {
 		const subsidie = await catalogueEntry('subsidie')
 		expect(subsidie, 'the catalogue lists the subsidie package').toBeTruthy()

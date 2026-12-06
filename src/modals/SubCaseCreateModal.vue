@@ -2,7 +2,7 @@
   SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
   SPDX-License-Identifier: EUPL-1.2
 
-  Sub-case create modal — isolated NcDialog-wrapped form per
+  Sub-case create modal — isolated CnDialog-wrapped form per
   ADR-004 (modal isolation). Consumes the sub-case store for parent-case
   validation and the OpenRegister object store to persist the new case
   with parentCase set.
@@ -17,7 +17,8 @@
   @spec openspec/changes/archive/2026-06-13-deelzaak-support/tasks.md#T09
 -->
 <template>
-	<NcDialog
+	<CnDialog
+		width="form"
 		:name="dialogTitle"
 		:open="true"
 		size="normal"
@@ -145,15 +146,15 @@
 				{{ t('dossiq', 'Create sub-case') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { getCurrentUser } from '@nextcloud/auth'
 import { emit } from '@nextcloud/event-bus'
 import {
 	NcButton,
-	NcDialog,
 	NcEmptyContent,
 	NcLoadingIcon,
 	NcSelect,
@@ -442,7 +443,7 @@ export default {
 	name: 'SubCaseCreateModal',
 	components: {
 		NcButton,
-		NcDialog,
+		CnDialog,
 		NcEmptyContent,
 		NcLoadingIcon,
 		NcSelect,
@@ -464,13 +465,19 @@ export default {
 			type: Object,
 			default: null,
 		},
+
+		/** A title the form starts with, such as 'Consensusoverleg' when the matrix plans one. Empty: the handler types it. */
+		defaultTitle: {
+			type: String,
+			default: '',
+		},
 	},
 
 	emits: ['created', 'close'],
 	data() {
 		return {
 			form: {
-				title: '',
+				title: this.defaultTitle,
 				description: '',
 				caseType: null,
 			},
@@ -547,6 +554,22 @@ export default {
 					|| allowedSet.has(String(ct.slug))
 					|| allowedSet.has(String(ct.uuid)),
 			)
+		},
+	},
+
+	watch: {
+		/**
+		 * When the parent allows exactly one sub-case type, it is chosen already.
+		 *
+		 * @param {Array<object>} types The allowed case types.
+		 *
+		 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#4.2
+		 */
+		availableCaseTypes(types) {
+			if (types.length === 1 && !this.selectedCaseType) {
+				this.selectedCaseType = types[0]
+				this.onCaseTypeSelected(types[0])
+			}
 		},
 	},
 

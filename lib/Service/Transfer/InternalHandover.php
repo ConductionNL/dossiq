@@ -148,7 +148,7 @@ class InternalHandover {
 	 *
 	 * @spec openspec/specs/case-management/spec.md#requirement-a-case-is-handed-to-another-team-as-a-recorded-act-req-hand-01
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function initiate(
 		string $caseId,
@@ -200,7 +200,7 @@ class InternalHandover {
 	 * @return array<string, mixed> The trailing fields of the record.
 	 *
 	 * @spec openspec/specs/case-management/spec.md#requirement-a-case-is-handed-to-another-team-as-a-recorded-act-req-hand-01
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	private function recordAct(string $reason, bool $doorzending, string $initiatedBy, array $emptied): array {
 		$now = (new DateTimeImmutable())->format('c');
@@ -563,7 +563,7 @@ class InternalHandover {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function settleCase(array $transfer, string $status): void {
 		$caseId = trim((string)($transfer['caseId'] ?? ''));

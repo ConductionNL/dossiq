@@ -11,7 +11,7 @@
   - @visual exclude Admin-only read-only envelope inspector opened from StufAuditLog; it renders StUF SOAP envelope rows fetched from /api/stuf/messages, which only exist after real outbound/inbound traffic against a seeded zaaksysteem. Without that traffic the dialog is never reachable, so a screenshot baseline would capture nothing meaningful. Covered by the env-gated live-e2e job; the cell formatting (pretty) is unit-testable JS, not a stable pixel surface.
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('dossiq', 'StUF envelope')"
 		:open="!!row"
 		size="large"
@@ -55,15 +55,15 @@
 				pretty(row.fout)
 			}}</pre>
 		</div>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcDialog } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
 
 export default {
 	name: 'StufEnvelopeDialog',
-	components: { NcDialog },
+	components: { CnDialog },
 	props: {
 		row: { type: Object, required: true },
 	},

@@ -30,7 +30,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#requirement-the-provider-and-the-place-are-read-from-hermiq-never-set-in-dossiq-req-aic-02
+ * @spec openspec/specs/ai-features-on-the-case/spec.md#requirement-the-provider-and-the-place-are-read-from-hermiq-never-set-in-dossiq-req-aic-02
  */
 
 declare(strict_types=1);
@@ -46,11 +46,12 @@ use OCP\IAppConfig;
 use OCP\IURLGenerator;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Reads hermiq's AI-feature register, prompt library and report grouping.
  *
- * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md
+ * @spec openspec/specs/ai-features-on-the-case/spec.md
  */
 class HermiqAiFeatureClient implements HermiqAiFeatureClientInterface {
 
@@ -115,7 +116,7 @@ class HermiqAiFeatureClient implements HermiqAiFeatureClientInterface {
 	 *
 	 * @return bool True when hermiq is available.
 	 *
-	 * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#scenario-without-hermiq-the-features-read-unavailable-rather-than-local
+	 * @spec openspec/specs/ai-features-on-the-case/spec.md#scenario-without-hermiq-the-features-read-unavailable-rather-than-local
 	 */
 	public function isAvailable(): bool {
 		return $this->appManager->isEnabledForUser('hermiq');
@@ -132,8 +133,9 @@ class HermiqAiFeatureClient implements HermiqAiFeatureClientInterface {
 	 *
 	 * @return array<string, array<string, mixed>> The rows, by feature slug.
 	 *
-	 * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#scenario-the-case-type-screen-shows-where-each-feature-runs
+	 * @spec openspec/specs/ai-features-on-the-case/spec.md#scenario-the-case-type-screen-shows-where-each-feature-runs
 	 */
+	#[Override]
 	public function featureResidency(): array {
 		if ($this->isAvailable() === false) {
 			return [];
@@ -189,8 +191,9 @@ class HermiqAiFeatureClient implements HermiqAiFeatureClientInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The prompts.
 	 *
-	 * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#scenario-the-prompts-offered-on-a-case-come-from-hermiq
+	 * @spec openspec/specs/ai-features-on-the-case/spec.md#scenario-the-prompts-offered-on-a-case-come-from-hermiq
 	 */
+	#[Override]
 	public function prompts(string $scope): array {
 		if ($this->isAvailable() === false) {
 			return [];
@@ -231,7 +234,7 @@ class HermiqAiFeatureClient implements HermiqAiFeatureClientInterface {
 	 *
 	 * @throws HermiqAssistantException When hermiq is absent, misconfigured or refuses.
 	 *
-	 * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#scenario-two-hundred-reports-read-as-one-item-with-a-count
+	 * @spec openspec/specs/ai-features-on-the-case/spec.md#scenario-two-hundred-reports-read-as-one-item-with-a-count
 	 */
 	public function groupFor(
 		string $reportId,
@@ -264,7 +267,7 @@ class HermiqAiFeatureClient implements HermiqAiFeatureClientInterface {
 	 *
 	 * @throws HermiqAssistantException When hermiq is absent, unreachable or refuses.
 	 *
-	 * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#scenario-the-near-duplicates-are-visible-beside-the-group
+	 * @spec openspec/specs/ai-features-on-the-case/spec.md#scenario-the-near-duplicates-are-visible-beside-the-group
 	 */
 	public function group(string $groupId): array {
 		return $this->get(path: self::GROUP_PATH . rawurlencode($groupId));

@@ -35,7 +35,7 @@ test.describe('Retired: automatic-actions settings page (C2)', () => {
 	// inline type. They migrate to OpenRegister flows via
 	// `occ dossiq:actions:migrate-to-flows`.
 	//
-	// @e2e openspec/changes/page-topology-cleanup/specs/automatic-actions-surface/spec.md#the-pages-are-gone
+	// @e2e openspec/specs/automatic-actions-surface/spec.md#the-pages-are-gone
 	//
 	// 🔴 IT CITED A PROPOSAL AND NO REQUIREMENT, AND IT NAMES THE SCENARIO
 	// NOW. `proposal.md` states why a change is being made; it declares no
@@ -100,7 +100,7 @@ test.describe('Retired: besluitvorming agenda pages (D1)', () => {
 	// decidiq owns agenda-building and meetings, and surfaces them on a case
 	// through the `decidesk-decisions` integration leaf.
 	//
-	// @e2e openspec/changes/page-topology-cleanup/specs/decision-making-surface/spec.md#procest-hosts-no-decision-making-pages
+	// @e2e openspec/specs/decision-making-surface/spec.md#procest-hosts-no-decision-making-pages
 	//
 	// 🔴 IT CITED A PROPOSAL AND NO REQUIREMENT. Same repair as the C2 test
 	// above, and the same limit: gate-19 parses `openspec/specs/**` only, so
@@ -143,7 +143,7 @@ test.describe('Retired: besluitvorming agenda pages (D1)', () => {
 		await expect(page.locator('body')).not.toContainText('Internal Server Error')
 	})
 
-	// @e2e openspec/changes/page-topology-cleanup/specs/decision-making-surface/spec.md#procest-hosts-no-decision-making-pages
+	// @e2e openspec/specs/decision-making-surface/spec.md#procest-hosts-no-decision-making-pages
 	//
 	// The scenario's SECOND clause, "no `/besluitvorming/vergaderingen/:id`
 	// page exists". Cited here as well as above because the scenario names

@@ -21,7 +21,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/changes/enforcement-intervention-from-the-case/specs/enforcement-lhs/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use OCP\AppFramework\Http;
  * Reads one stored decision table: its inputs, its outcomes and its answer.
  *
  * @spec openspec/changes/enforcement-intervention-from-the-case/specs/enforcement-lhs/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class AdviceTable {
 
@@ -61,7 +61,7 @@ final class AdviceTable {
 	 * @return list<array{name: string, type: string, options: list<string>}>
 	 *
 	 * @spec openspec/changes/enforcement-intervention-from-the-case/specs/enforcement-lhs/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function offeredInputs(): array {
 		$rules = $this->listOf(value: ($this->table['rules'] ?? null));
@@ -93,7 +93,7 @@ final class AdviceTable {
 	 * @return list<string>
 	 *
 	 * @spec openspec/changes/enforcement-intervention-from-the-case/specs/enforcement-lhs/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function outcomes(): array {
 		return $this->entries(
@@ -149,7 +149,7 @@ final class AdviceTable {
 	 * @throws DecisionAdviceRefusal When the table declares no input, or an input has no value.
 	 *
 	 * @spec openspec/changes/enforcement-intervention-from-the-case/specs/enforcement-lhs/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function declaredValues(array $inputs): array {
 		$names = $this->names(definitions: ($this->table['inputs'] ?? []));
@@ -213,7 +213,7 @@ final class AdviceTable {
 	 * @throws DecisionAdviceRefusal When that output has no value.
 	 *
 	 * @spec openspec/changes/enforcement-intervention-from-the-case/specs/enforcement-lhs/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function recommendation(array $outputs): string {
 		$first = ($this->names(definitions: ($this->table['outputs'] ?? []))[0] ?? (string)array_key_first($outputs));

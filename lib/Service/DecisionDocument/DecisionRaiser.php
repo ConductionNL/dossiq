@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -37,7 +37,7 @@ use RuntimeException;
  * Raises the decision on a case in the decision app.
  *
  * @spec openspec/changes/dossiq-decisions-to-decidiq/specs/dossiq-decisions-to-decidiq/spec.md#requirement-req-ddtd-001-no-local-decision-authoring
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class DecisionRaiser {
 
@@ -49,7 +49,7 @@ final class DecisionRaiser {
 	 * @param ContractDecisionDelegationService|null $decisionDelegation Raises the decision in decidiq;
 	 *                                                                   without it nothing is raised (fail closed).
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
@@ -72,7 +72,7 @@ final class DecisionRaiser {
 	 * @throws RuntimeException When the decision cannot be raised.
 	 *
 	 * @spec openspec/changes/dossiq-decisions-to-decidiq/specs/dossiq-decisions-to-decidiq/spec.md#requirement-req-ddtd-001-no-local-decision-authoring
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function raise(DisclosureDecisionSubject $subject, string $actorId): string {
 		$caseId = $subject->caseId;
@@ -100,7 +100,7 @@ final class DecisionRaiser {
 	 * @return array<string, mixed> The subject.
 	 *
 	 * @spec openspec/changes/dossiq-decisions-to-decidiq/specs/dossiq-decisions-to-decidiq/spec.md#requirement-req-ddtd-001-no-local-decision-authoring
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function decisionSubject(DisclosureDecisionSubject $subject): array {
 		return [

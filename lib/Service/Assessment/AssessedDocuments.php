@@ -34,6 +34,7 @@ use OCA\Dossiq\Kernel\Contracts\AssessedDocumentsInterface;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\Dossiq\Service\DisclosureDocumentAssessmentService;
+use Override;
 
 /**
  * Lists every document under review on a case with its assessment.
@@ -87,6 +88,7 @@ class AssessedDocuments implements AssessedDocumentsInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-answers-every-document-with-its-assessment-req-das-004
 	 */
+	#[Override]
 	public function forCase(string $caseId): array {
 		$waiting = array_fill_keys(array_column($this->outstanding->forCase(caseId: $caseId)['documents'], 'id'), true);
 		$readable = $this->readableAssessments(caseId: $caseId);

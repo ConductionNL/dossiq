@@ -57,6 +57,7 @@ use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use OCP\IL10N;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Reads the admissibility declaration, and ends the case on an inadmissible verdict.
@@ -156,7 +157,7 @@ class AdmissibilityJudgement implements AdmissibilityJudgementInterface {
 	 *
 	 * @spec openspec/specs/besluitvorming-leaf/spec.md#requirement-an-inadmissible-verdict-ends-the-case-at-intake-req-dec-02
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function declarationFor(array $caseType): array {
 		$declared = (new StoredArray())->from(value: ($caseType[self::DECLARATION] ?? null));
@@ -263,6 +264,7 @@ class AdmissibilityJudgement implements AdmissibilityJudgementInterface {
 	 *
 	 * @spec openspec/specs/besluitvorming-leaf/spec.md#requirement-an-inadmissible-verdict-ends-the-case-at-intake-req-dec-02
 	 */
+	#[Override]
 	public function judge(string $caseId, string $verdict, string $reason, string $judgedBy): array {
 		$verdict = trim($verdict);
 		$reason = trim($reason);

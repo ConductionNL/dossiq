@@ -45,6 +45,7 @@ use OCA\Dossiq\Kernel\Contracts\TriageSleepInterface;
 use OCA\Dossiq\Service\CaseDateNormaliser;
 use OCA\Dossiq\Service\Email\IntakeLog;
 use OCP\AppFramework\Utility\ITimeFactory;
+use Override;
 
 /**
  * Putting a triage item to sleep until a date, and waking it.
@@ -118,6 +119,7 @@ class TriageSleep implements TriageSleepInterface {
 	 *
 	 * @spec openspec/specs/kcc-routing/spec.md
 	 */
+	#[Override]
 	public function sleep(string $entryId, string $until, string $reason, string $actorId): array {
 		$why = $this->requiredReason(reason: $reason);
 		$wakeDate = $this->futureWakeDate(until: $until);
@@ -260,6 +262,7 @@ class TriageSleep implements TriageSleepInterface {
 	 *
 	 * @spec openspec/specs/kcc-routing/spec.md
 	 */
+	#[Override]
 	public function awake(array $queue): array {
 		$awake = [];
 		foreach ($queue as $entry) {
@@ -282,6 +285,7 @@ class TriageSleep implements TriageSleepInterface {
 	 *
 	 * @spec openspec/specs/kcc-routing/spec.md
 	 */
+	#[Override]
 	public function wakeDue(): array {
 		$woken = [];
 		foreach ($this->sleeping() as $entry) {

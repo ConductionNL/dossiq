@@ -68,7 +68,7 @@ class ActionHandlerRegistry {
 		RaiseDecisionHandler $raiseDecision,
 		?WriteObjectHandler $writeObject=null,
 	) {
-		$this->handlers = [
+		$handlers = [
 			'createTask' => $createTask,
 			'createSubCase' => $createSubCase,
 			'besluitvormingPublish' => $decisionPublish,
@@ -81,7 +81,7 @@ class ActionHandlerRegistry {
 			// handler fails by name instead of the action being unknown.
 			'writeObject' => $writeObject,
 		];
-		$this->handlers = array_filter($this->handlers, static fn (?ActionHandlerInterface $handler): bool => $handler !== null);
+		$this->handlers = array_filter($handlers, static fn (?ActionHandlerInterface $handler): bool => $handler !== null);
 	}//end __construct()
 
 	/**

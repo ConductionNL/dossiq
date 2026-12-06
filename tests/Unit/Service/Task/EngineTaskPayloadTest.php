@@ -13,7 +13,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -123,4 +123,22 @@ class EngineTaskPayloadTest extends TestCase {
 			$this->assertArrayNotHasKey(key: 'checklist', array: $payload->build(task: ['checklist' => $unusable], caseId: ''));
 		}
 	}//end testDecodesAUsableChecklistAndDropsTheRest()
+	/**
+	 * An advice task's kind, performer type and requester reach the engine.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/advice-onto-task/design.md
+	 */
+	public function testCopiesTheKindPerformerTypeAndRequester(): void {
+		$sent = (new EngineTaskPayload())->build(
+			task: ['kind' => 'advice', 'performerType' => ' external ', 'requester' => 'jan'],
+			caseId: 'case-1'
+		);
+
+		$this->assertSame(expected: 'advice', actual: $sent['kind']);
+		$this->assertSame(expected: 'external', actual: $sent['performerType']);
+		$this->assertSame(expected: 'jan', actual: $sent['requester']);
+		$this->assertArrayNotHasKey(key: 'kind', array: (new EngineTaskPayload())->build(task: ['title' => 'x'], caseId: ''));
+	}//end testCopiesTheKindPerformerTypeAndRequester()
 }//end class

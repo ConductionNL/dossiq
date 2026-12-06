@@ -40,6 +40,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff;
 
 /**
  * Pins every collaborator call of execute(), the answer, and for which user each check runs.
@@ -51,6 +52,8 @@ use RuntimeException;
  * @covers \OCA\Dossiq\Service\Transitions\TransitionStep
  */
 class StatusTransitionExecuteGoldenTest extends TestCase {
+
+	use \OCA\Dossiq\Tests\Support\MovesThroughFakeOpenRegister;
 	use MatchesGoldenFiles;
 
 	private const ACTING = 'uid-anna';
@@ -183,7 +186,7 @@ class StatusTransitionExecuteGoldenTest extends TestCase {
 		$this->record($ledger, CaseMoveLedger::class, 'dispatch', static fn (): array => $world['dispatched']);
 		$this->record($ledger, CaseMoveLedger::class, 'writeBack', static fn (array $a): array => ($a['record'] + ['dispatchedActions' => $a['dispatched']]));
 
-		return new StatusTransitionService(
+		return $this->fakeOpenRegister()->bindTo(new StatusTransitionService(
 			templateLoader: $loader,
 			guardRegistry: $guards,
 			authorizer: $authorizer,
@@ -193,7 +196,8 @@ class StatusTransitionExecuteGoldenTest extends TestCase {
 			processOwnedStatus: $this->createMock(ProcessOwnedStatusRule::class),
 			declarations: $declarations,
 			ledger: $ledger,
-		);
+			openRegister: new OpenRegisterMoveHandoff(moves: $this->fakeOpenRegister(), notes: $this->fakeOpenRegister()->notes),
+		));
 	}//end engine()
 
 	/**

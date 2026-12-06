@@ -50,7 +50,7 @@ class PublicationTargetTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testTheOptionsNameThisRegisterAndSchema(): void {
 		$target = new PublicationTarget(register: 'publication', schema: 'document');

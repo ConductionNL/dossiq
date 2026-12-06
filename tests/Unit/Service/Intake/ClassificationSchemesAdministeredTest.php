@@ -63,8 +63,8 @@ class ClassificationSchemesAdministeredTest extends TestCase {
 	 * @return void
 	 */
 	public function testASettingThatIsNoObjectAddsNothing(): void {
-		self::assertSame(ClassificationSchemes::SHIPPED, $this->schemes(stored: 'not json')->schemes());
-		self::assertSame(ClassificationSchemes::SHIPPED, $this->schemes(stored: '"text"')->schemes());
+		self::assertSame(ClassificationSchemes::shipped(), $this->schemes(stored: 'not json')->schemes());
+		self::assertSame(ClassificationSchemes::shipped(), $this->schemes(stored: '"text"')->schemes());
 	}//end testASettingThatIsNoObjectAddsNothing()
 
 	/**
@@ -85,7 +85,7 @@ class ClassificationSchemesAdministeredTest extends TestCase {
 		);
 
 		self::assertSame(
-			ClassificationSchemes::SHIPPED + ['zone' => ['noord', 'zuid'], 'flat' => []],
+			ClassificationSchemes::shipped() + ['zone' => ['noord', 'zuid'], 'flat' => []],
 			$schemes->schemes()
 		);
 		self::assertTrue($schemes->allows(scheme: 'zone', value: ' zuid '));

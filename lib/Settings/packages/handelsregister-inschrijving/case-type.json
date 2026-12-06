@@ -33,6 +33,7 @@
       "remedy": {
         "enabled": true,
         "kind": "bezwaar",
+        "onExpiry": ["archiveDecision"],
         "termDays": 42,
         "body": "de Kamer van Koophandel",
         "caseType": "b3c1a000-0000-4000-a000-00000000be2a",
@@ -141,6 +142,7 @@
           "id": "refuse",
           "label": "Weigeren (Hrb 5)",
           "to": "c566f475-228d-5e06-9376-777e5d6eab2e",
+          "variant": "error-outline",
           "reason": {
             "label": "Grond voor weigering",
             "required": true
@@ -198,6 +200,7 @@
       "remedy": {
         "enabled": true,
         "kind": "bezwaar",
+        "onExpiry": ["archiveDecision"],
         "termDays": 42,
         "body": "de Kamer van Koophandel",
         "caseType": "b3c1a000-0000-4000-a000-00000000be2a",
@@ -234,6 +237,7 @@
           "id": "refuse",
           "label": "Weigeren (Hrb 5)",
           "to": "cb1c8a85-c51f-535b-ad6c-4245702cf61e",
+          "variant": "error-outline",
           "reason": {
             "label": "Grond voor weigering",
             "required": true
@@ -291,6 +295,7 @@
       "remedy": {
         "enabled": true,
         "kind": "bezwaar",
+        "onExpiry": ["archiveDecision"],
         "termDays": 42,
         "body": "de Kamer van Koophandel",
         "caseType": "b3c1a000-0000-4000-a000-00000000be2a",
@@ -313,6 +318,7 @@
           "id": "refuse",
           "label": "Weigeren (Hrb 5)",
           "to": "c432b0c1-670e-5b3d-b8a2-722cbbe35a39",
+          "variant": "error-outline",
           "reason": {
             "label": "Grond voor weigering",
             "required": true
@@ -370,6 +376,7 @@
       "remedy": {
         "enabled": true,
         "kind": "bezwaar",
+        "onExpiry": ["archiveDecision"],
         "termDays": 42,
         "body": "de Kamer van Koophandel",
         "caseType": "b3c1a000-0000-4000-a000-00000000be2a",
@@ -392,6 +399,7 @@
           "id": "refuse",
           "label": "Weigeren (Hrb 5)",
           "to": "49b08aa4-adb1-53c5-b563-5f0113393970",
+          "variant": "error-outline",
           "reason": {
             "label": "Grond voor weigering",
             "required": true
@@ -449,6 +457,7 @@
       "remedy": {
         "enabled": true,
         "kind": "bezwaar",
+        "onExpiry": ["archiveDecision"],
         "termDays": 42,
         "body": "de Kamer van Koophandel",
         "caseType": "b3c1a000-0000-4000-a000-00000000be2a",
@@ -471,6 +480,7 @@
           "id": "refuse",
           "label": "Weigeren (Hrb 5)",
           "to": "a8523769-ec17-510b-9956-d0ae9211b099",
+          "variant": "error-outline",
           "reason": {
             "label": "Grond voor weigering",
             "required": true

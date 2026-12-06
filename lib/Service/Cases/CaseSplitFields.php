@@ -22,7 +22,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
  * @spec openspec/specs/case-management/spec.md#requirement-a-split-divides-a-case-rather-than-duplicating-it-req-cm-50
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use DateTimeImmutable;
 /**
  * The fields a split writes onto the second case and onto the original.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class CaseSplitFields {
 
@@ -47,7 +47,7 @@ final class CaseSplitFields {
 	 *
 	 * @return array<string, string> The fields.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function secondCase(array $source, string $title, string $sourceId): array {
 		$title = trim($title);
@@ -79,7 +79,7 @@ final class CaseSplitFields {
 	 *
 	 * @return string The encoded relations.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function relationBack(string $sourceId, string $actor): string {
 		$relation = [
@@ -99,7 +99,7 @@ final class CaseSplitFields {
 	 *
 	 * @return array<int, array<string, mixed>> The moved items.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function movedItems(array $case, array $references): array {
 		$now = ['movedAt' => (new DateTimeImmutable())->format('c')];

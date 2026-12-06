@@ -31,6 +31,7 @@ namespace OCA\Dossiq\Service;
 
 use OCA\Dossiq\Kernel\Contracts\TenantContextInterface;
 use RuntimeException;
+use Override;
 
 /**
  * Request-scoped tenant context.
@@ -73,6 +74,7 @@ class TenantContext implements TenantContextInterface {
 	 *
 	 * @spec openspec/specs/tenant-organisation-boundary/spec.md
 	 */
+	#[Override]
 	public function isBound(): bool {
 		return $this->resolve() !== null;
 	}//end isBound()
@@ -99,6 +101,7 @@ class TenantContext implements TenantContextInterface {
 	 *
 	 * @spec openspec/specs/tenant-organisation-boundary/spec.md
 	 */
+	#[Override]
 	public function getTenantId(): string {
 		$tenant = $this->assertBound();
 		return (string)($tenant['uuid'] ?? $tenant['id'] ?? '');
@@ -126,6 +129,7 @@ class TenantContext implements TenantContextInterface {
 	 *
 	 * @spec openspec/specs/tenant-organisation-boundary/spec.md
 	 */
+	#[Override]
 	public function getStatus(): string {
 		return (string)($this->assertBound()['status'] ?? '');
 	}//end getStatus()

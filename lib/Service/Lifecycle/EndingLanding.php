@@ -46,7 +46,7 @@ final class EndingLanding {
 	 * @param StatusTypeLookup $statuses The case type's statuses, with their flags.
 	 * @param StatusRows       $rows     Reads status rows: their ids, which are final, and their process order.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly CaseResultWriter $results,
@@ -114,7 +114,7 @@ final class EndingLanding {
 	 * @throws RefusedException When the case type declares no terminal status.
 	 *
 	 * @spec openspec/specs/case-management/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function terminalStatus(string $caseTypeId, string $named): string {
 		return $this->rows->namedTerminal(terminal: $this->terminalRows(caseTypeId: $caseTypeId), named: $named);
@@ -130,7 +130,7 @@ final class EndingLanding {
 	 * @throws RefusedException When the case type declares no terminal status.
 	 *
 	 * @spec exclude one step of terminalStatus(), which carries the requirement
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function terminalRows(string $caseTypeId): array {
 		$terminal = array_values(array_filter(
@@ -162,7 +162,7 @@ final class EndingLanding {
 	 * @return list<string> The skipped phase names, in process order.
 	 *
 	 * @spec openspec/specs/case-management/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function skippedPhases(string $caseTypeId, array $landing): array {
 		return $this->rows->skippedNames(

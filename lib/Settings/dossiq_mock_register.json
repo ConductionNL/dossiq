@@ -2530,7 +2530,7 @@
           }
         },
         "icon": "FolderAccountOutline",
-        "version": "1.13.0",
+        "version": "1.13.2",
         "x-schema-org": "schema:Project",
         "x-zgw-equivalent": "Zaak",
         "x-openregister-archival": {
@@ -2624,7 +2624,47 @@
               "from": "caseType",
               "field": "initialStatus"
             },
-            "provider": "OCA\\Dossiq\\Lifecycle\\CaseActionProvider"
+            "edges": {
+              "schema": "workflowTemplate",
+              "pin": "workflowTemplate",
+              "match": {
+                "caseType": "caseType",
+                "variant": "variant"
+              },
+              "matchIfEmpty": {
+                "variant": "standaard"
+              },
+              "where": {
+                "isActive": true
+              },
+              "list": "transitions",
+              "keys": {
+                "id": "id",
+                "from": "fromStatus",
+                "to": "toStatus",
+                "label": "label"
+              },
+              "defaults": {
+                "requires": "OCA\\Dossiq\\Lifecycle\\CaseEdgeGuard",
+                "actions": [
+                  {
+                    "action": "OCA\\Dossiq\\Lifecycle\\CaseMoveStamp"
+                  }
+                ],
+                "inputs": [
+                  {
+                    "field": "resultType",
+                    "required": false,
+                    "offer": false
+                  },
+                  {
+                    "field": "moveComment",
+                    "required": false,
+                    "offer": false
+                  }
+                ]
+              }
+            }
           },
           "objectNameField": "title",
           "objectDescriptionField": "description",
@@ -10404,7 +10444,7 @@
       "objectionProceeding": {
         "slug": "objectionProceeding",
         "icon": "Gavel",
-        "version": "1.0.0",
+        "version": "1.0.2",
         "x-schema-org": "schema:LegalCase",
         "x-zgw-equivalent": "Bezwaarzaak",
         "title": "Objection",
@@ -10751,7 +10791,7 @@
                   "In handling"
                 ],
                 "to": "Decision on objection",
-                "requires": "OCA\\Dossiq\\Lifecycle\\BezwaarDeadlineGuard",
+                "requires": "OCA\\Dossiq\\Lifecycle\\TermNotExceededGuard",
                 "description": "Neem de beslissing op bezwaar (AWB 7:11). Geweigerd wanneer de beslistermijn is verstreken zonder verdaging/opschorting."
               },
               "afronden": {

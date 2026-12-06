@@ -37,6 +37,7 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Copies an earlier Woo request's configuration into a new case.
@@ -70,6 +71,7 @@ class DisclosureStartFromListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/woo-case-type/spec.md#requirement-a-new-request-starts-from-the-configuration-of-an-earlier-one-req-wrc-005
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectCreatedEvent) === false) {
 			return;
@@ -103,7 +105,7 @@ class DisclosureStartFromListener implements IEventListener {
 	 *
 	 * @return array<string, mixed>|null The object.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function payload(ObjectCreatedEvent $event): ?array {
 		return (new EventObjectPayload())->fromValue(object: $event->getObject());

@@ -14,8 +14,7 @@
  * a failure, and neither could the log.
  *
  * The message stays the snake_case code the engine already uses, because
- * CaseActionProvider classifies refusals on it and the case timeline turns it
- * into the sentence the user reads. The rule slug is the kebab-case form of
+ * the case timeline turns it into the sentence the user reads. The rule slug is the kebab-case form of
  * the same code, which is what ADR-050 puts in `error`.
  *
  * @category Exception

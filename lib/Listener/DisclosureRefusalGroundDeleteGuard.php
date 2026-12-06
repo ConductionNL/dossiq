@@ -36,6 +36,7 @@ use OCP\EventDispatcher\IEventListener;
 use OCP\IL10N;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Refuses the delete of a cited Woo refusal ground.
@@ -91,6 +92,7 @@ class DisclosureRefusalGroundDeleteGuard implements IEventListener {
 	 *
 	 * @spec openspec/specs/woo-refusal-grounds/spec.md#requirement-one-hierarchical-list-of-grounds-in-dossiqs-register-req-wrg-002
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectDeletingEvent === false) {
 			return;

@@ -351,12 +351,12 @@ class ManifestColumnBindingTest extends TestCase {
 				continue;
 			}
 
-			if (in_array($aggregate['op'], ['count', 'max'], true) === false) {
-				$offenders[] = sprintf('%s has op "%s"; the table runs only "count" and "max"', $aggregate['where'], $aggregate['op']);
+			if (in_array($aggregate['op'], ['count', 'max', 'list'], true) === false) {
+				$offenders[] = sprintf('%s has op "%s"; the table runs only "count", "max" and "list"', $aggregate['where'], $aggregate['op']);
 			}
 
-			if ($aggregate['op'] === 'max' && $aggregate['field'] === '') {
-				$offenders[] = sprintf('%s has op "max" without a field; the table needs the field to read', $aggregate['where']);
+			if (in_array($aggregate['op'], ['max', 'list'], true) === true && $aggregate['field'] === '') {
+				$offenders[] = sprintf('%s has op "%s" without a field; the table needs the field to read', $aggregate['where'], $aggregate['op']);
 			}
 
 			if ($aggregate['register'] === self::OWN_REGISTER && isset($schemas[$aggregate['schema']]) === false) {

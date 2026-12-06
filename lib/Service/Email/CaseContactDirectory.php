@@ -55,16 +55,40 @@ namespace OCA\Dossiq\Service\Email;
  */
 class CaseContactDirectory {
 	/**
-	 * The applicant's addresses: the case's own address and its initiator's.
+	 * The applicant's addresses: the case's own address and its initiator's,
+	 * then the requester's address a request filed on the case
+	 * (`verzoekerEmail`, on the case or its `wooRequest`) and an e-mail-shaped
+	 * `initiatorSourceId`, the candidates the term notices write to
+	 * ({@see \OCA\Dossiq\Service\Notification\EmailNoticeChannel}). Without
+	 * those a case the intake filed had no applicant for a template message.
 	 *
 	 * @param array<string, mixed> $caseData The case.
 	 *
 	 * @return array<int, string> The lowercase addresses, without duplicates.
 	 *
 	 * @spec openspec/specs/case-types/spec.md#requirement-rules-are-evaluated-by-the-engines-that-own-the-actions
+	 * @spec openspec/specs/case-types/spec.md#requirement-a-message-template-goes-out-on-its-moment
 	 */
 	public function applicantAddresses(array $caseData): array {
-		return array_values(array_unique($this->collectPrimaryContactEmails(caseData: $caseData)));
+		$emails = $this->collectPrimaryContactEmails(caseData: $caseData);
+		$wooRequest = ($caseData['wooRequest'] ?? []);
+		$candidates = [($caseData['verzoekerEmail'] ?? ''), ($caseData['initiatorSourceId'] ?? '')];
+		if (is_array($wooRequest) === true) {
+			array_splice($candidates, 1, 0, [($wooRequest['verzoekerEmail'] ?? '')]);
+		}
+
+		foreach ($candidates as $candidate) {
+			if (is_scalar($candidate) === false) {
+				continue;
+			}
+
+			$address = $this->normalizeContactEmail(value: (string)$candidate);
+			if ($address !== null) {
+				$emails[] = $address;
+			}
+		}
+
+		return array_values(array_unique($emails));
 	}//end applicantAddresses()
 
 	/**

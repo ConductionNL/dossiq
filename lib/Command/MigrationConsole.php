@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/page-topology-cleanup/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-page-topology-cleanup/tasks.md
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 /**
  * Options, acting user and report of one migrate command's run.
  *
- * @spec openspec/changes/page-topology-cleanup/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-page-topology-cleanup/tasks.md
  */
 final class MigrationConsole {
 
@@ -86,7 +86,7 @@ final class MigrationConsole {
 	 *
 	 * @return self
 	 *
-	 * @spec openspec/changes/page-topology-cleanup/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-page-topology-cleanup/tasks.md
 	 */
 	public function writingTo(OutputInterface $output, IUserManager $users): self {
 		$this->userManager = $users;
@@ -106,7 +106,7 @@ final class MigrationConsole {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/page-topology-cleanup/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-page-topology-cleanup/tasks.md
 	 */
 	public function addOptions(Command $command): void {
 		$command
@@ -130,7 +130,7 @@ final class MigrationConsole {
 	 *
 	 * @return int Symfony command exit code: INVALID without a known user.
 	 *
-	 * @spec openspec/changes/page-topology-cleanup/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-page-topology-cleanup/tasks.md
 	 */
 	public function run(InputInterface $input, Closure $migrate): int {
 		$user = $this->actingUser(input: $input);
@@ -151,7 +151,7 @@ final class MigrationConsole {
 	 *
 	 * @return IUser|null
 	 *
-	 * @spec openspec/changes/page-topology-cleanup/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-page-topology-cleanup/tasks.md
 	 */
 	private function actingUser(InputInterface $input): ?IUser {
 		$uid = (string)($input->getOption('user') ?? '');
@@ -180,7 +180,7 @@ final class MigrationConsole {
 	 *
 	 * @return int Symfony command exit code.
 	 *
-	 * @spec openspec/changes/page-topology-cleanup/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-page-topology-cleanup/tasks.md
 	 */
 	private function report(array $summary, bool $dryRun): int {
 		if (isset($summary['note']) === true && $summary['note'] !== '') {

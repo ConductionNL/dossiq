@@ -1,16 +1,12 @@
 <!-- SPDX-License-Identifier: EUPL-1.2 -->
 <!-- SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl> -->
 <template>
-	<NcModal size="normal" @close="$emit('close')">
+	<CnDialog
+		:name="isEdit ? t('dossiq', 'Document properties') : t('dossiq', 'Document metadata')"
+		width="form"
+		size="normal"
+		@closing="$emit('close')">
 		<div class="dossier-metadata-dialog">
-			<h2 class="dossier-metadata-dialog__title">
-				{{
-					isEdit
-						? t('dossiq', 'Document properties')
-						: t('dossiq', 'Document metadata')
-				}}
-			</h2>
-
 			<!-- Edit mode: opened from a file row of the Files tab, on the
 			     record that file already has. -->
 			<p
@@ -179,32 +175,31 @@
 					appName="Decidiq"
 					appIcon="CheckDecagramOutline" />
 			</section>
-
-			<div class="dossier-metadata-dialog__actions">
-				<NcButton @click="$emit('close')">
-					{{ t('dossiq', 'Cancel') }}
-				</NcButton>
-				<NcButton
-					variant="primary"
-					:disabled="!canSubmit || uploading"
-					data-testid="document-properties-save"
-					@click="submit">
-					{{ isEdit ? t('dossiq', 'Save') : t('dossiq', 'Upload') }}
-				</NcButton>
-			</div>
 		</div>
-	</NcModal>
+
+		<template #actions>
+			<NcButton @click="$emit('close')">
+				{{ t('dossiq', 'Cancel') }}
+			</NcButton>
+			<NcButton
+				variant="primary"
+				:disabled="!canSubmit || uploading"
+				data-testid="document-properties-save"
+				@click="submit">
+				{{ isEdit ? t('dossiq', 'Save') : t('dossiq', 'Upload') }}
+			</NcButton>
+		</template>
+	</CnDialog>
 </template>
 
 <script>
-import { CnIntegrationWidget } from '@conduction/nextcloud-vue'
+import { CnDialog, CnIntegrationWidget } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { emit } from '@nextcloud/event-bus'
 import { generateUrl } from '@nextcloud/router'
 import {
 	NcButton,
-	NcModal,
 	NcProgressBar,
 	NcSelect,
 	NcTextArea,
@@ -256,7 +251,7 @@ export default {
 	components: {
 		CnIntegrationWidget,
 		NcButton,
-		NcModal,
+		CnDialog,
 		NcProgressBar,
 		NcSelect,
 		NcTextArea,
@@ -940,10 +935,6 @@ export default {
 	gap: 12px;
 }
 
-.dossier-metadata-dialog__title {
-	margin: 0 0 8px;
-}
-
 .dossier-metadata-dialog__file-name {
 	font-weight: bold;
 	margin: 0;
@@ -979,12 +970,5 @@ export default {
 .dossier-metadata-dialog__integrity dd {
 	margin: 0;
 	overflow-wrap: anywhere;
-}
-
-.dossier-metadata-dialog__actions {
-	display: flex;
-	justify-content: flex-end;
-	gap: 8px;
-	margin-top: 12px;
 }
 </style>

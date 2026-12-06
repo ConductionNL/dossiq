@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -27,7 +27,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 
 use OCA\Dossiq\Controller\Support\HouseholdReaderGate;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\CitizenLookupGuardInterface;
 use OCP\AppFramework\Http;
 use OCP\IUser;
@@ -49,8 +49,8 @@ final class HouseholdReaderGateTest extends TestCase {
 	 * @return HouseholdReaderGate
 	 */
 	private function gate(bool $sensitive, bool $readable, array &$asked = []): HouseholdReaderGate {
-		$caseAccess = $this->createMock(originalClassName: CaseAccessGuardInterface::class);
-		$caseAccess->method('hasCaseReadAccess')->willReturnCallback(
+		$caseAccess = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
+		$caseAccess->method('allowsRead')->willReturnCallback(
 			function (string $caseId) use ($readable, &$asked): bool {
 				$asked[] = $caseId;
 				return $readable;

@@ -29,7 +29,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Kernel\AppIdentity;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseActNoticesInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseLinkSharesInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseShareListInterface;
@@ -51,7 +51,7 @@ class CaseShareController extends Controller {
 	 * Constructor.
 	 *
 	 * @param IRequest        $request     The request.
-	 * @param CaseAccessGuardInterface $caseAccess  Whether the caller may read the case.
+	 * @param CaseAccessQuestionInterface $caseAccess  Whether the caller may read the case.
 	 * @param CaseShareListInterface   $shares      The share rows.
 	 * @param CaseLinkSharesInterface  $linkShares  Whether a link is the case's, and revokes it.
 	 * @param IUserSession    $userSession The caller.
@@ -61,7 +61,7 @@ class CaseShareController extends Controller {
 	 */
 	public function __construct(
 		IRequest $request,
-		private readonly CaseAccessGuardInterface $caseAccess,
+		private readonly CaseAccessQuestionInterface $caseAccess,
 		private readonly CaseShareListInterface $shares,
 		private readonly CaseLinkSharesInterface $linkShares,
 		private readonly IUserSession $userSession,
@@ -86,7 +86,7 @@ class CaseShareController extends Controller {
 			return new JSONResponse(['message' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		if ($this->caseAccess->hasCaseReadAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->caseAccess->allowsRead(caseId: $caseId, user: $user) === false) {
 			return new JSONResponse(['message' => 'You may not read this case.'], Http::STATUS_FORBIDDEN);
 		}
 
@@ -114,7 +114,7 @@ class CaseShareController extends Controller {
 		}
 
 		$linkId = (int)$shareId;
-		if ($this->caseAccess->hasCaseReadAccess(caseId: $caseId, user: $user) === false
+		if ($this->caseAccess->allowsRead(caseId: $caseId, user: $user) === false
 			|| $this->linkShares->belongsToCase(linkId: $linkId, caseId: $caseId) === false
 		) {
 			return new JSONResponse(['message' => 'You may not revoke this share.'], Http::STATUS_FORBIDDEN);

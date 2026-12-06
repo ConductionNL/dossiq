@@ -2,97 +2,61 @@
 
 ## Purpose
 Ship the 2023 Wmo and Jeugd refinement codes of the Iv3 taakveld list, and report cases on old and new codes in the same quarterly bucket.
+
 ## Requirements
-### Requirement: The shipped taakveld list SHALL include the 18 official 2023 Wmo/Jeugd refinement codes and SHALL flag their 4 pre-2023 parent codes as deprecated
 
-`lib/Settings/iv3_taakvelden.json` SHALL contain, under category `6`, the 4 pre-2023 codes
-(`6.71`, `6.72`, `6.81`, `6.82`) each marked `deprecated: true`, and the 18 official 2023-refinement
-codes (`6.71a-d`, `6.72a-d`, `6.73a-c`, `6.74a-c`, `6.81a-b`, `6.82a-b`), each carrying an
-`aggregatesUnder` value equal to its pre-2023 parent code. `Iv3TaakveldList::isValidCode()` and
-`::labelFor()` SHALL resolve every one of these 22 codes (4 deprecated + 18 refinement).
+### Requirement: A case type carries its Iv3 taakveld as a code from Shillinq's catalogue (REQ-IV3-CLASS-01)
 
-#### Scenario: A deprecated pre-2023 code remains fully resolvable
+A case type SHALL carry at most one Iv3 taakveld code in `iv3TaskField`. Dossiq SHALL NOT ship a taakveld list of its own: when Shillinq is installed the code SHALL be picked from Shillinq's `BbvTaakveld` catalogue, showing the code and its translated label; without Shillinq the field SHALL accept a code as typed and say that Shillinq provides the list. The code SHALL be stored verbatim, a 2023 refinement code (for example `6.71a`) included; rolling it up to its parent is Shillinq's job.
 
-- **GIVEN** the shipped taakveld list
-- **WHEN** `Iv3TaakveldList::isValidCode('6.72')` and `::labelFor('6.72')` are called
-- **THEN** `isValidCode()` SHALL return `true`
-- **AND** `labelFor()` SHALL return `'Maatwerkdienstverlening 18-'`
-- **AND** `Iv3TaakveldList::isDeprecated('6.72')` SHALL return `true`
+#### Scenario: The beheerder picks a refinement code from Shillinq's list
 
-#### Scenario: A 2023-refinement code is valid and not deprecated
+- **GIVEN** Shillinq is installed and its catalogue holds `6.71a` "Hulp bij het huishouden (Wmo)"
+- **WHEN** the beheerder sets the taakveld of case type "Wmo huishoudelijke hulp"
+- **THEN** the picker SHALL offer `6.71a` with its label
+- **AND** the case type SHALL store `iv3TaskField = '6.71a'`
+- @e2e tests/e2e/iv3-link-to-shillinq.spec.ts
 
-- **GIVEN** the shipped taakveld list
-- **WHEN** `Iv3TaakveldList::isValidCode('6.72a')`, `::labelFor('6.72a')`, and
-  `::isDeprecated('6.72a')` are called
-- **THEN** `isValidCode()` SHALL return `true`
-- **AND** `labelFor()` SHALL return `'Jeugdhulp begeleiding'`
-- **AND** `isDeprecated()` SHALL return `false`
+#### Scenario: Without Shillinq the code is typed
 
-#### Scenario: An unaffected code is never deprecated
+- **GIVEN** Shillinq is not installed
+- **WHEN** the beheerder opens the taakveld field of a case type
+- **THEN** the field SHALL accept a code as text and show "Installeer Shillinq om uit de BBV-lijst te kiezen"
+- @e2e tests/e2e/iv3-link-to-shillinq.spec.ts
 
-- **GIVEN** a taakveld code outside the 2023 Wmo/Jeugd refinement (e.g. `8.1`)
-- **WHEN** `Iv3TaakveldList::isDeprecated('8.1')` is called
-- **THEN** it SHALL return `false`
+### Requirement: Dossiq exposes classification and hours, never a sum of money (REQ-IV3-CLASS-02)
 
----
+Dossiq SHALL expose what Shillinq needs to cost cases per taakveld through its OpenRegister objects only: the case id, the case's `caseType` reference and that case type's `iv3TaskField`. Hours on a case SHALL be humaniq `TimeEntry` records with `domainObjectRef` set to the case id and `domainObjectType` `dossiq:case`. Dossiq SHALL NOT hold a cost amount per case, sum money per taakveld, case type or period, or serve an Iv3 report or export.
 
-### Requirement: Iv3TaakveldList::aggregationKeyFor() SHALL resolve every 2023-refinement code to its single pre-2023 parent code, and SHALL pass through every other code unchanged
+#### Scenario: Shillinq reads the taakveld of a case
 
-`Iv3TaakveldList::aggregationKeyFor(string $code): string` SHALL return the taakveld's
-`aggregatesUnder` value when set, else the code itself. This SHALL hold for every one of the 18
-refinement codes (resolving to one of `6.71`/`6.72`/`6.81`/`6.82`), for the 4 deprecated parent
-codes themselves (resolving to themselves), for any code outside the refinement, and for an
-unrecognised code.
+- **GIVEN** case Z-2026-0042 of case type "Wmo huishoudelijke hulp" with `iv3TaskField = '6.71a'`
+- **WHEN** Shillinq reads the case and its case type from dossiq's register
+- **THEN** it SHALL get the taakveld `6.71a` without calling a dossiq endpoint
+- @e2e exclude register contract, read by Shillinq's own tests
 
-#### Scenario: Refinement codes under the split-into-four parent (6.71) aggregate under it
+#### Scenario: No money sum in dossiq
 
-- **GIVEN** codes `6.71a`, `6.71b`, `6.71c`, `6.71d`
-- **WHEN** `aggregationKeyFor()` is called on each
-- **THEN** every call SHALL return `'6.71'`
+- **GIVEN** the dossiq code and manifest
+- **WHEN** they are searched for an Iv3 or taakveld cost aggregation, a cost field on the case or an Iv3 route
+- **THEN** none SHALL exist
+- @e2e exclude source check, asserted by a unit test over routes and register
 
-#### Scenario: All ten refinement codes under the split-into-ten parent (6.72) aggregate under it
+### Requirement: The reports page links to Shillinq for costs per taakveld (REQ-IV3-CLASS-03)
 
-- **GIVEN** codes `6.72a`, `6.72b`, `6.72c`, `6.72d`, `6.73a`, `6.73b`, `6.73c`, `6.74a`, `6.74b`,
-  `6.74c`
-- **WHEN** `aggregationKeyFor()` is called on each
-- **THEN** every call SHALL return `'6.72'`
+The reports page SHALL show a card "Kosten per taakveld staat in Shillinq" in place of a cost report. With Shillinq installed the card SHALL open Shillinq's Iv3 report. Without Shillinq the card SHALL say that the report needs Shillinq and SHALL show no link and no figure. The reports page SHALL show no money figure per taakveld or per case type.
 
-#### Scenario: A deprecated parent code aggregates under itself
+#### Scenario: The card opens Shillinq
 
-- **GIVEN** code `6.72`
-- **WHEN** `aggregationKeyFor('6.72')` is called
-- **THEN** it SHALL return `'6.72'`
+- **GIVEN** Shillinq is installed
+- **WHEN** the controller opens Rapportages and chooses "Kosten per taakveld staat in Shillinq"
+- **THEN** Shillinq's Iv3 report SHALL open
+- @e2e tests/e2e/iv3-link-to-shillinq.spec.ts
 
-#### Scenario: An unaffected or unknown code aggregates under itself
+#### Scenario: Without Shillinq the card explains itself
 
-- **GIVEN** code `8.1` (unaffected) or `99.9` (unknown)
-- **WHEN** `aggregationKeyFor()` is called on each
-- **THEN** each call SHALL return the input code unchanged
-
----
-
-### Requirement: Iv3ReportService quarterly aggregation SHALL bucket cases by aggregation key, so old- and new-code-classified cases land in the same bucket
-
-`Iv3ReportService::accumulateBuckets()` SHALL resolve each case's `caseType.iv3Taakveld` value
-through `Iv3TaakveldList::aggregationKeyFor()` before using it as the report bucket key.
-
-#### Scenario: A case tagged with the deprecated parent and a case tagged with a refinement successor aggregate together
-
-- **GIVEN** case A whose case type carries `iv3Taakveld = '6.72'`
-- **AND** case B whose case type carries `iv3Taakveld = '6.72a'`
-- **AND** both have qualifying cost activity in the same quarter
-- **WHEN** `generateQuarterlyReport()` is called for that quarter
-- **THEN** the report's `perTaakveld` SHALL contain exactly one entry keyed `'6.72'`
-- **AND** that entry's `caseCount` SHALL be `2`
-- **AND** its `totalCosts` SHALL be the sum of both cases' handling costs
-- **AND** its `taakveldLabel` SHALL be `'Maatwerkdienstverlening 18-'` (the parent's label)
-- **AND** `perTaakveld` SHALL NOT contain a `'6.72a'` key
-
-#### Scenario: Two different refinement successors of the same parent aggregate together
-
-- **GIVEN** case A whose case type carries `iv3Taakveld = '6.73a'`
-- **AND** case B whose case type carries `iv3Taakveld = '6.74b'`
-- **AND** both have qualifying cost activity in the same quarter
-- **WHEN** `generateQuarterlyReport()` is called for that quarter
-- **THEN** the report's `perTaakveld['6.72']` entry SHALL have `caseCount = 2`
-
+- **GIVEN** Shillinq is not installed
+- **WHEN** the controller opens Rapportages
+- **THEN** the card SHALL say "Dit rapport staat in Shillinq. Shillinq is niet geïnstalleerd."
+- **AND** the page SHALL show no cost figure
+- @e2e tests/e2e/iv3-link-to-shillinq.spec.ts

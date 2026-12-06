@@ -1,0 +1,198 @@
+{
+  "$comment": "The statutory term of an omgevingsvergunning by procedure: 8 weeks regular (Ow 16.64), 6 months extended (Ow 16.65 via Awb 3:18). The case's procedureType chooses (whenCase). The handler is told 20 and 7 days before the end and on the day itself. one-term-capability D2.",
+  "schema": "termijn_definitie_schema",
+  "rows": [
+    {
+      "id": "124fe506-998d-5b91-a2b6-4da3942988e8",
+      "caseType": "omgevingsvergunning",
+      "kind": "statutory",
+      "legalBasis": "Ow 16.64 lid 1",
+      "standardDurationDays": 56,
+      "standardDurationWeeks": 8,
+      "countingMode": "calendarDays",
+      "extensionCapacity": 42,
+      "countExtensions": 1,
+      "pauseExtensionDuration": [
+        14,
+        28
+      ],
+      "whenCase": {
+        "procedureType": "reguliere"
+      },
+      "tellHandlerAt": [
+        20,
+        7,
+        0
+      ],
+      "validFrom": "2026-01-01"
+    },
+    {
+      "id": "fdf7c134-b833-5e5e-8d83-9e7089f04d11",
+      "caseType": "omgevingsvergunning",
+      "kind": "statutory",
+      "legalBasis": "Ow 16.65, Awb 3:18 lid 1",
+      "standardDurationDays": 182,
+      "standardDurationWeeks": 26,
+      "countingMode": "calendarDays",
+      "extensionCapacity": 42,
+      "countExtensions": 1,
+      "pauseExtensionDuration": [
+        14,
+        28
+      ],
+      "whenCase": {
+        "procedureType": "uitgebreide"
+      },
+      "tellHandlerAt": [
+        20,
+        7,
+        0
+      ],
+      "validFrom": "2026-01-01"
+    },
+    {
+      "id": "84bfd5fa-634d-5f01-87a8-484a625931a7",
+      "caseType": "omgevingsvergunning-bouwactiviteit",
+      "kind": "statutory",
+      "legalBasis": "Ow 16.64 lid 1",
+      "standardDurationDays": 56,
+      "standardDurationWeeks": 8,
+      "countingMode": "calendarDays",
+      "extensionCapacity": 42,
+      "countExtensions": 1,
+      "pauseExtensionDuration": [
+        14,
+        28
+      ],
+      "whenCase": {
+        "procedureType": "reguliere"
+      },
+      "tellHandlerAt": [
+        20,
+        7,
+        0
+      ],
+      "validFrom": "2026-01-01"
+    },
+    {
+      "id": "3dbc1ebc-a3f4-5be6-aaa2-4a8b2d4dafc4",
+      "caseType": "omgevingsvergunning-bouwactiviteit",
+      "kind": "statutory",
+      "legalBasis": "Ow 16.65, Awb 3:18 lid 1",
+      "standardDurationDays": 182,
+      "standardDurationWeeks": 26,
+      "countingMode": "calendarDays",
+      "extensionCapacity": 42,
+      "countExtensions": 1,
+      "pauseExtensionDuration": [
+        14,
+        28
+      ],
+      "whenCase": {
+        "procedureType": "uitgebreide"
+      },
+      "tellHandlerAt": [
+        20,
+        7,
+        0
+      ],
+      "validFrom": "2026-01-01"
+    },
+    {
+      "id": "64bb26d8-525a-5055-889b-c313f16747e1",
+      "caseType": "omgevingsvergunning-kleinbouw",
+      "kind": "statutory",
+      "legalBasis": "Ow 16.64 lid 1",
+      "standardDurationDays": 56,
+      "standardDurationWeeks": 8,
+      "countingMode": "calendarDays",
+      "extensionCapacity": 42,
+      "countExtensions": 1,
+      "pauseExtensionDuration": [
+        14,
+        28
+      ],
+      "whenCase": {
+        "procedureType": "reguliere"
+      },
+      "tellHandlerAt": [
+        20,
+        7,
+        0
+      ],
+      "validFrom": "2026-01-01"
+    },
+    {
+      "id": "a879979b-30ee-5114-bf77-96646aa94edc",
+      "caseType": "omgevingsvergunning-kleinbouw",
+      "kind": "statutory",
+      "legalBasis": "Ow 16.65, Awb 3:18 lid 1",
+      "standardDurationDays": 182,
+      "standardDurationWeeks": 26,
+      "countingMode": "calendarDays",
+      "extensionCapacity": 42,
+      "countExtensions": 1,
+      "pauseExtensionDuration": [
+        14,
+        28
+      ],
+      "whenCase": {
+        "procedureType": "uitgebreide"
+      },
+      "tellHandlerAt": [
+        20,
+        7,
+        0
+      ],
+      "validFrom": "2026-01-01"
+    },
+    {
+      "id": "490a4b2f-c485-5470-adbf-521144fd4fbe",
+      "caseType": "omgevingsvergunning-regulier",
+      "kind": "statutory",
+      "legalBasis": "Ow 16.64 lid 1",
+      "standardDurationDays": 56,
+      "standardDurationWeeks": 8,
+      "countingMode": "calendarDays",
+      "extensionCapacity": 42,
+      "countExtensions": 1,
+      "pauseExtensionDuration": [
+        14,
+        28
+      ],
+      "whenCase": {
+        "procedureType": "reguliere"
+      },
+      "tellHandlerAt": [
+        20,
+        7,
+        0
+      ],
+      "validFrom": "2026-01-01"
+    },
+    {
+      "id": "42ff6f8c-f2be-5617-bf7f-bf2fbd94de07",
+      "caseType": "omgevingsvergunning-regulier",
+      "kind": "statutory",
+      "legalBasis": "Ow 16.65, Awb 3:18 lid 1",
+      "standardDurationDays": 182,
+      "standardDurationWeeks": 26,
+      "countingMode": "calendarDays",
+      "extensionCapacity": 42,
+      "countExtensions": 1,
+      "pauseExtensionDuration": [
+        14,
+        28
+      ],
+      "whenCase": {
+        "procedureType": "uitgebreide"
+      },
+      "tellHandlerAt": [
+        20,
+        7,
+        0
+      ],
+      "validFrom": "2026-01-01"
+    }
+  ]
+}

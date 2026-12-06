@@ -33,6 +33,7 @@ use OCA\OpenRegister\Service\Flow\FlowSuspension;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
 use UnexpectedValueException;
@@ -93,7 +94,7 @@ class DossiqAskPersonNodeTest extends TestCase {
 		return $session;
 	}//end userSession()
 
-	private function node(): DossiqAskPersonNode {
+	private function node(?LoggerInterface $logger = null): DossiqAskPersonNode {
 		// The engine gateway, over the SAME in-memory rows the object-service
 		// double held. `dossiq.askPerson` stores its task in the engine now, so
 		// this is where the storage seam is; what the tests are about — a
@@ -156,7 +157,7 @@ class DossiqAskPersonNodeTest extends TestCase {
 		return new DossiqAskPersonNode(
 			new AssigneeResolver(new NullLogger()),
 			$l10n,
-			new NullLogger(),
+			$logger ?? new NullLogger(),
 			$engineTasks,
 			$this->userSession()
 		);
@@ -238,6 +239,26 @@ class DossiqAskPersonNodeTest extends TestCase {
 		self::assertSame('alice', $this->written[0]['assignee']);
 		self::assertSame('available', $this->written[0]['status']);
 	}//end testItCreatesTheTaskAndSuspends()
+
+	/**
+	 * Every run of the deprecated step says which flow and node still use it.
+	 *
+	 * @return void
+	 */
+	public function testItWarnsThatItIsDeprecatedNamingTheFlowAndNode(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects(self::atLeastOnce())->method('warning')->with(
+			self::stringContains('deprecated'),
+			self::callback(static fn (array $context): bool => $context['flow'] === 'flow-7' && $context['node'] === 'ask-indiener')
+		);
+		$context = array_merge($this->context(self::resumeSlot('ask-indiener')), ['flowId' => 'flow-7']);
+
+		try {
+			$this->node(logger: $logger)->execute(call: new FlowNodeCall(items: $this->items(), config: $this->config(), context: $context));
+		} catch (FlowSuspension) {
+			// Expected: the ask itself still runs.
+		}
+	}//end testItWarnsThatItIsDeprecatedNamingTheFlowAndNode()
 
 	/**
 	 * 🔴 THE SAVE RESULT IS AN ObjectEntity, AND ITS UUID IS THE TASK ID.

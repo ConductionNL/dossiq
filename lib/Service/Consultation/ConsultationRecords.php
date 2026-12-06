@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Consultation;
 
+use OCA\Dossiq\Service\Advice\AdviceTaskStore;
 use OCA\Dossiq\Service\Obligations\ObligationService;
 
 /**
@@ -38,11 +39,13 @@ final class ConsultationRecords {
 	 * @param ConsultationRepository      $repository      OpenRegister reads/writes for consultations
 	 * @param ConsultationDependencyGraph $dependencyGraph `dependsOn` cycle detection
 	 * @param ObligationService           $obligations     The one mechanism a case waits on.
+	 * @param AdviceTaskStore|null        $taskStore       The advice_store gateway (advice-onto-task 4.1).
 	 */
 	public function __construct(
 		public readonly ConsultationRepository $repository,
 		public readonly ConsultationDependencyGraph $dependencyGraph,
 		public readonly ObligationService $obligations,
+		public readonly ?AdviceTaskStore $taskStore = null,
 	) {
 	}//end __construct()
 }//end class

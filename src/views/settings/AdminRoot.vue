@@ -521,6 +521,17 @@
 				</CnSettingsSection>
 			</div>
 
+			<!-- Board DqVthSettings, card Toezichtplan: the editor the plan page's
+			     'Set categories and capacity' opens (supervision-plan-page). -->
+			<CnSettingsSection
+				id="section-supervision-plan"
+				:wide="true"
+				:name="t('dossiq', 'Supervision plan')"
+				:description="t('dossiq', 'Per year the capacity in hours and the categories with their planned inspections.')"
+				:footerLink="{ label: t('dossiq', 'Go to the supervision plan'), href: supervisionPlanPageUrl }">
+				<PlanCategoriesSettings />
+			</CnSettingsSection>
+
 			<CnSettingsSection
 				id="section-package-workflows"
 				:wide="true"
@@ -885,6 +896,7 @@ import ChecklistTemplatesTab from './tabs/ChecklistTemplatesTab.vue'
 import DeadlineDefinitionsTab from './tabs/DeadlineDefinitionsTab.vue'
 import DelegationMatrixTab from './tabs/DelegationMatrixTab.vue'
 import FirstRunTab from './tabs/FirstRunTab.vue'
+import PlanCategoriesSettings from './tabs/PlanCategoriesSettings.vue'
 import PrerequisitesTab from './tabs/PrerequisitesTab.vue'
 import SearchIndexTab from './tabs/SearchIndexTab.vue'
 import TenantOnboardingTab from './tabs/TenantOnboardingTab.vue'
@@ -945,6 +957,7 @@ export default {
 		ZgwMappingSettings,
 		SearchIndexTab,
 		ChecklistTemplatesTab,
+		PlanCategoriesSettings,
 		DeadlineDefinitionsTab,
 		DelegationMatrixTab,
 		ShippedConfiguration,
@@ -1031,7 +1044,7 @@ export default {
 		 *
 		 * @return {Array<{id: string, label: string, count?: number}>} The tabs.
 		 * @spec openspec/specs/admin-settings/spec.md
-		 * @spec openspec/changes/vth-cases-run-end-to-end
+		 * @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end
 		 */
 		adminTabs() {
 			return this.withCounts([
@@ -1598,6 +1611,17 @@ export default {
 		},
 
 		/**
+		 * The supervision plan page, where the figures of the plan edited on
+		 * the VTH tab are counted (board DqSupervisionPlan).
+		 *
+		 * @return {string} The address.
+		 * @spec openspec/specs/vth-module/spec.md#requirement-the-supervision-plan-has-a-page-of-its-own
+		 */
+		supervisionPlanPageUrl() {
+			return generateUrl('/apps/dossiq/inspection-plan')
+		},
+
+		/**
 		 * The full term table on the Advanced tab.
 		 *
 		 * @return {string} The address.
@@ -1694,7 +1718,7 @@ export default {
 	/**
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-25-admin-settings/tasks.md
-	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 * @spec openspec/changes/archive/2026-12-04-admin-settings-tabs/tasks.md
 	 */
 	async created() {
 		fetchAdminTabCounts().then((counts) => {
@@ -1718,7 +1742,7 @@ export default {
 		 * in a package tab drawn per package, so its ref is a list.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/vth-cases-run-end-to-end
+		 * @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end
 		 */
 		openNewChecklist() {
 			const editor = [].concat(this.$refs.checklists ?? [])[0]

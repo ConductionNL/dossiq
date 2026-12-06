@@ -44,6 +44,7 @@ namespace OCA\Dossiq\Service;
 use OCA\Dossiq\Kernel\Contracts\ObjectSchemaSlugResolverInterface;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Turns the schema id an OpenRegister object payload carries into its slug.
@@ -59,7 +60,7 @@ class ObjectSchemaSlugResolver implements ObjectSchemaSlugResolverInterface {
 	 * misses, so a payload referencing a schema this instance does not have
 	 * costs one failed lookup per request rather than one per event.
 	 *
-	 * @var array<string, string>
+	 * @var array<array-key, string> Keyed by schema id or slug (PHP stores a numeric id as an int key).
 	 */
 	private array $slugs = [];
 
@@ -89,6 +90,7 @@ class ObjectSchemaSlugResolver implements ObjectSchemaSlugResolverInterface {
 	 *
 	 * @spec openspec/specs/bezwaar-lifecycle/spec.md
 	 */
+	#[Override]
 	public function resolveFromPayload(array $payload): string {
 		return $this->resolve(schema: $this->readSchemaValue(payload: $payload));
 	}//end resolveFromPayload()

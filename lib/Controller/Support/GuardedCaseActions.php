@@ -24,7 +24,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T07
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use OCP\IUser;
  * The dashboard read and the guarded writes on a DSO case.
  *
  * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T07
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class GuardedCaseActions {
 
@@ -63,7 +63,7 @@ class GuardedCaseActions {
 	 * @param DsoDoorsturenNotifierInterface        $doorsturenNotifier The doorsturen event dispatcher.
 	 * @param CaseTimelineInterface|null            $timeline           The case history a forward is recorded on.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly DsoObjectRepositoryInterface $repository,
@@ -84,7 +84,7 @@ class GuardedCaseActions {
 	 * @return array{error: string|null, results: array<int, mixed>} What OpenRegister answered.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T07
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function dashboard(array $params, array $filters): array {
 		return $this->repository->fetchDashboard(
@@ -107,7 +107,7 @@ class GuardedCaseActions {
 	 * @return array<string, mixed>|null
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T07
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function mutableCase(string $caseId, IUser $user): ?array {
 		$case = $this->repository->findZaak(caseId: $caseId);
@@ -129,7 +129,7 @@ class GuardedCaseActions {
 	 * @return array<string, mixed> The updated case.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T07
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function transition(string $caseId, array $body, string $userId): array {
 		return $this->dsoCaseService->transitionStatus(
@@ -150,7 +150,7 @@ class GuardedCaseActions {
 	 * @return array<string, mixed> The generated beschikking.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T07
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function beschikking(string $caseId, array $body): array {
 		return $this->decisionService->generateBeschikking(
@@ -171,8 +171,8 @@ class GuardedCaseActions {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T07
-	 * @spec openspec/changes/method-decomposition/tasks.md
-	 * @spec openspec/changes/vth-cases-run-end-to-end/specs/vth-admin-settings/spec.md#requirement-a-case-that-came-in-through-dso-can-be-forwarded-or-shared-from-the-case-req-vas-dso-01
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end/specs/vth-admin-settings/spec.md#requirement-a-case-that-came-in-through-dso-can-be-forwarded-or-shared-from-the-case-req-vas-dso-01
 	 */
 	public function forward(array $case, string $caseId, array $body, string $userId): void {
 		$target = (string)($body['targetBevoegdGezag'] ?? '');

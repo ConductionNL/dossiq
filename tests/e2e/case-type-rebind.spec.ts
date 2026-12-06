@@ -39,6 +39,7 @@ import {
 	objectId,
 	RUN_PREFIX,
 	seedCase,
+	seedLinearLifecycle,
 	showObject,
 } from './helpers/fixtures.ts'
 
@@ -166,6 +167,12 @@ test.describe('A coordinator rebinds a running case to the right case type', () 
 				order: 2,
 			}),
 		)
+
+		// Both types need a lifecycle on OpenRegister's edges (dossiq#8543):
+		// the running case starts in the kapvergunning's status, and after the
+		// rebind it moves along the omgevingsvergunning's.
+		await seedLinearLifecycle(api, token, kapvergunning, [kapInBehandeling])
+		await seedLinearLifecycle(api, token, omgevingsvergunning, [omgInBehandeling, omgToetsing])
 
 		// The property that makes the mapping cost something: the target asks
 		// for it in Toetsing, and the case filed as a kapvergunning has never

@@ -851,7 +851,7 @@ export async function uploadFixtureFile(
  * File an informatieobject that satisfies its schema.
  *
  * `informatieobject` requires title, fileName, vertrouwelijkheidaanduiding
- * and informatieobjecttype (lib/Settings/register.d/70-document-zaakdossier.json,
+ * and informatieobjecttype (lib/Settings/register.d/70-documents-of-the-case.json,
  * since 96aa93a23; `titel` became `title` in f3ca3f782). A spec that filed a
  * bare `{ titel }` was refused in its setup and never reached the behaviour it
  * was written for, so the required fields are supplied here once. The type is
@@ -1003,15 +1003,19 @@ export async function seedCase(
 		return created
 	}
 	const id = objectId(created)
-	const moved = await api.patch(`${API_BASE}/${REGISTER}/case/${id}`, {
+	// Under OpenRegister's edges lifecycle a plain PATCH may only follow an
+	// edge, and a fixture's status is often one no edge reaches from the
+	// initial one. So the case is moved the way an administrator moves it off
+	// the edges: dossiq's free-form move, audited and recorded.
+	const moved = await api.post(`/index.php/apps/dossiq/api/case/${id}/transition-freeform`, {
 		headers: writeHeaders(token),
-		data: { status },
+		data: { toStatusId: status, comment: 'e2e fixture' },
 	})
 	expect(
 		moved.ok(),
 		`move seeded case ${id} to status ${String(status)} -> ${moved.status()} ${await moved.text()}`,
 	).toBeTruthy()
-	return unwrapObject(await moved.json())
+	return showObject(api, 'case', id)
 }
 
 /**
@@ -1172,8 +1176,51 @@ export async function seedStateMachine(
 		statusReceived,
 		statusInProgress,
 		statusDone,
+		workflowTemplateId: objectId(wf),
 		created,
 	}
+}
+
+/**
+ * Give a spec's own case type the lifecycle OpenRegister's edges need.
+ *
+ * Case status moves on OpenRegister's edges (dossiq#8543): a case type with no
+ * active workflow template has no moves at all, so a case can neither be seeded
+ * into a later status (seedCase's free-form move answers 'not a state this
+ * lifecycle knows') nor moved by a PATCH. Per the 6 Dec decision a spec seeds
+ * the template rather than expect free moves. The first status is where a case
+ * starts; the template walks the statuses in the order given, so every one of
+ * them is a state the lifecycle knows and each next one is one edge away.
+ *
+ * @param api        Authenticated request context.
+ * @param token      CSRF request-token.
+ * @param caseTypeId The spec's case type.
+ * @param statuses   Its status type ids, initial status first.
+ * @return The workflow template's id.
+ */
+export async function seedLinearLifecycle(
+	api: APIRequestContext,
+	token: string,
+	caseTypeId: string,
+	statuses: string[],
+): Promise<string> {
+	await updateObject(api, token, 'caseType', caseTypeId, { initialStatus: statuses[0] })
+	const transitions = statuses.slice(1).map((toStatus, index) => ({
+		id: `e2e-step-${index + 1}`,
+		label: `${RUN_PREFIX} step ${index + 1}`,
+		fromStatus: statuses[index],
+		toStatus,
+		guards: [],
+	}))
+	const template = await createObject(api, token, 'workflowTemplate', {
+		title: `${RUN_PREFIX} Lifecycle ${nextFixtureSuffix()}`,
+		caseType: caseTypeId,
+		isActive: true,
+		isDraft: false,
+		version: 1,
+		transitions: JSON.stringify(transitions),
+	})
+	return objectId(template)
 }
 
 const DOSSIQ_API = '/index.php/apps/dossiq/api'
@@ -1235,6 +1282,36 @@ export async function getTransitionHistory(
 		headers: writeHeaders(token),
 	})
 	return { status: res.status(), body: await res.json().catch(() => ({})) }
+}
+
+/**
+ * Write only the given fields of an object (PATCH), leaving the rest as stored.
+ *
+ * `updateObject()` sends the whole object back, which a schema that stores a
+ * JSON string (workflowTemplate.transitions) refuses once the read decoded it.
+ *
+ * @param api    The request context.
+ * @param token  The request token.
+ * @param schema The schema slug.
+ * @param id     The object id.
+ * @param patch  The fields to write.
+ */
+export async function patchObject(
+	api: APIRequestContext,
+	token: string,
+	schema: string,
+	id: string,
+	patch: Record<string, unknown>,
+): Promise<any> {
+	const res = await api.patch(`${API_BASE}/${REGISTER}/${schema}/${id}`, {
+		headers: writeHeaders(token),
+		data: patch,
+	})
+	expect(
+		res.ok(),
+		`patch ${schema}/${id} -> ${res.status()} ${await res.text()}`,
+	).toBeTruthy()
+	return unwrapObject(await res.json())
 }
 
 /**

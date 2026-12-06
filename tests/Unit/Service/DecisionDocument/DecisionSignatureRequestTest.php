@@ -13,7 +13,7 @@
  * @license   EUPL-1.2
  * @link      https://github.com/ConductionNL/dossiq
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -25,7 +25,7 @@ use OCA\Dossiq\Service\DecisionDocument\DecisionSignatureRequest;
 use OCA\Dossiq\Service\BeschikkingService;
 use OCA\Dossiq\Service\People\CoordinatorRequirement;
 use OCA\Dossiq\Service\Signing\DocumentSigningRequester;
-use OCA\Dossiq\Service\StateMachineService;
+use OCA\Dossiq\Service\DecisionMoves;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -40,9 +40,9 @@ class DecisionSignatureRequestTest extends TestCase {
 	/**
 	 * The state-machine guard.
 	 *
-	 * @var StateMachineService&MockObject
+	 * @var DecisionMoves&MockObject
 	 */
-	private StateMachineService&MockObject $stateMachine;
+	private DecisionMoves&MockObject $stateMachine;
 
 	/**
 	 * Beschikking persistence.
@@ -72,7 +72,7 @@ class DecisionSignatureRequestTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->stateMachine = $this->createMock(originalClassName: StateMachineService::class);
+		$this->stateMachine = $this->createMock(originalClassName: DecisionMoves::class);
 		$this->repository = $this->createMock(originalClassName: DecisionDocumentRepository::class);
 		$this->coordinator = $this->createMock(originalClassName: CoordinatorRequirement::class);
 		$this->requester = $this->createMock(originalClassName: DocumentSigningRequester::class);
@@ -102,7 +102,7 @@ class DecisionSignatureRequestTest extends TestCase {
 	 */
 	private function stored(array $decision, bool $mayBeSigned=true): void {
 		$this->repository->method('requireBeschikking')->willReturn($decision);
-		$this->stateMachine->method('validateTransition')->willReturn($mayBeSigned);
+		$this->stateMachine->method('allowsMove')->willReturn($mayBeSigned);
 	}//end stored()
 
 	/**

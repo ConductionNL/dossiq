@@ -21,12 +21,14 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Term;
 
+use OCA\Dossiq\Service\Term\TermDefinitionReadings;
 use OCA\Dossiq\Service\Term\TermDefinitions;
 use OCA\Dossiq\Service\TermKind;
 use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\Dossiq\Service\Term\TermDefinitions
+ * @covers \OCA\Dossiq\Service\Term\TermDefinitionReadings
  * @uses \OCA\Dossiq\Service\TermKind
  */
 class TermDefinitionsKindTest extends TestCase {
@@ -83,8 +85,9 @@ class TermDefinitionsKindTest extends TestCase {
 		$definitions = $this->definitionsAnswering([['id' => 'td-woo-verzoek', 'standardDurationDays' => 28]]);
 
 		self::assertSame('td-woo-verzoek', $definitions->activeFor(caseType: 'woo-verzoek')['id'] ?? null);
-		self::assertTrue(TermDefinitions::isStatutory(definitie: ['kind' => '']));
-		self::assertTrue(TermDefinitions::isStatutory(definitie: ['kind' => 'something-new']));
-		self::assertFalse(TermDefinitions::isStatutory(definitie: ['kind' => TermKind::INTERNAL]));
+		$readings = new TermDefinitionReadings();
+		self::assertTrue(condition: $readings->isStatutory(definitie: ['kind' => '']));
+		self::assertTrue(condition: $readings->isStatutory(definitie: ['kind' => 'something-new']));
+		self::assertFalse(condition: $readings->isStatutory(definitie: ['kind' => TermKind::INTERNAL]));
 	}//end testADefinitionWithoutAKindIsStatutory()
 }//end class

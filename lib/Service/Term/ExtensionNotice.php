@@ -41,6 +41,7 @@ use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\Dossiq\Service\TermNotificationService;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Sends the extension notice and answers whether it went out.
@@ -77,6 +78,7 @@ class ExtensionNotice implements ExtensionNoticeInterface {
 	 *
 	 * @spec openspec/specs/burger-notifications/spec.md#requirement-an-extension-reaches-the-requester-with-its-reason-req-wrn-005
 	 */
+	#[Override]
 	public function tell(string $caseId, string $instanceId, string $reason, string $newEnd): array {
 		return $this->tellOn(
 			case: $this->caseRow(caseId: $caseId),

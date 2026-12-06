@@ -33,6 +33,7 @@ use OCA\Dossiq\Service\Support\SearchesObjects;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
+use Override;
 
 /**
  * Service for LHS matrix lookups.
@@ -121,6 +122,7 @@ class LhsLookupService implements LhsLookupServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-vth-module/tasks.md#task-8
 	 */
+	#[Override]
 	public function lookup(string $behaviour, string $gevolg): array {
 		$behaviour = strtoupper(string: trim(string: $behaviour));
 		$gevolg = trim(string: $gevolg);

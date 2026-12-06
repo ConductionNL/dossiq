@@ -62,9 +62,10 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Transitions;
 
 use OCA\Dossiq\Kernel\Contracts\SetStatusHandlerInterface;
-use OCA\Dossiq\Service\CaseFieldWriter;
+use OCA\Dossiq\Lifecycle\StatusEdgeMover;
 use OCA\Dossiq\Service\SettingsService;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Handles the `setStatus` action: move a case to a status named by the flow.
@@ -77,13 +78,13 @@ class SetStatusHandler implements ActionHandlerInterface, SetStatusHandlerInterf
 	 *
 	 * @param SettingsService $settingsService Resolves the object service and the configured schemas.
 	 * @param StatusTypeLookup $statuses       Resolves a status name to its id within a case type.
-	 * @param CaseFieldWriter $caseWriter      Applies ONLY this handler's field to the stored case.
+	 * @param StatusEdgeMover $edges           Moves the case along the edge to the status, as the system.
 	 * @param LoggerInterface $logger          The logger.
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
 		private readonly StatusTypeLookup $statuses,
-		private readonly CaseFieldWriter $caseWriter,
+		private readonly StatusEdgeMover $edges,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -110,6 +111,7 @@ class SetStatusHandler implements ActionHandlerInterface, SetStatusHandlerInterf
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
+	#[Override]
 	public function handle(array $actionConfig, array $case, array $transitionContext): ActionResult {
 		try {
 			return $this->move(move: new StatusMove(actionConfig: $actionConfig, case: $case));
@@ -144,46 +146,45 @@ class SetStatusHandler implements ActionHandlerInterface, SetStatusHandlerInterf
 			return new ActionResult(succeeded: false, error: $refusal);
 		}
 
-		return $this->moveTo(move: $move, store: $store);
+		return $this->moveTo(move: $move);
 	}//end move()
 
 	/**
-	 * Resolve the status within the case's own case type and write it.
+	 * Resolve the status within the case's own case type and move the case there.
 	 *
-	 * The RESOLVE and the WRITE run under one identity. On the flow path that
-	 * identity is the run's acting identity: the engine's
-	 * RegistryStepDispatcher executes this handler inside
-	 * `ObjectService::runAs()` (openregister#3332), which is what un-stranded
-	 * the cases FlowRunWorker refused as 'Anonymous'. On the interactive path
-	 * the ambient session user answers the permission checks. No local runAs
-	 * wrap is needed here any more.
+	 * The status is resolved under the run's acting identity (the flow
+	 * engine runs this handler inside `ObjectService::runAs()`,
+	 * openregister#3332); the move itself is the system's, along the edge
+	 * from the case's status to the resolved one (D-8). OpenRegister saves
+	 * only what the move writes on the STORED case, so the snapshot this
+	 * handler holds never overwrites a field a later step wrote (measured
+	 * live once: case a53cfc92/dc16d6dd lost `besluitDocument` that way).
 	 *
-	 * ONLY `status` is written. The case is a SNAPSHOT of the flow item, not
-	 * the stored case; full-saving it here is what erased `besluitDocument`
-	 * one step after the document step wrote it (measured live: case
-	 * a53cfc92/dc16d6dd, audits 512→515 and 725→728, same second). The writer
-	 * applies this handler's field to the STORED case and touches nothing else.
-	 *
-	 * @param StatusMove          $move  The status the step asks for.
-	 * @param ConfiguredCaseStore $store Where the case is written.
+	 * @param StatusMove $move The status the step asks for.
 	 *
 	 * @return ActionResult Success with the resolved status, or a named failure.
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
-	private function moveTo(StatusMove $move, ConfiguredCaseStore $store): ActionResult {
+	private function moveTo(StatusMove $move): ActionResult {
 		$statusId = $this->resolve(move: $move);
 		if ($statusId === '') {
 			return $this->unresolved(move: $move);
 		}
 
-		$this->caseWriter->write(
-			objectService: $store->objectService,
-			register: $store->register,
-			schema: $store->schema,
-			case: $move->case,
-			changes: ['status' => $statusId]
-		);
+		// Under the edges lifecycle a status moves only along an edge, so the
+		// move goes through OpenRegister as the system (D-8). OpenRegister
+		// loads the stored case and saves only what the move writes, so a
+		// snapshot's stale fields are never written back.
+		$refusal = $this->edges->moveTo(case: $move->case, statusId: $statusId);
+		if ($refusal !== null) {
+			$this->logger->warning(
+				'Dossiq setStatus: no edge of the case\'s workflow leads from its status to the one asked',
+				['caseType' => $move->caseTypeId, 'case' => ($move->case['id'] ?? null), 'status' => $statusId],
+			);
+
+			return new ActionResult(succeeded: false, error: $refusal);
+		}
 
 		return self::moved(move: $move, statusId: $statusId);
 	}//end moveTo()

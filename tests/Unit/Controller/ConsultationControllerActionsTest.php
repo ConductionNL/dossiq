@@ -22,7 +22,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\ConsultationController;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\Consultation\ConsultationAccess;
 use OCA\Dossiq\Service\Consultation\ConsultationAccessGuard;
 use OCA\Dossiq\Service\ConsultationService;
@@ -114,7 +114,7 @@ final class ConsultationControllerActionsTest extends TestCase {
 				consultationService: $this->consultationService,
 				userSession: $this->userSession,
 				groupManager: $this->groupManager,
-				caseAccess: $this->createMock(CaseAccessGuard::class),
+				caseAccess: $this->createMock(CaseAccessQuestion::class),
 				serviceAccount: $this->createMock(BackgroundServiceAccount::class),
 			),
 		);
@@ -284,4 +284,19 @@ final class ConsultationControllerActionsTest extends TestCase {
 		$this->signIn(null);
 		self::assertSame(Http::STATUS_UNAUTHORIZED, $this->controller()->submitResponse(id: 'c-1')->getStatus());
 	}//end testSubmitResponse()
+
+	/**
+	 * A request body cannot claim the answer came in through the case link (advice-onto-task 4.5).
+	 *
+	 * @return void
+	 */
+	public function testSubmitResponseDropsAnsweredOutside(): void {
+		$this->signIn('bert');
+		$this->body = (string)json_encode(['advice' => 'positief', 'answeredOutside' => true]);
+		$this->consultationService->expects(self::once())->method('submitResponse')
+			->with(consultationId: 'c-1', response: ['advice' => 'positief'])
+			->willReturn(['id' => 'c-1', 'status' => 'advice_uitgebracht']);
+
+		self::assertSame(Http::STATUS_OK, $this->controller()->submitResponse(id: 'c-1')->getStatus());
+	}//end testSubmitResponseDropsAnsweredOutside()
 }//end class

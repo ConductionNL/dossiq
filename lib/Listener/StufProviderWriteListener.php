@@ -38,6 +38,7 @@ use OCA\Dossiq\Kernel\Contracts\ConnectedSystemCaseWriterInterface;
 use OCA\Dossiq\Kernel\Contracts\StufRegisterAccessInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 
 /**
  * Carries out integriq's StUF write events on dossiq's cases.
@@ -70,6 +71,7 @@ class StufProviderWriteListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-stuf-writes-through-integriq/specs/stuf-integration/spec.md#requirement-a-write-over-stuf-arrives-through-integriq-only
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		// Integriq's classes, optional at runtime: instanceof on an absent class is false.
 		if (($event instanceof \OCA\Integriq\Event\StufCaseMutationEvent) === false

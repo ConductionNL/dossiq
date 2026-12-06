@@ -35,6 +35,7 @@ use OCA\Dossiq\Kernel\Contracts\DeadlineExtensionServiceInterface;
 use OCA\Dossiq\Service\Term\CaseDeadlineMirror;
 use OCA\Dossiq\Service\Term\ExtensionNotice;
 use RuntimeException;
+use Override;
 
 /**
  * AWB 4:14 verlenging engine on a TermijnInstance.
@@ -89,7 +90,7 @@ class DeadlineExtensionService implements DeadlineExtensionServiceInterface {
 	 * @param ExtensionNotice|null $notice Tells the requester that a statutory term was
 	 *        extended, with the reason and the new end (Awb 4:14 lid 3, decision 166).
 	 *        The one notice method for every route that extends a statutory term.
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function __construct(
 		private readonly TermService $termService,
@@ -119,6 +120,7 @@ class DeadlineExtensionService implements DeadlineExtensionServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-03-pause-extension/tasks.md
 	 */
+	#[Override]
 	public function requestExtension(
 		string $termInstanceId,
 		string $rationale,
@@ -295,6 +297,7 @@ class DeadlineExtensionService implements DeadlineExtensionServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-03-pause-extension/tasks.md
 	 */
+	#[Override]
 	public function requestSupervisorExtension(
 		string $termInstanceId,
 		string $rationale,

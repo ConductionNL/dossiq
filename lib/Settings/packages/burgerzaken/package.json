@@ -1,0 +1,12 @@
+{
+  "id": "burgerzaken",
+  "title": "Burgerzaken",
+  "summary": "Case types a resident files in a citizen portal for their own registration: reporting a move, a passport and an extract from the population register.",
+  "version": "1.1.0",
+  "requires": [],
+  "parts": [
+    "case-type"
+  ],
+  "install": "on-request",
+  "description": "Three generic civil-affairs case types for a citizen portal: Verhuizing doorgeven (P5D: Ontvangen, In behandeling, Ingeschreven), Paspoort aanvragen (P6D: Ontvangen, In behandeling, Besluit genomen, Afgerond; for oneself or on behalf of a child) and Uittreksel bevolkingsregister (P1D: Ontvangen, In behandeling, Afgerond). Every status carries a public label in the resident's words (Ingediend, In behandeling, Besloten, Afgerond), every type shows step progress and opens to a resident with an account. Installed on request: occ dossiq:package:install burgerzaken."
+}

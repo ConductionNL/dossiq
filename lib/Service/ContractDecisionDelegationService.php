@@ -39,11 +39,12 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service;
 
-use OCA\Dossiq\Kernel\Contracts\ContractDecisionDelegationServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\ContractDecisionDelegationInterface;
 use OCP\EventDispatcher\IEventDispatcher;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
+use Override;
 
 /**
  * Raises decidesk Decisions (via `DecisionRequestedEvent`) for contract /
@@ -51,7 +52,7 @@ use Throwable;
  *
  * @spec openspec/specs/contract-decision-delegation/spec.md
  */
-class ContractDecisionDelegationService implements ContractDecisionDelegationServiceInterface {
+class ContractDecisionDelegationService implements ContractDecisionDelegationInterface {
 	public const DECISION_TYPE_BEZWAAR = 'bezwaar-beslissing';
 
 	/**
@@ -196,6 +197,7 @@ class ContractDecisionDelegationService implements ContractDecisionDelegationSer
 	 * @spec openspec/changes/archive/2026-09-09-dossiq-delegation-via-events/specs/contract-decision-delegation/spec.md#requirement-req-pdcd-001-contract-decisions-are-raised-as-decidesk-decisions-via-events
 	 * @spec openspec/changes/archive/2026-09-09-dossiq-delegation-via-events/specs/contract-decision-delegation/spec.md#requirement-req-pdcd-002-delegation-fails-closed-when-decidesk-is-unavailable
 	 */
+	#[Override]
 	public function raiseContractDecision(
 		string $caseRef,
 		string $contractRef,
@@ -246,7 +248,13 @@ class ContractDecisionDelegationService implements ContractDecisionDelegationSer
 	): string {
 		return $this->dispatchFilled(
 			request: new DelegatedDecisionRequest(decisionType: $decisionType, externalReference: $externalReference),
-			fill: ['subject' => $subject, 'subjectId' => '', 'actorId' => (string)($context['actorId'] ?? ''), 'context' => $context, 'governanceBody' => trim($governanceBody)],
+			fill: [
+				'subject'        => $subject,
+				'subjectId'      => '',
+				'actorId'        => (string)($context['actorId'] ?? ''),
+				'context'        => $context,
+				'governanceBody' => trim($governanceBody),
+			],
 		);
 	}//end raiseDecision()
 
@@ -274,7 +282,7 @@ class ContractDecisionDelegationService implements ContractDecisionDelegationSer
 	 * Fill the request with its subject, actor and payload, and dispatch it.
 	 *
 	 * @param DelegatedDecisionRequest                                                                     $request The request.
-	 * @param array{subject: array<string, mixed>, subjectId: string, actorId: string, context: array<string, mixed>} $fill    The
+	 * @param array{subject: array, subjectId: string, actorId: string, context: array, governanceBody?: string}            $fill    The
 	 *        subject fields, the subject id when the subject names none, the actor and the decision context.
 	 *
 	 * @return string The decidesk decisionRef (UUID) to persist on the case.
@@ -294,7 +302,7 @@ class ContractDecisionDelegationService implements ContractDecisionDelegationSer
 			'title' => (string)($subject['subjectLabel'] ?? ''),
 			'context' => $fill['context'],
 		];
-		// decidiq decides the walk under this body's domain; without one it
+		// Decidiq decides the walk under this body's domain; without one it
 		// resolves to the restricted domain, where nothing can be decided.
 		if (($fill['governanceBody'] ?? '') !== '') {
 			$request->payload['governanceBody'] = $fill['governanceBody'];

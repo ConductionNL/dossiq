@@ -25,6 +25,7 @@ namespace OCA\Dossiq\Service\CaseDocuments;
 use OCA\Dossiq\Kernel\Contracts\RestrictedDocumentReadersInterface;
 use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
 use Throwable;
+use Override;
 
 /**
  * Keeps `restricted`, `accessUsers`, `accessGroups` and `accessHandlers` in step with a document's exception, and writes them, with
@@ -111,6 +112,7 @@ class RestrictedDocumentReaders implements RestrictedDocumentReadersInterface {
 	 *
 	 * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-openregisters-own-api-applies-the-same-rule-to-the-record
 	 */
+	#[Override]
 	public function refreshCase(string $caseId): int {
 		return (int)$this->serviceAccount->runAs(
 			operation: function () use ($caseId): int {
