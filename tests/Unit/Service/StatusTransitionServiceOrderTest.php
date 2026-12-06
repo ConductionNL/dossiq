@@ -30,7 +30,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\Lifecycle\ProcessOwnedStatusRule;
 use OCA\Dossiq\Service\Status\StatusDeclarations;
-use OCA\Dossiq\Service\StatusTransitionService;
+use OCA\Dossiq\Tests\Support\CaseStatusMoves;
 use OCA\Dossiq\Service\Support\TranslatedText;
 use OCA\Dossiq\Service\Transitions\CaseDeclarations;
 use OCA\Dossiq\Service\Transitions\CaseMoveLedger;
@@ -125,9 +125,9 @@ class StatusTransitionServiceOrderTest extends TestCase {
 	 *
 	 * @param TransitionLabel|null $labels How the engine reads a transition's label, the default when null.
 	 *
-	 * @return StatusTransitionService
+	 * @return CaseStatusMoves
 	 */
-	private function engine(?TransitionLabel $labels = null): StatusTransitionService {
+	private function engine(?TransitionLabel $labels = null): CaseStatusMoves {
 		$world = &$this->world;
 
 		$loader = $this->createMock(WorkflowTemplateLoader::class);
@@ -260,7 +260,7 @@ class StatusTransitionServiceOrderTest extends TestCase {
 			}
 		);
 
-		return $this->fakeOpenRegister()->bindTo(new StatusTransitionService(
+		return $this->fakeOpenRegister()->bindTo(new CaseStatusMoves(
 			templateLoader: $loader,
 			guardRegistry: $guards,
 			authorizer: $authorizer,

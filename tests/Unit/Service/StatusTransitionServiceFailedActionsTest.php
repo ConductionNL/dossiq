@@ -23,7 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service;
 
-use OCA\Dossiq\Service\StatusTransitionService;
+use OCA\Dossiq\Tests\Support\CaseStatusMoves;
 use OCA\Dossiq\Service\Transitions\CaseDeclarations;
 use OCA\Dossiq\Service\Transitions\CaseMoveLedger;
 use OCA\Dossiq\Service\Transitions\CaseResultWriter;
@@ -79,9 +79,9 @@ final class StatusTransitionServiceFailedActionsTest extends TestCase {
 	/**
 	 * The service under test.
 	 *
-	 * @var StatusTransitionService
+	 * @var CaseStatusMoves
 	 */
-	private StatusTransitionService $service;
+	private CaseStatusMoves $service;
 
 	/**
 	 * Wire the engine onto a case one ordinary transition away from its next status.
@@ -134,7 +134,7 @@ final class StatusTransitionServiceFailedActionsTest extends TestCase {
 		$this->dispatcher = $this->createMock(originalClassName: SideEffectDispatcher::class);
 		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
 
-		$this->service = $this->fakeOpenRegister()->bindTo(new StatusTransitionService(
+		$this->service = $this->fakeOpenRegister()->bindTo(new CaseStatusMoves(
 			templateLoader: $templateLoader,
 			guardRegistry: $guardRegistry,
 			authorizer: $authorizer,

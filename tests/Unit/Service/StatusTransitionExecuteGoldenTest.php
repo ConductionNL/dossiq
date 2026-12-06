@@ -25,7 +25,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use ArrayObject;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\Lifecycle\ProcessOwnedStatusRule;
-use OCA\Dossiq\Service\StatusTransitionService;
+use OCA\Dossiq\Tests\Support\CaseStatusMoves;
 use OCA\Dossiq\Service\Transitions\CaseDeclarations;
 use OCA\Dossiq\Service\Transitions\CaseMoveLedger;
 use OCA\Dossiq\Service\Transitions\GuardFailedException;
@@ -96,9 +96,9 @@ class StatusTransitionExecuteGoldenTest extends TestCase {
 	/**
 	 * Build the engine over the world.
 	 *
-	 * @return StatusTransitionService
+	 * @return CaseStatusMoves
 	 */
-	private function engine(): StatusTransitionService {
+	private function engine(): CaseStatusMoves {
 		$world = &$this->world;
 
 		$loader = $this->createMock(WorkflowTemplateLoader::class);
@@ -186,7 +186,7 @@ class StatusTransitionExecuteGoldenTest extends TestCase {
 		$this->record($ledger, CaseMoveLedger::class, 'dispatch', static fn (): array => $world['dispatched']);
 		$this->record($ledger, CaseMoveLedger::class, 'writeBack', static fn (array $a): array => ($a['record'] + ['dispatchedActions' => $a['dispatched']]));
 
-		return $this->fakeOpenRegister()->bindTo(new StatusTransitionService(
+		return $this->fakeOpenRegister()->bindTo(new CaseStatusMoves(
 			templateLoader: $loader,
 			guardRegistry: $guards,
 			authorizer: $authorizer,

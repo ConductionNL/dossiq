@@ -31,7 +31,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 use OCA\Dossiq\Controller\CaseLifecycleController;
 use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\CaseLifecycleService;
-use OCA\Dossiq\Service\StatusTransitionService;
+use OCA\Dossiq\Service\Transitions\TransitionAuthorizer;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
@@ -65,9 +65,9 @@ class CaseLifecycleControllerTest extends TestCase {
 	/**
 	 * The engine, consulted only for the reopen authority.
 	 *
-	 * @var StatusTransitionService&MockObject
+	 * @var TransitionAuthorizer&MockObject
 	 */
-	private StatusTransitionService $engine;
+	private TransitionAuthorizer $engine;
 
 	/**
 	 * The session.
@@ -91,7 +91,7 @@ class CaseLifecycleControllerTest extends TestCase {
 	protected function setUp(): void {
 		$this->lifecycle = $this->createMock(CaseLifecycleService::class);
 		$this->guard = $this->createMock(CaseAccessQuestion::class);
-		$this->engine = $this->createMock(StatusTransitionService::class);
+		$this->engine = $this->createMock(TransitionAuthorizer::class);
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->request = $this->createMock(IRequest::class);
 

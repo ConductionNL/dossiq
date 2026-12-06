@@ -1813,7 +1813,7 @@
                 }
             ],
             [
-                "StatusTransitionService::execute",
+                "GuardedMove::execute",
                 {
                     "caseId": " case-1 ",
                     "transitionId": "beslissing-op-bezwaar",
@@ -1911,7 +1911,7 @@
                 }
             ],
             [
-                "StatusTransitionService::execute",
+                "GuardedMove::execute",
                 {
                     "caseId": " case-1 ",
                     "transitionId": "beslissing-op-bezwaar",

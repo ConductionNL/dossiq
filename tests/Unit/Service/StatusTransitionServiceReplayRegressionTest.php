@@ -26,7 +26,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\CaseTypeStore;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\StatusTransitionService;
+use OCA\Dossiq\Tests\Support\CaseStatusMoves;
 use OCA\Dossiq\Service\Transitions\CaseDeclarations;
 use OCA\Dossiq\Service\Transitions\CaseMoveLedger;
 use OCA\Dossiq\Service\Archival\ArchivalBaseDateResolver;
@@ -102,9 +102,9 @@ class StatusTransitionServiceReplayRegressionTest extends TestCase {
 	/**
 	 * The service under test.
 	 *
-	 * @var StatusTransitionService
+	 * @var CaseStatusMoves
 	 */
-	private StatusTransitionService $service;
+	private CaseStatusMoves $service;
 
 	/**
 	 * Set up the test environment.
@@ -115,7 +115,7 @@ class StatusTransitionServiceReplayRegressionTest extends TestCase {
 		$this->settingsService = $this->createMock(SettingsService::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 
-		$this->service = $this->fakeOpenRegister()->bindTo(new StatusTransitionService(
+		$this->service = $this->fakeOpenRegister()->bindTo(new CaseStatusMoves(
 			templateLoader: $this->createMock(WorkflowTemplateLoader::class),
 			guardRegistry: $this->createMock(GuardRegistry::class),
 			authorizer: new TransitionAuthorizer($this->createMock(IGroupManager::class), $this->logger),

@@ -37,7 +37,10 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\StatusTransitionController;
 use OCA\Dossiq\Service\Access\CaseAccessQuestion;
-use OCA\Dossiq\Service\StatusTransitionService;
+use OCA\Dossiq\Service\Transitions\CaseMoveLedger;
+use OCA\Dossiq\Service\Transitions\CaseStatusPanel;
+use OCA\Dossiq\Service\Transitions\FreeFormMove;
+use OCA\Dossiq\Service\Transitions\GuardedMove;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
@@ -65,7 +68,7 @@ class StatusTransitionControllerContractTest extends TestCase {
 	 *
 	 * @var StatusTransitionService|MockObject
 	 */
-	private StatusTransitionService $transitionEngine;
+	private FreeFormMove $transitionEngine;
 
 	/**
 	 * The bulk engine (unused by freeform, required by the constructor).
@@ -111,7 +114,7 @@ class StatusTransitionControllerContractTest extends TestCase {
 		parent::setUp();
 
 		$this->request = $this->createMock(IRequest::class);
-		$this->transitionEngine = $this->createMock(StatusTransitionService::class);
+		$this->transitionEngine = $this->createMock(FreeFormMove::class);
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->caseAccessGuard = $this->createMock(CaseAccessQuestion::class);
@@ -119,7 +122,10 @@ class StatusTransitionControllerContractTest extends TestCase {
 		$this->controller = new StatusTransitionController(
 			appName: 'dossiq',
 			request: $this->request,
-			transitionEngine: $this->transitionEngine,
+			panel: $this->createMock(CaseStatusPanel::class),
+			moves: $this->createMock(GuardedMove::class),
+			freeForm: $this->transitionEngine,
+			ledger: $this->createMock(CaseMoveLedger::class),
 			userSession: $this->userSession,
 			logger: $this->logger,
 			caseAccessGuard: $this->caseAccessGuard,
@@ -148,7 +154,7 @@ class StatusTransitionControllerContractTest extends TestCase {
 	 */
 	public function testFreeformRefusesASessionLessCallerWith403NotTheSiblings401(): void {
 		$this->userSession->method('getUser')->willReturn(null);
-		$this->transitionEngine->expects($this->never())->method('executeFreeForm');
+		$this->transitionEngine->expects($this->never())->method('execute');
 
 		$response = $this->controller->freeform(caseId: 'zaak-1');
 
@@ -164,7 +170,7 @@ class StatusTransitionControllerContractTest extends TestCase {
 	 */
 	public function testFreeformRejectsAMissingTargetStatusBeforeEnteringTheEngine(): void {
 		$this->signInWithBody(['comment' => 'zonder doelstatus']);
-		$this->transitionEngine->expects($this->never())->method('executeFreeForm');
+		$this->transitionEngine->expects($this->never())->method('execute');
 
 		$response = $this->controller->freeform(caseId: 'zaak-1');
 
@@ -183,7 +189,7 @@ class StatusTransitionControllerContractTest extends TestCase {
 		$result = ['caseId' => 'zaak-1', 'status' => 'afgehandeld'];
 
 		$this->transitionEngine->expects($this->once())
-			->method('executeFreeForm')
+			->method('execute')
 			->with('zaak-1', 'afgehandeld', 'ambtshalve gesloten')
 			->willReturn($result);
 
@@ -203,7 +209,7 @@ class StatusTransitionControllerContractTest extends TestCase {
 		$this->signInWithBody(['toStatusId' => 'afgehandeld']);
 
 		$this->transitionEngine->expects($this->once())
-			->method('executeFreeForm')
+			->method('execute')
 			->with('zaak-1', 'afgehandeld', $this->identicalTo(null))
 			->willReturn([]);
 
@@ -219,7 +225,7 @@ class StatusTransitionControllerContractTest extends TestCase {
 	public function testFreeformSurfacesTheEnginesAdminOnlyRefusalAs403(): void {
 		$this->signInWithBody(['toStatusId' => 'afgehandeld']);
 
-		$this->transitionEngine->method('executeFreeForm')
+		$this->transitionEngine->method('execute')
 			->willThrowException(new \RuntimeException('forbidden_admin_only'));
 
 		$response = $this->controller->freeform(caseId: 'zaak-1');
@@ -236,7 +242,7 @@ class StatusTransitionControllerContractTest extends TestCase {
 	public function testFreeformMapsAnUnknownCaseTo404AndAnUnknownCodeTo400(): void {
 		$this->signInWithBody(['toStatusId' => 'afgehandeld']);
 
-		$this->transitionEngine->method('executeFreeForm')
+		$this->transitionEngine->method('execute')
 			->willReturnCallback(
 				static function (string $caseId): array {
 					throw new \RuntimeException($caseId === 'zaak-weg' ? 'case_not_found' : 'iets_anders');
