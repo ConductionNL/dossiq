@@ -1,0 +1,169 @@
+<?php
+
+/**
+ * Unit tests for CaseEdgeGuard.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Dossiq\Tests\Unit\Lifecycle;
+
+use OCA\Dossiq\Exception\RefusedException;
+use OCA\Dossiq\Lifecycle\CaseEdgeGuard;
+use OCA\Dossiq\Service\Transitions\CaseDeclarations;
+use OCA\Dossiq\Service\Transitions\GuardRegistry;
+use OCA\Dossiq\Service\Transitions\TransitionAuthorizer;
+use OCA\Dossiq\Service\Transitions\TransitionSpecReader;
+use OCA\Dossiq\Service\WorkflowTemplateLoader;
+use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * CaseEdgeGuard runs dossiq's pre-move checks in order and answers the first refusal.
+ */
+class CaseEdgeGuardTest extends TestCase {
+
+	private const CASE_DATA = ['id' => 'case-1', 'caseType' => 'ct-1', 'status' => 'st-ontvangen'];
+
+	private const EDGE = ['id' => 'edge-start', 'fromStatus' => 'st-ontvangen', 'toStatus' => 'st-behandeling', 'guards' => [['type' => 'requiredField', 'field' => 'title']]];
+
+	private WorkflowTemplateLoader&MockObject $templates;
+
+	private CaseDeclarations&MockObject $declarations;
+
+	private TransitionAuthorizer&MockObject $authorizer;
+
+	private GuardRegistry&MockObject $guards;
+
+	private TransitionSpecReader&MockObject $specReader;
+
+	protected function setUp(): void {
+		$this->templates = $this->createMock(WorkflowTemplateLoader::class);
+		$this->declarations = $this->createMock(CaseDeclarations::class);
+		$this->authorizer = $this->createMock(TransitionAuthorizer::class);
+		$this->guards = $this->createMock(GuardRegistry::class);
+		$this->specReader = $this->createMock(TransitionSpecReader::class);
+		$this->specReader->method('guardsWithImplicit')->willReturnCallback(static fn (array $transition): array => $transition['guards']);
+	}
+
+	private function guard(): CaseEdgeGuard {
+		return new CaseEdgeGuard(
+			templates: $this->templates,
+			declarations: $this->declarations,
+			authorizer: $this->authorizer,
+			guardRegistry: $this->guards,
+			specReader: $this->specReader,
+		);
+	}
+
+	/**
+	 * An edge the case's template does not list is refused, and nothing else is asked.
+	 */
+	public function testEdgeOutsideTheTemplateIsRefused(): void {
+		$this->templates->method('getTransitionForCase')->willReturn(null);
+		$this->authorizer->expects($this->never())->method('isTransitionGroupAuthorized');
+
+		$result = $this->guard()->check(object: self::CASE_DATA, action: 'edge-unknown', userId: 'behandelaar');
+
+		$this->assertFalse($result->isAllowed());
+		$this->assertSame(CaseEdgeGuard::NOT_IN_ROUTES, $result->getMessage());
+	}
+
+	/**
+	 * A withheld edge (dependency, four eyes, payment) answers the declaration's own sentence.
+	 */
+	public function testDeclarationRefusalKeepsItsSentence(): void {
+		$this->templates->method('getTransitionForCase')->willReturn(self::EDGE);
+		$this->declarations->method('assertOpen')->willThrowException(
+			new RefusedException(rule: 'transition-withheld', sentence: 'De zienswijze is nog niet binnen.', status: RefusedException::STATUS_REFUSED)
+		);
+		$this->authorizer->expects($this->never())->method('isTransitionGroupAuthorized');
+
+		$result = $this->guard()->check(object: self::CASE_DATA, action: 'edge-start', userId: 'behandelaar');
+
+		$this->assertFalse($result->isAllowed());
+		$this->assertSame('De zienswijze is nog niet binnen.', $result->getMessage());
+	}
+
+	/**
+	 * The declarations get the case id from the object, so the four-eyes rule reads the right chain.
+	 */
+	public function testDeclarationsAreAskedWithTheCaseAndUser(): void {
+		$this->templates->method('getTransitionForCase')->willReturn(self::EDGE);
+		$this->declarations->expects($this->once())->method('assertOpen')->with(self::EDGE, self::CASE_DATA, 'case-1', 'behandelaar');
+		$this->authorizer->method('isTransitionGroupAuthorized')->willReturn(true);
+		$this->guards->method('evaluateAll')->willReturn([]);
+
+		$this->assertTrue($this->guard()->check(object: self::CASE_DATA, action: 'edge-start', userId: 'behandelaar')->isAllowed());
+	}
+
+	/**
+	 * A caller outside the edge's groups and roles is refused before any guard runs.
+	 */
+	public function testUnauthorizedCallerIsRefused(): void {
+		$this->templates->method('getTransitionForCase')->willReturn(self::EDGE);
+		$this->authorizer->method('isTransitionGroupAuthorized')->willReturn(false);
+		$this->guards->expects($this->never())->method('evaluateAll');
+
+		$result = $this->guard()->check(object: self::CASE_DATA, action: 'edge-start', userId: 'stagiair');
+
+		$this->assertFalse($result->isAllowed());
+		$this->assertSame(CaseEdgeGuard::NOT_AUTHORIZED, $result->getMessage());
+	}
+
+	/**
+	 * The first failing guard's message is the refusal.
+	 */
+	public function testFirstFailingGuardIsTheRefusal(): void {
+		$this->templates->method('getTransitionForCase')->willReturn(self::EDGE);
+		$this->authorizer->method('isTransitionGroupAuthorized')->willReturn(true);
+		$this->guards->expects($this->once())->method('evaluateAll')->with(self::EDGE['guards'], self::CASE_DATA, 'behandelaar')->willReturn([
+			['type' => 'checklist', 'passed' => true, 'failureMessage' => null],
+			['type' => 'requiredField', 'passed' => false, 'failureMessage' => 'Vul eerst de titel in.'],
+			['type' => 'capacity', 'passed' => false, 'failureMessage' => 'De status zit vol.'],
+		]);
+
+		$result = $this->guard()->check(object: self::CASE_DATA, action: 'edge-start', userId: 'behandelaar');
+
+		$this->assertFalse($result->isAllowed());
+		$this->assertSame('Vul eerst de titel in.', $result->getMessage());
+	}
+
+	/**
+	 * A failed guard without a message still refuses, with the generic sentence.
+	 */
+	public function testFailedGuardWithoutMessageRefusesGenerically(): void {
+		$this->templates->method('getTransitionForCase')->willReturn(self::EDGE);
+		$this->authorizer->method('isTransitionGroupAuthorized')->willReturn(true);
+		$this->guards->method('evaluateAll')->willReturn([['type' => 'roleGuard', 'passed' => false, 'failureMessage' => null]]);
+
+		$this->assertSame(CaseEdgeGuard::GUARD_FAILED, $this->guard()->check(object: self::CASE_DATA, action: 'edge-start', userId: 'behandelaar')->getMessage());
+	}
+
+	/**
+	 * All checks holding allows the edge.
+	 */
+	public function testAllChecksHoldingAllows(): void {
+		$this->templates->method('getTransitionForCase')->willReturn(self::EDGE);
+		$this->authorizer->method('isTransitionGroupAuthorized')->willReturn(true);
+		$this->guards->method('evaluateAll')->willReturn([['type' => 'requiredField', 'passed' => true, 'failureMessage' => null]]);
+
+		$this->assertTrue($this->guard()->check(object: self::CASE_DATA, action: 'edge-start', userId: 'behandelaar')->isAllowed());
+	}
+
+	/**
+	 * The case id is read from @self when OpenRegister passes a rendered object.
+	 */
+	public function testCaseIdIsReadFromSelf(): void {
+		$case = ['@self' => ['id' => 'case-9'], 'caseType' => 'ct-1', 'status' => 'st-ontvangen'];
+		$this->templates->method('getTransitionForCase')->willReturn(self::EDGE);
+		$this->declarations->expects($this->once())->method('assertOpen')->with(self::EDGE, $case, 'case-9', '');
+		$this->authorizer->method('isTransitionGroupAuthorized')->willReturn(true);
+		$this->guards->method('evaluateAll')->willReturn([]);
+
+		$this->guard()->check(object: $case, action: 'edge-start', userId: '');
+	}
+}
