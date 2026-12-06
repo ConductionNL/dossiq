@@ -327,6 +327,7 @@ use OCA\Dossiq\Kernel\Contracts\ObjectSchemaSlugResolverInterface;
 use OCA\Dossiq\Kernel\Contracts\ObjectTypeCatalogueInterface;
 use OCA\Dossiq\Kernel\Contracts\LinkableObjectTypesInterface;
 use OCA\Dossiq\Kernel\Contracts\OnboardingStepGuideInterface;
+use OCA\Dossiq\Kernel\Contracts\OpenRegisterCaseMovesInterface;
 use OCA\Dossiq\Kernel\Contracts\OpenRegisterGrantsGatewayInterface;
 use OCA\Dossiq\Kernel\Contracts\OpenWorkloadAgeServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\OptOutGateInterface;
@@ -489,6 +490,7 @@ use OCA\Dossiq\Service\Access\CaseRecordGrantsBackfill;
 use OCA\Dossiq\Service\Access\CaseReviewerAccess;
 use OCA\Dossiq\Service\Access\CaseTeamAccessProjector;
 use OCA\Dossiq\Service\Access\OpenRegisterGrantsGateway;
+use OCA\Dossiq\Lifecycle\OpenRegisterCaseMoves;
 use OCA\Dossiq\Service\Access\OrganisationRoles;
 use OCA\Dossiq\Service\Access\ReadableObjects;
 use OCA\Dossiq\Service\Access\RolePermissions;
@@ -1163,6 +1165,7 @@ final class ContractBindings {
 		ObjectTypeCatalogueInterface::class => ObjectTypeCatalogue::class,
 		LinkableObjectTypesInterface::class => LinkableObjectTypes::class,
 		OnboardingStepGuideInterface::class => OnboardingStepGuide::class,
+		OpenRegisterCaseMovesInterface::class => OpenRegisterCaseMoves::class,
 		OpenRegisterGrantsGatewayInterface::class => OpenRegisterGrantsGateway::class,
 		OpenWorkloadAgeServiceInterface::class => OpenWorkloadAgeService::class,
 		OptOutGateInterface::class => OptOutGate::class,
