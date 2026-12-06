@@ -308,9 +308,9 @@ class ConsultationSettingsReadersTest extends TestCase {
 	public function testAnAnswerAndAWithdrawalReachTheTaskStore(): void {
 		$handed = [];
 		$follower = $this->createMock(originalClassName: ConsultationTaskFollower::class);
-		$follower->expects($this->exactly(count: 2))->method('follow')->willReturnCallback(
-			function (string $rowId, array $update) use (&$handed): bool {
-				$handed[] = ['rowId' => $rowId, 'status' => $update['status'], 'notes' => ($update['notes'] ?? null)];
+		$follower->expects($this->exactly(count: 3))->method('follow')->willReturnCallback(
+			function (string $rowId, array $update, array $response = []) use (&$handed): bool {
+				$handed[] = ['rowId' => $rowId, 'status' => $update['status'], 'notes' => ($update['notes'] ?? null), 'outside' => (($response['answeredOutside'] ?? false) === true)];
 				return true;
 			}
 		);
@@ -322,11 +322,14 @@ class ConsultationSettingsReadersTest extends TestCase {
 		$service = $this->service(store: $store, taskStore: $taskStore);
 		$service->submitResponse(consultationId: 'cn-1', response: ['advice' => 'positive', 'notes' => 'Akkoord']);
 		$service->updateStatus(consultationId: 'cn-2', newStatus: 'withdrawn');
+		// 4.5: the case link's collect says the answer came in from outside; the key is not written on the row.
+		$service->submitResponse(consultationId: 'cn-3', response: ['advice' => 'positive', 'notes' => 'Welstand: akkoord', 'answeredOutside' => true]);
 
 		self::assertSame(
 			expected: [
-				['rowId' => 'cn-1', 'status' => 'advice_uitgebracht', 'notes' => 'Akkoord'],
-				['rowId' => 'cn-2', 'status' => 'withdrawn', 'notes' => null],
+				['rowId' => 'cn-1', 'status' => 'advice_uitgebracht', 'notes' => 'Akkoord', 'outside' => false],
+				['rowId' => 'cn-2', 'status' => 'withdrawn', 'notes' => null, 'outside' => false],
+				['rowId' => 'cn-3', 'status' => 'advice_uitgebracht', 'notes' => 'Welstand: akkoord', 'outside' => true],
 			],
 			actual: $handed
 		);

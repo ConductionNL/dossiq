@@ -55,6 +55,12 @@ class ConsultationTaskFollowerTest extends TestCase {
 				return true;
 			}
 		);
+		$tasks->method('closeBySystem')->willReturnCallback(
+			function (string $taskId, string $outcome, string $reason) use ($verbs): bool {
+				$verbs[] = ['closeBySystem' => compact('taskId', 'outcome')];
+				return true;
+			}
+		);
 
 		$session = $this->createMock(originalClassName: IUserSession::class);
 		$user = null;
@@ -84,6 +90,24 @@ class ConsultationTaskFollowerTest extends TestCase {
 			actual: $verbs->getArrayCopy()
 		);
 	}//end testAnAnsweredConsultationCompletesItsTask()
+
+	/**
+	 * An answer collected from the case link is completed by dossiq, not by whoever collected it (4.5).
+	 *
+	 * @return void
+	 */
+	public function testAnAnswerFromTheCaseLinkIsClosedByDossiq(): void {
+		[$follower, $verbs] = $this->follower(setting: 'task', keys: ['dossiq:consultation/cn-1' => 'task-1']);
+
+		$followed = $follower->follow(rowId: 'cn-1', update: ['notes' => 'Welstand: akkoord', 'status' => 'advice_uitgebracht'], response: ['answeredOutside' => true]);
+
+		$this->assertTrue(condition: $followed);
+		$this->assertSame(expected: [['closeBySystem' => ['taskId' => 'task-1', 'outcome' => 'received']]], actual: $verbs->getArrayCopy());
+
+		// A withdrawal is still a cancel by the acting user, wherever it was asked.
+		$follower->follow(rowId: 'cn-1', update: ['status' => 'withdrawn'], response: ['answeredOutside' => true]);
+		$this->assertArrayHasKey(key: 'cancel', array: $verbs[1]);
+	}//end testAnAnswerFromTheCaseLinkIsClosedByDossiq()
 
 	/**
 	 * Without notes the result is empty; in a background job there is no actor.

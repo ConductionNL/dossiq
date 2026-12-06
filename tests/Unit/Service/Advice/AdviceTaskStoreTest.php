@@ -272,6 +272,12 @@ class AdviceTaskStoreTest extends TestCase {
 				return true;
 			}
 		);
+		$tasks->method('closeBySystem')->willReturnCallback(
+			function (string $taskId, string $outcome, string $reason) use ($verbs): bool {
+				$verbs[] = ['closeBySystem' => compact('taskId', 'outcome')];
+				return true;
+			}
+		);
 
 		$session = $this->createMock(originalClassName: IUserSession::class);
 		$user = null;
@@ -304,6 +310,22 @@ class AdviceTaskStoreTest extends TestCase {
 			actual: $verbs->getArrayCopy()
 		);
 	}//end testAReceivedAdviceCompletesItsTask()
+
+	/**
+	 * An external advice recorded as received is completed by dossiq, since no engine party can (4.5).
+	 *
+	 * @return void
+	 */
+	public function testAReceivedExternalAdviceIsClosedByDossiq(): void {
+		[$store, $verbs] = $this->following(setting: 'task', keys: ['dossiq:adviesAanvraag/row-1' => 'task-1']);
+
+		$this->assertTrue(condition: $store->followAdviceRequest(rowId: 'row-1', update: ['status' => 'received', 'adviceText' => 'Akkoord'], row: ['type' => 'extern']));
+		$this->assertSame(expected: [['closeBySystem' => ['taskId' => 'task-1', 'outcome' => 'received']]], actual: $verbs->getArrayCopy());
+
+		// Its deadline still closes it through the timer path.
+		$store->followAdviceRequest(rowId: 'row-1', update: ['status' => 'expired'], row: ['type' => 'extern']);
+		$this->assertSame(expected: ['closeAsExpired' => 'task-1'], actual: $verbs[1]);
+	}//end testAReceivedExternalAdviceIsClosedByDossiq()
 
 	/**
 	 * Without advice text the result is empty; in a background job there is no actor.

@@ -284,4 +284,19 @@ final class ConsultationControllerActionsTest extends TestCase {
 		$this->signIn(null);
 		self::assertSame(Http::STATUS_UNAUTHORIZED, $this->controller()->submitResponse(id: 'c-1')->getStatus());
 	}//end testSubmitResponse()
+
+	/**
+	 * A request body cannot claim the answer came in through the case link (advice-onto-task 4.5).
+	 *
+	 * @return void
+	 */
+	public function testSubmitResponseDropsAnsweredOutside(): void {
+		$this->signIn('bert');
+		$this->body = (string)json_encode(['advice' => 'positief', 'answeredOutside' => true]);
+		$this->consultationService->expects(self::once())->method('submitResponse')
+			->with(consultationId: 'c-1', response: ['advice' => 'positief'])
+			->willReturn(['id' => 'c-1', 'status' => 'advice_uitgebracht']);
+
+		self::assertSame(Http::STATUS_OK, $this->controller()->submitResponse(id: 'c-1')->getStatus());
+	}//end testSubmitResponseDropsAnsweredOutside()
 }//end class

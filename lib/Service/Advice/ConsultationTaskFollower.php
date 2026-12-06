@@ -63,16 +63,20 @@ class ConsultationTaskFollower {
 	 * always the advisor, and `closed` only follows an answer, which already
 	 * completed the task. A refusal by the engine (it lets only the assignee
 	 * or an administrator complete) is logged by the gateway and never fails
-	 * the transition.
+	 * the transition. An answer collected from the case link was given by
+	 * the external advisory body, not by whoever collects it, so its task is
+	 * completed by dossiq as the system actor (advice-onto-task 4.5, option B).
 	 *
-	 * @param string               $rowId  The consultation uuid.
-	 * @param array<string, mixed> $update The patch the transition wrote on the row.
+	 * @param string               $rowId    The consultation uuid.
+	 * @param array<string, mixed> $update   The patch the transition wrote on the row.
+	 * @param array<string, mixed> $response The answer as submitted; `answeredOutside` when it came in through the case link.
 	 *
 	 * @return boolean Whether a task followed.
 	 *
 	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-an-external-advice-answered-outside-closes-its-task-req-adv-task-07
 	 */
-	public function follow(string $rowId, array $update): bool {
+	public function follow(string $rowId, array $update, array $response = []): bool {
 		$status = (string)($update['status'] ?? '');
 		if (in_array($status, self::FOLLOWED, true) === false || $this->store->writesTasks() === false) {
 			return false;
@@ -86,6 +90,14 @@ class ConsultationTaskFollower {
 		$actor = $this->session?->getUser()?->getUID();
 		if ($status === 'withdrawn') {
 			return $this->tasks->cancel(taskId: $taskId, reason: 'The consultation was withdrawn.', actor: $actor);
+		}
+
+		if (($response['answeredOutside'] ?? false) === true) {
+			return $this->tasks->closeBySystem(
+				taskId: $taskId,
+				outcome: 'received',
+				reason: 'The advisory body answered through the case link; the handler collected it.'
+			);
 		}
 
 		$resultText = null;
