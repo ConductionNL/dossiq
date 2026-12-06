@@ -107,7 +107,7 @@ task 3.1. The five steps of `tenancy-onto-openregister-organisation`.
       `conditionsChecked` (the engine refuses answer fields a task does not
       declare; an advice task declares no form yet, see 4.3). Consultation
       transitions do not follow yet.
-- [ ] 4.3 Reads (case advice card, consultations page, department inbox,
+- [x] 4.3 Reads (case advice card, consultations page, department inbox,
       personal queue, attention marker) come from the task store when the
       setting says so.
       5 Dec (or-10): the attention marker done. With `advice_store = task`,
@@ -234,6 +234,12 @@ task 3.1. The five steps of `tenancy-onto-openregister-organisation`.
       `ConsultationTaskListingTest` 5, `ConsultationReportsTest` +2; 8 of 8
       mutations killed. Live with 4.7. With this every read 4.3 names is on
       the setting; 4.3 stays open only for its live check in 4.7.
+      6 Dec (b-dossiq): live with 4.7 (below): under `task` the case advice
+      read answered the three requests from their tasks (each carrying its
+      task uuid), the case's consultations answered from the consultation's
+      task (`open`, then `advice_uitgebracht`), and the bottleneck report
+      counted the three task-backed Brandweer consultations, not the six
+      rows; under `schema` all three read the rows.
 - [x] 4.4 `bacAdviceRequest` gains `task`; the `Bezwaar advies` flow creates
       the task and writes its uuid there.
       5 Dec (or-10): `bacAdviceRequest` 1.0.4 has `task` (register.d/72).
@@ -305,9 +311,30 @@ task 3.1. The five steps of `tenancy-onto-openregister-organisation`.
       withdrawn consultation, each in its state), a second run 0 moved, 18
       already there. Not carried: the row's own creation moment (the task is
       stamped at the move), the received advice text.
-- [ ] 4.7 Live: on Nextcloud 34 + PostgreSQL 16, ask for advice, answer it,
+- [x] 4.7 Live: on Nextcloud 34 + PostgreSQL 16, ask for advice, answer it,
       let one expire, open and answer a consultation, with each setting value;
       the e2e `advice-on-the-case.spec.ts` green on both.
+      6 Dec (b-dossiq), NC 34.0.6 + PostgreSQL 16, OpenRegister main
+      d60746a8, decidiq development 86fec0d, dossiq at this change's PR:
+      `advice-on-the-case.spec.ts` 3/3 green under `schema` and 3/3 under
+      `task`, after the spec asks and answers through dossiq's advice API
+      (`POST /api/cases/{id}/advice-requests`, `POST /api/advice/{id}/transition`)
+      instead of raw objects: under `task` the card reads the tasks, and a raw
+      object POST writes none (it went 0/3 red under `task` before).
+      API run per setting value, `oc_openregister_tasks` read after it, under
+      `task`: an internal request answered: `completed`/`received` by admin
+      with its text; an external request to the Welstandscommissie marked
+      received by the handler: `completed`/`received` by `dossiq` (4.5); one
+      expired through the transition: `completed`/`expired` by `dossiq`; a
+      mandatory Brandweer consultation moved received, in_handling and
+      answered over HTTP with `answeredOutside` in the body:
+      `completed`/`received` by admin with the notes (the key was dropped).
+      Under `schema` the same run wrote rows and no task. Not run live: the
+      case link's collect (needs a link share and a comment written as the
+      link; unit-tested). FOUND, not of this change: asking for advice with a
+      deadline already past answers 500 on both stores ("No transition allows
+      moving status from expired to requested"): the timer expires the row
+      on save and the request then writes `requested` over it.
 
 ## 5. Remove
 

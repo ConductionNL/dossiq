@@ -32,6 +32,7 @@ namespace OCA\Dossiq\Service\Advice;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Service\AdviceDelegationService;
 use OCA\Dossiq\Service\SettingsService;
+use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use Psr\Log\LoggerInterface;
@@ -44,6 +45,7 @@ use RuntimeException;
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class AdviceRequestFiling {
+	use SearchesObjects;
 
 	/**
 	 * Constructor.
@@ -79,11 +81,16 @@ final class AdviceRequestFiling {
 		$savedRecord     = $this->savedAdvice(advice: $advice);
 		$advice['saved'] = $savedRecord;
 
-		$this->delegateAdviceDecision(advice: $advice);
+		// The status the row holds now: the advice timer expires a request
+		// with a deadline already past on its first save.
+		$status = $this->delegateAdviceDecision(advice: $advice);
+		if ($status !== null) {
+			$savedRecord['status'] = $status;
+		}
 
-		// Dual-run (advice-onto-task 4.2): the task beside the row, when advice_store says so.
+		// Dual-run (advice-onto-task 4.2): the task beside the row, in the row's state, when advice_store says so.
 		$this->taskStore?->fileAdviceRequest(
-			request: $advice['payload'],
+			request: array_merge($advice['payload'], array_filter(['status' => $status])),
 			rowId: (string)($savedRecord['id'] ?? ($savedRecord['uuid'] ?? ''))
 		);
 
@@ -183,11 +190,11 @@ final class AdviceRequestFiling {
 	 *
 	 * @param array<string, mixed> $advice The advice request.
 	 *
-	 * @return void
+	 * @return string|null The status the row holds after the reference was stored, or null when not known.
 	 *
 	 * @throws RuntimeException If decidesk fails closed
 	 */
-	private function delegateAdviceDecision(array $advice): void {
+	private function delegateAdviceDecision(array $advice): ?string {
 		// REQ-PDRD-001 / REQ-PDRD-002: the advice is *made* in decidesk. Raise a
 		// decidesk `advice` Decision for this request and persist its ref. Fail
 		// CLOSED — never author an advice outcome locally as a fallback.
@@ -205,9 +212,11 @@ final class AdviceRequestFiling {
 				payload: $this->decisionPayload(advice: $advice),
 			);
 
-			if ($adviceId !== '') {
-				$this->storeDecisionRef(advice: $advice + ['adviceId' => $adviceId], decisionRef: $decisionRef);
+			if ($adviceId === '') {
+				return null;
 			}
+
+			return $this->storeDecisionRef(advice: $advice + ['adviceId' => $adviceId], decisionRef: $decisionRef);
 		} catch (RuntimeException $e) {
 			$this->logger->error(
 				'Dossiq: requestAdvice: decidesk advice Decision raise failed — failing closed: ' . $e->getMessage(),
@@ -222,19 +231,48 @@ final class AdviceRequestFiling {
 	/**
 	 * Persist the decidesk Decision reference on the saved adviceRequest.
 	 *
+	 * Only the reference is written. The first save already ran the
+	 * request's listeners, and the advice timer expires a request whose
+	 * deadline has passed on that save; writing the first save's copy back
+	 * whole put `requested` over `expired`, which the lifecycle refuses, so
+	 * asking for advice with a past deadline failed. An object service with
+	 * neither a patch nor a read (no installed OpenRegister has none) keeps
+	 * the whole save.
+	 *
 	 * @param array<string, mixed> $advice      The advice request, with its `adviceId`.
 	 * @param string               $decisionRef The decidesk Decision reference.
 	 *
-	 * @return void
+	 * @return string|null The status the stored row holds, or null when the store did not say.
+	 *
+	 * @spec openspec/specs/advice-management/spec.md
 	 */
-	private function storeDecisionRef(array $advice, string $decisionRef): void {
-		$advice['objectService']->saveObject(
+	private function storeDecisionRef(array $advice, string $decisionRef): ?string {
+		$service = $advice['objectService'];
+		if (method_exists($service, 'patchObject') === true || method_exists($service, 'find') === true) {
+			$stored = $this->patchObjectAsArray(
+				objectService: $service,
+				register: $advice['register'],
+				schema: $this->adviceSchema(),
+				id: $advice['adviceId'],
+				changes: ['decisionRef' => $decisionRef]
+			);
+			$status = $stored['status'] ?? null;
+			if (is_string($status) === false || $status === '') {
+				return null;
+			}
+
+			return $status;
+		}
+
+		$service->saveObject(
 			object: array_merge(array_diff_key($advice['saved'], ['@self' => true]), ['decisionRef' => $decisionRef]),
 			options: new ObjectSaveOptions(
 				target: new ObjectFindTarget(register: $advice['register'], schema: $this->adviceSchema()),
 				uuid: $advice['adviceId']
 			)
 		);
+
+		return null;
 	}//end storeDecisionRef()
 
 

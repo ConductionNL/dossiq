@@ -225,7 +225,8 @@ class AdviceTaskStore {
 			return '';
 		}
 
-		return $this->write(...$this->adviceRequestTask(request: $request, rowId: $rowId));
+		// In the row's state: a request whose deadline had already passed was expired on its first save.
+		return $this->write(...$this->inRowState(slug: 'adviesAanvraag', built: $this->adviceRequestTask(request: $request, rowId: $rowId), row: $request));
 	}//end fileAdviceRequest()
 
 	/**
@@ -385,12 +386,7 @@ class AdviceTaskStore {
 			$built = $this->adviceRequestTask(request: $row, rowId: $rowId);
 		}
 
-		[$state, $outcome] = (self::MOVED_STATES[$slug][(string)($row['status'] ?? '')] ?? ['available', null]);
-		$built['task']['status'] = $state;
-		if ($outcome !== null) {
-			$built['task']['outcome'] = $outcome;
-		}
-
+		$built = $this->inRowState(slug: $slug, built: $built, row: $row);
 		if (($row['status'] ?? '') === 'closed') {
 			$built['metadata']['processedAt'] = (string)($row['closedAt'] ?? '');
 		}
@@ -405,6 +401,25 @@ class AdviceTaskStore {
 
 		return 'moved';
 	}//end move()
+
+	/**
+	 * A built task set to the state and outcome its row's status maps to (design D2, D4).
+	 *
+	 * @param string                                                                                         $slug  `adviesAanvraag` or `consultation`.
+	 * @param array{task: array<string, mixed>, metadata: array<string, mixed>, caseId: string, rowId: string} $built The built task.
+	 * @param array<string, mixed>                                                                           $row   The row, with its status.
+	 *
+	 * @return array{task: array<string, mixed>, metadata: array<string, mixed>, caseId: string, rowId: string}
+	 */
+	private function inRowState(string $slug, array $built, array $row): array {
+		[$state, $outcome] = (self::MOVED_STATES[$slug][(string)($row['status'] ?? '')] ?? ['available', null]);
+		$built['task']['status'] = $state;
+		if ($outcome !== null) {
+			$built['task']['outcome'] = $outcome;
+		}
+
+		return $built;
+	}//end inRowState()
 
 	/**
 	 * The task an adviesAanvraag row becomes (design D2 stack A), its metadata and its case.
