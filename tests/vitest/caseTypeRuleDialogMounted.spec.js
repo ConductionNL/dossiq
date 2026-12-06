@@ -41,7 +41,7 @@ vi.mock('@nextcloud/vue', () => ({
 	NcSelect: control('NcSelect'),
 	NcTextField: control('NcTextField'),
 }))
-vi.mock('@conduction/nextcloud-vue', () => ({ CnConditionListEditor: control('CnConditionListEditor') }))
+vi.mock('@conduction/nextcloud-vue', () => ({ CnConditionListEditor: control('CnConditionListEditor'), CnDialog: control('CnDialog') }))
 
 const { default: CaseTypeRuleDialog } = await import('../../src/modals/CaseTypeRuleDialog.vue')
 
@@ -74,7 +74,7 @@ async function input(wrapper, testId, value) {
 describe('CaseTypeRuleDialog mounted', () => {
 	it('builds a status-entered message rule from its controls and saves it', async () => {
 		const w = mount(CaseTypeRuleDialog, { props: { choices: CHOICES, fields: FIELDS, newId: 'rule-9' } })
-		expect(w.findComponent({ name: 'NcDialog' }).props('name')).toBe('Add rule')
+		expect(w.findComponent({ name: 'CnDialog' }).props('name')).toBe('Add rule')
 		expect(w.find('[data-testid="rule-status"]').exists()).toBe(false)
 
 		await input(w, 'rule-name', ' Bevestigen ')
@@ -133,15 +133,15 @@ describe('CaseTypeRuleDialog mounted', () => {
 	it('keeps Save off until the rule is complete, and closes on Cancel or when set closed', async () => {
 		const w = mount(CaseTypeRuleDialog, { props: { rule: { id: 'r1', when: { event: 'saved' }, actions: [{ action: 'addTask', title: '' }] } } })
 		const save = () => w.findAllComponents({ name: 'NcButton' })[1]
-		expect(w.findComponent({ name: 'NcDialog' }).props('name')).toBe('Edit rule')
+		expect(w.findComponent({ name: 'CnDialog' }).props('name')).toBe('Edit rule')
 		expect(save().props('disabled')).toBe(true)
 
 		await input(w, 'rule-task-title', 'Controleren')
 		expect(save().props('disabled')).toBe(false)
 
-		w.findComponent({ name: 'NcDialog' }).vm.$emit('update:open', true)
+		w.findComponent({ name: 'CnDialog' }).vm.$emit('update:open', true)
 		expect(w.emitted('close')).toBeUndefined()
-		w.findComponent({ name: 'NcDialog' }).vm.$emit('update:open', false)
+		w.findComponent({ name: 'CnDialog' }).vm.$emit('update:open', false)
 		w.findAllComponents({ name: 'NcButton' })[0].vm.$emit('click')
 		expect(w.emitted('close')).toHaveLength(2)
 	})

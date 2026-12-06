@@ -109,7 +109,7 @@ describe('CreateAccessLinkDialog', () => {
 	it('passes the dialog\'s open state on and closes on cancel', async () => {
 		const wrapper = mountDialog(CreateAccessLinkDialog, { caseId: 'case-1', open: true })
 
-		wrapper.findComponent({ name: 'NcDialog' }).vm.$emit('update:open', false)
+		wrapper.findComponent({ name: 'CnDialog' }).vm.$emit('update:open', false)
 		await button(wrapper, 'Cancel').trigger('click')
 
 		expect(wrapper.emitted('update:open')).toEqual([[false], [false]])

@@ -77,6 +77,7 @@ vi.mock('@nextcloud/vue', () => ({
 	NcSelect: stub('NcSelect'),
 	NcTextField: stub('NcTextField'),
 }))
+vi.mock('@conduction/nextcloud-vue', async (importOriginal) => ({ ...(await importOriginal()), CnDialog: stub('CnDialog') }))
 
 const INVENTORY = [
 	{ id: 'calculation:case:deadline', kind: 'calculation', key: 'deadline', label: 'deadline', enabled: true },
