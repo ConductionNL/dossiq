@@ -31,11 +31,14 @@ the save-path listeners and the audit row. A case type's published
   case's own template and runs what `StatusTransitionService` runs today before a
   move: roles and routing rule, `requiresSettled`, `notPerformedBy`, the typed
   guards (checklist, required field, required document, role, capacity, ...).
-- dossiq's after-move work becomes ONE OpenRegister lifecycle action,
-  `OCA\Dossiq\Lifecycle\CaseMoveEffects`: the case status record (ledger row),
-  the checklist tasks of the new status, and the edge's `automaticActions`
-  through the existing `SideEffectDispatcher`, with the partial outcome
-  REQ-STE-14 already promises.
+- dossiq's work around the move splits by when it may happen (design D-3): an
+  OpenRegister lifecycle action, `OCA\Dossiq\Lifecycle\CaseMoveStamp`, writes
+  onto the case before the save (result, end date, archival future, the
+  status's declared stamps); a listener on OpenRegister's
+  `ObjectTransitionedEvent`, `CaseMoveEffects`, does the rest after the commit:
+  the status clock, the case status record, the checklist tasks of the new
+  status and the edge's `automaticActions` through the existing
+  `SideEffectDispatcher`, with the partial outcome REQ-STE-14 already promises.
 - `StatusTransitionController`, `CaseLifecycleController`, the bulk action and
   the MCP case tools call OpenRegister's `TransitionEngine` instead of
   `StatusTransitionService`.

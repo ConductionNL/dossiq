@@ -15,7 +15,7 @@
     "keys": { "id": "id", "from": "fromStatus", "to": "toStatus", "label": "label" },
     "defaults": {
       "requires": "OCA\\Dossiq\\Lifecycle\\CaseEdgeGuard",
-      "actions": [{ "action": "OCA\\Dossiq\\Lifecycle\\CaseMoveEffects" }]
+      "actions": [{ "action": "OCA\\Dossiq\\Lifecycle\\CaseMoveStamp" }]
     }
   }
 }
@@ -57,18 +57,41 @@ read (`OfferedTransitions`) stays the panel's source until a task proves
 `availableActions()` carries the same reasons and explanations; then it is
 repointed.
 
-## D-3 One action: `CaseMoveEffects`
+## D-3 Before the save a stamp, after it the effects
 
-Registered as an OpenRegister lifecycle action. After the save it:
+OpenRegister runs a transition's `actions[]` on `ObjectUpdatingEvent`, BEFORE
+the object is persisted, and lets an action change the payload. That is right
+for what dossiq writes onto the case as part of the move, and wrong for what it
+does because of the move: a mail sent for a save that then fails is a mail about
+a move that never happened. So the engine's after-move work splits in two
+(revised 6 December 2026, after reading `LifecycleActionListener`).
 
-1. writes the case status record (`CaseMoveLedger`), with the performer, the
-   comment and the flow node when a flow moved the case;
-2. creates the new status's checklist tasks once (REQ-STE-01, -02);
-3. dispatches the edge's `automaticActions` through `SideEffectDispatcher`;
-4. returns the partial outcome REQ-STE-14 already reports when an action failed.
+**`CaseMoveStamp`**, an OpenRegister lifecycle action (`ContextLifecycleActionInterface`),
+named in `defaults.actions`. On the payload, before the save, it does what
+`StatusTransitionService::writeMove()` does today: `CaseMoveLedger::close()`
+(result type, end date and archival future when the target closes the case,
+REQ-STE-12, -13) and `CaseDeclarations::stamp()`.
 
-Closing (REQ-STE-12, -13: result, end date, archival future) stays where it is
-today, in the save-path listeners on the case.
+**`CaseMoveEffects`**, a dossiq listener on OpenRegister's
+`ObjectTransitionedEvent`, which `TransitionEngine` dispatches after the move is
+committed, carrying the edge id, from, to and the actor. For a case it does what
+`recordAndDispatch()` and `retime()` do today:
+
+1. `CaseDeclarations::retime()` (stop the old status's clock, start the new one's);
+2. writes the case status record (`CaseMoveLedger::record()`), with the performer,
+   the comment and the flow node when a flow moved the case;
+3. dispatches the new status's checklist actions first, then the edge's
+   `automaticActions`, through `CaseMoveLedger::dispatch()`;
+4. writes the dispatch results back onto the record (`writeBack()`), which is
+   where the partial outcome REQ-STE-14 reports lives. The controllers read it
+   back after `transition()` returns, since a listener cannot change the
+   engine's response.
+
+A plain save that changes the status along an edge, without `TransitionEngine`,
+fires no `ObjectTransitionedEvent`. dossiq makes no such save (D-4 routes every
+move through `transition()`); task 2.3 measures whether a client can, and if so
+the same listener also hears OpenRegister's post-save update event and records
+the move by matching the edge on from and to.
 
 ## D-4 Callers
 
@@ -108,7 +131,7 @@ and is listed as the one path ADR-005 still names.
 
 ## D-7 Order of work
 
-1. Build `CaseEdgeGuard` and `CaseMoveEffects` and make `CaseActionProvider`
+1. Build `CaseEdgeGuard`, `CaseMoveStamp` and `CaseMoveEffects` and make `CaseActionProvider`
    call them, so the provider path proves they behave as the engine did, with
    the provider still in place.
 2. OpenRegister ships `pin` and `defaults`.
@@ -150,7 +173,7 @@ Callers of `StatusTransitionService` / `StatusTransitionServiceInterface`:
 | `Service/Relation/OutcomeCascade` | `execute` | `transition` as the system |
 | `Service/Objection/DecisionService` | `execute` | `transition` as the system |
 | `Lifecycle/CaseActionProvider` | `getAvailableTransitions`, `execute` | removed with the provider |
-| `Lifecycle/LifecycleRegistrar` | builds the provider | registers `CaseEdgeGuard` and `CaseMoveEffects` instead |
+| `Lifecycle/LifecycleRegistrar` | builds the provider | registers `CaseEdgeGuard`, `CaseMoveStamp` and the `CaseMoveEffects` listener instead |
 | `Service/ContractBindings` | binds the interface | binding removed |
 
 Only comments name the engine in `DsoCaseService`, `CaseFieldWriter`,
