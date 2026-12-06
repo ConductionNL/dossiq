@@ -31,6 +31,7 @@ namespace OCA\Dossiq\Controller\Support;
 
 use OCA\Dossiq\Kernel\Contracts\DocumentJoinHomingInterface;
 use OCA\Dossiq\Kernel\Contracts\ZrcStatusEffectsInterface;
+use OCA\Dossiq\Service\Zgw\ZgwParentStateResolver;
 use OCP\AppFramework\Http\JSONResponse;
 
 /**
@@ -39,6 +40,20 @@ use OCP\AppFramework\Http\JSONResponse;
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class ZrcWriteParts {
+
+	/**
+	 * The resolver for the parent zaak's state, built on first use.
+	 *
+	 * @var ZgwParentStateResolver|null
+	 */
+	private ?ZgwParentStateResolver $parentState = null;
+
+	/**
+	 * The DRC document links, built on first use.
+	 *
+	 * @var ZrcDocumentLinkSync|null
+	 */
+	private ?ZrcDocumentLinkSync $documentLinks = null;
 
 	/**
 	 * The update and patch path after its refusals, built on first use.
@@ -94,7 +109,7 @@ class ZrcWriteParts {
 			zgwService: $this->caseParts->zgwService,
 			request: $this->caseParts->request,
 			relatedCases: $this->caseParts->relatedCases(),
-			parentState: $this->caseParts->parentState(),
+			parentState: $this->parentState(),
 			logger: $this->caseParts->logger,
 			openRegister: $this->caseParts->openRegister
 		);
@@ -111,9 +126,9 @@ class ZrcWriteParts {
 		return $this->destroyPath ??= new ZrcDestroy(
 			zgwService: $this->caseParts->zgwService,
 			request: $this->caseParts->request,
-			documentLinks: $this->caseParts->documentLinks(),
-			caseRemoval: $this->caseParts->caseRemoval(),
-			parentState: $this->caseParts->parentState(),
+			documentLinks: $this->documentLinks(),
+			caseRemoval: $this->caseRemoval(),
+			parentState: $this->parentState(),
 			logger: $this->caseParts->logger,
 			openRegister: $this->caseParts->openRegister
 		);
@@ -132,7 +147,7 @@ class ZrcWriteParts {
 			statusEffects: $this->statusEffects,
 			joinHoming: $this->joinHoming,
 			scopeDenial: fn (string $scope): ?JSONResponse => $this->scopeDenial(scope: $scope),
-			parentState: $this->caseParts->parentState(),
+			parentState: $this->parentState(),
 			openRegister: $this->caseParts->openRegister
 		);
 	}//end createChecks()
@@ -151,7 +166,7 @@ class ZrcWriteParts {
 			checks: $this->createChecks(),
 			effects: new ZrcCreateEffects(
 				relatedCases: $this->caseParts->relatedCases(),
-				documentLinks: $this->caseParts->documentLinks(),
+				documentLinks: $this->documentLinks(),
 				statusEffects: $this->statusEffects,
 				joinHoming: $this->joinHoming
 			),
@@ -176,4 +191,53 @@ class ZrcWriteParts {
 
 		return null;
 	}//end scopeDenial()
+
+	/**
+	 * The resolver for the parent zaak's state, built on first use.
+	 *
+	 * @return ZgwParentStateResolver
+	 *
+	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+	 */
+	public function parentState(): ZgwParentStateResolver {
+		return $this->parentState ??= new ZgwParentStateResolver(
+			zgwMappingService: $this->caseParts->mappings,
+			logger: $this->caseParts->logger
+		);
+	}//end parentState()
+
+	/**
+	 * The DRC document links.
+	 *
+	 * @return ZrcDocumentLinkSync
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+	 */
+	public function documentLinks(): ZrcDocumentLinkSync {
+		return $this->documentLinks ??= new ZrcDocumentLinkSync(
+			zgwService: $this->caseParts->zgwService,
+			request: $this->caseParts->request,
+			l10n: $this->caseParts->l10n,
+			mappings: $this->caseParts->mappings,
+			logger: $this->caseParts->logger,
+			openRegister: $this->caseParts->openRegister
+		);
+	}//end documentLinks()
+
+	/**
+	 * A new zaak delete, for the destroy path that is built once.
+	 *
+	 * @return ZrcCaseRemoval
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+	 */
+	public function caseRemoval(): ZrcCaseRemoval {
+		return new ZrcCaseRemoval(
+			zgwService: $this->caseParts->zgwService,
+			request: $this->caseParts->request,
+			l10n: $this->caseParts->l10n,
+			caseRelationService: $this->caseParts->caseRelationService,
+			logger: $this->caseParts->logger
+		);
+	}//end caseRemoval()
 }//end class
