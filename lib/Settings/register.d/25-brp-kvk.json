@@ -181,7 +181,7 @@
             "kvkCompany": {
                 "slug": "kvkCompany",
                 "icon": "Domain",
-                "version": "1.9.0",
+                "version": "1.10.0",
                 "x-schema-org": "schema:Organization",
                 "x-zgw-equivalent": "Rol betrokkene niet_natuurlijk_persoon",
                 "x-openregister-registry": { "registry": "kvk", "identity": "kvkNumber", "owned": ["tradeName", "legalForm", "address"] },
@@ -276,6 +276,7 @@
                     "statutorySeat": {"type": "string", "title": "Statutory seat", "description": "The place the articles name as the organisation's seat."},
                     "incorporatedOn": {"type": "string", "format": "date", "title": "Incorporated on", "description": "The day the organisation came into being, such as the date of the deed of incorporation."},
                     "registeredOn": {"type": "string", "format": "date", "title": "Registered on", "description": "The day the register entered the organisation."},
+                    "lastChangedAt": {"type": "string", "format": "date-time", "title": "Last changed", "description": "When the register last changed the entry, as the register states it (not when this copy was written)."},
                     "deregisteredOn": {"type": "string", "format": "date", "title": "Deregistered on", "description": "The day the register took the organisation off, empty while it is registered."},
                     "financialYearEnd": {"type": "string", "pattern": "^(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$", "title": "Financial year end", "description": "The month and day the financial year ends, as MM-DD (12-31 for a calendar year). A deadline that counts from the end of the financial year reads it."},
                     "employees": {"type": "integer", "minimum": 0, "title": "Employees", "description": "How many people work for the organisation, as the register last heard."},
