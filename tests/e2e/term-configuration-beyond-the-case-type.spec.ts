@@ -25,6 +25,7 @@ import {
 	RUN_PREFIX,
 	seedCase,
 	showObject,
+	updateObject,
 } from './helpers/fixtures.ts'
 
 let caseTypeId = ''
@@ -257,9 +258,27 @@ test.describe('A term is more than one number on one case type', () => {
 					isFinal: false,
 				}),
 			)
-		await status('Ontvangen', 1)
+		const received = await status('Ontvangen', 1)
 		const running = await status('In behandeling', 2)
 		const outside = await status('Bij adviseur', 3)
+
+		// A case's status moves on OpenRegister's edges (dossiq#8543): a case
+		// type with no active workflow template has no moves at all, so the
+		// type starts its cases in Ontvangen and its template draws the way in,
+		// out to the adviser and back.
+		await updateObject(api, token, 'caseType', clockType, { initialStatus: received })
+		await createObject(api, token, 'workflowTemplate', {
+			title: `${RUN_PREFIX} Klok workflow ${suffix}`,
+			caseType: clockType,
+			isActive: true,
+			isDraft: false,
+			version: 1,
+			transitions: JSON.stringify([
+				{ id: 't1', label: 'In behandeling nemen', fromStatus: received, toStatus: running, guards: [] },
+				{ id: 't2', label: 'Naar adviseur', fromStatus: running, toStatus: outside, guards: [] },
+				{ id: 't3', label: 'Terug van adviseur', fromStatus: outside, toStatus: running, guards: [] },
+			]),
+		})
 
 		// The term declares where its clock runs. Only that declaration turns a
 		// status move into a suspension; without it the clock ran everywhere.
