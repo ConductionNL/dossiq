@@ -12,9 +12,12 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Queue\Source;
 
+use OCA\Dossiq\Service\Advice\AdviceTaskStore;
 use OCA\Dossiq\Service\Queue\Source\ConsultationSource;
 use OCA\Dossiq\Service\SettingsService;
+use OCA\Dossiq\Service\Task\EngineTaskInbox;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 
 /**
  * @covers \OCA\Dossiq\Service\Queue\Source\ConsultationSource
@@ -78,6 +81,63 @@ class ConsultationSourceTest extends TestCase {
 
 		$this->assertSame(['con-1'], array_map(static fn ($item): string => $item->subjectId, $items), 'a status this source does not know keeps the work waiting');
 	}//end testAnAdviceStatusDoesNotCloseAConsultation()
+
+	/**
+	 * The source with advice read from tasks (or not) and an inbox answering the given tasks.
+	 *
+	 * @param bool        $tasks Whether `advice_store` is `task`.
+	 * @param list<mixed> $rows  The inbox rows.
+	 * @param string      $error The inbox's last error.
+	 * @param object|null $store Set to the row store, for its recorded searches.
+	 */
+	private function taskSource(bool $tasks, array $rows, string $error = '', ?object &$store = null): ConsultationSource {
+		// Only for the row store it leaves in $store: one waiting consultation.
+		$this->source([['id' => 'con-1', 'subject' => 'Row', 'status' => 'requested']], $store);
+		$settings = $this->createMock(SettingsService::class);
+		$settings->method('getObjectService')->willReturn($store);
+		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key, string $default = ''): string => ['register' => 'dossiq'][$key] ?? $default);
+		$adviceTasks = $this->createMock(AdviceTaskStore::class);
+		$adviceTasks->method('writesTasks')->willReturn($tasks);
+		$inbox = $this->createMock(EngineTaskInbox::class);
+		$inbox->method('openForAssignee')->with('bob')->willReturn($rows);
+		$inbox->method('lastError')->willReturn($error);
+
+		return new ConsultationSource($settings, $this->l10n(), $adviceTasks, $inbox);
+	}//end taskSource()
+
+	public function testUnderTheTaskStoreTheReadersOpenAdviceTasksAreTheGroup(): void {
+		$items = $this->taskSource(
+			true,
+			[
+				['id' => 'task-1', 'title' => 'Welstandsadvies', 'priority' => 'high', 'dueDate' => '2026-12-01', 'kind' => 'advice'],
+				['id' => 'task-2', 'title' => 'Bel aanvrager', 'kind' => ''],
+				['id' => 'task-3', 'title' => '', 'dueDate' => ' ', 'kind' => 'advice'],
+				['id' => '', 'kind' => 'advice'],
+			],
+			'',
+			$store
+		)->itemsFor('bob');
+
+		$this->assertSame([], $store->searches, 'the consultation rows are not read');
+		$this->assertSame(['consultations:task:task-1', 'consultations:task:task-3'], array_map(static fn ($item): string => $item->identity(), $items));
+		$this->assertSame(['Welstandsadvies', 'high', '2026-12-01'], [$items[0]->title, $items[0]->priority, $items[0]->dueAt]);
+		$this->assertSame(['name' => 'TaskDetail', 'params' => ['id' => 'task-1']], $items[0]->route, 'an advice task opens the task');
+		$this->assertSame(['task-3', null], [$items[1]->title, $items[1]->dueAt]);
+	}//end testUnderTheTaskStoreTheReadersOpenAdviceTasksAreTheGroup()
+
+	public function testUnderTheSchemaStoreTheRowsStayTheGroup(): void {
+		$items = $this->taskSource(false, [['id' => 'task-1', 'kind' => 'advice']], '', $store)->itemsFor('bob');
+
+		$this->assertSame(['consultations:consultation:con-1'], array_map(static fn ($item): string => $item->identity(), $items));
+		$this->assertCount(1, $store->searches);
+	}//end testUnderTheSchemaStoreTheRowsStayTheGroup()
+
+	public function testAnInboxThatCouldNotBeReadFailsTheGroup(): void {
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('the task store is unreachable');
+
+		$this->taskSource(true, [], ' the task store is unreachable ')->itemsFor('bob');
+	}//end testAnInboxThatCouldNotBeReadFailsTheGroup()
 
 	public function testTheSourceDescribesItself(): void {
 		$source = $this->source([]);

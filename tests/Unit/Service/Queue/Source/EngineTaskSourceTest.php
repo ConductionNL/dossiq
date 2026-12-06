@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Queue\Source;
 
+use OCA\Dossiq\Service\Advice\AdviceTaskStore;
 use OCA\Dossiq\Service\Queue\Source\EngineTaskSource;
 use OCA\Dossiq\Service\Task\EngineTaskInbox;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -54,6 +55,26 @@ class EngineTaskSourceTest extends TestCase {
 		$this->assertSame(['t-3', null], [$items[2]->title, $items[2]->dueAt]);
 		$this->assertNull($items[0]->coveredFor);
 	}//end testOpenTasksBecomeRowsWithTheirDueDate()
+
+	public function testAdviceTasksAreLeftToTheAdviceGroupOnlyUnderTheTaskStore(): void {
+		$this->inbox->method('openForAssignee')->willReturn(
+			[
+				['id' => 't-1', 'title' => 'Beoordeel aanvraag', 'kind' => ''],
+				['id' => 't-2', 'title' => 'Welstandsadvies', 'kind' => 'advice'],
+			]
+		);
+		$this->inbox->method('lastError')->willReturn('');
+
+		$ids = static fn (array $items): array => array_map(static fn ($item): string => $item->subjectId, $items);
+		foreach ([true => ['t-1'], false => ['t-1', 't-2']] as $tasks => $expected) {
+			$store = $this->createMock(AdviceTaskStore::class);
+			$store->method('writesTasks')->willReturn((bool)$tasks);
+
+			$this->assertSame($expected, $ids((new EngineTaskSource($this->inbox, $this->l10n(), $store))->itemsFor('alice')));
+		}
+
+		$this->assertSame(['t-1', 't-2'], $ids((new EngineTaskSource($this->inbox, $this->l10n()))->itemsFor('alice')), 'no store: nothing is left out');
+	}//end testAdviceTasksAreLeftToTheAdviceGroupOnlyUnderTheTaskStore()
 
 	public function testAnInboxThatCouldNotBeReadFailsTheSource(): void {
 		$this->inbox->method('openForAssignee')->willReturn([]);
