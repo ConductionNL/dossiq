@@ -162,7 +162,12 @@ test.describe('The bezwaar case type comes from its package', () => {
 	 */
 	test('a handler finds Bezwaar on the Case types page and opens it', async ({ page }) => {
 		await navToRoute(page, '/settings/case-types')
-		const row = page.getByRole('row').filter({ hasText: BEZWAAR.title })
+		// The list groups case types under their package, and a group's header
+		// row ("Bezwaar en beroep") also contains the word; the case type's own
+		// row is the one holding its exact title.
+		const row = page
+			.getByRole('row')
+			.filter({ has: page.getByText(BEZWAAR.title, { exact: true }) })
 		await expect(row.first(), 'the case type list offers Bezwaar').toBeVisible({
 			timeout: PAGE_LOAD_MS,
 		})
