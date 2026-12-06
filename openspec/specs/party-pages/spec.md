@@ -116,13 +116,13 @@ A contact page SHALL offer, under Meer, "Contact verwijderen", "Gegevens exporte
 - **THEN** the confirmation reads "Sanne de Vries hangt aan 8 zaken en 4 tickets" and says the cases and tickets keep their data but no longer point to this contact
 
 #### Scenario: DqContact access export
-@e2e exclude not built yet; the board follows pipelinq PqCustomer (design-system #1127)
+@e2e exclude half built: the Meer entry files an AVG-verzoek case for the contact (tests/vitest/contactAvgRequests.spec.js); the export itself runs on that case's AVG tab, so the file is offered there, not on the contact
 
 - **WHEN** a handler with the right chooses Gegevens exporteren (inzage)
 - **THEN** one file is offered with the data, the cases, the tickets, the contact moments and the notes, also as CSV
 
 #### Scenario: DqContact erasure preview
-@e2e exclude not built yet; the board follows pipelinq PqCustomer (design-system #1127)
+@e2e exclude half built: the Meer entry files an AVG-verzoek case for the contact (tests/vitest/contactAvgRequests.spec.js); the preview, the second person's approval and the run are on that case's AVG tab
 
 - **WHEN** a handler with the right chooses Gegevens wissen (verwijderverzoek)
 - **THEN** the preview lists what is erased and that the cases and tickets stay with the name "Geanonimiseerd"
