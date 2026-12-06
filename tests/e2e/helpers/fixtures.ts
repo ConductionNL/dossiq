@@ -1172,6 +1172,7 @@ export async function seedStateMachine(
 		statusReceived,
 		statusInProgress,
 		statusDone,
+		workflowTemplateId: objectId(wf),
 		created,
 	}
 }
@@ -1235,6 +1236,36 @@ export async function getTransitionHistory(
 		headers: writeHeaders(token),
 	})
 	return { status: res.status(), body: await res.json().catch(() => ({})) }
+}
+
+/**
+ * Write only the given fields of an object (PATCH), leaving the rest as stored.
+ *
+ * `updateObject()` sends the whole object back, which a schema that stores a
+ * JSON string (workflowTemplate.transitions) refuses once the read decoded it.
+ *
+ * @param api    The request context.
+ * @param token  The request token.
+ * @param schema The schema slug.
+ * @param id     The object id.
+ * @param patch  The fields to write.
+ */
+export async function patchObject(
+	api: APIRequestContext,
+	token: string,
+	schema: string,
+	id: string,
+	patch: Record<string, unknown>,
+): Promise<any> {
+	const res = await api.patch(`${API_BASE}/${REGISTER}/${schema}/${id}`, {
+		headers: writeHeaders(token),
+		data: patch,
+	})
+	expect(
+		res.ok(),
+		`patch ${schema}/${id} -> ${res.status()} ${await res.text()}`,
+	).toBeTruthy()
+	return unwrapObject(await res.json())
 }
 
 /**
