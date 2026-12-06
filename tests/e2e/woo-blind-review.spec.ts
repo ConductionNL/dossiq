@@ -46,6 +46,7 @@ import {
 	provisioningContext,
 	storageStatePath,
 } from './helpers/auth.ts'
+import { openCaseTab } from './helpers/case-panels.ts'
 import {
 	cleanupRunObjects,
 	createObject,
@@ -59,7 +60,6 @@ import {
 	showObject,
 	tryDeleteObject,
 } from './helpers/fixtures.ts'
-import { openCaseTab } from './helpers/case-panels.ts'
 import { PAGE_LOAD } from './helpers/nav.ts'
 
 /** The Woo request case type the app seeds (WooRequestIntake::CASE_TYPE_ID). */
