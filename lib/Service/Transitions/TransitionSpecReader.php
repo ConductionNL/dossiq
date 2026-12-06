@@ -4,7 +4,7 @@
  * Dossiq Transition Spec Reader.
  *
  * Reads the shapes a workflowTemplate transition may legally take. Split out
- * of StatusTransitionService so that service keeps only the engine logic: the
+ * of the former `StatusTransitionService` so that service keeps only the engine logic: the
  * knowledge that a transition may carry its guards as `guards: []` or as a
  * bare `allowedRoles: []` to be promoted into a roleGuard, that its actions
  * may be spelled `automaticActions` or `actions`, and that a silently-failing
@@ -97,7 +97,7 @@ class TransitionSpecReader {
 		// rather than being appended at each call site. `status-capacity-limit`
 		// and `approval-gate` were built in parallel and collided exactly here:
 		// one appended the capacity guard in OfferedTransitions and in
-		// StatusTransitionService, the other moved the implicit guards into this
+		// `GuardedMove`, the other moved the implicit guards into this
 		// method. Two lists that must agree is how the board offers a move the
 		// engine then refuses.
 		$guards[] = [

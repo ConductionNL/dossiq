@@ -4,7 +4,7 @@
  * Dossiq Case Status Store.
  *
  * Every OpenRegister read and write the status-transition engine performs.
- * Split out of StatusTransitionService so that service keeps only the
+ * Split out of the former `StatusTransitionService` so that service keeps only the
  * decision logic — which transition is available, whether its guards pass,
  * whether a concurrent write landed — while the mechanics of reaching the
  * object store live here: resolving the ObjectService bridge, reading the

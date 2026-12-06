@@ -6,7 +6,7 @@
  * Every OpenRegister read the case-type resolver performs.
  *
  * Split out of `CaseTypeResolver` for the reason `CaseStatusStore` was split
- * out of `StatusTransitionService`: the resolver keeps only the decision logic
+ * out of the former `StatusTransitionService`: the resolver keeps only the decision logic
  * — which ancestor a row came from, which declaration wins, whether a parent
  * closes a loop — while the mechanics of reaching the object store live here.
  * Resolving the bridge, reading the register and schema ids out of

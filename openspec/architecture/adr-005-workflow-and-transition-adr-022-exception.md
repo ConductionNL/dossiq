@@ -1,12 +1,22 @@
 # ADR-005: The workflow and transition services are an ADR-022 documented exception
 
-- **Status:** Accepted
+- **Status:** Retired (6 December 2026): no listed path exists any more, see Retirement
 - **Date:** 2026-09-11
 - **Sunset:** 2027-01-31
 - **Gate 23 rules:** 5
 - **Deciders:** Ruben van der Linde, dossiq architecture
 - **Scope:** dossiq, case status machinery and the CMMN case plan
 - **References:** hydra ADR-022 (apps consume OpenRegister abstractions), exception clause. Hydra gate 23, `or-abstraction-anti-patterns`, rule 5. Change `retire-cmmn-caseplanstate`. Canonical specs `status-transition-engine`, `case-status-machinery`, `case-bulk-status-transition`, `beschikking-generatie`.
+
+## Retirement (6 December 2026)
+
+The gate suppresses nothing under this ADR any more. Every path it listed is gone:
+
+- `lib/Service/Cmmn/PlanItemStateMachine.php`: deleted with the CMMN case plan (`retire-cmmn-caseplanstate`).
+- `lib/Service/BulkStatusTransitionService.php`: deleted; the bulk move runs through OpenRegister's bulk actions (`TransitionCasesAction`).
+- `lib/Service/StatusTransitionService.php`: deleted by `case-status-on-the-openregister-edges-lifecycle` (task 5.1). A case's status moves on OpenRegister's edges lifecycle, read from the case's `workflowTemplate`. What stays in dossiq is the app's own judgement and record, named by what it does: `CaseEdgeGuard` and `GuardedMove` (the typed pre-flight, D-9), `CaseStatusPanel` (the moves offered and withheld), `FreeFormMove` (the administrator's move off the edges, D-6), `CaseMoveLedger` (the status records) and the `CaseMoveEffects` listener. None of them matches rule 5's name patterns, and none keeps a transition table: the edges are OpenRegister's.
+
+The text below is the record of why the exception existed.
 
 ## Context
 

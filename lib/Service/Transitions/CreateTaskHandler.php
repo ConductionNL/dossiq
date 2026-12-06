@@ -471,7 +471,7 @@ class CreateTaskHandler implements ActionHandlerInterface, CreateTaskHandlerInte
 	/**
 	 * The identity the engine write is authorized as.
 	 *
-	 * The transition's own `userId` first: `StatusTransitionService` sets it on
+	 * The transition's own `userId` first: `GuardedMove` sets it on
 	 * every context it dispatches, and it names the person who moved the case,
 	 * which is who the resulting work belongs to. A flow run reaching this
 	 * handler through `DossiqFlowNodeBase` passes the run's context instead,

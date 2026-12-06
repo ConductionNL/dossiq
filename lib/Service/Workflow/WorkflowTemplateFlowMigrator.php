@@ -46,7 +46,7 @@ use Override;
  * under `occ upgrade` has none. It is an occ command a person runs.
  *
  * 🔴 THE FLOW ARRIVES DISABLED. A workflowTemplate that is live today drives
- * cases through `StatusTransitionService`; the projected flow is a second thing
+ * cases through `GuardedMove`; the projected flow is a second thing
  * that could drive them too. Creating it enabled would mean every status change
  * fires twice from the moment the migration runs. Adopting the flow stays a
  * deliberate act, which is also how the shipped `x-openregister-flows` arrive.
@@ -352,7 +352,7 @@ class WorkflowTemplateFlowMigrator implements WorkflowTemplateFlowMigratorInterf
 			'description' => $this->description(template: $template),
 			'app' => AppIdentity::APP_ID,
 			// DISABLED. The template still drives cases through
-			// StatusTransitionService; an enabled projection would move the
+			// `GuardedMove`; an enabled projection would move the
 			// same case a second time on every status change.
 			'enabled' => false,
 			'trigger' => 'manual',

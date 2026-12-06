@@ -25,7 +25,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Relation;
 use InvalidArgumentException;
 use OCA\Dossiq\Service\Relation\OutcomeCascade;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\StatusTransitionService;
+use OCA\Dossiq\Service\Transitions\GuardedMove;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -65,7 +65,7 @@ class OutcomeCascadeRefusalTest extends TestCase {
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($available === true ? $this->store : null);
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key): string => ($config[$key] ?? ''));
-		$transitions = $this->createMock(StatusTransitionService::class);
+		$transitions = $this->createMock(GuardedMove::class);
 		$transitions->expects($this->never())->method('execute');
 
 		return new OutcomeCascade(settingsService: $settings, transitions: $transitions);

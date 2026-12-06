@@ -25,7 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service;
 
-use OCA\Dossiq\Service\StatusTransitionService;
+use OCA\Dossiq\Tests\Support\ComposedCaseMoves;
 use OCA\Dossiq\Service\Transitions\CaseDeclarations;
 use OCA\Dossiq\Service\Transitions\CaseMoveLedger;
 use OCA\Dossiq\Service\Transitions\CaseResultWriter;
@@ -87,9 +87,9 @@ class StatusTransitionServiceResultTest extends TestCase {
 	/**
 	 * The service under test.
 	 *
-	 * @var StatusTransitionService
+	 * @var ComposedCaseMoves
 	 */
-	private StatusTransitionService $service;
+	private ComposedCaseMoves $service;
 
 	/**
 	 * Wire the engine onto a case one transition away from a final status.
@@ -137,7 +137,7 @@ class StatusTransitionServiceResultTest extends TestCase {
 		$authorizer->method('isAdmin')->willReturn(true);
 		$authorizer->method('isTransitionGroupAuthorized')->willReturn(true);
 
-		$this->service = $this->fakeOpenRegister()->bindTo(new StatusTransitionService(
+		$this->service = $this->fakeOpenRegister()->bindTo(new ComposedCaseMoves(
 			templateLoader: $this->templateLoader,
 			guardRegistry: $guardRegistry,
 			authorizer: $authorizer,

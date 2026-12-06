@@ -6,7 +6,7 @@
  * The single OpenRegister read path behind the process-mining report. Split
  * out of ProcessMiningService so that service keeps only the orchestration:
  * every register this report touches — cases, caseTypes, statusTypes and the
- * `statusRecord` chain {@see \OCA\Dossiq\Service\StatusTransitionService}
+ * `statusRecord` chain {@see \OCA\Dossiq\Service\Transitions\CaseMoveLedger}
  * writes — is fetched here and nowhere else, together with the two lookup
  * indexes the metric calculators need to turn a UUID back into a label.
  *
@@ -113,7 +113,7 @@ class ProcessMiningDataLoader {
 	}//end loadStatusTypes()
 
 	/**
-	 * Load statusRecord rows — the same register {@see \OCA\Dossiq\Service\StatusTransitionService}
+	 * Load statusRecord rows — the same register {@see \OCA\Dossiq\Service\Transitions\CaseMoveLedger}
 	 * writes on every transition. No `case` filter: process mining reads
 	 * across the whole case population, then groups in-memory (mirrors
 	 * that service's single-case read, scaled up).

@@ -26,7 +26,6 @@ use OCA\Dossiq\Kernel\Contracts\OpenRegisterCaseMovesInterface;
 use OCA\Dossiq\Lifecycle\CaseMoveAftermath;
 use OCA\Dossiq\Lifecycle\CaseMoveNotes;
 use OCA\Dossiq\Lifecycle\CaseMoveStamp;
-use OCA\Dossiq\Service\StatusTransitionService;
 use OCA\Dossiq\Service\Transitions\CaseDeclarations;
 use OCA\Dossiq\Service\Transitions\CaseMoveLedger;
 use OCA\Dossiq\Service\Transitions\TransitionSpecReader;
@@ -86,11 +85,11 @@ final class FakeOpenRegisterMoves implements OpenRegisterCaseMovesInterface {
 	/**
 	 * Use the collaborators the engine was built with, and answer the engine.
 	 *
-	 * @param StatusTransitionService $engine The engine under test.
+	 * @param ComposedCaseMoves $engine The engine under test.
 	 *
-	 * @return StatusTransitionService
+	 * @return ComposedCaseMoves
 	 */
-	public function bindTo(StatusTransitionService $engine): StatusTransitionService {
+	public function bindTo(ComposedCaseMoves $engine): ComposedCaseMoves {
 		$this->ledger       = (new ReflectionProperty($engine, 'ledger'))->getValue($engine);
 		$this->declarations = (new ReflectionProperty($engine, 'declarations'))->getValue($engine);
 		$this->templates    = (new ReflectionProperty($engine, 'templateLoader'))->getValue($engine);

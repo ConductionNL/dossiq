@@ -19,7 +19,7 @@
  *   that is already right, which is what makes a second run a no-op;
  * - no value of its own: `statusRole` is readOnly, so the case is re-saved
  *   unchanged and OpenRegister computes the field on that save. It
- *   changes no status, so it is no transition: `StatusTransitionService` is not
+ *   changes no status, so it is no transition: `GuardedMove` is not
  *   involved, and the notifications the case schema declares (assigned on
  *   create, declared major on an `isMajor` change, moved on a transition) have
  *   nothing to fire on. The applicant is told nothing.
