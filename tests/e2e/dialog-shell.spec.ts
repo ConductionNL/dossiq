@@ -16,7 +16,9 @@
  * @spec openspec/specs/vth-module/spec.md#requirement-the-supervision-plan-has-a-page-of-its-own
  */
 
-import { expect, test, type Locator, type Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
+
+import { expect, test } from '@playwright/test'
 import { deleteObject, getRequestToken, listObjects, objectId, REGISTER } from './helpers/fixtures.ts'
 import { openAdminTab } from './helpers/nav.ts'
 
