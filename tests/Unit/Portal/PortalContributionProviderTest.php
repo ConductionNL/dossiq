@@ -1516,7 +1516,9 @@ class PortalContributionProviderTest extends TestCase {
 		$labels = [];
 		foreach ($cases['fieldConfigs'] as $field => $config) {
 			$this->assertContains(needle: $field, haystack: $cases['fields'], message: $field . ' has a label but is not projected');
-			$labels[$field] = $config['label'];
+			if (isset($config['label']) === true) {
+				$labels[$field] = $config['label'];
+			}
 		}
 
 		foreach ($cases['columns'] as $column) {
