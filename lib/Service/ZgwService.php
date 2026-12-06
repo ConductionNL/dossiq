@@ -168,7 +168,7 @@ class ZgwService implements ZgwServiceInterface {
 	 *
 	 * @return ZgwErrorAnswers
 	 *
-	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+	 * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
 	 */
 	public function errorAnswers(): ZgwErrorAnswers {
 		$this->errorAnswers ??= new ZgwErrorAnswers(logger: $this->logger);
@@ -214,7 +214,7 @@ class ZgwService implements ZgwServiceInterface {
 	 *
 	 * @return ZgwRequestParts
 	 *
-	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+	 * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
 	 */
 	public function requestParts(): ZgwRequestParts {
 		$this->requestParts ??= new ZgwRequestParts();
@@ -238,7 +238,7 @@ class ZgwService implements ZgwServiceInterface {
 	 *
 	 * @return ZgwNotifications
 	 *
-	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+	 * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
 	 */
 	public function notifications(): ZgwNotifications {
 		return $this->notifications;
@@ -249,7 +249,7 @@ class ZgwService implements ZgwServiceInterface {
 	 *
 	 * @return ZgwResourceOperations
 	 *
-	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+	 * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
 	 */
 	public function resources(): ZgwResourceOperations {
 		$this->resources ??= $this->operations->operationsFor(zgw: $this, objectService: $this->objectService);
@@ -262,7 +262,7 @@ class ZgwService implements ZgwServiceInterface {
 	 *
 	 * @return ZgwAuditTrail
 	 *
-	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+	 * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
 	 */
 	public function auditTrail(): ZgwAuditTrail {
 		if ($this->auditTrail === null) {
