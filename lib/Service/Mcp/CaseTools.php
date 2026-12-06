@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-integration/spec.md#requirement-req-mcp-202-curated-aggregation-reads
+ * @spec openspec/specs/mcp-integration/spec.md#requirement-req-mcp-202-curated-aggregation-reads
  */
 
 declare(strict_types=1);
@@ -47,7 +47,7 @@ use RuntimeException;
 /**
  * Tools on a single case.
  *
- * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-integration/spec.md#requirement-req-mcp-202-curated-aggregation-reads
+ * @spec openspec/specs/mcp-integration/spec.md#requirement-req-mcp-202-curated-aggregation-reads
  */
 class CaseTools implements CaseToolsInterface {
 
@@ -83,7 +83,7 @@ class CaseTools implements CaseToolsInterface {
 	 *
 	 * @return array<string, mixed> The current status and the allowed transitions, or an error envelope.
 	 *
-	 * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-integration/spec.md#requirement-req-mcp-202-curated-aggregation-reads
+	 * @spec openspec/specs/mcp-integration/spec.md#requirement-req-mcp-202-curated-aggregation-reads
 	 */
 	#[McpTool(
 		name: 'listAvailableTransitions',
@@ -124,7 +124,7 @@ class CaseTools implements CaseToolsInterface {
 	 *
 	 * @return array<string, mixed> The engine's answer, or an error envelope.
 	 *
-	 * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-integration/spec.md#requirement-req-mcp-204-guard-enforcing-write-tools-one-per-action-on-the-owning-service
+	 * @spec openspec/specs/mcp-integration/spec.md#requirement-req-mcp-204-guard-enforcing-write-tools-one-per-action-on-the-owning-service
 	 */
 	#[McpTool(
 		name: 'transitionCase',
@@ -200,7 +200,7 @@ class CaseTools implements CaseToolsInterface {
 	 *
 	 * @return array<string, mixed> The new assignment, or an error envelope.
 	 *
-	 * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-integration/spec.md#requirement-req-mcp-204-guard-enforcing-write-tools-one-per-action-on-the-owning-service
+	 * @spec openspec/specs/mcp-integration/spec.md#requirement-req-mcp-204-guard-enforcing-write-tools-one-per-action-on-the-owning-service
 	 */
 	#[McpTool(
 		name: 'reassignCase',
@@ -242,7 +242,7 @@ class CaseTools implements CaseToolsInterface {
 	 *
 	 * @return array<string, mixed> The completed task, or an error envelope.
 	 *
-	 * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-integration/spec.md#requirement-req-mcp-204-guard-enforcing-write-tools-one-per-action-on-the-owning-service
+	 * @spec openspec/specs/mcp-integration/spec.md#requirement-req-mcp-204-guard-enforcing-write-tools-one-per-action-on-the-owning-service
 	 */
 	#[McpTool(
 		name: 'completeTask',
@@ -277,7 +277,7 @@ class CaseTools implements CaseToolsInterface {
 	 *
 	 * @return array<string, mixed> The completed task, or an error envelope.
 	 *
-	 * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-integration/spec.md#requirement-req-mcp-204-guard-enforcing-write-tools-one-per-action-on-the-owning-service
+	 * @spec openspec/specs/mcp-integration/spec.md#requirement-req-mcp-204-guard-enforcing-write-tools-one-per-action-on-the-owning-service
 	 */
 	private function completeAsMutator(array $task, string $outcome): array {
 		$user = $this->mutator(caseId: (string)($task['objectUuid'] ?? ''));
