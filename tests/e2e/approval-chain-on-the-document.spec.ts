@@ -46,12 +46,14 @@ import { dismissSupportDialog, PAGE_LOAD } from './helpers/nav.ts'
 
 const DOSSIQ_API = `/index.php/apps/${REGISTER}/api`
 const DECIDIQ_API = '/index.php/apps/decidiq/api'
+const DECIDIQ_OBJECTS = '/index.php/apps/openregister/api/objects/decidiq'
 
 let api: APIRequestContext
 let token: string
 let caseId = ''
 let documentId = ''
 let decidiqInstalled = false
+let routeId = ''
 
 test.beforeAll(async ({ playwright, baseURL }) => {
 	api = await playwright.request.newContext({ baseURL })
@@ -79,6 +81,11 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 })
 
 test.afterAll(async () => {
+	if (routeId !== '') {
+		await api.delete(`${DECIDIQ_OBJECTS}/approval-route/${routeId}`, {
+			headers: { requesttoken: token },
+		})
+	}
 	await cleanupRunObjects(api, token, ['informatieobject', 'case'])
 	await api.dispose()
 })
@@ -115,15 +122,33 @@ test.describe('dossiq reads the route and never decides it', () => {
 			'no decidiq on this instance, so no route can be held',
 		)
 
+		// decidiq instantiates a ROUTE it is handed (its `approval-route`
+		// object: a name and ordered steps) against the subject; a bare
+		// `name` is refused 400 "route, subject and subjectSchema are required".
+		const made = await api.post(`${DECIDIQ_OBJECTS}/approval-route`, {
+			headers: { requesttoken: token, 'Content-Type': 'application/json' },
+			data: {
+				name: `${RUN_PREFIX} concept review`,
+				subjectType: 'informatieobject',
+				active: true,
+				steps: [
+					{ order: 1, stageType: 'decisive', actorType: 'person', actor: 'admin', label: 'Akkoord' },
+				],
+			},
+		})
+		expect(made.status(), `creating the route: ${await made.text()}`).toBeLessThan(300)
+		const route = await made.json()
+		routeId = objectId(route)
+
 		const held = await api.post(`${DECIDIQ_API}/approval-routes/instantiate`, {
 			headers: { requesttoken: token, 'Content-Type': 'application/json' },
 			data: {
+				route,
 				subject: documentId,
 				subjectSchema: 'informatieobject',
-				name: `${RUN_PREFIX} concept review`,
 			},
 		})
-		expect(held.ok(), `holding a route answered ${held.status()}`).toBeTruthy()
+		expect(held.ok(), `holding a route answered ${held.status()}: ${await held.text()}`).toBeTruthy()
 
 		const refused = await api.patch(
 			`${DOSSIQ_API}/informatieobjecten/${documentId}/status`,
