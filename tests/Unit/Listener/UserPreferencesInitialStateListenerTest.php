@@ -40,8 +40,9 @@ final class UserPreferencesInitialStateListenerTest extends TestCase {
 	/**
 	 * A listener over these stored user values of dossiq.
 	 *
-	 * @param array<string, string> $stored   IConfig key => value for the user.
-	 * @param bool                  $loggedIn Whether a user is in the session.
+	 * @param array<string, string> $stored       IConfig key => value for the user.
+	 * @param bool                  $loggedIn     Whether a user is in the session.
+	 * @param IInitialState|null    $initialState The initial state to provide into, or a mock.
 	 *
 	 * @return UserPreferencesInitialStateListener
 	 */
@@ -54,7 +55,12 @@ final class UserPreferencesInitialStateListenerTest extends TestCase {
 		$user = $this->createMock(originalClassName: IUser::class);
 		$user->method('getUID')->willReturn('pieter');
 		$session = $this->createMock(originalClassName: IUserSession::class);
-		$session->method('getUser')->willReturn($loggedIn === true ? $user : null);
+		$sessionUser = null;
+		if ($loggedIn === true) {
+			$sessionUser = $user;
+		}
+
+		$session->method('getUser')->willReturn($sessionUser);
 
 		return new UserPreferencesInitialStateListener(
 			initialState: $initialState ?? $this->createMock(originalClassName: IInitialState::class),
@@ -133,8 +139,10 @@ final class UserPreferencesInitialStateListenerTest extends TestCase {
 	 */
 	public function testLookupKey(): void {
 		$this->assertSame(expected: 'cnmanualordercases', actual: UserPreferencesInitialStateListener::lookupKey(key: 'cn_manual_order_Cases'));
-		$this->assertSame(expected: 'dashboard-layoutmyworkhome', actual: UserPreferencesInitialStateListener::lookupKey(key: 'dashboard-layout.MyWorkHome'));
-		$this->assertSame(expected: 64, actual: strlen(UserPreferencesInitialStateListener::lookupKey(key: str_repeat(string: 'a', times: 80))));
+		$layout = UserPreferencesInitialStateListener::lookupKey(key: 'dashboard-layout.MyWorkHome');
+		$this->assertSame(expected: 'dashboard-layoutmyworkhome', actual: $layout);
+		$long = UserPreferencesInitialStateListener::lookupKey(key: str_repeat(string: 'a', times: 80));
+		$this->assertSame(expected: 64, actual: strlen($long));
 	}//end testLookupKey()
 
 	/**
@@ -145,9 +153,9 @@ final class UserPreferencesInitialStateListenerTest extends TestCase {
 	public function testProvidedOnDossiqsPageOnly(): void {
 		foreach ([['dossiq', true, 1], ['files', true, 0], ['dossiq', false, 0]] as [$app, $loggedIn, $times]) {
 			$initialState = $this->createMock(originalClassName: IInitialState::class);
-			$initialState->expects($this->exactly($times))
+			$initialState->expects($this->exactly(count: $times))
 				->method('provideLazyInitialState')
-				->with(UserPreferencesInitialStateListener::STATE_KEY, $this->isInstanceOf(\Closure::class));
+				->with(UserPreferencesInitialStateListener::STATE_KEY, $this->isInstanceOf(className: \Closure::class));
 			$response = $this->createMock(originalClassName: TemplateResponse::class);
 			$response->method('getApp')->willReturn($app);
 			$event = $this->createMock(originalClassName: BeforeTemplateRenderedEvent::class);

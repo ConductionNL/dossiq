@@ -14,12 +14,13 @@ use OCA\Dossiq\Listener\Registrar\OnboardingListenerRegistrar;
 use OCA\Dossiq\Listener\RolePermissionsInitialStateListener;
 use OCA\Dossiq\Listener\SetupStatusInitialStateListener;
 use OCA\Dossiq\Listener\SupportNoteInitialStateListener;
+use OCA\Dossiq\Listener\UserPreferencesInitialStateListener;
 use OCA\Dossiq\Listener\WalkthroughSeenInitialStateListener;
 use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The four initial states the page reads on load are each provided before
+ * Every initial state the page reads on load is provided before
  * the template renders.
  *
  * @category Test
@@ -40,6 +41,7 @@ class OnboardingListenerRegistrarTest extends TestCase {
 				[BeforeTemplateRenderedEvent::class, RolePermissionsInitialStateListener::class, 0],
 				[BeforeTemplateRenderedEvent::class, DisplaySettingsInitialStateListener::class, 0],
 				[BeforeTemplateRenderedEvent::class, SetupStatusInitialStateListener::class, 0],
+				[BeforeTemplateRenderedEvent::class, UserPreferencesInitialStateListener::class, 0],
 			],
 			$this->listeners
 		);
