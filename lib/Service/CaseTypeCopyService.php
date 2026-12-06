@@ -37,6 +37,7 @@ use OCA\Dossiq\Kernel\Contracts\CaseTypeCopyServiceInterface;
 use OCA\Dossiq\Service\CaseType\CaseTypeChildCopy;
 use OCA\Dossiq\Service\CaseType\CaseTypeCopyTarget;
 use OCA\Dossiq\Service\CaseType\CaseTypeDerivation;
+use OCA\Dossiq\Service\CaseType\CopiedTransitions;
 use OCA\Dossiq\Service\CaseType\DerivedCaseTypePayload;
 use OCA\Dossiq\Service\CaseType\DerivedCaseTypeReferences;
 use OCA\Dossiq\Service\Support\LanguageMapText;
@@ -485,54 +486,11 @@ class CaseTypeCopyService implements CaseTypeCopyServiceInterface {
 	private function saveChild(CaseTypeChildCopy $copy, array $child): mixed {
 		$payload = $this->stripIdentity(data: $child);
 		$payload['caseType'] = $copy->newCaseTypeId;
-		$payload = $this->transitionsOnNewStatuses(payload: $payload, statusMap: $copy->statusMap);
+		$payload = (new CopiedTransitions())->onNewStatuses(payload: $payload, statusMap: $copy->statusMap);
 
 		return $copy->target->save(payload: $payload);
 	}//end saveChild()
 
-	/**
-	 * A workflow template's moves, pointed at the new version's statuses and stored as the JSON string the schema holds.
-	 *
-	 * The read answers `transitions` decoded, and the schema stores a string,
-	 * so a template copied as read was refused ("should be type 'string or
-	 * null' but is 'array'") and the new version carried no lifecycle. Its
-	 * moves also named the old version's statuses. A status the map does not
-	 * know (a wildcard, a status of another type) is kept as it is.
-	 *
-	 * @param array<string, mixed>  $payload   The child payload.
-	 * @param array<string, string> $statusMap Old status id to new status id.
-	 *
-	 * @return array<string, mixed> The payload, its transitions re-encoded when it has any.
-	 *
-	 * @spec openspec/specs/zaaktype-versioning/spec.md#requirement-a-new-version-carries-the-workflow-of-the-version-it-succeeds-req-zv-07
-	 */
-	private function transitionsOnNewStatuses(array $payload, array $statusMap): array {
-		$transitions = ($payload['transitions'] ?? null);
-		if (is_string($transitions) === true) {
-			$transitions = json_decode($transitions, true);
-		}
-
-		if (is_array($transitions) === false) {
-			return $payload;
-		}
-
-		foreach ($transitions as $index => $transition) {
-			if (is_array($transition) === false) {
-				continue;
-			}
-
-			foreach (['fromStatus', 'toStatus'] as $end) {
-				$status = ($transition[$end] ?? null);
-				if (is_string($status) === true && isset($statusMap[$status]) === true) {
-					$transitions[$index][$end] = $statusMap[$status];
-				}
-			}
-		}
-
-		$payload['transitions'] = json_encode($transitions);
-
-		return $payload;
-	}//end transitionsOnNewStatuses()
 
 	/**
 	 * Log a child that could not be copied and record it as not carried.

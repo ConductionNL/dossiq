@@ -877,10 +877,10 @@ class CaseTypeCopyServiceTest extends TestCase {
 
 		$service = new CaseTypeCopyService(
 			settingsService: $this->settingsService,
-			store: new CaseTypeStore($this->settingsService),
+			store: new CaseTypeStore(settingsService: $this->settingsService),
 			payloads: new DerivedCaseTypePayload(),
 			references: new DerivedCaseTypeReferences(
-				store: new CaseTypeStore($this->settingsService),
+				store: new CaseTypeStore(settingsService: $this->settingsService),
 				logger: $this->logger,
 			),
 			logger: $this->logger
