@@ -364,9 +364,17 @@
             "Opgeschort, {chases} herinnering verstuurd",
             "Opgeschort, {chases} herinneringen verstuurd"
         ],
+        "_The decision and the publication wait until every required page is seen: {pages} page in {documents} to go._::_The decision and the publication wait until every required page is seen: {pages} pages in {documents} to go._": [
+            "Besluit en publiceren wachten tot elke verplichte pagina is gezien: nog {pages} pagina in {documents}.",
+            "Besluit en publiceren wachten tot elke verplichte pagina is gezien: nog {pages} pagina's in {documents}."
+        ],
         "_The erasure did not finish. {count} record still holds this person._::_The erasure did not finish. {count} records still hold this person._": [
             "De verwijdering is niet voltooid. {count} record bevat deze persoon nog.",
             "De verwijdering is niet voltooid. {count} records bevatten deze persoon nog."
+        ],
+        "_The sample is drawn from the {count} document that is not relevant or not marked yet. Judging a sampled document does not change its marking._::_The sample is drawn from the {count} documents that are not relevant or not marked yet. Judging a sampled document does not change its marking._": [
+            "De steekproef wordt getrokken uit het {count} document dat niet relevant of nog niet gemarkeerd is. Een document in de steekproef beoordelen verandert de markering niet.",
+            "De steekproef wordt getrokken uit de {count} documenten die niet relevant of nog niet gemarkeerd zijn. Een document in de steekproef beoordelen verandert de markering niet."
         ],
         "_This case type allows a suspension of at most {max} day._::_This case type allows a suspension of at most {max} days._": [
             "Dit zaaktype staat een opschorting van maximaal {max} dag toe.",
@@ -10957,7 +10965,8 @@
         "The decidiq decision type slug the approval is walked as, for example besluit-approval. Recorded so a handler can find the walk in decidiq.": "De slug van het decidiq-besluittype waaronder de goedkeuring wordt doorlopen, bijvoorbeeld besluit-approval. Vastgelegd zodat een behandelaar de doorloop in decidiq kan terugvinden.",
         "The decidiq governance body (uuid) whose domain policy decides this approval, for example the teamleiders' body in the operations domain. Sent with the approval request; decidiq decides the walk under that body's domain. A gate that names none is refused when asked for, with the missing body named: decidiq would file it under the restricted domain, where nothing can be decided (decision 30 Nov 2026).": "Het bestuursorgaan in decidiq (uuid) waarvan het domeinbeleid over deze goedkeuring beslist, bijvoorbeeld het orgaan van de teamleiders in het domein bedrijfsvoering. Meegestuurd met het goedkeuringsverzoek; decidiq bepaalt de route onder het domein van dat orgaan. Een poort die er geen noemt wordt geweigerd wanneer erom gevraagd wordt, met het ontbrekende orgaan genoemd: decidiq zou het anders onder het beperkte domein archiveren, waar niets kan worden besloten (besluit 30 nov 2026).",
         "The decision and the public documents go to opencatalogi. Anyone can find and read them afterwards.": "Het besluit en de openbare documenten gaan naar opencatalogi. Iedereen kan ze daarna vinden en lezen.",
-        "The decision and the publication wait until every required page is seen: {pages} pages in {documents} documents to go.": "Besluit en publiceren wachten tot elke verplichte pagina is gezien: nog {pages} pagina's in {documents} documenten.",
+        "The decision and the publication wait until every required page is seen: {pages} page in {documents} to go.": "Besluit en publiceren wachten tot elke verplichte pagina is gezien: nog {pages} pagina in {documents}.",
+        "The decision and the publication wait until every required page is seen: {pages} pages in {documents} to go.": "Besluit en publiceren wachten tot elke verplichte pagina is gezien: nog {pages} pagina's in {documents}.",
         "The decision could not be drafted.": "De beschikking kon niet worden opgesteld.",
         "The decision could not be published.": "Het besluit kon niet worden gepubliceerd.",
         "The decision could not be recorded.": "Het besluit kon niet worden vastgelegd.",
@@ -11714,6 +11723,7 @@
         "The same flow and the same steps as on the canvas; what you change here is there too.": "Dezelfde flow en dezelfde stappen als op het canvas; wat je hier wijzigt, wijzigt daar ook.",
         "The same time the phase table counts, grouped by who held the case. Time no status record attributed is listed as not recorded.": "Dezelfde tijd die de statustabel telt, gegroepeerd naar wie de zaak had. Tijd die geen statusregel aan iemand toeschrijft staat onder niet vastgelegd.",
         "The samenwerkingsverband or partner organisation the group belongs to.": "Het samenwerkingsverband of de partnerorganisatie waar de groep bij hoort.",
+        "The sample is drawn from the {count} document that is not relevant or not marked yet. Judging a sampled document does not change its marking.": "De steekproef wordt getrokken uit het {count} document dat niet relevant of nog niet gemarkeerd is. Een document in de steekproef beoordelen verandert de markering niet.",
         "The sample is drawn from the {count} documents that are not relevant or not marked yet. Judging a sampled document does not change its marking.": "De steekproef wordt getrokken uit de {count} documenten die niet relevant of nog niet gemarkeerd zijn. Een document in de steekproef beoordelen verandert de markering niet.",
         "The sampled documents.": "De documenten in de steekproef.",
         "The schema a reference points at, by slug. This is how a field holds another case or a catalogued object instead of text.": "Het schema waar een verwijzing naar wijst, met de slug. Zo bevat een veld een andere zaak of een object uit een catalogus in plaats van tekst.",

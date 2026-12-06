@@ -51,6 +51,12 @@ describe('RecallSampleDialog', () => {
 		expect(wrapper.text()).toContain('The sample is drawn from the 900 documents')
 	})
 
+	it('says one document in the singular', () => {
+		expect(mountDialog({ caseId: 'c1', nullSetSize: 1 }).text()).toContain(
+			'The sample is drawn from the 1 document that is not relevant',
+		)
+	})
+
 	it('leaves the reviewer empty when nobody is logged in', () => {
 		mockUser.mockReturnValue(null)
 

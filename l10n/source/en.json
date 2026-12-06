@@ -364,9 +364,17 @@
             "Suspended, {chases} reminder sent",
             "Suspended, {chases} reminders sent"
         ],
+        "_The decision and the publication wait until every required page is seen: {pages} page in {documents} to go._::_The decision and the publication wait until every required page is seen: {pages} pages in {documents} to go._": [
+            "The decision and the publication wait until every required page is seen: {pages} page in {documents} to go.",
+            "The decision and the publication wait until every required page is seen: {pages} pages in {documents} to go."
+        ],
         "_The erasure did not finish. {count} record still holds this person._::_The erasure did not finish. {count} records still hold this person._": [
             "The erasure did not finish. {count} record still holds this person.",
             "The erasure did not finish. {count} records still hold this person."
+        ],
+        "_The sample is drawn from the {count} document that is not relevant or not marked yet. Judging a sampled document does not change its marking._::_The sample is drawn from the {count} documents that are not relevant or not marked yet. Judging a sampled document does not change its marking._": [
+            "The sample is drawn from the {count} document that is not relevant or not marked yet. Judging a sampled document does not change its marking.",
+            "The sample is drawn from the {count} documents that are not relevant or not marked yet. Judging a sampled document does not change its marking."
         ],
         "_This case type allows a suspension of at most {max} day._::_This case type allows a suspension of at most {max} days._": [
             "This case type allows a suspension of at most {max} day.",
@@ -10957,7 +10965,8 @@
         "The decidiq decision type slug the approval is walked as, for example besluit-approval. Recorded so a handler can find the walk in decidiq.": "The decidiq decision type slug the approval is walked as, for example besluit-approval. Recorded so a handler can find the walk in decidiq.",
         "The decidiq governance body (uuid) whose domain policy decides this approval, for example the teamleiders' body in the operations domain. Sent with the approval request; decidiq decides the walk under that body's domain. A gate that names none is refused when asked for, with the missing body named: decidiq would file it under the restricted domain, where nothing can be decided (decision 30 Nov 2026).": "The decidiq governance body (uuid) whose domain policy decides this approval, for example the teamleiders' body in the operations domain. Sent with the approval request; decidiq decides the walk under that body's domain. A gate that names none is refused when asked for, with the missing body named: decidiq would file it under the restricted domain, where nothing can be decided (decision 30 Nov 2026).",
         "The decision and the public documents go to opencatalogi. Anyone can find and read them afterwards.": "The decision and the public documents go to opencatalogi. Anyone can find and read them afterwards.",
-        "The decision and the publication wait until every required page is seen: {pages} pages in {documents} documents to go.": "The decision and the publication wait until every required page is seen: {pages} pages in {documents} documents to go.",
+        "The decision and the publication wait until every required page is seen: {pages} page in {documents} to go.": "The decision and the publication wait until every required page is seen: {pages} page in {documents} to go.",
+        "The decision and the publication wait until every required page is seen: {pages} pages in {documents} to go.": "The decision and the publication wait until every required page is seen: {pages} pages in {documents} to go.",
         "The decision could not be drafted.": "The decision could not be composed.",
         "The decision could not be published.": "The decision could not be published.",
         "The decision could not be recorded.": "The decision could not be recorded.",
@@ -11714,6 +11723,7 @@
         "The same flow and the same steps as on the canvas; what you change here is there too.": "The same flow and the same steps as on the canvas; what you change here is there too.",
         "The same time the phase table counts, grouped by who held the case. Time no status record attributed is listed as not recorded.": "The same time the phase table counts, grouped by who held the case. Time no status record attributed is listed as not recorded.",
         "The samenwerkingsverband or partner organisation the group belongs to.": "The samenwerkingsverband or partner organisation the group belongs to.",
+        "The sample is drawn from the {count} document that is not relevant or not marked yet. Judging a sampled document does not change its marking.": "The sample is drawn from the {count} document that is not relevant or not marked yet. Judging a sampled document does not change its marking.",
         "The sample is drawn from the {count} documents that are not relevant or not marked yet. Judging a sampled document does not change its marking.": "The sample is drawn from the {count} documents that are not relevant or not marked yet. Judging a sampled document does not change its marking.",
         "The sampled documents.": "The sampled documents.",
         "The schema a reference points at, by slug. This is how a field holds another case or a catalogued object instead of text.": "The schema a reference points at, by slug. This is how a field holds another case or a catalogued object instead of text.",
