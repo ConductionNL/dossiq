@@ -1,0 +1,207 @@
+<?php
+
+/**
+ * How dossiq hands a case move to OpenRegister.
+ *
+ * @category Tests
+ * @package  OCA\Dossiq\Tests\Unit\Lifecycle
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ *
+ * @version GIT: <git-id>
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/changes/case-status-on-the-openregister-edges-lifecycle/design.md
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Dossiq\Tests\Unit\Lifecycle;
+
+use OCA\Dossiq\Lifecycle\OpenRegisterCaseMoves;
+use OCP\IUser;
+use OCP\IUserManager;
+use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
+use Psr\Log\LoggerInterface;
+use RuntimeException;
+
+/**
+ * The move, the system move, the off-edge move and the offered moves.
+ *
+ * @covers \OCA\Dossiq\Lifecycle\OpenRegisterCaseMoves
+ */
+class OpenRegisterCaseMovesTest extends TestCase {
+
+	/**
+	 * A fake engine and off-edge move that record their calls.
+	 *
+	 * @var object
+	 */
+	private object $openRegister;
+
+	/**
+	 * Build the fake OpenRegister.
+	 *
+	 * @return void
+	 */
+	protected function setUp(): void {
+		$this->openRegister = new class {
+			/** @var array<int, array<int, mixed>> */
+			public array $calls = [];
+
+			/** @return array<string, mixed> */
+			public function transition(string $id, string $action, array $data = [], ?IUser $actor = null): object {
+				$this->calls[] = ['transition', $id, $action, $data, $actor];
+				return new class {
+					/** @return array<string, mixed> */
+					public function jsonSerialize(): array {
+						return ['id' => 'c1', 'status' => 'b'];
+					}
+				};
+			}
+
+			/** @return array<string, mixed> */
+			public function transitionAsSystem(string $id, string $action, string $app, array $data = []): array {
+				$this->calls[] = ['system', $id, $action, $app, $data];
+				return ['id' => 'c1', 'status' => 'b'];
+			}
+
+			/** @return array<string, mixed> */
+			public function moveOffTheEdges(string $id, string $to, string $app, string $reason): array {
+				$this->calls[] = ['offEdge', $id, $to, $app, $reason];
+				return ['id' => 'c1', 'status' => $to];
+			}
+
+			/** @return array<int, array<string, mixed>> */
+			public function availableActions(string $id): array {
+				return [['action' => 'e1', 'blocked' => false]];
+			}
+		};
+	}//end setUp()
+
+	/**
+	 * The gateway over a container that answers the fake for every name.
+	 *
+	 * @param object|null       $service What the container answers; null throws.
+	 * @param IUserManager|null $users   The user manager.
+	 *
+	 * @return OpenRegisterCaseMoves
+	 */
+	private function moves(?object $service, ?IUserManager $users = null): OpenRegisterCaseMoves {
+		$container = $this->createMock(ContainerInterface::class);
+		if ($service === null) {
+			$container->method('get')->willThrowException(new RuntimeException('not found'));
+		} else {
+			$container->method('get')->willReturn($service);
+		}
+
+		return new OpenRegisterCaseMoves(
+			container: $container,
+			users: ($users ?? $this->createMock(IUserManager::class)),
+			logger: $this->createMock(LoggerInterface::class),
+		);
+	}//end moves()
+
+	/**
+	 * A move passes the edge, its inputs and the named user, and answers the saved case.
+	 *
+	 * @return void
+	 */
+	public function testMovePassesTheEdgeInputsAndUser(): void {
+		$user  = $this->createMock(IUser::class);
+		$users = $this->createMock(IUserManager::class);
+		$users->method('get')->with('alice')->willReturn($user);
+
+		$saved = $this->moves(service: $this->openRegister, users: $users)->move('c1', 'e1', ['moveComment' => 'ok'], 'alice');
+
+		self::assertSame(['id' => 'c1', 'status' => 'b'], $saved);
+		self::assertSame([['transition', 'c1', 'e1', ['moveComment' => 'ok'], $user]], $this->openRegister->calls);
+	}//end testMovePassesTheEdgeInputsAndUser()
+
+	/**
+	 * Without a user the move is the session user's: no actor is passed.
+	 *
+	 * @return void
+	 */
+	public function testMoveWithoutAUserPassesNoActor(): void {
+		$this->moves(service: $this->openRegister)->move('c1', 'e1');
+
+		self::assertNull($this->openRegister->calls[0][4]);
+	}//end testMoveWithoutAUserPassesNoActor()
+
+	/**
+	 * A move as a user nobody knows is refused before OpenRegister is asked.
+	 *
+	 * @return void
+	 */
+	public function testMoveAsAnUnknownUserIsRefused(): void {
+		$this->expectException(RuntimeException::class);
+		try {
+			$this->moves(service: $this->openRegister)->move('c1', 'e1', [], 'ghost');
+		} finally {
+			self::assertSame([], $this->openRegister->calls);
+		}
+	}//end testMoveAsAnUnknownUserIsRefused()
+
+	/**
+	 * A system move names dossiq as the app that checked the caller.
+	 *
+	 * @return void
+	 */
+	public function testSystemMoveNamesDossiq(): void {
+		$this->moves(service: $this->openRegister)->moveAsSystem('c1', 'e1', ['resultType' => 'r1']);
+
+		self::assertSame([['system', 'c1', 'e1', 'dossiq', ['resultType' => 'r1']]], $this->openRegister->calls);
+	}//end testSystemMoveNamesDossiq()
+
+	/**
+	 * An off-edge move names dossiq and the reason.
+	 *
+	 * @return void
+	 */
+	public function testOffEdgeMoveNamesDossiqAndTheReason(): void {
+		$saved = $this->moves(service: $this->openRegister)->moveOffTheEdges('c1', 'closed', 'admin set it');
+
+		self::assertSame('closed', $saved['status']);
+		self::assertSame([['offEdge', 'c1', 'closed', 'dossiq', 'admin set it']], $this->openRegister->calls);
+	}//end testOffEdgeMoveNamesDossiqAndTheReason()
+
+	/**
+	 * Without OpenRegister's engine a move fails loudly.
+	 *
+	 * @return void
+	 */
+	public function testMoveWithoutTheEngineFails(): void {
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('OpenRegister cannot move cases here');
+		$this->moves(service: null)->move('c1', 'e1');
+	}//end testMoveWithoutTheEngineFails()
+
+	/**
+	 * An OpenRegister build whose service lacks the method fails loudly too.
+	 *
+	 * @return void
+	 */
+	public function testAServiceWithoutTheMethodFails(): void {
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('has no moveOffTheEdges()');
+		$this->moves(service: new \stdClass())->moveOffTheEdges('c1', 'closed', 'why');
+	}//end testAServiceWithoutTheMethodFails()
+
+	/**
+	 * The offered moves are OpenRegister's answer, or null when it cannot be asked.
+	 *
+	 * @return void
+	 */
+	public function testOfferedMovesAreVerbatimOrNull(): void {
+		self::assertSame([['action' => 'e1', 'blocked' => false]], $this->moves(service: $this->openRegister)->offeredMoves('c1'));
+		self::assertNull($this->moves(service: null)->offeredMoves('c1'));
+	}//end testOfferedMovesAreVerbatimOrNull()
+}//end class
