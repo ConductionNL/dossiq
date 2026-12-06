@@ -360,6 +360,10 @@
             "{count} zaak opschorten",
             "{count} zaken opschorten"
         ],
+        "_Suspended, {chases} reminder sent_::_Suspended, {chases} reminders sent_": [
+            "Opgeschort, {chases} herinnering verstuurd",
+            "Opgeschort, {chases} herinneringen verstuurd"
+        ],
         "_The erasure did not finish. {count} record still holds this person._::_The erasure did not finish. {count} records still hold this person._": [
             "De verwijdering is niet voltooid. {count} record bevat deze persoon nog.",
             "De verwijdering is niet voltooid. {count} records bevatten deze persoon nog."
@@ -10212,6 +10216,7 @@
         "Suspend {count} cases": "{count} zaken opschorten",
         "Suspend, resume or extend the term": "Opschorten, hervatten of de termijn verlengen",
         "Suspended": "Opgeschort",
+        "Suspended, {chases} reminder sent": "Opgeschort, {chases} herinnering verstuurd",
         "Suspended, {chases} reminders sent": "Opgeschort, {chases} herinneringen verstuurd",
         "Suspended: {reason}. No reminder sent yet.": "Opgeschort: {reason}. Nog geen herinnering verstuurd.",
         "Suspended: {reason}. One reminder sent.": "Opgeschort: {reason}. Eén herinnering verstuurd.",

@@ -14973,6 +14973,11 @@
 								}
 							],
 							"rowRoute": "WorkflowDefinitionDetail",
+							"viewAllRoute": "WorkflowDefinitions",
+							"viewAllQuery": {
+								"caseType": "@objectId"
+							},
+							"_viewAllNote": "The card's cell shows two rows; a case type with more flows (Handhavingszaak: two routes and a draft) folded the rest behind a '+N more' line nobody could open. View all leads to the workflow definitions list filtered to this case type.",
 							"emptyText": "This case type has no published versions yet"
 						}
 					},

@@ -360,6 +360,10 @@
             "Suspend {count} case",
             "Suspend {count} cases"
         ],
+        "_Suspended, {chases} reminder sent_::_Suspended, {chases} reminders sent_": [
+            "Suspended, {chases} reminder sent",
+            "Suspended, {chases} reminders sent"
+        ],
         "_The erasure did not finish. {count} record still holds this person._::_The erasure did not finish. {count} records still hold this person._": [
             "The erasure did not finish. {count} record still holds this person.",
             "The erasure did not finish. {count} records still hold this person."
@@ -10212,6 +10216,7 @@
         "Suspend {count} cases": "Suspend {count} cases",
         "Suspend, resume or extend the term": "Suspend, resume or extend the term",
         "Suspended": "Suspended",
+        "Suspended, {chases} reminder sent": "Suspended, {chases} reminder sent",
         "Suspended, {chases} reminders sent": "Suspended, {chases} reminders sent",
         "Suspended: {reason}. No reminder sent yet.": "Suspended: {reason}. No reminder sent yet.",
         "Suspended: {reason}. One reminder sent.": "Suspended: {reason}. One reminder sent.",
