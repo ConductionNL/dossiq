@@ -92,7 +92,8 @@ class StartingDocumentStyler {
 		try {
 			return $this->rewrite(path: $path, content: $content, texts: $texts, colours: $colours, logoPart: $logoPart, logo: $house['logo']);
 		} finally {
-			@unlink($path);
+			// The temporary copy always exists here: tempnam created it and rewrite wrote it.
+			unlink($path);
 		}
 	}//end apply()
 
@@ -245,14 +246,30 @@ class StartingDocumentStyler {
 			return null;
 		}
 
-		$oldSize = @getimagesizefromstring($old);
-		$newSize = @getimagesizefromstring($logo);
-		if ($oldSize === false || $newSize === false || $newSize[2] !== IMAGETYPE_PNG || $oldSize[1] === 0 || $newSize[1] === 0) {
+		$oldRatio = $this->pngRatio(bytes: $old);
+		$newRatio = $this->pngRatio(bytes: $logo);
+		if ($oldRatio === null || $newRatio === null) {
 			return null;
 		}
 
-		return [$oldSize[0] / $oldSize[1], $newSize[0] / $newSize[1]];
+		return [$oldRatio, $newRatio];
 	}//end logoBox()
+
+	/**
+	 * A PNG's width / height, read from its header, or null when the bytes are no PNG or have no height.
+	 *
+	 * @param string $bytes The image bytes.
+	 *
+	 * @return float|null
+	 */
+	private function pngRatio(string $bytes): ?float {
+		// Signature, IHDR length, 'IHDR', then width and a non-zero height as big-endian 32-bit integers.
+		if (preg_match('/^\x89PNG\r\n\x1a\n.{4}IHDR(.{4})(?!\x00{4})(.{4})/s', $bytes, $header) !== 1) {
+			return null;
+		}
+
+		return unpack('N', $header[1])[1] / unpack('N', $header[2])[1];
+	}//end pngRatio()
 
 	/**
 	 * Fit the new logo into each drawing box that has the old logo's aspect ratio.
@@ -276,11 +293,13 @@ class StartingDocumentStyler {
 					return $match[0];
 				}
 
+				// A wider logo keeps the box's width, a taller one its height.
+				$fitted = [(int)round($height * $newRatio), $height];
 				if ($newRatio >= $oldRatio) {
-					$height = (int)round($width / $newRatio);
-				} else {
-					$width = (int)round($height * $newRatio);
+					$fitted = [$width, (int)round($width / $newRatio)];
 				}
+
+				[$width, $height] = $fitted;
 
 				return '<' . $match[1] . ' cx="' . $width . '" cy="' . $height . '"';
 			},

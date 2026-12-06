@@ -132,6 +132,19 @@ class StartingDocumentStylerTest extends TestCase {
 		self::assertStringContainsString('<wp:extent cx="1764000" cy="176400"', self::parts($styled)['word/header1.xml']);
 	}//end testAWiderLogoKeepsTheOldWidth()
 
+	public function testALogoThatIsNoPngLeavesTheOldLogoAndItsBox(): void {
+		$shipped = self::parts((string)file_get_contents(self::SHIPPED));
+		$styled = (new StartingDocumentStyler())->apply(
+			content: (string)file_get_contents(self::SHIPPED),
+			style: self::declared(),
+			house: ['name' => '', 'primary' => '', 'logo' => "GIF89a\x01\x00\x01\x00 not a png"]
+		);
+		$parts = self::parts($styled);
+
+		self::assertSame($shipped['word/media/image1.png'], $parts['word/media/image1.png']);
+		self::assertStringContainsString('<wp:extent cx="1764000" cy="376740"', $parts['word/header1.xml']);
+	}//end testALogoThatIsNoPngLeavesTheOldLogoAndItsBox()
+
 	public function testTheSameOrganisationOrAnUnsetStyleLeavesTheFileAsItIs(): void {
 		$shipped = (string)file_get_contents(self::SHIPPED);
 		$styler = new StartingDocumentStyler();
