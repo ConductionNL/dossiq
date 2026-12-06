@@ -201,7 +201,7 @@ class TaskCompletionActionTest extends TestCase {
 		self::assertFalse($this->action()->run(key: 'x', caseId: 'gone'));
 	}//end testAnUnreadableCaseIsLoggedNotThrown()
 	/**
-	 * Whether the case schema declares the key; null when it cannot be asked.
+	 * Whether the case schema declares the key; null when the case is not found.
 	 *
 	 * @return void
 	 */
@@ -210,8 +210,20 @@ class TaskCompletionActionTest extends TestCase {
 
 		self::assertTrue($this->action()->isDeclared(key: 'send-decision', caseId: 'case-1'));
 		self::assertFalse($this->action()->isDeclared(key: 'gone', caseId: 'case-1'));
-		self::assertNull($this->action()->isDeclared(key: 'send-decision', caseId: 'boom'));
 		$this->case = null;
 		self::assertNull($this->action()->isDeclared(key: 'send-decision', caseId: 'case-1'));
 	}//end testIsDeclaredAsksTheCaseSchema()
+
+	/**
+	 * A store that cannot be read refuses (decision 224): unresolvable_effect, not null.
+	 *
+	 * @return void
+	 */
+	public function testIsDeclaredRefusesWhenTheStoreCannotBeRead(): void {
+		$this->logger->expects(self::once())->method('warning');
+		$this->expectException(exception: \RuntimeException::class);
+		$this->expectExceptionMessage(message: 'unresolvable_effect:send-decision');
+
+		$this->action()->isDeclared(key: 'send-decision', caseId: 'boom');
+	}//end testIsDeclaredRefusesWhenTheStoreCannotBeRead()
 }//end class
