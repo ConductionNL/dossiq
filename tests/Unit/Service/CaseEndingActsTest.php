@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Exception\RefusedException;
+use OCA\Dossiq\Kernel\Contracts\OpenRegisterCaseMovesInterface;
 use OCA\Dossiq\Service\Lifecycle\CaseArchiveState;
 use OCA\Dossiq\Service\Lifecycle\CaseEndingActs;
 use OCA\Dossiq\Service\Lifecycle\CaseIncompleteness;
@@ -639,4 +640,47 @@ class CaseEndingActsTest extends TestCase {
 
 		$this->acts->finish(caseId: 'case-1', reason: '   ', resultTypeId: 'rt-granted');
 	}//end testAnEndingWithoutAReasonIsRefused()
+
+	/**
+	 * Under the edges an ending is saved with the status unchanged and moves off the edges.
+	 *
+	 * OpenRegister refuses a save that changes the status along no edge, and
+	 * an ending skips phases (archive-opens-its-own-dialog, 500 act-failed).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/case-status-on-the-openregister-edges-lifecycle/specs/case-management/spec.md
+	 */
+	public function testUnderTheEdgesTheEndingMovesOffTheEdges(): void {
+		$savedStatuses = [];
+		$this->store->method('saveCase')->willReturnCallback(
+			function (array $case) use (&$savedStatuses): array {
+				$savedStatuses[] = $case['status'];
+				$this->case = $case;
+				return $case;
+			}
+		);
+		$moves = $this->createMock(originalClassName: OpenRegisterCaseMovesInterface::class);
+		$moves->expects($this->once())
+			->method('moveOffTheEdges')
+			->with('case-1', 'st-5', 'Finish: Vergunning verleend')
+			->willReturn([]);
+
+		$acts = new CaseEndingActs(
+			store: $this->store,
+			results: $this->results,
+			statuses: $this->statuses,
+			gate: $this->gate,
+			incompleteness: $this->incompleteness(),
+			journal: new CaseJournal(userSession: $this->session(uid: 'ahmed')),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			archiveState: $this->archiveState(),
+			moves: $moves,
+		);
+		$answer = $acts->finish(caseId: 'case-1', reason: 'Vergunning verleend', resultTypeId: 'rt-granted');
+
+		$this->assertSame(expected: ['st-2'], actual: $savedStatuses);
+		$this->assertSame(expected: 'st-5', actual: $answer['status']);
+		$this->assertSame(expected: 'finish', actual: $this->case['endingAct']);
+	}//end testUnderTheEdgesTheEndingMovesOffTheEdges()
 }//end class
