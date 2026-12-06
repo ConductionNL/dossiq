@@ -44,6 +44,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\Dossiq\Service\Lifecycle\ProcessOwnedStatusRule;
+use OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff;
 
 /**
  * A final transition writes a result, or it does not happen.
@@ -161,8 +162,7 @@ class StatusTransitionServiceResultTest extends TestCase {
 				dispatcher: $dispatcher,
 				logger: $this->createMock(LoggerInterface::class),
 			),
-			moves: $this->fakeOpenRegister(),
-			notes: $this->fakeOpenRegister()->notes,
+			openRegister: new OpenRegisterMoveHandoff(moves: $this->fakeOpenRegister(), notes: $this->fakeOpenRegister()->notes),
 		));
 	}//end setUp()
 

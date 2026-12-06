@@ -119,6 +119,10 @@ class StatusEdgeMover {
 			$value = ($value['id'] ?? ($value['uuid'] ?? ''));
 		}
 
-		return (is_scalar($value) === true ? (string)$value : '');
+		if (is_scalar($value) === false) {
+			return '';
+		}
+
+		return (string)$value;
 	}//end reference()
 }//end class

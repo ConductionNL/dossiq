@@ -52,6 +52,7 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff;
 
 /**
  * The order of the engine's checks and writes.
@@ -280,9 +281,7 @@ class StatusTransitionServiceOrderTest extends TestCase {
 				dispatcher: $dispatcher,
 				logger: $logger,
 			),
-			labels: ($labels ?? new TransitionLabel()),
-			moves: $this->fakeOpenRegister(),
-			notes: $this->fakeOpenRegister()->notes,
+			openRegister: new OpenRegisterMoveHandoff(moves: $this->fakeOpenRegister(), notes: $this->fakeOpenRegister()->notes, labels: ($labels ?? new TransitionLabel())),
 		));
 	}//end engine()
 

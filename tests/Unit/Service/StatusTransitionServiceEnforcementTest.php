@@ -70,6 +70,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\Dossiq\Service\Lifecycle\ProcessOwnedStatusRule;
+use OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff;
 
 /**
  * The role check and the side effects, asked of one execute() call.
@@ -227,8 +228,7 @@ class StatusTransitionServiceEnforcementTest extends TestCase {
 				dispatcher: $this->dispatcher,
 				logger: $this->createMock(LoggerInterface::class),
 			),
-			moves: $this->fakeOpenRegister(),
-			notes: $this->fakeOpenRegister()->notes,
+			openRegister: new OpenRegisterMoveHandoff(moves: $this->fakeOpenRegister(), notes: $this->fakeOpenRegister()->notes),
 		));
 	}//end setUp()
 

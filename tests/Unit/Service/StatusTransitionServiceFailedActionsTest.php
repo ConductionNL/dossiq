@@ -41,6 +41,7 @@ use OCA\Dossiq\Tests\Support\MakesTransitionDeclarations;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Service\Lifecycle\ProcessOwnedStatusRule;
+use OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff;
 
 /**
  * The answer names the actions that did not run.
@@ -158,8 +159,7 @@ final class StatusTransitionServiceFailedActionsTest extends TestCase {
 				dispatcher: $this->dispatcher,
 				logger: $this->logger,
 			),
-			moves: $this->fakeOpenRegister(),
-			notes: $this->fakeOpenRegister()->notes,
+			openRegister: new OpenRegisterMoveHandoff(moves: $this->fakeOpenRegister(), notes: $this->fakeOpenRegister()->notes),
 		));
 	}//end setUp()
 

@@ -59,6 +59,7 @@ use OCP\IL10N;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\Dossiq\Service\Lifecycle\ProcessOwnedStatusRule;
+use OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff;
 
 /**
  * Maps dossiq's transitions onto OpenRegister's published actions.
@@ -432,8 +433,7 @@ class CaseActionProviderTest extends TestCase {
 				dispatcher: $this->createMock(SideEffectDispatcher::class),
 				logger: $this->createMock(LoggerInterface::class),
 			),
-			moves: $this->fakeOpenRegister(),
-			notes: $this->fakeOpenRegister()->notes,
+			openRegister: new OpenRegisterMoveHandoff(moves: $this->fakeOpenRegister(), notes: $this->fakeOpenRegister()->notes),
 		));
 
 		$provider = new CaseActionProvider(

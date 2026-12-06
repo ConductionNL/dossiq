@@ -50,13 +50,11 @@ use OCA\Dossiq\Service\Lifecycle\ProcessOwnedStatusRule;
 use OCA\Dossiq\Service\Transitions\CaseDeclarations;
 use OCA\Dossiq\Service\Transitions\CaseMoveLedger;
 use OCA\Dossiq\Service\Transitions\GuardedMove;
-use OCA\Dossiq\Kernel\Contracts\OpenRegisterCaseMovesInterface;
-use OCA\Dossiq\Lifecycle\CaseMoveNotes;
+use OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff;
 use OCA\Dossiq\Service\Transitions\GuardRegistry;
 use OCA\Dossiq\Service\Transitions\TransitionAsk;
 use OCA\Dossiq\Service\Transitions\TransitionAuthorizer;
 use OCA\Dossiq\Service\Transitions\TransitionSpecReader;
-use OCA\Dossiq\Service\Transitions\TransitionLabel;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -113,9 +111,7 @@ class StatusTransitionService implements StatusTransitionServiceInterface {
 	 * @param ProcessOwnedStatusRule $processOwnedStatus Refuses a hand-set status where the case type gives it to the process
 	 * @param CaseDeclarations $declarations What the case declares about its status and its moves
 	 * @param CaseMoveLedger $ledger What a move writes, and what earlier moves wrote
-	 * @param OpenRegisterCaseMovesInterface $moves OpenRegister's moves on the case's edges, and off them
-	 * @param CaseMoveNotes $notes Carries a move to the listener that records it, and the record back
-	 * @param TransitionLabel $labels A transition's label as text.
+	 * @param OpenRegisterMoveHandoff $openRegister OpenRegister's moves, and the notes a move carries to its listener
 	 */
 	public function __construct(
 		private readonly WorkflowTemplateLoader $templateLoader,
@@ -127,9 +123,7 @@ class StatusTransitionService implements StatusTransitionServiceInterface {
 		private readonly ProcessOwnedStatusRule $processOwnedStatus,
 		private readonly CaseDeclarations $declarations,
 		private readonly CaseMoveLedger $ledger,
-		private readonly OpenRegisterCaseMovesInterface $moves,
-		CaseMoveNotes $notes,
-		TransitionLabel $labels = new TransitionLabel(),
+		private readonly OpenRegisterMoveHandoff $openRegister,
 	) {
 		// The guarded move judges a move in dossiq's typed refusals and has
 		// OpenRegister perform it along the case's edges.
@@ -140,10 +134,10 @@ class StatusTransitionService implements StatusTransitionServiceInterface {
 			guardRegistry: $guardRegistry,
 			specReader: $specReader,
 			ledger: $ledger,
-			labels: $labels,
+			labels: $openRegister->labels,
 			logger: $logger,
-			moves: $moves,
-			notes: $notes,
+			moves: $openRegister->moves,
+			notes: $openRegister->notes,
 		);
 	}//end __construct()
 
@@ -428,7 +422,7 @@ class StatusTransitionService implements StatusTransitionServiceInterface {
 			case: $this->declarations->stamp(case: $caseData, toStatus: $toStatusId),
 			toStatus: (string)($caseData['status'] ?? ''),
 		);
-		$case = $this->moves->moveOffTheEdges(
+		$case = $this->openRegister->moves->moveOffTheEdges(
 			caseId: $caseId,
 			toStatus: $toStatusId,
 			reason: 'Free-form status change by administrator '.(string)($moving['userId'] ?? ''),

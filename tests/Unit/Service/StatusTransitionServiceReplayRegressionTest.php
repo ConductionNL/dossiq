@@ -48,6 +48,7 @@ use OCA\Dossiq\Tests\Support\MakesTransitionDeclarations;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Service\Lifecycle\ProcessOwnedStatusRule;
+use OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff;
 
 /**
  * Minimal OpenRegister ObjectService shape used by StatusTransitionService.
@@ -139,8 +140,7 @@ class StatusTransitionServiceReplayRegressionTest extends TestCase {
 				dispatcher: $this->createMock(SideEffectDispatcher::class),
 				logger: $this->logger,
 			),
-			moves: $this->fakeOpenRegister(),
-			notes: $this->fakeOpenRegister()->notes,
+			openRegister: new OpenRegisterMoveHandoff(moves: $this->fakeOpenRegister(), notes: $this->fakeOpenRegister()->notes),
 		));
 
 	}//end setUp()

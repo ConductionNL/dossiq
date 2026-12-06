@@ -53,6 +53,7 @@ use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Service\Lifecycle\ProcessOwnedStatusRule;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff;
 
 /**
  * The OpenRegister ObjectService shape CaseStatusStore reads through.
@@ -219,8 +220,7 @@ class StatusTransitionServiceRouteSeamTest extends TestCase {
 				dispatcher: $this->dispatcher,
 				logger: $logger,
 			),
-			moves: $this->fakeOpenRegister(),
-			notes: $this->fakeOpenRegister()->notes,
+			openRegister: new OpenRegisterMoveHandoff(moves: $this->fakeOpenRegister(), notes: $this->fakeOpenRegister()->notes),
 		));
 	}//end setUp()
 

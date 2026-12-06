@@ -40,6 +40,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff;
 
 /**
  * Pins every collaborator call of execute(), the answer, and for which user each check runs.
@@ -195,8 +196,7 @@ class StatusTransitionExecuteGoldenTest extends TestCase {
 			processOwnedStatus: $this->createMock(ProcessOwnedStatusRule::class),
 			declarations: $declarations,
 			ledger: $ledger,
-			moves: $this->fakeOpenRegister(),
-			notes: $this->fakeOpenRegister()->notes,
+			openRegister: new OpenRegisterMoveHandoff(moves: $this->fakeOpenRegister(), notes: $this->fakeOpenRegister()->notes),
 		));
 	}//end engine()
 
