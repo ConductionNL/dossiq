@@ -48,15 +48,6 @@ class StartingDocumentStyler {
 	public const FIELD = 'startingFileStyle';
 
 	/**
-	 * Colour roles, as the share of white (positive) or black (negative) mixed into the primary colour.
-	 */
-	private const ROLES = [
-		'primary' => 0.0,
-		'primary-hover' => -0.2,
-		'primary-light' => 0.9,
-	];
-
-	/**
 	 * The package relationship of a saved preview image, dropped once the file changes.
 	 */
 	private const THUMBNAIL = 'http://schemas.openxmlformats.org/package/2006/relationships/metadata/thumbnail';
@@ -74,7 +65,7 @@ class StartingDocumentStyler {
 	 */
 	public function apply(string $content, array $style, array $house): string {
 		$texts = $this->textsOf(style: $style, house: $house);
-		$colours = $this->coloursOf(style: $style, house: $house);
+		$colours = (new HouseStyleColours())->replacements(style: $style, house: $house);
 		$logoPart = trim((string)($style['logo'] ?? ''));
 		if ($house['logo'] === '') {
 			$logoPart = '';
@@ -124,32 +115,6 @@ class StartingDocumentStyler {
 
 		return $texts;
 	}//end textsOf()
-
-	/**
-	 * The colour replacements, from the file's hex value to the role's colour.
-	 *
-	 * @param array<string, mixed>                               $style The declaration.
-	 * @param array{name: string, primary: string, logo: string} $house The house style.
-	 *
-	 * @return array<string, string> Upper-case six-digit hex, from => to.
-	 */
-	private function coloursOf(array $style, array $house): array {
-		if ($house['primary'] === '') {
-			return [];
-		}
-
-		$colours = [];
-		foreach ((array)($style['colours'] ?? []) as $from => $role) {
-			$from = strtoupper(ltrim((string)$from, '#'));
-			if (preg_match('/^[0-9A-F]{6}$/', $from) !== 1 || isset(self::ROLES[$role]) === false) {
-				continue;
-			}
-
-			$colours[$from] = $this->mix(hex: $house['primary'], share: self::ROLES[$role]);
-		}
-
-		return $colours;
-	}//end coloursOf()
 
 	/**
 	 * Rewrite the file's parts in a temporary copy and return its bytes.
@@ -326,30 +291,6 @@ class StartingDocumentStyler {
 
 		return str_replace($match[0], '', $rels);
 	}//end withoutThumbnail()
-
-	/**
-	 * A colour mixed with white (positive share) or black (negative share).
-	 *
-	 * @param string $hex   Six hex digits.
-	 * @param float  $share The share of white or black, -1 to 1.
-	 *
-	 * @return string Six upper-case hex digits.
-	 */
-	private function mix(string $hex, float $share): string {
-		$target = 0;
-		if ($share > 0) {
-			$target = 255;
-		}
-
-		$weight = abs($share);
-		$out = '';
-		foreach (str_split($hex, 2) as $channel) {
-			$value = hexdec($channel);
-			$out .= sprintf('%02X', (int)round(($value * (1 - $weight)) + ($target * $weight)));
-		}
-
-		return $out;
-	}//end mix()
 
 	/**
 	 * Text as it stands in XML.
