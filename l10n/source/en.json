@@ -368,6 +368,14 @@
             "{days} calendar day, late from {date}",
             "{days} calendar days, late from {date}"
         ],
+        "_{days} day left_::_{days} days left_": [
+            "{days} day left",
+            "{days} days left"
+        ],
+        "_{days} day over_::_{days} days over_": [
+            "{days} day over",
+            "{days} days over"
+        ],
         "_{hours} hour_::_{hours} hours_": [
             "{hours} hour",
             "{hours} hours"
@@ -14200,6 +14208,8 @@
         "{daysSinceActivity} days idle": "{daysSinceActivity} days idle",
         "{days} calendar day, late from {date}": "{days} calendar day, late from {date}",
         "{days} calendar days, late from {date}": "{days} calendar days, late from {date}",
+        "{days} day left": "{days} day left",
+        "{days} day over": "{days} day over",
         "{days} days": "{days} days",
         "{days} days ago": "{days} days ago",
         "{days} days left": "{days} days left",

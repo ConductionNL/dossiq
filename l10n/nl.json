@@ -677,7 +677,6 @@
         "Required document missing: %s": "Vereist document ontbreekt: %s",
         "Required field missing: %s": "Vereist veld ontbreekt: %s",
         "Resolve this first, then delete the case.": "Los dat eerst op en verwijder de zaak daarna.",
-        "Result": "Resultaat",
         "retain": "bewaren",
         "Review the batch \"%s\"": "Beoordeel de partij \"%s\"",
         "Revoking refused by OpenRegister:": "Intrekken geweigerd door OpenRegister:",

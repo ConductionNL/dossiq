@@ -368,6 +368,14 @@
             "{days} kalenderdag, te laat vanaf {date}",
             "{days} kalenderdagen, te laat vanaf {date}"
         ],
+        "_{days} day left_::_{days} days left_": [
+            "Nog {days} dag",
+            "Nog {days} dagen"
+        ],
+        "_{days} day over_::_{days} days over_": [
+            "{days} dag over tijd",
+            "{days} dagen over tijd"
+        ],
         "_{hours} hour_::_{hours} hours_": [
             "{hours} uur",
             "{hours} uur"
@@ -14200,6 +14208,8 @@
         "{daysSinceActivity} days idle": "{daysSinceActivity} dagen stil",
         "{days} calendar day, late from {date}": "{days} kalenderdag, te laat vanaf {date}",
         "{days} calendar days, late from {date}": "{days} kalenderdagen, te laat vanaf {date}",
+        "{days} day left": "Nog {days} dag",
+        "{days} day over": "{days} dag over tijd",
         "{days} days": "{days} dagen",
         "{days} days ago": "{days} dagen geleden",
         "{days} days left": "Nog {days} dagen",

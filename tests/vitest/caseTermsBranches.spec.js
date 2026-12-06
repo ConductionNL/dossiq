@@ -57,10 +57,12 @@ describe('daysLeftSentence', () => {
 		[null, 'dossiq|No end date'],
 		[{ endDate: '2026-11-01', daysLeft: '3' }, 'dossiq|No end date'],
 		[{ daysLeft: 3 }, 'dossiq|No end date'],
-		[{ endDate: '2026-11-01', daysLeft: -4, overdue: true }, 'dossiq|{days} days over|{"days":4}'],
+		[{ endDate: '2026-11-01', daysLeft: -4, overdue: true }, '4 days over'],
+		[{ endDate: '2026-11-01', daysLeft: -1, overdue: true }, '1 day over'],
 		[{ endDate: '2026-11-01', daysLeft: 0 }, 'dossiq|Due today'],
-		[{ endDate: '2026-11-01', daysLeft: 0, overdue: true }, 'dossiq|{days} days over|{"days":0}'],
-		[{ endDate: '2026-11-01', daysLeft: -2 }, 'dossiq|{days} days left|{"days":-2}'],
+		[{ endDate: '2026-11-01', daysLeft: 0, overdue: true }, '0 days over'],
+		[{ endDate: '2026-11-01', daysLeft: 1 }, '1 day left'],
+		[{ endDate: '2026-11-01', daysLeft: -2 }, '-2 days left'],
 	])('words %j', (term, words) => {
 		expect(daysLeftSentence(term, t3)).toBe(words)
 	})

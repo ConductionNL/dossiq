@@ -54,6 +54,8 @@ OC.L10N.register(
         "_{count} working day in this status_::_{count} working days in this status_": ["{count} working day in this status","{count} working days in this status"],
         "_{count} working day_::_{count} working days_": ["{count} working day","{count} working days"],
         "_{days} calendar day, late from {date}_::_{days} calendar days, late from {date}_": ["{days} calendar day, late from {date}","{days} calendar days, late from {date}"],
+        "_{days} day left_::_{days} days left_": ["{days} day left","{days} days left"],
+        "_{days} day over_::_{days} days over_": ["{days} day over","{days} days over"],
         "_{hours} hour_::_{hours} hours_": ["{hours} hour","{hours} hours"],
         "_{total} case without an address_::_{total} cases without an address_": ["{total} case without an address","{total} cases without an address"],
         "_{total} case, {shown} on this page_::_{total} cases, {shown} on this page_": ["{total} case, {shown} on this page","{total} cases, {shown} on this page"],
