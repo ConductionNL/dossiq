@@ -372,9 +372,17 @@
             "{count} zaak geselecteerd · eerst zien wat er verandert",
             "{count} zaken geselecteerd · eerst zien wat er verandert"
         ],
+        "_{count} document selected_::_{count} documents selected_": [
+            "{count} document geselecteerd",
+            "{count} documenten geselecteerd"
+        ],
         "_{count} field added to the case type._::_{count} fields added to the case type._": [
             "{count} veld toegevoegd aan het zaaktype.",
             "{count} velden toegevoegd aan het zaaktype."
+        ],
+        "_{count} of {total} document updated_::_{count} of {total} documents updated_": [
+            "{count} van {total} document bijgewerkt",
+            "{count} van {total} documenten bijgewerkt"
         ],
         "_{count} open case_::_{count} open cases_": [
             "{count} open zaak",
@@ -400,6 +408,10 @@
             "{days} dag over tijd",
             "{days} dagen over tijd"
         ],
+        "_{days} day_::_{days} days_": [
+            "{days} dag",
+            "{days} dagen"
+        ],
         "_{hours} hour_::_{hours} hours_": [
             "{hours} uur",
             "{hours} uur"
@@ -419,6 +431,10 @@
         "_{total} object, {shown} on this page_::_{total} objects, {shown} on this page_": [
             "{total} object, {shown} op deze pagina",
             "{total} objecten, {shown} op deze pagina"
+        ],
+        "_{weeks} week_::_{weeks} weeks_": [
+            "{weeks} week",
+            "{weeks} weken"
         ],
         "A BAG nummeraanduiding ID is required when the location source is \"bag\".": "Een BAG-nummeraanduiding-ID is verplicht wanneer de locatiebron \"bag\" is.",
         "A batch can be taken by custodian, source system, the rule that marked its documents, or a list of documents.": "Kies de documenten van een partij op persoon, bronsysteem, de regel die ze markeerde, of uit een lijst.",
@@ -14204,7 +14220,9 @@
         "{count} items": "{count} items",
         "{count} new this week": "{count} nieuw deze week",
         "{count} of {max} characters": "{count} van {max} tekens",
+        "{count} of {total} document updated": "{count} van {total} document bijgewerkt",
         "{count} of {total} document(s) updated": "{count} van {total} document(en) bijgewerkt",
+        "{count} of {total} documents updated": "{count} van {total} documenten bijgewerkt",
         "{count} of {total} final": "{count} van {total} definitief",
         "{count} open case": "{count} lopende zaak",
         "{count} open cases": "{count} lopende zaken",
@@ -14237,6 +14255,7 @@
         "{daysSinceActivity} days idle": "{daysSinceActivity} dagen stil",
         "{days} calendar day, late from {date}": "{days} kalenderdag, te laat vanaf {date}",
         "{days} calendar days, late from {date}": "{days} kalenderdagen, te laat vanaf {date}",
+        "{days} day": "{days} dag",
         "{days} day left": "Nog {days} dag",
         "{days} day over": "{days} dag over tijd",
         "{days} days": "{days} dagen",
@@ -14466,6 +14485,7 @@
         "{value} changes wait for a connection. They go along on their own once you are online.": "{value} wijzigingen wachten op bereik. Ze gaan vanzelf mee zodra u online bent.",
         "{value} of target {target}": "{value} van doel {target}",
         "{value} of your cases are past their deadline or end today.": "Bij {value} van je zaken is de termijn verstreken of loopt die vandaag af.",
+        "{weeks} week": "{weeks} week",
         "{weeks} weeks": "{weeks} weken",
         "{who} changed them afterwards, on {date}.": "{who} heeft ze daarna gewijzigd, op {date}.",
         "{who} set these rights.": "{who} heeft deze rechten ingesteld.",
