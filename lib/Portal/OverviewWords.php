@@ -28,8 +28,10 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Portal;
 
+use OCA\Dossiq\Kernel\Contracts\CaseTimelineInterface;
 use OCA\Dossiq\Kernel\Contracts\TimelineKindsInterface;
 use OCP\L10N\IFactory;
+use Throwable;
 
 /**
  * The resident overview's words in the language of the call.
@@ -296,6 +298,33 @@ class OverviewWords {
 
 		return $entries;
 	}//end entriesSpoken()
+
+	/**
+	 * The public entries on one case in the language of the call, or [] when
+	 * the timeline cannot be read.
+	 *
+	 * THE BOUNDARY OWNS THIS DECISION, AND IT IS MADE ONCE. The reader logs at
+	 * warning and rethrows rather than reporting an empty timeline it did not
+	 * establish. At the edge of a foreign app that renders our contribution, a
+	 * timeline that could not be read must cost the citizen the history and
+	 * not the page.
+	 *
+	 * @param CaseTimelineInterface $timeline The one reader of the public feed.
+	 * @param string                $caseId   The case the subject is looking at.
+	 *
+	 * @return array<int, array<string, mixed>> The public entries, newest first.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md
+	 */
+	public function publicEntriesSpoken(CaseTimelineInterface $timeline, string $caseId): array {
+		try {
+			$entries = $timeline->publicEntries(caseId: $caseId);
+		} catch (Throwable $e) {
+			return [];
+		}
+
+		return $this->entriesSpoken(entries: $entries);
+	}//end publicEntriesSpoken()
 
 	/**
 	 * The message for one language out of an entry's translations map, by the

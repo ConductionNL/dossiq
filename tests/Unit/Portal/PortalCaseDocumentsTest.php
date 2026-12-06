@@ -31,6 +31,7 @@ namespace OCA\Dossiq\Tests\Unit\Portal;
 
 use OCA\OpenRegister\Contract\RegisterSchemaSlugs;
 use OCA\Dossiq\Portal\PortalCaseDocuments;
+use OCA\Dossiq\Portal\PortalCaseReaders;
 use OCA\Dossiq\Portal\PortalContributionProvider;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
@@ -235,7 +236,7 @@ class PortalCaseDocumentsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheCaseCollectionDeclaresTheDocumentsMethod(): void {
-		$provider = new PortalContributionProvider(documents: $this->service());
+		$provider = new PortalContributionProvider(readers: new PortalCaseReaders(documents: $this->service()));
 		$cases = $provider->getContribution(['audience' => 'client'])['collections'][0];
 		$this->assertSame('mijnZaken', $cases['id']);
 		$this->assertSame(['label' => 'Documenten', 'provider' => 'caseDocuments'], $cases['documents']);

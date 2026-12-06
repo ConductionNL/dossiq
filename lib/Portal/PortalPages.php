@@ -54,6 +54,40 @@ class PortalPages {
 	private const TILE_ICON_KEYS = ['icon', 'iconPath'];
 
 	/**
+	 * The page names that differ from their collection's label.
+	 *
+	 * THE SITE ALREADY HAS "MIJN ZAKEN" AND "BERICHTEN". Its own case list
+	 * merges every app's cases and its own inbox merges every app's messages,
+	 * so dossiq's pages under those names read as the same item twice. The
+	 * pages stay: opening a case from the site's case list, or from the link
+	 * in a notice, needs a page that shows `mijnZaken`, and only the
+	 * `berichten` page offers the reply. They carry what they add instead.
+	 *
+	 * @var array<string, string>
+	 */
+	public const CITIZEN_PAGE_LABELS = [
+		'overzicht' => 'Overzicht',
+		'mijnZaken' => 'Uw zaak',
+		'berichten' => 'Berichten',
+		'verzoeken' => 'Mijn verzoeken',
+		SharedCaseCollection::ID => 'Gedeelde zaken',
+	];
+
+	/**
+	 * The resident's page labels, with the running cases named as the company's.
+	 *
+	 * @var array<string, string>
+	 */
+	public const BUSINESS_PAGE_LABELS = [
+		'overzicht' => 'Overzicht',
+		'mijnZaken' => 'Uw zaak',
+		'berichten' => 'Berichten',
+		'verzoeken' => 'Verzoeken van uw bedrijf',
+		'lopendeZaken' => 'Lopende zaken van uw bedrijf',
+		SharedCaseCollection::ID => 'Gedeelde zaken',
+	];
+
+	/**
 	 * Builds the page of each listable collection.
 	 *
 	 * @var CollectionPages
