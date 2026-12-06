@@ -16736,7 +16736,7 @@
 							],
 							"rowRoute": "CaseDetail",
 							"headerLink": {
-								"label": "View all {total} cases",
+								"label": "View {total||all }{total} {total|case|cases}",
 								"route": "Cases",
 								"query": {
 									"requester": "@objectId"
@@ -16863,7 +16863,7 @@
 								}
 							},
 							"headerLink": {
-								"label": "View all {total} tickets",
+								"label": "View {total||all }{total} {total|ticket|tickets}",
 								"href": "/apps/pipelinq/tickets/party/{ref}",
 								"params": {
 									"ref": "@object.masterEntityRef"
@@ -17628,7 +17628,7 @@
 							],
 							"rowRoute": "CaseDetail",
 							"headerLink": {
-								"label": "View all {total} cases",
+								"label": "View {total||all }{total} {total|case|cases}",
 								"route": "Cases",
 								"query": {
 									"requester": "@objectId"
@@ -17755,7 +17755,7 @@
 								}
 							},
 							"headerLink": {
-								"label": "View all {total} tickets",
+								"label": "View {total||all }{total} {total|ticket|tickets}",
 								"href": "/apps/pipelinq/tickets/party/{ref}",
 								"params": {
 									"ref": "@object.masterEntityRef"
