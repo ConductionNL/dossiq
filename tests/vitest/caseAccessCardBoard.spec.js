@@ -105,7 +105,7 @@ describe('the Toegang card', () => {
 		expect(nl[links.title].replace('{label}', 'Sanne de Vries')).toBe('Link voor Sanne de Vries')
 		expect(nl[links.meta].replace('{capabilities}', nl[links.valueLabels.capabilities.read])).toBe('Alleen lezen, zonder account · de link kan eindigen')
 		expect(nl[links.pill.label]).toBe('Verloopt {expiresAt|date}')
-		expect(nl[card.content.footnote]).toBe('Wie het BSN of een ander gevoelig veld leest, komt in het verwerkingenlog.')
+		expect(nl[card.content.footnote]).toBe('Wie het BSN of een ander gevoelig veld leest, komt in het verwerkingenlog. Een geweigerde wijziging komt van OpenRegister: Dossiq heeft geen eigen rechtenregels, ook niet op een deelzaak.')
 	})
 
 	it('puts the holder\'s initials in a 32px circle', () => {

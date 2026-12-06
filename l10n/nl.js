@@ -13507,7 +13507,7 @@ OC.L10N.register(
         "Who wants to take the case over.": "Wie de zaak wil overnemen.",
         "Who was asked. The applicant on most cases, but a gemachtigde where one is on the case.": "Wie is gevraagd. Op de meeste zaken de aanvrager, maar een gemachtigde waar er een op de zaak staat.",
         "Who works THIS incident. Its own owner, not the case's: the case sits with the area handler while one report inside it is worked by an inspector, and handing the incident over must leave the case's assignee exactly as it was.": "Wie DIT incident behandelt. Zijn eigen eigenaar, niet die van de zaak: de zaak ligt bij de gebiedsbehandelaar terwijl één melding erin door een inspecteur wordt behandeld, en het incident overdragen moet de toegewezene van de zaak precies laten zoals hij was.",
-        "Whoever reads the BSN or another sensitive field is recorded in the processing log.": "Wie het BSN of een ander gevoelig veld leest, komt in het verwerkingenlog.",
+        "Whoever reads the BSN or another sensitive field is recorded in the processing log. A refused change comes from OpenRegister: Dossiq has no access rules of its own, not on a sub-case either.": "Wie het BSN of een ander gevoelig veld leest, komt in het verwerkingenlog. Een geweigerde wijziging komt van OpenRegister: Dossiq heeft geen eigen rechtenregels, ook niet op een deelzaak.",
         "Whole number": "Geheel getal",
         "whole number": "geheel getal",
         "Whole queue": "Hele wachtrij",
