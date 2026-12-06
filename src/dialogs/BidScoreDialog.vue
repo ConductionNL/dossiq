@@ -14,7 +14,8 @@
   @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 -->
 <template>
-	<NcDialog
+	<CnDialog
+		width="form"
 		:name="t('dossiq', 'Score a bid')"
 		data-testid="bid-score-dialog"
 		@closing="$emit('close')">
@@ -77,16 +78,16 @@
 				{{ saving ? t('dossiq', 'Scoring …') : t('dossiq', 'Score bid') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { showSuccess } from '@nextcloud/dialogs'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import NcButton from '@nextcloud/vue/components/NcButton'
-import NcDialog from '@nextcloud/vue/components/NcDialog'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
 import Scale from 'vue-material-design-icons/ScaleBalance.vue'
@@ -109,7 +110,7 @@ function inputLabels() {
 export default {
 	name: 'BidScoreDialog',
 
-	components: { NcButton, NcDialog, NcSelect, NcTextField, Scale },
+	components: { NcButton, CnDialog, NcSelect, NcTextField, Scale },
 
 	props: {
 		/** The case uuid whose bids are scored. */

@@ -19,7 +19,8 @@
 	@spec openspec/changes/capability-rows-say-the-whole-capability/tasks.md
 -->
 <template>
-	<NcDialog
+	<CnDialog
+		width="form"
 		:name="t('dossiq', 'Assign task')"
 		data-testid="task-assign-dialog"
 		@closing="$emit('close')">
@@ -95,17 +96,17 @@
 				{{ t('dossiq', 'Assign') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { emit } from '@nextcloud/event-bus'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcCheckboxRadioSwitch from '@nextcloud/vue/components/NcCheckboxRadioSwitch'
-import NcDialog from '@nextcloud/vue/components/NcDialog'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
 import { searchGroups, searchUsers } from '../services/userSearch.js'
 import { assignRequest } from '../utils/taskAssign.js'
@@ -113,7 +114,7 @@ import { assignRequest } from '../utils/taskAssign.js'
 export default {
 	name: 'TaskAssignDialog',
 
-	components: { NcButton, NcCheckboxRadioSwitch, NcDialog, NcTextField },
+	components: { NcButton, NcCheckboxRadioSwitch, CnDialog, NcTextField },
 
 	props: {
 		/** The task uuid, or the unresolved `@objectId` token. */

@@ -15,7 +15,8 @@
   @spec openspec/specs/dossiq-procurement-tender-management/spec.md#requirement-a-tender-is-worked-end-to-end-on-its-case-page-req-tnd-case-01
 -->
 <template>
-	<NcDialog
+	<CnDialog
+		width="form"
 		:name="t('dossiq', 'Publish an answer')"
 		data-testid="answer-publish-dialog"
 		@closing="$emit('close')">
@@ -66,16 +67,16 @@
 				{{ submitLabel }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { showSuccess } from '@nextcloud/dialogs'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import NcButton from '@nextcloud/vue/components/NcButton'
-import NcDialog from '@nextcloud/vue/components/NcDialog'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
 import NcTextArea from '@nextcloud/vue/components/NcTextArea'
 import CommentCheckOutline from 'vue-material-design-icons/CommentCheckOutline.vue'
@@ -92,7 +93,7 @@ const LABEL_LENGTH = 90
 export default {
 	name: 'AnswerPublishDialog',
 
-	components: { CommentCheckOutline, NcButton, NcDialog, NcSelect, NcTextArea },
+	components: { CommentCheckOutline, NcButton, CnDialog, NcSelect, NcTextArea },
 
 	props: {
 		/** The case uuid the questions point at. */
