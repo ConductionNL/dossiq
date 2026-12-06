@@ -37,6 +37,7 @@ namespace OCA\Dossiq\Listener;
 
 use OCA\Dossiq\Kernel\Contracts\ObjectSchemaSlugResolverInterface;
 use OCA\Dossiq\Lifecycle\CaseMoveAftermath;
+use OCA\Dossiq\Lifecycle\CaseMoveNotes;
 use OCA\Dossiq\Service\Transitions\CaseDeclarations;
 use OCA\Dossiq\Service\Transitions\CaseMoveLedger;
 use OCA\Dossiq\Service\Transitions\TransitionLabel;
@@ -80,6 +81,7 @@ class CaseMoveEffects implements IEventListener {
 	 * @param CaseMoveLedger                    $ledger       Writes the status record, dispatches, writes back
 	 * @param TransitionLabel                   $labels       The edge label's source text for the record
 	 * @param LoggerInterface                   $logger       Reports an effect that could not run
+	 * @param CaseMoveNotes                     $notes        The comment the move's stamp kept for the record
 	 */
 	public function __construct(
 		private readonly ObjectSchemaSlugResolverInterface $slugResolver,
@@ -89,6 +91,7 @@ class CaseMoveEffects implements IEventListener {
 		CaseMoveLedger $ledger,
 		private readonly TransitionLabel $labels,
 		private readonly LoggerInterface $logger,
+		private readonly CaseMoveNotes $notes,
 	) {
 		$this->aftermath = new CaseMoveAftermath(declarations: $declarations, specReader: $specReader, ledger: $ledger);
 	}//end __construct()
@@ -143,7 +146,7 @@ class CaseMoveEffects implements IEventListener {
 			caseId: $caseId,
 			case: $case,
 			transition: $transition,
-			move: $this->move(event: $event, transition: $transition, actor: $actor)
+			move: $this->move(event: $event, transition: $transition, actor: $actor, caseId: $caseId)
 		);
 	}//end carryOut()
 
@@ -154,10 +157,11 @@ class CaseMoveEffects implements IEventListener {
 	 * @param ObjectTransitionedEvent $event      The committed move
 	 * @param array<string, mixed>    $transition The performed edge, or [] when the template no longer lists it
 	 * @param string                  $actor      The actor
+	 * @param string                  $caseId     The case's id, to take the move's kept comment
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function move(ObjectTransitionedEvent $event, array $transition, string $actor): array {
+	private function move(ObjectTransitionedEvent $event, array $transition, string $actor, string $caseId): array {
 		$label = '';
 		if (array_key_exists('label', $transition) === true) {
 			$label = $this->labels->source(transition: $transition);
@@ -172,7 +176,7 @@ class CaseMoveEffects implements IEventListener {
 			'fromStatus' => $event->getFrom(),
 			'toStatus' => $event->getTo(),
 			'label' => $label,
-			'comment' => null,
+			'comment' => $this->notes->take(caseId: $caseId),
 			'actor' => $actor,
 			'via' => $via,
 			'evaluatedGuards' => [],

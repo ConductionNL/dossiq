@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Listener;
 
 use OCA\Dossiq\Kernel\Contracts\ObjectSchemaSlugResolverInterface;
+use OCA\Dossiq\Lifecycle\CaseMoveNotes;
 use OCA\Dossiq\Listener\CaseMoveEffects;
 use OCA\Dossiq\Service\Transitions\CaseDeclarations;
 use OCA\Dossiq\Service\Transitions\CaseMoveLedger;
@@ -50,6 +51,8 @@ class CaseMoveEffectsTest extends TestCase {
 
 	private LoggerInterface&MockObject $logger;
 
+	private CaseMoveNotes $notes;
+
 	protected function setUp(): void {
 		$this->slugs = $this->createMock(ObjectSchemaSlugResolverInterface::class);
 		$this->templates = $this->createMock(WorkflowTemplateLoader::class);
@@ -58,6 +61,7 @@ class CaseMoveEffectsTest extends TestCase {
 		$this->ledger = $this->createMock(CaseMoveLedger::class);
 		$this->labels = $this->createMock(TransitionLabel::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->notes = new CaseMoveNotes();
 	}
 
 	private function listener(): CaseMoveEffects {
@@ -69,6 +73,7 @@ class CaseMoveEffectsTest extends TestCase {
 			ledger: $this->ledger,
 			labels: $this->labels,
 			logger: $this->logger,
+			notes: $this->notes,
 		);
 	}
 
@@ -159,5 +164,25 @@ class CaseMoveEffectsTest extends TestCase {
 		$this->logger->expects($this->once())->method('error');
 
 		$this->listener()->handle($this->event());
+	}
+
+	/**
+	 * The comment the stamp kept before the save lands in the status record, once.
+	 */
+	public function testKeptCommentLandsInTheRecord(): void {
+		$this->slugs->method('resolveFromPayload')->willReturn('case');
+		$this->templates->method('getTransitionForCase')->willReturn(self::EDGE);
+		$this->declarations->method('checklistActions')->willReturn([]);
+		$this->specReader->method('extractActions')->willReturn([]);
+		$this->ledger->method('dispatch')->willReturn([]);
+		$this->ledger->method('writeBack')->willReturnArgument(0);
+		$this->ledger->expects($this->once())->method('record')
+			->with('case-1', $this->callback(static fn (array $move): bool => $move['comment'] === 'Dossier is compleet'))
+			->willReturn(['id' => 'rec-1']);
+		$this->notes->keep(caseId: 'case-1', comment: 'Dossier is compleet');
+
+		$this->listener()->handle($this->event());
+
+		$this->assertNull($this->notes->take(caseId: 'case-1'));
 	}
 }

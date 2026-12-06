@@ -56,15 +56,33 @@ class CaseMoveStamp implements ContextLifecycleActionInterface {
 	public const RESULT_TYPE_INPUT = 'resultType';
 
 	/**
+	 * The transition input that carries what a person wrote with the move.
+	 *
+	 * Not a case property either: it is kept in CaseMoveNotes for the status
+	 * record CaseMoveEffects writes after the commit, and removed from the payload.
+	 */
+	public const COMMENT_INPUT = 'moveComment';
+
+	/**
+	 * Where the move's comment waits for the status record.
+	 *
+	 * @var CaseMoveNotes
+	 */
+	private readonly CaseMoveNotes $notes;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param CaseMoveLedger   $ledger       Settles the end date, result and archival future of a closing move
 	 * @param CaseDeclarations $declarations The stamps the entered status declares
+	 * @param CaseMoveNotes    $notes        Where the move's comment waits for the status record; the engine passes none
 	 */
 	public function __construct(
 		private readonly CaseMoveLedger $ledger,
 		private readonly CaseDeclarations $declarations,
+		?CaseMoveNotes $notes=null,
 	) {
+		$this->notes = ($notes ?? new CaseMoveNotes());
 	}//end __construct()
 
 	/**
@@ -79,17 +97,21 @@ class CaseMoveStamp implements ContextLifecycleActionInterface {
 	#[Override]
 	public function execute(LifecycleActionContext $context): array {
 		$case = $context->objectData;
-		$resultTypeId = $this->resultTypeOf(case: $case);
-		unset($case[self::RESULT_TYPE_INPUT]);
+		$resultTypeId = $this->inputOf(case: $case, input: self::RESULT_TYPE_INPUT);
+		$comment = $this->inputOf(case: $case, input: self::COMMENT_INPUT);
+		unset($case[self::RESULT_TYPE_INPUT], $case[self::COMMENT_INPUT]);
 
 		$toStatus = (string)($case['status'] ?? '');
 		if ($toStatus === '' || $toStatus === (string)($context->previousData['status'] ?? '')) {
 			return $case;
 		}
 
+		$caseId = $this->caseIdOf(case: $case, previous: $context->previousData);
+		$this->notes->keep(caseId: $caseId, comment: ($comment ?? ''));
+
 		return $this->stamp(
 			case: $case,
-			caseId: $this->caseIdOf(case: $case, previous: $context->previousData),
+			caseId: $caseId,
 			toStatus: $toStatus,
 			resultTypeId: $resultTypeId
 		);
@@ -120,20 +142,21 @@ class CaseMoveStamp implements ContextLifecycleActionInterface {
 	}//end stamp()
 
 	/**
-	 * The chosen result type the move carries, or null.
+	 * A non-empty string input the move carries, or null.
 	 *
-	 * @param array<string, mixed> $case The payload
+	 * @param array<string, mixed> $case  The payload
+	 * @param string               $input The input's name
 	 *
 	 * @return string|null
 	 */
-	private function resultTypeOf(array $case): ?string {
-		$value = ($case[self::RESULT_TYPE_INPUT] ?? null);
+	private function inputOf(array $case, string $input): ?string {
+		$value = ($case[$input] ?? null);
 		if (is_string($value) === false || $value === '') {
 			return null;
 		}
 
 		return $value;
-	}//end resultTypeOf()
+	}//end inputOf()
 
 	/**
 	 * The case's id, from the payload or else from the stored object.
