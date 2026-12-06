@@ -46,6 +46,7 @@ use OCA\Dossiq\Tests\Support\MakesStatusDeclarations;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use OCA\Dossiq\Tests\Support\AuthoredText;
 
 /**
  * The shipped Woo request flow, asked of the engine the case page reads.
@@ -486,7 +487,7 @@ class WooFlowGuardsTest extends TestCase {
 				continue;
 			}
 
-			$this->assertNotEmpty($move['requiresSettled'] ?? [], $move['label'] . ' closes the case without a reason');
+			$this->assertNotEmpty($move['requiresSettled'] ?? [], AuthoredText::plain($move['label'] ?? '') . ' closes the case without a reason');
 		}
 	}//end testEveryExitWithoutADecisionWaitsForAReason()
 }//end class

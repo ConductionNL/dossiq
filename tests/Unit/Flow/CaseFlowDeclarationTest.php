@@ -31,6 +31,7 @@ use OCA\Dossiq\Tests\Unit\Settings\ShippedPackageCaseTypes;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
+use OCA\Dossiq\Tests\Support\AuthoredText;
 
 class CaseFlowDeclarationTest extends TestCase {
 	/**
@@ -1210,7 +1211,7 @@ class CaseFlowDeclarationTest extends TestCase {
 					$roles[$role] = true;
 				}
 
-				$names[strtolower(trim((string)($status['name'] ?? '')))] = true;
+				$names[strtolower(trim(AuthoredText::plain($status['name'] ?? '')))] = true;
 			}
 
 			foreach ($required as $nodeId => $role) {
