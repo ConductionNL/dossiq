@@ -267,6 +267,8 @@ class CaseEdgeGuardTest extends TestCase {
 
 	/**
 	 * OpenRegister hands the incoming data, already at the target status; the guard judges the case as stored.
+	 *
+	 * @return void
 	 */
 	public function testATransitionIsJudgedOnTheStoredCase(): void {
 		$stored = new ObjectEntity();
@@ -278,7 +280,7 @@ class CaseEdgeGuardTest extends TestCase {
 		$this->authorizer->method('isTransitionGroupAuthorized')->willReturn(true);
 		$this->guards->expects($this->once())->method('evaluateAll')->with(
 			self::EDGE['guards'],
-			$this->callback(static fn (array $case): bool => $case['status'] === 'st-ontvangen' && $case['id'] === 'case-1'),
+			$this->callback(callback: static fn (array $case): bool => $case['status'] === 'st-ontvangen' && $case['id'] === 'case-1'),
 			'behandelaar'
 		)->willReturn([['type' => 'statusChecklist', 'passed' => true, 'failureMessage' => null]]);
 
@@ -286,6 +288,6 @@ class CaseEdgeGuardTest extends TestCase {
 			context: new LifecycleGuardContext(object: $incoming, stored: $stored, action: 'edge-start', userId: 'behandelaar')
 		);
 
-		$this->assertTrue($result->isAllowed());
+		$this->assertTrue(condition: $result->isAllowed());
 	}
 }
