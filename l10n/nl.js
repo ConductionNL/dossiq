@@ -5006,6 +5006,7 @@ OC.L10N.register(
         "Inspections": "Inspecties",
         "Inspections %1$s to %2$s": "Inspecties %1$s tot en met %2$s",
         "Inspections a year": "Inspecties per jaar",
+        "Inspections in the field": "Inspecties in het veld",
         "Inspections in the plan for {year}": "Inspecties in het plan voor {year}",
         "Inspections on the map": "Inspecties op de kaart",
         "Inspections per object per year; 0.5 is once every two years.": "Inspecties per object per jaar; 0,5 is eens in de twee jaar.",
