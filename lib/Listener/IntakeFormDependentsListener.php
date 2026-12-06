@@ -38,6 +38,7 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Announce dossiq's own intake form bindings as forms that write into the case schema.
@@ -75,7 +76,7 @@ class IntakeFormDependentsListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-publishing-a-case-type-must-re-check-the-forms-bound-to-it
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		$formClass = BoundFormsCheckInterface::FORM_DEPENDENT;
 		if (($event instanceof FormDestinationDependentsEvent) === false || class_exists($formClass) === false) {

@@ -44,6 +44,7 @@ use OCP\IAppConfig;
 use OCP\IL10N;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Lists the sources, searches integriq's, and fetches an integriq hit.
@@ -112,7 +113,7 @@ class DisclosureSources implements DisclosureSourcesInterface {
 	 *
 	 * @spec openspec/changes/woo-requests-gather-documents-from-sources/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
 	 */
-	#[\Override]
+	#[Override]
 	public function list(): array {
 		$reason = $this->microsoft365Refusal();
 
@@ -208,7 +209,7 @@ class DisclosureSources implements DisclosureSourcesInterface {
 	 *
 	 * @spec openspec/changes/woo-requests-gather-documents-from-sources/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
 	 */
-	#[\Override]
+	#[Override]
 	public function searchMicrosoft365(string $terms, ?string $from, ?string $to, string $userId): array {
 		$refusal = $this->microsoft365Refusal();
 		if ($refusal !== '') {

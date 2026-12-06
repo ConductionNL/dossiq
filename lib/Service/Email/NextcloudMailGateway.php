@@ -242,7 +242,6 @@ class NextcloudMailGateway implements MailGatewayInterface {
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
-	#[\Override]
 	public function isAvailable(): bool {
 		return $this->services->isAvailable();
 	}//end isAvailable()
@@ -258,7 +257,6 @@ class NextcloudMailGateway implements MailGatewayInterface {
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
-	#[\Override]
 	public function accounts(): array {
 		if ($this->isAvailable() === false) {
 			return [];
@@ -276,7 +274,6 @@ class NextcloudMailGateway implements MailGatewayInterface {
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
-	#[\Override]
 	public function mailboxes(int $accountId): array {
 		if ($this->isAvailable() === false) {
 			return [];
@@ -296,7 +293,6 @@ class NextcloudMailGateway implements MailGatewayInterface {
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
-	#[\Override]
 	public function messages(int $accountId, string $mailbox, int $limit): array {
 		if ($this->isAvailable() === false) {
 			return [];
@@ -322,7 +318,6 @@ class NextcloudMailGateway implements MailGatewayInterface {
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
-	#[\Override]
 	public function source(int $accountId, string $mailbox, int $uid): string {
 		$call = $this->services->accountWith(accountId: $accountId, name: self::MAIL_MANAGER, method: 'getSource');
 		if ($call === null) {
@@ -351,7 +346,6 @@ class NextcloudMailGateway implements MailGatewayInterface {
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
-	#[\Override]
 	public function holdsMessageId(int $accountId, string $messageId): bool {
 		$bare = trim($messageId, " \t<>");
 		if ($bare === '') {
@@ -379,7 +373,6 @@ class NextcloudMailGateway implements MailGatewayInterface {
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
-	#[\Override]
 	public function moveMessage(int $accountId, string $mailbox, int $uid, string $target): bool {
 		if ($mailbox === '' || $target === '' || $mailbox === $target) {
 			return false;
@@ -409,7 +402,6 @@ class NextcloudMailGateway implements MailGatewayInterface {
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
-	#[\Override]
 	public function dkimResult(string $source): string {
 		return $this->senders->dkimResult(
 			source: $source,
@@ -430,7 +422,6 @@ class NextcloudMailGateway implements MailGatewayInterface {
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
-	#[\Override]
 	public function isTrustedSender(string $email): bool {
 		return $this->senders->isTrustedSender(
 			email: $email,
@@ -450,7 +441,6 @@ class NextcloudMailGateway implements MailGatewayInterface {
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
-	#[\Override]
 	public function attachments(int $accountId, string $mailbox, int $uid): array {
 		$call = $this->services->accountWith(accountId: $accountId, name: self::MAIL_MANAGER, method: 'getMailAttachments');
 		if ($call === null) {
@@ -473,7 +463,6 @@ class NextcloudMailGateway implements MailGatewayInterface {
 	 *
 	 * @spec openspec/specs/case-email-integration/spec.md
 	 */
-	#[\Override]
 	public function connectedMessage(string $userId, int $accountId, int $messageId): ?array {
 		$call = $this->services->accountWith(accountId: $accountId, name: self::MAIL_MANAGER, method: 'getMailAttachments');
 		if ($call === null || $userId === '') {
@@ -498,7 +487,6 @@ class NextcloudMailGateway implements MailGatewayInterface {
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
-	#[\Override]
 	public function unpackSynchronisation(object $event): ?array {
 		if (is_a($event, self::NEW_MESSAGES_EVENT) === false) {
 			return null;
@@ -528,7 +516,6 @@ class NextcloudMailGateway implements MailGatewayInterface {
 	 * @spec openspec/specs/inbound-mail-filters/spec.md#requirement-outbound-mail-leaves-through-the-same-account-with-no-dossiq-credential-req-imf-11
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
-	#[\Override]
 	public function sendMessage(int $accountId, array $message): array {
 		$account = $this->services->account(accountId: $accountId);
 		$outbox  = $this->outbox();
@@ -557,7 +544,6 @@ class NextcloudMailGateway implements MailGatewayInterface {
 	 *
 	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-email-integration/spec.md
 	 */
-	#[\Override]
 	public function saveDraft(string $userId, array $message): array {
 		$unavailable = ['state' => MailDraftHandoff::STATE_UNAVAILABLE, 'accountId' => null, 'draftsMailboxId' => null];
 		$accounts    = $this->services->serviceWith(name: self::ACCOUNT_SERVICE, method: 'findByUserId');

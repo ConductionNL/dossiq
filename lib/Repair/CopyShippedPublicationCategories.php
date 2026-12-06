@@ -40,6 +40,7 @@ use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Copies each shipped decision type's publication category onto its stored row. Idempotent, non-fatal.
@@ -71,7 +72,7 @@ class CopyShippedPublicationCategories implements IRepairStep {
 	 *
 	 * @spec openspec/changes/publication-category-from-decision-type/specs/woo-publication-via-opencatalogi/spec.md#requirement-a-decision-is-filed-under-its-decision-types-publication-category
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): string {
 		return 'Copy the shipped publication categories onto stored decision types';
 	}//end getName()
@@ -85,7 +86,7 @@ class CopyShippedPublicationCategories implements IRepairStep {
 	 *
 	 * @spec openspec/changes/publication-category-from-decision-type/specs/woo-publication-via-opencatalogi/spec.md#requirement-a-decision-is-filed-under-its-decision-types-publication-category
 	 */
-	#[\Override]
+	#[Override]
 	public function run(IOutput $output): void {
 		$objectService = $this->settingsService->getObjectService();
 		$register = $this->settingsService->getConfigValue('register');

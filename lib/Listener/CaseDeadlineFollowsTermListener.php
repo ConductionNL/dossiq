@@ -48,6 +48,7 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Put the statutory term's end date into every save of a case.
@@ -80,7 +81,7 @@ class CaseDeadlineFollowsTermListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/termijn-binding/spec.md#requirement-the-case-deadline-is-the-statutory-terms-current-end-req-ote-01
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectUpdatingEvent) === false) {
 			return;

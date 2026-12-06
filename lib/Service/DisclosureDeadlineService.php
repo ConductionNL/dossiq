@@ -36,6 +36,7 @@ use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\DisclosureDeadlineServiceInterface;
 use OCA\Dossiq\Service\Term\TermDefinitions;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Service for WOO-mandated deadline calculation and tracking.
@@ -147,7 +148,7 @@ class DisclosureDeadlineService implements DisclosureDeadlineServiceInterface {
 	 *
 	 * @spec openspec/specs/woo-case-type/spec.md#requirement-woo-deadline-tracking-and-extension
 	 */
-	#[\Override]
+	#[Override]
 	public function extendDeadline(string $caseId, string $reason): array {
 		$this->refuseWithoutReason(reason: $reason);
 

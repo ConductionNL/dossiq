@@ -22,6 +22,7 @@ use OCP\Files\Folder;
 use OCP\Lock\LockedException;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use Override;
 
 /**
  * Keeps a case's ZGW document records in step with the files in its folder.
@@ -84,7 +85,7 @@ class DocumentProjectionService implements DocumentProjectionServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-a-file-written-without-a-user-is-projected-as-the-system/specs/document-projection/spec.md#requirement-a-file-written-without-a-signed-in-user-is-projected-as-the-system-req-dpr-006
 	 */
-	#[\Override]
+	#[Override]
 	public function asSystem(callable $operation): mixed {
 		$objectService = $this->settingsService->getObjectService();
 		if ($objectService === null) {
@@ -106,7 +107,7 @@ class DocumentProjectionService implements DocumentProjectionServiceInterface {
 	 *
 	 * @spec openspec/specs/document-projection/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function isUnderRegisterTree(string $path): bool {
 		return str_contains($path, '/' . self::REGISTER_ROOT . '/');
 	}//end isUnderRegisterTree()
@@ -122,7 +123,7 @@ class DocumentProjectionService implements DocumentProjectionServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
-	#[\Override]
+	#[Override]
 	public function projectNode(File $node): ?array {
 		$case = $this->resolveCaseForNode(node: $node);
 		if ($case === null) {
@@ -156,7 +157,7 @@ class DocumentProjectionService implements DocumentProjectionServiceInterface {
 	 *
 	 * @spec openspec/specs/document-projection/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function retireNode(File $node): void {
 		$record = $this->store->findRecord(fileId: $node->getId());
 		if ($record === null) {
@@ -182,7 +183,7 @@ class DocumentProjectionService implements DocumentProjectionServiceInterface {
 	 *
 	 * @spec openspec/specs/document-projection/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function rehomeNode(File $node, string $sourcePath): void {
 		$record = $this->store->findRecord(fileId: $node->getId());
 		if ($record === null) {
@@ -252,7 +253,7 @@ class DocumentProjectionService implements DocumentProjectionServiceInterface {
 	 *
 	 * @spec openspec/specs/document-projection/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function homeDocument(string $recordId, string $caseId): bool {
 		$move      = new DocumentMove(record: ($this->store->findRecord(recordId: $recordId) ?? []), recordId: $recordId, caseId: $caseId);
 		$ownFolder = $this->ownFolderHolding(move: $move);
@@ -366,7 +367,7 @@ class DocumentProjectionService implements DocumentProjectionServiceInterface {
 	 *
 	 * @spec openspec/specs/document-projection/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function folderOf(string $objectId): ?Folder {
 		$fileService = $this->settingsService->getFileService();
 		if ($fileService === null) {

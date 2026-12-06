@@ -39,6 +39,7 @@ use OCA\Dossiq\Kernel\Contracts\FamilyPlanAccessInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCP\AppFramework\Http;
 use OCP\IUserSession;
+use Override;
 
 /**
  * The access check every family plan read and write runs first.
@@ -70,7 +71,7 @@ class FamilyPlanAccess implements FamilyPlanAccessInterface {
 	 *
 	 * @spec openspec/specs/dossiq-sociaal-domein-jeugdwet/spec.md#requirement-a-write-on-a-family-plan-needs-the-right-to-change-its-case
 	 */
-	#[\Override]
+	#[Override]
 	public function currentUid(): string {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
@@ -94,7 +95,7 @@ class FamilyPlanAccess implements FamilyPlanAccessInterface {
 	 *
 	 * @spec openspec/specs/dossiq-sociaal-domein-jeugdwet/spec.md#requirement-a-write-on-a-family-plan-needs-the-right-to-change-its-case
 	 */
-	#[\Override]
+	#[Override]
 	public function planWrite(string $planId, string $recordSchema = '', string $recordId = ''): int {
 		$plan = $this->store->read(schema: CasePlanReview::SCHEMA, id: $planId);
 		if ($plan === null) {
@@ -141,7 +142,7 @@ class FamilyPlanAccess implements FamilyPlanAccessInterface {
 	 *
 	 * @spec openspec/specs/dossiq-sociaal-domein-jeugdwet/spec.md#requirement-an-intervention-serves-a-goal-of-its-own-plan
 	 */
-	#[\Override]
+	#[Override]
 	public function goalOnPlan(string $planId, string $goalId): int {
 		if ($goalId === '') {
 			return Http::STATUS_OK;
@@ -167,7 +168,7 @@ class FamilyPlanAccess implements FamilyPlanAccessInterface {
 	 *
 	 * @spec openspec/specs/dossiq-sociaal-domein-jeugdwet/spec.md#requirement-a-write-on-a-family-plan-needs-the-right-to-change-its-case
 	 */
-	#[\Override]
+	#[Override]
 	public function goalWrite(string $goalId): int {
 		$goal = $this->store->read(schema: CasePlanGoals::SCHEMA, id: $goalId);
 		if ($goal === null) {
@@ -190,7 +191,7 @@ class FamilyPlanAccess implements FamilyPlanAccessInterface {
 	 *
 	 * @spec openspec/specs/dossiq-sociaal-domein-jeugdwet/spec.md#requirement-a-family-plan-is-read-only-by-whoever-may-read-its-case
 	 */
-	#[\Override]
+	#[Override]
 	public function planRead(string $planId): int {
 		$plan = $this->store->read(schema: CasePlanReview::SCHEMA, id: $planId);
 		if ($plan === null) {
@@ -209,7 +210,7 @@ class FamilyPlanAccess implements FamilyPlanAccessInterface {
 	 *
 	 * @spec openspec/specs/dossiq-sociaal-domein-jeugdwet/spec.md#requirement-a-family-plan-is-read-only-by-whoever-may-read-its-case
 	 */
-	#[\Override]
+	#[Override]
 	public function caseRead(string $caseId): int {
 		return $this->caseCheck(write: false, caseId: trim($caseId));
 	}//end caseRead()

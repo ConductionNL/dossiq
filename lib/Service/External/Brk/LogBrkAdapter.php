@@ -31,6 +31,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\External\Brk;
 
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Dormant log-backed Dossiq BRK adapter.
@@ -66,7 +67,7 @@ class LogBrkAdapter implements BrkAdapterInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-07-14-brk-woz-register-adapters/proposal.md
 	 */
-	#[\Override]
+	#[Override]
 	public function lookupByKadastraleAanduiding(
 		string $municipalityCode,
 		string $section,
@@ -98,7 +99,7 @@ class LogBrkAdapter implements BrkAdapterInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-07-14-brk-woz-register-adapters/proposal.md
 	 */
-	#[\Override]
+	#[Override]
 	public function lookupObject(string $id, array $context = []): BrkLookupResult {
 		$this->logger->info(
 			'Dossiq BRK lookup deferred (no outbound connector bound)',
@@ -138,7 +139,7 @@ class LogBrkAdapter implements BrkAdapterInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-07-14-brk-woz-register-adapters/proposal.md
 	 */
-	#[\Override]
+	#[Override]
 	public function isDormant(): bool {
 		return true;
 	}//end isDormant()

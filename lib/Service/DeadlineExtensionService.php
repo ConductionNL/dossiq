@@ -35,6 +35,7 @@ use OCA\Dossiq\Kernel\Contracts\DeadlineExtensionServiceInterface;
 use OCA\Dossiq\Service\Term\CaseDeadlineMirror;
 use OCA\Dossiq\Service\Term\ExtensionNotice;
 use RuntimeException;
+use Override;
 
 /**
  * AWB 4:14 verlenging engine on a TermijnInstance.
@@ -119,7 +120,7 @@ class DeadlineExtensionService implements DeadlineExtensionServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-03-pause-extension/tasks.md
 	 */
-	#[\Override]
+	#[Override]
 	public function requestExtension(
 		string $termInstanceId,
 		string $rationale,
@@ -296,7 +297,7 @@ class DeadlineExtensionService implements DeadlineExtensionServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-03-pause-extension/tasks.md
 	 */
-	#[\Override]
+	#[Override]
 	public function requestSupervisorExtension(
 		string $termInstanceId,
 		string $rationale,

@@ -31,6 +31,7 @@ namespace OCA\Dossiq\Service\Notice;
 
 use OCA\Dossiq\Kernel\Contracts\CaseActNoticesInterface;
 use OCP\IL10N;
+use Override;
 
 /**
  * Builds the card notices of the case page acts.
@@ -78,7 +79,7 @@ class CaseActNotices implements CaseActNoticesInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md#requirement-an-action-on-the-case-page-answers-with-a-card-notice
 	 */
-	#[\Override]
+	#[Override]
 	public function cancelRefused(string $task, string $reason): array {
 		return $this->build(
 			variant: 'error',
@@ -114,7 +115,7 @@ class CaseActNotices implements CaseActNoticesInterface {
 	 *
 	 * @spec openspec/specs/case-share-via-shares-leaf/spec.md#requirement-the-case-lists-its-shares-and-a-refused-revoke-is-a-card-notice
 	 */
-	#[\Override]
+	#[Override]
 	public function revokeRefused(): array {
 		return $this->build(
 			variant: 'error',

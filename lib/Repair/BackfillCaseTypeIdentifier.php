@@ -31,6 +31,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Repair;
 
+use Override;
+
 /**
  * Backfill `caseTypeIdentifier` on the cases that exist.
  *
@@ -45,7 +47,7 @@ class BackfillCaseTypeIdentifier extends BackfillReferencedCaseValue {
 	 *
 	 * @spec openspec/changes/woo-five-steps/specs/case-type-version-chain/spec.md#requirement-a-case-carries-the-identifier-its-case-type-chain-shares
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): string {
 		return 'Give existing cases the identifier of their case type (caseTypeIdentifier)';
 	}//end getName()
@@ -55,7 +57,7 @@ class BackfillCaseTypeIdentifier extends BackfillReferencedCaseValue {
 	 *
 	 * @return string The field.
 	 */
-	#[\Override]
+	#[Override]
 	protected function field(): string {
 		return 'caseTypeIdentifier';
 	}//end field()
@@ -65,7 +67,7 @@ class BackfillCaseTypeIdentifier extends BackfillReferencedCaseValue {
 	 *
 	 * @return string The reference field.
 	 */
-	#[\Override]
+	#[Override]
 	protected function referenceField(): string {
 		return 'caseType';
 	}//end referenceField()
@@ -75,7 +77,7 @@ class BackfillCaseTypeIdentifier extends BackfillReferencedCaseValue {
 	 *
 	 * @return string The config key.
 	 */
-	#[\Override]
+	#[Override]
 	protected function targetSchemaKey(): string {
 		return 'case_type_schema';
 	}//end targetSchemaKey()
@@ -85,7 +87,7 @@ class BackfillCaseTypeIdentifier extends BackfillReferencedCaseValue {
 	 *
 	 * @return string The property.
 	 */
-	#[\Override]
+	#[Override]
 	protected function targetProperty(): string {
 		return 'identifier';
 	}//end targetProperty()
@@ -95,7 +97,7 @@ class BackfillCaseTypeIdentifier extends BackfillReferencedCaseValue {
 	 *
 	 * @return string The words.
 	 */
-	#[\Override]
+	#[Override]
 	protected function missingWhat(): string {
 		return 'an identifier';
 	}//end missingWhat()
@@ -105,7 +107,7 @@ class BackfillCaseTypeIdentifier extends BackfillReferencedCaseValue {
 	 *
 	 * @return string The words.
 	 */
-	#[\Override]
+	#[Override]
 	protected function schemasWhat(): string {
 		return 'the case or case type schema';
 	}//end schemasWhat()

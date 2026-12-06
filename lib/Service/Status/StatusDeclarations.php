@@ -38,6 +38,7 @@ use DateTimeImmutable;
 use OCA\Dossiq\Kernel\Contracts\StatusDeclarationsInterface;
 use OCA\Dossiq\Service\Support\LanguageMapText;
 use OCA\Dossiq\Service\Transitions\StatusTypeLookup;
+use Override;
 
 /**
  * The declarations of the status a case is in, and the dwell bookkeeping.
@@ -151,7 +152,7 @@ class StatusDeclarations implements StatusDeclarationsInterface {
 	 *
 	 * @spec openspec/specs/doorlooptijd-dashboard/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function applyStatusChange(array $case, string $toStatus, ?DateTimeImmutable $now = null): array {
 		return $this->dwell->applyStatusChange(case: $case, toStatus: $toStatus, now: $now);
 	}//end applyStatusChange()

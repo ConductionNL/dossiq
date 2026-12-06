@@ -36,6 +36,7 @@ use OCP\IUserManager;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
+use Override;
 
 /**
  * Project Dossiq workflow definitions onto OpenRegister flows.
@@ -67,7 +68,7 @@ class MigrateLhsToDecisionTablesCommand extends Command {
 	 *
 	 * @spec openspec/specs/lhs-decision-table/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	protected function configure(): void {
 		$this->setName(name: 'dossiq:lhs:migrate-to-decision-tables')
 			->setDescription(
@@ -92,7 +93,7 @@ class MigrateLhsToDecisionTablesCommand extends Command {
 	 *
 	 * @spec openspec/specs/lhs-decision-table/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$console = (new MigrationConsole())->writingTo(output: $output, users: $this->userManager);
 		$console->command = 'dossiq:lhs:migrate-to-decision-tables';

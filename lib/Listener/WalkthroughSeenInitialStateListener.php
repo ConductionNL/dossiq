@@ -27,6 +27,7 @@ use OCA\Dossiq\Listener\Support\ProvidesOnOwnPage;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 
 /**
  * Provides the `walkthrough_seen` initial state when dossiq's own page renders.
@@ -73,7 +74,7 @@ class WalkthroughSeenInitialStateListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/first-load-onboarding/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		$this->provideOnOwnPage(
 			event: $event,

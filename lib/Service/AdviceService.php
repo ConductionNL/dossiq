@@ -125,7 +125,6 @@ class AdviceService implements AdviceServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
-	#[\Override]
 	public function transitionStatus(string $adviceId, string $to, array $payload = []): array {
 		if (in_array($to, self::VALID_STATUSES, true) === false) {
 			throw new RuntimeException('Invalid advice status');
@@ -271,7 +270,6 @@ class AdviceService implements AdviceServiceInterface {
 	 *
 	 * @spec openspec/specs/authz-bypass-fixes/spec.md
 	 */
-	#[\Override]
 	public function dispatchReminderAsUser(string $adviceId): void {
 		$advice = $this->repository->find(adviceId: $adviceId);
 		if ($advice === null) {
@@ -301,7 +299,6 @@ class AdviceService implements AdviceServiceInterface {
 	 *
 	 * @spec openspec/specs/authz-bypass-fixes/spec.md
 	 */
-	#[\Override]
 	public function dispatchReminder(string $adviceId): void {
 		$advice = $this->repository->find(adviceId: $adviceId);
 		if ($advice === null) {
@@ -359,7 +356,6 @@ class AdviceService implements AdviceServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
-	#[\Override]
 	public function getAdviceForCase(string $caseId): array {
 		// Advice-onto-task 4.3: the task store answers when advice_store says so, newest first either way.
 		return $this->filing->newestFirst(
@@ -374,7 +370,6 @@ class AdviceService implements AdviceServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
-	#[\Override]
 	public function getOpenAdvice(): array {
 		return $this->repository->findOpen();
 	}//end getOpenAdvice()
@@ -399,7 +394,6 @@ class AdviceService implements AdviceServiceInterface {
 	 *
 	 * @spec openspec/specs/authz-bypass-fixes/spec.md
 	 */
-	#[\Override]
 	public function expireAdvice(string $adviceId): array {
 		try {
 			$current = $this->repository->find(adviceId: $adviceId);
@@ -437,7 +431,6 @@ class AdviceService implements AdviceServiceInterface {
 	 * @spec openspec/specs/remaining-decision-delegation/spec.md#requirement-req-pdrd-002-delegation-fails-closed-when-decidesk-is-unavailable
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
-	#[\Override]
 	public function requestAdvice(string $caseId, array $data, string $requestedBy): array {
 		$objectService = $this->requireObjectService();
 

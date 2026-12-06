@@ -51,6 +51,7 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Reject mutations on submitted inspectionChecklistRun objects.
@@ -89,7 +90,7 @@ class ChecklistRunImmutabilityListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/inspection-checklists/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectUpdatingEvent === false && $event instanceof ObjectLeavingEvent === false) {
 			return;

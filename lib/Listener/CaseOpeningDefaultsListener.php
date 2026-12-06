@@ -48,6 +48,7 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Fill a new case's opening fields from its case type.
@@ -89,7 +90,7 @@ class CaseOpeningDefaultsListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/case-types/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectCreatingEvent) === false) {
 			return;

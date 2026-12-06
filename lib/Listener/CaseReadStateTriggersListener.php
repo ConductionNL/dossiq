@@ -27,6 +27,7 @@ use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Service\UnreadTriggerService;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 
 /**
  * Enforces `caseType.unreadTriggers` per case (unread-state-on-the-case 3.1b).
@@ -88,7 +89,7 @@ class CaseReadStateTriggersListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		if (is_a($event, self::EVENT) === false || $this->isCase(schema: $event->getSchema()) === false) {
 			return;

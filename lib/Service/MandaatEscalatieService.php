@@ -35,6 +35,7 @@ use OCA\Dossiq\Service\Support\ConfiguredSchemaWriter;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use Override;
 
 /**
  * Mandate escalation lifecycle.
@@ -75,7 +76,7 @@ class MandaatEscalatieService implements MandaatEscalatieServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-mandaat-matrix-03-escalation-engine/tasks.md
 	 */
-	#[\Override]
+	#[Override]
 	public function createEscalatie(string $caseId, string $decisionType, string $initiatorId, string $escalationReason): array {
 		$path = $this->resolveEscalatiePath(decisionType: $decisionType, escalationReason: $escalationReason);
 		$asked = ['caseId' => $caseId, 'decisionType' => $decisionType, 'initiatorId' => $initiatorId, 'escalationReason' => $escalationReason];
@@ -339,7 +340,7 @@ class MandaatEscalatieService implements MandaatEscalatieServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-mandaat-matrix-03-escalation-engine/tasks.md
 	 */
-	#[\Override]
+	#[Override]
 	public function approveEscalatie(string $escalationId, string $mandaathouderUserId): array {
 		$escalation = $this->findEscalation(escalationId: $escalationId);
 		if ($escalation === null) {
@@ -371,7 +372,7 @@ class MandaatEscalatieService implements MandaatEscalatieServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-mandaat-matrix-03-escalation-engine/tasks.md
 	 */
-	#[\Override]
+	#[Override]
 	public function rejectEscalatie(string $escalationId, string $reason): array {
 		$escalation = $this->findEscalation(escalationId: $escalationId);
 		if ($escalation === null) {

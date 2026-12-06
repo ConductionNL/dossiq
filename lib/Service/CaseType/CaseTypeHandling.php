@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\CaseType;
 
 use OCA\Dossiq\Kernel\Contracts\CaseTypeHandlingInterface;
+use Override;
 
 /**
  * What happens to a case of this type: the group, the handler, the messages
@@ -133,7 +134,7 @@ final class CaseTypeHandling implements CaseTypeHandlingInterface {
 	 *
 	 * @spec openspec/changes/starter-content-and-templates/specs/case-type-seed-data/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function defaultGroup(array $caseType): string {
 		$declared = $this->switchValue(caseType: $caseType, name: 'defaultGroup');
 		if (is_string($declared) === true && $declared !== '') {

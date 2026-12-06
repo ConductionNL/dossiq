@@ -40,6 +40,7 @@ use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
+use Override;
 
 /**
  * Service for logging KCC contactmomenten and case activity.
@@ -95,7 +96,7 @@ class ContactMomentService implements ContactMomentServiceInterface {
 	 *
 	 * @spec openspec/specs/kcc-werkplek-zaaksysteem-bridge/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function createContactMoment(array $data): array {
 		$data = array_merge($data, $this->defaultsFor(record: $data));
 		$this->validateInput(data: $data);
@@ -288,7 +289,7 @@ class ContactMomentService implements ContactMomentServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-kcc-werkplek-zaaksysteem-bridge/tasks.md#T04
 	 */
-	#[\Override]
+	#[Override]
 	public function listForBurger(string $burgerId, int $limit = 50): array {
 		$target = $this->burgerSearchTarget(burgerId: $burgerId);
 		if ($target === null) {
@@ -389,7 +390,7 @@ class ContactMomentService implements ContactMomentServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-kcc-werkplek-zaaksysteem-bridge/tasks.md#T04
 	 */
-	#[\Override]
+	#[Override]
 	public function recordActivity(
 		string $caseId,
 		string $interactionId,

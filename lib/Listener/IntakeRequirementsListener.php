@@ -54,6 +54,7 @@ use OCP\EventDispatcher\IEventListener;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Refuse a case save that breaks what its case type declared.
@@ -94,7 +95,7 @@ class IntakeRequirementsListener implements IEventListener {
 	 * @spec openspec/specs/semantic-case-intake/spec.md
 	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-the-case-create-must-carry-its-term-fields
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		// What must be answered before a case exists is checked when the case
 		// is RECEIVED: on the create of a case that is not a draft, or on the

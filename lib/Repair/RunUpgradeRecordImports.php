@@ -35,6 +35,7 @@ use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Throwable;
+use Override;
 
 /**
  * Runs the record imports flagged `runOnUpgrade` and reports their counts.
@@ -61,7 +62,7 @@ class RunUpgradeRecordImports implements IRepairStep {
 	 *
 	 * @spec openspec/specs/case-record-import/spec.md#requirement-declared-imports-run-on-upgrade-req-cri-007
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): string {
 		return 'Dossiq: move the records case types import on upgrade onto cases';
 	}//end getName()
@@ -75,7 +76,7 @@ class RunUpgradeRecordImports implements IRepairStep {
 	 *
 	 * @spec openspec/specs/case-record-import/spec.md#requirement-declared-imports-run-on-upgrade-req-cri-007
 	 */
-	#[\Override]
+	#[Override]
 	public function run(IOutput $output): void {
 		if ($this->settings->isOpenRegisterAvailable() === false) {
 			$output->warning('OpenRegister is not available. Skipping the record imports.');

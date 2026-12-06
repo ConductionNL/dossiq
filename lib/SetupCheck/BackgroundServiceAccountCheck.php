@@ -30,6 +30,7 @@ use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
 use OCP\IL10N;
 use OCP\SetupCheck\ISetupCheck;
 use OCP\SetupCheck\SetupResult;
+use Override;
 
 /**
  * Warns while the background service account is unset, unknown, disabled or outside its group.
@@ -57,7 +58,7 @@ class BackgroundServiceAccountCheck implements ISetupCheck {
 	 *
 	 * @spec openspec/specs/termijn-pause-extension/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): string {
 		return $this->l10n->t('Dossiq background service account');
 	}//end getName()
@@ -69,7 +70,7 @@ class BackgroundServiceAccountCheck implements ISetupCheck {
 	 *
 	 * @spec openspec/specs/termijn-pause-extension/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function getCategory(): string {
 		return 'system';
 	}//end getCategory()
@@ -82,7 +83,7 @@ class BackgroundServiceAccountCheck implements ISetupCheck {
 	 * @spec openspec/specs/termijn-pause-extension/spec.md
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
-	#[\Override]
+	#[Override]
 	public function run(): SetupResult {
 		$outcome = new SetupOutcome();
 		$status = $this->serviceAccount->status();

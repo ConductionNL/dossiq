@@ -134,7 +134,6 @@ class TenantBillingService implements TenantBillingServiceInterface {
 	 *
 	 * @spec openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas/spec.md#requirement-an-administrator-sees-and-runs-a-tenants-monthly-billing-req-tq-bill-01
 	 */
-	#[\Override]
 	public function runInvoicing(string $tenantId, string $month): array {
 		$month = $this->invoiceMonth(month: $month);
 
@@ -314,7 +313,6 @@ class TenantBillingService implements TenantBillingServiceInterface {
 	 *
 	 * @spec openspec/specs/tenant-billing/spec.md#requirement-billing-event-emission-on-case-lifecycle-req-007-a
 	 */
-	#[\Override]
 	public function getMonthBilling(string $tenantId, string $month): array {
 		if (preg_match('/^[0-9]{4}-(0[1-9]|1[0-2])$/', $month) !== 1) {
 			throw new InvalidArgumentException('Month must be YYYY-MM: ' . $month);
@@ -333,7 +331,6 @@ class TenantBillingService implements TenantBillingServiceInterface {
 	 *
 	 * @spec openspec/specs/tenant-billing/spec.md#requirement-billing-event-emission-on-case-lifecycle-req-007-a
 	 */
-	#[\Override]
 	public function aggregate(array $events): array {
 		$byType = [];
 		$totalAmount = 0.0;
@@ -469,7 +466,6 @@ class TenantBillingService implements TenantBillingServiceInterface {
 	 *
 	 * @spec openspec/specs/tenant-billing/spec.md#requirement-daily-billing-export-to-shillinq-req-007-b
 	 */
-	#[\Override]
 	public function fetchEventsForMonth(string $tenantId, string $month): array {
 		$objectService = $this->getObjectService();
 		if ($objectService === null) {

@@ -48,6 +48,7 @@ use OCA\Dossiq\Service\Support\RefusesWhenIndeterminate;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Read and write the sociaal domein objects, by slug.
@@ -284,7 +285,7 @@ class SociaalDomeinStore implements SociaalDomeinStoreInterface {
 	 *
 	 * @spec openspec/specs/dossiq-sociaal-domein-jeugdwet/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function rows(string $schema, array $filters = []): array {
 		$objectService = $this->objectService();
 
@@ -321,7 +322,7 @@ class SociaalDomeinStore implements SociaalDomeinStoreInterface {
 	 *
 	 * @spec openspec/specs/dossiq-sociaal-domein-jeugdwet/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function read(string $schema, string $id): ?array {
 		if (trim($id) === '') {
 			return null;
@@ -357,7 +358,7 @@ class SociaalDomeinStore implements SociaalDomeinStoreInterface {
 	 *
 	 * @spec openspec/specs/dossiq-sociaal-domein-jeugdwet/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function write(string $schema, array $object): array {
 		$objectService = $this->objectService();
 		$uuid = $this->declaredUuid(object: $object);

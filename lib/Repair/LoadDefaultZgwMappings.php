@@ -97,7 +97,6 @@ class LoadDefaultZgwMappings implements IRepairStep, LoadDefaultZgwMappingsInter
 	 *
 	 * @spec openspec/specs/zgw-api-mapping/spec.md
 	 */
-	#[\Override]
 	public function getName(): string {
 		return 'Load default ZGW API mapping configurations for Dossiq';
 	}//end getName()
@@ -113,7 +112,6 @@ class LoadDefaultZgwMappings implements IRepairStep, LoadDefaultZgwMappingsInter
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
-	#[\Override]
 	public function run(IOutput $output): void {
 		$output->info('Loading default ZGW API mappings...');
 
@@ -373,7 +371,6 @@ class LoadDefaultZgwMappings implements IRepairStep, LoadDefaultZgwMappingsInter
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
-	#[\Override]
 	public function getDefaultMappings(string $registerId): array {
 		return $this->defaults->forRegister(registerId: $registerId);
 	}//end getDefaultMappings()

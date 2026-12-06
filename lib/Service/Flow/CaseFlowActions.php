@@ -48,6 +48,7 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
+use Override;
 
 /**
  * Start an allowed flow for a case, and plan a follow-up case.
@@ -99,7 +100,7 @@ class CaseFlowActions implements CaseFlowActionsInterface {
 	 *
 	 * @spec openspec/specs/workflow-definition-engine/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function startableFlows(string $caseId): array {
 		$uuids = $this->startableFlowIds(caseId: $caseId);
 		if ($uuids === []) {
@@ -193,7 +194,7 @@ class CaseFlowActions implements CaseFlowActionsInterface {
 	 *
 	 * @spec openspec/specs/workflow-definition-engine/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function plan(
 		string $caseId,
 		string $caseTypeId,
@@ -361,7 +362,7 @@ class CaseFlowActions implements CaseFlowActionsInterface {
 	 *
 	 * @spec openspec/specs/workflow-definition-engine/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function planned(string $caseId): array {
 		$query = new PlannedFlowQuery(caseId: $caseId, today: new DateTimeImmutable('today'));
 
@@ -452,7 +453,7 @@ class CaseFlowActions implements CaseFlowActionsInterface {
 	 *
 	 * @spec openspec/specs/workflow-definition-engine/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function stopSeries(string $caseId, string $flowId, string $uid): array {
 		return $this->ledger->stopSeries(caseId: $caseId, flowId: $flowId, uid: $uid);
 	}//end stopSeries()
@@ -466,7 +467,7 @@ class CaseFlowActions implements CaseFlowActionsInterface {
 	 *
 	 * @spec openspec/specs/workflow-definition-engine/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function retireSpent(?DateTimeImmutable $today = null): int {
 		return $this->ledger->retireSpent(today: $today);
 	}//end retireSpent()

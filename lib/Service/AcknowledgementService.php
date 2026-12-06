@@ -147,7 +147,6 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 	 * @spec openspec/specs/burger-notifications/spec.md#requirement-the-acknowledgement-duty-is-met-only-when-the-acknowledgement-went-out-req-wrn-003
 	 * @spec openspec/specs/burger-notifications/spec.md#requirement-a-case-type-may-send-its-acknowledgement-by-e-mail-as-well-req-ack-copy-001
 	 */
-	#[\Override]
 	public function acknowledge(string $caseId, int $attempt = 1): array {
 		$case = $this->cases->readable(caseId: $caseId, sentence: 'We could not read the case, so receipt could not be confirmed.');
 		$caseType = $this->caseTypeOf(case: $case);
@@ -404,7 +403,6 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 	 *
 	 * @spec openspec/specs/burger-notifications/spec.md
 	 */
-	#[\Override]
 	public function recordFailedAttempt(string $caseId, string $sentence, int $attempt): bool {
 		$more = ($attempt < self::MAX_ATTEMPTS);
 
@@ -459,7 +457,6 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 	 * @spec openspec/specs/burger-notifications/spec.md
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
-	#[\Override]
 	public function recordMetAnotherWay(string $caseId, string $how, string $recordedBy): array {
 		$case = $this->cases->readable(caseId: $caseId, sentence: 'We could not read the case, so nothing was recorded.');
 		$how = (new AcknowledgementRefusals())->howStated(how: $how);
@@ -511,7 +508,6 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 	 * @spec openspec/specs/burger-notifications/spec.md
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
-	#[\Override]
 	public function dutyFor(string $caseId): array {
 		$case = $this->cases->read(caseId: $caseId);
 		if ($case === null) {

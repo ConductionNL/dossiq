@@ -36,6 +36,7 @@ namespace OCA\Dossiq\Service;
 use OCA\Dossiq\Kernel\Contracts\DeadlineMonitoringSeedDataInterface;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Seeds three demo TermijnDefinitie rows into OpenRegister.
@@ -64,7 +65,7 @@ class DeadlineMonitoringSeedDataService implements DeadlineMonitoringSeedDataInt
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-01-schemas-and-seed/tasks.md
 	 */
-	#[\Override]
+	#[Override]
 	public function seed(): array {
 		$objectService = $this->settingsService->getObjectService();
 		if ($objectService === null) {

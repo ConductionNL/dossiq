@@ -42,6 +42,7 @@ use OCA\Dossiq\Support\NormalisesObjectRows;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use Psr\Log\LoggerInterface;
+use Override;
 /**
  * The zaak-level effects of creating a status or a resultaat.
  *
@@ -100,7 +101,7 @@ class ZrcStatusEffects implements ZrcStatusEffectsInterface {
 	 *
 	 * @spec openspec/specs/zgw-business-rules-compliance/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function unsetUsageRightsRefusal(array $body): ?array {
 		try {
 			$caseUuid = $this->uuidOf(value: (string)($body['zaak'] ?? ($body['case'] ?? '')));
@@ -135,7 +136,7 @@ class ZrcStatusEffects implements ZrcStatusEffectsInterface {
 	 *
 	 * @spec openspec/specs/zgw-business-rules-compliance/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function isReopenAttempt(array $body): bool {
 		try {
 			$caseUuid = $this->uuidOf(value: (string)($body['zaak'] ?? ($body['case'] ?? '')));
@@ -163,7 +164,7 @@ class ZrcStatusEffects implements ZrcStatusEffectsInterface {
 	 *
 	 * @spec openspec/specs/zgw-business-rules-compliance/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function applyStatusEffect(array $body, array $objectData): void {
 		try {
 			$this->applyFinalState(body: $body, objectData: $objectData);
@@ -267,7 +268,7 @@ class ZrcStatusEffects implements ZrcStatusEffectsInterface {
 	 *
 	 * @spec openspec/specs/zgw-business-rules-compliance/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function applyResultEffect(array $body): void {
 		try {
 			$caseUuid = $this->uuidOf(value: (string)($body['zaak'] ?? ($body['case'] ?? '')));

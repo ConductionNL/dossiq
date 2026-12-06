@@ -34,6 +34,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCP\IL10N;
 use Throwable;
+use Override;
 
 /**
  * The complaint patterns answer. It never carries an employee: the
@@ -85,7 +86,7 @@ class ComplaintPatterns implements ComplaintPatternsInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-lists-and-dashboards-as-drawn/specs/complaint-management/spec.md#requirement-the-complaint-patterns-sit-on-the-process-analysis-page
 	 */
-	#[\Override]
+	#[Override]
 	public function forQuarter(QuarterPeriod $period): array {
 		$objectService = $this->settingsService->getObjectService();
 		$register = (string)$this->settingsService->getConfigValue('register');

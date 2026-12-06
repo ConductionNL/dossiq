@@ -32,6 +32,7 @@ use OCP\Files\IRootFolder;
 use OCP\Files\NotFoundException;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use Override;
 
 /**
  * Service for managing binary document storage in the DRC.
@@ -104,7 +105,7 @@ class ZgwDocumentService implements ZgwDocumentServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
-	#[\Override]
+	#[Override]
 	public function storeBase64(string $uuid, string $fileName, string $content): int {
 		$decoded = base64_decode(string: $content, strict: true);
 		if ($decoded === false || $decoded === '') {
@@ -130,7 +131,7 @@ class ZgwDocumentService implements ZgwDocumentServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
-	#[\Override]
+	#[Override]
 	public function getContent(string $uuid, string $fileName): string {
 		return $this->locateFile(uuid: $uuid, fileName: $fileName)->getContent();
 	}//end getContent()
@@ -151,7 +152,7 @@ class ZgwDocumentService implements ZgwDocumentServiceInterface {
 	 *
 	 * @spec openspec/specs/libresign-besluit-signing/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function getFileId(string $uuid, string $fileName): int {
 		return $this->locateFile(uuid: $uuid, fileName: $fileName)->getId();
 	}//end getFileId()
@@ -166,7 +167,7 @@ class ZgwDocumentService implements ZgwDocumentServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
-	#[\Override]
+	#[Override]
 	public function fileExists(string $uuid, string $fileName): bool {
 		try {
 			$this->locateFile(uuid: $uuid, fileName: $fileName);
@@ -185,7 +186,7 @@ class ZgwDocumentService implements ZgwDocumentServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
-	#[\Override]
+	#[Override]
 	public function deleteFiles(string $uuid): void {
 		try {
 			// BOTH locations. A document uploaded before the move still has its
@@ -239,7 +240,7 @@ class ZgwDocumentService implements ZgwDocumentServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
-	#[\Override]
+	#[Override]
 	public function storeChunk(string $uuid, int $sequenceNumber, string $content): int {
 		$folder = $this->getDocumentFolder(uuid: $uuid);
 		$partName = '_part_' . $sequenceNumber;
@@ -259,7 +260,7 @@ class ZgwDocumentService implements ZgwDocumentServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
-	#[\Override]
+	#[Override]
 	public function getUploadedChunks(string $uuid, int $totalParts): array {
 		$folder = $this->getDocumentFolder(uuid: $uuid);
 		$uploaded = [];
@@ -292,7 +293,7 @@ class ZgwDocumentService implements ZgwDocumentServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
-	#[\Override]
+	#[Override]
 	public function mergeChunks(string $uuid, string $fileName, int $totalParts): int {
 		$folder = $this->getDocumentFolder(uuid: $uuid);
 		$content = $this->readChunks(folder: $folder, document: ['uuid' => $uuid, 'totalParts' => $totalParts]);

@@ -51,6 +51,7 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
+use Override;
 
 /**
  * Copies every embedded bezwaar audit entry onto its record's OpenRegister trail, once.
@@ -100,7 +101,7 @@ class CopyEmbeddedObjectionAuditTrail implements IRepairStep {
 	 *
 	 * @spec openspec/specs/bezwaar-awb-audit-trail/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): string {
 		return 'Copy the embedded bezwaar audit entries onto OpenRegister\'s audit trail';
 	}//end getName()
@@ -114,7 +115,7 @@ class CopyEmbeddedObjectionAuditTrail implements IRepairStep {
 	 *
 	 * @spec openspec/specs/bezwaar-awb-audit-trail/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function run(IOutput $output): void {
 		$objectService = $this->settingsService->getObjectService();
 		$register = $this->settingsService->getConfigValue(key: 'register');

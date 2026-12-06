@@ -29,6 +29,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
+use Override;
 
 /**
  * Starts a case of another case type from a case and links the two.
@@ -76,7 +77,7 @@ class RelatedCaseStarter implements RelatedCaseStarterInterface {
 	 *
 	 * @spec openspec/specs/complaint-management/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function start(string $caseId, string $caseType, string $title = ''): array {
 		$caseType = trim($caseType);
 		if ($caseType === '') {

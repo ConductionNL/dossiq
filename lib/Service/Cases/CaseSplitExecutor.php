@@ -53,6 +53,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
+use Override;
 
 /**
  * Open the second case, move what the plan names, record what left.
@@ -167,7 +168,7 @@ class CaseSplitExecutor implements CaseSplitExecutorInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md#requirement-a-split-divides-a-case-rather-than-duplicating-it-req-cm-50
 	 */
-	#[\Override]
+	#[Override]
 	public function split(string $caseId, string $title, array $chosen, string $actor): array {
 		$caseId = trim($caseId);
 		$case = $this->store->requireCase(caseId: $caseId);
@@ -690,7 +691,7 @@ class CaseSplitExecutor implements CaseSplitExecutorInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md#requirement-the-picker-says-what-may-be-divided-before-the-handler-chooses-req-cm-49
 	 */
-	#[\Override]
+	#[Override]
 	public function divisibleParts(string $caseId): array {
 		$case = $this->store->requireCase(caseId: trim($caseId));
 

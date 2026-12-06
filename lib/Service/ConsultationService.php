@@ -117,7 +117,6 @@ class ConsultationService implements ConsultationServiceInterface {
 	 * @spec openspec/specs/remaining-decision-delegation/spec.md#requirement-req-pdrd-002-delegation-fails-closed-when-decidesk-is-unavailable
 	 * @spec openspec/changes/advice-onto-task/tasks.md
 	 */
-	#[\Override]
 	public function createConsultation(array $data): array {
 		$data = array_diff_key($data, CallerIdentity::KEYS);
 		$objectService = $this->requireObjectService();
@@ -250,10 +249,11 @@ class ConsultationService implements ConsultationServiceInterface {
 	 * @return array<int, array<string, mixed>> List of consultations
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-consultation-management/tasks.md#TASK-CN-02
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-cases-consultations-read-the-store-the-setting-names-req-adv-task-05
 	 */
-	#[\Override]
 	public function getConsultationsForCase(string $caseId): array {
-		return $this->records->repository->getConsultationsForCase(caseId: $caseId);
+		// Advice-onto-task 4.3: the task store answers when the setting names it; the rows when it does not or cannot.
+		return $this->records->repository->consultationsOnCase(caseId: $caseId);
 	}//end getConsultationsForCase()
 
 	/**
@@ -282,7 +282,6 @@ class ConsultationService implements ConsultationServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-13-consultation-management/tasks.md#TASK-CN-02
 	 * @spec openspec/changes/advice-onto-task/tasks.md
 	 */
-	#[\Override]
 	public function updateStatus(string $consultationId, string $newStatus): array {
 		$this->assertValidTransition(consultationId: $consultationId, newStatus: $newStatus);
 
@@ -364,7 +363,6 @@ class ConsultationService implements ConsultationServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-13-consultation-management/tasks.md#TASK-CN-02
 	 * @spec openspec/changes/advice-onto-task/tasks.md
 	 */
-	#[\Override]
 	public function submitResponse(string $consultationId, array $response): array {
 		$advies = $this->rules->adviceOf(response: $response);
 
@@ -423,7 +421,6 @@ class ConsultationService implements ConsultationServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-consultation-management/tasks.md#TASK-CN-02
 	 */
-	#[\Override]
 	public function deleteConsultation(string $consultationId): bool {
 		return $this->records->repository->deleteConsultation(consultationId: $consultationId);
 	}//end deleteConsultation()
@@ -437,7 +434,6 @@ class ConsultationService implements ConsultationServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-consultation-management/tasks.md#TASK-CN-02
 	 */
-	#[\Override]
 	public function getOverdueConsultations(?callable $mayRead = null): array {
 		$overdue = $this->records->repository->getOverdueConsultations();
 		if ($mayRead === null) {
@@ -458,9 +454,11 @@ class ConsultationService implements ConsultationServiceInterface {
 	 * @return array<int, array<string, mixed>> Blocking consultations
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-consultation-management/tasks.md#TASK-CN-02
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-cases-consultations-read-the-store-the-setting-names-req-adv-task-05
 	 */
 	public function getBlockingConsultations(string $caseId): array {
-		$all = $this->getConsultationsForCase(caseId: $caseId);
+		// The blocking guard keeps reading the rows: the obligations it settles are kept on them (advice-onto-task 4.3).
+		$all = $this->records->repository->getConsultationsForCase(caseId: $caseId);
 		$blocking = [];
 
 		foreach ($all as $consultation) {
@@ -594,7 +592,6 @@ class ConsultationService implements ConsultationServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-consultation-management/tasks.md#TASK-CN-02
 	 */
-	#[\Override]
 	public function requestExtension(string $consultationId, string $justification): array {
 		$objectService = $this->requireObjectService();
 
@@ -633,7 +630,6 @@ class ConsultationService implements ConsultationServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-consultation-management/tasks.md#TASK-CN-02
 	 */
-	#[\Override]
 	public function approveExtension(string $consultationId, string $newDeadline): array {
 		if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $newDeadline) !== 1) {
 			throw new RuntimeException('Invalid date format; expected Y-m-d');

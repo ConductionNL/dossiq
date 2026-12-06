@@ -37,6 +37,7 @@ use OCA\Dossiq\Service\Pause\ChaseSchedule;
 use OCA\Dossiq\Service\Pause\PauseReasonReader;
 use OCA\Dossiq\Service\Term\DayCount;
 use RuntimeException;
+use Override;
 
 /**
  * AWB 4:5 / 4:15 pause + resume on a TermijnInstance.
@@ -122,7 +123,7 @@ class DeadlinePauseService implements DeadlinePauseServiceInterface {
 	 *
 	 * @spec openspec/specs/termijn-pause-extension/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function registerPauze(
 		string $termInstanceId,
 		int $durationDays,
@@ -528,7 +529,7 @@ class DeadlinePauseService implements DeadlinePauseServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-03-pause-extension/tasks.md
 	 */
-	#[\Override]
+	#[Override]
 	public function resumeAfterPauze(string $termInstanceId, ?DateTimeImmutable $aanvullingDatum = null): array {
 		$aanvullingDatum = ($aanvullingDatum ?? new DateTimeImmutable());
 		$instance = $this->pausedInstance(termInstanceId: $termInstanceId);
@@ -581,7 +582,7 @@ class DeadlinePauseService implements DeadlinePauseServiceInterface {
 	 *
 	 * @spec openspec/changes/expired-pause-resumes-the-term/tasks.md
 	 */
-	#[\Override]
+	#[Override]
 	public function resumeAfterExpiry(string $termInstanceId, array $notice = [], ?DateTimeImmutable $moment = null): array {
 		$moment = ($moment ?? new DateTimeImmutable());
 		$instance = $this->pausedInstance(termInstanceId: $termInstanceId);

@@ -27,6 +27,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCP\IL10N;
 use Throwable;
+use Override;
 
 /**
  * The exact KvK lookup of the party picker:
@@ -76,7 +77,7 @@ class CompanyNumberLookup implements CompanyNumberLookupInterface {
 	 *
 	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/brp-register/spec.md#requirement-a-person-or-company-is-looked-up-in-the-live-registry-when-one-is-connected-req-crs-23
 	 */
-	#[\Override]
+	#[Override]
 	public function find(string $kvkNumber): array {
 		$kvkNumber = trim($kvkNumber);
 		if (preg_match('/^[0-9]{8}$/', $kvkNumber) !== 1) {

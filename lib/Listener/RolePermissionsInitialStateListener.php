@@ -27,6 +27,7 @@ use OCA\Dossiq\Listener\Support\ProvidesOnOwnPage;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 
 /**
  * Provides the `role_permissions` initial state when dossiq's own page renders.
@@ -71,7 +72,7 @@ class RolePermissionsInitialStateListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/admin-data-access/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		$this->provideOnOwnPage(
 			event: $event,

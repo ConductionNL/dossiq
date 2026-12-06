@@ -130,7 +130,6 @@ class FilinqTemplateEngineAdapter implements TemplateEngineAdapterInterface {
 	 * @spec openspec/specs/beschikking-generatie/spec.md
 	 * @spec openspec/changes/archive/2026-12-03-decision-templates-render-through-a-vendor/tasks.md#2.2
 	 */
-	#[\Override]
 	public function render(string $templateId, array $context): array {
 		$documentService = $this->filinqDocumentService();
 		$user = $this->actingUser();
@@ -332,7 +331,6 @@ class FilinqTemplateEngineAdapter implements TemplateEngineAdapterInterface {
 	 *
 	 * @spec openspec/specs/beschikking-generatie/spec.md
 	 */
-	#[\Override]
 	public function resolveVersion(string $templateId, string $effectiveDate): array {
 		$templateService = FleetAppId::getService($this->container, 'filinq', self::TEMPLATE_SERVICE);
 		if ($templateService === null) {

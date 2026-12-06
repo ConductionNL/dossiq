@@ -33,6 +33,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Ai;
 
 use OCA\Dossiq\Kernel\Contracts\CaseTypeAiFeaturesInterface;
+use Override;
 
 /**
  * Reads a case type's declared AI features.
@@ -84,7 +85,7 @@ class CaseTypeAiFeatures implements CaseTypeAiFeaturesInterface {
 	 * @psalm-return list<string>
 	 * @spec openspec/specs/ai-features-on-the-case/spec.md#requirement-a-case-type-declares-which-ai-features-are-on-and-where-they-appear-req-aic-01
 	 */
-	#[\Override]
+	#[Override]
 	public function onSurface(array $caseType, string $surface): array {
 		$features = [];
 		foreach ($this->declared(caseType: $caseType) as $slug => $declaredSurface) {

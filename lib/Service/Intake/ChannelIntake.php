@@ -66,6 +66,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Opens a case for a routed channel message, or refuses it in writing.
@@ -128,7 +129,7 @@ class ChannelIntake implements ChannelIntakeInterface {
 	 *
 	 * @spec openspec/specs/intake-from-a-channel/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function isForACase(string $targetSchema): bool {
 		$target = strtolower(trim($targetSchema));
 		if ($target === '') {
@@ -151,7 +152,7 @@ class ChannelIntake implements ChannelIntakeInterface {
 	 *
 	 * @spec openspec/specs/intake-from-a-channel/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function caseFor(array $message, array $targetPayload, string $ruleName = ''): string {
 		$channel = trim((string)($message['channelId'] ?? ''));
 		$externalId = trim((string)($message['externalId'] ?? ''));

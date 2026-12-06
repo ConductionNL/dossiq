@@ -39,6 +39,7 @@ use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Opening, closing and reading the holdings of a case.
@@ -239,7 +240,7 @@ class CaseCustodyChain implements CaseCustodyChainInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md#requirement-case-ownership-is-a-dated-chain-of-holdings-req-cus-01
 	 */
-	#[\Override]
+	#[Override]
 	public function begin(
 		string $caseId,
 		string $organisationUnit,
@@ -291,7 +292,7 @@ class CaseCustodyChain implements CaseCustodyChainInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md#requirement-case-ownership-is-a-dated-chain-of-holdings-req-cus-01
 	 */
-	#[\Override]
+	#[Override]
 	public function openHoldingFor(string $caseId): ?array {
 		$open = [];
 		foreach ($this->holdings(caseId: $caseId) as $holding) {
@@ -316,7 +317,7 @@ class CaseCustodyChain implements CaseCustodyChainInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md#requirement-case-ownership-is-a-dated-chain-of-holdings-req-cus-01
 	 */
-	#[\Override]
+	#[Override]
 	public function holdings(string $caseId): array {
 		$caseId = trim($caseId);
 		if ($caseId === '') {

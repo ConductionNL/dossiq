@@ -36,6 +36,7 @@ namespace OCA\Dossiq\Service\CaseDocuments;
 use InvalidArgumentException;
 use OCA\Dossiq\Kernel\Contracts\CaseDocumentProvenanceInterface;
 use OCA\Dossiq\Kernel\Contracts\DisclosureCaseDocumentsInterface;
+use Override;
 
 /**
  * Reads and filters the provenance of the documents on a case.
@@ -78,7 +79,7 @@ class CaseDocumentProvenance implements CaseDocumentProvenanceInterface {
 	 *
 	 * @spec openspec/specs/document-provenance/spec.md#requirement-a-collected-document-carries-its-provenance-for-any-case-type-req-dpv-001
 	 */
-	#[\Override]
+	#[Override]
 	public function forDocument(string $caseId, string $documentId, ?array $record = null): array {
 		return $this->normalise(stored: $this->stored(document: [$caseId, $documentId], record: $record));
 	}//end forDocument()
@@ -113,7 +114,7 @@ class CaseDocumentProvenance implements CaseDocumentProvenanceInterface {
 	 *
 	 * @spec openspec/specs/document-provenance/spec.md#requirement-documents-are-selected-by-their-provenance-req-dpv-002
 	 */
-	#[\Override]
+	#[Override]
 	public function select(string $caseId, array $filter): array {
 		$unknown = array_diff(array_keys($filter), self::FILTER_FIELDS);
 		if ($unknown !== []) {
@@ -202,7 +203,7 @@ class CaseDocumentProvenance implements CaseDocumentProvenanceInterface {
 	 *
 	 * @spec openspec/specs/woo-review-reports/spec.md#requirement-collected-mail-keeps-its-header-fields-req-wrr-003
 	 */
-	#[\Override]
+	#[Override]
 	public function mailOf(string $caseId, string $documentId, ?array $record = null): array {
 		return $this->mailFields(stored: $this->stored(document: [$caseId, $documentId], record: $record));
 	}//end mailOf()
@@ -312,7 +313,7 @@ class CaseDocumentProvenance implements CaseDocumentProvenanceInterface {
 	 *
 	 * @spec openspec/specs/woo-case-type/spec.md#requirement-collected-e-mails-are-grouped-into-the-conversation-they-belong-to-req-wrc-006
 	 */
-	#[\Override]
+	#[Override]
 	public function threadsForCase(string $caseId): array {
 		$threads = [];
 		foreach ($this->caseDocuments->idsFor(caseId: $caseId) as $documentId) {

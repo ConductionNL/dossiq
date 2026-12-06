@@ -29,6 +29,7 @@ use OCA\Dossiq\Service\Assessment\OutstandingDocuments as DocumentTitles;
 use OCA\Dossiq\Disclosure\DisclosureRefusalGrounds;
 use OCP\IL10N;
 use Throwable;
+use Override;
 
 /**
  * Counts the verdicts on a case's documents and lists every ground they cite.
@@ -80,7 +81,7 @@ class DocumentVerdicts implements DocumentVerdictsInterface {
 	 *
 	 * @spec openspec/specs/document-assessment/spec.md#requirement-a-case-answers-its-document-verdicts-and-the-grounds-cited-req-cdv-001
 	 */
-	#[\Override]
+	#[Override]
 	public function forCase(string $caseId): array {
 		$documents = $this->assessments->getDocumentsUnderReview(caseId: $caseId);
 		$verdictField = $this->settingsService->getConfigValue('document_verdict_field', 'classification');
@@ -138,7 +139,7 @@ class DocumentVerdicts implements DocumentVerdictsInterface {
 	 * @spec openspec/specs/files-review-row-verdict/spec.md#requirement-each-document-row-carries-its-verdict
 	 * @spec openspec/changes/archive/2026-12-02-woo-request-scoped-access/tasks.md#4-hiding-another-reviewers-verdict
 	 */
-	#[\Override]
+	#[Override]
 	public function byDocument(string $caseId): array {
 		$verdictField = $this->settingsService->getConfigValue('document_verdict_field', 'classification');
 
@@ -192,7 +193,7 @@ class DocumentVerdicts implements DocumentVerdictsInterface {
 	 *
 	 * @spec openspec/specs/files-review-row-verdict/spec.md#requirement-each-document-row-carries-its-verdict
 	 */
-	#[\Override]
+	#[Override]
 	public function groundsByDocument(string $caseId): array {
 		$groundsField = $this->settingsService->getConfigValue('document_grounds_field', 'weigeringsgronden');
 

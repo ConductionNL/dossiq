@@ -107,7 +107,7 @@ class StufRegisterAccess implements StufRegisterAccessInterface {
 	 *
 	 * @spec openspec/specs/stuf-zkn-outbound/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function findById(string $schema, string $id): ?array {
 		try {
 			$service = $this->getObjectService();
@@ -146,7 +146,7 @@ class StufRegisterAccess implements StufRegisterAccessInterface {
 	 *
 	 * @spec openspec/specs/stuf-zkn-outbound/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function findOne(string $schema, array $filters): ?array {
 		$results = $this->findAll(schema: $schema, filters: $filters, limit: 1);
 		return ($results[0] ?? null);
@@ -197,7 +197,7 @@ class StufRegisterAccess implements StufRegisterAccessInterface {
 	 *
 	 * @spec openspec/specs/stuf-zkn-outbound/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function findAll(string $schema, array $filters = [], int $limit = 100): array {
 		return $this->rows(
 			schema: $schema,

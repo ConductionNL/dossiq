@@ -56,6 +56,7 @@ use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Repair step restoring the LHS actorType axis vocabulary.
@@ -101,7 +102,7 @@ class RealignLhsActorTypeVocabulary implements IRepairStep {
 	 *
 	 * @spec openspec/specs/lhs-decision-table/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): string {
 		return 'Realign Dossiq LHS actorType vocabulary (government -> overheid)';
 	}//end getName()
@@ -118,7 +119,7 @@ class RealignLhsActorTypeVocabulary implements IRepairStep {
 	 *
 	 * @spec openspec/specs/lhs-decision-table/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function run(IOutput $output): void {
 		$objectService = $this->settingsService->getObjectService();
 		if ($objectService === null) {

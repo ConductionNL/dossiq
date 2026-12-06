@@ -54,6 +54,7 @@ use OCA\Dossiq\Service\Zgw\ZrcCaseFieldRules;
 use OCA\Dossiq\Service\Zgw\ZrcCaseTypeDefaults;
 use OCA\Dossiq\Service\Zgw\ZrcSubResourceRules;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * ZRC (Zaken API) business rule validation and enrichment.
@@ -114,7 +115,7 @@ class ZgwZrcRulesService extends ZgwRulesBase {
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function setContext(?object $objectService, ?array $mappingConfig): void {
 		parent::setContext(objectService: $objectService, mappingConfig: $mappingConfig);
 		$this->caseFields->setContext(objectService: $objectService, mappingConfig: $mappingConfig);

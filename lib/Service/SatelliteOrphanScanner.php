@@ -30,6 +30,7 @@ use OCP\App\IAppManager;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Finds satellite rows pointing at a tenant that does not exist.
@@ -127,7 +128,7 @@ class SatelliteOrphanScanner implements SatelliteOrphanScannerInterface {
 	 *
 	 * @spec openspec/changes/tenancy-onto-openregister-organisation/tasks.md
 	 */
-	#[\Override]
+	#[Override]
 	public function reportOrphans(): array {
 		$report = $this->emptyReport();
 

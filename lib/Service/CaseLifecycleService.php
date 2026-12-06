@@ -53,6 +53,7 @@ use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use OCA\Dossiq\Service\Transitions\CaseTypeReader;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use Override;
 
 /**
  * The case lifecycle gestures the Actions menu offers.
@@ -116,7 +117,7 @@ class CaseLifecycleService implements CaseLifecycleServiceInterface {
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 * @spec openspec/specs/template-library/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function state(string $caseId): array {
 		$case = $this->requireCase(caseId: $caseId);
 		$caseType = $this->caseTypes->read(caseTypeId: (string)($case['caseType'] ?? ''));
@@ -161,7 +162,7 @@ class CaseLifecycleService implements CaseLifecycleServiceInterface {
 	 *
 	 * @spec openspec/specs/termijn-pause-extension/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function suspend(string $caseId, string $reason, int $days, string $pauseReason = ''): array {
 		$case = $this->requireCase(caseId: $caseId);
 		$key = trim($pauseReason);
@@ -281,7 +282,7 @@ class CaseLifecycleService implements CaseLifecycleServiceInterface {
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function resume(string $caseId, string $reason): array {
 		$case = $this->requireCase(caseId: $caseId);
 		$this->requireReason(reason: $reason);
@@ -332,7 +333,7 @@ class CaseLifecycleService implements CaseLifecycleServiceInterface {
 	 * @spec openspec/specs/case-bulk-status-transition/spec.md
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function extend(string $caseId, string $reason, string $newEndDate = ''): array {
 		$case = $this->requireCase(caseId: $caseId);
 		$this->requireReason(reason: $reason);
@@ -453,7 +454,7 @@ class CaseLifecycleService implements CaseLifecycleServiceInterface {
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function reopen(string $caseId, string $reason): array {
 		$case = $this->requireCase(caseId: $caseId);
 		$this->requireReason(reason: $reason);

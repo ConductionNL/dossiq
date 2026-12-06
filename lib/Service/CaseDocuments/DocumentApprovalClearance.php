@@ -47,6 +47,7 @@ use OCA\Dossiq\Support\FleetAppId;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Reads decidiq's clearance answer for one document.
@@ -95,7 +96,7 @@ class DocumentApprovalClearance implements DocumentApprovalClearanceInterface {
 	 *
 	 * @spec openspec/specs/besluitvorming-leaf/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function forDocument(string $documentId, string $schema = 'informatieobject'): array {
 		$documentId = trim($documentId);
 		if ($documentId === '') {
@@ -167,7 +168,7 @@ class DocumentApprovalClearance implements DocumentApprovalClearanceInterface {
 	 *
 	 * @spec openspec/specs/besluitvorming-leaf/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function describe(array $clearance): string {
 		$waiting = (array)($clearance['waitingOn'] ?? []);
 		if ($waiting === []) {

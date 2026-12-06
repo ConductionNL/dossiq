@@ -168,7 +168,6 @@ class CaseRecycleService implements CaseRecycleServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
-	#[\Override]
 	public function deletedCases(
 		string $forUser,
 		bool $isAdmin,
@@ -370,7 +369,6 @@ class CaseRecycleService implements CaseRecycleServiceInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
-	#[\Override]
 	public function liveCase(string $caseId): ?array {
 		return $this->liveCases->read(caseId: $caseId);
 	}//end liveCase()
@@ -391,7 +389,6 @@ class CaseRecycleService implements CaseRecycleServiceInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
-	#[\Override]
 	public function restore(string $caseId): array {
 		$entity = $this->findDeleted(caseId: $caseId);
 		if ($entity === null) {

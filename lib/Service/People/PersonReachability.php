@@ -29,6 +29,7 @@ use OCA\Dossiq\Service\Support\TrustedRevealRead;
 use OCP\IL10N;
 use Psr\Container\ContainerInterface;
 use Throwable;
+use Override;
 
 /**
  * Board DqContact "Bereikbaar via": the portal mailbox when the person has a
@@ -76,7 +77,7 @@ class PersonReachability implements PersonReachabilityInterface {
 	 *
 	 * @spec openspec/specs/party-pages/spec.md#requirement-a-contact-says-how-the-person-can-be-reached
 	 */
-	#[\Override]
+	#[Override]
 	public function forPerson(string $personId): ?array {
 		$person = $this->person(personId: $personId);
 		if ($person === null) {

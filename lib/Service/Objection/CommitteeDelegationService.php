@@ -21,6 +21,7 @@ use OCP\EventDispatcher\IEventDispatcher;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
+use Override;
 
 /**
  * Ask the decision app to hold a bezwaaradviescommissie as a GovernanceBody.
@@ -116,7 +117,7 @@ class CommitteeDelegationService implements CommitteeDelegationServiceInterface 
 	 *
 	 * @spec openspec/changes/migrate-committees-to-decidiq/specs/migrate-committees-to-decidiq/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function isAvailable(): bool {
 		return ($this->resolveEventClass() !== null);
 
@@ -138,7 +139,7 @@ class CommitteeDelegationService implements CommitteeDelegationServiceInterface 
 	 *
 	 * @spec openspec/changes/migrate-committees-to-decidiq/specs/migrate-committees-to-decidiq/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function ensureGovernanceBody(array $committee, string $actorId = ''): string {
 		$eventClass = $this->resolveEventClass();
 		if ($eventClass === null) {

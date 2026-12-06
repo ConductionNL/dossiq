@@ -37,6 +37,7 @@ use OCA\Dossiq\Service\CaseDateNormaliser;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use RuntimeException;
+use Override;
 
 /**
  * Stops an accruing amount and locks what it reached.
@@ -74,7 +75,7 @@ class AccruingAmountSettler implements AccruingAmountSettlerInterface {
 	 *
 	 * @spec openspec/specs/accruing-amount/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function settle(
 		string $schemaConfigKey,
 		string $id,

@@ -57,6 +57,7 @@ use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Sets a case's status when the case type derives it.
@@ -124,7 +125,7 @@ class DerivedStatusListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectUpdatingEvent === false) {
 			return;

@@ -72,6 +72,7 @@ use OCP\IUser;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Reports and performs the adoption of dossiq's shipped flows.
@@ -140,7 +141,7 @@ class ShippedFlowAdoption implements ShippedFlowAdoptionInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function census(): array {
 		try {
 			$mapper = $this->container->get(self::FLOW_MAPPER);
@@ -198,7 +199,7 @@ class ShippedFlowAdoption implements ShippedFlowAdoptionInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function outstanding(array $flows): array {
 		$pending = [];
 		foreach ($flows as $flow) {
@@ -231,7 +232,7 @@ class ShippedFlowAdoption implements ShippedFlowAdoptionInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function adoptAll(IUser $user, bool $enable, bool $dryRun): array {
 		$objectService = $this->settingsService->getObjectService();
 		$note = self::unavailableNote(objectService: $objectService);

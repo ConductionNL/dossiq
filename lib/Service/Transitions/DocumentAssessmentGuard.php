@@ -34,6 +34,7 @@ use OCA\Dossiq\Service\DisclosureDocumentAssessmentService;
 use OCP\IL10N;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Guard: the case's documents are gathered, or gathered and every one assessed.
@@ -98,7 +99,7 @@ class DocumentAssessmentGuard implements GuardEvaluatorInterface {
 	 *
 	 * @spec openspec/changes/woo-stages-are-guarded-by-their-flow/specs/status-transition-engine/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function evaluate(array $guardConfig, array $case, string $userId): GuardResult {
 		$require = (string)($guardConfig['require'] ?? self::REQUIRE_ASSESSED);
 		if (in_array($require, [self::REQUIRE_GATHERED, self::REQUIRE_ASSESSED, self::REQUIRE_REDACTED], true) === false) {

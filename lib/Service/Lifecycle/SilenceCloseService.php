@@ -56,6 +56,7 @@ use OCA\Dossiq\Service\Term\DayCount;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Warns about, and then performs, the close a case type declared.
@@ -114,7 +115,7 @@ class SilenceCloseService implements SilenceCloseServiceInterface {
 	 *
 	 * @spec openspec/specs/case-status-machinery/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function decide(array $case, DateTimeImmutable $today): array {
 		$caseTypeId = (string)($case['caseType'] ?? '');
 		$period = $this->steps->rules->silenceDays(caseTypeId: $caseTypeId);
@@ -155,7 +156,7 @@ class SilenceCloseService implements SilenceCloseServiceInterface {
 	 *
 	 * @spec openspec/specs/case-status-machinery/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function warn(string $caseId, array $case, string $closesOn): void {
 		$this->store->saveCase(case: $this->withWarning(case: $case, closesOn: $closesOn));
 
@@ -205,7 +206,7 @@ class SilenceCloseService implements SilenceCloseServiceInterface {
 	 *
 	 * @spec openspec/specs/case-status-machinery/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function close(string $caseId, array $decision): void {
 		if ($this->abortSilent(caseId: $caseId, reason: self::reasonFor(decision: $decision)) === false) {
 			return;
