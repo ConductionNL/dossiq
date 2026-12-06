@@ -164,7 +164,7 @@ class ConsultationSettingsReadersTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$delegation = $this->createMock(AdviceDelegationService::class);
 		$delegation->method('raiseAdviceDecision')->willReturn('decision-1');
-		$repository = new ConsultationRepository($settings, $logger, $taskReader);
+		$repository = new ConsultationRepository(settingsService: $settings, logger: $logger, taskReader: $taskReader);
 
 		return new ConsultationService(
 			settingsService: $settings,
