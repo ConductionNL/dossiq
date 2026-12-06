@@ -1003,15 +1003,19 @@ export async function seedCase(
 		return created
 	}
 	const id = objectId(created)
-	const moved = await api.patch(`${API_BASE}/${REGISTER}/case/${id}`, {
+	// Under OpenRegister's edges lifecycle a plain PATCH may only follow an
+	// edge, and a fixture's status is often one no edge reaches from the
+	// initial one. So the case is moved the way an administrator moves it off
+	// the edges: dossiq's free-form move, audited and recorded.
+	const moved = await api.post(`/index.php/apps/dossiq/api/case/${id}/transition-freeform`, {
 		headers: writeHeaders(token),
-		data: { status },
+		data: { toStatusId: status, comment: 'e2e fixture' },
 	})
 	expect(
 		moved.ok(),
 		`move seeded case ${id} to status ${String(status)} -> ${moved.status()} ${await moved.text()}`,
 	).toBeTruthy()
-	return unwrapObject(await moved.json())
+	return showObject(api, 'case', id)
 }
 
 /**
