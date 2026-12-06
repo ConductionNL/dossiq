@@ -194,7 +194,16 @@ test.describe('a saved view is a lens, not a place', () => {
 			.poll(() => addressOf(page).query.get('_order'), { timeout: 10_000 })
 			.not.toBeNull()
 
-		await page
+		// An applied view names itself and its own filters are no chips, so the
+		// toolbar draws no "Clear all" beside them (board DqFilterBeheren;
+		// CnIndexPage.activeFilterChips). Clearing lives in the side panel's
+		// Search tab, beside the Filters heading (board DqZakenSorteren).
+		const sidebar = page.locator('.cn-index-sidebar-panel')
+		if (!(await sidebar.isVisible())) {
+			await page.getByTestId('cn-actions-bar-filter-button').click()
+		}
+		await sidebar.locator('#tab-button-search-tab').click()
+		await sidebar
 			.getByRole('button', {
 				name: /^(Clear all|Clear filters|Alles wissen|Filters wissen)$/,
 			})
