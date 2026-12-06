@@ -361,7 +361,7 @@ class ReviewBatches implements ReviewBatchesInterface {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function createSampleBatch(string $caseId, string $sampleId, string $assignee, array $documents, string $userId): array {
-		$name = $this->l10n->t('Recall sample of %d documents', [count($documents)]);
+		$name = $this->l10n->n('Recall sample of %n document', 'Recall sample of %n documents', count($documents));
 		$fields = ['case' => $caseId, 'name' => $name, 'documents' => $documents];
 		$fields += ['filter' => ['recallSample' => $sampleId], 'assignee' => $assignee, 'status' => 'open'];
 
@@ -428,7 +428,12 @@ class ReviewBatches implements ReviewBatchesInterface {
 			task: [
 				'id' => self::TASK_KIND.':'.$assignment['batchId'],
 				'title' => $this->l10n->t('Review the batch "%s"', [$assignment['name']]),
-				'description' => $this->l10n->t('%1$d documents to review in the batch "%2$s".', [$assignment['count'], $assignment['name']]),
+				'description' => $this->l10n->n(
+					'%n document to review in the batch "%s".',
+					'%n documents to review in the batch "%s".',
+					$assignment['count'],
+					[$assignment['name']]
+				),
 				'status' => 'available',
 				'assignee' => $assignment['assignee'],
 				'priority' => 'normal',

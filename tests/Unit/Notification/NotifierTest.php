@@ -82,6 +82,11 @@ class NotifierTest extends TestCase {
 				return $params === [] ? $text : vsprintf(str_replace('%s', '%s', $text), $params);
 			}
 		);
+		$this->l10n->method('n')->willReturnCallback(
+			static function (string $one, string $many, int $count, array $params = []): string {
+				return vsprintf(str_replace('%n', (string)$count, ($count === 1 ? $one : $many)), $params);
+			}
+		);
 
 		$this->urlGenerator->method('imagePath')->willReturn('/img/app-dark.svg');
 		$this->urlGenerator->method('getAbsoluteURL')->willReturnCallback(
