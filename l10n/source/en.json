@@ -412,6 +412,10 @@
             "{count} checklist item not completed: {items}",
             "{count} checklist items not completed: {items}"
         ],
+        "_{count} day_::_{count} days_": [
+            "{count} day",
+            "{count} days"
+        ],
         "_{count} document selected_::_{count} documents selected_": [
             "{count} document selected",
             "{count} documents selected"
@@ -431,6 +435,10 @@
         "_{count} open case_::_{count} open cases_": [
             "{count} open case",
             "{count} open cases"
+        ],
+        "_{count} time_::_{count} times_": [
+            "{count} time",
+            "{count} times"
         ],
         "_{count} working day in this status_::_{count} working days in this status_": [
             "{count} working day in this status",
@@ -1077,7 +1085,7 @@
         "After the court ruling, an appeal (hoger beroep) can be filed at the Council of State (ABRvS) or the Central Appeals Tribunal (CRvB).": "After the court ruling, an appeal (hoger beroep) can be filed at the Council of State (ABRvS) or the Central Appeals Tribunal (CRvB).",
         "After the decision dossiq writes the publication text and watches the objection period.": "After the decision dossiq writes the publication text and watches the objection period.",
         "After the final award you create the contract. It joins the other contracts.": "After the final award you create the contract. It joins the other contracts.",
-        "After {days} days, at most {count} times, to the address the request went to. Each reminder goes on the timeline with a count. If it stays quiet after the last one, the case tells the team lead once.": "After {days} days, at most {count} times, to the address the request went to. Each reminder goes on the timeline with a count. If it stays quiet after the last one, the case tells the team lead once.",
+        "After {days}, at most {times}, to the address the request went to. Each reminder goes on the timeline with a count. If it stays quiet after the last one, the case tells the team lead once.": "After {days}, at most {times}, to the address the request went to. Each reminder goes on the timeline with a count. If it stays quiet after the last one, the case tells the team lead once.",
         "Afwijzing": "Afwijzing",
         "Against": "Against",
         "Age Consent Requirement": "Age Consent Requirement",
@@ -14341,6 +14349,8 @@
         "{count} sub-cases": "{count} sub-cases",
         "{count} task": "{count} task",
         "{count} tasks": "{count} tasks",
+        "{count} time": "{count} time",
+        "{count} times": "{count} times",
         "{count} week left": "{count} week left",
         "{count} weeks left": "{count} weeks left",
         "{count} with a verdict": "{count} with a verdict",

@@ -412,6 +412,10 @@
             "{count} checklistitem niet afgerond: {items}",
             "{count} checklistitems niet afgerond: {items}"
         ],
+        "_{count} day_::_{count} days_": [
+            "{count} dag",
+            "{count} dagen"
+        ],
         "_{count} document selected_::_{count} documents selected_": [
             "{count} document geselecteerd",
             "{count} documenten geselecteerd"
@@ -431,6 +435,10 @@
         "_{count} open case_::_{count} open cases_": [
             "{count} open zaak",
             "{count} open zaken"
+        ],
+        "_{count} time_::_{count} times_": [
+            "{count} keer",
+            "{count} keer"
         ],
         "_{count} working day in this status_::_{count} working days in this status_": [
             "{count} werkdag in deze status",
@@ -1077,7 +1085,7 @@
         "After the court ruling, an appeal (hoger beroep) can be filed at the Council of State (ABRvS) or the Central Appeals Tribunal (CRvB).": "Na de gerechtelijke uitspraak kan hoger beroep worden ingesteld bij de Raad van State (ABRvS) of de Centrale Raad van Beroep (CRvB).",
         "After the decision dossiq writes the publication text and watches the objection period.": "Na het besluit maakt dossiq de bekendmakingstekst en bewaakt de bezwaartermijn",
         "After the final award you create the contract. It joins the other contracts.": "Na de definitieve gunning maak je het contract aan. Het komt bij de andere contracten te staan.",
-        "After {days} days, at most {count} times, to the address the request went to. Each reminder goes on the timeline with a count. If it stays quiet after the last one, the case tells the team lead once.": "Na {days} dagen, hoogstens {count} keer, naar het adres waar het verzoek naartoe ging. Elke herinnering komt op de tijdlijn met een teller. Blijft het stil na de laatste, dan meldt de zaak dat één keer aan de teamleider.",
+        "After {days}, at most {times}, to the address the request went to. Each reminder goes on the timeline with a count. If it stays quiet after the last one, the case tells the team lead once.": "Na {days}, hoogstens {times}, naar het adres waar het verzoek naartoe ging. Elke herinnering komt op de tijdlijn met een teller. Blijft het stil na de laatste, dan meldt de zaak dat één keer aan de teamleider.",
         "Afwijzing": "Afwijzing",
         "Against": "Tegen",
         "Age Consent Requirement": "Leeftijdseis voor toestemming",
@@ -14341,6 +14349,8 @@
         "{count} sub-cases": "{count} deelzaken",
         "{count} task": "{count} taak",
         "{count} tasks": "{count} taken",
+        "{count} time": "{count} keer",
+        "{count} times": "{count} keer",
         "{count} week left": "nog {count} week",
         "{count} weeks left": "nog {count} weken",
         "{count} with a verdict": "{count} met een oordeel",
