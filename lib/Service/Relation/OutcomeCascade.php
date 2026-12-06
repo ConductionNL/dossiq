@@ -43,7 +43,7 @@ namespace OCA\Dossiq\Service\Relation;
 use InvalidArgumentException;
 use OCA\Dossiq\Kernel\Contracts\OutcomeCascadeInterface;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\StatusTransitionService;
+use OCA\Dossiq\Service\Transitions\GuardedMove;
 use OCA\Dossiq\Service\Support\ReadsLooseValues;
 use OCA\Dossiq\Service\Support\RequiresObjectService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
@@ -76,13 +76,13 @@ class OutcomeCascade implements OutcomeCascadeInterface {
 	 * Constructor.
 	 *
 	 * @param SettingsService         $settingsService Register, schema keys, cascades and the object service.
-	 * @param StatusTransitionService $transitions     Runs a transition on a case.
+	 * @param GuardedMove $transitions     Runs a transition on a case.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
-		private readonly StatusTransitionService $transitions,
+		private readonly GuardedMove $transitions,
 	) {
 	}//end __construct()
 
