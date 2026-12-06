@@ -119,12 +119,58 @@ test.describe('dossiq reads the route and never decides it', () => {
 			'decidiq answers on this instance, so the absent path is not the one under test',
 		)
 
+		test.setTimeout(180_000)
+
+		// Document properties is a row action of the Files tab, so it needs a
+		// FILE in the case folder; the record seeded above has none. Drop one
+		// the way the Files tab uploads, and wait for its projected record:
+		// the section renders only on a document record.
+		const fileName = `${RUN_PREFIX}-approval-chain.pdf`
+		// Reading the case's files creates its folder; the upload refuses a
+		// case that has none yet.
+		const files = await api.get(
+			`/index.php/apps/openregister/api/objects/${REGISTER}/case/${caseId}/files`,
+			{ headers: { requesttoken: token, 'OCS-APIRequest': 'true' } },
+		)
+		expect(files.ok(), `the case folder answered ${files.status()}`).toBeTruthy()
+		const upload = await api.post(
+			`/index.php/apps/openregister/api/objects/${REGISTER}/case/${caseId}/folder/upload`,
+			{
+				headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
+				multipart: {
+					path: '',
+					'files[]': {
+						name: fileName,
+						mimeType: 'application/pdf',
+						buffer: Buffer.from('%PDF-1.4 approval chain'),
+					},
+				},
+			},
+		)
+		expect(upload.ok(), `the upload answered ${upload.status()} ${await upload.text()}`).toBeTruthy()
+		await expect
+			.poll(
+				async () => {
+					const res = await api.get(`${DOSSIQ_API}/cases/${caseId}/dossier`, {
+						headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
+					})
+					const rows = res.ok() ? (await res.json())?.informatieobjecten ?? [] : []
+					return rows.some((row: any) => row.fileName === fileName)
+				},
+				{ timeout: 30_000, message: 'the dropped file must gain a document record' },
+			)
+			.toBe(true)
+
 		await page.goto(`/apps/${REGISTER}/cases/${caseId}`, PAGE_LOAD)
 		await dismissSupportDialog(page)
-		await page.getByRole('tab', { name: 'Files' }).click()
+		await page.getByRole('tab', { name: /^(Files|Bestanden)\b/ }).click()
+		const row = page.locator(
+			`[data-testid="cn-files-browser-row"][data-name="${fileName}"]`,
+		)
+		await expect(row).toBeVisible({ timeout: 30_000 })
+		await row.locator('.cn-files-browser__col-actions button').first().click()
 		await page
-			.getByRole('button', { name: 'Document properties' })
-			.first()
+			.getByTestId('cn-files-browser-host-action-document-properties')
 			.click()
 
 		await expect(page.getByText('Approval chain unavailable')).toBeVisible()
@@ -218,12 +264,58 @@ test.describe('dossiq reads the route and never decides it', () => {
 			'no decidiq on this instance, so there is no chain to render',
 		)
 
+		test.setTimeout(180_000)
+
+		// Document properties is a row action of the Files tab, so it needs a
+		// FILE in the case folder; the record seeded above has none. Drop one
+		// the way the Files tab uploads, and wait for its projected record:
+		// the section renders only on a document record.
+		const fileName = `${RUN_PREFIX}-approval-chain.pdf`
+		// Reading the case's files creates its folder; the upload refuses a
+		// case that has none yet.
+		const files = await api.get(
+			`/index.php/apps/openregister/api/objects/${REGISTER}/case/${caseId}/files`,
+			{ headers: { requesttoken: token, 'OCS-APIRequest': 'true' } },
+		)
+		expect(files.ok(), `the case folder answered ${files.status()}`).toBeTruthy()
+		const upload = await api.post(
+			`/index.php/apps/openregister/api/objects/${REGISTER}/case/${caseId}/folder/upload`,
+			{
+				headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
+				multipart: {
+					path: '',
+					'files[]': {
+						name: fileName,
+						mimeType: 'application/pdf',
+						buffer: Buffer.from('%PDF-1.4 approval chain'),
+					},
+				},
+			},
+		)
+		expect(upload.ok(), `the upload answered ${upload.status()} ${await upload.text()}`).toBeTruthy()
+		await expect
+			.poll(
+				async () => {
+					const res = await api.get(`${DOSSIQ_API}/cases/${caseId}/dossier`, {
+						headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
+					})
+					const rows = res.ok() ? (await res.json())?.informatieobjecten ?? [] : []
+					return rows.some((row: any) => row.fileName === fileName)
+				},
+				{ timeout: 30_000, message: 'the dropped file must gain a document record' },
+			)
+			.toBe(true)
+
 		await page.goto(`/apps/${REGISTER}/cases/${caseId}`, PAGE_LOAD)
 		await dismissSupportDialog(page)
-		await page.getByRole('tab', { name: 'Files' }).click()
+		await page.getByRole('tab', { name: /^(Files|Bestanden)\b/ }).click()
+		const row = page.locator(
+			`[data-testid="cn-files-browser-row"][data-name="${fileName}"]`,
+		)
+		await expect(row).toBeVisible({ timeout: 30_000 })
+		await row.locator('.cn-files-browser__col-actions button').first().click()
 		await page
-			.getByRole('button', { name: 'Document properties' })
-			.first()
+			.getByTestId('cn-files-browser-host-action-document-properties')
 			.click()
 
 		const section = page.getByTestId('document-approval-chain')

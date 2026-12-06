@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-integration/spec.md#requirement-req-mcp-202-curated-aggregation-reads
+ * @spec openspec/specs/mcp-integration/spec.md#requirement-req-mcp-202-curated-aggregation-reads
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The gates and the delegation of the curated aggregate reads.
  *
- * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-integration/spec.md#requirement-req-mcp-202-curated-aggregation-reads
+ * @spec openspec/specs/mcp-integration/spec.md#requirement-req-mcp-202-curated-aggregation-reads
  */
 class ReportingToolsTest extends TestCase {
 

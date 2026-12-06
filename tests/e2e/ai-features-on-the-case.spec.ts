@@ -48,8 +48,10 @@ const SUMMARY = {
  * @param group The report-group answer.
  */
 async function fakeHermiq(page: Page, group: object): Promise<void> {
+	// OpenRegister's object reads answer under /api/v1/objects/ now (the
+	// app's axios rewrites them); match both spellings.
 	await page.route(
-		'**/apps/openregister/api/objects/dossiq/caseType/**',
+		/\/apps\/openregister\/api\/(v1\/)?objects\/dossiq\/caseType\//,
 		async (route) => {
 			const response = await route.fetch()
 			const body = await response.json()
@@ -66,7 +68,7 @@ async function fakeHermiq(page: Page, group: object): Promise<void> {
 		route.fulfill({ json: group }),
 	)
 	await page.route(
-		`**/apps/openregister/api/objects/dossiq/case/${caseId}/files`,
+		new RegExp(`/apps/openregister/api/(v1/)?objects/dossiq/case/${caseId}/files$`),
 		(route) =>
 			route.fulfill({
 				json: { results: [{ id: 42, title: 'offerte-verlichting.pdf' }] },

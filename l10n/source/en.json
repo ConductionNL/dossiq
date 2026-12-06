@@ -5,7 +5,6 @@
         "\"%s\" is not a time zone dossiq can use.": "\"%s\" is not a time zone dossiq can use.",
         "\"{doc}\" is {class} but has no weigeringsgrond selected.": "\"{doc}\" is {class} but has no weigeringsgrond selected.",
         "#": "#",
-        "%1$d documents to review in the batch \"%2$s\".": "%1$d documents to review in the batch \"%2$s\".",
         "%1$s already hangs as the subject under %2$s. A case can hang as the subject under one case only.": "%1$s already hangs as the subject under %2$s. A case can hang as the subject under one case only.",
         "%1$s already hangs, directly or further up, under %2$s. A subject cannot hang under its own subject.": "%1$s already hangs, directly or further up, under %2$s. A subject cannot hang under its own subject.",
         "%1$s and %2$s": "%1$s and %2$s",
@@ -94,7 +93,6 @@
         "%n working days remaining": "%n working days remaining",
         "%s (external)": "%s (external)",
         "%s (partly)": "%s (partly)",
-        "%s cases per month": "%s cases per month",
         "%s could not be read, so this list is incomplete.": "%s could not be read, so this list is incomplete.",
         "%s has not been asked for yet. Start it in decidiq, then come back to this act.": "%s has not been asked for yet. Start it in decidiq, then come back to this act.",
         "%s km": "%s km",
@@ -102,7 +100,6 @@
         "%s mentioned you in a note": "%s mentioned you in a note",
         "%s needs a status to move the case to: either a \"role\" or a literal \"status\" name.": "%s needs a status to move the case to: either a \"role\" or a literal \"status\" name.",
         "%s no longer exists in decidiq. Ask for it again, then come back to this act.": "%s no longer exists in decidiq. Ask for it again, then come back to this act.",
-        "%s users": "%s users",
         "%s was refused. This act stays closed while that stands.": "%s was refused. This act stays closed while that stands.",
         "%s was withdrawn without an answer. Ask for it again in decidiq.": "%s was withdrawn without an answer. Ask for it again in decidiq.",
         "%s, deadline today": "%s, deadline today",
@@ -187,6 +184,10 @@
             "%n case closed %s",
             "%n cases closed %s"
         ],
+        "_%n case per month_::_%n cases per month_": [
+            "%n case per month",
+            "%n cases per month"
+        ],
         "_%n case type_::_%n case types_": [
             "%n case type",
             "%n case types"
@@ -222,6 +223,10 @@
         "_%n day_::_%n days_": [
             "%n day",
             "%n days"
+        ],
+        "_%n document to review in the batch \"%s\"._::_%n documents to review in the batch \"%s\"._": [
+            "%n document to review in the batch \"%s\".",
+            "%n documents to review in the batch \"%s\"."
         ],
         "_%n draft_::_%n drafts_": [
             "%n draft",
@@ -287,6 +292,10 @@
             "%n user %s",
             "%n users %s"
         ],
+        "_%n user_::_%n users_": [
+            "%n user",
+            "%n users"
+        ],
         "_%n week_::_%n weeks_": [
             "%n week",
             "%n weeks"
@@ -346,6 +355,10 @@
         "_Not linked yet: %n request waiting_::_Not linked yet: %n requests waiting_": [
             "Not linked yet: %n request waiting",
             "Not linked yet: %n requests waiting"
+        ],
+        "_Recall sample of %n document_::_Recall sample of %n documents_": [
+            "Recall sample of %n document",
+            "Recall sample of %n documents"
         ],
         "_related[caseObject][case][objectUrl]": "Object",
         "_Resume {count} case_::_Resume {count} cases_": [
@@ -2174,6 +2187,7 @@
         "Cases use this case type, so it cannot be deleted.": "Cases use this case type, so it cannot be deleted.",
         "Cases waiting for your teams show here": "Cases waiting for your teams show here",
         "Cases were transferred to you": "Cases were transferred to you",
+        "Cases with {object.displayName}: {count.cases}. Tickets: {count.tickets}. The cases and tickets keep their data but no longer point to this contact.": "Cases with {object.displayName}: {count.cases}. Tickets: {count.tickets}. The cases and tickets keep their data but no longer point to this contact.",
         "Cases you coordinate": "Cases you coordinate",
         "Cases you follow": "Cases you follow",
         "Cases you open show up here": "Cases you open show up here",
@@ -2658,6 +2672,7 @@
         "Contact": "Contact",
         "Contact addresses": "Contact addresses",
         "Contact Date/Time": "Contact Date/Time",
+        "Contact deleted.": "Contact deleted.",
         "Contact e-mail": "Contact e-mail",
         "Contact Email": "Contact Email",
         "Contact email for external bodies": "Contact email for external bodies",
@@ -3276,6 +3291,7 @@
         "Delegate until": "Delegate until",
         "Delegated Role": "Delegated Role",
         "Delete": "Delete",
+        "Delete anyway": "Delete anyway",
         "Delete case": "Delete case",
         "Delete case with sub-cases": "Delete case with sub-cases",
         "Delete category": "Delete category",
@@ -3284,6 +3300,7 @@
         "Delete checklist \"{name}\"?": "Delete checklist \"{name}\"?",
         "Delete checklist “{name}”?": "Delete checklist “{name}”?",
         "Delete complaint category": "Delete complaint category",
+        "Delete contact": "Delete contact",
         "Delete decision table \"{name}\"?": "Delete decision table \"{name}\"?",
         "Delete layer \"{title}\"?": "Delete layer \"{title}\"?",
         "Delete parent case": "Delete parent case",
@@ -3297,6 +3314,7 @@
         "Delete step": "Delete step",
         "Delete the retention rule for {z}? Cases already in the e-Depot handover pipeline are not affected.": "Delete the retention rule for {z}? Cases already in the e-Depot handover pipeline are not affected.",
         "Delete this complaint category?": "Delete this complaint category?",
+        "Delete this contact? Cases and tickets keep their data but no longer point to this contact.": "Delete this contact? Cases and tickets keep their data but no longer point to this contact.",
         "Delete this note": "Delete this note",
         "Delete transition": "Delete transition",
         "Delete {name}": "Delete {name}",
@@ -10881,6 +10899,7 @@
         "The consent was not withdrawn.": "The consent was not withdrawn.",
         "The consequence (gevolg) column identifier in the LHS matrix.": "The consequence (gevolg) column identifier in the LHS matrix.",
         "The consultation this share was minted for, when it was minted for one.": "The consultation this share was minted for, when it was minted for one.",
+        "The contact could not be deleted.": "The contact could not be deleted.",
         "The contact moment could not be filed on that case.": "The contact moment could not be filed on that case.",
         "The contact moment could not be saved.": "The contact moment could not be saved.",
         "The contact moment could not be saved: %s": "The contact moment could not be saved: %s",
