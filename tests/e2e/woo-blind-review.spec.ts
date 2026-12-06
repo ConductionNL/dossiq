@@ -19,9 +19,16 @@
  * handler and administrators only (CaseAccessGuard::hasCaseMutationAccess),
  * and under `hideOthers` the handler is still granted. The second reviewer
  * holds a review batch of the six unassessed documents, which is what makes
- * them a reviewer of the case (`reviewerAccess.reviewers`), and a read share on
- * the case itself, which is how a batch reviewer reaches the case page
- * (CaseAccessGuard::holdsPlatformGrant).
+ * them a reviewer of the case (`reviewerAccess.reviewers`), and is a member of
+ * the case type's handling team, which is how a Woo reviewer reads the case and
+ * its files (CaseTeamAccessRules: read, update and the file verbs). A read share
+ * on the case would read the case but not its folder: the case schema names
+ * `readFiles`, and an object share carries no file verb.
+ *
+ * The documents are real files in the case's folder, filed as documents by the
+ * folder projection, because the Files tab lists the folder. Adding a file needs
+ * files_antivirus with a working scanner; without one the upload answers 503
+ * `malware-scan-unavailable`.
  *
  * WHAT IS LIVE AND WHAT IS NOT. The count half (task 4.1) is built: the
  * outstanding list and the document-assessments list read every assessment
@@ -32,26 +39,32 @@
  * pill reads "Assessed by another reviewer" without an Assess button. No board
  * draws that state yet (design backlog DqBeoordelingAfgeschermd).
  *
- * NOT RUN IN THIS LANE. No Playwright runs here; the nightly live pass owns it.
- *
  * @spec openspec/changes/archive/2026-12-02-woo-request-scoped-access/tasks.md#task-4.2
  */
 
 import type { APIRequestContext } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
-import { ensureUser, provisioningContext } from './helpers/auth.ts'
+import {
+	captureStorageState,
+	ensureUser,
+	provisioningContext,
+	storageStatePath,
+} from './helpers/auth.ts'
+import { openCaseTab } from './helpers/case-panels.ts'
 import {
 	cleanupRunObjects,
 	createObject,
+	ensureTeam,
 	FIXTURE_SCHEMAS,
 	getRequestToken,
 	listObjects,
 	objectId,
+	removeTeams,
 	RUN_PREFIX,
 	seedCase,
-	seedDocument,
 	showObject,
+	trackCreatedObject,
 	tryDeleteObject,
 } from './helpers/fixtures.ts'
 import { PAGE_LOAD } from './helpers/nav.ts'
@@ -88,6 +101,35 @@ const OBJECTS = '/index.php/apps/openregister/api/objects/dossiq'
  */
 function caseRoute(caseId: string, tail: string): string {
 	return `/index.php/apps/dossiq/api/cases/${caseId}${tail}`
+}
+
+/**
+ * The file name of the n-th document of the request.
+ *
+ * @param n The document's number, from 1.
+ * @return The file name.
+ */
+function fileName(n: number): string {
+	return `${RUN_PREFIX} Stuk ${n}.pdf`
+}
+
+/**
+ * The case's documents as the dossier listing answers them.
+ *
+ * @param api    A session-bearing context.
+ * @param token  Its CSRF request token.
+ * @param caseId The case.
+ * @return The document rows.
+ */
+async function dossierRows(api: APIRequestContext, token: string, caseId: string): Promise<any[]> {
+	const res = await api.get(caseRoute(caseId, '/dossier'), {
+		headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
+	})
+	if (!res.ok()) {
+		return []
+	}
+	const body = await res.json()
+	return Array.isArray(body?.informatieobjecten) ? body.informatieobjecten : []
 }
 
 /**
@@ -134,10 +176,13 @@ test.describe('A blind second review of a Woo request', () => {
 	let token = ''
 	let caseId = ''
 	const documents: string[] = []
+	const files: number[] = []
 	const assessments: string[] = []
 	const serverMade: Array<[string, string]> = []
 
 	test.beforeAll(async ({ playwright, baseURL }) => {
+		// A hook runs on the config default unless it sets its own; ten uploads and their projection need more.
+		test.setTimeout(240_000)
 		provisioning = await provisioningContext(playwright, String(baseURL))
 		for (const uid of [FIRST_REVIEWER, SECOND_REVIEWER]) {
 			await ensureUser(provisioning, '', uid, PASSWORD)
@@ -152,6 +197,17 @@ test.describe('A blind second review of a Woo request', () => {
 		first = await loggedInAs(playwright, String(baseURL), FIRST_REVIEWER)
 		second = await loggedInAs(playwright, String(baseURL), SECOND_REVIEWER)
 
+		// The second reviewer handles Woo requests: a member of the case type's
+		// handling team, which is what lets them read the case and its files. A
+		// read share on the case alone reads the case, not its folder: the case
+		// schema names readFiles, and an object share never carries a file verb
+		// (OpenRegister file-actions D-4), so the Files tab would list nothing.
+		const team = await ensureTeam(admin, token, 'Woo review')
+		const joinedTeam = await provisioning.post(`/ocs/v2.php/cloud/users/${SECOND_REVIEWER}/groups?format=json`, {
+			form: { groupid: team.id },
+		})
+		expect(joinedTeam.ok(), `add ${SECOND_REVIEWER} to ${team.id} -> ${joinedTeam.status()}`).toBeTruthy()
+
 		// Hiding on: the Woo case type's own declaration, with hideOthers switched on.
 		const woo = await showObject(admin, 'caseType', WOO_CASE_TYPE)
 		expect(woo.reviewerAccess, 'the seeded Woo case type declares reviewerAccess (REQ-WSA-002)').toBeTruthy()
@@ -161,6 +217,9 @@ test.describe('A blind second review of a Woo request', () => {
 			description: 'Throwaway case type: the Woo reviewer access with hideOthers on.',
 			isDraft: false,
 			reviewerAccess: { ...woo.reviewerAccess, hideOthers: true },
+			// The Files tab draws the verdict pill only on a case type that reviews its documents.
+			documentReview: woo.documentReview,
+			handling: { teams: [team.id] },
 		})
 
 		const seeded = await seedCase(admin, token, {
@@ -171,12 +230,39 @@ test.describe('A blind second review of a Woo request', () => {
 		})
 		caseId = objectId(seeded)
 
-		// Ten documents on the request, each marked in scope so a verdict is all it waits for.
+		// Ten documents on the request, each a real file in the case's folder. The
+		// Files tab lists that folder and joins each file to its document by
+		// fileId, so a document record without a file in the folder is never
+		// drawn. The file goes in through OpenRegister's object files API (the
+		// folder sits in OpenRegister's home, out of the user's DAV), and dossiq's
+		// projection files each one as the case's document.
+		const filesUrl = `${OBJECTS}/case/${caseId}/files`
 		for (let n = 1; n <= DOCUMENTS; n++) {
-			const document = await seedDocument(admin, token, { title: `${RUN_PREFIX} Stuk ${n}` })
-			const ref = objectId(document)
-			documents.push(ref)
-			await createObject(admin, token, 'zaakinformatieobject', { case: caseId, informatieobject: ref })
+			const added = await admin.post(filesUrl, {
+				headers: writeHeaders(token),
+				data: { name: fileName(n), content: `%PDF-1.4\n% ${fileName(n)}\n%%EOF\n` },
+			})
+			expect(added.ok(), `add ${fileName(n)} -> ${added.status()} ${await added.text()}`).toBeTruthy()
+			const file = await added.json()
+			files.push(Number(file?.id ?? file?.fileId ?? 0))
+		}
+		let rows: any[] = []
+		await expect
+			.poll(async () => {
+				rows = await dossierRows(admin, token, caseId)
+				return rows.length
+			}, { timeout: 60_000, message: 'every file in the case folder becomes a document of the case' })
+			.toBe(DOCUMENTS)
+		for (let n = 1; n <= DOCUMENTS; n++) {
+			const row = rows.find((candidate) => candidate.fileName === fileName(n))
+			expect(row, `the document of ${fileName(n)}`).toBeTruthy()
+			documents.push(String(row.id))
+			// The projection made it, so teardown only removes it when this run says so.
+			trackCreatedObject('informatieobject', String(row.id))
+		}
+
+		// Each marked in scope, so a verdict is all it waits for.
+		for (const ref of documents) {
 			await createObject(admin, token, 'documentReview', { case: caseId, documentRef: ref, relevance: 'in-scope' })
 		}
 
@@ -194,12 +280,7 @@ test.describe('A blind second review of a Woo request', () => {
 		expect(saved).toHaveLength(ASSESSED_BY_FIRST)
 		assessments.push(...saved.map((row) => objectId(row)))
 
-		// The second reviewer reads the case through a share, and is a reviewer through a batch of the rest.
-		const shared = await admin.post(`${OBJECTS}/case/${caseId}/shares`, {
-			headers: writeHeaders(token),
-			data: { type: 'user', shareWith: SECOND_REVIEWER, permissions: 1 },
-		})
-		expect(shared.ok(), `share the case with the second reviewer -> ${shared.status()} ${await shared.text()}`).toBeTruthy()
+		// The second reviewer is a reviewer through a batch of the rest.
 		const batch = await admin.post(caseRoute(caseId, '/review/batches'), {
 			headers: writeHeaders(token),
 			data: {
@@ -216,6 +297,11 @@ test.describe('A blind second review of a Woo request', () => {
 	})
 
 	test.afterAll(async () => {
+		for (const fileId of files.filter((id) => id > 0)) {
+			await admin
+				.delete(`${OBJECTS}/case/${caseId}/files/${fileId}`, { headers: writeHeaders(token) })
+				.catch(() => undefined)
+		}
 		for (const id of assessments) {
 			serverMade.push(['wooDocumentAssessment', id])
 		}
@@ -223,6 +309,7 @@ test.describe('A blind second review of a Woo request', () => {
 			await tryDeleteObject(admin, token, schema, id)
 		}
 		await cleanupRunObjects(admin, token, ['documentReview', ...FIXTURE_SCHEMAS])
+		await removeTeams(admin)
 		for (const uid of [FIRST_REVIEWER, SECOND_REVIEWER]) {
 			await provisioning.delete(`/ocs/v2.php/cloud/users/${uid}?format=json`)
 		}
@@ -295,17 +382,30 @@ test.describe('A blind second review of a Woo request', () => {
 		baseURL,
 	}) => {
 		// woo-request-scoped-access task 4.2: the Files tab's verdict pill carries the hidden state.
+		// LOG IN, do not send credentials: Playwright sends basic auth only after
+		// a 401 challenge, and Nextcloud answers an HTML route without a session
+		// with a redirect to its login form, so the page never authenticated
+		// (the integrations-page spec records the same).
+		const reviewerState = storageStatePath(SECOND_REVIEWER)
+		await captureStorageState(browser, {
+			baseURL: String(baseURL),
+			user: SECOND_REVIEWER,
+			password: PASSWORD,
+			statePath: reviewerState,
+		})
 		const context = await browser.newContext({
 			baseURL,
-			storageState: { cookies: [], origins: [] },
-			httpCredentials: { username: SECOND_REVIEWER, password: PASSWORD },
+			storageState: reviewerState,
 		})
 		const page = await context.newPage()
 		await page.goto(`/index.php/apps/dossiq/cases/${caseId}`, PAGE_LOAD)
 		await expect(page.locator('.cn-detail-page')).toBeVisible(PAGE_LOAD)
+		// The documents and their verdict pills are the Files tab (case-files).
+		await openCaseTab(page, /^Files\b/)
 
+		// Each document is a row under its file name.
 		for (let n = 1; n <= DOCUMENTS; n++) {
-			await expect(page.getByText(`${RUN_PREFIX} Stuk ${n}`, { exact: true })).toBeVisible()
+			await expect(page.getByText(fileName(n), { exact: true }).first()).toBeVisible(PAGE_LOAD)
 		}
 		const hidden = page.getByText('Assessed by another reviewer', { exact: true })
 		await expect(hidden).toHaveCount(ASSESSED_BY_FIRST)
