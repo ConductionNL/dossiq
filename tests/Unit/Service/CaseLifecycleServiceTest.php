@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\Lifecycle\CaseDeadlineServices;
+use OCA\Dossiq\Kernel\Contracts\OpenRegisterCaseMovesInterface;
 use OCA\Dossiq\Service\CaseLifecycleService;
 use OCA\Dossiq\Service\DeadlineExtensionService;
 use OCA\Dossiq\Service\DeadlinePauseService;
@@ -399,6 +400,46 @@ class CaseLifecycleServiceTest extends TestCase {
 		$this->assertSame('st-received', $this->case['status']);
 		$this->assertFalse($state['isFinalStatus']);
 	}//end testReopenReturnsTheCaseToItsInitialStatus()
+
+	/**
+	 * Under the edges lifecycle the status goes back through OpenRegister's move off the edges, not the journal save.
+	 *
+	 * @return void
+	 */
+	public function testReopenMovesTheStatusOffTheEdgesWhenOpenRegisterMovesCases(): void {
+		$this->case['status'] = 'st-done';
+		$this->store->method('writeStatusRecord')->willReturn(['id' => 'rec-1']);
+		$saved = [];
+		$this->store->method('saveCase')->willReturnCallback(function (array $case) use (&$saved): array {
+			$saved[] = $case['status'];
+			return $case;
+		});
+		$moves = $this->createMock(OpenRegisterCaseMovesInterface::class);
+		$moves->expects($this->once())->method('moveOffTheEdges')
+			->with('case-1', 'st-received', 'Reopened: Nieuw feit')
+			->willReturnCallback(function (): array {
+				$this->case['status'] = 'st-received';
+				return $this->case;
+			});
+
+		$service = new CaseLifecycleService(
+			store: $this->store,
+			caseTypes: $this->caseTypes,
+			deadlines: new CaseDeadlineServices(
+				termService: $this->termService,
+				pauseService: $this->pauseService,
+				extensionService: $this->extensionService,
+			),
+			logger: $this->createMock(LoggerInterface::class),
+			endings: $this->createMock(originalClassName: CaseEndingActs::class),
+			moves: $moves,
+		);
+
+		$service->reopen(caseId: 'case-1', reason: 'Nieuw feit');
+
+		$this->assertSame(['st-done'], $saved, 'the journal is saved with the status unchanged');
+		$this->assertSame('st-received', $this->case['status']);
+	}//end testReopenMovesTheStatusOffTheEdgesWhenOpenRegisterMovesCases()
 
 	/**
 	 * Reopening withdraws the archival claim, not just the end date.
