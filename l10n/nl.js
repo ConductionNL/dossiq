@@ -14066,6 +14066,7 @@ OC.L10N.register(
         "{days} days overdue": "{days} dagen te laat",
         "{days} days remaining": "{days} dagen resterend",
         "{displayName}": "{displayName}",
+        "{document.title}": "{document.title}",
         "{done} of {total}": "{done} van {total}",
         "{done} of {total} done": "{done} van {total} klaar",
         "{done} of {total} phases done": "{done} van {total} fasen klaar",
