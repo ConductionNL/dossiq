@@ -113,6 +113,10 @@ const SILENT = [
 	// client reads back what it wrote (decision 171), never a filter.
 	'communicationChannelSource',
 	'assignedGroupPublicName',
+	// The handler's name the resident reads (handler-public-name): written by
+	// dossiq on every save when the team opts in, `visible: false`, a portal
+	// line and never a desk filter, like the team's public name above.
+	'assigneePublicName',
 	// The earlier Woo request this one started from: a reference the draft search
 	// plan is copied from, `visible: false`, never a filter (woo-request-corpus-collection).
 	'wooStartFrom',

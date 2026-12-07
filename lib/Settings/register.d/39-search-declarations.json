@@ -35,6 +35,9 @@
           "isFinalStatus": {
             "inputControl": "boolean"
           },
+          "assignedGroupPublishesHandlerName": {
+            "inputControl": "boolean"
+          },
           "hasStartableFlows": {
             "inputControl": "boolean"
           },
