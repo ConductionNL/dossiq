@@ -6162,6 +6162,7 @@
         "Message, plain text only": "Message, plain text only",
         "Messages": "Messages",
         "messages for the whole organisation that belong to no case yet": "messages for the whole organisation that belong to no case yet",
+        "messages from the whole organisation that do not belong to a case yet": "messages from the whole organisation that do not belong to a case yet",
         "Messages per fetch": "Messages per fetch",
         "Messages per run": "Messages per run",
         "Messages to a citizen's Mijn Overheid Berichtenbox.": "Messages to a citizen's Mijn Overheid Berichtenbox.",
