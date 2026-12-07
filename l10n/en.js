@@ -54,6 +54,7 @@ OC.L10N.register(
         "_lead time %n working day_::_lead time %n working days_": ["lead time %n working day","lead time %n working days"],
         "_Link to %n document_::_Link to %n documents_": ["Link to %n document","Link to %n documents"],
         "_Not linked yet: %n request waiting_::_Not linked yet: %n requests waiting_": ["Not linked yet: %n request waiting","Not linked yet: %n requests waiting"],
+        "_On \"{query}\" the body with that specialisation is on top; all {total} stay to choose._::_On \"{query}\" the {count} bodies with that specialisation are on top; all {total} stay to choose._": ["On \"{query}\" the body with that specialisation is on top; all {total} stay to choose.","On \"{query}\" the {count} bodies with that specialisation are on top; all {total} stay to choose."],
         "_Recall sample of %n document_::_Recall sample of %n documents_": ["Recall sample of %n document","Recall sample of %n documents"],
         "_related[caseObject][case][objectUrl]": "Object",
         "_Resume {count} case_::_Resume {count} cases_": ["Resume {count} case","Resume {count} cases"],
