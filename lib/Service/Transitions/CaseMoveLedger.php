@@ -30,6 +30,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Transitions;
 
 use OCA\Dossiq\Exception\RefusedException;
+use OCA\Dossiq\Service\Mandate\MandateUseRecorder;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
@@ -46,12 +47,14 @@ class CaseMoveLedger {
 	 * @param CaseResultWriter $resultWriter Closing-result reader and writer.
 	 * @param SideEffectDispatcher $dispatcher Side-effect dispatcher.
 	 * @param LoggerInterface $logger The logger.
+	 * @param MandateUseRecorder|null $mandateUses Records the mandate uses of a committed move in decidiq.
 	 */
 	public function __construct(
 		private readonly CaseStatusStore $store,
 		private readonly CaseResultWriter $resultWriter,
 		private readonly SideEffectDispatcher $dispatcher,
 		private readonly LoggerInterface $logger,
+		private readonly ?MandateUseRecorder $mandateUses = null,
 	) {
 	}//end __construct()
 
@@ -248,9 +251,13 @@ class CaseMoveLedger {
 	 * @return array<string, mixed> The status record.
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
+	 * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#1-ask-decidiq
 	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/ai-assistance/spec.md#requirement-the-assistant-carries-out-a-case-action-after-the-handler-confirms-it-req-crs-24
 	 */
 	public function record(string $caseId, array $move): array {
+		// The move is committed: the mandate uses its guards confirmed are uses now (mandate-matrix-asks-decidiq 1.2).
+		$this->mandateUses?->recordConfirmed(caseId: $caseId, evaluatedGuards: (array)($move['evaluatedGuards'] ?? []));
+
 		return $this->store->writeStatusRecord(
 			move: [
 				'caseId' => $caseId,
