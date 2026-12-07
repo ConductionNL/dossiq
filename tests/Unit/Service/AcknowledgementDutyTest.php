@@ -450,7 +450,7 @@ class AcknowledgementDutyTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/burger-notifications/spec.md#requirement-the-acknowledgement-of-receipt-has-a-trigger-req-term-020
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/burger-notifications/spec.md#requirement-the-acknowledgement-of-receipt-has-a-trigger-req-term-020
 	 */
 	public function testACaseTypeSwitchesTheFormsAcknowledgementOff(): void {
 		$caseId = $this->seedCase(overrides: ['intakeChannel' => 'forms']);
@@ -473,7 +473,7 @@ class AcknowledgementDutyTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/burger-notifications/spec.md#requirement-the-acknowledgement-of-receipt-has-a-trigger-req-term-020
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/burger-notifications/spec.md#requirement-the-acknowledgement-of-receipt-has-a-trigger-req-term-020
 	 */
 	public function testADraftIsNotConfirmedUntilItIsSent(): void {
 		$caseId = $this->seedCase(overrides: ['intakeChannel' => 'forms', '@self' => ['status' => 'draft']]);
@@ -501,7 +501,7 @@ class AcknowledgementDutyTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/burger-notifications/spec.md#requirement-the-acknowledgement-of-receipt-has-a-trigger-req-term-020
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/burger-notifications/spec.md#requirement-the-acknowledgement-of-receipt-has-a-trigger-req-term-020
 	 */
 	public function testAnAddressThatFailsValidationIsNeverMailed(): void {
 		$caseId = $this->seedCase(

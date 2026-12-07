@@ -391,10 +391,6 @@
         "version": "1.0.0",
         "digest": "48c73209bf0274dca13d6d84336a9870769d9dfc3644a59feac667b5b5b6dc25"
     },
-    "lib/Settings/dossiq_mock_register.json::portaalVerzoek": {
-        "version": "1.1.0",
-        "digest": "329dc53d338e7be9dc2a9f6030817c3204905fdc702f2c217efc7868dd5d7aaa"
-    },
     "lib/Settings/dossiq_mock_register.json::propertyDefinition": {
         "version": "1.0.0",
         "digest": "aac11a7692cd3d8f69bf3f6e070258b1cdf01db4bd79d90d8423f3a787bbebee"
@@ -1226,10 +1222,6 @@
     "lib/Settings/register.d/50-zaakportaal.json::portaalNotificatieVoorkeur": {
         "version": "1.0.1",
         "digest": "1e68a3b24c144cdaae10d19fbbb4c371626eadced83ff17da5e52376dbd156ee"
-    },
-    "lib/Settings/register.d/50-zaakportaal.json::portaalVerzoek": {
-        "version": "1.1.1",
-        "digest": "a4959538e48e6ff024fa8f750a4996eaff47339e7a9dfa60db52bf3502c88982"
     },
     "lib/Settings/register.d/54-data-subject-request.json::case": {
         "version": "",

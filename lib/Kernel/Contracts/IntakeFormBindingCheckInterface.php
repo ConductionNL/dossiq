@@ -49,7 +49,7 @@ interface IntakeFormBindingCheckInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The findings: `property`, `code`, `message` and, for an answer, `field`. Empty when valid or unbound.
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-case-types-intake-form-must-be-checked-against-the-case-schema-when-it-is-bound
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-case-types-intake-form-must-be-checked-against-the-case-schema-when-it-is-bound
 	 */
 	public function findingsFor(array $caseType): array;
 
@@ -60,7 +60,7 @@ interface IntakeFormBindingCheckInterface {
 	 *
 	 * @return string The sentence.
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-case-types-intake-form-must-be-checked-against-the-case-schema-when-it-is-bound
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-case-types-intake-form-must-be-checked-against-the-case-schema-when-it-is-bound
 	 */
 	public function sentenceFor(array $findings): string;
 }//end interface

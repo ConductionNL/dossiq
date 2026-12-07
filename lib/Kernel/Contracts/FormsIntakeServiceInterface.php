@@ -44,7 +44,7 @@ interface FormsIntakeServiceInterface {
 	 * @return string|null The new case's id, or `null` when nothing was created.
 	 *
 	 * @spec openspec/specs/leaf-integrations/spec.md
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-case-types-intake-form-must-be-checked-against-the-case-schema-when-it-is-bound
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-case-types-intake-form-must-be-checked-against-the-case-schema-when-it-is-bound
 	 */
 	public function caseFor(string $formHash, array $answers): ?string;
 }//end interface

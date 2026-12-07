@@ -39,8 +39,9 @@
   - Files: lib/Portal/CitizenManifest.php, lib/Portal/PortalContributionProvider.php, lib/Service/Intake/IntakeCaseTypes.php
   - Open: attachments become `caseDocument` rows (portaliq's submit), and the klacht `category` has no case property yet
 - [x] 3.2 `occ dossiq:intake:drain-portaalverzoek`, report delivered and refused; old id to `externalReference`
-- [ ] 3.3 Remove `portaalVerzoek` from register.d/50-zaakportaal.json, SchemaSlugMap and ConfigKeys when the drain reports zero
+- [x] 3.3 Remove `portaalVerzoek` from register.d/50-zaakportaal.json, SchemaSlugMap and ConfigKeys when the drain reports zero
   - Laptop demo host, 7 Dec 2026 (localhost-1; Ruben's 7 Dec decision: the laptop counts as the demo host; NC 34.0.0 + PostgreSQL 16, dossiq development 1ced3477, OpenRegister main 9b45fde8, zuiddrecht example set, 94 cases): `occ dossiq:intake:drain-portaalverzoek` reports delivered 0, already a case 0, refused 0, pending 0. The drain is at zero; the removal is handed back to a cloud lane (HANDBACK in COORDINATOR-QUEUE.md).
+  - Built 7 Dec 2026 (helper-filinq-1, overflow): removed from `register.d/50-zaakportaal.json` (schema and register membership), `dossiq_mock_register.json` (schema and its 3 demo objects), `SchemaSlugMap`, `ConfigKeys` and the schema digest record. The citizen manifest's `verzoeken` collection read the schema; it now lists the resident's own cases of the filing case types (`case`, scope `portalSubject`, `filter: {caseType: [...]}`; portaliq reads a list filter as one-of) and is left out when no filing case type is set. The page names `createKlacht` as its start and that now wins over the first create on the case schema (`PortalPages::startActionOf`). `occ dossiq:intake:drain-portaalverzoek` stays: it reads its setting by name and says there is nothing to drain once the setting is gone. Delta `specs/portal-contribution` amends REQ-PORTAL-002. Pinned by `RequestsAreFiledCasesTest`, the regenerated manifest goldens, `ZaakportaalFragmentTest` and `PortalContributionProviderTest`.
 
 ## 4. Other intake paths
 

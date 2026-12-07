@@ -176,7 +176,6 @@ class SchemaSlugMap {
 		'complaintCategory' => 'complaint_category_schema',
 		// Zaakportaal "Mijn gemeente" citizen portal (zaakportaal-mijngemeente).
 		'portaalBericht' => 'portaal_bericht_schema',
-		'portaalVerzoek' => 'portaal_verzoek_schema',
 		'portaalNotificatieVoorkeur' => 'portaal_notificatie_voorkeur_schema',
 		// Termijnbewaking + dwangsom (AWB 4:13/4:14/4:17).
 		'deadlineDefinition' => 'termijn_definitie_schema',
