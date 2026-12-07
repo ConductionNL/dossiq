@@ -45,6 +45,21 @@ Lane order, waits and file coordination: hydra `openspec/changes/procedures-are-
   - Open (5 Dec 2026): hydra R4 runs after R3 ships C16 (T06). The `subsidie` package itself ships (T02); left is the grant code onto configuration.
 - [ ] **T08** R5 decision document, frozen record, numbered series, reference guard
   - Open (5 Dec 2026): hydra R5 moves wait on `dossiq-decisions-to-decidiq` (lane dossiq-3).
+  - Re-measured 7 Dec 2026 (app lane dossiq-p1, development): the wait is gone. `dossiq-decisions-to-decidiq` has one
+    open task left, the `decisionTable` schema retirement, which waits on a drain and touches none of these classes.
+    So T08 is unstarted code, not blocked. Of inventory.md's C03 rows, 4 are gone (`DecisionDocumentAdapterRegistrar`,
+    `SigningAdapterInterface`, `MockSigningAdapter`, and signing as a whole, now filinq's) and 17 are left:
+    `BeschikkingController`, `BezwaarDecisionController`, `ObjectionDecisionListener`, `BeschikkingGenerationService`,
+    `BeschikkingService`, `BesluitMaterialisationService`, `BezwaarDecisionDelegationService`,
+    `DisclosureDecisionService`, `Grant/GrantDecisionService`, `Objection/DecisionService`,
+    `Objection/DecisionValidator`, and under `Service/DecisionDocument/` `CaseRemedy`,
+    `DecisionDocumentRepository`, `FilinqTemplateEngineAdapter`, `MockTemplateEngineAdapter`,
+    `RemedyClauseDeclaration`, `TemplateAdapterChoice`, `TemplateEngineAdapterInterface`. Of C04, `DecisionDocumentImmutabilityListener` is gone
+    (frozen beschikking is guarded at OpenRegister's own pre-persist listeners, frozen-beschikking-and-numbered-successor);
+    `DecisionDocument/AuditPacketBuilder` and `Grant/BewijsstukService` are left. Numbered series and the reference guard
+    have no inventory row; the numbered successor ships (`BeschikkingService::issueSuccessor`). The work is one
+    generic decision-document core that the beschikking, bezwaar, Woo and grant paths call, then the per-procedure
+    classes shrink to configuration; one change per path, not one PR.
 - [ ] **T09** R6 one term capability and notice templates
   - Open (5 Dec 2026): its own change, `one-term-capability`. Measured on development 20fef421: of the `termijn` rows,
     `TermTimerRegistrar`, `WOODeadlineCheckJob` and `DisclosureDecisionNotice` are gone; left are the DSO clock (6 classes),
