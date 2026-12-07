@@ -204,12 +204,14 @@ describe('the cases list', () => {
 		const byKey = Object.fromEntries(simple.columns.map((column) => [column.key, column]))
 		// The board's widths, except that Type holds a one-word case type
 		// ("Omgevingsvergunning") without breaking it and Deadline holds its
-		// English head with the sort and filter icons; Case gives the room.
+		// English head with the sort and filter icons, Status holds the
+		// "In behandeling" pill and Case handler holds its head and a full
+		// name; Case gives the room, and the six still add up to 992px.
 		expect(Object.fromEntries(simple.columns.map((column) => [column.key, column.width]))).toEqual({
-			title: '248px',
+			title: '232px',
 			caseType: '172px',
-			status: '133px',
-			assignee: '157px',
+			status: '145px',
+			assignee: '161px',
 			assignedGroup: '141px',
 			deadline: '141px',
 		})
@@ -332,6 +334,7 @@ describe('the cases list', () => {
 			quickFilterMaxVisible,
 			_quickFilterMaxVisibleNote,
 			columns,
+			_columnWidthsNote,
 			folderSidebar,
 			showTitle,
 			countSubtitle,
