@@ -249,14 +249,14 @@ class ReportViewsTest extends TestCase {
 	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/process-mining-bottlenecks/spec.md
 	 */
 	public function testHeatmapViewIsTheFocusedTypesGrid(): void {
-		$grid = ['columns' => ['2026-W12'], 'rows' => [['statusId' => 'review', 'label' => 'Review', 'values' => [100.0]]]];
+		$grid = ['columns' => ['2026-W12'], 'labels' => ['2026 W12'], 'rows' => [['statusId' => 'review', 'label' => 'Review', 'values' => [100.0]]]];
 		$caseTypes = $this->caseTypes();
 		$caseTypes[0]['dwellHeatmap'] = $grid;
 		$report = ['clock' => WorkingClock::CLOCK_CALENDAR, 'caseTypeFilter' => $caseTypes[0]['id'], 'caseTypes' => $caseTypes];
 
 		self::assertSame($grid, $this->views->shape(report: $report, view: 'heatmap')['heatmap']);
 		self::assertSame(
-			['columns' => [], 'rows' => []],
+			['columns' => [], 'labels' => [], 'rows' => []],
 			$this->views->shape(report: [...$report, 'caseTypeFilter' => 'none', 'caseTypes' => []], view: 'heatmap')['heatmap']
 		);
 	}//end testHeatmapViewIsTheFocusedTypesGrid()
