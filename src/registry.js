@@ -201,6 +201,7 @@ const CaseSharingTab = lazyComponent(() => import('./views/cases/components/Case
 const CaseTermsTab = lazyComponent(() => import('./views/cases/components/CaseTermsTab.vue'), 'CaseTermsTab')
 const DataSubjectRequestTab = lazyComponent(() => import('./views/cases/components/DataSubjectRequestTab.vue'), 'DataSubjectRequestTab')
 const MailIntakeLogView = lazyComponent(() => import('./views/intake/MailIntakeLogView.vue'), 'MailIntakeLogView')
+const ProcessingRegisterView = lazyComponent(() => import('./views/settings/ProcessingRegisterView.vue'), 'ProcessingRegisterView')
 const PublicAppointmentPage = lazyComponent(() => import('./views/public/PublicAppointmentPage.vue'), 'PublicAppointmentPage')
 const PublicFederatedTransferPage = lazyComponent(() => import('./views/public/PublicFederatedTransferPage.vue'), 'PublicFederatedTransferPage')
 const PublicStatusPage = lazyComponent(() => import('./views/public/PublicStatusPage.vue'), 'PublicStatusPage')
@@ -1229,6 +1230,11 @@ const registry = {
 		kind: 'page',
 		component: MailIntakeLogView,
 		_note: 'Named by src/manifest.d/37-mail-intake.json. A custom page because the intake-role check lives in MailIntakeController, and an index page would read the generic object endpoint and show every processed message original to anyone the register lets read.',
+	},
+	ProcessingRegisterView: {
+		kind: 'page',
+		component: ProcessingRegisterView,
+		_note: 'Named by src/manifest.d/38-processing-register.json. Board DqAdminAdvanced \'Verwerkingen (FG)\' on its in-app page (admin-processing-register): three rows over OpenRegister\'s processing register, dossiq\'s case types and OpenRegister\'s subject access export.',
 	},
 	'kpi-target-gauge': {
 		// @custom-widget-ratchet exclude the library gauge reads only an aggregate of one schema and prints the value-to-target RATIO (89% for 80 against 90), while this KPI is computed server-side and must read as itself against its target
