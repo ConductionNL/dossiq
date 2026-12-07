@@ -11871,14 +11871,21 @@
 					"filterField": "category",
 					"allLabel": "All templates"
 				},
+				"_columnsNote": "Each column names its label and how it reads. Bare keys showed the case type's uuid, an empty Category head, the raw lifecycle code ('published') and the envelope key '@self.updated' as a head (live, 7 Dec 2026).",
 				"columns": [
 					"title",
-					"category",
-					"caseType",
-					"version",
-					"lifecycleStatus",
-					"isActive",
-					"@self.updated"
+					{ "key": "category", "label": "Category" },
+					{ "key": "caseType", "label": "Case type", "formatter": "caseTypeName" },
+					{ "key": "version", "label": "Version" },
+					{
+						"key": "lifecycleStatus",
+						"label": "Lifecycle status",
+						"widget": "badge",
+						"enum": ["draft", "published", "deprecated"],
+						"enumLabels": { "draft": "Draft", "published": "Published", "deprecated": "Deprecated" }
+					},
+					{ "key": "isActive", "label": "Active" },
+					{ "key": "@self.updated", "label": "Updated", "widget": "date" }
 				],
 				"showViewAction": false,
 				"actions": [

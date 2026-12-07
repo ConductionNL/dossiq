@@ -3365,6 +3365,7 @@
         "Depends On": "Depends On",
         "Deployed Trajectories": "Deployed Trajectories",
         "Deprecate": "Deprecate",
+        "Deprecated": "Deprecated",
         "DEPRECATED, and never written by dossiq. Kept so a record imported from a ZGW source keeps its field. Read `involvedParty` instead: the party carries the name, and it stays right when the party is corrected.": "DEPRECATED, and never written by dossiq. Kept so a record imported from a ZGW source keeps its field. Read `involvedParty` instead: the party carries the name, and it stays right when the party is corrected.",
         "Deputy": "Deputy",
         "Deregistered on": "Deregistered on",
