@@ -10428,7 +10428,7 @@
 					{
 						"key": "title",
 						"label": "Case type",
-						"width": "423px",
+						"width": "415px",
 						"cellClass": "cn-cell--strong cn-cell--wrap",
 						"_cellClassNote": "DqCaseTypes draws this column 439px wide; live takes 423px, because the live table is 1102px against the board's 1119 and the other columns carry the board's widths, so at 439 the table ran 15px past its card and the row menu touched the edge. It prints the whole name and its subline, wrapping only where they are still too long. Without a width the board look's fixed table gave it 18% and spread the rest over the sized columns, so names and sublines were cut ('Omgevingsvergunning bouwactivi...', 'Meegeleverd · Omgevi...'; vth-cases-run-end-to-end 4.3).",
 						"secondary": "{@self.owner} · {subject} · {own.openCases}",
@@ -10509,7 +10509,8 @@
 					{
 						"key": "isDraft",
 						"label": "Status",
-						"width": "130px",
+						"width": "138px",
+						"_widthNote": "DqCaseTypes draws Status at 131px: its Fira Sans fits the 'Gepubliceerd' pill with nothing to spare, and a wider body font (Inter, the default without a house style) cut it by 6px (pixel pass 7 Dec 2026). 138, the 8px from the name column.",
 						"formatter": "draftState",
 						"widget": "badge",
 						"widgetProps": {
