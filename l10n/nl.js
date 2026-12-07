@@ -1773,6 +1773,7 @@ OC.L10N.register(
         "Case File Event": "Gebeurtenis in het zaakdossier",
         "Case File Item": "Item in het zaakdossier",
         "Case File Items": "Items in het zaakdossier",
+        "case file {identifier}": "dossier zaak {identifier}",
         "Case handler": "Behandelaar",
         "Case Handler ID": "Id van de behandelaar",
         "Case handling": "Zaakbehandeling",
