@@ -32,7 +32,7 @@ describe('the roles card', () => {
 
 	it('words every act once', () => {
 		const labels = roleActLabels(t)
-		expect(Object.keys(labels)).toHaveLength(20)
-		expect(new Set(Object.values(labels)).size).toBe(20)
+		expect(Object.keys(labels)).toHaveLength(21)
+		expect(new Set(Object.values(labels)).size).toBe(21)
 	})
 })

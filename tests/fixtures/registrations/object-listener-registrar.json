@@ -535,6 +535,12 @@
     ],
     [
         "registerEventListener",
+        "OCA\\OpenRegister\\Event\\ObjectDeletedEvent",
+        "OCA\\Dossiq\\Listener\\CaseTypeFieldRolesWithdrawListener",
+        0
+    ],
+    [
+        "registerEventListener",
         "OCP\\AppFramework\\Http\\Events\\BeforeTemplateRenderedEvent",
         "OCA\\Dossiq\\Listener\\DisclosureReportsInitialStateListener",
         0

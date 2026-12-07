@@ -24,6 +24,7 @@ export function roleActLabels(t) {
 		'make-any-transition': t('dossiq', 'Make any status transition, whichever group it is authorised for'),
 		'handle-data-breaches': t('dossiq', 'Read and handle data breaches'),
 		'handle-social-domain-records': t('dossiq', 'Read and write indications and case meetings'),
+		'read-processing-register': t('dossiq', 'Read the processing register as the data protection officer'),
 		'export-ai-audit-log': t('dossiq', 'Read and export the AI audit log'),
 		'read-process-analytics': t('dossiq', 'Read process analytics'),
 		'look-up-citizens': t('dossiq', 'Look up citizens in the base registry'),
