@@ -23,3 +23,15 @@ dossiq MUST answer every mandate question (may this person perform this act for 
 - GIVEN decidiq is not installed
 - WHEN any mandate question is asked
 - THEN it is refused
+
+#### Scenario: A beschikking is approved under the act its case type declares
+
+- GIVEN a case type whose `decisionActs` names `vergunning-toekennen` for a toekenning, and an approver decidiq authorises for that act up to the beschikking's levy
+- WHEN the approver approves the beschikking
+- THEN it moves to approved under mandate, and its `mandateGranted` names decidiq's allocation and the act
+
+#### Scenario: A kind of decision without a declared act is not approved under mandate
+
+- GIVEN a case type whose `decisionActs` names no act for a rejection
+- WHEN an approver approves a rejection beschikking on one of its cases
+- THEN the approval is refused without asking decidiq, because a fleet-wide verb is never an organisation-wide mandate

@@ -41,6 +41,7 @@ use OCA\Dossiq\Service\DecisionDocument\ObjectionTermDates;
 use OCA\Dossiq\Service\DecisionDocument\CaseRemedy;
 use OCA\Dossiq\Service\People\CoordinatorRequirement;
 use OCA\Dossiq\Service\DecisionDocument\MandaatVerifier;
+use OCA\Dossiq\Service\Mandate\DecidiqMandates;
 use OCA\Dossiq\Service\DecisionDocument\MockTemplateEngineAdapter;
 use OCA\Dossiq\Service\DecisionDocument\OpenRegisterArchivalAdapter;
 use OCA\Dossiq\Service\BeschikkingService;
@@ -219,6 +220,7 @@ class FakeObjectService {
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository
  * @uses \OCA\Dossiq\Service\DecisionDocument\ObjectionTermDates
  * @uses \OCA\Dossiq\Service\DecisionDocument\MandaatVerifier
+ * @uses \OCA\Dossiq\Service\Mandate\DecidiqMandates
  * @uses \OCA\Dossiq\Service\Signing\DocumentSigningRequester
  * @uses \OCA\Dossiq\Service\Signing\SigningConclusionRecorder
  * @uses \OCA\Dossiq\Service\Signing\SigningConclusion
@@ -485,7 +487,7 @@ class BeschikkingServiceTest extends TestCase {
 				}
 			},
 			$this->repository,
-			new MandaatVerifier($settings, $logger),
+			$this->mandateVerifier($logger),
 			$this->remedy,
 			new DocumentSeriesNumberer(
 				$this->createMock(CaseStatusStore::class),
@@ -496,20 +498,46 @@ class BeschikkingServiceTest extends TestCase {
 		);
 
 		$this->recorder = new SigningConclusionRecorder($this->repository, $stateMachine);
-
-		// Seed a WMO mandaatregeling covering the afdelingsmanager level.
-		$this->objects->saveObject(
-			[
-				'id' => 'mr-2024-007-wmo',
-				'name' => 'Mandaatregeling WMO',
-				'mandateGroups' => [
-					['level' => 'consulent', 'to_amount' => 5000, 'caseTypes' => ['wmo-melding'], 'decisionTypes' => ['toekenning']],
-					['level' => 'afdelingsmanager', 'to_amount' => 25000, 'caseTypes' => ['wmo-melding'], 'decisionTypes' => ['toekenning', 'rejection']],
-				],
-			],
-			new ObjectSaveOptions(target: new ObjectFindTarget(register: 'dossiq', schema: 'mandaatRegeling'))
-		);
 	}//end setUp()
+
+	/**
+	 * The real verifier over a fake decidiq register: the case type declares an act per kind
+	 * of decision, an afdelingsmanager holds both up to 25000 euro, a consulent toekenning up to 5000.
+	 *
+	 * @param LoggerInterface $logger The logger.
+	 *
+	 * @return MandaatVerifier
+	 */
+	private function mandateVerifier(LoggerInterface $logger): MandaatVerifier {
+		$register = new class ($this->createMock(ContainerInterface::class), $logger) extends DecidiqMandates {
+			/**
+			 * @return array{authorised: bool, allocation: string, reason: string}|null
+			 */
+			public function check(string $actor, string $act, ?int $amountCents=null): ?array {
+				$ceilings = [
+					'afdelingsmanager' => ['acts' => ['wmo-toekennen', 'wmo-weigeren'], 'cents' => 2500000],
+					'consulent'        => ['acts' => ['wmo-toekennen'], 'cents' => 500000],
+				];
+				foreach ($ceilings as $level => $mandate) {
+					if (str_starts_with($actor, $level) === true && in_array($act, $mandate['acts'], true) === true) {
+						$within = ($amountCents ?? 0) <= $mandate['cents'];
+						return ['authorised' => $within, 'allocation' => 'deleg-' . $level, 'reason' => ($within === true ? '' : 'over-ceiling')];
+					}
+				}
+
+				return ['authorised' => false, 'allocation' => '', 'reason' => 'no-allocation'];
+			}
+		};
+
+		$cases = $this->createMock(CaseStatusStore::class);
+		$cases->method('loadCase')->willReturn(['caseType' => 'ct-wmo']);
+		$caseTypes = $this->createMock(CaseTypeResolver::class);
+		$caseTypes->method('effectiveCaseType')->willReturn(
+			['decisionActs' => ['toekenning' => 'wmo-toekennen', 'rejection' => 'wmo-weigeren']]
+		);
+
+		return new MandaatVerifier($register, $cases, $caseTypes, $logger);
+	}//end mandateVerifier()
 
 	/**
 	 * A container answering OpenRegister's SequenceService with an in-memory counter.
@@ -801,9 +829,9 @@ class BeschikkingServiceTest extends TestCase {
 
 		$afterApproved = $this->service->akkoord($id, 'afdelingsmanager-wmo-15');
 		$this->assertSame('approved-mandate', $afterApproved['currentStatus']);
-		// Outer key renamed; the inner `mandaatNiveau` is nested JSON and is
-		// deliberately left Dutch until the JSON-rewrite migration.
-		$this->assertSame('afdelingsmanager', $afterApproved['mandateGranted']['mandateLevel']);
+		// decidiq authorised the act the case type declares for a toekenning.
+		$this->assertSame('wmo-toekennen', $afterApproved['mandateGranted']['mandateLevel']);
+		$this->assertSame('deleg-afdelingsmanager', $afterApproved['mandateGranted']['mandateSchemeId']);
 
 		$afterSign = $this->sign(id: $id);
 		$this->assertSame('signed', $afterSign['currentStatus']);

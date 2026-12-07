@@ -110,7 +110,7 @@ class BeschikkingService implements BeschikkingServiceInterface {
 	 * @param DecisionDocumentArchive $archive Archives the beschikking and assembles its audit packet.
 	 * @param TemplateEngineAdapterInterface $templateAdapter The Docudesk template adapter.
 	 * @param DecisionDocumentRepository $repository Beschikking persistence.
-	 * @param MandaatVerifier $mandateVerifier Mandaat resolution + verification.
+	 * @param MandaatVerifier $mandateVerifier Asks decidiq whether the approver holds the mandate.
 	 * @param CaseRemedy $remedy The remedy clause this case's decisions carry.
 	 * @param DocumentSeriesNumberer $numberer Issues the beschikking's number from its document series (decision 167).
 	 *
@@ -311,7 +311,7 @@ class BeschikkingService implements BeschikkingServiceInterface {
 	 * @return array<string, mixed> The updated beschikking.
 	 *
 	 * @throws RuntimeException On a missing beschikking, invalid transition, or insufficient mandaat.
-	 * @throws RefusedException When the mandate scheme could not be read, so the mandate cannot be checked.
+	 * @throws RefusedException When the case type names no mandate act for the decision, or decidiq could not be asked.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T07
 	 * @spec openspec/specs/quality-gates/spec.md
@@ -363,21 +363,16 @@ class BeschikkingService implements BeschikkingServiceInterface {
 	 * @return array<string, mixed> The `mandateGranted` record.
 	 *
 	 * @throws RuntimeException When the approver's mandaat is insufficient.
-	 * @throws RefusedException When the mandate scheme could not be read, so the mandate cannot be checked.
+	 * @throws RefusedException When the case type names no mandate act for the decision, or decidiq could not be asked.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T07
 	 */
 	private function grantedMandate(array $decision, string $approvedBy): array {
-		$regeling = $this->mandateVerifier->resolveMandaatRegeling(caseType: (string)($decision['caseType'] ?? ''));
-		$level = $this->mandateVerifier->resolveNiveauForUser(regeling: $regeling, decision: $decision, approvedBy: $approvedBy);
-
-		if ($level === null) {
-			throw new RuntimeException('mandaat_insufficient');
-		}
+		$grant = $this->mandateVerifier->grantFor(decision: $decision, approvedBy: $approvedBy);
 
 		return [
-			'mandateSchemeId' => (string)($regeling['id'] ?? ($regeling['@self']['slug'] ?? '')),
-			'mandateLevel' => $level,
+			'mandateSchemeId' => $grant['allocation'],
+			'mandateLevel' => $grant['act'],
 			'approvedBy' => $approvedBy,
 			'approvedDate' => (new DateTimeImmutable())->format('c'),
 		];
@@ -460,37 +455,6 @@ class BeschikkingService implements BeschikkingServiceInterface {
 
 		return $this->repository->save(decision: $decision);
 	}//end updateFields()
-
-	/**
-	 * Verify whether a mandaat covers a decision. [T14 verifyMandaat]
-	 *
-	 * Delegates to {@see MandaatVerifier::verifyMandaat()}.
-	 *
-	 * @param array<string, mixed> $regeling The mandaatRegeling object.
-	 * @param string $level The proposed approver level.
-	 * @param float $amount The decision bedrag.
-	 * @param string $decisionType The decision type.
-	 * @param string $caseType The case type.
-	 *
-	 * @return bool True when the level may sign this decision within its limit.
-	 *
-	 * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T14
-	 */
-	public function verifyMandaat(
-		array $regeling,
-		string $level,
-		float $amount,
-		string $decisionType,
-		string $caseType,
-	): bool {
-		return $this->mandateVerifier->verifyMandaat(
-			regeling: $regeling,
-			level: $level,
-			amount: $amount,
-			decisionType: $decisionType,
-			caseType: $caseType,
-		);
-	}//end verifyMandaat()
 
 	/**
 	 * Assemble and PKCS#7-sign the verifiable audit-pakket ZIP. [T10]

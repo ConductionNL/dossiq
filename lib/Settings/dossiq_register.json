@@ -601,6 +601,14 @@
                         "description": "References to decision types (besluittypen) linked to this case type",
                         "title": "Decision Types"
                     },
+                    "decisionActs": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "string"
+                        },
+                        "title": "Mandate acts per kind of decision",
+                        "description": "The act key decidiq's mandate register checks when a decision of this kind (toekenning, rejection, amendment, withdrawal) is approved under mandate. A kind of decision without an act cannot be approved under mandate."
+                    },
                     "defaultAssignee": {
                         "type": "string",
                         "description": "Nextcloud user UID or group ID for automatic assignment of cases of this type",

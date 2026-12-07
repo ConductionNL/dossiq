@@ -4,7 +4,7 @@
 
 In-process, through the server container under decidiq's `FleetAppId`, exactly as `DelegatedAuthorityGuard` already does: no HTTP, no shared database. No decidiq on the instance means every mandate question refuses (fail closed), as the guard does today.
 
-Act keys: dossiq's act for a mandate question is the case type's configured `actField` value (today `mandaatCategorie` on `bvw-mandaatbesluit`) or, for a beschikking, its `beschikkingType`. The case type is not part of the key: decidiq delegations carry no case-type dimension, and an organisation that wants a per-case-type mandate names a per-case-type act.
+Act keys: dossiq's act for a mandate question is the case type's configured `actField` value (today `mandaatCategorie` on `bvw-mandaatbesluit`) or, for a beschikking, the act its case type declares for the beschikking's `decisionType` under `decisionActs` (decided 7 Dec 2026, option (c): `decisionType` alone is a fleet-wide verb, so an undeclared kind refuses rather than becoming an organisation-wide mandate). The case type is not part of the key: decidiq delegations carry no case-type dimension, and an organisation that wants a per-case-type mandate names a per-case-type act.
 
 Amounts: dossiq stores integer euro cents (ADR-031); decidiq takes euro. The adapter divides by 100 at the seam and nowhere else.
 
