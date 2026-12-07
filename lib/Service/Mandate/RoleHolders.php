@@ -1,0 +1,113 @@
+<?php
+
+/**
+ * Dossiq: the accounts that hold an organisation role today.
+ *
+ * Reads the role assignments (`medewerkerRolToewijzing`): an account holds a
+ * role on a day when an assignment names the role and the day falls in its
+ * `validFrom`..`validUntil` window. decidiq's delegations name accounts
+ * (decided 7 Dec 2026, option (b)), so a role's mandate is what its holders
+ * hold there.
+ *
+ * @category Service
+ * @package  OCA\Dossiq\Service\Mandate
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git-id>
+ *
+ * @link https://conduction.nl
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ *
+ * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#1-ask-decidiq
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Dossiq\Service\Mandate;
+
+use DateTimeImmutable;
+use OCA\Dossiq\Service\SettingsService;
+use OCA\Dossiq\Service\Support\SearchesObjects;
+use Psr\Log\LoggerInterface;
+use Throwable;
+
+/**
+ * Answers which accounts hold a role on a day.
+ *
+ * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#1-ask-decidiq
+ */
+class RoleHolders {
+
+	use SearchesObjects;
+
+	/**
+	 * Constructor.
+	 *
+	 * @param SettingsService $settings Finds the assignment store.
+	 * @param LoggerInterface $logger   Logs an assignment store that could not be read.
+	 */
+	public function __construct(
+		private readonly SettingsService $settings,
+		private readonly LoggerInterface $logger,
+	) {
+	}//end __construct()
+
+	/**
+	 * The accounts assigned the role on the day; null when the assignments could not be read.
+	 *
+	 * @param array<int, string>     $roleKeys The role's id and name, as assignments may name it.
+	 * @param DateTimeImmutable|null $day      The day; today when null.
+	 *
+	 * @return array<int, string>|null The accounts, each once.
+	 *
+	 * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#1-ask-decidiq
+	 */
+	public function holdersOf(array $roleKeys, ?DateTimeImmutable $day=null): ?array {
+		$objectService = $this->settings->getObjectService();
+		$register      = (string)$this->settings->getConfigValue(key: 'register');
+		$schema        = (string)$this->settings->getConfigValue(key: 'medewerker_rol_toewijzing_schema');
+		if ($objectService === null || $register === '' || $schema === '') {
+			return [];
+		}
+
+		$date     = ($day ?? new DateTimeImmutable())->format('Y-m-d');
+		$accounts = [];
+		foreach (array_unique(array_filter($roleKeys, static fn (string $key): bool => $key !== '')) as $key) {
+			try {
+				$rows = $this->searchObjectsAsArrays(objectService: $objectService, register: $register, schema: $schema, filters: ['roleId' => $key]);
+			} catch (Throwable $e) {
+				$this->logger->warning('Dossiq could not read the role assignments: ' . $e->getMessage(), ['app' => 'dossiq', 'role' => $key]);
+				return null;
+			}
+
+			foreach ($rows as $row) {
+				$account = (string)($row['userId'] ?? '');
+				if ($account !== '' && (string)($row['roleId'] ?? '') === $key && $this->validOn(row: $row, date: $date) === true) {
+					$accounts[$account] = true;
+				}
+			}
+		}
+
+		return array_map(strval(...), array_keys($accounts));
+	}//end holdersOf()
+
+	/**
+	 * Whether an assignment's window holds the day.
+	 *
+	 * @param array<string, mixed> $row  The assignment.
+	 * @param string               $date The day, Y-m-d.
+	 *
+	 * @return bool
+	 */
+	private function validOn(array $row, string $date): bool {
+		$from  = substr((string)($row['validFrom'] ?? ''), 0, 10);
+		$until = substr((string)($row['validUntil'] ?? ''), 0, 10);
+
+		return ($from === '' || $from <= $date) && ($until === '' || $until >= $date);
+	}//end validOn()
+}//end class
