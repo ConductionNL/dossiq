@@ -2715,6 +2715,8 @@ document types and message templates.
 
 - **GIVEN** the Omgevingsvergunning case type with three rules
 - **THEN** the Rules tab reads "Als Bouwkosten groter is dan € 100.000 / dan taak Toets door constructeur toevoegen" with "Aan"
+- **AND** the rules and the calculated fields stand in one card, "Regels op de zaak", as the board draws it; no second
+  list repeats the rules
 
 ### Requirement: A rule's effect happens once per rule, case and trigger version
 
