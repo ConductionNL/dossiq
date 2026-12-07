@@ -117,7 +117,7 @@ export default {
 	/**
 	 * Gives the template the translator.
 	 *
-	 * @return {{t: Function}} The translator.
+	 * @return {{t: (app: string, text: string, vars?: object) => string}} The translator.
 	 * @spec openspec/changes/instance-notice-texts/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-resident-notice-req-ntx-001
 	 */
 	setup() {
