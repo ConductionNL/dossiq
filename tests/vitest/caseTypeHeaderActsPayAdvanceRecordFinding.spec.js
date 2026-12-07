@@ -117,10 +117,10 @@ describe('the shipped rows', () => {
 
 		expect(complaint.headerActions).toEqual(['session-schedule', 'record-finding'])
 		expect(complaint.primaryAction).toBe('record-finding')
-		expect(complaint.findingVerdicts.map((verdict) => verdict.key)).toEqual(['upheld', 'partly-upheld', 'dismissed'])
+		expect(complaint.findingVerdicts.map((verdict) => verdict.key)).toEqual(['upheld', 'partly-upheld', 'dismissed', 'inadmissible'])
 		const oordeel = complaint.overviewSections.find((section) => section.id === 'oordeel')
 		expect(oordeel.record).toBe('finding')
-		expect(oordeel.rows.map((row) => row.field)).toEqual(['verdictLabel', 'motivation', 'recordedAt'])
+		expect(oordeel.rows.map((row) => row.field ?? row.label.nl)).toEqual(['verdictLabel', 'motivation', 'recordedAt', 'Antwoordbrief'])
 	})
 })
 

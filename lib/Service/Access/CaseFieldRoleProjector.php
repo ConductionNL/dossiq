@@ -184,6 +184,30 @@ class CaseFieldRoleProjector implements CaseFieldRoleProjectorInterface {
 	}//end reapply()
 
 	/**
+	 * Take a deleted case type's rules off the case schema.
+	 *
+	 * Every case type projects onto the one shared `case` schema, so a rule
+	 * that stays after its case type is gone keeps restricting the field on
+	 * EVERY case: a later write of it answers 403 for everybody outside the
+	 * named groups, administrators included. A publish cannot do this, because
+	 * nothing publishes a case type that no longer exists.
+	 *
+	 * @param string $caseTypeId The deleted case type's UUID.
+	 *
+	 * @return bool True when the schema was rewritten.
+	 *
+	 * @spec openspec/specs/security-hardening/spec.md
+	 */
+	#[Override]
+	public function withdraw(string $caseTypeId): bool {
+		if ($caseTypeId === '') {
+			return false;
+		}
+
+		return $this->write(caseTypeId: $caseTypeId, own: []);
+	}//end withdraw()
+
+	/**
 	 * The authorization the register JSON declares on the case schema.
 	 *
 	 * Read from the fragment-merged JSON rather than subtracted from the live
