@@ -1237,6 +1237,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
         <command>OCA\Dossiq\Command\ImportCaseRecordsCommand</command>
         <command>OCA\Dossiq\Command\MigratePartnersCommand</command>
         <command>OCA\Dossiq\Command\MigrateDecisionsToDecidiqCommand</command>
+        <command>OCA\Dossiq\Command\CopyMandatesToDecidiqCommand</command>
         <command>OCA\Dossiq\Command\SeedDemoCaseloadCommand</command>
         <command>OCA\Dossiq\Command\DrainIntakeObjectsCommand</command>
     </commands>
