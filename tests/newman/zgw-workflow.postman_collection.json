@@ -71,6 +71,53 @@
 			]
 		},
 		{
+			"name": "Catalogi — Publish zaaktype",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"// A zaak may only be created on a published zaaktype (ZGW refuses a concept one: code not-published).",
+							"pm.test('zaaktype published', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]) })"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{}"
+				},
+				"url": {
+					"raw": "{{base_url}}/api/zgw/catalogi/v1/zaaktypen/{{zaaktype_uuid}}/publish",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"zgw",
+						"catalogi",
+						"v1",
+						"zaaktypen",
+						"{{zaaktype_uuid}}",
+						"publish"
+					]
+				}
+			}
+		},
+		{
 			"name": "Zaken — Create zaak (references zaaktype)",
 			"request": {
 				"method": "POST",
@@ -263,7 +310,7 @@
 			},
 			"event": [
 				{"listen": "test", "script": {"type": "text/javascript", "exec": [
-					"pm.test('the zaaktype stays while its case does (destroy_blocked_active_cases), or is deleted', function () { pm.expect(pm.response.code).to.be.oneOf([200, 204, 409]) })"
+					"pm.test('the zaaktype stays while its case does (destroy_blocked_active_cases), stays because it is published (ZGW non-concept-object, 400), or is deleted', function () { pm.expect(pm.response.code).to.be.oneOf([200, 204, 400, 409]) })"
 				]}}
 			]
 		}
