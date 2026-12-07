@@ -226,6 +226,32 @@ test.describe('the first run names the minimum', () => {
 	})
 
 	/**
+	 * @e2e Scenario: an item leads somewhere
+	 *
+	 * Followed from the card itself, the link changes only the fragment: the
+	 * page stays, the tab switches. The card sits low on the Advanced tab, so
+	 * the System tab must open from its top (its tab strip in view), not at
+	 * the offset the reader had scrolled to on Advanced.
+	 */
+	test('the mail account item followed from the card opens the System tab from its top', async ({
+		page,
+	}) => {
+		const card = await openFirstRunCard(page)
+		await card.getByRole('link', { name: 'A mail account', exact: true }).click()
+		await expect(page).toHaveURL(/\/settings\/admin\/dossiq#system$/)
+
+		const systemTab = page.getByRole('tab', { name: /^(System|Systeem)\b/ })
+		await expect(systemTab).toHaveAttribute('aria-selected', 'true', { timeout: 30_000 })
+		await expect(systemTab).toBeInViewport({ timeout: 10_000 })
+
+		// The mailbox card mounts once it comes near the viewport; once mounted
+		// its wrapper draws no box of its own, so scroll to the card itself.
+		await page.locator('#section-mailbox, [data-section="section-mailbox"][data-near="false"]').first()
+			.scrollIntoViewIfNeeded({ timeout: 30_000 })
+		await expect(page.locator('#section-mailbox')).toBeVisible({ timeout: 30_000 })
+	})
+
+	/**
 	 * The app is reachable whatever the readiness items say. Only
 	 * `register-check` gates, and the section is where an administrator reads
 	 * the rest: the First run card on the Advanced tab of the admin page (the
