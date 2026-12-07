@@ -72,6 +72,25 @@ class PriorityRaiseRuleControllerTest extends TestCase {
 	}//end testWordsEachThresholdFurthestFirst()
 
 	/**
+	 * The priorities in queue order, highest first, with where they sort and their colour.
+	 *
+	 * @return void
+	 */
+	public function testListsThePrioritiesInQueueOrder(): void {
+		$data = $this->controller(rule: [])->index()->getData();
+
+		$this->assertSame(
+			expected: [
+				['label' => 'Urgent', 'value' => 'Top of the queue, red'],
+				['label' => 'High', 'value' => 'Then, orange'],
+				['label' => 'Normal', 'value' => 'Then, blue'],
+				['label' => 'Low', 'value' => 'Bottom of the queue, grey'],
+			],
+			actual: $data['levels']
+		);
+	}//end testListsThePrioritiesInQueueOrder()
+
+	/**
 	 * A threshold with an unknown priority or no day is left out; none left is empty.
 	 *
 	 * @return void

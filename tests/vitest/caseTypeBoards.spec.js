@@ -87,7 +87,7 @@ describe('Phases and tasks (REQ-CTB-2)', () => {
 
 describe('Priority (DqCaseTypePriority)', () => {
 	it('holds the case type matrix cells and the defaults at creation', () => {
-		expect(idsOf(tab('priority'))).toEqual(['case-type-priority-matrix', 'case-type-priority-defaults', 'case-type-priority-raise'])
+		expect(idsOf(tab('priority'))).toEqual(['case-type-priority-matrix', 'case-type-priority-defaults', 'case-type-priority-raise', 'case-type-priority-levels'])
 	})
 
 	it('edits priorityMatrix as cells of impact, urgency and priority', () => {
@@ -107,6 +107,7 @@ describe('Priority (DqCaseTypePriority)', () => {
 		expect(raise.type).toBe('facts')
 		expect(raise.content.source.url).toBe('/apps/dossiq/api/priority/raise-rule')
 		expect(raise.content.rowsPath).toBe('rows')
+		expect(widget('case-type-priority-levels').content.rowsPath).toBe('levels')
 	})
 
 	it('shows the defaults a case starts with', () => {

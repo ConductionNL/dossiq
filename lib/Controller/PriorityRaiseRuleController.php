@@ -30,6 +30,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Kernel\Contracts\CasePriorityServiceInterface;
+use OCA\Dossiq\Service\CasePriorityService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
@@ -68,7 +69,10 @@ class PriorityRaiseRuleController extends Controller {
 	 * A signed-in reader may read it: it is instance configuration that every
 	 * case page already acts on, not data about a case.
 	 *
-	 * @return JSONResponse `{ id, rows: [{ label, value }], empty }`.
+	 * Beside the rule it answers the instance's priorities in queue order with
+	 * their colour, which the rule reads: `levels`, highest first.
+	 *
+	 * @return JSONResponse `{ id, rows: [{ label, value }], empty, levels: [{ label, value }] }`.
 	 *
 	 * @spec openspec/specs/case-priority/spec.md
 	 */
@@ -87,9 +91,10 @@ class PriorityRaiseRuleController extends Controller {
 
 		return new JSONResponse(
 			[
-				'id'    => (string)($rule['id'] ?? ''),
-				'rows'  => array_map(static fn (array $row): array => ['label' => $row['label'], 'value' => $row['value']], $rows),
-				'empty' => $rows === [],
+				'id'     => (string)($rule['id'] ?? ''),
+				'rows'   => array_map(static fn (array $row): array => ['label' => $row['label'], 'value' => $row['value']], $rows),
+				'empty'  => $rows === [],
+				'levels' => $this->levels(),
 			]
 		);
 	}//end index()
@@ -131,6 +136,57 @@ class PriorityRaiseRuleController extends Controller {
 			'value'      => $value,
 		];
 	}//end rowOf()
+
+	/**
+	 * The priorities in queue order, highest first, each with where it sorts and its colour.
+	 *
+	 * @return array<int, array{label: string, value: string}> One row per priority.
+	 *
+	 * @spec openspec/specs/case-priority/spec.md
+	 */
+	private function levels(): array {
+		$order = CasePriorityService::PRIORITY_ORDER;
+		arsort($order);
+		$last = (count($order) - 1);
+
+		$levels   = [];
+		$position = 0;
+		foreach (array_keys($order) as $priority) {
+			$place = $this->l10n->t('Then');
+			if ($position === 0) {
+				$place = $this->l10n->t('Top of the queue');
+			} else if ($position === $last) {
+				$place = $this->l10n->t('Bottom of the queue');
+			}
+
+			$levels[] = [
+				'label' => $this->priorityLabel(priority: $priority),
+				'value' => $place.', '.$this->colourLabel(colour: CasePriorityService::PRIORITY_COLOURS[$priority] ?? ''),
+			];
+			$position++;
+		}
+
+		return $levels;
+	}//end levels()
+
+	/**
+	 * A palette colour in words.
+	 *
+	 * @param string $colour A name from CasePriorityService::PRIORITY_COLOURS.
+	 *
+	 * @return string The colour, or 'no colour' for one without a name.
+	 *
+	 * @spec openspec/specs/case-priority/spec.md
+	 */
+	private function colourLabel(string $colour): string {
+		return match ($colour) {
+			'red'    => $this->l10n->t('red'),
+			'orange' => $this->l10n->t('orange'),
+			'blue'   => $this->l10n->t('blue'),
+			'grey'   => $this->l10n->t('grey'),
+			default  => $this->l10n->t('no colour'),
+		};
+	}//end colourLabel()
 
 	/**
 	 * A priority value in words, or '' for a value the model does not know.
