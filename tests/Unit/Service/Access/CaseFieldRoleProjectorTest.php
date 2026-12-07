@@ -32,6 +32,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Access;
 
 use OCA\Dossiq\Service\Access\CaseFieldRoleProjector;
 use OCA\Dossiq\Service\Access\FieldRoleLedger;
+use OCA\Dossiq\Service\Access\FieldRoleLedgerStore;
 use OCA\Dossiq\Service\Access\FieldRoleRuleDeclaration;
 use OCA\Dossiq\Service\CaseTypeStore;
 use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
@@ -64,6 +65,7 @@ class CaseFieldRoleProjectorTest extends TestCase {
 			store: $this->createMock(CaseTypeStore::class),
 			declaration: new FieldRoleRuleDeclaration(),
 			ledger: new FieldRoleLedger(declaration: new FieldRoleRuleDeclaration()),
+			records: $this->createMock(FieldRoleLedgerStore::class),
 			slugs: $this->createMock(SchemaSlugResolver::class),
 			fragments: new RegisterFragmentMerger(),
 			container: $this->createMock(ContainerInterface::class),
