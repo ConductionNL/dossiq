@@ -136,6 +136,7 @@ class ZgwWriteMapping {
 	 * @return array The data to save
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+	 * @spec openspec/specs/zgw-business-rules-compliance/spec.md#requirement-an-update-may-echo-a-derived-field-unchanged-req-zbr-024
 	 */
 	public function updatedData(ResourceWrite $write, array $ruleResult): array {
 		// Map to English; direct OpenRegister fields bypass the Twig inbound mapping.
@@ -158,6 +159,7 @@ class ZgwWriteMapping {
 			$englishData = array_merge($englishData, $inbound['directFields']);
 		}
 
-		return $englishData;
+		// An unchanged echo of a derived readOnly field (zaak deadline) is not a change (REQ-ZBR-024).
+		return (new ZgwReadOnlyEcho())->applyTo(data: $englishData, existing: $write->existing, mappingConfig: $write->mapping);
 	}//end updatedData()
 }//end class
