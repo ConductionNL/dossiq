@@ -1313,6 +1313,7 @@
 					"showHelpLinks": false,
 					"label": "More"
 				},
+				"_headerFieldsNote": "DqCase: the status shows once, as the status pill above the title (statusPill). The full profile has no pills and shows it as the header chip `status`; here that chip would repeat it after the case number, so it goes. The step chip of a type with stepProgress stays.",
 				"_pillsNote": "DqCase: the pills above the title in their records' own tones and without an icon. The type pill takes the case type's colour (the icon stays on the case type's menu entry and the list tags); the status pill names the status the case sits in and takes that status type's colour (In behandeling purple, Ontvangen blue, Afgehandeld green).",
 				"statusPill": {
 					"field": "status",
@@ -2521,6 +2522,9 @@
 				}
 			},
 			"configPatch": {
+				"headerFields": {
+					"status": null
+				},
 				"headerActions": {
 					"case-claim": {
 						"group": "Case"

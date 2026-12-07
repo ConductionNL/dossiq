@@ -1678,3 +1678,19 @@ Dossiq's resident contribution MUST offer a page `mijnDocumenten` ("Documenten")
 - THEN the page lists, per case with its title and number, the documents the ministry sent her, as board frankendesk/PtDocuments draws its "Van het ministerie" list
 - AND on a portal whose menu does not name the page, the menu has no "Documenten"
 - @e2e exclude PHPUnit `ResidentDocumentsPageTest` and the manifest golden; checked live on Nextcloud 34 + PostgreSQL 16
+
+### Requirement: A team may let a resident read who handles the case
+
+A case MUST carry `assigneePublicName`. It SHALL hold the display name of the case's assignee when the team the case is assigned to (`organisatieRol` bound by `ncGroupId`) has `publishesHandlerName` true, and SHALL be empty otherwise. `publishesHandlerName` MUST default to false. `assigneePublicName` MUST be on the citizen case fields and MUST NOT be on the citizen detail fields.
+
+#### Scenario: A team that opts in
+- **GIVEN** team Registratie with `publishesHandlerName` true
+- **AND** a case of that team assigned to Sanne Verhoeven
+- **WHEN** the case is saved
+- **THEN** `assigneePublicName` is "Sanne Verhoeven"
+
+#### Scenario: The default keeps the handler internal
+- **GIVEN** a team that does not set `publishesHandlerName`
+- **WHEN** a case of that team assigned to a colleague is saved
+- **THEN** `assigneePublicName` is empty
+- **AND** the resident's facts list shows no new row

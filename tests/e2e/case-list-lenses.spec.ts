@@ -876,6 +876,9 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 		await visitTasks(page)
 
 		await chooseLens(page, CHIPS.unclaimed)
+		// Tasks other specs closed or left behind fill page one of this lens
+		// on a used instance; the rows asserted here are this run's.
+		await narrowTasksToThisRun(page)
 		await listSettled(page, 'task-unclaimed')
 		// `scope=pooled` is "unassigned AND I am in its candidate pool", so a
 		// task somebody holds is out whoever that somebody is.
@@ -904,6 +907,9 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 		await visitTasks(page)
 
 		await chooseLens(page, CHIPS.closed)
+		// Tasks other specs closed or left behind fill page one of this lens
+		// on a used instance; the rows asserted here are this run's.
+		await narrowTasksToThisRun(page)
 		await listSettled(page, 'task-done')
 		await expect(row(page, 'task-mine')).toHaveCount(0)
 	})
@@ -915,6 +921,9 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 		await visitTasks(page)
 
 		await chooseLens(page, CHIPS.overdue)
+		// Tasks other specs closed or left behind fill page one of this lens
+		// on a used instance; the rows asserted here are this run's.
+		await narrowTasksToThisRun(page)
 		await listSettled(page, 'task-overdue')
 		// The boundary, and the reason this file seeds a task due at the end
 		// of today at all. The engine derives `overdue` as `dueAt < now` on
@@ -941,6 +950,7 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 		await visitTasks(page)
 
 		await chooseLens(page, CHIPS.dueThisWeek)
+		await narrowTasksToThisRun(page)
 		await listSettled(page, 'task-this-week')
 		// Today is inside the window and two days ago is not, which is the
 		// same boundary the Overdue test reads from the other side.
