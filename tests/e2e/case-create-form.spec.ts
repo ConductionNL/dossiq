@@ -58,7 +58,6 @@ const CREATE_FIELDS = [
 /** Properties the schema marks `visible: false`; no surface may render them. */
 const HIDDEN_FIELDS = [
 	'qualityScore',
-	'casePlanState',
 	'statusHistory',
 	'portalSubject',
 ]

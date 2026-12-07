@@ -31,28 +31,28 @@ For caseTypes with `handlingModel: cmmn`, dossiq SHALL read the case plan from, 
 
 ### Requirement: REQ-RCMN-002 In-flight cases are drained losslessly
 
-Every case with a populated `casePlanState` blob SHALL be converted to openregister case-item rows by `occ dossiq:cmmn:migrate-case-plans` (also run as a repair step): recorded states carried verbatim, parent links and discretionary flags recovered from the backing caseModel, case-file values written onto the case object as declared properties, and history imported into the append-only audit. The migration SHALL be convergent: keyed on the case uuid and definition item id, it creates only missing rows, appends audit entries only for rows created in that run, and clears the blob only after verifying the row set and states match it. A case the migration cannot map SHALL be left completely intact, blob included, and reported with its uuid and a reason; the command SHALL exit non-zero under `--strict` while the repair step logs and continues.
+Every case with a populated `casePlanState` blob SHALL be converted to openregister case-item rows by `occ dossiq:cmmn:migrate-case-plans` (also run as a repair step): recorded states carried verbatim, parent links and discretionary flags recovered from the backing caseModel, case-file values written onto the case object as declared properties, and history imported into the append-only audit. The migration SHALL be convergent: keyed on the case uuid and definition item id, it creates only missing rows, appends audit entries only for rows created in that run, and clears the blob only after verifying the row set and states match it. A case the migration cannot map SHALL be left completely intact, blob included, and reported with its uuid and a reason; the command SHALL exit non-zero under `--strict` while the repair step logs and continues. The drain ships only until its report shows zero populated blobs and zero unmappable cases on the instances that hold cases, and then leaves in the same commit as the property's declaration (REQ-RCMN-004); that report was zero on 7 Dec 2026 and both left with tasks.md 3.2.
 
 #### Scenario: A drained case shows the same plan
 
 - **GIVEN** a CMMN case with a populated `casePlanState` blob recording items in mixed states
 - **WHEN** the migration runs and the case detail is opened afterwards
 - **THEN** the panel shows the same items in the same states, now served from openregister rows, and the case's blob is empty
-- @e2e covered by the migration scenario in the retirement journey spec, `tests/e2e/cmmn-retirement.spec.ts` (tasks.md 5.2)
+- @e2e exclude the drain and its occ command left with the property's declaration once the drain report showed zero blobs (tasks.md 3.2); the scenario ran green in `tests/e2e/cmmn-retirement.spec.ts` on the live-pass rig of 2026-11-16 (tasks.md 5.2) and has nothing left to run against
 
 #### Scenario: A re-run and a crash resume change nothing they should not
 
 - **GIVEN** a fixture set of fully migrated, half-written, empty and unmappable cases
 - **WHEN** the migration runs twice
 - **THEN** both runs converge on identical rows, no duplicate audit entries exist, and the unmappable cases are byte-identical to before
-- @e2e exclude occ-level behaviour with no browser surface; asserted by the double-run PHPUnit suite over the fixture set
+- @e2e exclude occ-level behaviour with no browser surface; asserted by the double-run PHPUnit suite over the fixture set while the drain shipped, retired with it (tasks.md 3.2)
 
 #### Scenario: An unmappable case is reported, never destroyed
 
 - **GIVEN** a case whose blob does not decode, or references an item id no resolvable caseModel declares
 - **WHEN** the migration runs
 - **THEN** the case keeps its blob unchanged, the report names its uuid and the reason, and `--strict` makes the command exit non-zero
-- @e2e exclude occ report surface; asserted by PHPUnit over the unmappable fixtures
+- @e2e exclude occ report surface; asserted by PHPUnit over the unmappable fixtures while the drain shipped, retired with it (tasks.md 3.2)
 
 ### Requirement: REQ-RCMN-003 No CMMN runtime remains
 
