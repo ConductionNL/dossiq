@@ -102,7 +102,7 @@ class ReportViews {
 				'dwell' => $this->dwell(rows: ($focused['dwellTime'] ?? [])),
 				'throughput' => array_values(($report['throughputTrend'] ?? [])),
 				'bottlenecks' => $this->bottlenecks(caseTypes: $caseTypes, limit: self::BOTTLENECK_LIMIT),
-				'heatmap' => ($focused['dwellHeatmap'] ?? ['columns' => [], 'rows' => []]),
+				'heatmap' => ($focused['dwellHeatmap'] ?? ['columns' => [], 'labels' => [], 'rows' => []]),
 				default => $this->byAssignee(rows: ($focused['dwellByAssignee'] ?? [])),
 			};
 		}

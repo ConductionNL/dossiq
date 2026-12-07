@@ -152,6 +152,52 @@ class ZgwPatchMergerTest extends TestCase {
 	}//end testAZaakPatchKeepsTheCaseSchemasJsonStringsStrings()
 
 	/**
+	 * A zaakobject PATCH leaves the caseObject lenses out of the save.
+	 *
+	 * The stored read carries objectTitle/objectStatus (computed through objectUrl) and
+	 * OpenRegister refuses any write naming a lens key: "Cannot write lens properties".
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/zgw-business-rules-compliance/spec.md
+	 */
+	public function testAZaakobjectPatchDropsTheLensKeys(): void {
+		$merged = (new ZgwPatchMerger())->merge(
+			existingData: [
+				'case'         => 'c-1',
+				'objectUrl'    => 'https://example.org/objects/1',
+				'description'  => 'Oud',
+				'objectTitle'  => 'Pand 1',
+				'objectStatus' => 'actief',
+			],
+			body: ['relatieomschrijving' => 'Nieuw'],
+			englishData: ['description' => 'Nieuw'],
+			mappingConfig: ['zgwResource' => 'zaakobject', 'reverseMapping' => ['description' => '{{ relatieomschrijving }}']]
+		);
+
+		$this->assertSame(expected: 'Nieuw', actual: $merged['description']);
+		$this->assertSame(expected: 'https://example.org/objects/1', actual: $merged['objectUrl']);
+		$this->assertArrayNotHasKey(key: 'objectTitle', array: $merged);
+		$this->assertArrayNotHasKey(key: 'objectStatus', array: $merged);
+	}//end testAZaakobjectPatchDropsTheLensKeys()
+
+	/**
+	 * A resource whose schema has no lenses keeps a same-named stored field.
+	 *
+	 * @return void
+	 */
+	public function testAResourceWithoutLensesKeepsItsFields(): void {
+		$merged = (new ZgwPatchMerger())->merge(
+			existingData: ['title' => 'Oud', 'objectTitle' => 'blijft'],
+			body: [],
+			englishData: [],
+			mappingConfig: ['zgwResource' => 'zaak', 'reverseMapping' => []]
+		);
+
+		$this->assertSame(expected: 'blijft', actual: $merged['objectTitle']);
+	}//end testAResourceWithoutLensesKeepsItsFields()
+
+	/**
 	 * A stored array patched with a value that is not JSON keeps the patched value.
 	 *
 	 * @return void

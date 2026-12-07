@@ -32,6 +32,7 @@ import type { APIRequestContext } from '@playwright/test'
 import { expect, test } from '@playwright/test'
 import { randomInt } from 'node:crypto'
 import { OWNS_INSTANCE, SHARED_INSTANCE_FLAG } from '../base-url.ts'
+import { confirmSessionPassword } from './auth.ts'
 import { occPurge } from './occ.ts'
 import { isStaleResidue, residueMinAgeMs, sweepsAllResidue } from './residue.ts'
 
@@ -773,6 +774,7 @@ export async function ensureTeam(
 		.toLowerCase()
 		.replace(/[^a-z0-9_.-]+/g, '-')
 	const name = `${RUN_PREFIX} ${department}`
+	await confirmSessionPassword(api)
 	const created = await api.post('/ocs/v2.php/cloud/groups?format=json', {
 		headers: { 'OCS-APIRequest': 'true' },
 		form: { groupid: id, displayname: name },
@@ -798,6 +800,9 @@ export async function ensureTeam(
  * @return Nothing.
  */
 export async function removeTeams(api: APIRequestContext): Promise<void> {
+	if (teamsCreated.length > 0) {
+		await confirmSessionPassword(api).catch(() => undefined)
+	}
 	while (teamsCreated.length > 0) {
 		const id = teamsCreated.pop() as string
 		await api

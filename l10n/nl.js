@@ -12815,6 +12815,7 @@ OC.L10N.register(
         "Waiting to be picked up": "Wacht op oppakken",
         "Waits": "Wacht",
         "Waits for the steps before this one": "Wacht op de stappen hiervoor",
+        "Waits for {reasons}.": "Wacht op {reasons}.",
         "Waits on": "Wacht op",
         "waits on": "wacht op",
         "Waived": "Afgezien",
