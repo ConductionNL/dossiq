@@ -13261,7 +13261,7 @@
                 "@self": {
                     "register": "dossiq",
                     "schema": "caseType",
-                    "version": "1.15.0",
+                    "version": "1.16.0",
                     "slug": "klacht-behandeling"
                 },
                 "title": {"nl": "Klacht behandeling", "en": "Complaint handling"},
@@ -13346,12 +13346,34 @@
                         "field": "recordedAt"
                       },
                       {
+                        "label": {"nl": "Goedgekeurd door", "en": "Approved by"},
+                        "field": "approvedByName"
+                      },
+                      {
+                        "label": {"nl": "Brief gemaakt", "en": "Letter made"},
+                        "field": "letterAt"
+                      },
+                      {
                         "label": {"nl": "Antwoordbrief", "en": "Reply letter"},
                         "value": {"nl": "Wordt gemaakt uit de sjabloon Antwoord op klacht (filinq) zodra het oordeel is goedgekeurd: klachtnummer, onderwerp, oordeel en toelichting", "en": "Made from the template Reply to a complaint (filinq) once the verdict is approved: complaint number, subject, verdict and explanation"},
                         "muted": true
                       }
                     ],
-                    "pendingAction": {"nl": "Antwoordbrief maken", "en": "Write reply letter"}
+                    "actions": [
+                      {
+                        "id": "approve-verdict",
+                        "label": {"nl": "Oordeel goedkeuren", "en": "Approve verdict"},
+                        "path": "/api/cases/{caseId}/findings/{recordId}/approve",
+                        "showWhen": {"set": "recordedAt", "unset": "approvedAt"}
+                      },
+                      {
+                        "id": "reply-letter",
+                        "label": {"nl": "Antwoordbrief maken", "en": "Write reply letter"},
+                        "path": "/api/cases/{caseId}/findings/{recordId}/letter",
+                        "showWhen": {"unset": "letterAt"},
+                        "enabledWhen": {"set": "approvedAt"}
+                      }
+                    ]
                   }
                 ],
                 "nextStep": {
@@ -13455,6 +13477,17 @@
                 ],
                 "headerActions": ["session-schedule", "record-finding"],
                 "primaryAction": "record-finding",
+                "findingApproval": {"genericRole": "coordinator"},
+                "findingLetter": {
+                  "template": {"slug": "antwoord-op-klacht", "namespace": "dossiq"},
+                  "block": "complaint",
+                  "fields": {
+                    "number": ["identifier"],
+                    "subject": ["klachtOnderwerp", "title"],
+                    "receivedAt": ["receivedAt", "startDate"],
+                    "complainantName": ["initiatorDisplayName", "klager"]
+                  }
+                },
                 "findingVerdicts": [
                   {"key": "upheld", "label": {"nl": "Gegrond", "en": "Upheld"}, "hint": {"nl": "De klacht klopt. De afdeling krijgt een verbeterpunt.", "en": "The complaint is right. The department gets a point to improve."}},
                   {"key": "partly-upheld", "label": {"nl": "Deels gegrond", "en": "Partly upheld"}, "hint": {"nl": "Een deel van de klacht klopt.", "en": "Part of the complaint is right."}},

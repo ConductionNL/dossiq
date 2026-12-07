@@ -34,7 +34,7 @@ const idsOf = (entry) => entry.widgetIds || [entry.widgetId]
 describe('the case type tab strip (REQ-CTB-1)', () => {
 	it('reads as the board', () => {
 		expect(tabs.filter((entry) => !entry.overflow).map((entry) => entry.id)).toEqual([
-			'overview', 'fields', 'statuses', 'phases', 'rules', 'rights', 'privacy', 'translations', 'versions', 'history',
+			'overview', 'fields', 'statuses', 'phases', 'rules', 'priority', 'rights', 'privacy', 'translations', 'versions', 'history',
 		])
 	})
 
@@ -51,9 +51,10 @@ describe('the case type tab strip (REQ-CTB-1)', () => {
 })
 
 describe('Phases and tasks (REQ-CTB-2)', () => {
-	it('holds the board\'s five cards, in order', () => {
+	it('holds the board\'s cards, in order', () => {
 		expect(idsOf(tab('phases'))).toEqual([
-			'case-type-phase-board', 'case-type-variants', 'case-type-terms-written', 'case-type-messages', 'case-type-milestones',
+			'case-type-phase-board', 'case-type-variants', 'case-type-terms-written', 'case-type-messages',
+			'case-type-handling', 'case-type-portal-reach', 'case-type-reusable-steps', 'case-type-milestones',
 		])
 	})
 
@@ -82,6 +83,28 @@ describe('Phases and tasks (REQ-CTB-2)', () => {
 		for (const entry of tabs) {
 			expect(idsOf(entry), entry.id).not.toContain('case-type-workflow-editor')
 		}
+	})
+})
+
+describe('Priority (DqCaseTypePriority)', () => {
+	it('holds the case type matrix cells and the defaults at creation', () => {
+		expect(idsOf(tab('priority'))).toEqual(['case-type-priority-matrix', 'case-type-priority-defaults'])
+	})
+
+	it('edits priorityMatrix as cells of impact, urgency and priority', () => {
+		const matrix = widget('case-type-priority-matrix')
+		expect(matrix.type).toBe('field-list')
+		expect(matrix.content.field).toBe('priorityMatrix')
+		expect(matrix.content.columns.map((column) => column.path)).toEqual(['impact', 'urgency', 'priority'])
+		expect(matrix.content.add.fields.map((field) => field.key)).toEqual(['impact', 'urgency', 'priority'])
+		const schema = readJson('lib', 'Settings', 'dossiq_register.json').components.schemas.caseType.properties.priorityMatrix.items.properties
+		for (const field of matrix.content.add.fields) {
+			expect(field.options.map((option) => option.value)).toEqual(schema[field.key].enum)
+		}
+	})
+
+	it('shows the defaults a case starts with', () => {
+		expect(widget('case-type-priority-defaults').content.include).toEqual(['defaultImpact', 'defaultUrgency'])
 	})
 })
 
@@ -174,14 +197,17 @@ describe('the choice list beside Fields (DqCaseTypeFields, nextcloud-vue side-ca
 		expect(fieldsEditor.content.rowSelection).toBe(true)
 	})
 
-	it('follows the selected field that has a choice list, beside the Fields tab', () => {
+	it('follows the selected field that has a choice list or a concept scheme, beside the Fields tab', () => {
 		expect(card.tabs).toEqual(['fields'])
 		expect(card.title).toBe('Pick list: {name|fieldTitle}')
 		expect(card.follows).toEqual({
 			widget: 'case-type-fields-editor',
 			register: 'dossiq',
 			schema: 'propertyDefinition',
-			when: { field: 'enumValues', op: 'notEmpty' },
+			when: [
+				{ field: 'enumValues', op: 'notEmpty' },
+				{ field: 'conceptScheme', op: 'notEmpty' },
+			],
 		})
 	})
 

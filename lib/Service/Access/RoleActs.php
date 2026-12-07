@@ -58,6 +58,7 @@ class RoleActs {
 		'beheerders' => [
 			'handle-data-breaches',
 			'handle-social-domain-records',
+			'read-processing-register',
 			'export-ai-audit-log',
 			'read-process-analytics',
 			'look-up-citizens',
@@ -91,6 +92,8 @@ class RoleActs {
 		'dossiq-privacy' => ['handle-data-breaches'],
 		// RolePermissions::SOCIAL_DOMAIN_GROUP.
 		'dossiq-sociaal-domein' => ['handle-social-domain-records', 'handle-reintegration-cases'],
+		// RolePermissions::FG_GROUP_DEFAULT, OpenRegister's FG group.
+		'privacy-officer' => ['read-processing-register'],
 	];
 
 	/**

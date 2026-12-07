@@ -1,0 +1,33 @@
+{
+	"_meta": {
+		"spdx-license": "EUPL-1.2",
+		"spdx-copyright": "2026 Conduction B.V.",
+		"change": "admin-processing-register",
+		"why-custom": "Board DqAdminAdvanced 'Verwerkingen (FG)', placed on an in-app page by the decision of 2026-12-07T05:35:51Z (a). The page holds no records of dossiq's own: it reads OpenRegister's processing register (AVG art. 30) for the activities dossiq contributes and dossiq's case types for the ones that name no activity, and hands the subject access export to OpenRegister. An index page lists one schema, so this is a custom page."
+	},
+	"menu": [
+		{
+			"id": "ProcessingRegisterMenu",
+			"label": "Processing register (DPO)",
+			"icon": "ShieldAccountOutline",
+			"route": "ProcessingRegister",
+			"section": "settings",
+			"order": 103,
+			"permission": "fg"
+		}
+	],
+	"pages": [
+		{
+			"id": "ProcessingRegister",
+			"route": "/settings/processing-register",
+			"type": "custom",
+			"component": "ProcessingRegisterView",
+			"title": "Processing register (DPO)",
+			"permission": "fg",
+			"_note": "Only for the data protection officer (`permission: fg`: OpenRegister's FG group, admin and beheerders, RolePermissions). OpenRegister answers its processing register and processing log to that same group and refuses everybody else, so the page and the data agree on who reads them.",
+			"config": {
+				"documentationUrl": "https://dossiq.conduction.nl"
+			}
+		}
+	]
+}

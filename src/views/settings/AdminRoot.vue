@@ -885,6 +885,17 @@
 				</NcButton>
 			</CnSettingsSection>
 
+			<!-- DqAdminAdvanced 'Verwerkingen (FG)' (admin-processing-register, DECISIONS 2026-12-07T05:35:51Z (a)):
+			     the overview lives on the in-app page the DPO reads; the admin tab links to it. -->
+			<CnSettingsSection
+				id="section-processing-register"
+				:name="t('dossiq', 'Processing (DPO)')"
+				:description="t('dossiq', 'The processing overview for the data protection officer is kept in Dossiq itself, where the DPO role reads the catalogue, classifies processing and exports a subject access request.')">
+				<NcButton :href="processingRegisterUrl" variant="secondary" data-testid="dossiq-processing-register-link">
+					{{ t('dossiq', 'Open the processing register') }}
+				</NcButton>
+			</CnSettingsSection>
+
 			<!-- Board DqAdminAdvanced, last card: 'Rolset van de gemeente'. -->
 			<CnSettingsSection
 				id="section-role-set"
@@ -1653,6 +1664,16 @@ export default {
 		 */
 		breachRegisterUrl() {
 			return generateUrl('/apps/dossiq/settings/avg-incidents')
+		},
+
+		/**
+		 * The in-app processing register for the DPO (board DqAdminAdvanced 'Verwerkingen (FG)').
+		 *
+		 * @return {string} The address.
+		 * @spec openspec/changes/admin-processing-register/specs/admin-data-access/spec.md#requirement-the-processing-register-shows-the-dpos-three-rows-req-fg-001
+		 */
+		processingRegisterUrl() {
+			return generateUrl('/apps/dossiq/settings/processing-register')
 		},
 
 		/**

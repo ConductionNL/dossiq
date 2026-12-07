@@ -308,6 +308,10 @@
             "description": "Answers a case type's terms in words."
         },
         {
+            "name": "case-type-phase-cards",
+            "description": "The Handling and Reusable steps cards of the case type page."
+        },
+        {
             "name": "case-version",
             "description": "Reads a case type's version chain, and moves a case along it."
         },
@@ -4200,6 +4204,96 @@
                 "description": "The terms of a case type in words. Ordinary users read case types on the case page. The case type is first read with the caller's own rights; one the caller may not read answers 404, the same as a missing one. Needs a signed-in Nextcloud user.",
                 "tags": [
                     "case-type-terms"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The case type id.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
+        "/case-types/{id}/handling": {
+            "get": {
+                "operationId": "case-type-phase-cards-handling",
+                "summary": "How a case of this type is handled",
+                "description": "How a case of this type is handled: the handling group, the default handler, the automatic messages and the intake screen, read through the one reader of the handling block. The case type is first read with the caller's own rights; one the caller may not read answers 404, the same as a missing one. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "case-type-phase-cards"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The case type id.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
+        "/case-types/{id}/reusable-steps": {
+            "get": {
+                "operationId": "case-type-phase-cards-reusable-steps",
+                "summary": "The reusable steps a case type uses",
+                "description": "The reusable steps a case type uses, each with a line in the reader's language naming who uses it and the number of case types that use it. The case type is first read with the caller's own rights; one the caller may not read answers 404, the same as a missing one. Answers 503 when the register cannot be read. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "case-type-phase-cards"
                 ],
                 "parameters": [
                     {
@@ -10516,6 +10610,120 @@
                 "responses": {
                     "201": {
                         "description": "The finding was recorded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
+        "/cases/{caseId}/findings/{findingId}/approve": {
+            "post": {
+                "operationId": "case-finding-follow-up-approve",
+                "summary": "Approve a finding",
+                "description": "Approve a finding whose case type asks for approval (`caseType.findingApproval.genericRole`): only a person who holds that generic role on the case approves, once. Stores who approved and when on the finding. A case the user may not read, or a person without the role, answers 403; a case type that asks for no approval, or a finding approved already, answers 400. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "case-finding"
+                ],
+                "parameters": [
+                    {
+                        "name": "caseId",
+                        "in": "path",
+                        "required": true,
+                        "description": "The case UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "findingId",
+                        "in": "path",
+                        "required": true,
+                        "description": "The finding UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The finding was approved.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
+        "/cases/{caseId}/findings/{findingId}/letter": {
+            "post": {
+                "operationId": "case-finding-follow-up-letter",
+                "summary": "Write the letter that answers a finding",
+                "description": "Render the letter the case type declares for its verdict (`caseType.findingLetter`: a Filinq template by slug and namespace, the block it reads and the case fields that fill it), with the finding's verdict, label and motivation, today's date and the approver as signatory, and file it on the case as an outgoing letter. The finding stores the letter and when it was made. A case the user may not change answers 403; a case type that declares no letter, a verdict still waiting for approval, a letter made already, or a letter Filinq could not make answers 400. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "case-finding"
+                ],
+                "parameters": [
+                    {
+                        "name": "caseId",
+                        "in": "path",
+                        "required": true,
+                        "description": "The case UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "findingId",
+                        "in": "path",
+                        "required": true,
+                        "description": "The finding UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "The letter was made and filed on the case.",
                         "headers": {
                             "API-Version": {
                                 "$ref": "#/components/headers/API-Version"

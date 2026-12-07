@@ -145,6 +145,10 @@
             "ayda %n dava",
             "ayda %n dava"
         ],
+        "_%n case type_::_%n case types_": [
+            "%n dava türü",
+            "%n dava türü"
+        ],
         "_%n case, day %1$s of %2$s_::_%n cases, the longest at day %1$s of %2$s_": [
             "%n dava, en uzunu %1$s. günde / %2$s",
             "%n dava, en uzunu %1$s. günde / %2$s"
