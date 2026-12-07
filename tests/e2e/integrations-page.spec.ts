@@ -177,6 +177,41 @@ async function openIntegrations(page: any) {
 	await expect(page.locator('.cn-index-page')).toBeVisible({ timeout: 30_000 })
 }
 
+/**
+ * The connection titles the page shows, top to bottom.
+ *
+ * @param page  The Playwright page, on the Integrations page.
+ * @param byKey Dossiq's declared rows, keyed by connection key.
+ */
+async function shownTitles(page: any, byKey: Record<string, any>): Promise<string[]> {
+	const texts: string[] = await page.locator('tbody tr').allInnerTexts()
+	const titles = Object.values(byKey).map((row: any) => String(row.title))
+	return texts.map((text) => titles.find((title) => titlePattern(title).test(text)) ?? `(not dossiq's) ${text.slice(0, 40)}`)
+}
+
+/**
+ * One connection's row on the page.
+ *
+ * @param page  The Playwright page, on the Integrations page.
+ * @param title The connection's title.
+ */
+function connectionRow(page: any, title: string) {
+	return page.getByRole('row', { name: titlePattern(title) })
+}
+
+/**
+ * The status labels the page draws, in the two catalogues this app ships.
+ *
+ * Case-sensitive on purpose: a row's text runs its cells together, and
+ * "Configured" with a capital C is not inside "Not configured".
+ */
+const STATUS_LABEL = {
+	configured: /Configured|Ingericht/,
+	unconfigured: /Not configured|Niet geconfigureerd/,
+	unavailable: /Not available|Niet beschikbaar/,
+	simulated: /Simulated|Gesimuleerd/,
+}
+
 test.describe('Integrations', () => {
 	test.setTimeout(180_000)
 
@@ -213,7 +248,8 @@ test.describe('Integrations', () => {
 		await api.dispose()
 	})
 
-	test('lists the twelve declared connections in order', async ({ page }) => {
+	// @e2e admin-settings::the-menu-opens-the-page-on-dossiqs-own-rows
+	test('lists the declared connections in order, and only dossiq\'s', async ({ page }) => {
 		const byKey = await integrationsByKey(api)
 		expect(Object.keys(byKey).sort()).toEqual([...SEEDED_KEYS].sort())
 
@@ -222,12 +258,17 @@ test.describe('Integrations', () => {
 
 		await openIntegrations(page)
 		for (const key of SEEDED_KEYS) {
-			await expect(
-				page.getByRole('row', { name: titlePattern(byKey[key].title) }),
-			).toBeVisible({ timeout: 30_000 })
+			await expect(connectionRow(page, byKey[key].title)).toBeVisible({ timeout: 30_000 })
 		}
+		// The page draws them in the declared order, and nothing else: another
+		// app's row (OpenRegister declares its own) would show up here.
+		expect(
+			await shownTitles(page, byKey),
+			'the page lists dossiq\'s declared connections, in declared order, and no other app\'s',
+		).toEqual(SEEDED_KEYS.map((key) => String(byKey[key].title)))
 	})
 
+	// @e2e admin-settings::open-settings-lands-on-the-section
 	test('offers a settings link that lands on the section', async ({ page }) => {
 		const byKey = await integrationsByKey(api)
 		expect(byKey.stuf.settingsUrl).toBe(
@@ -258,7 +299,8 @@ test.describe('Integrations', () => {
 		await settings.close()
 	})
 
-	test('offers no settings link where there is no section to open', async ({
+	// @e2e admin-settings::the-declaration-keeps-the-pages-keys-and-links
+	test('keeps the declared links: StUF opens its section, the rest offer none', async ({
 		page,
 	}) => {
 		const byKey = await integrationsByKey(api)
@@ -282,6 +324,47 @@ test.describe('Integrations', () => {
 				row.locator('a[href^="/settings/admin/dossiq?tab="]'),
 			).toHaveCount(0)
 		}
+
+		// And the one that has a section keeps its link, on its own row.
+		await expect(
+			connectionRow(page, byKey.stuf.title).locator(
+				'a[href="/settings/admin/dossiq?tab=advanced#section-stuf"]',
+			),
+		).toBeVisible()
+	})
+
+	// @e2e admin-settings::kvk-reads-not-available-and-says-why
+	// @e2e admin-settings::kvk-reads-not-available-because-nothing-calls-it
+	// @e2e admin-settings::brp-reads-not-configured-and-names-the-key-that-wakes-it
+	test('reads KvK as Not available and BRP as Not configured, each saying why on its row', async ({
+		page,
+	}) => {
+		const byKey = await integrationsByKey(api)
+		await openIntegrations(page)
+
+		// The message is cut short in the cell and carried whole in its title.
+		const kvk = connectionRow(page, byKey.kvk.title)
+		await expect(kvk).toBeVisible({ timeout: 30_000 })
+		await expect(kvk, 'KvK reads Not available').toContainText(STATUS_LABEL.unavailable)
+		const kvkMessage = String(byKey.kvk.statusMessage || '')
+		expect(kvkMessage).toMatch(/ships no KvK client/i)
+		expect(kvkMessage, 'integriq holds the KvK source').toMatch(/Integriq holds the KvK source/i)
+		expect(kvkMessage).not.toMatch(/not built/i)
+		await expect(
+			kvk.locator(`[title="${kvkMessage}"]`),
+			'the row carries that message',
+		).toHaveCount(1)
+		await expect(kvk.getByRole('link')).toHaveCount(0)
+
+		const brp = connectionRow(page, byKey.brp.title)
+		await expect(brp, 'BRP reads Not configured').toContainText(STATUS_LABEL.unconfigured)
+		const brpMessage = String(byKey.brp.statusMessage || '')
+		expect(brpMessage, 'it names the setting that wakes it').toMatch(/relationFields/)
+		expect(brpMessage, 'it reads family relations from integriq\'s BRP source').toMatch(/family relations/i)
+		expect(brpMessage).not.toMatch(/integration\.brp\.mode/)
+		expect(brpMessage).not.toMatch(/not built/i)
+		await expect(brp.locator(`[title="${brpMessage}"]`)).toHaveCount(1)
+		await expect(brp.getByRole('link'), 'no section in dossiq writes that setting').toHaveCount(0)
 	})
 
 	test('claims nothing it has not checked', async () => {
@@ -348,7 +431,11 @@ test.describe('Integrations', () => {
 		)
 	})
 
-	test('marks the KCC section configured once it is saved', async () => {
+	// @e2e admin-settings::saving-the-kcc-section-marks-it-configured
+	// @e2e admin-settings::saving-the-kcc-section-asks-for-a-refresh
+	test('marks the KCC row configured once its section is saved on the settings page', async ({
+		page,
+	}) => {
 		const settingsApi = '/index.php/apps/dossiq/api/settings'
 		const writeHeaders = {
 			requesttoken: token,
@@ -356,7 +443,7 @@ test.describe('Integrations', () => {
 			'Content-Type': 'application/json',
 		}
 
-		// Snapshot the one key this test writes. The row is integriq's now and
+		// Snapshot the one key this test writes. The row is integriq's and
 		// follows the saved value, so putting the VALUE back is what leaves the
 		// next run a page that claims nothing it has not checked.
 		const before = await api.get(settingsApi, {
@@ -368,17 +455,53 @@ test.describe('Integrations', () => {
 		)
 
 		try {
-			const res = await api.post(settingsApi, {
+			// GIVEN the KCC row reading Not configured.
+			const cleared = await api.post(settingsApi, {
 				headers: writeHeaders,
-				data: { identification_method: 'both' },
+				data: { identification_method: '' },
 			})
-			expect(res.ok(), `settings save -> ${res.status()}`).toBeTruthy()
+			expect(cleared.ok(), `settings clear -> ${cleared.status()}`).toBeTruthy()
+			const byKey = await integrationsByKey(api)
+			await openIntegrations(page)
+			await expect(
+				connectionRow(page, byKey.kcc.title),
+				'the KCC row starts Not configured',
+			).toContainText(STATUS_LABEL.unconfigured, { timeout: 30_000 })
 
-			// The save sent a refresh request; integriq resolved the row from
-			// the saved value (D4 rule 5).
+			// WHEN the admin fills the section's required field and saves.
+			await page.goto('/index.php/settings/admin/dossiq?tab=advanced#section-kcc')
+			await dismissSupportDialog(page)
+			const section = page.locator('#section-kcc')
+			await expect(section).toBeVisible({ timeout: 30_000 })
+			await section
+				.getByTestId('cn-settings-field-identification_method')
+				.locator('input')
+				.first()
+				.click()
+			await page.getByRole('option', { name: /^DigiD$/ }).click()
+
+			const saved = page.waitForResponse(
+				(response) =>
+					/\/apps\/dossiq\/api\/settings(\?|$)/.test(response.url())
+					&& ['POST', 'PUT'].includes(response.request().method()),
+			)
+			await section.getByTestId('cn-settings-fields-save').click()
+			const answer = await saved
+			expect(answer.ok(), `the save answered ${answer.status()}`).toBe(true)
+			expect(
+				JSON.parse(answer.request().postData() || '{}').identification_method,
+				'the form sent the chosen method',
+			).toBe('digid')
+
+			// THEN the KCC row reads Configured on the next page load.
+			await openIntegrations(page)
+			await expect(
+				connectionRow(page, byKey.kcc.title),
+				'the save asked integriq to refresh the row, and it now reads Configured',
+			).toContainText(STATUS_LABEL.configured, { timeout: 30_000 })
 			const kcc = (await integrationsByKey(api)).kcc
 			expect(kcc.status).toBe('configured')
-			expect(String(kcc.checkedAt || '')).not.toBe('')
+			expect(String(kcc.checkedAt || ''), 'a Configured row says when it was checked').not.toBe('')
 		} finally {
 			await api.post(settingsApi, {
 				headers: writeHeaders,
@@ -387,6 +510,7 @@ test.describe('Integrations', () => {
 		}
 	})
 
+	// @e2e admin-settings::add-integration-goes-to-integriq-not-to-a-form
 	test('sends Add integration to integriq instead of offering a form', async ({
 		page,
 	}) => {
@@ -449,6 +573,7 @@ test.describe('Integrations', () => {
 	 * where the router actually LANDED distinguishes "the guard turned this
 	 * account away" from "nothing rendered", which the count cannot.
 	 */
+	// @e2e admin-settings::a-regular-user-does-not-reach-the-page
 	test('is not reachable by a user who is not an admin', async ({
 		browser,
 		baseURL,
@@ -676,6 +801,8 @@ test.describe('Integrations', () => {
 		}
 	})
 
+	// @e2e admin-settings::a-mock-adapter-reads-simulated-and-says-the-word
+	// @e2e admin-settings::a-mock-adapter-still-reads-simulated
 	test('says plainly that a mock adapter is running', async ({ page }) => {
 		const byKey = await integrationsByKey(api)
 
@@ -695,10 +822,19 @@ test.describe('Integrations', () => {
 				name: titlePattern(byKey[key].title),
 			})
 			await expect(row).toBeVisible({ timeout: 30_000 })
+			await expect(row, `${key} reads Simulated`).toContainText(STATUS_LABEL.simulated)
 			// The reader must be able to see it WITHOUT opening a settings
 			// page: the row itself carries the sentence.
 			await expect(row).toContainText(/mock/i)
+			await expect(row).not.toContainText(STATUS_LABEL.configured)
 		}
+
+		// Berichtenbox has no mock by default any more: integriq sends the
+		// letters, and with no source named the row says so instead of
+		// simulating a delivery.
+		const berichtenbox = connectionRow(page, byKey.berichtenbox.title)
+		await expect(berichtenbox).toContainText(STATUS_LABEL.unconfigured)
+		await expect(berichtenbox).not.toContainText(STATUS_LABEL.simulated)
 	})
 
 	test('lists a missing required app', async () => {
