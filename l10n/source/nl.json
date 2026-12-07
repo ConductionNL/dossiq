@@ -234,9 +234,25 @@
             "%n dag",
             "%n dagen"
         ],
+        "_%n document assessed this way_::_%n documents assessed this way_": [
+            "%n document zo beoordeeld",
+            "%n documenten zo beoordeeld"
+        ],
+        "_%n document assessed._::_%n documents assessed._": [
+            "%n document beoordeeld.",
+            "%n documenten beoordeeld."
+        ],
         "_%n document to review in the batch \"%s\"._::_%n documents to review in the batch \"%s\"._": [
             "%n document te beoordelen in de partij \"%s\".",
             "%n documenten te beoordelen in de partij \"%s\"."
+        ],
+        "_%n document, in the order it is submitted_::_%n documents, in the order they are submitted_": [
+            "%n document, in de volgorde waarin het wordt ingediend",
+            "%n documenten, in de volgorde waarin ze worden ingediend"
+        ],
+        "_%n document_::_%n documents_": [
+            "%n document",
+            "%n documenten"
         ],
         "_%n draft_::_%n drafts_": [
             "%n concept",
@@ -245,6 +261,10 @@
         "_%n field mapped_::_%n fields mapped_": [
             "%n veld gekoppeld",
             "%n velden gekoppeld"
+        ],
+        "_%n field_::_%n fields_": [
+            "%n veld",
+            "%n velden"
         ],
         "_%n inspection_::_%n inspections_": [
             "%n inspectie",
@@ -270,9 +290,17 @@
             "%n meer in Mijn werk",
             "%n meer in Mijn werk"
         ],
+        "_%n more result. Narrow your terms to see it._::_%n more results. Narrow your terms to see them._": [
+            "Nog %n resultaat. Maak uw zoektermen nauwkeuriger om het te zien.",
+            "Nog %n resultaten. Maak uw zoektermen nauwkeuriger om ze te zien."
+        ],
         "_%n object_::_%n objects_": [
             "%n object",
             "%n objecten"
+        ],
+        "_%n open case looks like this one._::_%n open cases look like this one._": [
+            "%n openstaande zaak lijkt op deze.",
+            "%n openstaande zaken lijken op deze."
         ],
         "_%n open case on your name_::_%n open cases on your name_": [
             "%n open zaak op uw naam",
@@ -337,6 +365,10 @@
         "_Annual supervision plan: %n inspection across %s_::_Annual supervision plan: %n inspections across %s_": [
             "Jaarplan voor toezicht: %n inspectie over %s",
             "Jaarplan voor toezicht: %n inspecties over %s"
+        ],
+        "_Apply the rules to {count} document_::_Apply the rules to {count} documents_": [
+            "Regels toepassen op {count} document",
+            "Regels toepassen op {count} documenten"
         ],
         "_Average of %n evaluator, scores 0 to 10 per criterion_::_Average of %n evaluators, scores 0 to 10 per criterion_": [
             "Gemiddelde van %n beoordelaar, scores 0 tot 10 per criterium",
@@ -407,13 +439,29 @@
             "Besluit en publiceren wachten tot elke verplichte pagina is gezien: nog {pages} pagina in {documents}.",
             "Besluit en publiceren wachten tot elke verplichte pagina is gezien: nog {pages} pagina's in {documents}."
         ],
+        "_The decision is built from the %n assessed document._::_The decision is built from the %n assessed documents._": [
+            "Het besluit wordt opgebouwd uit het %n beoordeelde document.",
+            "Het besluit wordt opgebouwd uit de %n beoordeelde documenten."
+        ],
         "_The erasure did not finish. {count} record still holds this person._::_The erasure did not finish. {count} records still hold this person._": [
             "De verwijdering is niet voltooid. {count} record bevat deze persoon nog.",
             "De verwijdering is niet voltooid. {count} records bevatten deze persoon nog."
         ],
+        "_The parties get at least %n day to inspect the documents before the session._::_The parties get at least %n days to inspect the documents before the session._": [
+            "De partijen krijgen minstens %n dag om de stukken in te zien voor de zitting.",
+            "De partijen krijgen minstens %n dagen om de stukken in te zien voor de zitting."
+        ],
+        "_The rules marked {count} document._::_The rules marked {count} documents._": [
+            "De regels markeerden {count} document.",
+            "De regels markeerden {count} documenten."
+        ],
         "_The sample is drawn from the {count} document that is not relevant or not marked yet. Judging a sampled document does not change its marking._::_The sample is drawn from the {count} documents that are not relevant or not marked yet. Judging a sampled document does not change its marking._": [
             "De steekproef wordt getrokken uit het {count} document dat niet relevant of nog niet gemarkeerd is. Een document in de steekproef beoordelen verandert de markering niet.",
             "De steekproef wordt getrokken uit de {count} documenten die niet relevant of nog niet gemarkeerd zijn. Een document in de steekproef beoordelen verandert de markering niet."
+        ],
+        "_This case has one sub-case. Sharing this case lets the holder read it too._::_This case has %n sub-cases. Sharing this case lets the holder read them too._": [
+            "Deze zaak heeft één deelzaak. Wie deze zaak gedeeld krijgt, kan die ook lezen.",
+            "Deze zaak heeft %n deelzaken. Wie deze zaak gedeeld krijgt, kan die ook lezen."
         ],
         "_This case type allows a suspension of at most {max} day._::_This case type allows a suspension of at most {max} days._": [
             "Dit zaaktype staat een opschorting van maximaal {max} dag toe.",
@@ -487,6 +535,14 @@
             "{count} open taak",
             "{count} open taken"
         ],
+        "_{count} overturned by a reviewer_::_{count} overturned by a reviewer_": [
+            "{count} teruggedraaid door een beoordelaar",
+            "{count} teruggedraaid door een beoordelaar"
+        ],
+        "_{count} report in this group_::_{count} reports in this group_": [
+            "{count} melding in deze groep",
+            "{count} meldingen in deze groep"
+        ],
         "_{count} sub-case_::_{count} sub-cases_": [
             "{count} deelzaak",
             "{count} deelzaken"
@@ -522,6 +578,10 @@
         "_{done} of {total} phase done_::_{done} of {total} phases done_": [
             "{done} van {total} fase klaar",
             "{done} van {total} fasen klaar"
+        ],
+        "_{ground} · %n document_::_{ground} · %n documents_": [
+            "{ground} · %n document",
+            "{ground} · %n documenten"
         ],
         "_{hours} hour ago_::_{hours} hours ago_": [
             "{hours} uur geleden",

@@ -234,9 +234,25 @@
             "%n day",
             "%n days"
         ],
+        "_%n document assessed this way_::_%n documents assessed this way_": [
+            "%n document assessed this way",
+            "%n documents assessed this way"
+        ],
+        "_%n document assessed._::_%n documents assessed._": [
+            "%n document assessed.",
+            "%n documents assessed."
+        ],
         "_%n document to review in the batch \"%s\"._::_%n documents to review in the batch \"%s\"._": [
             "%n document to review in the batch \"%s\".",
             "%n documents to review in the batch \"%s\"."
+        ],
+        "_%n document, in the order it is submitted_::_%n documents, in the order they are submitted_": [
+            "%n document, in the order it is submitted",
+            "%n documents, in the order they are submitted"
+        ],
+        "_%n document_::_%n documents_": [
+            "%n document",
+            "%n documents"
         ],
         "_%n draft_::_%n drafts_": [
             "%n draft",
@@ -245,6 +261,10 @@
         "_%n field mapped_::_%n fields mapped_": [
             "%n field mapped",
             "%n fields mapped"
+        ],
+        "_%n field_::_%n fields_": [
+            "%n field",
+            "%n fields"
         ],
         "_%n inspection_::_%n inspections_": [
             "%n inspection",
@@ -270,9 +290,17 @@
             "%n more in My work",
             "%n more in My work"
         ],
+        "_%n more result. Narrow your terms to see it._::_%n more results. Narrow your terms to see them._": [
+            "%n more result. Narrow your terms to see it.",
+            "%n more results. Narrow your terms to see them."
+        ],
         "_%n object_::_%n objects_": [
             "%n object",
             "%n objects"
+        ],
+        "_%n open case looks like this one._::_%n open cases look like this one._": [
+            "%n open case looks like this one.",
+            "%n open cases look like this one."
         ],
         "_%n open case on your name_::_%n open cases on your name_": [
             "%n open case on your name",
@@ -337,6 +365,10 @@
         "_Annual supervision plan: %n inspection across %s_::_Annual supervision plan: %n inspections across %s_": [
             "Annual supervision plan: %n inspection across %s",
             "Annual supervision plan: %n inspections across %s"
+        ],
+        "_Apply the rules to {count} document_::_Apply the rules to {count} documents_": [
+            "Apply the rules to {count} document",
+            "Apply the rules to {count} documents"
         ],
         "_Average of %n evaluator, scores 0 to 10 per criterion_::_Average of %n evaluators, scores 0 to 10 per criterion_": [
             "Average of %n evaluator, scores 0 to 10 per criterion",
@@ -407,13 +439,29 @@
             "The decision and the publication wait until every required page is seen: {pages} page in {documents} to go.",
             "The decision and the publication wait until every required page is seen: {pages} pages in {documents} to go."
         ],
+        "_The decision is built from the %n assessed document._::_The decision is built from the %n assessed documents._": [
+            "The decision is built from the %n assessed document.",
+            "The decision is built from the %n assessed documents."
+        ],
         "_The erasure did not finish. {count} record still holds this person._::_The erasure did not finish. {count} records still hold this person._": [
             "The erasure did not finish. {count} record still holds this person.",
             "The erasure did not finish. {count} records still hold this person."
         ],
+        "_The parties get at least %n day to inspect the documents before the session._::_The parties get at least %n days to inspect the documents before the session._": [
+            "The parties get at least %n day to inspect the documents before the session.",
+            "The parties get at least %n days to inspect the documents before the session."
+        ],
+        "_The rules marked {count} document._::_The rules marked {count} documents._": [
+            "The rules marked {count} document.",
+            "The rules marked {count} documents."
+        ],
         "_The sample is drawn from the {count} document that is not relevant or not marked yet. Judging a sampled document does not change its marking._::_The sample is drawn from the {count} documents that are not relevant or not marked yet. Judging a sampled document does not change its marking._": [
             "The sample is drawn from the {count} document that is not relevant or not marked yet. Judging a sampled document does not change its marking.",
             "The sample is drawn from the {count} documents that are not relevant or not marked yet. Judging a sampled document does not change its marking."
+        ],
+        "_This case has one sub-case. Sharing this case lets the holder read it too._::_This case has %n sub-cases. Sharing this case lets the holder read them too._": [
+            "This case has one sub-case. Sharing this case lets the holder read it too.",
+            "This case has %n sub-cases. Sharing this case lets the holder read them too."
         ],
         "_This case type allows a suspension of at most {max} day._::_This case type allows a suspension of at most {max} days._": [
             "This case type allows a suspension of at most {max} day.",
@@ -487,6 +535,14 @@
             "{count} open task",
             "{count} open tasks"
         ],
+        "_{count} overturned by a reviewer_::_{count} overturned by a reviewer_": [
+            "{count} overturned by a reviewer",
+            "{count} overturned by a reviewer"
+        ],
+        "_{count} report in this group_::_{count} reports in this group_": [
+            "{count} report in this group",
+            "{count} reports in this group"
+        ],
         "_{count} sub-case_::_{count} sub-cases_": [
             "{count} sub-case",
             "{count} sub-cases"
@@ -522,6 +578,10 @@
         "_{done} of {total} phase done_::_{done} of {total} phases done_": [
             "{done} of {total} phase done",
             "{done} of {total} phases done"
+        ],
+        "_{ground} · %n document_::_{ground} · %n documents_": [
+            "{ground} · %n document",
+            "{ground} · %n documents"
         ],
         "_{hours} hour ago_::_{hours} hours ago_": [
             "{hours} hour ago",
