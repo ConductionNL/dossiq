@@ -109,6 +109,7 @@ interface ChannelIntakeObjectServiceStub {
  * @uses \OCA\Dossiq\Service\Intake\MessageFacts
  * @uses \OCA\Dossiq\Service\CommunicationChannel
  * @uses \OCA\Dossiq\Listener\Support\EventGetters
+ * @uses \OCA\Dossiq\Service\Intake\RoutedFilesFiling
  * @uses \OCA\Dossiq\Service\Intake\RoutedMessage
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
