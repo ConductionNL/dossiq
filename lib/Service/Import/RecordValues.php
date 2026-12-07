@@ -80,9 +80,14 @@ class RecordValues {
 	 * @param array<string, mixed> $property The `{definition, name}` the field answers.
 	 * @param mixed                $value    The shaped value.
 	 *
-	 * @return array{propertyDefinition: string, name: string, value: string}
+	 * A field that names no definition answers by name alone, as the case
+	 * type's overview sections read it: the entry then carries no
+	 * `propertyDefinition`, which the case schema holds as a uuid.
+	 *
+	 * @return array{propertyDefinition?: string, name: string, value: string}
 	 *
 	 * @spec openspec/specs/case-record-import/spec.md#requirement-a-declaration-reads-nested-typed-source-values-and-answers-the-case-types-fields-req-cri-005
+	 * @spec openspec/changes/complaint-patterns-read-complaint-cases/tasks.md#task-2.1
 	 */
 	public function answer(array $property, mixed $value): array {
 		$text = (string)json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
@@ -95,10 +100,15 @@ class RecordValues {
 			$text = (string)$value;
 		}
 
-		return [
-			'propertyDefinition' => (string)($property['definition'] ?? ''),
+		$answer = [
+			'propertyDefinition' => trim((string)($property['definition'] ?? '')),
 			'name' => (string)($property['name'] ?? ''),
 			'value' => $text,
 		];
+		if ($answer['propertyDefinition'] === '') {
+			unset($answer['propertyDefinition']);
+		}
+
+		return $answer;
 	}//end answer()
 }//end class

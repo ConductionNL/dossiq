@@ -79,11 +79,22 @@ class RecordImportStore {
 	 */
 	public function sources(object $objectService, array $import): ?array {
 		try {
-			return $this->listAll(
+			$records = $this->listAll(
 				objectService: $objectService,
 				register: (string)($import['sourceRegister'] ?? ''),
 				schema: (string)($import['sourceSchema'] ?? ''),
 				filters: []
+			);
+
+			return (new RecordLookups())->resolved(
+				import: $import,
+				records: $records,
+				list: fn (string $register, string $schema): array => $this->listAll(
+					objectService: $objectService,
+					register: $register,
+					schema: $schema,
+					filters: []
+				)
 			);
 		} catch (Throwable $e) {
 			$this->logger->error(
