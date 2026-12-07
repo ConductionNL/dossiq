@@ -30,7 +30,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/handler-public-name/specs/portal-contribution/spec.md
+ * @spec openspec/changes/archive/2026-12-07-handler-public-name/specs/portal-contribution/spec.md
  */
 
 declare(strict_types=1);
@@ -54,7 +54,7 @@ use Override;
  *
  * @implements IEventListener<Event>
  *
- * @spec openspec/changes/handler-public-name/specs/portal-contribution/spec.md
+ * @spec openspec/changes/archive/2026-12-07-handler-public-name/specs/portal-contribution/spec.md
  */
 class HandlerPublicNameListener implements IEventListener {
 	/**
@@ -90,7 +90,7 @@ class HandlerPublicNameListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/handler-public-name/specs/portal-contribution/spec.md
+	 * @spec openspec/changes/archive/2026-12-07-handler-public-name/specs/portal-contribution/spec.md
 	 */
 	#[Override]
 	public function handle(Event $event): void {
