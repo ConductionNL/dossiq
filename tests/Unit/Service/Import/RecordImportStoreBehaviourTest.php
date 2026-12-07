@@ -136,17 +136,22 @@ class RecordImportStoreBehaviourTest extends TestCase {
 			'sourceRegister' => 'dossiq',
 			'sourceSchema' => 'complaint',
 			'fields' => [
-				['to' => 'properties', 'from' => 'category', 'lookup' => ['schema' => 'complaintCategory', 'field' => 'name'], 'property' => ['name' => 'klachtCategorie']],
+				[
+					'to' => 'properties',
+					'from' => 'category',
+					'lookup' => ['schema' => 'complaintCategory', 'field' => 'name'],
+					'property' => ['name' => 'klachtCategorie'],
+				],
 				['to' => 'title', 'from' => 'subject'],
 			],
 		];
 
 		$records = $this->store()->sources(objectService: $register, import: $import);
 
-		self::assertSame('Bejegening', $records[0]['category']);
-		self::assertNull($records[1]['category'], 'a reference to nothing leaves no value, not a bare uuid');
-		self::assertArrayNotHasKey('category', $records[2]);
-		self::assertSame('A', $records[0]['subject']);
+		self::assertSame(expected: 'Bejegening', actual: $records[0]['category']);
+		self::assertNull(actual: $records[1]['category'], message: 'a reference to nothing leaves no value, not a bare uuid');
+		self::assertArrayNotHasKey(key: 'category', array: $records[2]);
+		self::assertSame(expected: 'A', actual: $records[0]['subject']);
 	}//end testADeclaredLookupReplacesTheReferenceByTheNamedField()
 
 	/**
@@ -167,7 +172,7 @@ class RecordImportStoreBehaviourTest extends TestCase {
 			'fields' => [['to' => 'properties', 'from' => 'category', 'lookup' => ['schema' => 'complaintCategory']]],
 		];
 
-		self::assertNull($this->store()->sources(objectService: $register, import: $import));
+		self::assertNull(actual: $this->store()->sources(objectService: $register, import: $import));
 	}//end testAnUnreadableLookupMakesTheSourcesUnreadable()
 
 	/**

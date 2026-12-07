@@ -25,9 +25,3 @@ whose status is not declared SHALL take `statuses["*"]` when declared, and is re
 - **GIVEN** the Woo declaration
 - **WHEN** a record is mapped
 - **THEN** every value SHALL land as it did before this change
-
-#### Scenario: A legacy complaint carries its department and category name onto its case
-@e2e exclude the carry-over runs from occ and on upgrade; covered by tests/Unit/Service/Import/RecordImportStoreBehaviourTest.php and RecordValuesTest.php
-- **GIVEN** the complaint case type's `klachten` declaration and a legacy complaint with `involvedDepartment` "Burgerzaken" and a `category` referring to the complaint category "Bejegening"
-- **WHEN** the complaint is imported
-- **THEN** its case SHALL answer `afdeling` "Burgerzaken" and `klachtCategorie` "Bejegening", by name
