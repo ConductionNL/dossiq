@@ -24,6 +24,7 @@ use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Portal\CaseResidentThread;
 use OCP\IUser;
+use OCP\IUserManager;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -134,9 +135,45 @@ class CaseResidentThreadTest extends TestCase {
 		$reader = $this->createMock(originalClassName: IUser::class);
 		$session->expects($this->any())->method(constraint: 'getUser')->willReturnOnConsecutiveCalls(null, $reader);
 
-		$thread = new CaseResidentThread(settingsService: $settings, caseAccessGuard: $guard, userSession: $session, logger: new NullLogger());
+		$thread = new CaseResidentThread(settingsService: $settings, caseAccessGuard: $guard, userSession: $session, logger: new NullLogger(), userManager: $this->createMock(originalClassName: IUserManager::class));
 
 		$this->assertNull(actual: $thread->forReader(caseId: 'case-1'));
 		$this->assertNull(actual: $thread->forReader(caseId: 'case-1'));
 	}//end testACallerWhoMayNotReadTheCaseGetsNoThread()
+	/**
+	 * An outgoing entry names its writer: the employee by display name, a portal message the organisation sent by
+	 * the sender name it stores (board DqCaseContact read "gemeente-zuiddrecht"), an unknown id as stored; an
+	 * incoming entry is left alone.
+	 *
+	 * @return void
+	 */
+	public function testAnOutgoingEntryNamesItsWriter(): void {
+		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users->method('getDisplayName')->willReturnCallback(
+			static fn (string $uid): ?string => ($uid === 'pieter' ? 'Pieter Jansen' : null)
+		);
+		$thread = new CaseResidentThread(
+			settingsService: $this->createMock(originalClassName: SettingsServiceInterface::class),
+			caseAccessGuard: $this->createMock(originalClassName: CaseAccessQuestionInterface::class),
+			userSession: $this->createMock(originalClassName: IUserSession::class),
+			logger: new NullLogger(),
+			userManager: $users,
+		);
+
+		$employee = $thread->withAuthorName(entry: ['direction' => 'outbound', 'kccEmployeeId' => 'pieter']);
+		$this->assertSame(expected: 'Pieter Jansen', actual: $employee['authorName']);
+
+		$organisation = $thread->withAuthorName(
+			entry: CaseResidentThread::asMoment(
+				message: ['direction' => 'handler_to_citizen', 'senderRef' => 'gemeente-zuiddrecht', 'senderName' => 'Gemeente Zuiddrecht']
+			)
+		);
+		$this->assertSame(expected: 'Gemeente Zuiddrecht', actual: $organisation['authorName']);
+
+		$unknown = $thread->withAuthorName(entry: ['direction' => 'outbound', 'kccEmployeeId' => 'left.user']);
+		$this->assertSame(expected: 'left.user', actual: $unknown['authorName']);
+
+		$incoming = $thread->withAuthorName(entry: ['direction' => 'inbound', 'callerIdentification' => 'Sanne de Vries']);
+		$this->assertArrayNotHasKey(key: 'authorName', array: $incoming);
+	}//end testAnOutgoingEntryNamesItsWriter()
 }//end class
