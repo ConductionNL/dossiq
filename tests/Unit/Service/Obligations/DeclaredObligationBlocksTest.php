@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-type-advice-types/tasks.md
+ * @spec openspec/changes/archive/2026-12-07-case-type-advice-types/tasks.md
  */
 
 declare(strict_types=1);
@@ -45,7 +45,7 @@ use RuntimeException;
  * an open mandatory Brandveiligheid advice to Besluitvorming: the obligation
  * was placed without `blocks`, so it could only withhold the closing statuses.
  *
- * @spec openspec/changes/case-type-advice-types/tasks.md
+ * @spec openspec/changes/archive/2026-12-07-case-type-advice-types/tasks.md
  */
 class DeclaredObligationBlocksTest extends TestCase {
 	use MakesCaseDateNormaliser;
@@ -80,7 +80,7 @@ class DeclaredObligationBlocksTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-type-advice-types/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-case-type-advice-types/tasks.md
 	 */
 	public function testTheDeclaredKindGivesItsBlocks(): void {
 		$blocks = $this->blocksOver(
@@ -98,7 +98,7 @@ class DeclaredObligationBlocksTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-type-advice-types/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-case-type-advice-types/tasks.md
 	 */
 	public function testAnUndeclaredKindGivesNothing(): void {
 		$blocks = $this->blocksOver(
@@ -114,7 +114,7 @@ class DeclaredObligationBlocksTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-type-advice-types/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-case-type-advice-types/tasks.md
 	 */
 	public function testAnUnreadableCaseTypeGivesNothing(): void {
 		$caseTypes = $this->createMock(originalClassName: PauseReasonReaderInterface::class);
@@ -133,7 +133,7 @@ class DeclaredObligationBlocksTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-type-advice-types/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-case-type-advice-types/tasks.md
 	 */
 	public function testTheAdviceObligationCarriesTheDeclaredBlocks(): void {
 		$placed = $this->placedFor(

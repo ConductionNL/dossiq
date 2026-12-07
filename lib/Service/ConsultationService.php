@@ -362,7 +362,7 @@ class ConsultationService implements ConsultationServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-consultation-management/tasks.md#TASK-CN-02
 	 * @spec openspec/changes/advice-onto-task/tasks.md
-	 * @spec openspec/changes/case-type-advice-types/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-case-type-advice-types/tasks.md
 	 */
 	public function submitResponse(string $consultationId, array $response): array {
 		$advies = $this->rules->adviceOf(response: $response);
@@ -558,7 +558,7 @@ class ConsultationService implements ConsultationServiceInterface {
 	 * @return void
 	 *
 	 * @spec openspec/specs/consultation-management/spec.md
-	 * @spec openspec/changes/case-type-advice-types/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-case-type-advice-types/tasks.md
 	 */
 	private function placeAdviceObligation(string $consultationId, array $data): void {
 		$obligation = $this->rules->mirroringObligation(consultationId: $consultationId, data: $data);

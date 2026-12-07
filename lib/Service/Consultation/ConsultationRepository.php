@@ -93,7 +93,7 @@ class ConsultationRepository {
 	 *
 	 * @return array<int, string> Status ids, or the token `closing`.
 	 *
-	 * @spec openspec/changes/case-type-advice-types/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-case-type-advice-types/tasks.md
 	 */
 	public function declaredObligationBlocks(string $caseId, string $kind): array {
 		return ($this->declaredBlocks?->forCase(caseId: $caseId, kind: $kind) ?? []);

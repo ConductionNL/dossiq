@@ -46,7 +46,7 @@ interface MandatoryAdviceRequestsInterface {
 	 *
 	 * @return array<int, string> The advice types placed now; a type already on the case is not placed again.
 	 *
-	 * @spec openspec/changes/case-type-advice-types/specs/consultation-management/spec.md
+	 * @spec openspec/specs/consultation-management/spec.md
 	 */
 	public function placeFor(string $caseId, string $caseTypeId, DateTimeImmutable $today): array;
 }//end interface

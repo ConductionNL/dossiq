@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-type-advice-types/tasks.md
+ * @spec openspec/changes/archive/2026-12-07-case-type-advice-types/tasks.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use Throwable;
  * "Mandatory consultation blocks case completion"; found by the live pass of
  * case-type-advice-types 4.1).
  *
- * @spec openspec/changes/case-type-advice-types/tasks.md
+ * @spec openspec/changes/archive/2026-12-07-case-type-advice-types/tasks.md
  */
 class DeclaredObligationBlocks {
 	/**
@@ -65,7 +65,7 @@ class DeclaredObligationBlocks {
 	 *
 	 * @return array<int, string> Status ids, or the token `closing`.
 	 *
-	 * @spec openspec/changes/case-type-advice-types/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-case-type-advice-types/tasks.md
 	 */
 	public function forCase(string $caseId, string $kind): array {
 		if (trim($caseId) === '' || trim($kind) === '') {
