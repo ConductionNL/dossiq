@@ -100,6 +100,138 @@
         "SLA Target: {days}d": "Obiettivo SLA: {days}g",
         "unknown": "sconosciuto",
         "weeks": "settimane",
-        "Withdrawn": "Ritirato"
+        "Withdrawn": "Ritirato",
+        "_%1$s (%n complaint, from %2$s to %n)_::_%1$s (%n complaints, from %2$s to %n)_": [
+            "%1$s (%n reclamo, dal %2$s al %n)",
+            "%1$s (%n reclami, dal %2$s al %n)"
+        ],
+        "_%n advice request is past the date it was asked for._::_%n advice requests are past the date they were asked for._": [
+            "%n richiesta di parere ha superato la data per cui era stata chiesta.",
+            "%n richieste di parere hanno superato la data per cui erano state chieste."
+        ],
+        "_%n as substitute_::_%n as substitute_": [
+            "%n come sostituto",
+            "%n come sostituto"
+        ],
+        "_%n at %s_::_%n at %s_": [
+            "%n alle %s",
+            "%n alle %s"
+        ],
+        "_%n case %s_::_%n cases %s_": [
+            "%n caso %s",
+            "%n casi %s"
+        ],
+        "_%n case closed %s_::_%n cases closed %s_": [
+            "%n caso chiuso %s",
+            "%n casi chiusi %s"
+        ],
+        "_%n case per month_::_%n cases per month_": [
+            "%n caso al mese",
+            "%n casi al mese"
+        ],
+        "_%n case, day %1$s of %2$s_::_%n cases, the longest at day %1$s of %2$s_": [
+            "%n caso, giorno %1$s di %2$s",
+            "%n casi, il più lungo al giorno %1$s di %2$s"
+        ],
+        "_%n case, day %s_::_%n cases, the longest at day %s_": [
+            "%n caso, giorno %s",
+            "%n casi, il più lungo al giorno %s"
+        ],
+        "_%n category rose by more than half in the %s_::_%n categories rose by more than half in the %s_": [
+            "%n categoria è aumentata di oltre la metà nel %s",
+            "%n categorie sono aumentate di oltre la metà nel %s"
+        ],
+        "_%n day late_::_%n days late_": [
+            "%n giorno di ritardo",
+            "%n giorni di ritardo"
+        ],
+        "_%n day left_::_%n days left_": [
+            "%n giorno rimasto",
+            "%n giorni rimasti"
+        ],
+        "_%n day remaining_::_%n days remaining_": [
+            "%n giorno rimanente",
+            "%n giorni rimanenti"
+        ],
+        "_%n day_::_%n days_": [
+            "%n giorno",
+            "%n giorni"
+        ],
+        "_%n document to review in the batch \"%s\"._::_%n documents to review in the batch \"%s\"._": [
+            "%n documento da esaminare nel lotto «%s».",
+            "%n documenti da esaminare nel lotto «%s»."
+        ],
+        "_%n inspection_::_%n inspections_": [
+            "%n ispezione",
+            "%n ispezioni"
+        ],
+        "_%n inspector_::_%n inspectors_": [
+            "%n ispettore",
+            "%n ispettori"
+        ],
+        "_%n month_::_%n months_": [
+            "%n mese",
+            "%n mesi"
+        ],
+        "_%n object_::_%n objects_": [
+            "%n oggetto",
+            "%n oggetti"
+        ],
+        "_%n open case on your name_::_%n open cases on your name_": [
+            "%n caso aperto a suo nome",
+            "%n casi aperti a suo nome"
+        ],
+        "_%n open task_::_%n open tasks_": [
+            "%n attività aperta",
+            "%n attività aperte"
+        ],
+        "_%n property_::_%n properties_": [
+            "%n proprietà",
+            "%n proprietà"
+        ],
+        "_%n report in this group_::_%n reports in this group_": [
+            "%n rapporto in questo gruppo",
+            "%n rapporti in questo gruppo"
+        ],
+        "_%n user %s_::_%n users %s_": [
+            "%n utente %s",
+            "%n utenti %s"
+        ],
+        "_%n user_::_%n users_": [
+            "%n utente",
+            "%n utenti"
+        ],
+        "_%n week_::_%n weeks_": [
+            "%n settimana",
+            "%n settimane"
+        ],
+        "_%n year_::_%n years_": [
+            "%n anno",
+            "%n anni"
+        ],
+        "_%s, %n day overdue_::_%s, %n days overdue_": [
+            "%s, %n giorno di ritardo",
+            "%s, %n giorni di ritardo"
+        ],
+        "_%s, deadline in %n day_::_%s, deadline in %n days_": [
+            "%s, scadenza tra %n giorno",
+            "%s, scadenza tra %n giorni"
+        ],
+        "_Annual supervision plan: %n inspection across %s_::_Annual supervision plan: %n inspections across %s_": [
+            "Piano di vigilanza annuale: %n ispezione su %s",
+            "Piano di vigilanza annuale: %n ispezioni su %s"
+        ],
+        "_Link to %n document_::_Link to %n documents_": [
+            "Link a %n documento",
+            "Link a %n documenti"
+        ],
+        "_Recall sample of %n document_::_Recall sample of %n documents_": [
+            "Campione di controllo di %n documento",
+            "Campione di controllo di %n documenti"
+        ],
+        "_This case type names a change nobody recognises as a reason to mark a case unread: %s. Nothing watches it, so the case type behaves as if it had named nothing._::_This case type names %n changes nobody recognises as a reason to mark a case unread: %s. Nothing watches them, so the case type behaves as if it had named nothing._": [
+            "Questo tipo di caso indica una modifica che nessuno riconosce come motivo per segnare un caso come non letto: %s. Nulla la osserva, quindi il tipo di caso si comporta come se non avesse indicato nulla.",
+            "Questo tipo di caso indica %n modifiche che nessuno riconosce come motivo per segnare un caso come non letto: %s. Nulla le osserva, quindi il tipo di caso si comporta come se non avesse indicato nulla."
+        ]
     }
 }
