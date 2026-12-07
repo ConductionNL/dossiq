@@ -49,7 +49,7 @@ import { loadState } from '@nextcloud/initial-state'
  * grants `admin` every schema; the list matches
  * `RolePermissions::ROLE_PERMISSIONS`.
  */
-export const ROLE_PERMISSIONS = ['privacy', 'sociaal-domein']
+export const ROLE_PERMISSIONS = ['privacy', 'sociaal-domein', 'fg']
 
 /**
  * The permission strings the current account holds.
@@ -69,7 +69,7 @@ export const ROLE_PERMISSIONS = ['privacy', 'sociaal-domein']
  * for, which keeps the list non-empty for the accounts that hold nothing else.
  *
  * `admin` matches the backend `TenantService::isPlatformAdmin()` check. The
- * role permissions (`privacy`, `sociaal-domein`) come from the server's
+ * role permissions (`privacy`, `sociaal-domein`, `fg`) come from the server's
  * `role_permissions` initial state (RolePermissions.php), which reads the
  * user's groups; they hide pages and tabs whose records OpenRegister would
  * refuse this user.

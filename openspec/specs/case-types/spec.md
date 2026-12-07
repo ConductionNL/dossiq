@@ -1942,6 +1942,12 @@ period in words.
 - **THEN** Statuses reads "Volgorde, kleur en wat de aanvrager ziet" under its title with "Status toevoegen", and a
   result kept ten years reads "10 jaar"
 
+#### Scenario: Role types read as the board
+
+- **GIVEN** the Statuses tab of a case type with a role type "Aanvrager" whose generic role is `initiator`
+- **THEN** Roltypen draws "Aanvrager" in bold text (not a link) and its generic role as the plain word "Initiator"
+  (not a pill), and clicking the row still opens the role type
+
 ### Requirement: The blueprint reads as a summary card
 
 The case type blueprint SHALL render as a titled card that states the number of statuses with how many are final, the

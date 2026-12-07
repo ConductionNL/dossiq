@@ -28,6 +28,8 @@
         "%1$s, extendable once by %2$s": "%1$s, eenmaal te verlengen met %2$s",
         "%1$s: %2$s complaints, %3$s days on average, %4$s %% well-founded": "%1$s: %2$s klachten, gemiddeld %3$s dagen, %4$s %% gegrond",
         "%1$s: consent present, valid until %2$s.": "%1$s: toestemming aanwezig, geldig tot %2$s.",
+        "%n case type": "%n zaaktype",
+        "%n case types": "%n zaaktypen",
         "%n day late": "%n dag te laat",
         "%n day left": "nog %n dag",
         "%n days late": "%n dagen te laat",
@@ -77,6 +79,10 @@
         "_%n case per month_::_%n cases per month_": [
             "%n zaak per maand",
             "%n zaken per maand"
+        ],
+        "_%n case type_::_%n case types_": [
+            "%n zaaktype",
+            "%n zaaktypen"
         ],
         "_%n case, day %1$s of %2$s_::_%n cases, the longest at day %1$s of %2$s_": [
             "%n zaak, dag %1$s van %2$s",
@@ -170,6 +176,10 @@
             "Jaarplan voor toezicht: %n inspectie over %s",
             "Jaarplan voor toezicht: %n inspecties over %s"
         ],
+        "_lead time %n working day_::_lead time %n working days_": [
+            "doorlooptijd %n werkdag",
+            "doorlooptijd %n werkdagen"
+        ],
         "_Link to %n document_::_Link to %n documents_": [
             "Link naar %n document",
             "Link naar %n documenten"
@@ -181,6 +191,10 @@
         "_This case type names a change nobody recognises as a reason to mark a case unread: %s. Nothing watches it, so the case type behaves as if it had named nothing._::_This case type names %n changes nobody recognises as a reason to mark a case unread: %s. Nothing watches them, so the case type behaves as if it had named nothing._": [
             "Dit zaaktype noemt een wijziging die niemand herkent als reden om een zaak ongelezen te maken: %s. Niets let erop, dus het zaaktype gedraagt zich alsof het niets noemde.",
             "Dit zaaktype noemt %n wijzigingen die niemand herkent als reden om een zaak ongelezen te maken: %s. Niets let erop, dus het zaaktype gedraagt zich alsof het niets noemde."
+        ],
+        "_used by %n case type_::_used by %n case types_": [
+            "gebruikt door %n zaaktype",
+            "gebruikt door %n zaaktypen"
         ],
         "A BAG nummeraanduiding ID is required when the location source is \"bag\".": "Een BAG-nummeraanduiding-ID is verplicht wanneer de locatiebron \"bag\" is.",
         "A batch can be taken by custodian, source system, the rule that marked its documents, or a list of documents.": "Kies de documenten van een partij op persoon, bronsysteem, de regel die ze markeerde, of uit een lijst.",
@@ -699,6 +713,7 @@
         "Resolve this first, then delete the case.": "Los dat eerst op en verwijder de zaak daarna.",
         "Result": "Resultaat",
         "retain": "bewaren",
+        "Reusable": "Herbruikbaar",
         "Review the batch \"%s\"": "Beoordeel de partij \"%s\"",
         "Revoking refused by OpenRegister:": "Intrekken geweigerd door OpenRegister:",
         "Risk profile": "Risicoprofiel",
@@ -950,6 +965,8 @@
         "Up to %s": "Tot %s",
         "Updated by %s": "Bijgewerkt door %s",
         "us": "ons",
+        "used by %1$s": "gebruikt door %1$s",
+        "used by %1$s and %2$s": "gebruikt door %1$s en %2$s",
         "Used this period: %1$s of %2$s.": "Gebruikt in deze periode: %1$s van %2$s.",
         "Waiting for you": "Wacht op u",
         "Waiting for your signature": "Wacht op jouw akkoord",

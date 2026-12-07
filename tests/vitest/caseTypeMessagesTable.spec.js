@@ -45,8 +45,9 @@ describe('Messages to the applicant (DqCaseType)', () => {
 		;[...MESSAGE_MOMENTS, ...MESSAGE_CHANNELS].forEach((option) => expect(nl[option.label]).toBeTruthy())
 	})
 
-	it('says what an opted-out applicant still receives', () => {
-		expect(nl[messages.content.footnote]).toBe('Heeft iemand zich afgemeld voor berichten, dan krijgt die alleen nog wat de wet verplicht. Elke e-mail heeft een afmeldlink.')
+	it('says what an opted-out applicant still receives, and that a failed send still creates the case', () => {
+		// case-type-phases-tab-cards: the board's second note joins the first, a record list draws one toned footnote.
+		expect(nl[messages.content.footnote]).toBe('Heeft iemand zich afgemeld voor berichten, dan krijgt die alleen nog wat de wet verplicht. Elke e-mail heeft een afmeldlink. Lukt verzenden niet, dan wordt de zaak toch aangemaakt en gaat het bericht opnieuw. Tot het lukt, of tot iemand op de zaak vastlegt dat het anders is gebeurd (per brief bijvoorbeeld), staat de plicht op de zaak als niet gehaald, niet alleen in het logboek.')
 	})
 
 	it('is drawn as the board\'s data table, the opt-out note in an info box', () => {
