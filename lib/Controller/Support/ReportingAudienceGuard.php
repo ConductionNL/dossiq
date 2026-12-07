@@ -63,7 +63,7 @@ trait ReportingAudienceGuard {
 	 *
 	 * @spec openspec/specs/process-mining-bottlenecks/spec.md#requirement-report-endpoint-authorization
 	 */
-	private function refuseOutsideProcessAnalysisAudience(IUserSession $userSession, ReportingAudienceInterface $audience): ?JSONResponse {
+	private function ensureInProcessAnalysisAudience(IUserSession $userSession, ReportingAudienceInterface $audience): ?JSONResponse {
 		$user = $userSession->getUser();
 		if ($user === null) {
 			return new JSONResponse(['message' => 'Not authenticated'], Http::STATUS_FORBIDDEN);
@@ -74,5 +74,5 @@ trait ReportingAudienceGuard {
 		}
 
 		return null;
-	}//end refuseOutsideProcessAnalysisAudience()
+	}//end ensureInProcessAnalysisAudience()
 }
