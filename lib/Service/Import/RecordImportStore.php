@@ -396,7 +396,7 @@ class RecordImportStore {
 	 *
 	 * @return array<string, mixed>|null The version in use, or null when there is none.
 	 *
-	 * @spec openspec/changes/woo-five-steps/specs/case-type-version-chain/spec.md#requirement-the-woo-request-case-type-has-a-second-version-with-five-steps
+	 * @spec openspec/specs/case-type-version-chain/spec.md#requirement-the-woo-request-case-type-has-a-second-version-with-five-steps
 	 */
 	private function versionInUse(array $rows): ?array {
 		$current = array_values(

@@ -11,8 +11,8 @@
  * a notice code the dialog has no sentence for; and a search refused
  * locally before anything is asked.
  *
- * @spec openspec/changes/woo-requests-gather-documents-from-sources/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
- * @spec openspec/changes/woo-requests-gather-documents-from-sources/specs/woo-case-type/spec.md#requirement-picked-results-become-documents-on-the-case-req-woo-013
+ * @spec openspec/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
+ * @spec openspec/specs/woo-case-type/spec.md#requirement-picked-results-become-documents-on-the-case-req-woo-013
  */
 
 import { flushPromises, mount } from '@vue/test-utils'

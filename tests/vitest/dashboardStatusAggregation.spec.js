@@ -13,7 +13,7 @@
  * alias to return the English source string so output is deterministically
  * assertable.
  *
- * @spec openspec/changes/retrofit-2026-05-24-dashboard/tasks.md
+ * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-dashboard/tasks.md
  */
 
 import { describe, expect, it } from 'vitest'

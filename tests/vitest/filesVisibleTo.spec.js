@@ -7,7 +7,7 @@
  * the case, unless the document carries an access exception, which then
  * names its people and groups.
  *
- * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md
+ * @spec openspec/specs/document-access-exception/spec.md
  */
 import fs from 'node:fs'
 import path from 'node:path'

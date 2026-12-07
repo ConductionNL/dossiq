@@ -49,7 +49,7 @@ interface ProgrammeConsumerInterface {
 	 *
 	 * @return array{handedOff: bool, reason: string} The outcome.
 	 *
-	 * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-closing-case-asks-pipelinq-for-the-satisfaction-survey-and-holds-no-survey-engine-req-plq-07
+	 * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-closing-case-asks-pipelinq-for-the-satisfaction-survey-and-holds-no-survey-engine-req-plq-07
 	 */
 	public function caseCompleted(array $case, array $party = []): array;
 
@@ -64,7 +64,7 @@ interface ProgrammeConsumerInterface {
 	 * @return array{linked: bool, reason: string} The outcome, with the
 	 *   refusal naming the programme that already holds the case.
 	 *
-	 * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-case-hangs-under-a-programme-by-reference-and-the-progress-figure-names-its-mode-req-plq-08
+	 * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-case-hangs-under-a-programme-by-reference-and-the-progress-figure-names-its-mode-req-plq-08
 	 */
 	public function linkCase(string $programmeId, string $caseId, string $title = ''): array;
 
@@ -80,7 +80,7 @@ interface ProgrammeConsumerInterface {
 	 *   The programme and its figure; `programme` null with `available` true is
 	 *   a case under no programme.
 	 *
-	 * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-case-hangs-under-a-programme-by-reference-and-the-progress-figure-names-its-mode-req-plq-08
+	 * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-case-hangs-under-a-programme-by-reference-and-the-progress-figure-names-its-mode-req-plq-08
 	 */
 	public function programmeOf(string $caseId): array;
 
@@ -91,7 +91,7 @@ interface ProgrammeConsumerInterface {
 	 *   `available` false means pipelinq did not answer, which is not the same
 	 *   as an instance that has no programmes.
 	 *
-	 * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-case-hangs-under-a-programme-by-reference-and-the-progress-figure-names-its-mode-req-plq-08
+	 * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-case-hangs-under-a-programme-by-reference-and-the-progress-figure-names-its-mode-req-plq-08
 	 */
 	public function programmes(): array;
 }//end interface

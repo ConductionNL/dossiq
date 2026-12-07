@@ -31,7 +31,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\Dossiq\Service\Grant\GrantRegisterExporter
  *
- * @spec openspec/changes/subsidieverlening-keten/tasks.md#TASK-SUB-39
+ * @spec openspec/changes/archive/2026-06-13-subsidieverlening-keten/tasks.md#TASK-SUB-39
  */
 class GrantRegisterExporterTest extends TestCase {
 

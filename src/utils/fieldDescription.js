@@ -5,7 +5,7 @@
  * A case type field (propertyDefinition) described in words for the Velden
  * table: the kind of answer it holds and how it is filled in.
  *
- * @spec openspec/changes/case-type-fields-columns/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 
 import { translatePlural as n, translate as t } from '@nextcloud/l10n'

@@ -28,7 +28,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/refusals-carry-a-status/specs/quality-gates/spec.md
+ * @spec openspec/specs/quality-gates/spec.md
  */
 
 declare(strict_types=1);
@@ -131,7 +131,7 @@ class RefusalCarriesAStatusTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/refusals-carry-a-status/specs/quality-gates/spec.md
+	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function testARefusedTransitionAnswers409AndNamesTheRule(): void {
 		$engine = $this->createMock(originalClassName: GuardedMove::class);
@@ -157,7 +157,7 @@ class RefusalCarriesAStatusTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/refusals-carry-a-status/specs/quality-gates/spec.md
+	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function testAnAllowedTransitionAnswers200(): void {
 		$engine = $this->createMock(originalClassName: GuardedMove::class);
@@ -178,7 +178,7 @@ class RefusalCarriesAStatusTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/refusals-carry-a-status/specs/quality-gates/spec.md
+	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function testAnUnauthorisedTransitionAnswers403(): void {
 		$engine = $this->createMock(originalClassName: GuardedMove::class);
@@ -202,7 +202,7 @@ class RefusalCarriesAStatusTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/refusals-carry-a-status/specs/quality-gates/spec.md
+	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function testClosingWithoutAResultAnswers422(): void {
 		$engine = $this->createMock(originalClassName: GuardedMove::class);
@@ -289,7 +289,7 @@ class RefusalCarriesAStatusTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/refusals-carry-a-status/specs/quality-gates/spec.md
+	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function testAGuardRefusalNamesItsRuleAndKeepsTheGuards(): void {
 		$engine = $this->createMock(originalClassName: GuardedMove::class);
@@ -345,7 +345,7 @@ class RefusalCarriesAStatusTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/refusals-carry-a-status/specs/quality-gates/spec.md
+	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function testAReadableMandateRegisterAnswers200(): void {
 		$check = $this->createMock(originalClassName: MandaatCheckService::class);
@@ -366,7 +366,7 @@ class RefusalCarriesAStatusTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/refusals-carry-a-status/specs/quality-gates/spec.md
+	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function testTheApplicableListDoesNotSwallowARefusal(): void {
 		$check = $this->createMock(originalClassName: MandaatCheckService::class);
@@ -407,7 +407,7 @@ class RefusalCarriesAStatusTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/refusals-carry-a-status/specs/quality-gates/spec.md
+	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function testAnUnreadableMandateSchemeAnswers503(): void {
 		$service = $this->createMock(originalClassName: BeschikkingService::class);
@@ -431,7 +431,7 @@ class RefusalCarriesAStatusTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/refusals-carry-a-status/specs/quality-gates/spec.md
+	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function testAnInsufficientMandateStillAnswers403(): void {
 		$service = $this->createMock(originalClassName: BeschikkingService::class);
@@ -465,7 +465,7 @@ class RefusalCarriesAStatusTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/refusals-carry-a-status/specs/quality-gates/spec.md
+	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function testAnUnreadableMandateMatrixAnswers503(): void {
 		$middleware = $this->mandateMiddleware(auth: $this->createMock(originalClassName: TenantAuthenticationService::class));
@@ -491,7 +491,7 @@ class RefusalCarriesAStatusTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/refusals-carry-a-status/specs/quality-gates/spec.md
+	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function testADeniedMandateStillAnswers403(): void {
 		$middleware = $this->mandateMiddleware(auth: $this->createMock(originalClassName: TenantAuthenticationService::class));
@@ -510,7 +510,7 @@ class RefusalCarriesAStatusTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/refusals-carry-a-status/specs/quality-gates/spec.md
+	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function testTheRefusalCarriesAllFourFacts(): void {
 		$refusal = new RefusedException(

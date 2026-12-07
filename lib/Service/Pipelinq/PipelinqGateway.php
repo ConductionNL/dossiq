@@ -45,7 +45,7 @@ use Override;
  * instance that has never been asked, which is exactly the failure
  * `projects-leaf.spec.ts` exists to catch on the planninq leaf.
  *
- * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-one-seam-names-pipelinq-and-an-absent-pipelinq-is-a-different-answer-from-an-empty-one-req-plq-01
+ * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-one-seam-names-pipelinq-and-an-absent-pipelinq-is-a-different-answer-from-an-empty-one-req-plq-01
  */
 class PipelinqGateway implements PipelinqGatewayInterface {
 
@@ -141,7 +141,7 @@ class PipelinqGateway implements PipelinqGatewayInterface {
 	 *
 	 * @return bool True when pipelinq's services can be resolved.
 	 *
-	 * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-one-seam-names-pipelinq-and-an-absent-pipelinq-is-a-different-answer-from-an-empty-one-req-plq-01
+	 * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-one-seam-names-pipelinq-and-an-absent-pipelinq-is-a-different-answer-from-an-empty-one-req-plq-01
 	 */
 	#[Override]
 	public function isAvailable(): bool {
@@ -161,7 +161,7 @@ class PipelinqGateway implements PipelinqGatewayInterface {
 	 *
 	 * @return object|null The service, or null.
 	 *
-	 * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-one-seam-names-pipelinq-and-an-absent-pipelinq-is-a-different-answer-from-an-empty-one-req-plq-01
+	 * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-one-seam-names-pipelinq-and-an-absent-pipelinq-is-a-different-answer-from-an-empty-one-req-plq-01
 	 */
 	public function service(string $class, array $methods = []): ?object {
 		try {
@@ -196,7 +196,7 @@ class PipelinqGateway implements PipelinqGatewayInterface {
 	 *
 	 * @return object|null The service, or null.
 	 *
-	 * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-one-seam-names-pipelinq-and-an-absent-pipelinq-is-a-different-answer-from-an-empty-one-req-plq-01
+	 * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-one-seam-names-pipelinq-and-an-absent-pipelinq-is-a-different-answer-from-an-empty-one-req-plq-01
 	 */
 	private function usableService(mixed $service, array $wanted): ?object {
 		['class' => $class, 'methods' => $methods] = $wanted;
@@ -234,7 +234,7 @@ class PipelinqGateway implements PipelinqGatewayInterface {
 	 *
 	 * @return array{answered: bool, value: mixed, reason: string} The answer.
 	 *
-	 * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-one-seam-names-pipelinq-and-an-absent-pipelinq-is-a-different-answer-from-an-empty-one-req-plq-01
+	 * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-one-seam-names-pipelinq-and-an-absent-pipelinq-is-a-different-answer-from-an-empty-one-req-plq-01
 	 */
 	public function ask(string $class, string $method, array $arguments = [], mixed $fallback = null): array {
 		$service = $this->service(class: $class, methods: [$method]);
@@ -309,7 +309,7 @@ class PipelinqGateway implements PipelinqGatewayInterface {
 	 *
 	 * @return array<string, array<int, array<string, mixed>>>|null Tickets per reference, or null.
 	 *
-	 * @spec openspec/changes/archive/2026-11-28-party-tickets-all-with-reference/specs/pipelinq-consumption/spec.md#requirement-a-partys-tickets-card-lists-its-handled-tickets-too
+	 * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-partys-tickets-card-lists-its-handled-tickets-too
 	 */
 	#[Override]
 	public function ticketsByMasterEntity(array $refs, string $status): ?array {

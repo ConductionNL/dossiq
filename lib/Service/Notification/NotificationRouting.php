@@ -41,7 +41,7 @@ use Throwable;
  * the routing has no such service, so every method answers null and the caller
  * falls back to what it did before.
  *
- * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md#requirement-a-notification-preference-says-which-layer-decided-it-req-urs-05
+ * @spec openspec/specs/case-management/spec.md#requirement-a-notification-preference-says-which-layer-decided-it-req-urs-05
  */
 class NotificationRouting {
 
@@ -100,7 +100,7 @@ class NotificationRouting {
 	 *
 	 * @return bool TRUE when OpenRegister carries the routing.
 	 *
-	 * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md#requirement-a-notification-preference-says-which-layer-decided-it-req-urs-05
+	 * @spec openspec/specs/case-management/spec.md#requirement-a-notification-preference-says-which-layer-decided-it-req-urs-05
 	 */
 	public function isAvailable(): bool {
 		return ($this->service() !== null);
@@ -114,7 +114,7 @@ class NotificationRouting {
 	 *
 	 * @return array<int, array<string, mixed>>|null The entries, or null when nothing routes.
 	 *
-	 * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md#requirement-a-notification-preference-says-which-layer-decided-it-req-urs-05
+	 * @spec openspec/specs/case-management/spec.md#requirement-a-notification-preference-says-which-layer-decided-it-req-urs-05
 	 */
 	public function effectiveFor(string $userId, ?string $scope = null): ?array {
 		$service = $this->service();
@@ -150,7 +150,7 @@ class NotificationRouting {
 	 *
 	 * @return array<string, mixed>|null The entry, or null when it does not route.
 	 *
-	 * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md#requirement-a-notification-preference-says-which-layer-decided-it-req-urs-05
+	 * @spec openspec/specs/case-management/spec.md#requirement-a-notification-preference-says-which-layer-decided-it-req-urs-05
 	 */
 	public function effectiveOne(
 		string $userId,
@@ -195,7 +195,7 @@ class NotificationRouting {
 	 *
 	 * @return bool|null TRUE or FALSE when the platform decided, null when nothing routes.
 	 *
-	 * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md#requirement-the-daily-digest-switch-is-a-notification-preference-req-urs-06
+	 * @spec openspec/specs/case-management/spec.md#requirement-the-daily-digest-switch-is-a-notification-preference-req-urs-06
 	 */
 	public function digestEnabledFor(string $userId): ?bool {
 		$entry = $this->effectiveOne(
@@ -218,7 +218,7 @@ class NotificationRouting {
 	 *
 	 * @return array{source: string, scope: string}|null The deciding layer, or null when nothing routes.
 	 *
-	 * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md#requirement-the-daily-digest-switch-is-a-notification-preference-req-urs-06
+	 * @spec openspec/specs/case-management/spec.md#requirement-the-daily-digest-switch-is-a-notification-preference-req-urs-06
 	 */
 	public function digestDecidedBy(string $userId): ?array {
 		$entry = $this->effectiveOne(
@@ -249,7 +249,7 @@ class NotificationRouting {
 	 *
 	 * @return bool TRUE when the platform stored it, FALSE when nothing routes.
 	 *
-	 * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md#requirement-the-daily-digest-switch-is-a-notification-preference-req-urs-06
+	 * @spec openspec/specs/case-management/spec.md#requirement-the-daily-digest-switch-is-a-notification-preference-req-urs-06
 	 */
 	public function setDigestEnabled(string $userId, bool $enabled): bool {
 		$service = $this->service();

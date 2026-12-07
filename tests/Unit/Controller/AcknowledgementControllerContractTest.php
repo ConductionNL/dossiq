@@ -26,7 +26,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/ontvangstbevestiging/specs/burger-notifications/spec.md
+ * @spec openspec/specs/burger-notifications/spec.md
  */
 
 declare(strict_types=1);
@@ -139,7 +139,7 @@ class AcknowledgementControllerContractTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/ontvangstbevestiging/specs/burger-notifications/spec.md
+	 * @spec openspec/specs/burger-notifications/spec.md
 	 */
 	public function testDutyRefusesAnAnonymousReader(): void {
 		$anonymous = $this->createMock(originalClassName: IUserSession::class);
@@ -159,7 +159,7 @@ class AcknowledgementControllerContractTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/ontvangstbevestiging/specs/burger-notifications/spec.md
+	 * @spec openspec/specs/burger-notifications/spec.md
 	 */
 	public function testDutyRefusesAUserWithoutReadAccess(): void {
 		$this->guard->method('allowsRead')->willReturn(false);
@@ -176,7 +176,7 @@ class AcknowledgementControllerContractTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/ontvangstbevestiging/specs/burger-notifications/spec.md
+	 * @spec openspec/specs/burger-notifications/spec.md
 	 */
 	public function testDutyAnswersTheRecordedAcknowledgement(): void {
 		$this->guard->method('allowsRead')->willReturn(true);
@@ -197,7 +197,7 @@ class AcknowledgementControllerContractTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/ontvangstbevestiging/specs/burger-notifications/spec.md
+	 * @spec openspec/specs/burger-notifications/spec.md
 	 */
 	public function testDutyRefusesWhenTheCaseCannotBeRead(): void {
 		$this->guard->method('allowsRead')->willReturn(true);
@@ -227,7 +227,7 @@ class AcknowledgementControllerContractTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/ontvangstbevestiging/specs/burger-notifications/spec.md
+	 * @spec openspec/specs/burger-notifications/spec.md
 	 */
 	public function testRecordMetRefusesAUserWithoutMutationAccess(): void {
 		$this->guard->method('allowsHandle')->willReturn(false);
@@ -244,7 +244,7 @@ class AcknowledgementControllerContractTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/ontvangstbevestiging/specs/burger-notifications/spec.md
+	 * @spec openspec/specs/burger-notifications/spec.md
 	 */
 	public function testRecordMetNamesWhoSaidSo(): void {
 		$this->guard->method('allowsHandle')->willReturn(true);
@@ -266,7 +266,7 @@ class AcknowledgementControllerContractTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/ontvangstbevestiging/specs/burger-notifications/spec.md
+	 * @spec openspec/specs/burger-notifications/spec.md
 	 */
 	public function testRecordMetAnswersARefusalWithItsRuleAndSentence(): void {
 		$this->guard->method('allowsHandle')->willReturn(true);
@@ -298,7 +298,7 @@ class AcknowledgementControllerContractTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/ontvangstbevestiging/specs/burger-notifications/spec.md
+	 * @spec openspec/specs/burger-notifications/spec.md
 	 */
 	public function testRecordMetHidesAnUnexpectedFailure(): void {
 		$this->guard->method('allowsHandle')->willReturn(true);

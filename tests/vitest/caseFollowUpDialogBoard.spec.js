@@ -7,7 +7,7 @@
  * then repeat and end side by side, one short note instead of two paragraphs,
  * and "Plannen". Every field stays.
  *
- * @spec openspec/changes/planned-case-series/specs/workflow-definition-engine/spec.md
+ * @spec openspec/specs/workflow-definition-engine/spec.md
  */
 
 import { flushPromises, mount } from '@vue/test-utils'

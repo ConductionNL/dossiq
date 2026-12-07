@@ -7,7 +7,7 @@
  * confidentiality level, the actions, the statuses the edit rights hold in,
  * and what the role may do with documents.
  *
- * @spec openspec/changes/case-type-rights-enforced/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 
 import fs from 'fs'

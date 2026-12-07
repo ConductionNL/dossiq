@@ -9,7 +9,7 @@
  * Scope attributes (`data-v-…`) are build output, not markup a reader or a
  * test id sees, so they are stripped before comparing.
  *
- * @spec openspec/changes/declared-prerequisites/specs/admin-settings/spec.md
+ * @spec openspec/specs/admin-settings/spec.md
  */
 
 import { mount } from '@vue/test-utils'

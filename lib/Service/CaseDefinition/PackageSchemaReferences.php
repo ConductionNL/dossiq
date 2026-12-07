@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use Throwable;
 /**
  * Turns settings that name a schema by app, register and slug into schema ids.
  *
- * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 class PackageSchemaReferences {
 
@@ -69,7 +69,7 @@ class PackageSchemaReferences {
 	 *         The settings with each reference replaced by its schema id, and
 	 *         for each schema not found here `<app>:<slug>` and a sentence.
 	 *
-	 * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function resolve(array $settings): array {
 		$missing = [];
@@ -103,7 +103,7 @@ class PackageSchemaReferences {
 	 * @return array{register: string|null, schema: string|null, reason: string} The ids, or null for both
 	 *                                                                           with the reason they are missing.
 	 *
-	 * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function locate(array $reference): array {
 		['app' => $app, 'registers' => $registers, 'slug' => $slug] = $reference;
@@ -133,7 +133,7 @@ class PackageSchemaReferences {
 	 *
 	 * @return array<string, mixed> The group.
 	 *
-	 * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function seedGroup(array $seed): array {
 		$group = ['schemaKey' => '', 'rows' => array_values((array)$seed['rows'])];

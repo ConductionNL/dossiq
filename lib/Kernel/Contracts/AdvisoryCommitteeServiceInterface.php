@@ -77,7 +77,7 @@ interface AdvisoryCommitteeServiceInterface {
 	 * @throws RuntimeException When OpenRegister is not available, or no panel has been set
 	 * @throws GuardFailedException When a panel member is not independent, or independence cannot be verified
 	 *
-	 * @spec openspec/changes/every-move-into-deliberation-runs-the-panel-check/specs/bezwaar-advisory-committee/spec.md#requirement-every-single-object-save-that-starts-deliberation-runs-the-panel-check
+	 * @spec openspec/specs/bezwaar-advisory-committee/spec.md#requirement-every-single-object-save-that-starts-deliberation-runs-the-panel-check
 	 */
 	public function guardDeliberationStart(array $request, string $requestId): void;
 

@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/team-queue-includes-sub-teams/specs/my-team/spec.md#requirement-a-team-may-include-its-sub-teams-in-its-queue
+ * @spec openspec/specs/my-team/spec.md#requirement-a-team-may-include-its-sub-teams-in-its-queue
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -25,7 +25,7 @@ namespace OCA\Dossiq\Service\Team;
 /**
  * Every group the user's team queue holds, read from the teams.
  *
- * @spec openspec/changes/team-queue-includes-sub-teams/specs/my-team/spec.md#requirement-a-team-may-include-its-sub-teams-in-its-queue
+ * @spec openspec/specs/my-team/spec.md#requirement-a-team-may-include-its-sub-teams-in-its-queue
  */
 class TeamQueueGroupIds {
 
@@ -37,7 +37,7 @@ class TeamQueueGroupIds {
 	 *
 	 * @return array<int, string> The group ids, primary team first.
 	 *
-	 * @spec openspec/changes/team-queue-includes-sub-teams/specs/my-team/spec.md#requirement-a-team-may-include-its-sub-teams-in-its-queue
+	 * @spec openspec/specs/my-team/spec.md#requirement-a-team-may-include-its-sub-teams-in-its-queue
 	 */
 	public function groupIdsOf(array $teams): array {
 		$groups = [];

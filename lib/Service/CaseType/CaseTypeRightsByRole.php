@@ -23,7 +23,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/archive/2026-12-04-case-type-rights-by-role/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 
 declare(strict_types=1);
@@ -43,8 +43,8 @@ use Override;
 /**
  * Reads a case type's rights matrix per role.
  *
- * @spec openspec/changes/archive/2026-12-04-case-type-rights-by-role/specs/case-types/spec.md
- * @spec openspec/changes/case-type-rights-enforced/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 class CaseTypeRightsByRole implements CaseTypeRightsByRoleInterface {
 
@@ -103,8 +103,8 @@ class CaseTypeRightsByRole implements CaseTypeRightsByRoleInterface {
 	 *
 	 * @return array<int, array<string, string>>|null The rows, or null when there is no such case type.
 	 *
-	 * @spec openspec/changes/archive/2026-12-04-case-type-rights-by-role/specs/case-types/spec.md
-	 * @spec openspec/changes/case-type-rights-enforced/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	#[Override]
 	public function rowsFor(string $caseTypeId): ?array {
@@ -129,8 +129,8 @@ class CaseTypeRightsByRole implements CaseTypeRightsByRoleInterface {
 	 * @return array<string, array{departments: array<int, string>, edit: array<int, array<int, string>>, documents: array<int, string>}>
 	 *         The departments read, the status sets edited and the document rights, per role.
 	 *
-	 * @spec openspec/changes/archive/2026-12-04-case-type-rights-by-role/specs/case-types/spec.md
-	 * @spec openspec/changes/case-type-rights-enforced/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	private function grantsByRole(mixed $matrix): array {
 		$byRole = [];
@@ -161,8 +161,8 @@ class CaseTypeRightsByRole implements CaseTypeRightsByRoleInterface {
 	 *
 	 * @return array<int, array<string, string>> The rows.
 	 *
-	 * @spec openspec/changes/archive/2026-12-04-case-type-rights-by-role/specs/case-types/spec.md
-	 * @spec openspec/changes/case-type-rights-enforced/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	private function rowsOf(array $byRole, array $statusNames, array $decide): array {
 		$rows = [];

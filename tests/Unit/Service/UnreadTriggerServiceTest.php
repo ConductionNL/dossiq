@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -38,7 +38,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * UnreadTriggerService: the declaration, its default and its enforced floor.
  *
- * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 class UnreadTriggerServiceTest extends TestCase {
 
@@ -65,7 +65,7 @@ class UnreadTriggerServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnUndeclaredCaseTypeGetsTheDefault(): void {
 		$this->assertSame(
@@ -84,7 +84,7 @@ class UnreadTriggerServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testADeclarationReplacesTheDefault(): void {
 		$caseType = ['unreadTriggers' => ['deadline', 'status']];
@@ -101,7 +101,7 @@ class UnreadTriggerServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnUnnamedChangeIsNotNews(): void {
 		$caseType = ['unreadTriggers' => ['status']];
@@ -119,7 +119,7 @@ class UnreadTriggerServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnUnknownNameWarnsInsteadOfGoingDark(): void {
 		$caseType = ['unreadTriggers' => ['statsu']];
@@ -137,7 +137,7 @@ class UnreadTriggerServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testDroppingTheStatusIsWarnedAbout(): void {
 		$warnings = $this->service->publicationWarnings(caseType: ['unreadTriggers' => ['documents']]);
@@ -156,7 +156,7 @@ class UnreadTriggerServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testDocumentsAreASubResourceAndNotAProperty(): void {
 		$triggers = ['documents', 'messages'];
@@ -176,7 +176,7 @@ class UnreadTriggerServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testTheCaseSchemaDeclaresExactlyThisVocabulary(): void {
 		$fragment = json_decode(
@@ -203,7 +203,7 @@ class UnreadTriggerServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testTheCaseTypeEnumIsTheVocabulary(): void {
 		$fragment = json_decode(
@@ -227,7 +227,7 @@ class UnreadTriggerServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testTheAnnotationKeyIsReconciledOntoTheLiveSchema(): void {
 		$this->assertContains(

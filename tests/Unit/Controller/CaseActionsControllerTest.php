@@ -335,7 +335,7 @@ class CaseActionsControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/planned-case-series/specs/workflow-definition-engine/spec.md
+	 * @spec openspec/specs/workflow-definition-engine/spec.md
 	 */
 	public function testStopSeriesIsRefusedWithoutMutationAccess(): void {
 		$this->guard->method('allowsHandle')->willReturn(false);
@@ -352,7 +352,7 @@ class CaseActionsControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/planned-case-series/specs/workflow-definition-engine/spec.md
+	 * @spec openspec/specs/workflow-definition-engine/spec.md
 	 */
 	public function testStopSeriesCarriesTheRouteAndTheSessionUser(): void {
 		$this->guard->method('allowsHandle')->willReturn(true);
@@ -378,7 +378,7 @@ class CaseActionsControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/planned-case-series/specs/workflow-definition-engine/spec.md
+	 * @spec openspec/specs/workflow-definition-engine/spec.md
 	 */
 	public function testStoppingAnUnknownSeriesIsNotFound(): void {
 		$this->guard->method('allowsHandle')->willReturn(true);

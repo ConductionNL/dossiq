@@ -24,7 +24,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/what-a-transition-declares/specs/status-transition-engine/spec.md
+ * @spec openspec/specs/status-transition-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -52,7 +52,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Service\Support\LanguageMapText
  * @uses \OCA\Dossiq\Service\Support\TranslatedText
  *
- * @spec openspec/changes/what-a-transition-declares/specs/status-transition-engine/spec.md
+ * @spec openspec/specs/status-transition-engine/spec.md
  * @uses \OCA\Dossiq\Service\Transitions\TransitionDestination
  */
 class ClosingWithheldTest extends TestCase {
@@ -107,7 +107,7 @@ class ClosingWithheldTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/what-a-transition-declares/specs/status-transition-engine/spec.md
+	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
 	public function testAnOpenObligationWithholdsAllThreeWaysOut(): void {
 		$declarations = $this->declarations();
@@ -135,7 +135,7 @@ class ClosingWithheldTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/what-a-transition-declares/specs/status-transition-engine/spec.md
+	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
 	public function testAMoveThatDoesNotCloseTheCaseIsOffered(): void {
 		self::assertSame(
@@ -156,7 +156,7 @@ class ClosingWithheldTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/what-a-transition-declares/specs/status-transition-engine/spec.md
+	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
 	public function testTheExplanationPrefersItsOwnPropertyAndFallsBack(): void {
 		$declarations = $this->declarations();
@@ -181,7 +181,7 @@ class ClosingWithheldTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/what-a-transition-declares/specs/status-transition-engine/spec.md
+	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
 	public function testTheRefusalNamesTheActItsDateAndTheColleague(): void {
 		$sentence = $this->declarations()->refusalSentence(
@@ -203,7 +203,7 @@ class ClosingWithheldTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/what-a-transition-declares/specs/status-transition-engine/spec.md
+	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
 	public function testARefusalWithNobodyToAskStillNamesTheAct(): void {
 		$sentence = $this->declarations()->refusalSentence(

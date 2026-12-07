@@ -20,7 +20,7 @@
  *  - an icon that is not registered in `src/icons.js` renders no glyph at
  *    all, so both new icons are asserted to be registered.
  *
- * @spec openspec/changes/case-claim-action/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import axios from '@nextcloud/axios'

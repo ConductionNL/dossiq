@@ -7,7 +7,7 @@
  * retention facts end on the status the case gets, and the reason says how
  * the case comes back.
  *
- * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import fs from 'fs'

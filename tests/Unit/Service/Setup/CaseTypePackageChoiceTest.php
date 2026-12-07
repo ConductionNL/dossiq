@@ -204,7 +204,7 @@ class CaseTypePackageChoiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/package-examples/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function testTheExamplesOfInstalledPackagesAreWrittenThroughTheWriter(): void {
 		$outcomes = [['status' => PackageInstaller::INSTALLED, 'package' => 'woo', 'version' => '1.1.0', 'message' => 'ok', 'written' => 3]];
@@ -226,7 +226,7 @@ class CaseTypePackageChoiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/package-examples/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function testAThrowingExampleWriterIsAnsweredAsAFailedOutcome(): void {
 		$examples = $this->createMock(InstalledPackageExamples::class);

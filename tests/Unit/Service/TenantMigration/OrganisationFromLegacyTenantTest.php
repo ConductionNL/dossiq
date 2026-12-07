@@ -15,7 +15,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/migrate-tenant-to-or-tenant/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-migrate-tenant-to-or-tenant/tasks.md
  */
 
 declare(strict_types=1);

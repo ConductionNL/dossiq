@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-a-document-can-carry-an-access-exception-with-a-reason
+ * @spec openspec/specs/document-access-exception/spec.md#requirement-a-document-can-carry-an-access-exception-with-a-reason
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -39,7 +39,7 @@ use Override;
  *
  * Who may call this is the controller's question (DocumentCaseWriteGuard, asked before anything is read).
  *
- * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-a-document-can-carry-an-access-exception-with-a-reason
+ * @spec openspec/specs/document-access-exception/spec.md#requirement-a-document-can-carry-an-access-exception-with-a-reason
  */
 class DocumentAccessExceptionWriter implements DocumentAccessExceptionWriterInterface {
 
@@ -74,7 +74,7 @@ class DocumentAccessExceptionWriter implements DocumentAccessExceptionWriterInte
 	 *
 	 * @throws InvalidArgumentException When it names nobody, names an unknown person or group, or has no reason.
 	 *
-	 * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-a-document-can-carry-an-access-exception-with-a-reason
+	 * @spec openspec/specs/document-access-exception/spec.md#requirement-a-document-can-carry-an-access-exception-with-a-reason
 	 */
 	#[Override]
 	public function validated(array $input): array {
@@ -116,7 +116,7 @@ class DocumentAccessExceptionWriter implements DocumentAccessExceptionWriterInte
 	 *
 	 * @throws RuntimeException When the file cannot be restricted, or the record cannot be saved.
 	 *
-	 * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-a-document-can-carry-an-access-exception-with-a-reason
+	 * @spec openspec/specs/document-access-exception/spec.md#requirement-a-document-can-carry-an-access-exception-with-a-reason
 	 */
 	#[Override]
 	public function set(IUser $user, array $record, array $exception): array {
@@ -147,7 +147,7 @@ class DocumentAccessExceptionWriter implements DocumentAccessExceptionWriterInte
 	 *
 	 * @throws RuntimeException When the file cannot be freed, or the record cannot be saved.
 	 *
-	 * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-a-document-can-carry-an-access-exception-with-a-reason
+	 * @spec openspec/specs/document-access-exception/spec.md#requirement-a-document-can-carry-an-access-exception-with-a-reason
 	 */
 	#[Override]
 	public function remove(IUser $user, array $record, string $reason = ''): bool {

@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/signing-through-filinq/specs/libresign-besluit-signing/spec.md#requirement-a-signing-request-that-ends-unsigned-is-shown-as-not-concluded
+ * @spec openspec/specs/libresign-besluit-signing/spec.md#requirement-a-signing-request-that-ends-unsigned-is-shown-as-not-concluded
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use OCA\Dossiq\Service\CaseDocuments\RestrictedDocumentReaders;
 /**
  * Records filinq's signing conclusion on the decision that asked for it.
  *
- * @spec openspec/changes/signing-through-filinq/specs/libresign-besluit-signing/spec.md#requirement-a-signing-request-that-ends-unsigned-is-shown-as-not-concluded
+ * @spec openspec/specs/libresign-besluit-signing/spec.md#requirement-a-signing-request-that-ends-unsigned-is-shown-as-not-concluded
  */
 class SigningConclusionRecorder {
 	/**
@@ -87,7 +87,7 @@ class SigningConclusionRecorder {
 	 *
 	 * @return bool Whether the decision took the conclusion.
 	 *
-	 * @spec openspec/changes/signing-through-filinq/specs/libresign-besluit-signing/spec.md#requirement-a-signing-request-that-ends-unsigned-is-shown-as-not-concluded
+	 * @spec openspec/specs/libresign-besluit-signing/spec.md#requirement-a-signing-request-that-ends-unsigned-is-shown-as-not-concluded
 	 */
 	public function record(SigningConclusion $conclusion): bool {
 		$decisionId        = $conclusion->decisionId;
@@ -160,7 +160,7 @@ class SigningConclusionRecorder {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-a-copy-of-a-document-carries-its-exception
+	 * @spec openspec/specs/document-access-exception/spec.md#requirement-a-copy-of-a-document-carries-its-exception
 	 */
 	private function inheritAccessException(string $originalId, ?string $signedDocumentRef, string $signatory): void {
 		if ($this->readers === null

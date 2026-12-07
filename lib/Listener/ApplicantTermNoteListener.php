@@ -221,7 +221,7 @@ class ApplicantTermNoteListener implements IEventListener {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/portal-case-page-next-step/tasks.md#t02
+	 * @spec openspec/changes/archive/2026-11-30-portal-case-page-next-step/tasks.md#t02
 	 */
 	private function noteFields(array $case): ?array {
 		try {
@@ -321,7 +321,7 @@ class ApplicantTermNoteListener implements IEventListener {
 	 *
 	 * @return string|null The day as `Y-m-d`, or null when none is planned.
 	 *
-	 * @spec openspec/changes/portal-case-page-next-step/tasks.md#t02
+	 * @spec openspec/changes/archive/2026-11-30-portal-case-page-next-step/tasks.md#t02
 	 */
 	private function plannedDay(array $case): ?string {
 		$planned = ($case['plannedEndDate'] ?? null);

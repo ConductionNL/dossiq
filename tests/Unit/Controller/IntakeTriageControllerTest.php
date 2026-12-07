@@ -30,8 +30,8 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/intake-triage-and-refusal/specs/semantic-case-intake/spec.md
- * @spec openspec/changes/intake-triage-and-refusal/specs/kcc-routing/spec.md
+ * @spec openspec/specs/semantic-case-intake/spec.md
+ * @spec openspec/specs/kcc-routing/spec.md
  */
 
 declare(strict_types=1);
@@ -270,7 +270,7 @@ final class IntakeTriageControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/semantic-case-intake/spec.md#requirement-a-case-type-declares-what-must-be-answered-before-a-case-exists-req-triage-01
+	 * @spec openspec/specs/semantic-case-intake/spec.md#requirement-a-case-type-declares-what-must-be-answered-before-a-case-exists-req-triage-01
 	 */
 	public function testTheRequirementsEndpointAnswersTheDeclaration(): void {
 		$response = $this->controller()->requirements(caseTypeId: 'ct-1');
@@ -292,7 +292,7 @@ final class IntakeTriageControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/kcc-routing/spec.md#requirement-a-case-type-narrows-who-may-be-assigned-at-creation-req-triage-03
+	 * @spec openspec/specs/kcc-routing/spec.md#requirement-a-case-type-narrows-who-may-be-assigned-at-creation-req-triage-03
 	 */
 	public function testTheRequirementsEndpointCarriesTheNarrowing(): void {
 		$body = $this->controller()->requirements(caseTypeId: 'ct-1')->getData();
@@ -309,7 +309,7 @@ final class IntakeTriageControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/semantic-case-intake/spec.md#requirement-a-classification-that-is-an-access-rule-is-required-before-the-case-exists-req-triage-02
+	 * @spec openspec/specs/semantic-case-intake/spec.md#requirement-a-classification-that-is-an-access-rule-is-required-before-the-case-exists-req-triage-02
 	 */
 	public function testTheRequirementsEndpointReportsAnUnresolvableScheme(): void {
 		$this->caseType['caseClassification'] = [
@@ -331,7 +331,7 @@ final class IntakeTriageControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/semantic-case-intake/spec.md
+	 * @spec openspec/specs/semantic-case-intake/spec.md
 	 */
 	public function testAnUnknownCaseTypeAnswersNotFound(): void {
 		$this->caseType = [];
@@ -346,7 +346,7 @@ final class IntakeTriageControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/semantic-case-intake/spec.md
+	 * @spec openspec/specs/semantic-case-intake/spec.md
 	 */
 	public function testTheDeclarationReadNeedsASession(): void {
 		$response = $this->controller(signedIn: false)->requirements(caseTypeId: 'ct-1');
@@ -359,7 +359,7 @@ final class IntakeTriageControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/kcc-routing/spec.md#requirement-a-refused-intake-goes-to-a-named-department-and-role-req-triage-04
+	 * @spec openspec/specs/kcc-routing/spec.md#requirement-a-refused-intake-goes-to-a-named-department-and-role-req-triage-04
 	 */
 	public function testRefusingACaseAnswersTheRecord(): void {
 		$this->refusal->method('refuse')->willReturn(
@@ -383,7 +383,7 @@ final class IntakeTriageControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/kcc-routing/spec.md#requirement-a-refused-intake-goes-to-a-named-department-and-role-req-triage-04
+	 * @spec openspec/specs/kcc-routing/spec.md#requirement-a-refused-intake-goes-to-a-named-department-and-role-req-triage-04
 	 */
 	public function testARefusedRefusalCarriesItsRuleAndSentence(): void {
 		$this->refusal->method('refuse')->willThrowException(
@@ -409,7 +409,7 @@ final class IntakeTriageControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/kcc-routing/spec.md#requirement-a-refused-intake-goes-to-a-named-department-and-role-req-triage-04
+	 * @spec openspec/specs/kcc-routing/spec.md#requirement-a-refused-intake-goes-to-a-named-department-and-role-req-triage-04
 	 */
 	public function testACallerWithoutCaseAccessCannotRefuse(): void {
 		$this->mayMutate = false;
@@ -425,7 +425,7 @@ final class IntakeTriageControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/kcc-routing/spec.md#requirement-a-triage-item-sleeps-until-a-date-and-comes-back-req-triage-05
+	 * @spec openspec/specs/kcc-routing/spec.md#requirement-a-triage-item-sleeps-until-a-date-and-comes-back-req-triage-05
 	 */
 	public function testTheQueueLeavesOutTheSleepingItems(): void {
 		// One item per sleepable outcome, so the count is the queue's and not an
@@ -506,7 +506,7 @@ final class IntakeTriageControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/kcc-routing/spec.md#requirement-a-triage-item-sleeps-until-a-date-and-comes-back-req-triage-05
+	 * @spec openspec/specs/kcc-routing/spec.md#requirement-a-triage-item-sleeps-until-a-date-and-comes-back-req-triage-05
 	 */
 	public function testSleepingAnItemAnswersTheRecord(): void {
 		$this->sleep->method('sleep')->willReturn(
@@ -533,7 +533,7 @@ final class IntakeTriageControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/kcc-routing/spec.md#requirement-a-triage-item-sleeps-until-a-date-and-comes-back-req-triage-05
+	 * @spec openspec/specs/kcc-routing/spec.md#requirement-a-triage-item-sleeps-until-a-date-and-comes-back-req-triage-05
 	 */
 	public function testASleepOnAnAcceptedCaseCarriesItsRule(): void {
 		$this->sleep->method('sleep')->willThrowException(
@@ -562,7 +562,7 @@ final class IntakeTriageControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/kcc-routing/spec.md
+	 * @spec openspec/specs/kcc-routing/spec.md
 	 */
 	public function testTheTriageActsAreGatedOnTheIntakeRole(): void {
 		$this->hasIntakeRole = false;
@@ -587,7 +587,7 @@ final class IntakeTriageControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/kcc-routing/spec.md#requirement-one-submission-opens-several-cases-tracked-together-req-triage-06
+	 * @spec openspec/specs/kcc-routing/spec.md#requirement-one-submission-opens-several-cases-tracked-together-req-triage-06
 	 */
 	public function testTheFanOutReportsTheFailedDestinationBesideTheCreated(): void {
 		$this->fanOut->method('submit')->willReturn(

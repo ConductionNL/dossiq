@@ -70,7 +70,7 @@ class ZuiddrechtHearingTaskCardTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/hearing-task-carries-its-creation-moment/specs/example-set-zuiddrecht-data/spec.md#requirement-the-hearing-task-carries-the-moment-its-run-created-it
+	 * @spec openspec/specs/example-set-zuiddrecht-data/spec.md#requirement-the-hearing-task-carries-the-moment-its-run-created-it
 	 */
 	public function testTheTaskWasCreatedWithItsRun(): void {
 		$set  = json_decode((string)file_get_contents(__DIR__.'/../../../lib/Settings/example-sets/zuiddrecht.json'), true);

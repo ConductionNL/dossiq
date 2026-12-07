@@ -6,7 +6,7 @@
  * VersionHistoryPanel actions: download, Show in Files, close, failed restore
  * and the date shown for a version.
  *
- * @spec openspec/changes/document-zaakdossier/tasks.md#T07
+ * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T07
  * @spec openspec/specs/document-zaakdossier/spec.md
  */
 

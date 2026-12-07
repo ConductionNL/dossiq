@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/decision-tables-live-in-openregister/specs/decision-tables/spec.md
+ * @spec openspec/specs/decision-tables/spec.md
  */
 
 declare(strict_types=1);
@@ -50,7 +50,7 @@ use Override;
  * edited it in OpenRegister since. A DISABLED table is not moved: dossiq never
  * evaluated it, and OpenRegister has no switch, so moving it would switch it on.
  *
- * @spec openspec/changes/decision-tables-live-in-openregister/specs/decision-tables/spec.md
+ * @spec openspec/specs/decision-tables/spec.md
  */
 class MoveDecisionTablesToOpenRegister implements IRepairStep {
 	use RunsUnderSystemIdentity;
@@ -75,7 +75,7 @@ class MoveDecisionTablesToOpenRegister implements IRepairStep {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/decision-tables-live-in-openregister/specs/decision-tables/spec.md
+	 * @spec openspec/specs/decision-tables/spec.md
 	 */
 	#[Override]
 	public function getName(): string {
@@ -89,7 +89,7 @@ class MoveDecisionTablesToOpenRegister implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/decision-tables-live-in-openregister/specs/decision-tables/spec.md
+	 * @spec openspec/specs/decision-tables/spec.md
 	 */
 	#[Override]
 	public function run(IOutput $output): void {

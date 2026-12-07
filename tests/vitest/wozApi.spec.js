@@ -12,7 +12,7 @@
  * the adapter's raw envelope (`{lookupStatus, wozObject, dormant, extras}`)
  * unmodified — callers branch on `lookupStatus`, not on HTTP status.
  *
- * @spec openspec/changes/brk-woz-register-adapters/proposal.md
+ * @spec openspec/changes/archive/2026-07-14-brk-woz-register-adapters/proposal.md
  */
 
 import axios from '@nextcloud/axios'

@@ -274,7 +274,7 @@ class BerichtenboxServiceRefusalTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/opt-out-before-send/specs/case-message-opt-out/spec.md#requirement-digital-post-carries-a-category-to-integriq-req-coo-004
+	 * @spec openspec/specs/case-message-opt-out/spec.md#requirement-digital-post-carries-a-category-to-integriq-req-coo-004
 	 */
 	public function testTheCategoryAndTheCaseReachTheAdapter(): void {
 		$this->adapter->expects($this->once())->method('sendMessage')
@@ -289,7 +289,7 @@ class BerichtenboxServiceRefusalTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/opt-out-before-send/specs/case-message-opt-out/spec.md#requirement-digital-post-carries-a-category-to-integriq-req-coo-004
+	 * @spec openspec/specs/case-message-opt-out/spec.md#requirement-digital-post-carries-a-category-to-integriq-req-coo-004
 	 */
 	public function testARefusalCodeReachesTheCaller(): void {
 		$this->adapter->method('sendMessage')->willReturn(

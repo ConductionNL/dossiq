@@ -30,7 +30,7 @@ use RuntimeException;
 /**
  * The follower reads the platform's event and does nothing else.
  *
- * @spec openspec/changes/case-merge/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 class CaseMergedListenerTest extends TestCase {
 	/**

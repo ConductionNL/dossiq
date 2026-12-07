@@ -5,7 +5,7 @@
  * DqPersonalSettings Meldingen: the Meldingsdomein select runs the
  * section's width, as the board draws it (live: 360px).
  *
- * @spec openspec/changes/notification-settings-on-the-shared-screen/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import fs from 'fs'

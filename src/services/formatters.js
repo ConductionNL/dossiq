@@ -795,7 +795,7 @@ export default {
 	 * @param {unknown} value The field's type.
 	 * @param {object} row The field.
 	 * @return {string} The kind.
-	 * @spec openspec/changes/case-type-fields-columns/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	fieldKind: (value, row) => fieldKind(row),
 
@@ -805,7 +805,7 @@ export default {
 	 * @param {unknown} value Whether the field is required.
 	 * @param {object} row The field.
 	 * @return {string} The words.
-	 * @spec openspec/changes/case-type-fields-columns/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	fieldFill: (value, row) => fieldFill(row),
 
@@ -825,7 +825,7 @@ export default {
 	 * @param {unknown} value The cell value (unused).
 	 * @param {object} row The field.
 	 * @return {string} The words.
-	 * @spec openspec/changes/case-type-fields-columns/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	fieldTitle: (value, row) => fieldTitle(row),
 
@@ -1017,7 +1017,7 @@ export default {
 	 *
 	 * @param {string} value The direction (`incoming`, `outgoing`, `internal`).
 	 * @return {string} The label.
-	 * @spec openspec/changes/documents-on-the-case/tasks.md
+	 * @spec openspec/changes/archive/2026-11-16-documents-on-the-case/tasks.md
 	 */
 	documentDirection: (value) => {
 		const labels = {
@@ -1043,7 +1043,7 @@ export default {
 	 *
 	 * @param {Array<string>} value The display names.
 	 * @return {string} The sentence, or '' when the document carries no exception.
-	 * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-the-who-can-see-this-card-shows-the-exception-and-changes-it
+	 * @spec openspec/specs/document-access-exception/spec.md#requirement-the-who-can-see-this-card-shows-the-exception-and-changes-it
 	 */
 	/**
 	 * Who may see a document, as the Files list's Visible to column reads it (board DqManageDocuments):
@@ -1051,7 +1051,7 @@ export default {
 	 *
 	 * @param {Array<string>} value The exception's display names, when the document carries one.
 	 * @return {string} The sentence.
-	 * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-the-who-can-see-this-card-shows-the-exception-and-changes-it
+	 * @spec openspec/specs/document-access-exception/spec.md#requirement-the-who-can-see-this-card-shows-the-exception-and-changes-it
 	 */
 	visibleTo: (value) => {
 		const exception = exceptionSentence(value)

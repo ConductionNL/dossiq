@@ -580,7 +580,7 @@ class DeadlinePauseService implements DeadlinePauseServiceInterface {
 	 *
 	 * @throws RuntimeException When the instance is missing or no longer paused.
 	 *
-	 * @spec openspec/changes/expired-pause-resumes-the-term/tasks.md
+	 * @spec openspec/changes/archive/2026-11-16-expired-pause-resumes-the-term/tasks.md
 	 */
 	#[Override]
 	public function resumeAfterExpiry(string $termInstanceId, array $notice = [], ?DateTimeImmutable $moment = null): array {

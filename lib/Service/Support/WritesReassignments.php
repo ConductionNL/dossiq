@@ -97,7 +97,7 @@ trait WritesReassignments {
 	 *
 	 * @return boolean
 	 *
-	 * @spec openspec/changes/reassignment-is-a-bulk-action/specs/reassignment-bulk-action/spec.md
+	 * @spec openspec/specs/reassignment-bulk-action/spec.md
 	 */
 	private function keepsActivityLog(array $item, string $schema): bool {
 		// Cases carry an activity property; tasks may not.
@@ -114,7 +114,7 @@ trait WritesReassignments {
 	 *
 	 * @return array<int, array<string, mixed>> The entries.
 	 *
-	 * @spec openspec/changes/reassignment-is-a-bulk-action/specs/reassignment-bulk-action/spec.md
+	 * @spec openspec/specs/reassignment-bulk-action/spec.md
 	 */
 	private function withReassignmentEntry(array $item, ReassignmentBatch $batch): array {
 		$activity = $this->extractActivityLog(item: $item);

@@ -14,7 +14,7 @@
  * names a DOM test id, which no manifest resolves, so it is reported as
  * unverifiable instead of guessed at.
  *
- * @spec openspec/changes/first-run-and-the-tour/specs/first-time-setup/spec.md
+ * @spec openspec/specs/first-time-setup/spec.md
  */
 
 import fs from 'fs'

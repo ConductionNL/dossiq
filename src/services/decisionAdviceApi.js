@@ -6,7 +6,7 @@
  * the dialog asks, the recommendation, and the handler's choice. Every
  * verdict is the server's; these only carry it.
  *
- * @spec openspec/changes/enforcement-intervention-from-the-case/specs/enforcement-lhs/spec.md
+ * @spec openspec/specs/enforcement-lhs/spec.md
  */
 
 import axios from '@nextcloud/axios'
@@ -18,7 +18,7 @@ import { generateUrl } from '@nextcloud/router'
  *
  * @param {string} caseId The case.
  * @return {Promise<object>} `{ available, decisionTable, inputs, outcomes }`.
- * @spec openspec/changes/enforcement-intervention-from-the-case/specs/enforcement-lhs/spec.md
+ * @spec openspec/specs/enforcement-lhs/spec.md
  */
 export async function adviceForm(caseId) {
 	const { data } = await axios.get(
@@ -34,7 +34,7 @@ export async function adviceForm(caseId) {
  * @param {string} caseId The case.
  * @param {object} inputs The values per declared input.
  * @return {Promise<object>} The stored advice.
- * @spec openspec/changes/enforcement-intervention-from-the-case/specs/enforcement-lhs/spec.md
+ * @spec openspec/specs/enforcement-lhs/spec.md
  */
 export async function recommend(caseId, inputs) {
 	const { data } = await axios.post(
@@ -52,7 +52,7 @@ export async function recommend(caseId, inputs) {
  * @param {string} outcome The chosen outcome.
  * @param {string} reason Why, required when it is not the recommendation.
  * @return {Promise<object>} The decided advice.
- * @spec openspec/changes/enforcement-intervention-from-the-case/specs/enforcement-lhs/spec.md
+ * @spec openspec/specs/enforcement-lhs/spec.md
  */
 export async function decide(adviceId, outcome, reason) {
 	const { data } = await axios.post(
@@ -68,7 +68,7 @@ export async function decide(adviceId, outcome, reason) {
  * @param {Error} error The failed request.
  * @param {string} fallback What to say when the server said nothing.
  * @return {string} The sentence.
- * @spec openspec/changes/enforcement-intervention-from-the-case/specs/enforcement-lhs/spec.md
+ * @spec openspec/specs/enforcement-lhs/spec.md
  */
 export function adviceRefusal(error, fallback) {
 	const said = error?.response?.data?.error || error?.response?.data?.message

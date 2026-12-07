@@ -257,7 +257,7 @@ class IntakeCaseTypes implements IntakeCaseTypesInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/intake-shipped-default-is-quiet/specs/case-intake-destination/spec.md
+	 * @spec openspec/specs/case-intake-destination/spec.md
 	 */
 	private function usesShippedDefault(): bool {
 		$raw = $this->rawSetting();

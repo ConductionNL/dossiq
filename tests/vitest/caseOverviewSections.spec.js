@@ -5,7 +5,7 @@
  * Overview cards as case type configuration: rows read the case, and the three
  * procedure case types declare their cards and leave the generic ones out.
  *
- * @spec openspec/changes/overview-sections-per-case-type/specs/case-page/spec.md
+ * @spec openspec/specs/case-page/spec.md
  */
 import fs from 'fs'
 import path from 'path'

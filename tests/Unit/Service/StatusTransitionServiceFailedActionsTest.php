@@ -55,7 +55,7 @@ use OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff;
  * @uses \OCA\Dossiq\Service\Transitions\CaseMoveLedger
  * @uses \OCA\Dossiq\Service\Transitions\OfferedTransitions
  *
- * @spec openspec/changes/transition-reports-failed-actions/specs/status-transition-engine/spec.md
+ * @spec openspec/specs/status-transition-engine/spec.md
  * @uses \OCA\Dossiq\Lifecycle\CaseEdgeGuard
  * @uses \OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff
  * @uses \OCA\Dossiq\Service\Support\TranslatedText

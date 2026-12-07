@@ -22,7 +22,7 @@
  * field name would look right on screen and divide nothing, which is the
  * failure mode a mounted test exists for.
  *
- * @spec openspec/changes/splitting-a-case-and-its-incidents/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import { mount } from '@vue/test-utils'

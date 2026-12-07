@@ -259,7 +259,7 @@ class ApplicantTermNoteListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-case-page-next-step/tasks.md#t02
+	 * @spec openspec/changes/archive/2026-11-30-portal-case-page-next-step/tasks.md#t02
 	 */
 	public function testThePlannedEndDateBecomesThePlannedDecisionDate(): void {
 		$modified = $this->update(payload: [
@@ -278,7 +278,7 @@ class ApplicantTermNoteListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-case-page-next-step/tasks.md#t02
+	 * @spec openspec/changes/archive/2026-11-30-portal-case-page-next-step/tasks.md#t02
 	 */
 	public function testNoPlannedEndDateClearsThePlannedDecisionDate(): void {
 		$cleared = $this->update(payload: [

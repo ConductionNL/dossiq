@@ -73,7 +73,7 @@ class CaseCompletenessTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-completeness-checklist/specs/semantic-case-intake/spec.md#requirement-a-case-answers-how-complete-its-application-is
+	 * @spec openspec/specs/semantic-case-intake/spec.md#requirement-a-case-answers-how-complete-its-application-is
 	 */
 	public function testTwoOfFivePresentReadsIncomplete(): void {
 		$service = $this->service();
@@ -103,7 +103,7 @@ class CaseCompletenessTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-completeness-checklist/specs/semantic-case-intake/spec.md#requirement-a-case-answers-how-complete-its-application-is
+	 * @spec openspec/specs/semantic-case-intake/spec.md#requirement-a-case-answers-how-complete-its-application-is
 	 */
 	public function testAnUnreadableDocumentCountsWithoutItsName(): void {
 		$service = $this->service();
@@ -122,7 +122,7 @@ class CaseCompletenessTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-completeness-checklist/specs/semantic-case-intake/spec.md#requirement-a-case-answers-how-complete-its-application-is
+	 * @spec openspec/specs/semantic-case-intake/spec.md#requirement-a-case-answers-how-complete-its-application-is
 	 */
 	public function testNoDeclaredListAnswersAnEmptyList(): void {
 		$service = $this->service();

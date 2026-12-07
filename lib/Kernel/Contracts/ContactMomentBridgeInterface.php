@@ -45,7 +45,7 @@ interface ContactMomentBridgeInterface {
 	 *   Whether it landed, why not when it did not, and the indicators pipelinq
 	 *   named when it refused an outbound append.
 	 *
-	 * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-contact-moment-logged-on-a-case-is-appended-to-pipelinqs-record-req-plq-02
+	 * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-contact-moment-logged-on-a-case-is-appended-to-pipelinqs-record-req-plq-02
 	 */
 	public function append(string $caseId, array $moment): array;
 
@@ -60,7 +60,7 @@ interface ContactMomentBridgeInterface {
 	 *
 	 * @return array{filed: bool, reason: string} The outcome.
 	 *
-	 * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-case-shows-every-contact-moment-it-is-a-member-of-and-says-when-one-is-shared-req-plq-03
+	 * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-case-shows-every-contact-moment-it-is-a-member-of-and-says-when-one-is-shared-req-plq-03
 	 */
 	public function fileOnAlsoCase(string $momentId, string $caseId): array;
 
@@ -78,7 +78,7 @@ interface ContactMomentBridgeInterface {
 	 *   The panel. `available` false means pipelinq did not answer, which is
 	 *   not the same as a case with no contact moments.
 	 *
-	 * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-case-shows-every-contact-moment-it-is-a-member-of-and-says-when-one-is-shared-req-plq-03
+	 * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-case-shows-every-contact-moment-it-is-a-member-of-and-says-when-one-is-shared-req-plq-03
 	 */
 	public function onCase(string $caseId, string $partyId = ''): array;
 
@@ -91,7 +91,7 @@ interface ContactMomentBridgeInterface {
 	 *
 	 * @return array{filed: bool, reason: string} The outcome.
 	 *
-	 * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-case-shows-every-contact-moment-it-is-a-member-of-and-says-when-one-is-shared-req-plq-03
+	 * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-case-shows-every-contact-moment-it-is-a-member-of-and-says-when-one-is-shared-req-plq-03
 	 */
 	public function unfileFromCase(string $momentId, string $caseId, ?string $newPrimary = null): array;
 }//end interface

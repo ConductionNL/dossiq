@@ -15,7 +15,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 declare(strict_types=1);
@@ -103,7 +103,7 @@ class DraftCaseTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testADraftBindsNoTerm(): void {
 		$this->drafts->begin(caseId: 'case-1');
@@ -145,7 +145,7 @@ class DraftCaseTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testADraftIsAssignedToItsAuthor(): void {
 		$this->drafts->begin(caseId: 'case-1');
@@ -162,7 +162,7 @@ class DraftCaseTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testADraftWithAHandlerKeepsThem(): void {
 		$this->case['assignee'] = 'fatima';
@@ -180,7 +180,7 @@ class DraftCaseTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testPromotingBindsTheClockAndKeepsTheDraftMoment(): void {
 		$this->drafts->begin(caseId: 'case-1');
@@ -204,7 +204,7 @@ class DraftCaseTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testPromotingLeavesTheDeadlineToTheRegister(): void {
 		$this->drafts->begin(caseId: 'case-1');
@@ -218,7 +218,7 @@ class DraftCaseTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testPromotingANonDraftIsRefused(): void {
 		$this->expectException(exception: RefusedException::class);
@@ -237,7 +237,7 @@ class DraftCaseTest extends TestCase {
 	 *
 	 * @dataProvider flags
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testTheDraftFlagIsCoerced(mixed $value, bool $expected): void {
 		$this->assertSame(expected: $expected, actual: $this->drafts->isDraft(case: ['isDraft' => $value]));

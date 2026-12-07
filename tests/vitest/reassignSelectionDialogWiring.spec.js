@@ -6,7 +6,7 @@
  * Giving a selection of cases to another handler: what each control of the
  * dialog changes, and what the dialog tells its parent.
  *
- * @spec openspec/changes/bulk-actions-report-progress/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import { mount } from '@vue/test-utils'

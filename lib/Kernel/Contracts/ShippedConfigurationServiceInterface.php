@@ -56,7 +56,7 @@ interface ShippedConfigurationServiceInterface {
 	 * @return array{adopted: bool, reason: string} What happened, and why not when it did not.
 	 *
 	 * @spec openspec/changes/starter-content-and-templates/specs/case-type-seed-data/spec.md
-	 * @spec openspec/changes/package-upgrade-refreshes-untouched-rows/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function adopt(
 		string $targetSchema,

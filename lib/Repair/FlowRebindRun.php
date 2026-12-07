@@ -25,7 +25,7 @@ namespace OCA\Dossiq\Repair;
 /**
  * The store and schemas of one rebind run, and the flows read so far.
  *
- * @spec openspec/changes/woo-stages-are-guarded-by-their-flow/specs/status-transition-engine/spec.md
+ * @spec openspec/specs/status-transition-engine/spec.md
  */
 final class FlowRebindRun {
 	/**

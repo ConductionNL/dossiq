@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-goals/specs/case-goals/spec.md
+ * @spec openspec/specs/case-goals/spec.md
  */
 
 declare(strict_types=1);
@@ -193,7 +193,7 @@ class CaseGoalControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-goals/tasks.md#2.1
+	 * @spec openspec/changes/archive/2026-11-16-case-goals/tasks.md#2.1
 	 */
 	public function testAHandlerClosesAGoalOfTheCase(): void {
 		$this->guard->method('allowsHandle')->with('case-1', self::anything())->willReturn(true);
@@ -216,7 +216,7 @@ class CaseGoalControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-goals/tasks.md#2.1
+	 * @spec openspec/changes/archive/2026-11-16-case-goals/tasks.md#2.1
 	 */
 	public function testANonHandlerCannotCloseAGoal(): void {
 		$this->guard->method('allowsHandle')->willReturn(false);
@@ -231,7 +231,7 @@ class CaseGoalControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-goals/tasks.md#2.1
+	 * @spec openspec/changes/archive/2026-11-16-case-goals/tasks.md#2.1
 	 */
 	public function testARefusedCloseSaysWhy(): void {
 		$this->guard->method('allowsHandle')->willReturn(true);

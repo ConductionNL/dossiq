@@ -21,7 +21,7 @@
  * here rather than the (correct) production literal being reverted.
  *
  * @spec openspec/changes/deelzaak-support/tasks.md#T10
- * @spec openspec/changes/case-delete-guard/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import { describe, expect, it } from 'vitest'

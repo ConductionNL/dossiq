@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/transition-writes-an-object/specs/automatic-actions/spec.md
+ * @spec openspec/specs/automatic-actions/spec.md
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use RuntimeException;
 /**
  * A transition's `writeObject` action runs OpenRegister's object-write node on the case.
  *
- * @spec openspec/changes/transition-writes-an-object/specs/automatic-actions/spec.md
+ * @spec openspec/specs/automatic-actions/spec.md
  */
 class WriteObjectHandlerTest extends TestCase {
 

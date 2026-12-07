@@ -40,7 +40,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-status-machinery/spec.md
+ * @spec openspec/specs/case-status-machinery/spec.md
  */
 
 declare(strict_types=1);
@@ -106,7 +106,7 @@ class DeclaredDisplayFlagHasReaderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-status-machinery/spec.md
+	 * @spec openspec/specs/case-status-machinery/spec.md
 	 */
 	public function testEveryDeclaredDisplayFlagIsHonoured(): void {
 		$scanner = $this->scanner();
@@ -144,7 +144,7 @@ class DeclaredDisplayFlagHasReaderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-status-machinery/spec.md
+	 * @spec openspec/specs/case-status-machinery/spec.md
 	 */
 	public function testNoAllowlistEntrySurvivesItsReader(): void {
 		$scanner = $this->scanner();
@@ -171,7 +171,7 @@ class DeclaredDisplayFlagHasReaderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-status-machinery/spec.md
+	 * @spec openspec/specs/case-status-machinery/spec.md
 	 */
 	public function testEveryAllowlistEntryNamesItsOwner(): void {
 		$declared = $this->scanner()->declaredFlags();
@@ -209,7 +209,7 @@ class DeclaredDisplayFlagHasReaderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-status-machinery/spec.md
+	 * @spec openspec/specs/case-status-machinery/spec.md
 	 */
 	public function testTheScanSeesTheFlagsThatAreThere(): void {
 		$this->assertSame(
@@ -229,7 +229,7 @@ class DeclaredDisplayFlagHasReaderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-status-machinery/spec.md
+	 * @spec openspec/specs/case-status-machinery/spec.md
 	 */
 	public function testTheStatusFlagIsReadThroughItsCalculatedMirror(): void {
 		$scanner = $this->scanner();
@@ -259,7 +259,7 @@ class DeclaredDisplayFlagHasReaderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-status-machinery/spec.md
+	 * @spec openspec/specs/case-status-machinery/spec.md
 	 */
 	public function testAControlNobodyReadsIsFound(): void {
 		$scanner = new DisplayFlagReaderScanner(
@@ -289,7 +289,7 @@ class DeclaredDisplayFlagHasReaderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-status-machinery/spec.md
+	 * @spec openspec/specs/case-status-machinery/spec.md
 	 */
 	public function testAMirroredFlagPassesOnTheFixture(): void {
 		$scanner = new DisplayFlagReaderScanner(

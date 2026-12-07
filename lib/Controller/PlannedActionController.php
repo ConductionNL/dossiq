@@ -27,7 +27,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/task-management/spec.md
+ * @spec openspec/specs/task-management/spec.md
  */
 
 declare(strict_types=1);
@@ -47,7 +47,7 @@ use OCP\IUserSession;
 /**
  * The planned next action of a case.
  *
- * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/task-management/spec.md
+ * @spec openspec/specs/task-management/spec.md
  */
 class PlannedActionController extends Controller {
 
@@ -77,7 +77,7 @@ class PlannedActionController extends Controller {
 	 *
 	 * @return JSONResponse The next planned action, or `{"next": null}`.
 	 *
-	 * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/task-management/spec.md
+	 * @spec openspec/specs/task-management/spec.md
 	 */
 	#[NoAdminRequired]
 	public function next(string $caseId): JSONResponse {
@@ -103,7 +103,7 @@ class PlannedActionController extends Controller {
 	 *
 	 * @return JSONResponse The action planned next, or `{"next": null}` when the chain ends.
 	 *
-	 * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/task-management/spec.md
+	 * @spec openspec/specs/task-management/spec.md
 	 */
 	#[NoAdminRequired]
 	public function complete(string $caseId, string $actionId): JSONResponse {
@@ -140,7 +140,7 @@ class PlannedActionController extends Controller {
 	 *
 	 * @return IUser|JSONResponse
 	 *
-	 * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/task-management/spec.md
+	 * @spec openspec/specs/task-management/spec.md
 	 */
 	private function writerOf(string $caseId): IUser|JSONResponse {
 		$user = $this->userSession->getUser();
@@ -168,7 +168,7 @@ class PlannedActionController extends Controller {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/task-management/spec.md
+	 * @spec openspec/specs/task-management/spec.md
 	 */
 	private function actionOnCase(string $caseId, string $actionId): ?array {
 		foreach ($this->plannedActions->plannedOn(caseId: $caseId) as $candidate) {
