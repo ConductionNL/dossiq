@@ -422,8 +422,21 @@ test.describe('A case opens beside the list it came from', () => {
 		page,
 	}) => {
 		await page.goto('/apps/dossiq/#user-settings', PAGE_LOAD)
+		const dialog = page.getByRole('dialog')
+		// Dossiq's own options, each a section of Nextcloud's user settings
+		// dialog with something the handler can change in it.
+		for (const [section, heading] of [
+			['substitution', /Cover while I am away|Waarneming/],
+			['work-digest', /Daily overview|Dagoverzicht/],
+			['email-matching', /Link mail to cases|Mail aan zaken koppelen/],
+		] as const) {
+			const block = dialog.locator(`#settings-section_${section}`)
+			await expect(block, `dossiq's ${section} options are in the dialog`).toBeVisible(PAGE_LOAD)
+			await expect(dialog.locator(`#settings-section_${section}--label`)).toHaveText(heading)
+		}
 		await expect(
-			page.getByRole('dialog').locator('#settings-section_substitution'),
-		).toBeVisible(PAGE_LOAD)
+			dialog.locator('#settings-section_substitution').getByRole('button', { name: /Register substitution|Waarneming registreren/ }),
+			'the substitution option is something to act on, not a label',
+		).toBeEnabled()
 	})
 })
