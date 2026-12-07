@@ -113,6 +113,138 @@
         "weeks": "nädalat",
         "Withdrawn": "Tühistatud",
         "Workflow": "Töövoog",
-        "Zaak": "Juhtum"
+        "Zaak": "Juhtum",
+        "_%1$s (%n complaint, from %2$s to %n)_::_%1$s (%n complaints, from %2$s to %n)_": [
+            "%1$s (%n kaebus, %2$s kuni %n)",
+            "%1$s (%n kaebust, %2$s kuni %n)"
+        ],
+        "_%n advice request is past the date it was asked for._::_%n advice requests are past the date they were asked for._": [
+            "%n arvamuse taotlus on ületanud kuupäeva, milleks see paluti.",
+            "%n arvamuse taotlust on ületanud kuupäeva, milleks need paluti."
+        ],
+        "_%n as substitute_::_%n as substitute_": [
+            "%n asendajana",
+            "%n asendajana"
+        ],
+        "_%n at %s_::_%n at %s_": [
+            "%n kell %s",
+            "%n kell %s"
+        ],
+        "_%n case %s_::_%n cases %s_": [
+            "%n juhtum %s",
+            "%n juhtumit %s"
+        ],
+        "_%n case closed %s_::_%n cases closed %s_": [
+            "%n juhtum suletud %s",
+            "%n juhtumit suletud %s"
+        ],
+        "_%n case per month_::_%n cases per month_": [
+            "%n juhtum kuus",
+            "%n juhtumit kuus"
+        ],
+        "_%n case, day %1$s of %2$s_::_%n cases, the longest at day %1$s of %2$s_": [
+            "%n juhtum, päev %1$s / %2$s",
+            "%n juhtumit, pikim päeval %1$s / %2$s"
+        ],
+        "_%n case, day %s_::_%n cases, the longest at day %s_": [
+            "%n juhtum, päev %s",
+            "%n juhtumit, pikim päeval %s"
+        ],
+        "_%n category rose by more than half in the %s_::_%n categories rose by more than half in the %s_": [
+            "%n kategooria kasvas perioodis %s üle poole",
+            "%n kategooriat kasvas perioodis %s üle poole"
+        ],
+        "_%n day late_::_%n days late_": [
+            "%n päev hilinenud",
+            "%n päeva hilinenud"
+        ],
+        "_%n day left_::_%n days left_": [
+            "%n päev jäänud",
+            "%n päeva jäänud"
+        ],
+        "_%n day remaining_::_%n days remaining_": [
+            "%n päev jäänud",
+            "%n päeva jäänud"
+        ],
+        "_%n day_::_%n days_": [
+            "%n päev",
+            "%n päeva"
+        ],
+        "_%n document to review in the batch \"%s\"._::_%n documents to review in the batch \"%s\"._": [
+            "%n dokument üle vaadata partiis „%s”.",
+            "%n dokumenti üle vaadata partiis „%s”."
+        ],
+        "_%n inspection_::_%n inspections_": [
+            "%n inspektsioon",
+            "%n inspektsiooni"
+        ],
+        "_%n inspector_::_%n inspectors_": [
+            "%n inspektor",
+            "%n inspektorit"
+        ],
+        "_%n month_::_%n months_": [
+            "%n kuu",
+            "%n kuud"
+        ],
+        "_%n object_::_%n objects_": [
+            "%n objekt",
+            "%n objekti"
+        ],
+        "_%n open case on your name_::_%n open cases on your name_": [
+            "%n avatud juhtum teie nimel",
+            "%n avatud juhtumit teie nimel"
+        ],
+        "_%n open task_::_%n open tasks_": [
+            "%n avatud ülesanne",
+            "%n avatud ülesannet"
+        ],
+        "_%n property_::_%n properties_": [
+            "%n omadus",
+            "%n omadust"
+        ],
+        "_%n report in this group_::_%n reports in this group_": [
+            "%n aruanne selles rühmas",
+            "%n aruannet selles rühmas"
+        ],
+        "_%n user %s_::_%n users %s_": [
+            "%n kasutaja %s",
+            "%n kasutajat %s"
+        ],
+        "_%n user_::_%n users_": [
+            "%n kasutaja",
+            "%n kasutajat"
+        ],
+        "_%n week_::_%n weeks_": [
+            "%n nädal",
+            "%n nädalat"
+        ],
+        "_%n year_::_%n years_": [
+            "%n aasta",
+            "%n aastat"
+        ],
+        "_%s, %n day overdue_::_%s, %n days overdue_": [
+            "%s, %n päev üle tähtaja",
+            "%s, %n päeva üle tähtaja"
+        ],
+        "_%s, deadline in %n day_::_%s, deadline in %n days_": [
+            "%s, tähtaeg %n päeva pärast",
+            "%s, tähtaeg %n päeva pärast"
+        ],
+        "_Annual supervision plan: %n inspection across %s_::_Annual supervision plan: %n inspections across %s_": [
+            "Iga-aastane järelevalvekava: %n inspektsioon, ulatus %s",
+            "Iga-aastane järelevalvekava: %n inspektsiooni, ulatus %s"
+        ],
+        "_Link to %n document_::_Link to %n documents_": [
+            "Link %n dokumendile",
+            "Link %n dokumendile"
+        ],
+        "_Recall sample of %n document_::_Recall sample of %n documents_": [
+            "%n dokumendi kontrollvalim",
+            "%n dokumendi kontrollvalim"
+        ],
+        "_This case type names a change nobody recognises as a reason to mark a case unread: %s. Nothing watches it, so the case type behaves as if it had named nothing._::_This case type names %n changes nobody recognises as a reason to mark a case unread: %s. Nothing watches them, so the case type behaves as if it had named nothing._": [
+            "See juhtumitüüp nimetab muudatuse, mida keegi ei tunne ära põhjusena märkida juhtum lugemata: %s. Miski seda ei jälgi, nii et juhtumitüüp käitub nagu poleks see midagi nimetanud.",
+            "See juhtumitüüp nimetab %n muudatust, mida keegi ei tunne ära põhjusena märkida juhtum lugemata: %s. Miski neid ei jälgi, nii et juhtumitüüp käitub nagu poleks see midagi nimetanud."
+        ]
     }
 }
