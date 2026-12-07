@@ -41,8 +41,10 @@ Lane order, waits and file coordination: hydra `openspec/changes/procedures-are-
     `SigningConcludedListener` hears the outcome (`signing-through-filinq`, archived 16 Nov).
 - [ ] **T06** R3 LHS onto OpenRegister DMN; dwangsom and notice of default onto C16; inspection checklist onto C18
   - Open (5 Dec 2026): carried by `inspection-checklists-onto-task` (C18, lane dossiq-3) and OpenRegister DMN; dwangsom onto C16 has no change yet.
+  - 7 Dec 2026, laptop lane localhost-1: the drains and repair counts this row waits on are measured zero on the laptop demo host (dossiq#8889: portaalVerzoek, soft-deleted cases, embedded objection audit, tenancy unmigrated, inspection carry-over, one-term unbound rows, CMMN case plans). What is left is build work for a cloud lane, handed back in COORDINATOR-QUEUE.md.
 - [ ] **T07** R4 subsidie package
   - Open (5 Dec 2026): hydra R4 runs after R3 ships C16 (T06). The `subsidie` package itself ships (T02); left is the grant code onto configuration.
+  - 7 Dec 2026, laptop lane localhost-1: the drains and repair counts this row waits on are measured zero on the laptop demo host (dossiq#8889: portaalVerzoek, soft-deleted cases, embedded objection audit, tenancy unmigrated, inspection carry-over, one-term unbound rows, CMMN case plans). What is left is build work for a cloud lane, handed back in COORDINATOR-QUEUE.md.
 - [ ] **T08** R5 decision document, frozen record, numbered series, reference guard
   - Open (5 Dec 2026): hydra R5 moves wait on `dossiq-decisions-to-decidiq` (lane dossiq-3).
   - Re-measured 7 Dec 2026 (app lane dossiq-p1, development): the wait is gone. `dossiq-decisions-to-decidiq` has one
@@ -74,15 +76,19 @@ Lane order, waits and file coordination: hydra `openspec/changes/procedures-are-
        draw and migrates stored grant decisions, so it follows the board answer of question Q1 (design.md, Screens).
     3. **Bezwaar** (`Objection/DecisionService`) is T10's order (R7), after this.
     4. **Woo** (`DisclosureDecisionService`) is T11 (R8), last.
-- [ ] **T09** R6 one term capability and notice templates
+- [x] **T09** R6 one term capability and notice templates
   - Open (5 Dec 2026): its own change, `one-term-capability`. Measured on development 20fef421: of the `termijn` rows,
     `TermTimerRegistrar`, `WOODeadlineCheckJob` and `DisclosureDecisionNotice` are gone; left are the DSO clock (6 classes),
     the bezwaartermijn clock (6), `BezwaarDeadlineGuard`, an uncalled `DisclosureDeadlineService::checkAndWarn()` and the
     notice wording in `TermLetters`. Ticks when that change archives.
+  - 7 Dec 2026, laptop lane localhost-1: the drains and repair counts this row waits on are measured zero on the laptop demo host (dossiq#8889: portaalVerzoek, soft-deleted cases, embedded objection audit, tenancy unmigrated, inspection carry-over, one-term unbound rows, CMMN case plans). What is left is build work for a cloud lane, handed back in COORDINATOR-QUEUE.md.
+  - Done 7 Dec 2026 (helper-filinq-1): `one-term-capability` archived; its last task 4.4 removed the bezwaartermijn clock (`bezwaarTrigger`, its timer, listeners, repair step and `ObjectionTermScheduler`).
 - [ ] **T10** R7 bezwaar and beroep package on C11 to C14 and C24
   - Open (5 Dec 2026): hydra R7; C13 waits on `migrate-committees-to-decidiq` (lane dossiq-3), the decision on R5 (T08).
+  - 7 Dec 2026, laptop lane localhost-1: the drains and repair counts this row waits on are measured zero on the laptop demo host (dossiq#8889: portaalVerzoek, soft-deleted cases, embedded objection audit, tenancy unmigrated, inspection carry-over, one-term unbound rows, CMMN case plans). What is left is build work for a cloud lane, handed back in COORDINATOR-QUEUE.md.
 - [ ] **T11** R8 woo-verzoek package on C06 to C10, C22, C23
   - Open (5 Dec 2026): hydra R8 is last, after R1, R5 and R6.
+  - 7 Dec 2026, laptop lane localhost-1: the drains and repair counts this row waits on are measured zero on the laptop demo host (dossiq#8889: portaalVerzoek, soft-deleted cases, embedded objection audit, tenancy unmigrated, inspection carry-over, one-term unbound rows, CMMN case plans). What is left is build work for a cloud lane, handed back in COORDINATOR-QUEUE.md.
 - [ ] **T12** R9 mandate registry in decidiq
   - Carries admin-dead-settings-cards-removed 4 (mandate half, moved 4 Dec 2026): the stored keys
     `mandaat_decidesk_connection`, `mandaat_default_extension_days` and `mandaat_auto_finalize_approved` have no

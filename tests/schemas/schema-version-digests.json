@@ -67,10 +67,6 @@
         "version": "1.0.0",
         "digest": "88a4ccda7c11573f6cf4adf06a2df9e73a65334e148fb419a2d3ed9bc1eb453a"
     },
-    "lib/Settings/dossiq_mock_register.json::bezwaarTrigger": {
-        "version": "1.0.0",
-        "digest": "aaecf40e087aad63a375ea51c1ff183bb6872768fb1627858f8d368eb6b09002"
-    },
     "lib/Settings/dossiq_mock_register.json::bezwaaradviescommissie": {
         "version": "1.0.0",
         "digest": "d192c5258cfac5265db0ba34a5b226609855f6eac2abd56b6873df27df76427d"
@@ -390,10 +386,6 @@
     "lib/Settings/dossiq_mock_register.json::portaalNotificatieVoorkeur": {
         "version": "1.0.0",
         "digest": "48c73209bf0274dca13d6d84336a9870769d9dfc3644a59feac667b5b5b6dc25"
-    },
-    "lib/Settings/dossiq_mock_register.json::portaalVerzoek": {
-        "version": "1.1.0",
-        "digest": "329dc53d338e7be9dc2a9f6030817c3204905fdc702f2c217efc7868dd5d7aaa"
     },
     "lib/Settings/dossiq_mock_register.json::propertyDefinition": {
         "version": "1.0.0",
@@ -923,10 +915,6 @@
         "version": "1.4.0",
         "digest": "16aeb9f1561e0df340fea6d01825868946b70bcc32c9676832a6a68978d410e3"
     },
-    "lib/Settings/register.d/30-beschikking.json::bezwaarTrigger": {
-        "version": "1.0.1",
-        "digest": "9d0840104305becf4a28df6a0a749ba5c97e4d3a9c331dbb6d29f4eb2cea6dde"
-    },
     "lib/Settings/register.d/30-beschikking.json::mandateArrangement": {
         "version": "1.1.1",
         "digest": "9473e618ce3a843ae40e13be52a330459b04d8cc6a8fa4613c58a940a036e80f"
@@ -1226,10 +1214,6 @@
     "lib/Settings/register.d/50-zaakportaal.json::portaalNotificatieVoorkeur": {
         "version": "1.0.1",
         "digest": "1e68a3b24c144cdaae10d19fbbb4c371626eadced83ff17da5e52376dbd156ee"
-    },
-    "lib/Settings/register.d/50-zaakportaal.json::portaalVerzoek": {
-        "version": "1.1.1",
-        "digest": "a4959538e48e6ff024fa8f750a4996eaff47339e7a9dfa60db52bf3502c88982"
     },
     "lib/Settings/register.d/54-data-subject-request.json::case": {
         "version": "",
@@ -1674,10 +1658,6 @@
     "lib/Settings/register.d/90-background-service-account.json::beschikking": {
         "version": "",
         "digest": "2b920a7a4185358cd9d6ece542e2aa33b950e895022fcc3f94797c0dbf9d9210"
-    },
-    "lib/Settings/register.d/90-background-service-account.json::bezwaarTrigger": {
-        "version": "",
-        "digest": "6d9d03a3d9ca3520790628af0d4ed13954a53c86befde681a5d6f041f8e4f347"
     },
     "lib/Settings/register.d/90-background-service-account.json::caseBerichtenboxMessage": {
         "version": "",

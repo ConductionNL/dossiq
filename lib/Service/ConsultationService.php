@@ -147,15 +147,6 @@ class ConsultationService implements ConsultationServiceInterface {
 
 		$consultationId = $this->idOf(consultation: $consultation, data: $data);
 
-		// REQ-PDRD-001 / REQ-PDRD-002: a consultatie is an advice request that
-		// is *decided* in decidesk. Raise a decidesk `advice` Decision and
-		// persist its ref. Fail CLOSED — never author the consultation advice
-		// outcome locally as a fallback.
-		$decisionRef = $this->raiseAndPersistAdviceDecision(
-			store: ['objectService' => $objectService, 'register' => $register, 'schema' => $schema],
-			consultation: ['id' => (string)$consultationId, 'data' => $data],
-		);
-
 		// 🔑 THE ADVICE REQUEST IS THE FIRST OBLIGATION, NOT A SPECIAL CASE.
 		// Everything this service knew about blocking a case lived in
 		// `getBlockingConsultations()`: the right behaviour written inside the
@@ -164,7 +155,23 @@ class ConsultationService implements ConsultationServiceInterface {
 		// approval, a line of configuration rather than a class. Only a
 		// MANDATORY consultation places one, because only a mandatory one ever
 		// blocked.
+		//
+		// It is placed BEFORE the decidesk raise. The consultation row is
+		// already saved, so a raise that fails leaves an open mandatory advice
+		// request on the case; without its obligation nothing withheld the step
+		// to the decision, and the job's retry skips a subject already present,
+		// so the case stayed unheld for good (live, 7 Dec, no decidesk). Failing
+		// closed means the case waits, never that it moves on.
 		$this->placeAdviceObligation(consultationId: (string)$consultationId, data: $data);
+
+		// REQ-PDRD-001 / REQ-PDRD-002: a consultatie is an advice request that
+		// is *decided* in decidesk. Raise a decidesk `advice` Decision and
+		// persist its ref. Fail CLOSED — never author the consultation advice
+		// outcome locally as a fallback.
+		$decisionRef = $this->raiseAndPersistAdviceDecision(
+			store: ['objectService' => $objectService, 'register' => $register, 'schema' => $schema],
+			consultation: ['id' => (string)$consultationId, 'data' => $data],
+		);
 
 		// Dual-run (advice-onto-task 4.2): the task beside the row, when advice_store says so.
 		$this->records->taskStore?->fileConsultation(consultation: $data, rowId: (string)$consultationId);

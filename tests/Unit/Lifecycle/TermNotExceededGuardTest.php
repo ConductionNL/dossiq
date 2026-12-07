@@ -34,7 +34,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Dossiq\Lifecycle\GuardVerdict
  * @uses   \OCA\Dossiq\Service\TermKind
  *
- * @spec openspec/changes/one-term-capability/specs/termijn-binding/spec.md#requirement-a-transition-can-refuse-once-a-term-ran-out-req-term-one-03
+ * @spec openspec/changes/archive/2026-12-07-one-term-capability/specs/termijn-binding/spec.md#requirement-a-transition-can-refuse-once-a-term-ran-out-req-term-one-03
  */
 final class TermNotExceededGuardTest extends TestCase {
 	private const REFUSAL = 'The term of this case has run out. Record an extension or a suspension before you go on.';

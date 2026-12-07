@@ -4,7 +4,7 @@
 /**
  * The line that names the case condition which chose a term's definition.
  *
- * @spec openspec/changes/one-term-capability/specs/termijn-binding/spec.md
+ * @spec openspec/changes/archive/2026-12-07-one-term-capability/specs/termijn-binding/spec.md
  */
 
 import { describe, expect, it } from 'vitest'

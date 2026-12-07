@@ -154,7 +154,7 @@ class AcknowledgementOnCreateListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-the-case-create-must-carry-its-term-fields
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-the-case-create-must-carry-its-term-fields
 	 */
 	public function testADraftIsAcknowledgedWhenItIsSentNotWhenItIsSaved(): void {
 		$jobList = $this->createMock(originalClassName: IJobList::class);

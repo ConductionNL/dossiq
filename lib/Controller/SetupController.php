@@ -273,12 +273,26 @@ class SetupController extends Controller {
 	 * more of the first, and inlining it put that method one line over the
 	 * length the house allows.
 	 *
-	 * @return array{readiness: array<int, array<string, mixed>>, tourSteps: array<int, array<string, mixed>>}
-	 *         The readiness items and the broken tour steps.
+	 * @return array{readiness: array<int, array<string, mixed>>, tourSteps?: array<int, array<string, mixed>>}
+	 *         Every readiness item and the broken tour steps when asked, else the wizard's items only.
 	 *
 	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	private function firstRun(): array {
+		// ASKED FOR, not sent on every boot. CnAppRoot reads this status on
+		// every page an administrator opens, while only the First run tab
+		// shows the full report: its OpenRegister searches were a fifth of
+		// the answer's time on every one of those boots (PERF-HANDOFF perf-K1,
+		// 7 Dec 2026). `?include=firstRun` asks for it.
+		$include = $this->request->getParam('include');
+		if (is_string($include) === false
+			|| in_array('firstRun', explode(',', $include), true) === false
+		) {
+			// Only what the wizard's closing step marks its rows with: those
+			// items cost a config read, the OpenRegister searches stay out.
+			return ['readiness' => $this->readiness->report(only: $this->readiness->wizardItems())];
+		}
+
 		return [
 			'readiness' => $this->readiness->report(),
 			'tourSteps' => $this->readiness->brokenTourSteps(),

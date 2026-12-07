@@ -28,7 +28,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/one-term-capability/specs/termijn-binding/spec.md#requirement-every-clock-on-a-case-is-a-term-instance-req-term-one-01
+ * @spec openspec/changes/archive/2026-12-07-one-term-capability/specs/termijn-binding/spec.md#requirement-every-clock-on-a-case-is-a-term-instance-req-term-one-01
  */
 
 declare(strict_types=1);
@@ -53,7 +53,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Binds the statutory term to every open case that counted its own deadline.
  *
- * @spec openspec/changes/one-term-capability/specs/termijn-binding/spec.md#requirement-every-clock-on-a-case-is-a-term-instance-req-term-one-01
+ * @spec openspec/changes/archive/2026-12-07-one-term-capability/specs/termijn-binding/spec.md#requirement-every-clock-on-a-case-is-a-term-instance-req-term-one-01
  */
 class MoveOwnDeadlineClocksOntoTerms implements IRepairStep {
 	/**
@@ -100,7 +100,7 @@ class MoveOwnDeadlineClocksOntoTerms implements IRepairStep {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/one-term-capability/specs/termijn-binding/spec.md#requirement-every-clock-on-a-case-is-a-term-instance-req-term-one-01
+	 * @spec openspec/changes/archive/2026-12-07-one-term-capability/specs/termijn-binding/spec.md#requirement-every-clock-on-a-case-is-a-term-instance-req-term-one-01
 	 */
 	public function getName(): string {
 		return 'Move open cases that counted their own deadline onto their statutory term';
@@ -113,7 +113,7 @@ class MoveOwnDeadlineClocksOntoTerms implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/one-term-capability/specs/termijn-binding/spec.md#requirement-every-clock-on-a-case-is-a-term-instance-req-term-one-01
+	 * @spec openspec/changes/archive/2026-12-07-one-term-capability/specs/termijn-binding/spec.md#requirement-every-clock-on-a-case-is-a-term-instance-req-term-one-01
 	 */
 	public function run(IOutput $output): void {
 		$counts = [CaseClockRebind::BOUND => 0, CaseClockRebind::KEPT => 0, CaseClockRebind::UNBOUND => 0, 'moved' => 0];

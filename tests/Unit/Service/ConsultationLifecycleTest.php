@@ -307,6 +307,30 @@ class ConsultationLifecycleTest extends TestCase {
 	}//end testCreateFailsClosedWhenDecideskIsUnavailable()
 
 	/**
+	 * A mandatory request whose decidesk raise fails still holds the case: its
+	 * obligation is placed before the raise, and the create still fails closed.
+	 *
+	 * @return void
+	 */
+	public function testAFailedRaiseStillHoldsTheCaseOnAMandatoryRequest(): void {
+		$store = $this->store(saved: ['id' => 'con-6']);
+		$this->delegation->method('raiseAdviceDecision')->willThrowException(new RuntimeException('decidesk down'));
+		$this->obligations->expects($this->once())->method('place')->with($this->callback(
+			static fn (array $obligation): bool => $obligation['case'] === 'case-1'
+				&& $obligation['kind'] === ObligationService::KIND_ADVICE
+				&& $obligation['source'] === 'con-6'
+		));
+
+		try {
+			$this->service(objectService: $store, repository: $this->numberingRepository())
+				->createConsultation($this->request(['mandatory' => true, 'subject' => 'Brandveiligheid']));
+			self::fail('A failed decidesk raise must fail the create');
+		} catch (RuntimeException $e) {
+			self::assertSame('Decision service unavailable: decidesk down', $e->getMessage());
+		}
+	}//end testAFailedRaiseStillHoldsTheCaseOnAMandatoryRequest()
+
+	/**
 	 * A mandatory request places its obligation with the blocks the case type declares, and persists the decision ref.
 	 *
 	 * @return void

@@ -26,7 +26,7 @@ use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDispatch;
 use OCA\Dossiq\Service\DecisionDocument\DecisionObjectionTerm;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSending;
-use OCA\Dossiq\Service\DecisionDocument\ObjectionTermScheduler;
+use OCA\Dossiq\Service\DecisionDocument\ObjectionTermDates;
 use OCA\Dossiq\Service\DecisionDocument\CaseRemedy;
 use OCA\Dossiq\Service\Notification\RequesterNoticeSender;
 use OCA\Dossiq\Service\DecisionMoves;
@@ -70,11 +70,11 @@ class DecisionDocumentSendingTest extends TestCase {
 	private DecisionDocumentDelivery&MockObject $delivery;
 
 	/**
-	 * The objection term scheduler.
+	 * The objection term dates.
 	 *
-	 * @var ObjectionTermScheduler&MockObject
+	 * @var ObjectionTermDates&MockObject
 	 */
-	private ObjectionTermScheduler&MockObject $scheduler;
+	private ObjectionTermDates&MockObject $scheduler;
 
 	/**
 	 * The case's remedy and clock.
@@ -100,7 +100,7 @@ class DecisionDocumentSendingTest extends TestCase {
 		$this->stateMachine = $this->createMock(originalClassName: DecisionMoves::class);
 		$this->repository = $this->createMock(originalClassName: DecisionDocumentRepository::class);
 		$this->delivery = $this->createMock(originalClassName: DecisionDocumentDelivery::class);
-		$this->scheduler = $this->createMock(originalClassName: ObjectionTermScheduler::class);
+		$this->scheduler = $this->createMock(originalClassName: ObjectionTermDates::class);
 		$this->remedy = $this->createMock(originalClassName: CaseRemedy::class);
 		$this->timeline = $this->createMock(originalClassName: CaseTimeline::class);
 		$this->repository->method('requireBeschikking')->willReturn(['currentStatus' => 'signed', 'caseId' => 'case-9']);
@@ -116,7 +116,7 @@ class DecisionDocumentSendingTest extends TestCase {
 			stateMachine: $this->stateMachine,
 			repository: $this->repository,
 			dispatch: new DecisionDocumentDispatch(delivery: $this->delivery, timeline: $this->timeline),
-			objectionTerm: new DecisionObjectionTerm(bezwaarScheduler: $this->scheduler, remedy: $this->remedy),
+			objectionTerm: new DecisionObjectionTerm(termDates: $this->scheduler, remedy: $this->remedy),
 		);
 	}//end sending()
 
@@ -144,7 +144,6 @@ class DecisionDocumentSendingTest extends TestCase {
 		$this->stateMachine->method('allowsMove')->willReturn(true);
 		$this->delivery->method('deliver')->willReturn(['status' => 'not-sent', 'reason' => 'no address']);
 		$this->repository->expects($this->never())->method('save');
-		$this->scheduler->expects($this->never())->method('createBezwaarTrigger');
 		$this->remedy->expects($this->never())->method('bindTerm');
 		$this->stateMachine->expects($this->never())->method('logTransition');
 		$this->timeline->expects($this->once())->method('record')
@@ -168,8 +167,6 @@ class DecisionDocumentSendingTest extends TestCase {
 		$this->scheduler->expects($this->once())->method('computeTermijn')
 			->with($this->anything(), [], 42)
 			->willReturn(['endDate' => '2027-01-10', 'herinnering' => '2027-01-03']);
-		$this->scheduler->expects($this->once())->method('createBezwaarTrigger')
-			->with('b-1', $this->anything(), '2027-01-10', '2027-01-03');
 		$this->remedy->expects($this->once())->method('bindTerm');
 		$this->remedy->expects($this->once())->method('recordSent');
 		$this->repository->method('save')->willReturnArgument(0);

@@ -251,4 +251,44 @@ class SetupControllerReadinessTest extends TestCase {
 		throw new RuntimeException('the report carries no item "' . $id . '"');
 	}//end itemById()
 
+	/**
+	 * Only the named items are read and reported, in declared order.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md
+	 */
+	public function testOnlyTheNamedItemsAreReported(): void {
+		$report = $this->readiness(register: new InMemoryRegister())
+			->report(only: ['working-calendar', 'mail-account']);
+
+		$this->assertSame(expected: ['mail-account', 'working-calendar'], actual: array_column($report, 'id'));
+
+	}//end testOnlyTheNamedItemsAreReported()
+
+	/**
+	 * The wizard's items are the ones its setup rows name, each once.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md
+	 */
+	public function testTheWizardsItemsAreTheOnesItsRowsName(): void {
+		$manifest = [
+			'setup' => [
+				'steps' => [
+					['id' => 'welcome'],
+					['id' => 'done', 'rows' => [['step' => 'demo-data'], ['id' => 'mail', 'readinessItem' => 'mail-account']]],
+					['id' => 'again', 'rows' => [['readinessItem' => 'mail-account'], ['readinessItem' => 'organisation']]],
+				],
+			],
+		];
+
+		$this->assertSame(
+			expected: ['mail-account', 'organisation'],
+			actual: FirstRunReadiness::readinessItemsOf(manifest: $manifest)
+		);
+		$this->assertSame(expected: ['mail-account'], actual: $this->readiness(register: null)->wizardItems());
+
+	}//end testTheWizardsItemsAreTheOnesItsRowsName()
 }//end class

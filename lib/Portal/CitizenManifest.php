@@ -131,7 +131,7 @@ class CitizenManifest implements CitizenManifestInterface {
 	 *                                                        ({@see \OCA\Dossiq\Service\Intake\IntakeCaseTypes::jointFilings()}),
 	 *                                                        one create action each.
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-portal-filing-must-not-be-held-in-an-intermediate-object
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-portal-filing-must-not-be-held-in-an-intermediate-object
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-resident-starts-a-joint-case-naming-the-co-applicant-req-portal-034
 	 */
 	public function __construct(
@@ -154,16 +154,22 @@ class CitizenManifest implements CitizenManifestInterface {
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-co-applicant-reads-the-cases-shared-with-them-req-portal-031
 	 */
 	public function collections(): array {
-		return [
-			$this->caseCollection(),
-			$this->questionsCollection(),
-			$this->messagesCollection(),
-			$this->requestsCollection(),
-			$this->permitCollection(),
-			(new SharedCaseCollection())->declaration(),
-			// The cases and requests per theme page (portal-parking-theme-collections).
-			...(new PortalThemes())->collections(cases: $this->caseCollection(), questions: $this->questionsCollection()),
-		];
+		return array_values(
+			array_filter(
+				[
+					$this->caseCollection(),
+					$this->questionsCollection(),
+					$this->messagesCollection(),
+					// Absent when no filing case type is set (array_filter below).
+					$this->requestsCollection(),
+					$this->permitCollection(),
+					(new SharedCaseCollection())->declaration(),
+					// The cases and requests per theme page (portal-parking-theme-collections).
+					...(new PortalThemes())->collections(cases: $this->caseCollection(), questions: $this->questionsCollection()),
+				],
+				static fn (?array $collection): bool => $collection !== null
+			)
+		);
 	}//end collections()
 
 	/**
@@ -196,32 +202,45 @@ class CitizenManifest implements CitizenManifestInterface {
 	}//end messagesCollection()
 
 	/**
-	 * The requests the resident submitted.
+	 * The requests the resident submitted: their bezwaar and klacht cases.
 	 *
-	 * @return array<string, mixed>
+	 * `createBezwaar` and `createKlacht` open a case of the filing case type
+	 * from the first request (a-request-form-opens-the-case-at-once D-3), so
+	 * "Mijn verzoeken" lists the resident's own cases of those case types. The
+	 * `portaalVerzoek` schema it read before is drained and removed (task 3.3).
+	 * Without a filing case type there is nothing to file, and no page.
+	 *
+	 * @return array<string, mixed>|null The collection, or null when no filing case type is set.
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/tasks.md#task-3.3
 	 */
-	private function requestsCollection(): array {
+	private function requestsCollection(): ?array {
+		$caseTypes = array_values(
+			array_unique(
+				array_filter(
+					array_map(
+						static fn (mixed $caseType): string => trim((string)$caseType),
+						[($this->caseTypes['createBezwaar'] ?? ''), ($this->caseTypes['createKlacht'] ?? '')]
+					),
+					static fn (string $caseType): bool => $caseType !== ''
+				)
+			)
+		);
+		if ($caseTypes === []) {
+			return null;
+		}
+
 		return [
 			'id' => 'verzoeken',
 			'register' => PortalContributionProvider::REGISTER,
-			'schema' => 'portaalVerzoek',
-			'scopeField' => 'submitterRef',
+			'schema' => 'case',
+			'scopeField' => 'portalSubject',
+			'filter' => ['caseType' => $caseTypes],
 			'label' => 'Mijn verzoeken',
 			'listable' => true,
 			'minTrust' => 'low',
-			'fields' => [
-				'kind',
-				'category',
-				'subject',
-				'rationale',
-				'reference',
-				'status',
-				'submittedAt',
-				'deadline',
-				'withinTerm',
-			],
+			'fields' => PortalContributionProvider::CITIZEN_CASE_FIELDS,
 		];
 	}//end requestsCollection()
 
@@ -781,7 +800,7 @@ class CitizenManifest implements CitizenManifestInterface {
 	 * @return array<string, mixed>|null The action, or null when no case type is configured.
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-dossiq-offers-its-start-points-to-the-signed-out-home-req-srpd-006
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/zaakportaal-mijngemeente/spec.md#requirement-bezwaar-objection-filing-within-legal-deadline
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/zaakportaal-mijngemeente/spec.md#requirement-bezwaar-objection-filing-within-legal-deadline
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-case-page-offers-bezwaar-and-klacht-for-the-case-on-screen
 	 */
 	private function objectionAction(): ?array {
@@ -843,7 +862,7 @@ class CitizenManifest implements CitizenManifestInterface {
 	 * @return array<string, mixed>|null The action, or null when no case type is configured.
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-case-page-offers-bezwaar-and-klacht-for-the-case-on-screen
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/zaakportaal-mijngemeente/spec.md#requirement-klacht-complaint-filing-and-optional-subsidie-aanvragen
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/zaakportaal-mijngemeente/spec.md#requirement-klacht-complaint-filing-and-optional-subsidie-aanvragen
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-case-page-offers-bezwaar-and-klacht-for-the-case-on-screen
 	 */
 	private function complaintAction(): ?array {

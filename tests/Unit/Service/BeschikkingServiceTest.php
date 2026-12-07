@@ -37,7 +37,7 @@ use OCA\Dossiq\Service\DecisionDocument\DecisionObjectionTerm;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSending;
 use OCA\Dossiq\Service\DecisionDocument\DecisionSignatureRequest;
-use OCA\Dossiq\Service\DecisionDocument\ObjectionTermScheduler;
+use OCA\Dossiq\Service\DecisionDocument\ObjectionTermDates;
 use OCA\Dossiq\Service\DecisionDocument\CaseRemedy;
 use OCA\Dossiq\Service\People\CoordinatorRequirement;
 use OCA\Dossiq\Service\DecisionDocument\MandaatVerifier;
@@ -217,7 +217,7 @@ class FakeObjectService {
  * @uses \OCA\Dossiq\Service\DocumentSeries\DocumentSeriesNumberer
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository
- * @uses \OCA\Dossiq\Service\DecisionDocument\ObjectionTermScheduler
+ * @uses \OCA\Dossiq\Service\DecisionDocument\ObjectionTermDates
  * @uses \OCA\Dossiq\Service\DecisionDocument\MandaatVerifier
  * @uses \OCA\Dossiq\Service\Signing\DocumentSigningRequester
  * @uses \OCA\Dossiq\Service\Signing\SigningConclusionRecorder
@@ -375,7 +375,6 @@ class BeschikkingServiceTest extends TestCase {
 					'register' => 'dossiq',
 					'beschikking_schema' => 'beschikking',
 					'state_machine_log_schema' => 'stateMachineLog',
-					'bezwaar_trigger_schema' => 'bezwaarTrigger',
 					'mandaat_regeling_schema' => 'mandaatRegeling',
 					default => '',
 				};
@@ -442,7 +441,7 @@ class BeschikkingServiceTest extends TestCase {
 				repository: $this->repository,
 				dispatch: new DecisionDocumentDispatch(delivery: $delivery, timeline: $this->timeline),
 				objectionTerm: new DecisionObjectionTerm(
-					bezwaarScheduler: new ObjectionTermScheduler(settingsService: $settings, logger: $logger),
+					termDates: new ObjectionTermDates(),
 					remedy: $this->remedy,
 				),
 			),
@@ -815,10 +814,11 @@ class BeschikkingServiceTest extends TestCase {
 		$this->assertSame('sent', $afterSend['currentStatus']);
 		$this->assertNotEmpty($afterSend['objectionTermEndDate']);
 
-		// A BezwaarTrigger was created with a 6-week termijn. [V08]
-		$triggers = $this->objects->searchObjectsBySlug('dossiq', 'bezwaarTrigger', ['decisionId' => $id]);
-		$this->assertCount(1, $triggers);
-		$this->assertTrue($triggers[0]['archiveTriggerActive']);
+		// The 6-week termijn is stored on the decision [V08]; the clock that
+		// archives it is the remedy term, no bezwaarTrigger is written any more
+		// (one-term-capability 4.4).
+		$this->assertNotEmpty($afterSend['reminderDate']);
+		$this->assertSame([], $this->objects->searchObjectsBySlug('dossiq', 'bezwaarTrigger', ['decisionId' => $id]));
 
 		$afterArchive = $this->service->archive($id);
 		$this->assertSame('archived', $afterArchive['currentStatus']);
@@ -1217,7 +1217,7 @@ class BeschikkingServiceTest extends TestCase {
 			$this->entries[0]
 		);
 		$this->assertSame(['notificationChannel', 'messageId', 'sentAt'], array_keys($sent['dispatch']));
-		$this->assertCount(1, $this->objects->searchObjectsBySlug('dossiq', 'bezwaarTrigger', ['decisionId' => $id]));
+		$this->assertSame([], $this->objects->searchObjectsBySlug('dossiq', 'bezwaarTrigger', ['decisionId' => $id]));
 
 		$transitions = array_column($this->objects->searchObjectsBySlug('dossiq', 'stateMachineLog', ['decisionId' => $id]), 'overgang');
 		$last = end($transitions);
