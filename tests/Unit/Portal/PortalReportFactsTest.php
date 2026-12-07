@@ -54,6 +54,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Portal\ResidentDocumentsPage
  * @uses \OCA\Dossiq\Portal\ResidentPortal
  * @uses \OCA\Dossiq\Portal\SharedCaseCollection
+ * @uses \OCA\Dossiq\Portal\PageStartAction
  */
 class PortalReportFactsTest extends TestCase {
 	private const REPORT = 'report-1';

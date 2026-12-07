@@ -36,6 +36,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Portal\OverviewWords
  * @uses \OCA\Dossiq\Portal\ResidentDocumentsPage
  * @uses \OCA\Dossiq\Portal\ResidentPortal
+ * @uses \OCA\Dossiq\Portal\PageStartAction
  */
 class PortalPagesTest extends TestCase {
 
