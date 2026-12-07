@@ -20,7 +20,9 @@ import type { APIRequestContext, Page } from '@playwright/test'
  *
  * The journey does not need the flow enabled. `enabled` decides only whether
  * the flow's triggers are subscribed; a run asked for by hand does not consult
- * it. So where the flow is disabled, the spec starts the shipped flow on its
+ * it, but it does need an OWNER: openregister refuses any run of an ownerless
+ * flow (403 'no-owner'), so beforeAll adopts the flow as the admin when nobody
+ * has, without enabling it. So where the flow is disabled, the spec starts the shipped flow on its
  * own case through `POST /api/flows/{uuid}/run` with the case as subject, the
  * call CaseStartFlowDialog makes, and no other case is touched. The run enters
  * at the trigger node exactly as a trigger-started run does, and the rest of
@@ -516,6 +518,25 @@ test.describe('Case flow, live: the shipped flow walked on cases this spec files
 		flowUuid = String(flow?.uuid ?? '')
 		adopted = flow !== null && flow.enabled === true
 		decidiqInstalled = await appEnabled(api, 'decidiq')
+
+		// A run asked for by hand needs an owner as well: openregister's
+		// FlowRunAuthorization refuses an ownerless flow with 403 'no-owner'
+		// ("Adopt it first"). Adoption is what an operator does first
+		// (`occ dossiq:flows:adopt --user <uid>`); without `--enable` it only
+		// names the owner and arms no trigger, so the flow stays disabled and
+		// no other spec's case starts a run. The admin adopts it here through
+		// the endpoint that command's service uses. A 409 means someone else
+		// already owns it, which an administrator may run as well.
+		if (flow !== null && !adopted && String(flow.owner ?? '') === '') {
+			const res = await api.post(`${OR}/flows/${flowUuid}/adopt`, {
+				headers: { requesttoken: token },
+				data: {},
+			})
+			expect(
+				[200, 409],
+				`Adopting "${FLOW_NAME}" answered ${res.status()}: ${await res.text()}`,
+			).toContain(res.status())
+		}
 	})
 
 	test.afterAll(async () => {
@@ -618,17 +639,14 @@ test.describe('Case flow, live: the shipped flow walked on cases this spec files
 			`The flow "${FLOW_NAME}" is not in the flow store; the register import did not run.`,
 		).toBeTruthy()
 
-		// Only an ADOPTED flow is started by its trigger, and a trigger firing
+		// Only an ENABLED flow is started by its trigger, and a trigger firing
 		// with nobody present needs an owner to run as. A run asked for by hand
-		// runs as the person who asked (FlowService::run), so a disabled,
-		// ownerless flow is the correct shipped state and not a defect.
-		if (adopted) {
-			expect(
-				String(flow!.owner ?? ''),
-				'The flow is enabled but has no owner. openregister refuses to dispatch an '
-					+ 'ownerless flow (Flow::canDispatch), so no case would ever start a run.',
-			).not.toBe('')
-		}
+		// needs an owner too (beforeAll adopts the flow when it has none), so
+		// the flow is owned here; enabled or not is the instance's choice.
+		expect(
+			String(flow!.owner ?? ''),
+			'The flow has no owner, so openregister refuses every run of it (403 no-owner).',
+		).not.toBe('')
 
 		// The same flow, read through the browser session a person has. The
 		// two views must agree, or the editor shows an operator a flow that
@@ -699,8 +717,10 @@ test.describe('Case flow, live: the shipped flow walked on cases this spec files
 		expect(String(task.runUuid ?? '')).toBe(incompleteRun)
 		expect(String(task.nodeId ?? '')).toBe('ask-aanvulling')
 		// The flow names `{{ case.assignee }}`; the task must carry the PERSON,
-		// not the placeholder, or nobody is allowed to answer it.
-		expect(String(task.assignee ?? '')).toBe(ADMIN_USER)
+		// not the placeholder, or nobody is allowed to answer it. The node
+		// names a typed principal ({type: user}), which openregister stores as
+		// `user:<uid>` (flow-typed-principals); a bare uid means the same.
+		expect([ADMIN_USER, `user:${ADMIN_USER}`]).toContain(String(task.assignee ?? ''))
 
 		const status = names.get(
 			String(
@@ -761,8 +781,7 @@ test.describe('Case flow, live: the shipped flow walked on cases this spec files
 			return
 		}
 
-		// Without decidiq the decision step FAILS CLOSED, which is its own
-		// contract (DossiqRequestDecisionNode): the run stops there rather than
+		// Without decidiq the decision step FAILS CLOSED: the run stops there rather than
 		// carrying on past a decision nobody made. Asserted rather than skipped,
 		// because it still proves what this test is about, that the run the
 		// answered ask woke is the one that walked on to the decision, and it
@@ -774,10 +793,13 @@ test.describe('Case flow, live: the shipped flow walked on cases this spec files
 				String(s.transition) === 'decide-register-b'
 				&& s.status === 'failed',
 		)
+		// The node type is decidiq's own (`decidiq.request-decision`), so with
+		// decidiq absent openregister's engine refuses it as a node type no app
+		// provides; dossiq's older bridge answered `decision_could_not_be_raised`.
 		expect(
 			String(stoppedAt?.error ?? ''),
 			`The run must stop on the first decision, refused for want of decidiq. ${await describeRun(api, incompleteRun)}`,
-		).toContain('decision_could_not_be_raised')
+		).toMatch(/decision_could_not_be_raised|No app provides the flow node type "decidiq\.request-decision"/)
 	})
 
 	test('When a complete case is filed, it is not asked for anything and goes straight to handling', async ({
@@ -829,10 +851,11 @@ test.describe('Case flow, live: the shipped flow walked on cases this spec files
 		test.skip(!decidiqInstalled, DECIDIQ_ABSENT)
 
 		// decidiq keeps decisions as objects in its own register; a delegated
-		// decision carries the case as externalReference.
+		// decision carries the case as its subject (`subjectId`), and the run
+		// and node that raised it as `externalReference` (flow-run:<run>:<node>).
 		const decisions = await results(
 			api,
-			`${OR}/objects/decidiq/decision?_limit=50&externalReference=${completeCase}`,
+			`${OR}/objects/decidiq/decision?_limit=50&subjectId=${completeCase}`,
 		)
 		expect(
 			decisions.length,
@@ -846,7 +869,7 @@ test.describe('Case flow, live: the shipped flow walked on cases this spec files
 			const open = (
 				await results(
 					api,
-					`${OR}/objects/decidiq/decision?_limit=50&externalReference=${completeCase}`,
+					`${OR}/objects/decidiq/decision?_limit=50&subjectId=${completeCase}`,
 				)
 			).filter(
 				(d) =>
@@ -928,7 +951,7 @@ test.describe('Case flow, live: the shipped flow walked on cases this spec files
 			tasks,
 			`The employee task must exist after both decisions. ${await describeRun(api, completeRun)}`,
 		).toHaveLength(1)
-		expect(String(tasks[0].assignee)).toBe('behandelaars')
+		expect(['behandelaars', 'group:behandelaars']).toContain(String(tasks[0].assignee))
 
 		await page.goto(`/index.php/apps/dossiq/tasks/${tasks[0].uuid}`, {
 			...PAGE_LOAD,
@@ -964,7 +987,7 @@ test.describe('Case flow, live: the shipped flow walked on cases this spec files
 		const open = (
 			await results(
 				api,
-				`${OR}/objects/decidiq/decision?_limit=50&externalReference=${completeCase}`,
+				`${OR}/objects/decidiq/decision?_limit=50&subjectId=${completeCase}`,
 			)
 		).filter(
 			(d) =>
@@ -1042,11 +1065,15 @@ test.describe('Case flow, live: the shipped flow walked on cases this spec files
 		).toBeGreaterThan(0)
 
 		// The status step names the CASE it updated, so the case's history can
-		// say which node moved each status.
-		const statusNode = nodes.find((n) => String(n.node) === 'status-ontvangen')
+		// say which node moved each status. A case opens in its type's initial
+		// status, so `status-ontvangen` finds it there and moves nothing; the
+		// first step that MOVES it is the supplement status (incomplete case)
+		// or handling (complete case).
+		const movingNode = incompleteRun ? 'status-wacht' : 'status-behandeling'
+		const statusNode = nodes.find((n) => String(n.node) === movingNode)
 		expect(
 			statusNode,
-			'The first status step must appear in the traceability read.',
+			`The first status step that moves the case (${movingNode}) must appear in the traceability read.`,
 		).toBeTruthy()
 		const updates = ((statusNode!.objects ?? []) as Json[]).filter(
 			(o) => String(o.action) === 'update',
