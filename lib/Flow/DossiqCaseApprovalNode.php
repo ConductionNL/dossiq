@@ -9,6 +9,13 @@
  * so the approval link is recorded exactly as /api/case/{caseId}/approvals/{act}
  * records it. The act comes from the action's inputs.
  *
+ * @category Flow
+ * @package  OCA\Dossiq\Flow
+ *
+ * @author    Conduction Development Team <dev@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  */
