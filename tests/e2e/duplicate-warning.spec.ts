@@ -21,6 +21,7 @@
 import type { APIRequestContext } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
+import { confirmSessionPassword } from './helpers/auth.ts'
 import {
 	cleanupRunObjects,
 	createObject,
@@ -143,6 +144,7 @@ test.describe('The duplicate warning at intake', () => {
 		// deleting it hid every Procesanalyse widget from everyone for the rest
 		// of the run (WidgetRoles: a role no group answers to is unresolvable).
 		// afterAll puts back exactly what was there.
+		await confirmSessionPassword(api)
 		coordinatorsExisted = await groupExists(COORDINATORS)
 		wasCoordinator = coordinatorsExisted && await isMember(currentUser, COORDINATORS)
 		if (wasCoordinator) {
@@ -182,6 +184,7 @@ test.describe('The duplicate warning at intake', () => {
 
 	test.afterAll(async () => {
 		if (!api) return
+		await confirmSessionPassword(api).catch(() => undefined)
 		if (currentUser && !wasCoordinator) {
 			await ocs('delete', `/ocs/v2.php/cloud/users/${currentUser}/groups`, { groupid: COORDINATORS })
 		}
@@ -286,6 +289,7 @@ test.describe('The duplicate warning at intake', () => {
 
 	// @e2e openspec/specs/friendly-case-create-form/spec.md#block-stops-a-handler-not-a-coordinator
 	test('offers a coordinator a way past, once they say why', async ({ page }) => {
+		await confirmSessionPassword(api)
 		if (!(await groupExists(COORDINATORS))) {
 			expect(
 				await ocs('post', '/ocs/v2.php/cloud/groups', {

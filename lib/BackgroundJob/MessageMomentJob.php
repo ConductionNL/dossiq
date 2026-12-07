@@ -39,8 +39,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\BackgroundJob;
 
-use OCA\Dossiq\Kernel\Contracts\EmailTemplateServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\SendTemplateMessageHandlerInterface;
+use OCA\Dossiq\Service\Notification\MomentTemplates;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\ReferenceId;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
@@ -70,7 +70,7 @@ class MessageMomentJob extends QueuedJob {
 	 *
 	 * @param ITimeFactory               $time        The time factory.
 	 * @param CaseStatusStore            $cases       Reads the case.
-	 * @param EmailTemplateServiceInterface       $templates   The case type's active templates.
+	 * @param MomentTemplates            $templates   The case type's templates on a moment, else the instance text.
 	 * @param SendTemplateMessageHandlerInterface $sender      Renders, sends once and files a template.
 	 * @param SettingsService            $settings    Gives OpenRegister's object service, for the system scope.
 	 * @param IUserSession               $userSession Cleared for the run, so the system scope holds.
@@ -79,7 +79,7 @@ class MessageMomentJob extends QueuedJob {
 	public function __construct(
 		ITimeFactory $time,
 		private readonly CaseStatusStore $cases,
-		private readonly EmailTemplateServiceInterface $templates,
+		private readonly MomentTemplates $templates,
 		private readonly SendTemplateMessageHandlerInterface $sender,
 		private readonly SettingsService $settings,
 		private readonly IUserSession $userSession,
@@ -122,28 +122,32 @@ class MessageMomentJob extends QueuedJob {
 	 * @return array<int, string> The ids of the templates sent (or already sent before).
 	 *
 	 * @spec openspec/specs/case-types/spec.md#requirement-a-message-template-goes-out-on-its-moment
+	 * @spec openspec/changes/instance-notice-texts/specs/burger-notifications/spec.md#requirement-a-declared-moment-without-a-case-type-template-gets-the-instance-text-req-ntx-002
 	 */
 	public function send(mixed $argument): array {
-		if (is_array($argument) === false) {
-			return [];
+		$job = $this->jobOf(argument: $argument);
+		$case = null;
+		if ($job !== null) {
+			$case = $this->cases->loadCase(caseId: $job['caseId']);
 		}
 
-		$caseId = (string)($argument['caseId'] ?? '');
-		$moment = (string)($argument['moment'] ?? '');
-		$occurrence = (string)($argument['occurrence'] ?? '');
-		if ($caseId === '' || $moment === '') {
-			return [];
-		}
-
-		$case = $this->cases->loadCase(caseId: $caseId);
 		$caseTypeId = (new ReferenceId())->idOf(value: ($case['caseType'] ?? null));
-		if ($case === null || $caseTypeId === '') {
+		if ($job === null || $case === null || $caseTypeId === '') {
 			return [];
+		}
+
+		$onMoment = $this->templates->onMoment(caseTypeId: $caseTypeId, moment: $job['moment']);
+		if ($onMoment === []) {
+			// No template of its own on this moment, on any channel: the
+			// instance text, when the case type declares the moment
+			// (instance-notice-texts). A template on another channel still
+			// wins, so nothing goes out beside it.
+			return $this->sendInstanceText(case: $case, moment: $job['moment'], occurrence: $job['occurrence']);
 		}
 
 		$sent = [];
-		foreach ($this->templatesFor(caseTypeId: $caseTypeId, moment: $moment) as $templateId) {
-			if ($this->sendOne(case: $case, templateId: $templateId, once: $moment . ':' . $templateId . ':' . $occurrence) === true) {
+		foreach ($this->byEmail(templates: $onMoment) as $templateId) {
+			if ($this->sendOne(case: $case, templateId: $templateId, once: $job['moment'] . ':' . $templateId . ':' . $job['occurrence']) === true) {
 				$sent[] = $templateId;
 			}
 		}
@@ -152,22 +156,67 @@ class MessageMomentJob extends QueuedJob {
 	}//end send()
 
 	/**
-	 * The ids of the case type's active templates on this moment that go by e-mail.
+	 * The job's case, moment and occurrence, or null when the case or the moment is missing.
 	 *
-	 * @param string $caseTypeId The case type.
-	 * @param string $moment     The moment.
+	 * @param mixed $argument `{caseId, moment, occurrence}`.
+	 *
+	 * @return array{caseId: string, moment: string, occurrence: string}|null The job.
+	 */
+	private function jobOf(mixed $argument): ?array {
+		if (is_array($argument) === false) {
+			return null;
+		}
+
+		$job = [
+			'caseId' => (string)($argument['caseId'] ?? ''),
+			'moment' => (string)($argument['moment'] ?? ''),
+			'occurrence' => (string)($argument['occurrence'] ?? ''),
+		];
+		if ($job['caseId'] === '' || $job['moment'] === '') {
+			return null;
+		}
+
+		return $job;
+	}//end jobOf()
+
+	/**
+	 * Send the instance text for a moment the case type has no template on.
+	 *
+	 * @param array<string, mixed> $case       The case.
+	 * @param string               $moment     The moment.
+	 * @param string               $occurrence The occurrence.
+	 *
+	 * @return array<int, string> ['instance:<moment>'] when it was sent, else [].
+	 *
+	 * @spec openspec/changes/instance-notice-texts/specs/burger-notifications/spec.md#requirement-a-declared-moment-without-a-case-type-template-gets-the-instance-text-req-ntx-002
+	 */
+	private function sendInstanceText(array $case, string $moment, string $occurrence): array {
+		try {
+			$sent = $this->templates->sendInstanceText(case: $case, moment: $moment, occurrence: $occurrence);
+		} catch (Throwable $e) {
+			$this->logger->warning('Dossiq message moment: the instance text was not sent', ['moment' => $moment, 'error' => $e->getMessage()]);
+			return [];
+		}
+
+		if ($sent === true) {
+			return ['instance:' . $moment];
+		}
+
+		return [];
+	}//end sendInstanceText()
+
+	/**
+	 * The ids of the templates that go by e-mail; the others are logged and skipped.
+	 *
+	 * @param array<int, array<string, mixed>> $templates The templates on the moment.
 	 *
 	 * @return array<int, string> The template ids.
 	 */
-	private function templatesFor(string $caseTypeId, string $moment): array {
+	private function byEmail(array $templates): array {
 		$ids = [];
-		foreach ($this->templates->listTemplates(caseTypeId: $caseTypeId) as $template) {
-			$id = (string)($template['id'] ?? ($template['@self']['id'] ?? ''));
+		foreach ($templates as $template) {
+			$id = (string)$template['id'];
 			$channel = (string)($template['channel'] ?? '');
-			if ($id === '' || (string)($template['moment'] ?? '') !== $moment) {
-				continue;
-			}
-
 			if (in_array($channel, self::EMAIL_CHANNELS, true) === false) {
 				$this->logger->info(
 					'Dossiq message moment: template {template} goes out through {channel}, which has no transport on this path; not sent',
@@ -180,7 +229,7 @@ class MessageMomentJob extends QueuedJob {
 		}
 
 		return $ids;
-	}//end templatesFor()
+	}//end byEmail()
 
 	/**
 	 * Send one template to the applicant, once for this claim.

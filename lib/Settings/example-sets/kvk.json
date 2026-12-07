@@ -172,6 +172,7 @@
 			"schema": "organisatieRol",
 			"data": {
 				"roleName": "Team registratie",
+				"publicName": "team Registratie, kantoor Utrecht",
 				"description": "inschrijvingen, wijzigingen en uitschrijvingen in het Handelsregister",
 				"roleType": "ambtelijk",
 				"ncGroupId": "kvk-registratie",

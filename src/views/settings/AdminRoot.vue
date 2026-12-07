@@ -65,6 +65,18 @@
 			valuesPath="config"
 			:fields="notificationTextFields" />
 
+		<!-- DqSettingsGeneral 'Tekst per melding': the instance-wide text of each resident notice
+		     (instance-notice-texts), full width under the notification texts. -->
+		<CnSettingsSection
+			id="section-resident-notice-texts"
+			:wide="true"
+			:name="t('dossiq', 'Resident notice texts')"
+			:description="t('dossiq', 'The text residents receive for each notice. A case type with its own message template on a moment keeps its template.')">
+			<WhenNearView data-section="section-resident-notice-texts" placeholderHeight="360px">
+				<ResidentNoticeTexts />
+			</WhenNearView>
+		</CnSettingsSection>
+
 		<template #tab-system>
 			<CnRegisterMapping
 				id="section-configuration"
@@ -861,6 +873,32 @@
 				"
 				valuesPath="config"
 				:fields="reviewReportFields" />
+
+			<!-- DqAdminAdvanced 'Privacy: datalekken' (admin-privacy-breaches, DECISIONS 2026-12-07T05:35:51Z (a)):
+			     the register itself lives on the in-app page the privacy role reads; the admin tab links to it. -->
+			<CnSettingsSection
+				id="section-privacy-breaches"
+				:name="t('dossiq', 'Privacy: data breaches')"
+				:description="t('dossiq', 'The data breach register is kept in Dossiq itself, where people with the privacy permission record, follow and export breaches.')">
+				<NcButton :href="breachRegisterUrl" variant="secondary" data-testid="dossiq-breach-register-link">
+					{{ t('dossiq', 'Open the data breach register') }}
+				</NcButton>
+			</CnSettingsSection>
+
+			<!-- Board DqAdminAdvanced, last card: 'Rolset van de gemeente'. -->
+			<CnSettingsSection
+				id="section-role-set"
+				:name="t('dossiq', 'The municipal role set')"
+				:description="
+					t(
+						'dossiq',
+						'A shipped set of role types: handler, coordinator, team lead, intake, archive and reader. Dormant until an administrator takes it into use; one act, recorded with who and when.',
+					)
+				">
+				<WhenNearView>
+					<MunicipalRoleSetCard />
+				</WhenNearView>
+			</CnSettingsSection>
 		</template>
 	</CnAdminSettingsShell>
 </template>
@@ -887,8 +925,10 @@ import Plus from 'vue-material-design-icons/Plus.vue'
 import SubstitutionAdmin from '../admin/SubstitutionAdmin.vue'
 import AdviceSettingsFacts from './components/AdviceSettingsFacts.vue'
 import DependencyAppsList from './components/DependencyAppsList.vue'
+import MunicipalRoleSetCard from './components/MunicipalRoleSetCard.vue'
 import PackageAdminTab from './components/PackageAdminTab.vue'
 import PackageWorkflowsBand from './components/PackageWorkflowsBand.vue'
+import ResidentNoticeTexts from './components/ResidentNoticeTexts.vue'
 import SearchIndexFacts from './components/SearchIndexFacts.vue'
 import SettingsFactsList from './components/SettingsFactsList.vue'
 import WhenNearView from './components/WhenNearView.vue'
@@ -971,8 +1011,10 @@ export default {
 		SubstitutionAdmin,
 		AdviceSettingsFacts,
 		DependencyAppsList,
+		MunicipalRoleSetCard,
 		PackageAdminTab,
 		PackageWorkflowsBand,
+		ResidentNoticeTexts,
 		SearchIndexFacts,
 		SettingsFactsList,
 		WhenNearView,
@@ -1601,6 +1643,16 @@ export default {
 		 */
 		mailIntakeLogUrl() {
 			return generateUrl('/apps/dossiq/mail-intake-log')
+		},
+
+		/**
+		 * The in-app data breach register (board DqAdminAdvanced 'Privacy: datalekken').
+		 *
+		 * @return {string} The address.
+		 * @spec openspec/changes/admin-privacy-breaches/specs/admin-data-access/spec.md#requirement-the-data-breach-register-shows-the-boards-columns-req-dlk-001
+		 */
+		breachRegisterUrl() {
+			return generateUrl('/apps/dossiq/settings/avg-incidents')
 		},
 
 		/**
