@@ -54,6 +54,7 @@ import {
 	seedDocument,
 } from './helpers/fixtures.ts'
 import { clickHeaderAction, dismissSupportDialog } from './helpers/nav.ts'
+import { openCaseTab } from './helpers/case-panels.ts'
 
 /** The person the whole spec is about. Unique per run. */
 const PERSON_NAME = `${RUN_PREFIX} Jansen`
@@ -194,9 +195,10 @@ async function clickContactAction(page: Page, testId: string, name: string): Pro
  * @param page The contact page.
  */
 async function openFilesTab(page: Page): Promise<void> {
-	const tab = page.getByRole('tab', { name: 'Files' })
-	await expect(tab).toBeVisible({ timeout: 30_000 })
-	await tab.click()
+	// At 1280px the strip does not fit all five tabs: CnTabs folds the last
+	// ones (Files, Record history) under its "More" tab, so open it the way the
+	// case page specs do, on the strip or through More.
+	await openCaseTab(page, /^Files\b/)
 }
 
 async function openContact(page: Page, id: string) {
@@ -596,12 +598,14 @@ test.describe('Contacts', () => {
 		// The row this spec seeded, not any row: a panel whose filter names a
 		// property the schema does not carry renders empty, and "no documents
 		// for this contact" and "the filter is wrong" look identical.
-		const row = page.getByText(`${RUN_PREFIX} Besluit dakkapel`)
+		// The Overview's latest-documents card carries the same row and stays in
+		// the DOM while Files is open, so only the one on screen counts.
+		const row = page.getByText(`${RUN_PREFIX} Besluit dakkapel`).filter({ visible: true }).first()
 		await expect(row).toBeVisible({ timeout: 30_000 })
 
 		// The direction is what tells a letter sent out from one received, and
 		// it is rendered as a sentence rather than as the stored code.
-		await expect(page.getByText('Sent to this contact')).toBeVisible()
+		await expect(page.getByText('Sent to this contact').filter({ visible: true }).first()).toBeVisible()
 	})
 
 	// @e2e openspec/specs/kcc-klantcontact-integratie/spec.md#a-document-on-nobodys-behalf-does-not-appear
@@ -612,7 +616,7 @@ test.describe('Contacts', () => {
 		await openFilesTab(page)
 
 		await expect(
-			page.getByText('No letters or documents on file for this contact yet'),
+			page.getByText('No letters or documents on file for this contact yet').filter({ visible: true }).first(),
 		).toBeVisible({ timeout: 30_000 })
 	})
 
