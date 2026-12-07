@@ -110,17 +110,24 @@ class FindingLetter {
 	 */
 	private function declaredLetter(array $caseType): array {
 		$declared = $caseType['findingLetter'] ?? null;
-		$template = (array)(is_array($declared) === true ? ($declared['template'] ?? []) : []);
+		if (is_array($declared) === false) {
+			$declared = [];
+		}
+
+		$template = (array)($declared['template'] ?? []);
 		$slug     = trim((string)($template['slug'] ?? ''));
 		if ($slug === '') {
 			throw new InvalidArgumentException('This case type writes no letter from its verdict.');
 		}
 
 		$block = trim((string)($declared['block'] ?? ''));
+		if ($block === '') {
+			$block = 'finding';
+		}
 
 		return [
 			'template' => ['slug' => $slug, 'namespace' => trim((string)($template['namespace'] ?? ''))],
-			'block'    => ($block !== '' ? $block : 'finding'),
+			'block'    => $block,
 			'fields'   => (array)($declared['fields'] ?? []),
 		];
 	}//end declaredLetter()
@@ -137,7 +144,7 @@ class FindingLetter {
 	 * @throws InvalidArgumentException When it is not due.
 	 */
 	private function assertDue(array $caseType, array $finding): void {
-		if (FindingApproval::approvingRole(caseType: $caseType) !== '' && trim((string)($finding['approvedAt'] ?? '')) === '') {
+		if ($this->findings->approvingRole(caseType: $caseType) !== '' && trim((string)($finding['approvedAt'] ?? '')) === '') {
 			throw new InvalidArgumentException('The verdict is not approved yet.');
 		}
 

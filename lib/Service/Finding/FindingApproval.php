@@ -56,25 +56,6 @@ class FindingApproval {
 	}//end __construct()
 
 	/**
-	 * The generic role whose holder approves a finding of this case type, or
-	 * '' when its findings need no approval.
-	 *
-	 * @param array<string, mixed> $caseType The case type.
-	 *
-	 * @return string
-	 *
-	 * @spec openspec/changes/complaint-reply-letter/specs/complaint-reply-letter/spec.md
-	 */
-	public static function approvingRole(array $caseType): string {
-		$approval = $caseType['findingApproval'] ?? null;
-		if (is_array($approval) === false) {
-			return '';
-		}
-
-		return trim((string)($approval['genericRole'] ?? ''));
-	}//end approvingRole()
-
-	/**
 	 * Approve a finding on a case.
 	 *
 	 * @param string                           $caseId    The case uuid.
@@ -91,7 +72,7 @@ class FindingApproval {
 	 */
 	public function approve(string $caseId, string $findingId, array $approver): array {
 		$read = $this->findings->read(caseId: $caseId, findingId: $findingId);
-		$role = self::approvingRole(caseType: $read['caseType']);
+		$role = $this->findings->approvingRole(caseType: $read['caseType']);
 		if ($role === '') {
 			throw new InvalidArgumentException('Findings of this case type need no approval.');
 		}
@@ -104,11 +85,16 @@ class FindingApproval {
 			throw new FindingRefused('Only the person who holds the approving role on this case may approve the verdict.');
 		}
 
+		$name = $approver['name'];
+		if ($name === '') {
+			$name = $approver['uid'];
+		}
+
 		return $this->findings->write(
 			findingId: $findingId,
 			changes: [
 				'approvedBy'     => $approver['uid'],
-				'approvedByName' => ($approver['name'] !== '' ? $approver['name'] : $approver['uid']),
+				'approvedByName' => $name,
 				'approvedAt'     => $this->clock->getDateTime()->format(DATE_ATOM),
 			]
 		);

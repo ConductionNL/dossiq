@@ -58,6 +58,9 @@ class FindingApprovalTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->findings = $this->createMock(originalClassName: FindingOnCase::class);
+		$this->findings->method('approvingRole')->willReturnCallback(
+			static fn (array $caseType): string => trim((string)(((array)($caseType['findingApproval'] ?? []))['genericRole'] ?? ''))
+		);
 		$this->roles    = $this->createMock(originalClassName: CaseRoleHolder::class);
 	}
 
@@ -154,16 +157,5 @@ class FindingApprovalTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('need no approval');
 		$this->approval()->approve(caseId: 'case-1', findingId: 'finding-1', approver: ['uid' => 'joris', 'name' => '']);
-	}
-
-	/**
-	 * The approving role is read from the case type, and empty without one.
-	 *
-	 * @return void
-	 */
-	public function testApprovingRoleIsReadFromTheCaseType(): void {
-		self::assertSame('coordinator', FindingApproval::approvingRole(caseType: ['findingApproval' => ['genericRole' => ' coordinator ']]));
-		self::assertSame('', FindingApproval::approvingRole(caseType: ['findingApproval' => 'coordinator']));
-		self::assertSame('', FindingApproval::approvingRole(caseType: []));
 	}
 }

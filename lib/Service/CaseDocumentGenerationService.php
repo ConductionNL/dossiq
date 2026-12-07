@@ -182,7 +182,6 @@ class CaseDocumentGenerationService implements CaseDocumentGenerationServiceInte
 	 *
 	 * @spec openspec/changes/complaint-reply-letter/specs/complaint-reply-letter/spec.md
 	 */
-	#[\Override]
 	public function generateFromFilinqSlug(string $caseId, array $template, array $data): ActionResult {
 		$slug      = trim((string)($template['slug'] ?? ''));
 		$namespace = trim((string)($template['namespace'] ?? ''));

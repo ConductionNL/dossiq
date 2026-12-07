@@ -96,6 +96,25 @@ class FindingOnCase {
 	}//end read()
 
 	/**
+	 * The generic role whose holder approves a finding of this case type, or
+	 * '' when its findings need no approval (`findingApproval.genericRole`).
+	 *
+	 * @param array<string, mixed> $caseType The case type.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/complaint-reply-letter/specs/complaint-reply-letter/spec.md
+	 */
+	public function approvingRole(array $caseType): string {
+		$approval = $caseType['findingApproval'] ?? null;
+		if (is_array($approval) === false) {
+			return '';
+		}
+
+		return trim((string)($approval['genericRole'] ?? ''));
+	}//end approvingRole()
+
+	/**
 	 * Write these fields onto the finding, and nothing else.
 	 *
 	 * @param string               $findingId The finding uuid.

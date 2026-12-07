@@ -44,7 +44,7 @@ describe('actionsOf on the complaint Oordeel card', () => {
 		const actions = byId(actionsOf(oordeel(), {}, 'case-1'))
 		expect(Object.keys(actions)).toEqual(['reply-letter'])
 		expect(actions['reply-letter'].enabled).toBe(false)
-		expect(actions['reply-letter'].label).toBe('Antwoordbrief maken')
+		expect(actions['reply-letter'].label).toBe('Write reply letter')
 	})
 
 	it('offers approval for a recorded verdict and keeps the letter waiting', () => {

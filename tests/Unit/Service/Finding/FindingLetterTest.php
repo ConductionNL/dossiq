@@ -36,7 +36,6 @@ use PHPUnit\Framework\TestCase;
  * the case and the finding, and filed on the case once.
  *
  * @covers \OCA\Dossiq\Service\Finding\FindingLetter
- * @uses   \OCA\Dossiq\Service\Finding\FindingApproval
  * @uses   \OCA\Dossiq\Service\Actions\ActionResult
  */
 class FindingLetterTest extends TestCase {
@@ -76,6 +75,9 @@ class FindingLetterTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->findings  = $this->createMock(originalClassName: FindingOnCase::class);
+		$this->findings->method('approvingRole')->willReturnCallback(
+			static fn (array $caseType): string => trim((string)(((array)($caseType['findingApproval'] ?? []))['genericRole'] ?? ''))
+		);
 		$this->documents = $this->createMock(originalClassName: CaseDocumentGenerationServiceInterface::class);
 	}
 
