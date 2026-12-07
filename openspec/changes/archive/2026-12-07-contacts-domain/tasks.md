@@ -404,3 +404,5 @@ change waits on three other repos' work instead of carrying it as unowned
 blockers.
 
 > 5 Dec (or-04): the initiator-display delta archives now: the MODIFIED REQ-ID-4 block keeps the canonical scenario "The BSN is masked in the list" (still true: the Contacts BSN column has `formatter: masked`). `openspec archive` dry run on a copy: + 4, ~ 1, applied.
+
+> 7 Dec (b-dossiq): archived. ADDED REQ-ID-5, REQ-IS-5, REQ-KCC-011 and REQ-PNDG-006 appended to their capability specs. The MODIFIED REQ-ID-4 block was not applied: the main spec already carries a later REQ-ID-4 (board DqContacts: place, quick filters, masked BSN, same three scenarios), so the delta's older wording would have rolled it back.
