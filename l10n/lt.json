@@ -121,6 +121,172 @@
         "weeks": "savaitės",
         "Withdrawn": "Atšaukta",
         "Workflow": "Darbo eiga",
-        "Zaak": "Byla"
-    }
+        "Zaak": "Byla",
+        "_%1$s (%n complaint, from %2$s to %n)_::_%1$s (%n complaints, from %2$s to %n)_": [
+            "%1$s (%n skundas, nuo %2$s iki %n)",
+            "%1$s (%n skundai, nuo %2$s iki %n)",
+            "%1$s (%n skundų, nuo %2$s iki %n)"
+        ],
+        "_%n advice request is past the date it was asked for._::_%n advice requests are past the date they were asked for._": [
+            "%n prašymas pateikti nuomonę vėluoja: prašyta data jau praėjo.",
+            "%n prašymai pateikti nuomonę vėluoja: prašyta data jau praėjo.",
+            "%n prašymų pateikti nuomonę vėluoja: prašyta data jau praėjo."
+        ],
+        "_%n as substitute_::_%n as substitute_": [
+            "%n pavaduojant",
+            "%n pavaduojant",
+            "%n pavaduojant"
+        ],
+        "_%n at %s_::_%n at %s_": [
+            "%n, %s",
+            "%n, %s",
+            "%n, %s"
+        ],
+        "_%n case %s_::_%n cases %s_": [
+            "%n byla %s",
+            "%n bylos %s",
+            "%n bylų %s"
+        ],
+        "_%n case closed %s_::_%n cases closed %s_": [
+            "%n byla uždaryta %s",
+            "%n bylos uždarytos %s",
+            "%n bylų uždaryta %s"
+        ],
+        "_%n case per month_::_%n cases per month_": [
+            "%n byla per mėnesį",
+            "%n bylos per mėnesį",
+            "%n bylų per mėnesį"
+        ],
+        "_%n case, day %1$s of %2$s_::_%n cases, the longest at day %1$s of %2$s_": [
+            "%n byla, %1$s diena iš %2$s",
+            "%n bylos, ilgiausia ties %1$s diena iš %2$s",
+            "%n bylų, ilgiausia ties %1$s diena iš %2$s"
+        ],
+        "_%n case, day %s_::_%n cases, the longest at day %s_": [
+            "%n byla, %s diena",
+            "%n bylos, ilgiausia ties %s diena",
+            "%n bylų, ilgiausia ties %s diena"
+        ],
+        "_%n category rose by more than half in the %s_::_%n categories rose by more than half in the %s_": [
+            "%n kategorija %s išaugo daugiau nei perpus",
+            "%n kategorijos %s išaugo daugiau nei perpus",
+            "%n kategorijų %s išaugo daugiau nei perpus"
+        ],
+        "_%n day late_::_%n days late_": [
+            "Vėluoja %n dieną",
+            "Vėluoja %n dienas",
+            "Vėluoja %n dienų"
+        ],
+        "_%n day left_::_%n days left_": [
+            "Liko %n diena",
+            "Liko %n dienos",
+            "Liko %n dienų"
+        ],
+        "_%n day remaining_::_%n days remaining_": [
+            "Liko %n diena",
+            "Liko %n dienos",
+            "Liko %n dienų"
+        ],
+        "_%n day_::_%n days_": [
+            "%n diena",
+            "%n dienos",
+            "%n dienų"
+        ],
+        "_%n document to review in the batch \"%s\"._::_%n documents to review in the batch \"%s\"._": [
+            "Partijoje „%s“ peržiūrėti liko %n dokumentas.",
+            "Partijoje „%s“ peržiūrėti liko %n dokumentai.",
+            "Partijoje „%s“ peržiūrėti liko %n dokumentų."
+        ],
+        "_%n inspection_::_%n inspections_": [
+            "%n patikrinimas",
+            "%n patikrinimai",
+            "%n patikrinimų"
+        ],
+        "_%n inspector_::_%n inspectors_": [
+            "%n inspektorius",
+            "%n inspektoriai",
+            "%n inspektorių"
+        ],
+        "_%n month_::_%n months_": [
+            "%n mėnuo",
+            "%n mėnesiai",
+            "%n mėnesių"
+        ],
+        "_%n object_::_%n objects_": [
+            "%n objektas",
+            "%n objektai",
+            "%n objektų"
+        ],
+        "_%n open case on your name_::_%n open cases on your name_": [
+            "%n atvira byla jūsų vardu",
+            "%n atviros bylos jūsų vardu",
+            "%n atvirų bylų jūsų vardu"
+        ],
+        "_%n open task_::_%n open tasks_": [
+            "%n atvira užduotis",
+            "%n atviros užduotys",
+            "%n atvirų užduočių"
+        ],
+        "_%n property_::_%n properties_": [
+            "%n savybė",
+            "%n savybės",
+            "%n savybių"
+        ],
+        "_%n report in this group_::_%n reports in this group_": [
+            "%n ataskaita šioje grupėje",
+            "%n ataskaitos šioje grupėje",
+            "%n ataskaitų šioje grupėje"
+        ],
+        "_%n user %s_::_%n users %s_": [
+            "%n naudotojas %s",
+            "%n naudotojai %s",
+            "%n naudotojų %s"
+        ],
+        "_%n user_::_%n users_": [
+            "%n naudotojas",
+            "%n naudotojai",
+            "%n naudotojų"
+        ],
+        "_%n week_::_%n weeks_": [
+            "%n savaitė",
+            "%n savaitės",
+            "%n savaičių"
+        ],
+        "_%n year_::_%n years_": [
+            "%n metai",
+            "%n metai",
+            "%n metų"
+        ],
+        "_%s, %n day overdue_::_%s, %n days overdue_": [
+            "%s, vėluoja %n dieną",
+            "%s, vėluoja %n dienas",
+            "%s, vėluoja %n dienų"
+        ],
+        "_%s, deadline in %n day_::_%s, deadline in %n days_": [
+            "%s, terminas po %n dienos",
+            "%s, terminas po %n dienų",
+            "%s, terminas po %n dienų"
+        ],
+        "_Annual supervision plan: %n inspection across %s_::_Annual supervision plan: %n inspections across %s_": [
+            "Metinis priežiūros planas: %n patikrinimas, apimantis %s",
+            "Metinis priežiūros planas: %n patikrinimai, apimantys %s",
+            "Metinis priežiūros planas: %n patikrinimų, apimančių %s"
+        ],
+        "_Link to %n document_::_Link to %n documents_": [
+            "Susieti su %n dokumentu",
+            "Susieti su %n dokumentais",
+            "Susieti su %n dokumentų"
+        ],
+        "_Recall sample of %n document_::_Recall sample of %n documents_": [
+            "Pilnumo patikros imtis: %n dokumentas",
+            "Pilnumo patikros imtis: %n dokumentai",
+            "Pilnumo patikros imtis: %n dokumentų"
+        ],
+        "_This case type names a change nobody recognises as a reason to mark a case unread: %s. Nothing watches it, so the case type behaves as if it had named nothing._::_This case type names %n changes nobody recognises as a reason to mark a case unread: %s. Nothing watches them, so the case type behaves as if it had named nothing._": [
+            "Šiame bylos tipe nurodytas %n pakeitimas, kurio niekas nelaiko priežastimi pažymėti bylą kaip neskaitytą: %s. Niekas jo nestebi, todėl bylos tipas veikia taip, lyg nieko nebūtų nurodęs.",
+            "Šiame bylos tipe nurodyti %n pakeitimai, kurių niekas nelaiko priežastimi pažymėti bylą kaip neskaitytą: %s. Niekas jų nestebi, todėl bylos tipas veikia taip, lyg nieko nebūtų nurodęs.",
+            "Šiame bylos tipe nurodyta %n pakeitimų, kurių niekas nelaiko priežastimi pažymėti bylą kaip neskaitytą: %s. Niekas jų nestebi, todėl bylos tipas veikia taip, lyg nieko nebūtų nurodęs."
+        ]
+    },
+    "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 }
