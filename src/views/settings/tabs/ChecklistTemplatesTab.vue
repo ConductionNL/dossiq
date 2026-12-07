@@ -176,13 +176,17 @@ export default {
 	computed: {
 		/**
 		 * The checklists as list rows: the name, its version and size, and its
-		 * state as a status pill (success when active, neutral when not).
+		 * state as a status pill (success when active, neutral when not). The
+		 * active ones come first, then the inactive ones, each by name, as
+		 * DqVthSettings lists them (Asbest, inactive, last).
 		 *
 		 * @return {Array<object>} One row per checklist.
 		 * @spec openspec/specs/vth-checklists-as-rows/spec.md#requirement-the-vth-checklists-are-library-rows-with-a-status-pill
 		 */
 		rows() {
-			return this.checklists.map((checklist) => {
+			const ordered = [...this.checklists].sort((a, b) => (Boolean(b.active) - Boolean(a.active))
+				|| String(a.name || '').localeCompare(String(b.name || ''), undefined, { numeric: true, sensitivity: 'base' }))
+			return ordered.map((checklist) => {
 				const items = Array.isArray(checklist.items) ? checklist.items.length : 0
 				return {
 					id: checklist.id,
