@@ -97,3 +97,30 @@ describe('the procedure case types', () => {
 		expect(moves.some((move) => move.fromStatus === status('Beschikt').id)).toBe(false)
 	})
 })
+
+describe('a section that offers a choice while its record is empty (DqComplaints Oordeel)', () => {
+	const declared = [{ id: 'oordeel', title: 'Oordeel', record: 'finding', choice: { from: 'findingVerdicts' }, rows: [{ label: 'Oordeel', field: 'verdictLabel' }] }]
+	const caseType = { findingVerdicts: [{ key: 'upheld', label: { nl: 'Gegrond', en: 'Upheld' }, hint: { nl: 'De klacht klopt.', en: 'It is right.' } }, { key: '' }, { key: 'dismissed', label: 'Ongegrond' }] }
+
+	it('lists the case type verdicts with their hints before a finding exists', () => {
+		const [section] = resolveOverviewSections(declared, { title: 'K' }, { finding: {} }, {}, {}, caseType)
+		expect(section.choices).toEqual([
+			{ key: 'upheld', label: labelIn(caseType.findingVerdicts[0].label), hint: labelIn(caseType.findingVerdicts[0].hint) },
+			{ key: 'dismissed', label: 'Ongegrond', hint: '' },
+		])
+	})
+
+	it('offers nothing once a finding is recorded, or without a case type', () => {
+		expect(resolveOverviewSections(declared, { title: 'K' }, { finding: { verdictLabel: 'Gegrond' } }, {}, {}, caseType)[0].choices).toEqual([])
+		expect(resolveOverviewSections(declared, { title: 'K' }, { finding: {} })[0].choices).toEqual([])
+	})
+
+	it('is declared on the shipped complaint type with the four verdicts of the board', () => {
+		const register = read('lib/Settings/dossiq_register.json')
+		const complaint = register.components.objects.find((object) => object['@self']?.slug === 'klacht-behandeling')
+		const oordeel = complaint.overviewSections.find((section) => section.id === 'oordeel')
+		expect(oordeel.choice).toEqual({ from: 'findingVerdicts' })
+		expect(complaint.findingVerdicts.map((verdict) => verdict.label.nl)).toEqual(['Gegrond', 'Deels gegrond', 'Ongegrond', 'Niet-ontvankelijk'])
+		expect(complaint.findingVerdicts.every((verdict) => verdict.hint?.nl && verdict.hint?.en)).toBe(true)
+	})
+})

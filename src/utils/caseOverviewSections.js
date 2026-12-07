@@ -340,6 +340,32 @@ export function recordSchemasOf(declared) {
 }
 
 /**
+ * The choices a section offers while its record is still empty: `choice.from`
+ * names a list on the case type of `{ key, label, hint? }` (DqComplaints
+ * Oordeel: the verdicts of `findingVerdicts`, picked inline). None once the
+ * record holds a value, or without a case type.
+ *
+ * @param {object} section The declared section.
+ * @param {object} record The record its rows read.
+ * @param {object|null} caseType The case type row.
+ *
+ * @return {Array<{key: string, label: string, hint: string}>} The choices.
+ *
+ * @spec openspec/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
+ */
+export function choicesOf(section, record, caseType) {
+	const from = section?.choice?.from
+	if (typeof from !== 'string' || from === '' || !caseType || (record && Object.keys(record).length > 0)) {
+		return []
+	}
+	const list = Array.isArray(caseType[from]) ? caseType[from] : []
+
+	return list
+		.filter((entry) => entry && typeof entry.key === 'string' && entry.key !== '')
+		.map((entry) => ({ key: entry.key, label: labelIn(entry.label) || entry.key, hint: labelIn(entry.hint) }))
+}
+
+/**
  * The declared sections with their rows filled from the case. A section that
  * names a `record` reads its rows from the case's newest record of that
  * schema instead (a finding, say), and shows dashes while the case has none.
@@ -349,13 +375,14 @@ export function recordSchemasOf(declared) {
  * @param {object} [records] The newest record of each schema a section names, by schema.
  * @param {object} [lookups] The objects each lookup section found, by section id: undefined while reading, null when it could not be read.
  * @param {object} [sources] The answer of each case endpoint a row reads (`source`), by name: undefined while reading, null when it could not be read.
+ * @param {object|null} [caseType] The case type row, for a section's `choice`.
  *
  * @return {Array<object>} The sections to draw.
  *
  * @spec openspec/specs/case-page/spec.md#requirement-a-case-type-declares-its-overview-cards
  * @spec openspec/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
  */
-export function resolveOverviewSections(declared, caseObject, records = {}, lookups = {}, sources = {}) {
+export function resolveOverviewSections(declared, caseObject, records = {}, lookups = {}, sources = {}, caseType = null) {
 	if (!Array.isArray(declared) || !caseObject) {
 		return []
 	}
@@ -374,6 +401,7 @@ export function resolveOverviewSections(declared, caseObject, records = {}, look
 				notes: (Array.isArray(section.notes) ? section.notes : []).map((note) => labelIn(note)).filter((note) => note !== ''),
 				pill: section.pillField ? (propertyOf(recordOf(section), section.pillField) ?? '') : '',
 				rows: (section.rows || []).map((row) => ({ label: labelIn(row.label), value: rowValue(row, recordOf(section), sources) })),
+				choices: choicesOf(section, recordOf(section), caseType),
 			}
 			return section.lookup ? { ...resolved, ...lookupOutcome(section, caseObject, lookups?.[section.id]) } : resolved
 		})

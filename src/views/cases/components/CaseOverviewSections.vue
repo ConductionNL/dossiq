@@ -27,6 +27,25 @@ v-for="section in sections"
 			<p v-if="section.intro" class="case-overview-sections__note">
 				{{ section.intro }}
 			</p>
+			<div
+v-if="section.choices.length > 0"
+				role="radiogroup"
+				class="case-overview-sections__choices"
+				:aria-labelledby="`case-section-${section.id}`"
+				data-testid="case-overview-section-choices">
+				<label v-for="choice in section.choices" :key="choice.key" class="case-overview-sections__choice">
+					<input
+						type="radio"
+						:name="`case-section-${section.id}-choice`"
+						:value="choice.key"
+						:checked="picked === choice.key"
+						@change="pick(choice.key)">
+					<span>
+						<strong>{{ choice.label }}</strong>
+						<span v-if="choice.hint" class="case-overview-sections__choice-hint">{{ choice.hint }}</span>
+					</span>
+				</label>
+			</div>
 			<dl
 v-if="section.rows.length > 0"
 				class="case-overview-sections__rows"
@@ -74,6 +93,12 @@ v-if="section.rows.length > 0"
 				{{ paragraph }}
 			</p>
 		</section>
+		<RecordFindingDialog
+			v-if="picked !== '' && caseId !== ''"
+			:caseId="caseId"
+			:initialVerdict="picked"
+			@done="loadRecords"
+			@close="picked = ''" />
 	</div>
 </template>
 
@@ -84,6 +109,10 @@ import { lookupParamsOf, lookupPathOf, recordSchemasOf, resolveOverviewSections,
 
 export default {
 	name: 'CaseOverviewSections',
+
+	components: {
+		RecordFindingDialog: () => import('../../../dialogs/RecordFindingDialog.vue'),
+	},
 
 	inject: {
 		// The records the detail page's `visibilityContext` read beside the case
@@ -101,7 +130,7 @@ export default {
 	},
 
 	data() {
-		return { declared: [], records: {}, lookups: {}, sources: {} }
+		return { declared: [], records: {}, lookups: {}, sources: {}, caseType: null, picked: '' }
 	},
 
 	computed: {
@@ -111,7 +140,27 @@ export default {
 		 * @spec openspec/specs/case-page/spec.md#requirement-a-case-type-declares-its-overview-cards
 		 */
 		sections() {
-			return resolveOverviewSections(this.contextSections ?? this.declared, this.objectData, this.records, this.lookups, this.sources)
+			return resolveOverviewSections(this.contextSections ?? this.declared, this.objectData, this.records, this.lookups, this.sources, this.caseTypeRow)
+		},
+
+		/**
+		 * The case type row, from the page's `@context` read or our own.
+		 *
+		 * @return {object|null}
+		 *
+		 * @spec openspec/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
+		 */
+		caseTypeRow() {
+			return this.cnDetailVisibilityRows?.value?.caseType ?? this.caseType
+		},
+
+		/**
+		 * The case's uuid.
+		 *
+		 * @return {string}
+		 */
+		caseId() {
+			return String(this.objectData?.uuid ?? this.objectData?.id ?? '')
 		},
 
 		/**
@@ -337,6 +386,19 @@ export default {
 		},
 
 		/**
+		 * Open the record-finding dialog with the picked choice.
+		 *
+		 * @param {string} key The choice's key.
+		 *
+		 * @return {void}
+		 *
+		 * @spec openspec/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
+		 */
+		pick(key) {
+			this.picked = key
+		},
+
+		/**
 		 * Read the case's newest record of each schema a section names. A
 		 * schema that cannot be read leaves its section's rows as dashes.
 		 *
@@ -391,8 +453,10 @@ export default {
 				const { data } = await axios.get(
 					generateUrl('/apps/openregister/api/objects/dossiq/caseType/' + encodeURIComponent(id)),
 				)
+				this.caseType = data ?? null
 				this.declared = data?.overviewSections || []
 			} catch {
+				this.caseType = null
 				this.declared = []
 			}
 		},
@@ -401,6 +465,38 @@ export default {
 </script>
 
 <style scoped>
+/* DqComplaints Oordeel: the verdicts as an inline choice, two per row. */
+.case-overview-sections .case-overview-sections__choices {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 10px;
+	margin-bottom: 12px;
+}
+
+.case-overview-sections .case-overview-sections__choice {
+	display: flex;
+	gap: 10px;
+	align-items: flex-start;
+	padding: 12px 14px;
+	border: 1px solid var(--color-border);
+	border-radius: var(--border-radius-large);
+	font-size: 14px;
+	cursor: pointer;
+}
+
+.case-overview-sections .case-overview-sections__choice input {
+	margin: 3px 0 0;
+	accent-color: var(--color-primary-element);
+}
+
+.case-overview-sections .case-overview-sections__choice strong {
+	display: block;
+}
+
+.case-overview-sections .case-overview-sections__choice-hint {
+	color: var(--color-text-maxcontrast);
+}
+
 /* DqGrant Bewijsstukken: a small data table inside the card, header muted. */
 .case-overview-sections .case-overview-sections__table h4 {
 	margin: 4px 0 8px;
