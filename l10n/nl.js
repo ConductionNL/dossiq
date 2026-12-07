@@ -5419,6 +5419,7 @@ OC.L10N.register(
         "Layer Type": "Soort kaartlaag",
         "Layers": "Lagen",
         "Lead time": "Doorlooptijd",
+        "Lead time covers every case, so it is for the controller and beheerder roles.": "Doorlooptijd gaat over alle zaken en is daarom voor de rollen controller en beheerder.",
         "Lead time in days": "Doorlooptijd in dagen",
         "Lead time per month and within the standard per case type.": "Doorlooptijd per maand en binnen de norm per zaaktype.",
         "Leave": "Verlof",
