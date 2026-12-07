@@ -2,7 +2,7 @@
 
 ## 1. Ask decidiq
 
-- [ ] 1.1 A `DecidiqMandates` adapter (container lookup under FleetAppId, cents to euro at the seam, fail closed without decidiq) for `check`, `heldBy`, `holdersOf` and `record`, with unit tests on a fake decidiq.
+- [x] 1.1 A `DecidiqMandates` adapter (container lookup under FleetAppId, cents to euro at the seam, fail closed without decidiq) for `check`, `heldBy`, `holdersOf` and `record`, with unit tests on a fake decidiq.
 - [ ] 1.2 `DelegatedAuthorityGuard` records each authorised use through `record()`; the case's mandate audit trail reads `AuthorityUseLog::usesOf(caseId)`.
 - [ ] 1.3 `DecisionDocument/MandaatVerifier` asks `check()` with the beschikking's amount; the `mandaat-regeling` level walk goes.
 - [ ] 1.4 `CaseType/RoleMandateCeilings` and the applicable-mandates read use `heldBy()`.
