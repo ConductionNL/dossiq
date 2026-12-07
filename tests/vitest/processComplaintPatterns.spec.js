@@ -34,7 +34,8 @@ describe('complaint patterns on the process analysis page (DqProcessAnalysis)', 
 		for (const id of IDS) {
 			const card = widget(id)
 			expect(JSON.stringify(card.content), id).toContain(URL)
-			expect(card.roles, id).toEqual(['controllers', 'beheerders', 'admin'])
+			// The Procesanalyse audience: the reporting roles plus the coordinators (procesanalyse-access, 6 Dec 2026).
+			expect(card.roles, id).toEqual(['controllers', 'beheerders', 'admin', 'dossiq-coordinators'])
 			const [roles, source] = card.visibleWhen.all
 			expect(roles.field, id).toBe(`visible.${id}`)
 			expect(source, id).toEqual({ endpoint: URL, field: 'available', op: 'eq', value: true })

@@ -283,9 +283,18 @@ class WidgetRolesBiteTest extends TestCase {
 	public function testTheDeclaredAudienceIsTheOneTheEndpointEnforces(): void {
 		$widgets = new WidgetRoles();
 
+		// The two Procesanalyse reports gate on the wider Procesanalyse
+		// audience (ReportingAudience::PROCESS_ANALYSIS_GROUPS, decided 6 Dec
+		// 2026); every other tile's endpoint gates on the reporting audience.
+		$processAnalysis = ['/apps/dossiq/api/reports/process-mining', '/apps/dossiq/api/complaints/patterns'];
 		foreach ($this->declared() as $widget) {
+			$expected = ReportingAudience::ALLOWED_GROUPS;
+			if (in_array(($widget['content']['endpointSource']['url'] ?? ''), $processAnalysis, true) === true) {
+				$expected = ReportingAudience::PROCESS_ANALYSIS_GROUPS;
+			}
+
 			$this->assertSame(
-				ReportingAudience::ALLOWED_GROUPS,
+				$expected,
 				$widgets->rolesOf(widget: $widget),
 				(string)$widget['id'] . ' declares a different audience from the endpoint that feeds it'
 			);

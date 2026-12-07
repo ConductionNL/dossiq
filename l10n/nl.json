@@ -647,6 +647,7 @@
         "Point": "Punt",
         "present": "aanwezig",
         "Print and post: %s": "Afdrukken en per post versturen: %s",
+        "Process analysis covers every case, so it is for the controller, beheerder and coordinator roles.": "Procesanalyse gaat over alle zaken en is daarom voor de rollen controller, beheerder en coördinator.",
         "Processing Time Distribution": "Verdeling doorlooptijd",
         "productenOfDiensten contains a value not present in the zaaktype.": "productenOfDiensten bevat een waarde die niet in het zaaktype voorkomt.",
         "Progress cannot be computed.": "De voortgang is niet te berekenen.",

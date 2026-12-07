@@ -76,8 +76,9 @@ class RoleActs {
 		'department-heads' => ['receive-employee-complaint-alerts'],
 		// The coordinator notification role (register.d/66-notification-routing.json).
 		'coordinatoren' => ['receive-coordinator-notices'],
-		// Field role rules, CaseRebindGate and CaseReviewerAccess.
-		'dossiq-coordinators' => ['edit-coordinator-fields', 'move-case-to-other-case-type', 'supervise-reviews'],
+		// Field role rules, CaseRebindGate and CaseReviewerAccess; the two Procesanalyse reports
+		// (ReportingAudience::PROCESS_ANALYSIS_GROUPS).
+		'dossiq-coordinators' => ['edit-coordinator-fields', 'move-case-to-other-case-type', 'supervise-reviews', 'read-process-analytics'],
 		// Field role rules.
 		'dossiq-quality' => ['edit-quality-fields'],
 		// CaseRiskAssessmentService::READER_GROUP.
