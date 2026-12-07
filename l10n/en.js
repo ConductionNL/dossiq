@@ -34,6 +34,7 @@ OC.L10N.register(
         "_%n published_::_%n published_": ["%n published","%n published"],
         "_%n report in this group_::_%n reports in this group_": ["%n report in this group","%n reports in this group"],
         "_%n time a year_::_%n times a year_": ["%n time a year","%n times a year"],
+        "_%n to classify_::_%n to classify_": ["%n to classify","%n to classify"],
         "_%n user %s_::_%n users %s_": ["%n user %s","%n users %s"],
         "_%n user_::_%n users_": ["%n user","%n users"],
         "_%n week_::_%n weeks_": ["%n week","%n weeks"],
