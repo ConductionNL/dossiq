@@ -349,6 +349,7 @@ export default {
 		 * The line above the title: the case, and that its term runs (board DqRequestAdditionalInfo).
 		 *
 		 * @return {string}
+		 * @spec openspec/specs/termijn-pause-extension/spec.md#requirement-the-handler-asks-for-missing-information-from-the-case-page-req-avr-05
 		 */
 		kicker() {
 			if (this.caseTitle === '') {
@@ -380,6 +381,7 @@ export default {
 		 * The terms on offer.
 		 *
 		 * @return {Array<object>}
+		 * @spec openspec/specs/termijn-pause-extension/spec.md#requirement-the-handler-asks-for-missing-information-from-the-case-page-req-avr-05
 		 */
 		termOptions() {
 			return termOptionsOf(this.maxDays, Number.parseInt(this.form.durationDays, 10))
@@ -389,6 +391,7 @@ export default {
 		 * The term picked, as its option.
 		 *
 		 * @return {object|null}
+		 * @spec openspec/specs/termijn-pause-extension/spec.md#requirement-the-handler-asks-for-missing-information-from-the-case-page-req-avr-05
 		 */
 		selectedTerm() {
 			const days = Number.parseInt(this.form.durationDays, 10)
@@ -399,6 +402,7 @@ export default {
 		 * The recipient picked, as its option.
 		 *
 		 * @return {object|null}
+		 * @spec openspec/specs/termijn-pause-extension/spec.md#requirement-the-handler-asks-for-missing-information-from-the-case-page-req-avr-05
 		 */
 		selectedRecipient() {
 			return this.recipientOptions.find((option) => option.id === this.form.party) || null
@@ -408,6 +412,7 @@ export default {
 		 * How the request reaches the recipient picked.
 		 *
 		 * @return {string}
+		 * @spec openspec/specs/termijn-pause-extension/spec.md#requirement-the-handler-asks-for-missing-information-from-the-case-page-req-avr-05
 		 */
 		recipientHint() {
 			const option = this.selectedRecipient
@@ -437,6 +442,7 @@ export default {
 			 *
 			 * @param {boolean} opened Whether the dialog is showing.
 			 * @return {void}
+			 * @spec openspec/specs/termijn-pause-extension/spec.md#requirement-the-handler-asks-for-missing-information-from-the-case-page-req-avr-05
 			 */
 			handler(opened) {
 				if (opened === true) {
@@ -495,6 +501,7 @@ export default {
 		 * free address field, so the ask can still be made.
 		 *
 		 * @return {Promise<void>}
+		 * @spec openspec/specs/termijn-pause-extension/spec.md#requirement-the-handler-asks-for-missing-information-from-the-case-page-req-avr-05
 		 */
 		async loadRecipients() {
 			if (this.resolvedCaseId === '') {
@@ -516,6 +523,7 @@ export default {
 		 *
 		 * @param {object|null} option The option picked.
 		 * @return {void}
+		 * @spec openspec/specs/termijn-pause-extension/spec.md#requirement-the-handler-asks-for-missing-information-from-the-case-page-req-avr-05
 		 */
 		chooseRecipient(option) {
 			this.form.party = String(option?.id || '')
@@ -527,6 +535,7 @@ export default {
 		 *
 		 * @param {object|null} option The option picked.
 		 * @return {void}
+		 * @spec openspec/specs/termijn-pause-extension/spec.md#requirement-the-handler-asks-for-missing-information-from-the-case-page-req-avr-05
 		 */
 		chooseTerm(option) {
 			if (Number.isInteger(option?.id)) {
@@ -538,6 +547,7 @@ export default {
 		 * Add the typed item to the list.
 		 *
 		 * @return {void}
+		 * @spec openspec/specs/termijn-pause-extension/spec.md#requirement-the-handler-asks-for-missing-information-from-the-case-page-req-avr-05
 		 */
 		addItem() {
 			const item = String(this.form.newItem || '').trim()
@@ -553,6 +563,7 @@ export default {
 		 *
 		 * @param {number} index The item's place.
 		 * @return {void}
+		 * @spec openspec/specs/termijn-pause-extension/spec.md#requirement-the-handler-asks-for-missing-information-from-the-case-page-req-avr-05
 		 */
 		removeItem(index) {
 			this.form.items.splice(index, 1)
@@ -596,6 +607,7 @@ export default {
 		 *
 		 * @param {object} payload The request.
 		 * @return {{field: string, sentence: string}|null} The field and sentence, or null.
+		 * @spec openspec/specs/termijn-pause-extension/spec.md#requirement-the-handler-asks-for-missing-information-from-the-case-page-req-avr-05
 		 */
 		formRefusal(payload) {
 			if (payload.items.length === 0) {
