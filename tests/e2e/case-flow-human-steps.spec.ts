@@ -184,9 +184,16 @@ test.describe('Case flow — human steps', () => {
 			flow?.enabled,
 			'A shipped flow must arrive disabled until somebody adopts it.',
 		).toBeFalsy()
+		// Adoption cannot be undone (OpenRegister has no release), and a
+		// re-import keeps the owner. So on an instance where somebody adopted
+		// the flow, `occ dossiq:flows:adopt` or the opt-in live-journeys project
+		// (case-flow-live-journeys adopts it to start its runs), this check
+		// cannot pass, and the message says so instead of pointing at the import.
 		expect(
 			flow?.owner ?? null,
-			'A shipped flow must arrive with no owner.',
+			`A shipped flow must arrive with no owner, and this one is owned by "${String(flow?.owner)}". `
+				+ 'Either the import set an owner (a defect), or the flow was adopted on this instance '
+				+ '(dossiq:flows:adopt, or the live-journeys project ran here): run on an instance where nobody adopted it.',
 		).toBeFalsy()
 	})
 

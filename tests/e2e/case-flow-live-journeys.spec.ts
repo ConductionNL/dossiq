@@ -22,7 +22,10 @@ import type { APIRequestContext, Page } from '@playwright/test'
  * the flow's triggers are subscribed; a run asked for by hand does not consult
  * it, but it does need an OWNER: openregister refuses any run of an ownerless
  * flow (403 'no-owner'), so beforeAll adopts the flow as the admin when nobody
- * has, without enabling it. So where the flow is disabled, the spec starts the shipped flow on its
+ * has, without enabling it. Adoption cannot be undone and survives a re-import,
+ * so afterwards case-flow-human-steps' 'arrives with no owner' cannot pass on
+ * this instance: another reason this project is for a disposable one.
+ * So where the flow is disabled, the spec starts the shipped flow on its
  * own case through `POST /api/flows/{uuid}/run` with the case as subject, the
  * call CaseStartFlowDialog makes, and no other case is touched. The run enters
  * at the trigger node exactly as a trigger-started run does, and the rest of
