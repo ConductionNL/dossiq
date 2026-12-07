@@ -10,4 +10,6 @@
 - [x] 3.1 The Advice on this case type card on the Phases and tasks tab (`src/menu-layout.simple.json`).
   - `tests/vitest/caseTypeAdviceTypesCard.spec.js`
 - [x] 3.2 Dutch and English strings.
-- [ ] 4.1 Live: a case type with a mandatory Brandveiligheid advice; a received case carries the request, and the step to Besluit is refused until it is answered (live lane).
+- [x] 4.1 Live: a case type with a mandatory Brandveiligheid advice; a received case carries the request, and the step to Besluit is refused until it is answered (live lane). Live red found and fixed: answering the request (`POST /api/consultations/{id}/response`, and the case link's collect) left its obligation open, so the step stayed withheld after the advice was in; `ConsultationService::submitResponse` now meets it as `updateStatus` does.
+  - `tests/e2e/case-type-advice-types.spec.ts` (NC 34 + PostgreSQL 16, OpenRegister main, decidiq development: 2/2)
+  - `tests/Unit/Service/ConsultationServiceTest.php`

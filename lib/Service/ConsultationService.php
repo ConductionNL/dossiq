@@ -382,6 +382,11 @@ class ConsultationService implements ConsultationServiceInterface {
 			response: $response
 		);
 
+		// The answer is the act that releases the case: a mandatory request's
+		// obligation is met here, as updateStatus() meets it, or the step it
+		// holds stays withheld after the advice is in.
+		$this->settleAdviceObligation(consultationId: (string)$consultationId, newStatus: $updateData['status']);
+
 		$this->logger->info(
 			'Consultation ' . $consultationId . ' advice submitted: ' . $advies,
 			['app' => AppIdentity::APP_ID],

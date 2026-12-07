@@ -349,6 +349,48 @@ class ConsultationServiceTest extends TestCase {
 	}//end testOnlyAnObligationThatExistsIsSettled()
 
 	/**
+	 * Submitting the advice meets the obligation behind a mandatory request, so the step it holds is released (case-type-advice-types 4.1, live).
+	 *
+	 * @return void
+	 */
+	public function testSubmittingTheAdviceMeetsItsObligation(): void {
+		$objectService = new class {
+			/**
+			 * Accept a partial write.
+			 *
+			 * @param ObjectPatch $patch The patch.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function patchObject(ObjectPatch $patch): array {
+				return ['id' => $patch->objectId] + $patch->data;
+			}
+		};
+		$this->settings->method('getObjectService')->willReturn($objectService);
+		$this->settings->method('getConfigValue')->willReturn('some-id');
+		$repository  = new ConsultationRepository(settingsService: $this->settings, logger: $this->logger);
+		$obligations = $this->createMock(originalClassName: ObligationService::class);
+		$obligations->method('idForSource')->willReturnMap([['con-held', 'obl-1']]);
+		$obligations->expects($this->once())->method('meet')->with('obl-1', $this->stringContains(string: 'advice_uitgebracht'));
+		$obligations->expects($this->never())->method('withdraw');
+		$service = new ConsultationService(
+			settingsService: $this->settings,
+			logger: $this->logger,
+			adviceDelegation: $this->adviceDelegation,
+			records: new ConsultationRecords(
+				repository: $repository,
+				dependencyGraph: new ConsultationDependencyGraph(repository: $repository),
+				obligations: $obligations,
+			),
+			dates: $this->caseDates(),
+		);
+
+		$answered = $service->submitResponse(consultationId: 'con-held', response: ['advice' => 'positive']);
+
+		$this->assertSame(expected: 'advice_uitgebracht', actual: $answered['status']);
+	}//end testSubmittingTheAdviceMeetsItsObligation()
+
+	/**
 	 * A save that answers the stored array names the consultation by the id it was stored under (advice-onto-task 1.1 pin).
 	 *
 	 * @return void
