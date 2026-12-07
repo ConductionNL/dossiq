@@ -22,9 +22,9 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\CaseType;
 
+use OCA\Dossiq\Kernel\Contracts\BoundFormsCheckInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseTypeResolverInterface;
 use OCA\Dossiq\Kernel\Contracts\ReusableProcessStepServiceInterface;
-use OCA\Dossiq\Service\CaseType\CaseTypeHandling;
 use OCA\Dossiq\Service\CaseType\CaseTypePhaseCards;
 use OCA\Dossiq\Service\Starter\ReusableProcessStepService;
 use OCA\Dossiq\Tests\Support\StarterStoreHarness;
@@ -117,17 +117,21 @@ class CaseTypePhaseCardsTest extends TestCase {
 	/**
 	 * The service under test, over the real step service and the in-memory register.
 	 *
-	 * @param array<string, mixed> $caseType The effective case type the resolver answers.
+	 * @param array<string, mixed>             $caseType The effective case type the resolver answers.
+	 * @param array<int, array<string, mixed>> $forms    The bound forms the check answers.
 	 *
 	 * @return CaseTypePhaseCards
 	 */
-	private function cards(array $caseType = []): CaseTypePhaseCards {
+	private function cards(array $caseType = [], array $forms = []): CaseTypePhaseCards {
 		$resolver = $this->createMock(originalClassName: CaseTypeResolverInterface::class);
 		$resolver->method('effectiveCaseType')->willReturn($caseType);
 
+		$check = $this->createMock(originalClassName: BoundFormsCheckInterface::class);
+		$check->method('boundForms')->willReturn($forms);
+
 		return new CaseTypePhaseCards(
 			resolver: $resolver,
-			handling: new CaseTypeHandling(),
+			forms: $check,
 			steps: $this->stepService(),
 			l10n: $this->l10n(),
 		);
@@ -234,7 +238,7 @@ class CaseTypePhaseCardsTest extends TestCase {
 	private function cardsOver(ReusableProcessStepServiceInterface $steps): CaseTypePhaseCards {
 		return new CaseTypePhaseCards(
 			resolver: $this->createMock(originalClassName: CaseTypeResolverInterface::class),
-			handling: new CaseTypeHandling(),
+			forms: $this->createMock(originalClassName: BoundFormsCheckInterface::class),
 			steps: $steps,
 			l10n: $this->l10n(),
 		);
@@ -270,4 +274,44 @@ class CaseTypePhaseCardsTest extends TestCase {
 	public function testAMissingCaseTypeHasNoHandling(): void {
 		self::assertNull(actual: $this->cards()->handlingFor(caseTypeId: 'nope'));
 	}//end testAMissingCaseTypeHasNoHandling()
+	/**
+	 * A fitting form says how many fields it maps; a broken one says its first finding and carries its code.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-types/spec.md
+	 */
+	public function testEachBoundFormSaysWhetherItsMappingFits(): void {
+		$answer = $this->cards(
+			caseType: ['id' => 'ct-1'],
+			forms: [
+				['id' => 'f-1', 'app' => 'portaliq', 'title' => 'Aanvraag omgevingsvergunning', 'mappedFields' => 12, 'findings' => []],
+				[
+					'id'           => 'f-2',
+					'app'          => 'portaliq',
+					'title'        => 'Melding sloop',
+					'mappedFields' => 4,
+					'findings'     => [['property' => 'soortBouwwerk', 'code' => 'required-unmapped', 'message' => '']],
+				],
+			]
+		)->boundFormsFor(caseTypeId: 'ct-1');
+
+		self::assertSame(
+			expected: [
+				'items' => [
+					['id' => 'f-1', 'title' => 'Aanvraag omgevingsvergunning', 'summary' => 'portaliq · 12 fields mapped', 'fits' => true, 'problem' => ''],
+					[
+						'id'      => 'f-2',
+						'title'   => 'Melding sloop',
+						'summary' => 'portaliq · soortBouwwerk required-unmapped',
+						'fits'    => false,
+						'problem' => 'required-unmapped',
+					],
+				],
+				'total' => 2,
+			],
+			actual: $answer
+		);
+		self::assertNull(actual: $this->cards()->boundFormsFor(caseTypeId: 'nope'));
+	}//end testEachBoundFormSaysWhetherItsMappingFits()
 }//end class

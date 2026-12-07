@@ -41,7 +41,7 @@ use Override;
  * that is NEW on this save is asked about, so editing a case's title does not
  * reach the BRP.
  *
- * @spec openspec/changes/contacts-domain/tasks.md#4-the-contact-reference-on-a-contact-moment
+ * @spec openspec/changes/archive/2026-12-07-contacts-domain/tasks.md#4-the-contact-reference-on-a-contact-moment
  *
  * @template-implements IEventListener<Event>
  */
@@ -68,7 +68,7 @@ class RequesterRegistrySubscriptionListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/contacts-domain/tasks.md#4-the-contact-reference-on-a-contact-moment
+	 * @spec openspec/changes/archive/2026-12-07-contacts-domain/tasks.md#4-the-contact-reference-on-a-contact-moment
 	 */
 	#[Override]
 	public function handle(Event $event): void {

@@ -159,7 +159,7 @@ class SeedVerwerkingsactiviteitenTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/admin-processing-register/specs/admin-data-access/spec.md#requirement-the-processing-register-shows-the-dpos-three-rows-req-fg-001
+	 * @spec openspec/specs/admin-data-access/spec.md#requirement-the-processing-register-shows-the-dpos-three-rows-req-fg-001
 	 */
 	public function testSeededActivitiesBelongToTheDefaultOrganisation(): void {
 		$this->settingsService->method('isOpenRegisterAvailable')->willReturn(true);
@@ -181,7 +181,7 @@ class SeedVerwerkingsactiviteitenTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/admin-processing-register/specs/admin-data-access/spec.md#requirement-the-processing-register-shows-the-dpos-three-rows-req-fg-001
+	 * @spec openspec/specs/admin-data-access/spec.md#requirement-the-processing-register-shows-the-dpos-three-rows-req-fg-001
 	 */
 	public function testARefreshBindsAnUnboundActivityAndKeepsABoundOne(): void {
 		$this->settingsService->method('isOpenRegisterAvailable')->willReturn(true);
@@ -211,7 +211,7 @@ class SeedVerwerkingsactiviteitenTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/admin-processing-register/specs/admin-data-access/spec.md#requirement-the-processing-register-shows-the-dpos-three-rows-req-fg-001
+	 * @spec openspec/specs/admin-data-access/spec.md#requirement-the-processing-register-shows-the-dpos-three-rows-req-fg-001
 	 */
 	public function testNoDefaultOrganisationLeavesTheActivityUnbound(): void {
 		$this->settingsService->method('isOpenRegisterAvailable')->willReturn(true);

@@ -21,7 +21,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/case-type-advice-types/specs/consultation-management/spec.md
+ * @spec openspec/specs/consultation-management/spec.md
  */
 
 declare(strict_types=1);
@@ -50,7 +50,7 @@ use Throwable;
  * (ConsultationService::placeAdviceObligation); this class only makes sure the
  * request exists.
  *
- * @spec openspec/changes/case-type-advice-types/specs/consultation-management/spec.md
+ * @spec openspec/specs/consultation-management/spec.md
  */
 class MandatoryAdviceRequests implements MandatoryAdviceRequestsInterface {
 
@@ -61,7 +61,7 @@ class MandatoryAdviceRequests implements MandatoryAdviceRequestsInterface {
 	 * @param ConsultationServiceInterface $consultations Reads and places the advice requests of a case.
 	 * @param AdvisoryBodyServiceInterface $bodies        The registry of advisory bodies.
 	 *
-	 * @spec openspec/changes/case-type-advice-types/specs/consultation-management/spec.md
+	 * @spec openspec/specs/consultation-management/spec.md
 	 */
 	public function __construct(
 		private readonly CaseTypeResolverInterface $resolver,
@@ -79,7 +79,7 @@ class MandatoryAdviceRequests implements MandatoryAdviceRequestsInterface {
 	 *
 	 * @return array<int, string> The advice types placed now.
 	 *
-	 * @spec openspec/changes/case-type-advice-types/specs/consultation-management/spec.md
+	 * @spec openspec/specs/consultation-management/spec.md
 	 */
 	#[Override]
 	public function placeFor(string $caseId, string $caseTypeId, DateTimeImmutable $today): array {

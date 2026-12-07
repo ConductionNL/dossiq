@@ -17,6 +17,7 @@
         "{consultationDate|datetime}",
         "{participantsLine}",
         "{usage}",
+        "{problem}",
         "#",
         "1 week",
         "{n} conflict",
@@ -173,6 +174,8 @@
         "{consentText} {sharedText}",
         "in contract",
         "{profile}: {objects}, {frequency}",
-        "%n object"
+        "%n object",
+        "CSV",
+        "Excel"
     ]
 }

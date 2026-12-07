@@ -115,5 +115,9 @@ class CaseTypePhaseCardsControllerTest extends TestCase {
 		self::assertSame(expected: Http::STATUS_NOT_FOUND, actual: $missing->getStatus());
 		self::assertSame(expected: ['error' => 'Case type not found'], actual: $missing->getData());
 		self::assertSame(expected: Http::STATUS_SERVICE_UNAVAILABLE, actual: $controller->reusableSteps(id: 'ct-1')->getStatus());
+
+		$cards->method('boundFormsFor')->willReturn(null);
+		self::assertSame(expected: Http::STATUS_NOT_FOUND, actual: $controller->boundForms(id: 'ct-1')->getStatus());
+		self::assertSame(expected: Http::STATUS_NOT_FOUND, actual: $controller->boundForms(id: 'ct-2')->getStatus());
 	}//end testNothingReadIsMissingOrUnavailable()
 }//end class

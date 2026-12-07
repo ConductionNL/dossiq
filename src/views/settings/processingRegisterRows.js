@@ -7,7 +7,7 @@
  *
  * Pure functions, so the page only fetches and the counting is tested on its own.
  *
- * @spec openspec/changes/admin-processing-register/specs/admin-data-access/spec.md
+ * @spec openspec/specs/admin-data-access/spec.md
  */
 
 /**
@@ -35,7 +35,7 @@ export const CONFIRMED_STATUS = 'published'
  *
  * @param {Array<object>} activities The register's activities.
  * @return {{total: number, confirmed: number, lastChanged: string|null}} The catalogue's state.
- * @spec openspec/changes/admin-processing-register/specs/admin-data-access/spec.md#requirement-the-processing-register-shows-the-dpos-three-rows-req-fg-001
+ * @spec openspec/specs/admin-data-access/spec.md#requirement-the-processing-register-shows-the-dpos-three-rows-req-fg-001
  */
 export function catalogueState(activities) {
 	const ours = (Array.isArray(activities) ? activities : [])
@@ -57,7 +57,7 @@ export function catalogueState(activities) {
  *
  * @param {Array<object>} caseTypes Dossiq's case types.
  * @return {Array<object>} The case types without an activity.
- * @spec openspec/changes/admin-processing-register/specs/admin-data-access/spec.md#requirement-the-processing-register-shows-the-dpos-three-rows-req-fg-001
+ * @spec openspec/specs/admin-data-access/spec.md#requirement-the-processing-register-shows-the-dpos-three-rows-req-fg-001
  */
 export function unclassifiedCaseTypes(caseTypes) {
 	return (Array.isArray(caseTypes) ? caseTypes : [])

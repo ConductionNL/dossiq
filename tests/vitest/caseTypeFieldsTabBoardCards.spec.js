@@ -31,8 +31,8 @@ const tab = (id) => tabs.find((item) => item.id === id)
 const idsOf = (entry) => entry.widgetIds || [entry.widgetId]
 
 describe('the case type Fields tab (DqCaseTypeFields)', () => {
-	it('holds the fields editor, the field rights, the forms and receipt and the package', () => {
-		expect(idsOf(tab('fields'))).toEqual(['case-type-fields-editor', 'case-type-field-rules', 'case-type-forms-receipt', 'case-type-package'])
+	it('holds the fields editor, the field rights, the forms and receipt, the bound forms and the package', () => {
+		expect(idsOf(tab('fields'))).toEqual(['case-type-fields-editor', 'case-type-field-rules', 'case-type-forms-receipt', 'case-type-bound-forms', 'case-type-package'])
 	})
 
 	it('keeps the case type form, the raw terms, the collection settings, the list columns and the decisions on an overflow Properties tab', () => {

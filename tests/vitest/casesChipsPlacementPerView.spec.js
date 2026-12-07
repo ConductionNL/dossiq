@@ -3,11 +3,11 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The case list places its quick filter chips per view, as each board draws
- * them: beside the Filter button in the board and map views (DqWorkBoard,
- * DqCasesMap), on their own row in the table and cards views (DqCases,
- * DqCasesSort). Needs nextcloud-vue `quickFilterPlacementByView`.
+ * them: beside the Filter button in the board, map and cards views
+ * (DqWorkBoard, DqCasesMap, DqCasesSort), on their own row in the table view
+ * (DqCases). Needs nextcloud-vue `quickFilterPlacementByView`.
  *
- * @spec exclude board layout: DqWorkBoard, DqCasesMap and DqCases are the specification
+ * @spec exclude board layout: DqWorkBoard, DqCasesMap, DqCasesSort and DqCases are the specification
  */
 
 import fs from 'fs'
@@ -19,11 +19,12 @@ const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'manifest.jso
 const page = manifest.pages.find((entry) => entry.id === 'Cases')
 
 describe('case list chips per view', () => {
-	it('puts the chips on the toolbar row in the board and map views', () => {
-		expect(page.config.quickFilterPlacementByView).toEqual({ board: 'toolbar', map: 'toolbar' })
+	it('puts the chips on the toolbar row in the board, map and cards views', () => {
+		expect(page.config.quickFilterPlacementByView).toEqual({ board: 'toolbar', map: 'toolbar', cards: 'toolbar' })
 	})
 
-	it('leaves the table and cards views on the page placement', () => {
+	it('leaves the table view on the page placement', () => {
 		expect(page.config.quickFilterPlacement).toBeUndefined()
+		expect(page.config.quickFilterPlacementByView.table).toBeUndefined()
 	})
 })

@@ -116,6 +116,10 @@
             "%n document te beoordelen in de partij \"%s\".",
             "%n documenten te beoordelen in de partij \"%s\"."
         ],
+        "_%n field mapped_::_%n fields mapped_": [
+            "%n veld gekoppeld",
+            "%n velden gekoppeld"
+        ],
         "_%n inspection_::_%n inspections_": [
             "%n inspectie",
             "%n inspecties"
@@ -192,13 +196,13 @@
             "Dit zaaktype noemt een wijziging die niemand herkent als reden om een zaak ongelezen te maken: %s. Niets let erop, dus het zaaktype gedraagt zich alsof het niets noemde.",
             "Dit zaaktype noemt %n wijzigingen die niemand herkent als reden om een zaak ongelezen te maken: %s. Niets let erop, dus het zaaktype gedraagt zich alsof het niets noemde."
         ],
-        "_Within %n day before the statutory term_::_Within %n days before the statutory term_": [
-            "Binnen %n dag voor de wettelijke termijn",
-            "Binnen %n dagen voor de wettelijke termijn"
-        ],
         "_used by %n case type_::_used by %n case types_": [
             "gebruikt door %n zaaktype",
             "gebruikt door %n zaaktypen"
+        ],
+        "_Within %n day before the statutory term_::_Within %n days before the statutory term_": [
+            "Binnen %n dag voor de wettelijke termijn",
+            "Binnen %n dagen voor de wettelijke termijn"
         ],
         "A BAG nummeraanduiding ID is required when the location source is \"bag\".": "Een BAG-nummeraanduiding-ID is verplicht wanneer de locatiebron \"bag\" is.",
         "A batch can be taken by custodian, source system, the rule that marked its documents, or a list of documents.": "Kies de documenten van een partij op persoon, bronsysteem, de regel die ze markeerde, of uit een lijst.",

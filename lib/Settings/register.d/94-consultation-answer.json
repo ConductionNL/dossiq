@@ -1,0 +1,45 @@
+{
+  "_note": "case-type-advice-types 4.1, live (7 Dec 2026). ConsultationService writes the given advice (`advice`, `notes`, `adviesDatum`) when an advice request is answered, and the decidesk decision it raised (`decisionRef`) when it is placed. The consultation schema declared none of the four, so OpenRegister discarded them on every write ('Discarding 3 properties the schema Consultation does not declare: advice, notes, adviesDatum'): an answered advice request kept its status and lost the advice itself. Declared here, with the names the service already writes.",
+  "components": {
+    "schemas": {
+      "consultation": {
+        "version": "1.1.0",
+        "properties": {
+          "advice": {
+            "type": "string",
+            "enum": [
+              "positive",
+              "positief_with_terms",
+              "negative",
+              "non_from_application"
+            ],
+            "title": "Advice",
+            "description": "The advice given: positive, positive with terms, negative, or not given because the application does not call for it."
+          },
+          "notes": {
+            "type": "string",
+            "title": "Explanation",
+            "description": "The advisor's explanation with the advice."
+          },
+          "terms": {
+            "type": "array",
+            "title": "Terms",
+            "description": "The conditions of a positive advice with terms, one per entry, as the advisor gave them."
+          },
+          "adviesDatum": {
+            "type": "string",
+            "format": "date",
+            "title": "Advice date",
+            "description": "The day the advice was given."
+          },
+          "decisionRef": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Decision",
+            "description": "The decidesk advice decision this request raised; decidesk owns its outcome."
+          }
+        }
+      }
+    }
+  }
+}

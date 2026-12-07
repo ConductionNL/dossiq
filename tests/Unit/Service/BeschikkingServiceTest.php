@@ -270,6 +270,13 @@ class BeschikkingServiceTest extends TestCase {
 	private BeschikkingService $service;
 
 	/**
+	 * The template renderer the service uses; a test can make it know no template.
+	 *
+	 * @var MockTemplateEngineAdapter
+	 */
+	private MockTemplateEngineAdapter $templates;
+
+	/**
 	 * The signing requests filinq took, in order.
 	 *
 	 * @var list<DocumentSigningRequestedEvent>
@@ -450,7 +457,30 @@ class BeschikkingServiceTest extends TestCase {
 				),
 				auditPacket: new AuditPacketBuilder(settingsService: $settings, logger: $logger),
 			),
-			new MockTemplateEngineAdapter(),
+			$this->templates = new class extends MockTemplateEngineAdapter {
+				/**
+				 * Whether this renderer knows no template, as a fresh filinq.
+				 *
+				 * @var bool
+				 */
+				public bool $knowsNone = false;
+
+				/**
+				 * The mock's version, or filinq's refusal of a template it does not hold.
+				 *
+				 * @param string $templateId    The template.
+				 * @param string $effectiveDate The date.
+				 *
+				 * @return array<string, mixed> The version.
+				 */
+				public function resolveVersion(string $templateId, string $effectiveDate): array {
+					if ($this->knowsNone === true) {
+						throw new RuntimeException('filinq_template_unknown: ' . $templateId);
+					}
+
+					return parent::resolveVersion($templateId, $effectiveDate);
+				}
+			},
 			$this->repository,
 			new MandaatVerifier($settings, $logger),
 			$this->remedy,
@@ -634,6 +664,29 @@ class BeschikkingServiceTest extends TestCase {
 		// (ontwerp status permits edits) so the mandaat lookup can resolve.
 		return $this->service->updateFields($decision['id'], ['caseType' => 'wmo-melding', 'feeAmount' => 4000]);
 	}//end composeWmo()
+
+	/**
+	 * A template the renderer does not hold is a 422 refusal naming it, not a 500.
+	 *
+	 * A fresh filinq holds no `tpl-default`, which every beschikking that names
+	 * no template asks for.
+	 *
+	 * @return void
+	 */
+	public function testATemplateTheRendererDoesNotHoldIsRefusedNotCrashed(): void {
+		$this->templates->knowsNone = true;
+
+		try {
+			$this->service->compose(caseId: 'case-1');
+			$this->fail('A template the renderer does not hold must be refused.');
+		} catch (RefusedException $refusal) {
+			$this->assertSame(expected: 'decision-template-unknown', actual: $refusal->getRule());
+			$this->assertSame(expected: 422, actual: $refusal->getStatus());
+			$this->assertStringContainsString(needle: '"tpl-default"', haystack: $refusal->getSentence());
+		}
+
+		$this->templates->knowsNone = false;
+	}//end testATemplateTheRendererDoesNotHoldIsRefusedNotCrashed()
 
 	/**
 	 * Composition produces a draft with PDF/A-3 composition metadata. [T05]

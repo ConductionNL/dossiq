@@ -33,7 +33,7 @@ function sectionsOf(tab) {
 const ADVANCED = [
 	'section-zgw', 'section-kcc', 'section-dmn', 'section-financial', 'section-stuf', 'section-store',
 	'section-first-run', 'section-prerequisites', 'section-shipped-configuration', 'section-queue-urgency',
-	'section-archival', 'section-woo-reports',
+	'section-advisory-bodies', 'section-archival', 'section-woo-reports',
 ]
 
 describe('the Geavanceerd admin tab', () => {

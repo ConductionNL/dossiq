@@ -15,11 +15,15 @@
       "case": {
         "properties": {
           "governanceBody": {
+            "matchType": "exact",
+            "inputControl": "select",
             "type": "string",
             "format": "uuid",
             "title": "Governance body that decides",
             "description": "The decidiq governance body its case type declares. Set by dossiq on every save of the case, not by hand.",
-            "visible": false
+            "visible": false,
+            "matchType": "exact",
+            "inputControl": "select"
           }
         }
       }

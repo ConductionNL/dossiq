@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-type-advice-types/specs/consultation-management/spec.md
+ * @spec openspec/specs/consultation-management/spec.md
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use OCP\EventDispatcher\IEventListener;
  *
  * @template-implements IEventListener<Event>
  *
- * @spec openspec/changes/case-type-advice-types/specs/consultation-management/spec.md
+ * @spec openspec/specs/consultation-management/spec.md
  */
 class MandatoryAdviceOnReceiptListener implements IEventListener {
 
@@ -53,7 +53,7 @@ class MandatoryAdviceOnReceiptListener implements IEventListener {
 	 * @param IJobList                          $queue   The background job queue.
 	 * @param ReceiptMoment                     $receipt Whether an event is a case's receipt.
 	 *
-	 * @spec openspec/changes/case-type-advice-types/specs/consultation-management/spec.md
+	 * @spec openspec/specs/consultation-management/spec.md
 	 */
 	public function __construct(
 		private readonly ObjectSchemaSlugResolverInterface $schemas,
@@ -69,7 +69,7 @@ class MandatoryAdviceOnReceiptListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-type-advice-types/specs/consultation-management/spec.md
+	 * @spec openspec/specs/consultation-management/spec.md
 	 */
 	#[Override]
 	public function handle(Event $event): void {

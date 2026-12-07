@@ -117,6 +117,25 @@ class CaseTypePhaseCardsController extends Controller {
 	}//end reusableSteps()
 
 	/**
+	 * The forms of other apps that open a case of this type.
+	 *
+	 * @param string $id The case type id.
+	 *
+	 * @return JSONResponse The forms, or 401/404/503 from the read guard, or 404
+	 *                      when the case type cannot be found.
+	 *
+	 * @spec openspec/specs/case-types/spec.md
+	 */
+	#[NoAdminRequired]
+	public function boundForms(string $id): JSONResponse {
+		return $this->guarded(
+			id: $id,
+			read: fn (): ?array => $this->cards->boundFormsFor(caseTypeId: $id),
+			absent: new JSONResponse(['error' => 'Case type not found'], self::NOT_FOUND),
+		);
+	}//end boundForms()
+
+	/**
 	 * The read guard's refusal, else what `read` answers, else `absent`.
 	 *
 	 * @param string                    $id     The case type id.

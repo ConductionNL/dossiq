@@ -39,7 +39,14 @@ const DASHBOARD_URL = '/apps/dossiq/'
 /** The group the `case` schema names in its `overrideGroups`. */
 const COORDINATORS = 'dossiq-coordinators'
 
-const CASE_TYPE_TITLE = `${RUN_PREFIX} Kapvergunning`
+/**
+ * The throwaway case type's title, named for this spec alone. The picker
+ * option is found by `hasText`, which is case-insensitive substring matching,
+ * and every spec of one run shares RUN_PREFIX: case-type-rebind seeds
+ * "<prefix> kapvergunning", so a plain "<prefix> Kapvergunning" matched both
+ * options in a batch run (strict mode violation) while passing alone.
+ */
+const CASE_TYPE_TITLE = `${RUN_PREFIX} Kapvergunning duplicaatcontrole`
 const START_STATUS = `${RUN_PREFIX} Ontvangen`
 
 /**

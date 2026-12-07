@@ -251,6 +251,56 @@ class BoundFormsCheckAssessTest extends TestCase {
 	}//end testOnlyForeignFormsBoundToThisCaseTypeThatFailItAreAffected()
 
 	/**
+	 * Every foreign form bound to the case type is listed, the fitting ones too, with its mapped
+	 * field count; a draft is listed as well, and without the form destination event nothing is.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-types/spec.md
+	 */
+	public function testBoundFormsListsEveryForeignFormOfTheType(): void {
+		$this->check->method('caseSchema')->willReturn($this->caseSchema());
+		$finding = ['property' => 'name', 'code' => 'required-unmapped', 'message' => 'Name is required'];
+		$this->dependents = [
+			$this->form(id: 'own', app: 'dossiq', caseType: 'ct-1'),
+			$this->form(id: 'other-type', app: 'portaliq', caseType: 'ct-2'),
+			$this->form(id: 'fits', app: 'portaliq', caseType: 'ct-1'),
+			$this->form(id: 'broken', app: 'portaliq', caseType: 'ct-1'),
+		];
+		$this->check->method('findingsOfMapping')->willReturnCallback(
+			static function (array $caseType, array $mapping) use ($finding): array {
+				if ($mapping['fields'][0]['key'] === 'fits') {
+					return [];
+				}
+
+				return [$finding];
+			}
+		);
+
+		self::assertSame(
+			expected: [
+				['id' => 'fits', 'app' => 'portaliq', 'title' => 'Form fits', 'mappedFields' => 1, 'findings' => []],
+				['id' => 'broken', 'app' => 'portaliq', 'title' => 'Form broken', 'mappedFields' => 1, 'findings' => [$finding]],
+			],
+			actual: $this->forms()->boundForms(caseType: ['id' => 'ct-1', 'isDraft' => true])
+		);
+	}//end testBoundFormsListsEveryForeignFormOfTheType()
+
+	/**
+	 * Without a readable case schema no form is listed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-types/spec.md
+	 */
+	public function testBoundFormsWithoutACaseSchemaIsEmpty(): void {
+		$this->check->method('caseSchema')->willReturn(null);
+		$this->dependents = [$this->form(id: 'fits', app: 'portaliq', caseType: 'ct-1')];
+
+		self::assertSame(expected: [], actual: $this->forms()->boundForms(caseType: ['id' => 'ct-1']));
+	}//end testBoundFormsWithoutACaseSchemaIsEmpty()
+
+	/**
 	 * Forms that only unpublish do not refuse the save, and an unset break defaults to unpublish.
 	 *
 	 * @return void
