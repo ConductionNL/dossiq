@@ -111,16 +111,19 @@ describe('the shipped rows', () => {
 		expect(grant.primaryAction).toBe('grant-settle')
 	})
 
-	it('lead the complaint type with the hearing and Record finding, its verdicts declared and the Oordeel card on the finding', () => {
+	it('lead the complaint type with the hearing and Record finding, its verdicts declared and the Oordeel card the board\'s inline choice', () => {
 		const objects = read('lib', 'Settings', 'dossiq_register.json').components.objects
 		const complaint = objects.find((object) => object.identifier === 'klacht-behandeling' && Array.isArray(object.overviewSections))
 
 		expect(complaint.headerActions).toEqual(['session-schedule', 'record-finding'])
 		expect(complaint.primaryAction).toBe('record-finding')
-		expect(complaint.findingVerdicts.map((verdict) => verdict.key)).toEqual(['upheld', 'partly-upheld', 'dismissed'])
+		// DqComplaints: Gegrond, Deels gegrond, Ongegrond, Niet-ontvankelijk, each with its hint.
+		expect(complaint.findingVerdicts.map((verdict) => verdict.key)).toEqual(['upheld', 'partly-upheld', 'dismissed', 'inadmissible'])
+		expect(complaint.findingVerdicts.every((verdict) => typeof verdict.hint?.nl === 'string' && verdict.hint.nl !== '')).toBe(true)
 		const oordeel = complaint.overviewSections.find((section) => section.id === 'oordeel')
-		expect(oordeel.record).toBe('finding')
-		expect(oordeel.rows.map((row) => row.field)).toEqual(['verdictLabel', 'motivation', 'recordedAt'])
+		expect(oordeel.choice).toBe('finding')
+		expect(oordeel.rows.map((row) => row.label.nl)).toEqual(['Antwoordbrief'])
+		expect(oordeel.pendingAction.nl).toBe('Antwoordbrief maken')
 	})
 })
 

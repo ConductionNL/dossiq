@@ -59,7 +59,7 @@ describe('resolveOverviewSections', () => {
 		const [section] = resolveOverviewSections([{ id: 'a', title: { nl: 'Gegevens', en: 'Details' }, intro: { nl: 'Uitleg', en: 'Explanation' }, rows: [{ label: { nl: 'Klager', en: 'Complainant' }, field: 'who' }] }], { who: 'R. de Boer' })
 		expect(section.title).toBe('Details')
 		expect(section.intro).toBe('Explanation')
-		expect(section.rows).toEqual([{ label: 'Complainant', value: 'R. de Boer' }])
+		expect(section.rows).toEqual([{ label: 'Complainant', value: 'R. de Boer', muted: false }])
 	})
 
 	it('shows no object as a value', () => {

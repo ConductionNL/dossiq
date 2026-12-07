@@ -60,11 +60,10 @@ type="radio"
 				</p>
 				<template v-if="verdictPending">
 					<NcTextArea
-						:model-value="finding.motivation"
+						v-model="finding.motivation"
 						data-testid="case-overview-section-motivation"
 						:label="t('dossiq', 'Motivation')"
-						resize="vertical"
-						@update:model-value="finding.motivation = $event" />
+						resize="vertical" />
 					<div class="case-overview-sections__actions">
 						<NcButton
 							data-testid="case-overview-section-record"

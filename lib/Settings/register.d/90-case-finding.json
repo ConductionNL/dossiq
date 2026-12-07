@@ -30,6 +30,10 @@
                 "label": {
                   "title": "Label",
                   "description": "The verdict as a worker reads it: a string, or a label per language."
+                },
+                "hint": {
+                  "title": "Hint",
+                  "description": "One line under the verdict in an inline choice (DqComplaints Oordeel): a string, or a text per language."
                 }
               }
             },

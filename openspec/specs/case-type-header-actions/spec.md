@@ -63,3 +63,11 @@ The complaint case type and the grant case type in the shipped register SHALL de
 - **AND** the Verdict card SHALL show the newest finding
 - **AND** the case SHALL stay open, its result picked when it is closed
 - **AND** a verdict the case type does not declare, or an empty motivation, SHALL be refused
+
+#### Scenario: The complaint's Verdict card is the board's inline choice
+
+- **GIVEN** the shipped complaint case type, whose Oordeel section declares `choice: finding` (board DqComplaints)
+- **WHEN** a handler opens a complaint
+- **THEN** the card SHALL show the verdicts Gegrond, Deels gegrond, Ongegrond and Niet-ontvankelijk as one radio group, each with its hint, the newest finding's verdict chosen
+- **AND** picking a verdict SHALL ask for the motivation and record it as a finding through the same route as Record finding; a refusal SHALL stay in the card with its reason
+- **AND** the card SHALL show the Antwoordbrief line and a disabled Antwoordbrief maken button, until the reply letter is made from the approved verdict
