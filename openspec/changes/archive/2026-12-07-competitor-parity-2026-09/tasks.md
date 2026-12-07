@@ -28,7 +28,8 @@ named change is archived.
   `duplicate-warning-at-intake`
 - [x] 13 After openregister lands them: `edit-lock-on-the-case-page`,
   `case-type-rebind`
-- [ ] 14 Re-run the re-read when the register's batch 7 and 9 rows land
+- [x] 14 Re-run the re-read when the register's batch 7 and 9 rows land
+  > Done 7 Dec 2026 (app lane dossiq-p1): both landed (gap register README, "Batches 9 and 10 merged, and batch 7 reached the ledger"). Our own column on the ten proposals they added, read against development ccecad31: Q3.22, Q13.23 and Q8.21 no -> yes and Q2.33 partial -> yes, each from its archived change (status-capacity-limit, deelzaken-inherit-the-parent-grants with openregister rbac-inherits-to-children, intake-says-when-the-term-starts, archived-cases-leave-the-lenses with openregister object-archive-state), logged in `_rerated` (cause built) with a `built` block in `openspec/parity/capabilities.json`, `reratedOn` 2026-12-07, RERATED_IDS in tests/vitest/capabilityComparison.spec.js (52/52). Unchanged: Q9.16 stays partial (built and retracted by a-saved-view-is-not-a-place), Q6.20 stays partial (integriq signs its push subscriptions since signed-outbound-webhooks, but a case-type webhook step is an integriq source call, which that change does not sign), and Q3.23, Q2.32, Q11.33 and Q1.16 already read yes.
 - [x] 15 The regenerated register's five dossiq changes (2026-09-13):
   `status-capacity-limit` and `intake-says-when-the-term-starts` have no
   dependency; `archived-cases-leave-the-lenses` and
@@ -57,10 +58,12 @@ named change is archived.
   `x-openregister-property-source`, in `casetype-field-vocabulary`; if
   openregister picks another name, follow it rather than the reverse
   > Done: casetype-field-vocabulary (archived 2026-10-07) forwards `x-openregister-property-source`, the name openregister kept (its task 2.2; the key is in lib/Settings/dossiq_register.json).
-- [ ] 21 Ask the corpus lane for the missing priority row, in D14's own
+- [x] 21 Ask the corpus lane for the missing priority row, in D14's own
   words, and rate every driven column for it
-- [ ] 22 Carry the two rating corrections above back to the discovery
+  > Done (checked 7 Dec 2026, app lane dossiq-p1): the corpus carries it as row 2.34, "Priority levels administered per case type, derived from impact and urgency" (market-intelligence `procest/_round4/tools/corpus-rows.json`, source dossiq#2314), and every column is read with evidence (opencase, gzac, zaaksysteem, zac and openzaak all `no`; ours `yes` since 3 Dec, item 24). DECISION (lane): the row keeps the corpus's wording; the ordering and the raise D14 also names are requirements of the archived change, not separate rows.
+- [x] 22 Carry the two rating corrections above back to the discovery
   lanes: C-intake-23 and C-search-6
+  > Done 7 Dec 2026 (app lane dossiq-p1): a correction note under each originating lane file, `procest/_round4/discovery/freescout.md` (D-freescout-22) and `gitlab.md` (D-gitlab-3), market-intelligence#209. Both rows have since been built (ontvangstbevestiging, case-priority-impact-urgency).
 - [x] 23 The pending proposals of 2026-09-14, thirty rows: ten changes,
   none of which blocks another. `aanvullingsverzoek-as-a-record` waits on
   `pause-reason-with-chasing`; `term-configuration-beyond-the-case-type`

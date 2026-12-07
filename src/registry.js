@@ -825,7 +825,7 @@ const registry = {
 	},
 
 	// --- The served registration form's layout on the create dialog (competitor-parity-2026-09 15.4). ---
-	// @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+	// @spec openspec/changes/archive/2026-12-07-competitor-parity-2026-09/tasks.md#15
 	caseTypeServedLayout: {
 		kind: 'handler',
 		handler: caseTypeServedLayout,
@@ -833,7 +833,7 @@ const registry = {
 	},
 
 	// The caller's own draft of that served form, offered on the create dialog (competitor-parity-2026-09 15.4).
-	// @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+	// @spec openspec/changes/archive/2026-12-07-competitor-parity-2026-09/tasks.md#15
 	caseTypeServedDraft: {
 		kind: 'handler',
 		handler: caseTypeServedDraft,

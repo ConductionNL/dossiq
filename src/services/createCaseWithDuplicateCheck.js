@@ -141,7 +141,7 @@ async function withRequester(payload) {
  * @throws {Error} When the handler cancelled, so the dialog stays open.
  *
  * @spec openspec/specs/friendly-case-create-form/spec.md
- * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+ * @spec openspec/changes/archive/2026-12-07-competitor-parity-2026-09/tasks.md#15
  */
 export async function createCaseWithDuplicateCheck(payload, context) {
 	// 🔴 THE LIBRARY'S STORE, NOT DOSSIQ'S. `CnActionButtons` resolved
