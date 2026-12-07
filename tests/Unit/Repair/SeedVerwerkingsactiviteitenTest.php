@@ -82,7 +82,7 @@ class SeedVerwerkingsactiviteitenTest extends TestCase {
 		$this->settingsService = $this->createMock(SettingsService::class);
 		$this->container = $this->createMock(ContainerInterface::class);
 		$this->mapper = new InMemoryVerwerkingsactiviteitMapperDouble();
-		$this->appConfig = $this->createMock(IAppConfig::class);
+		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
 
 		$this->step = new SeedVerwerkingsactiviteiten(
 			settingsService: $this->settingsService,
@@ -304,7 +304,12 @@ class SeedVerwerkingsactiviteitenTest extends TestCase {
 				$warnings[] = $line;
 			}
 		);
-		$step = new SeedVerwerkingsactiviteiten(settingsService: $this->settingsService, container: $this->container, logger: $logger, appConfig: $this->appConfig);
+		$step = new SeedVerwerkingsactiviteiten(
+			settingsService: $this->settingsService,
+			container: $this->container,
+			logger: $logger,
+			appConfig: $this->appConfig,
+		);
 
 		$step->run($output);
 
