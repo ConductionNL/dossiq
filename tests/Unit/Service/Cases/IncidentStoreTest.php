@@ -61,6 +61,7 @@ use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
  * @uses \OCA\Dossiq\Service\Custody\StoredInstant
  *
  * @spec openspec/changes/splitting-a-case-and-its-incidents/specs/case-management/spec.md
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class IncidentStoreTest extends TestCase {
 	use MakesCaseDateNormaliser;

@@ -40,6 +40,7 @@ use PHPUnit\Framework\TestCase;
  * Pagination-hardening test for the substitution surface.
  *
  * @covers \OCA\Dossiq\Service\Substitution\SubstitutionAccessGuard
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class SubstitutionControllerLimitTest extends TestCase {
 	/**

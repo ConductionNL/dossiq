@@ -36,6 +36,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  * @uses \OCA\Dossiq\Service\FieldValidator
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwReferenceResolver
  */
 class BrcImmutabilityRulesTest extends TestCase {
 	use MakesZrcRuleGroup;

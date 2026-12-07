@@ -53,6 +53,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Service\Support\TranslatedText
  *
  * @spec openspec/changes/what-a-transition-declares/specs/status-transition-engine/spec.md
+ * @uses \OCA\Dossiq\Service\Transitions\TransitionDestination
  */
 class ClosingWithheldTest extends TestCase {
 

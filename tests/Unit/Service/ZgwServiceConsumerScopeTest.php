@@ -44,6 +44,8 @@ interface ScopeConsumerMapperStub {
  * Characterisation tests for the consumer scope answers.
  *
  * @covers \OCA\Dossiq\Service\ZgwService
+ * @uses \OCA\Dossiq\Service\Zgw\ConsumerScopes
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwCallerAuth
  */
 class ZgwServiceConsumerScopeTest extends TestCase {
 

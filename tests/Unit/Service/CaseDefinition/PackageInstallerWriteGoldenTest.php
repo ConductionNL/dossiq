@@ -45,6 +45,7 @@ use ReflectionMethod;
  *
  * @covers \OCA\Dossiq\Service\CaseDefinition\PackageInstaller
  * @covers \OCA\Dossiq\Service\CaseDefinition\PackageInstallRun
+ * @uses \OCA\Dossiq\Service\CaseDefinition\PackageExamples
  */
 class PackageInstallerWriteGoldenTest extends TestCase {
 	use MatchesGoldenFiles;

@@ -28,6 +28,10 @@ use Psr\Container\ContainerInterface;
  * @spec openspec/specs/case-management/spec.md#requirement-the-public-status-page-opens-without-a-session-req-cm-84
  */
 #[CoversClass(DashboardController::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Dossiq\Controller\Support\SurfaceLoadEvents::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Dossiq\Service\Settings\MenuLayout::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Dossiq\Service\Settings\MenuOverlay::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Dossiq\Service\Settings\MenuStructure::class)]
 class DashboardControllerPublicPageTest extends TestCase {
 
 	/**

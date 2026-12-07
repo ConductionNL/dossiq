@@ -35,6 +35,8 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Dossiq\Service\Obligations\IntakeObligationKinds
  *
  * @spec openspec/changes/archive/2026-12-03-obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md
+ * @uses \OCA\Dossiq\Service\Obligations\IntakeObligationHolder
+ * @uses \OCA\Dossiq\Service\Obligations\ObligationDeclaration
  */
 class IntakeObligationsTest extends TestCase {
 

@@ -55,6 +55,10 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Dossiq\Service\Support\LanguageMapText
  * @uses \OCA\Dossiq\Listener\Support\SchemaMembership
  * @uses \OCA\Dossiq\Service\Support\SerialisedResult
+ * @uses \OCA\Dossiq\Listener\Registrar\CaseFactsListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\CaseTermListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\CaseTypePortalGuardRegistrar
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class ApplicantTermNoteListenerTest extends TestCase {
 

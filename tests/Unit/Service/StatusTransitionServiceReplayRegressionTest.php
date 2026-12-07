@@ -63,7 +63,7 @@ interface ReplayObjectServiceStub {
 /**
  * Regression tests for StatusTransitionService::replay().
  *
- * @covers \OCA\Dossiq\Service\StatusTransitionService
+ * @covers \OCA\Dossiq\Service\Transitions\CaseStatusPanel
  * @uses \OCA\Dossiq\Service\Transitions\TransitionAsk
  * @uses \OCA\Dossiq\Service\Transitions\TransitionStep
  * @uses \OCA\Dossiq\Service\Transitions\CaseDeclarations
@@ -81,6 +81,12 @@ interface ReplayObjectServiceStub {
  * @uses   \OCA\Dossiq\Service\Transitions\TransitionSpecReader
  * @uses \OCA\Dossiq\Service\Support\LanguageMapText
  * @uses \OCA\Dossiq\Service\Support\TranslatedText
+ * @uses \OCA\Dossiq\Lifecycle\CaseEdgeGuard
+ * @uses \OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff
+ * @uses \OCA\Dossiq\Service\Transitions\ActingUser
+ * @uses \OCA\Dossiq\Service\Transitions\FreeFormMove
+ * @uses \OCA\Dossiq\Service\Transitions\GuardedMove
+ * @uses \OCA\Dossiq\Service\Transitions\TransitionLabel
  */
 class StatusTransitionServiceReplayRegressionTest extends TestCase {
 

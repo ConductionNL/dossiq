@@ -22,6 +22,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Service\Queue\Source\RegisterBackedSource
  * @uses \OCA\Dossiq\Service\Queue\QueueItem
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class QualificationRenewalSourceTest extends TestCase {
 	use PersonalSourcesL10n;

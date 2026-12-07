@@ -60,6 +60,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
  * @covers \OCA\Dossiq\Listener\Support\ReadsEventObjects
  *
  * @uses \OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser
+ * @uses \OCA\Dossiq\Listener\Support\SerialisedObject
  */
 class ObjectionDecisionListenerTest extends TestCase {
 

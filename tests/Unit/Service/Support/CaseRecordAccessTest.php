@@ -25,6 +25,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * @covers \OCA\Dossiq\Service\Support\CaseRecordAccess
  * @uses   \OCA\Dossiq\Service\CaseTypeStore
  * @uses   \OCA\Dossiq\Service\Support\SerialisedResult
+ * @uses \OCA\Dossiq\Exception\RefusedException
  */
 final class CaseRecordAccessTest extends TestCase {
 

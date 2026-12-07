@@ -50,6 +50,16 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
  * @covers \OCA\Dossiq\Service\Zgw\ZgwWriteMapping
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+ * @uses \OCA\Dossiq\Service\ZgwWriteCheck
+ * @uses \OCA\Dossiq\Service\Zgw\MappedObjectCalls
+ * @uses \OCA\Dossiq\Service\Zgw\ResourceRoute
+ * @uses \OCA\Dossiq\Service\Zgw\ResourceWrite
+ * @uses \OCA\Dossiq\Service\Zgw\RuleFlags
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwFieldMapping
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwInboundMapping
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwOutboundMapping
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwReadOnlyEcho
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwWriteRules
  */
 final class ZgwResourceWriteTest extends TestCase {
 

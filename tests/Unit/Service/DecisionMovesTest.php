@@ -36,6 +36,7 @@ use Psr\Log\LoggerInterface;
  * Unit tests for DecisionMoves.
  *
  * @covers \OCA\Dossiq\Service\DecisionMoves
+ * @uses \OCA\Dossiq\Service\Support\DeclaredLifecycleMoves
  */
 class DecisionMovesTest extends TestCase {
 	/**

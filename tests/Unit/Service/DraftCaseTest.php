@@ -39,6 +39,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Service\Lifecycle\CaseJournal
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Service\Support\RowList
+ * @uses \OCA\Dossiq\Service\Support\SessionUid
  */
 class DraftCaseTest extends TestCase {
 

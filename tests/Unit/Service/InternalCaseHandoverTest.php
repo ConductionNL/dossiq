@@ -57,6 +57,8 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/changes/handing-a-case-over/specs/case-management/spec.md
  * @uses \OCA\Dossiq\Service\Custody\DossierRegister
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
+ * @uses \OCA\Dossiq\Service\Transfer\HandoverSettlement
  */
 class InternalCaseHandoverTest extends TestCase {
 

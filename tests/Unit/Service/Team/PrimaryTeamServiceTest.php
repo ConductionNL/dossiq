@@ -34,6 +34,7 @@ use Psr\Log\NullLogger;
  *
  * @covers \OCA\Dossiq\Service\Team\PrimaryTeamService
  * @uses \OCA\Dossiq\Service\Team\RoleTree
+ * @uses \OCA\Dossiq\Service\Team\TeamQueueGroupIds
  */
 class PrimaryTeamServiceTest extends TestCase {
 

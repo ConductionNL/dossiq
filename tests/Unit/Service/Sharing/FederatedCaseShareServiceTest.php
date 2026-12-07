@@ -47,6 +47,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 #[CoversClass(FederatedCaseShareService::class)]
 #[UsesClass(OpenRegisterSharingGateway::class)]
 #[UsesClass(FederatedShareSnapshot::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Dossiq\Service\Sharing\FederatedShareRequest::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Dossiq\Service\Sharing\FederatedShareStore::class)]
 final class FederatedCaseShareServiceTest extends TestCase {
 	private const CONFIG = [
 		'register' => '5',

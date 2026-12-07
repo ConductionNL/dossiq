@@ -29,6 +29,8 @@ use PHPUnit\Framework\TestCase;
  * Tests for laying a ZGW PATCH over the stored object.
  *
  * @covers \OCA\Dossiq\Service\Zgw\ZgwPatchMerger
+ * @uses \OCA\Dossiq\Repair\Support\ZgwMappingFiles
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwStoredStringFields
  */
 class ZgwPatchMergerTest extends TestCase {
 

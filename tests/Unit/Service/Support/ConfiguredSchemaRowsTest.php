@@ -25,6 +25,7 @@ use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
  * A configured schema is searched in the configured register; an unconfigured one has no rows.
  */
 #[CoversClass(ConfiguredSchemaRows::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 final class ConfiguredSchemaRowsTest extends TestCase {
 
 	/**

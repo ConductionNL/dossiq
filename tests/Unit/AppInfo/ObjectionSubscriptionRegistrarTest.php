@@ -34,6 +34,7 @@ use Psr\Log\LoggerInterface;
  * @package  OCA\Dossiq\Tests\Unit\AppInfo
  *
  * @covers \OCA\Dossiq\Listener\Registrar\ObjectionSubscriptionRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\FilteredSubscription
  */
 class ObjectionSubscriptionRegistrarTest extends TestCase {
 

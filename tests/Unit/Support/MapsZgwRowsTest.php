@@ -25,6 +25,8 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
  * The row trait, through a minimal host class.
  *
  * @covers \OCA\Dossiq\Support\MapsZgwRows
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwOutboundMapping
+ * @uses \OCA\Dossiq\Service\Zgw\ZrcUsageRights
  */
 final class MapsZgwRowsTest extends TestCase {
 

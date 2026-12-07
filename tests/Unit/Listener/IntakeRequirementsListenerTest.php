@@ -68,6 +68,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Service\Intake\DuplicatePolicy
  * @uses \OCA\Dossiq\Service\Intake\ReceiptMoment
+ * @uses \OCA\Dossiq\Service\CaseDocuments\DeclaredClassificationLevels
  */
 class IntakeRequirementsListenerTest extends TestCase {
 

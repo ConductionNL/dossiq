@@ -53,6 +53,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\Dossiq\Service\TenantService
  * @uses \OCA\Dossiq\Service\SatelliteOrphanScanner
  * @uses \OCA\Dossiq\Service\OrganisationLookup
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
+ * @uses \OCA\Dossiq\Service\TenantMigration\OrganisationFromLegacyTenant
  */
 class MigrateTenantsToOrganisationsTest extends TestCase {
 	use MakesTenantMigration;

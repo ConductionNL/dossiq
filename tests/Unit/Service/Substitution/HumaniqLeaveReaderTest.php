@@ -35,6 +35,7 @@ use RuntimeException;
  * @covers \OCA\Dossiq\Service\Substitution\HumaniqLeaveReader
  *
  * @spec openspec/specs/handler-vervanging-waarneming/spec.md
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 final class HumaniqLeaveReaderTest extends TestCase {
 	/**

@@ -102,6 +102,14 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\Term\TermLookups
  * @uses \OCA\Dossiq\Service\ExtensionRun
  * @uses \OCA\Dossiq\Service\Support\ReferenceId
+ * @uses \OCA\Dossiq\Controller\Support\AssessmentActs
+ * @uses \OCA\Dossiq\Controller\Support\CaseChangeGate
+ * @uses \OCA\Dossiq\Controller\Support\DecisionAssembly
+ * @uses \OCA\Dossiq\Controller\Support\PublicationActs
+ * @uses \OCA\Dossiq\Controller\Support\RedactionAssistActs
+ * @uses \OCA\Dossiq\Controller\Support\TermExtensionActs
+ * @uses \OCA\Dossiq\Service\ExtensionLimits
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class StatutoryTermParityTest extends TestCase {
 	use MakesCaseDateNormaliser;

@@ -33,6 +33,7 @@ use RuntimeException;
  *
  * @covers \OCA\Dossiq\Service\Setup\FirstRunReadiness
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class FirstRunReadinessTest extends TestCase {
 

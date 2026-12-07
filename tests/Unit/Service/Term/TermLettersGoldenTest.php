@@ -36,6 +36,8 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Dossiq\Service\Support\LetterDays
  *
  * @spec openspec/changes/one-term-capability/tasks.md
+ * @uses \OCA\Dossiq\Service\Support\ReadableDay
+ * @uses \OCA\Dossiq\Service\Term\NoticeTemplates
  */
 final class TermLettersGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__ . '/../../../fixtures/golden/term-letters.json';

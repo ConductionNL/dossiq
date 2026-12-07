@@ -32,6 +32,8 @@ use PHPUnit\Framework\TestCase;
  * Tests for CaseSearchProvider.
  *
  * @covers \OCA\Dossiq\Search\CaseSearchProvider
+ * @uses \OCA\Dossiq\Search\SearchOutcome
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class CaseSearchProviderTest extends TestCase {
 

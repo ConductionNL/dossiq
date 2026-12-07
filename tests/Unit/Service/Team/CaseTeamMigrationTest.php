@@ -38,6 +38,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
  * @uses \OCA\Dossiq\Service\Team\CaseTeamSort
  * @uses \OCA\Dossiq\Service\Team\CaseTeamStore
  * @uses \OCA\Dossiq\Service\Team\TeamMigrationReport
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class CaseTeamMigrationTest extends TestCase {
 

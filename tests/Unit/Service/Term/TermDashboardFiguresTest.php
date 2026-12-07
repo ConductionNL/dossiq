@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Dossiq\Service\Support\LanguageMapText
  * @uses \OCA\Dossiq\Service\Support\ReferenceId
  * @uses \OCA\Dossiq\Service\Term\TermLookups
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class TermDashboardFiguresTest extends TestCase {
 

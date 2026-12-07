@@ -28,6 +28,8 @@ use Psr\Log\LoggerInterface;
 
 /**
  * @covers \OCA\Dossiq\Service\TenantOnboardingService
+ * @uses \OCA\Dossiq\Service\Onboarding\LegacyStepRows
+ * @uses \OCA\Dossiq\Service\Onboarding\OnboardingRegisterReads
  */
 class TenantOnboardingServiceTest extends TestCase {
 	private TenantOnboardingService $svc;

@@ -33,6 +33,7 @@ use RuntimeException;
  *
  * @covers \OCA\Dossiq\BulkAction\TransitionCasesAction
  * @uses \OCA\Dossiq\Service\Transitions\GuardFailedException
+ * @uses \OCA\Dossiq\BulkAction\BulkOutcome
  */
 class TransitionCasesActionTest extends TestCase {
 

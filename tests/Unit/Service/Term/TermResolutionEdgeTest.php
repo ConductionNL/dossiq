@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Service\Term\TermAsk
  *
  * @spec openspec/changes/term-configuration-beyond-the-case-type/specs/termijnbewaking-schemas/spec.md
+ * @uses \OCA\Dossiq\Service\Term\TermCaseCondition
  */
 class TermResolutionEdgeTest extends TestCase {
 	/**

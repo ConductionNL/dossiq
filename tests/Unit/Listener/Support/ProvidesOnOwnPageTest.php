@@ -22,6 +22,7 @@ use PHPUnit\Framework\TestCase;
  * The provider runs for an own page and not for anything else.
  *
  * @covers \OCA\Dossiq\Listener\Support\ProvidesOnOwnPage
+ * @uses \OCA\Dossiq\Listener\Support\OwnPageRender
  */
 final class ProvidesOnOwnPageTest extends TestCase {
 

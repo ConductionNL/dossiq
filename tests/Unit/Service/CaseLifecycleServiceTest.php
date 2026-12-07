@@ -40,6 +40,8 @@ use OCA\Dossiq\Service\Lifecycle\CaseEndingActs;
  * @covers \OCA\Dossiq\Service\Lifecycle\CaseDeadlineServices
  * @uses \OCA\Dossiq\Service\Support\RowList
  * @uses \OCA\Dossiq\Service\Lifecycle\ExtensionEndDate
+ * @uses \OCA\Dossiq\Service\CaseReopening
+ * @uses \OCA\Dossiq\Service\TermExtension
  */
 class CaseLifecycleServiceTest extends TestCase {
 

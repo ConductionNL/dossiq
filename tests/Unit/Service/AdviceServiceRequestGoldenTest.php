@@ -62,6 +62,7 @@ interface AdviceGoldenSaveStub {
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
  *
  * @spec openspec/specs/remaining-decision-delegation/spec.md
+ * @uses \OCA\Dossiq\Service\Advice\AdviceRequestFiling
  */
 class AdviceServiceRequestGoldenTest extends TestCase {
 	use MakesCaseDateNormaliser;

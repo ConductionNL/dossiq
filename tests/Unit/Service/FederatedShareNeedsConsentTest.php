@@ -49,6 +49,7 @@ use Psr\Log\NullLogger;
  *
  * @covers \OCA\Dossiq\Service\CaseSharingService
  * @covers \OCA\Dossiq\Controller\CaseFederationController
+ * @uses \OCA\Dossiq\Controller\Support\FederatedTokenCalls
  */
 class FederatedShareNeedsConsentTest extends TestCase {
 

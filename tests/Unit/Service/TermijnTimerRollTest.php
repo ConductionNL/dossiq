@@ -47,6 +47,9 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
  * @uses \OCA\Dossiq\Service\Term\ThresholdShares
  * @uses \OCA\Dossiq\Service\Term\TermEndAsk
+ * @uses \OCA\Dossiq\Service\Term\CalendarDay
+ * @uses \OCA\Dossiq\Service\Term\EngineTimerCalls
+ * @uses \OCA\Dossiq\Service\Term\TermTimerConfigs
  */
 class TermijnTimerRollTest extends TestCase {
 	use MakesCaseDateNormaliser;

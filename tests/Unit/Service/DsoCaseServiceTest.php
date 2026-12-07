@@ -49,6 +49,10 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Dso\DsoIntakeCasePayload
  * @uses \OCA\Dossiq\Service\Lifecycle\CaseJournal
  * @uses \OCA\Dossiq\Service\Support\RowList
+ * @uses \OCA\Dossiq\Service\Intake\IntakeSourceRecords
+ * @uses \OCA\Dossiq\Service\Support\AssigneeOrAdminGuard
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
+ * @uses \OCA\Dossiq\Service\Support\SessionUid
  */
 class DsoCaseServiceTest extends TestCase {
 

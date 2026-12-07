@@ -45,6 +45,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Listener\LinkMarkerListener
  * @uses \OCA\Dossiq\Listener\Support\ReadsEventObjects
  * @uses \OCA\Dossiq\Review\DocumentRelevance
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class PagesSeenGuardTest extends TestCase {
 

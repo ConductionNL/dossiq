@@ -72,6 +72,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
  * @uses   \OCA\Dossiq\Service\Intake\IntakeRequirements
  * @uses   \OCA\Dossiq\Service\CaseFieldWriter
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
+ * @uses \OCA\Dossiq\Listener\Registrar\IntakeValidationListenerRegistrar
  */
 class BoundFormsRegistrationTest extends TestCase {
 

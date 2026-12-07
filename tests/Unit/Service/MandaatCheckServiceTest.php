@@ -34,6 +34,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Mandate\MandateRows
  *
  * @uses \OCA\Dossiq\Service\ConflictOfInterestService
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class MandaatCheckServiceTest extends TestCase {
 	private FakeTermijnStore $objects;

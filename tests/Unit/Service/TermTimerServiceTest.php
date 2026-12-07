@@ -47,6 +47,8 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Term\DayCount
  * @uses \OCA\Dossiq\Service\TermTimerFields
  * @uses \OCA\Dossiq\Service\TimerArmRun
+ * @uses \OCA\Dossiq\Service\Term\EngineTimerCalls
+ * @uses \OCA\Dossiq\Service\Term\TermTimerConfigs
  */
 class TermTimerServiceTest extends TestCase {
 	use MakesCaseDateNormaliser;

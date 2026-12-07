@@ -27,6 +27,7 @@ use PHPUnit\Framework\TestCase;
  * Edges of the template mapping that the round-trip tests do not reach.
  *
  * @covers \OCA\Dossiq\Service\Inspection\InspectionTemplateMapper
+ * @uses \OCA\Dossiq\Service\Inspection\TemplateIdentity
  */
 final class InspectionTemplateMapperGatesTest extends TestCase {
 

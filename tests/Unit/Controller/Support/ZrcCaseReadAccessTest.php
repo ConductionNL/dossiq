@@ -37,6 +37,7 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
  * @covers \OCA\Dossiq\Controller\Support\ZrcCaseReadAccess
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+ * @uses \OCA\Dossiq\Service\Zgw\CaseConfidentiality
  */
 final class ZrcCaseReadAccessTest extends TestCase {
 

@@ -32,6 +32,7 @@ use PHPUnit\Framework\TestCase;
  * Dossiq's own logged-in pages get the current user's role permissions.
  *
  * @covers \OCA\Dossiq\Listener\RolePermissionsInitialStateListener
+ * @uses \OCA\Dossiq\Listener\Support\OwnPageRender
  */
 final class RolePermissionsInitialStateListenerTest extends TestCase {
 

@@ -50,6 +50,7 @@ use OCA\Dossiq\Tests\Support\SchemaRow;
  * @uses   \OCA\Dossiq\Service\Intake\IntakeFormBinding
  * @uses   \OCA\Dossiq\Service\Intake\IntakeRequirements
  * @uses \OCA\Dossiq\Listener\Support\SchemaMembership
+ * @uses \OCA\Dossiq\Listener\Registrar\IntakeValidationListenerRegistrar
  */
 class IntakeFormBindingRegistrationTest extends TestCase {
 

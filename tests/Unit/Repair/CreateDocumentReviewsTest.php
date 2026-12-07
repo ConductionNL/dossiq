@@ -35,6 +35,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Dossiq\Review\DocumentRelevance
  *
  * @spec openspec/specs/document-review/spec.md#requirement-relevance-is-marked-apart-from-the-verdict-and-reported-req-wrt-001
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class CreateDocumentReviewsTest extends TestCase {
 

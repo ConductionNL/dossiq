@@ -53,6 +53,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(StarterStore::class)]
 #[UsesClass(JsonEncodedStringProperties::class)]
 #[UsesClass(TranslatedText::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 final class ShippedPackageRecordTest extends TestCase {
 
 	/**

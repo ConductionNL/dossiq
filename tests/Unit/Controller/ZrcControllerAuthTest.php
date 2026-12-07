@@ -52,6 +52,10 @@ use OCA\Dossiq\Tests\Support\ZrcControllerOver;
  *
  * @covers \OCA\Dossiq\Controller\ZrcController
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
+ * @uses \OCA\Dossiq\Controller\Support\ZrcCaseParts
+ * @uses \OCA\Dossiq\Controller\Support\ZrcWriteParts
+ * @uses \OCA\Dossiq\Controller\Support\ZrcCaseReadAccess
+ * @uses \OCA\Dossiq\Controller\Support\ZrcRelatedCases
  */
 class ZrcControllerAuthTest extends TestCase {
 

@@ -49,6 +49,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/changes/handing-a-case-over/specs/case-management/spec.md
  * @uses   \OCA\Dossiq\Service\Support\ReadableDay
+ * @uses \OCA\Dossiq\Service\Term\NoticeTemplates
  */
 class DoorzendingNotificationTest extends TestCase {
 

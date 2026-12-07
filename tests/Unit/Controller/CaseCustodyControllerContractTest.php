@@ -41,13 +41,15 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\CaseCustodyController;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\Custody\CaseCustodyChain;
 use OCA\Dossiq\Service\Custody\CaseCustodyQuery;
-use OCA\Dossiq\Service\Access\CaseAccessQuestion;
+use OCA\Dossiq\Service\Custody\CustodyNames;
 use OCP\AppFramework\Http;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
+use OCP\IUserManager;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 
@@ -118,6 +120,7 @@ class CaseCustodyControllerContractTest extends TestCase {
 			accessGuard: $guard,
 			groups: $groupManager,
 			userSession: $session,
+			names: new CustodyNames(userManager: $this->createMock(IUserManager::class), groupManager: $groupManager),
 		);
 	}//end controller()
 
@@ -182,7 +185,8 @@ class CaseCustodyControllerContractTest extends TestCase {
 		// ECHOED, not silently normalised: a client that asked about 1 March
 		// and is answered about some other date cannot tell.
 		self::assertSame('2026-03-01', $data['on']);
-		self::assertSame(['unit' => self::UNIT], $data['holding']);
+		// The unit is named beside its id; a group Nextcloud does not know keeps its id as its name.
+		self::assertSame(['unit' => self::UNIT, 'unitName' => self::UNIT], $data['holding']);
 	}//end testHolderAnswersTheHoldingForTheDateAsked()
 
 	/**

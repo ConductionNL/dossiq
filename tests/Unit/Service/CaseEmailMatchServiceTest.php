@@ -72,6 +72,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * @uses \OCA\Dossiq\Service\CaseEmailMatchRun
  * @uses \OCA\Dossiq\Service\Email\MatchRunReadiness
  * @uses \OCA\Dossiq\Service\Support\ReferencedUuid
+ * @uses \OCA\Dossiq\Service\Email\CaseSearchScope
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class CaseEmailMatchServiceTest extends TestCase {
 

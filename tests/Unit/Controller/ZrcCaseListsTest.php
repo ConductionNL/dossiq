@@ -90,6 +90,12 @@ class ZrcCaseListsStore {
  * @covers \OCA\Dossiq\Controller\ZrcController
  * @covers \OCA\Dossiq\Controller\ZrcNestedController
  * @uses \OCA\Dossiq\Service\BeschikkingGenerationService
+ * @uses \OCA\Dossiq\Controller\Support\ZrcCaseParts
+ * @uses \OCA\Dossiq\Controller\Support\ZrcCaseReadAccess
+ * @uses \OCA\Dossiq\Controller\Support\ZrcWriteParts
+ * @uses \OCA\Dossiq\Service\Zgw\CaseConfidentiality
+ * @uses \OCA\Dossiq\Controller\Support\ZrcCaseDecisions
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwOutboundMapping
  */
 class ZrcCaseListsTest extends TestCase {
 

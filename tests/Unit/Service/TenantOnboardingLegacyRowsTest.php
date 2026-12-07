@@ -37,6 +37,8 @@ use RuntimeException;
 /**
  * @covers \OCA\Dossiq\Service\TenantOnboardingService
  * @uses   \OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser
+ * @uses \OCA\Dossiq\Service\Onboarding\LegacyStepRows
+ * @uses \OCA\Dossiq\Service\Onboarding\OnboardingRegisterReads
  */
 class TenantOnboardingLegacyRowsTest extends TestCase {
 

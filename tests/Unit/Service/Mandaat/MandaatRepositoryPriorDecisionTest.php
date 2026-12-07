@@ -38,6 +38,7 @@ use RuntimeException;
  * @covers \OCA\Dossiq\Service\Mandaat\MandaatRepository
  *
  * @spec openspec/changes/mandaat-matrix-04-decidesk-import/tasks.md
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 final class MandaatRepositoryPriorDecisionTest extends TestCase {
 	/**

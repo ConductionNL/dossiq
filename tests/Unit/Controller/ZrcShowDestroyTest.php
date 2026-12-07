@@ -67,6 +67,18 @@ class ZrcShowDestroyStore {
 /**
  * @covers \OCA\Dossiq\Controller\ZrcController
  * @uses \OCA\Dossiq\Service\BeschikkingGenerationService
+ * @uses \OCA\Dossiq\Controller\Support\ZrcCaseParts
+ * @uses \OCA\Dossiq\Controller\Support\ZrcCaseRemoval
+ * @uses \OCA\Dossiq\Controller\Support\ZrcClosedCaseState
+ * @uses \OCA\Dossiq\Controller\Support\ZrcDestroy
+ * @uses \OCA\Dossiq\Controller\Support\ZrcDocumentLinkSync
+ * @uses \OCA\Dossiq\Controller\Support\ZrcPermissionDenied
+ * @uses \OCA\Dossiq\Controller\Support\ZrcWriteParts
+ * @uses \OCA\Dossiq\Service\Zgw\MappedObjectCalls
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwParentStateResolver
+ * @uses \OCA\Dossiq\Controller\Support\ZrcCaseReadAccess
+ * @uses \OCA\Dossiq\Controller\Support\ZrcRelatedCases
+ * @uses \OCA\Dossiq\Service\Zgw\CaseConfidentiality
  */
 class ZrcShowDestroyTest extends TestCase {
 

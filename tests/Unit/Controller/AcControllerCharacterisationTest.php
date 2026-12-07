@@ -48,6 +48,8 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
  * @covers \OCA\Dossiq\Controller\Support\ApplicatieRules
  * @uses   \OCA\Dossiq\Controller\Support\AutorisatieScopeFields
  * @covers \OCA\Dossiq\Controller\Support\ApplicatieRepresentation
+ * @uses \OCA\Dossiq\Controller\Support\ApplicatieDirectory
+ * @uses \OCA\Dossiq\Controller\Support\AutorisatieHandler
  */
 class AcControllerCharacterisationTest extends TestCase {
 

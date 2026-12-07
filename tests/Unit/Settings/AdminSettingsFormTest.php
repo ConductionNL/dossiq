@@ -42,6 +42,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Dossiq\Service\Settings\MenuStructure
  *
  * @spec openspec/specs/admin-settings/spec.md
+ * @uses \OCA\Dossiq\Service\Access\RoleActs
  */
 class AdminSettingsFormTest extends TestCase {
 

@@ -31,6 +31,7 @@ use ZipArchive;
 
 /**
  * @covers \OCA\Dossiq\Service\CaseDocuments\StartingDocumentStyler
+ * @uses \OCA\Dossiq\Service\CaseDocuments\HouseStyleColours
  */
 class StartingDocumentStylerTest extends TestCase {
 

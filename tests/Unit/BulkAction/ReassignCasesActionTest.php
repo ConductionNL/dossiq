@@ -33,6 +33,7 @@ use RuntimeException;
  * the rehearsal and the failures.
  *
  * @covers \OCA\Dossiq\BulkAction\ReassignCasesAction
+ * @uses \OCA\Dossiq\BulkAction\BulkOutcome
  */
 class ReassignCasesActionTest extends TestCase {
 

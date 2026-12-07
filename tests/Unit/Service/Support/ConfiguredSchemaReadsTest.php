@@ -52,6 +52,7 @@ use ReflectionNamedType;
  *
  * @spec openspec/specs/case-management/spec.md
  * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class ConfiguredSchemaReadsTest extends TestCase {
 	/**

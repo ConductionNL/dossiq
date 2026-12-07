@@ -38,6 +38,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * @covers \OCA\Dossiq\Controller\SubstitutionController
  * @uses   \OCA\Dossiq\Service\Substitution\SubstitutionAccessGuard
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
+ * @uses \OCA\Dossiq\Service\Support\SessionUid
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class SubstitutionControllerWriteTest extends TestCase {
 

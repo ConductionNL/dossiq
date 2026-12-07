@@ -110,6 +110,7 @@ class UpdateRightAskHandlerDouble {
  * The update right is OpenRegister's answer, and no answer is a refusal.
  *
  * @covers \OCA\Dossiq\Service\Access\ObjectUpdateRight
+ * @uses \OCA\Dossiq\Service\Access\ObjectActionRight
  */
 class ObjectUpdateRightTest extends TestCase {
 

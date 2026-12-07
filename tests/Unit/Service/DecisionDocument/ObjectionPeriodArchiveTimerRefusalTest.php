@@ -39,6 +39,8 @@ use RuntimeException;
  *
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
  * @uses \OCA\Dossiq\Service\Term\DayCount
+ * @uses \OCA\Dossiq\Service\DecisionDocument\ArchiveTimerStart
+ * @uses \OCA\Dossiq\Service\Support\FlowTimerEngine
  */
 class ObjectionPeriodArchiveTimerRefusalTest extends TestCase {
 	use MakesCaseDateNormaliser;

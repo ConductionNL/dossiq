@@ -28,6 +28,9 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Dossiq\Service\Money\SettlementOverview
  * @uses \OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser
+ * @uses \OCA\Dossiq\Service\Money\GrantedAmounts
+ * @uses \OCA\Dossiq\Service\Money\GrantingSummary
+ * @uses \OCA\Dossiq\Service\Support\LanguageMapText
  */
 class SettlementOverviewTest extends TestCase {
 

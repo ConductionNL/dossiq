@@ -48,6 +48,9 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Term\TermEndRoll
  * @uses \OCA\Dossiq\Service\Term\ThresholdShares
  * @uses \OCA\Dossiq\Service\Term\TermEndAsk
+ * @uses \OCA\Dossiq\Service\Term\CalendarDay
+ * @uses \OCA\Dossiq\Service\Term\EngineTimerCalls
+ * @uses \OCA\Dossiq\Service\Term\TermTimerConfigs
  */
 class ObjectionTermSchedulerTest extends TestCase {
 	use MakesCaseDateNormaliser;

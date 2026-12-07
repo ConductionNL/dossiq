@@ -30,6 +30,7 @@ use RuntimeException;
  *
  * @covers \OCA\Dossiq\Repair\RewriteRetiredFlowNodes
  * @uses \OCA\Dossiq\Repair\RetiredActionReport
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class RetiredActionReportTest extends TestCase {
 

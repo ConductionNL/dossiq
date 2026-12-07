@@ -46,6 +46,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Dossiq\Service\Transitions\CaseDeclarations
  *
  * @spec openspec/changes/handing-a-case-over/specs/case-management/spec.md
+ * @uses \OCA\Dossiq\Exception\RefusedException
  */
 class ExternallyHomedCaseTest extends TestCase {
 

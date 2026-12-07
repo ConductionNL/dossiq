@@ -49,6 +49,7 @@ use Psr\Container\ContainerInterface;
  * @covers \OCA\Dossiq\Service\Task\TaskDeclarationReader
  * @uses \OCA\Dossiq\Service\Workflow\WorkflowJsonProperty
  * @uses \OCA\Dossiq\Service\Task\TaskFormAt
+ * @uses \OCA\Dossiq\Service\Task\TaskKeyAt
  */
 class PerTaskConfigurationTest extends TestCase {
 

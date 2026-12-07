@@ -331,6 +331,9 @@ class DsoContractRequestStub implements IRequest {
  * @covers \OCA\Dossiq\Controller\DsoController
  * @uses \OCA\Dossiq\Controller\Support\JsonRequestBody
  * @uses \OCA\Dossiq\Controller\Support\RequestBodyFields
+ * @uses \OCA\Dossiq\Controller\Support\CooperationRequestActions
+ * @uses \OCA\Dossiq\Controller\Support\GuardedCaseActions
+ * @uses \OCA\Dossiq\Exception\RefusedException
  */
 class DsoControllerContractTest extends TestCase {
 

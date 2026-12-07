@@ -33,6 +33,7 @@ use RuntimeException;
  *
  * @covers \OCA\Dossiq\Service\Notification\ResidentNoticeTexts
  * @uses   \OCA\Dossiq\Service\Term\NoticeTemplates
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class ResidentNoticeTextsTest extends TestCase {
 

@@ -45,6 +45,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\Dossiq\Repair\CaseFlowSeedPhaseBackfill
  * @uses \OCA\Dossiq\Repair\CaseFlowSeedRun
  * @uses \OCA\Dossiq\Service\Support\LanguageMapText
+ * @uses \OCA\Dossiq\Repair\CaseFlowSeedLifecycle
+ * @uses \OCA\Dossiq\Service\Workflow\BackfilledTemplateShape
  */
 class CaseFlowSeedRunGoldenTest extends TestCase {
 

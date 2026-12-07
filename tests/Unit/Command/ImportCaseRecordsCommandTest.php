@@ -55,6 +55,7 @@ use Symfony\Component\Console\Tester\CommandTester;
  * @uses \OCA\Dossiq\Service\Import\RecordImportRequest
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  * @uses \OCA\Dossiq\Service\Term\CarriedTerm
+ * @uses \OCA\Dossiq\Service\Import\RecordLookups
  */
 class ImportCaseRecordsCommandTest extends TestCase {
 

@@ -31,6 +31,7 @@ use RuntimeException;
 /**
  * @covers \OCA\Dossiq\Service\MandaatEscalatieService
  * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaWriter
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class MandaatEscalatieServiceTest extends TestCase {
 

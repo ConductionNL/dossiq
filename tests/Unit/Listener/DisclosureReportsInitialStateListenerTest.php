@@ -42,6 +42,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Dossiq\Disclosure\DisclosureReportSwitches
  *
  * @spec openspec/specs/woo-review-reports/spec.md#requirement-both-reports-are-opt-in-per-organisation-off-by-default-req-wrr-001
+ * @uses \OCA\Dossiq\Listener\Support\OwnPageRender
  */
 class DisclosureReportsInitialStateListenerTest extends TestCase {
 

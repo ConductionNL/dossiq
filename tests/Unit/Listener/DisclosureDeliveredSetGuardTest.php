@@ -40,6 +40,7 @@ use Psr\Log\NullLogger;
  *
  * @uses \OCA\Dossiq\Disclosure\DisclosureDeliveredSetWriter
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class DisclosureDeliveredSetGuardTest extends TestCase {
 

@@ -31,6 +31,9 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\Dossiq\Listener\DocumentJoinHomingListener
+ * @uses \OCA\Dossiq\Listener\DisclosureRefusalGroundDeleteGuard
+ * @uses \OCA\Dossiq\Listener\Support\EventObjectPayload
+ * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  */
 class DocumentJoinHomingListenerTest extends TestCase {
 
