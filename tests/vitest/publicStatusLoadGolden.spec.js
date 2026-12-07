@@ -155,7 +155,7 @@ describe('public status read through an access link', () => {
 	it('reads the access link first and shows its subject', async () => {
 		const fetchStub = vi.fn().mockResolvedValue(answer(true, {
 			link: { label: 'Uw aanvraag' },
-			subject: { identifier: 'Z-9', statusPublicLabel: 'Ontvangen', mergedInto: 'u2' },
+			subject: { identifier: 'Z-9', statusPublicLabel: 'Ontvangen' },
 			timeline: [{ id: 7 }],
 		}))
 		vi.stubGlobal('fetch', fetchStub)
@@ -166,6 +166,29 @@ describe('public status read through an access link', () => {
 		expect(vm.statusData.title).toBe('Uw aanvraag')
 		expect(vm.statusData.identifier).toBe('Z-9')
 		expect(vm.statusData.currentStatus).toBe('Ontvangen')
+		expect(vm.timeline).toEqual([{ id: 7 }])
+		expect(vm.mergedFrom).toBe('')
+	})
+
+	// REQ-CM-38 (#8650): a merged case reached through an access link shows
+	// its survivor, looked up by the anchor the page holds.
+	it('reads the survivor of a merged case behind an access link', async () => {
+		const fetchStub = vi.fn()
+			.mockResolvedValueOnce(answer(true, {
+				link: { label: 'Uw aanvraag' },
+				subject: { identifier: 'Z-9', statusPublicLabel: 'Ontvangen', mergedInto: 'u2' },
+				timeline: [{ id: 7 }],
+			}))
+			.mockResolvedValueOnce(answer(true, { object: { identifier: 'Z-10', statusPublicLabel: 'In behandeling' } }))
+		vi.stubGlobal('fetch', fetchStub)
+		const vm = anchored()
+		await loadStatus.call(vm)
+		expect(fetchStub).toHaveBeenCalledTimes(2)
+		expect(fetchStub.mock.calls[0][0]).toBe('/apps/openregister/api/public/links/Ab12cd')
+		expect(fetchStub.mock.calls[1][0]).toBe('/apps/dossiq/api/public/case-tokens/Ab12cd/survivor')
+		expect(vm.mergedFrom).toBe('Z-9')
+		expect(vm.statusData.identifier).toBe('Z-10')
+		expect(vm.statusData.currentStatus).toBe('In behandeling')
 		expect(vm.timeline).toEqual([{ id: 7 }])
 	})
 
