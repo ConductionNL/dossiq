@@ -4,4 +4,4 @@
 - [x] `PortalCaseReaders::caseAppointments`, `PortalContributionProvider::caseAppointments`
 - [x] "Mijn zaken" declares `appointments` (goldens regenerated)
 - [x] Unit tests
-- [ ] kvk example set: the Fenna Roelofs appointment gets public words (after openregister#13807 is in the kvk pin)
+- [x] kvk example set: the Fenna Roelofs appointment gets public words (openregister#13807 merged c7355daa)
