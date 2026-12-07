@@ -10154,7 +10154,8 @@
 					},
 					{
 						"key": "dueAt",
-						"width": "133px",
+						"width": "153px",
+						"_widthNote": "DqTasks draws Deadline at 133px with 'Vrijdag 9 okt' as its longest value; a Dutch deadline this week can read 'Donderdag 10 dec' or 'Woensdag 16 dec', 20px more, and was cut at 133 (pixel pass 7 Dec 2026). The handler column, which takes the rest, gives the 20px; Prioriteit stays where the board puts it.",
 						"label": "Task deadline",
 						"sortable": true,
 						"widget": "date",
