@@ -228,6 +228,7 @@ OC.L10N.register(
         "Opstellen": "Compose",
         "Overslaan": "Skip",
         "Part of the register": "Part",
+        "Parties involved": "Parties",
         "Pay an advance": "Pay advance",
         "Post (mail)": "Post",
         "Raadsbesluit 2025-RB-0481": "Council decision 2025-RB-0481",
