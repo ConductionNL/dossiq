@@ -47,7 +47,14 @@
 							"id": "documents",
 							"label": "Documents",
 							"rowLabel": "Document",
-							"files": true
+							"files": true,
+							"_folderObjectNote": "DqSearchResults: a document in a case's folder (OpenRegister names it by the case uuid) says which case it is in, 'dossier zaak 2026-0110', and links it, 'Zaak 2026-0110'; the files search alone writes 'in <uuid>'.",
+							"folderObject": {
+								"register": "dossiq",
+								"schema": "case",
+								"subtitleTemplate": "case file {identifier}",
+								"linkedTemplate": "Case {identifier}"
+							}
 						}
 					],
 					"linkedLabel": "Linked",
