@@ -137,7 +137,13 @@ class DelegatedAuthorityGuard implements GuardEvaluatorInterface {
 			return $refusal;
 		}
 
-		return $this->ask(actor: $actor, asked: ['act' => $act, 'amount' => $this->amountOf(config: $config, case: $case)]);
+		$cents = $this->amountCents(config: $config, case: $case);
+		$asked = ['act' => $act, 'amount' => $this->amountOf(config: $config, case: $case), 'amountCents' => null];
+		if ($cents !== null) {
+			$asked['amountCents'] = (int)$cents;
+		}
+
+		return $this->ask(actor: $actor, asked: $asked);
 	}//end askForActor()
 
 	/**
@@ -229,7 +235,7 @@ class DelegatedAuthorityGuard implements GuardEvaluatorInterface {
 	 * Ask decidiq and translate the answer.
 	 *
 	 * @param string                                 $actor The acting account.
-	 * @param array{act: string, amount: float|null} $asked The act key and the amount in euro.
+	 * @param array{act: string, amount: float|null, amountCents: int|null} $asked The act key, the amount in euro and in cents.
 	 *
 	 * @return GuardResult
 	 */
@@ -250,7 +256,7 @@ class DelegatedAuthorityGuard implements GuardEvaluatorInterface {
 			return $this->registerFailed(failure: $e, act: $act);
 		}
 
-		return $this->verdictOf(answer: $answer);
+		return $this->verdictOf(answer: $answer, use: ['actor' => $actor, 'act' => $act, 'amountCents' => ($asked['amountCents'] ?? null)]);
 	}//end ask()
 
 	/**
@@ -286,15 +292,22 @@ class DelegatedAuthorityGuard implements GuardEvaluatorInterface {
 	/**
 	 * Translate decidiq's answer: only an explicit `authorised: true` passes.
 	 *
-	 * @param mixed $answer What decidiq answered.
+	 * A confirmed verdict carries the use it confirmed (actor, act, amount in
+	 * cents), so the move that commits can record it in decidiq; a guard that
+	 * is only evaluated to offer a transition records nothing.
+	 *
+	 * @param mixed                                                    $answer What decidiq answered.
+	 * @param array{actor: string, act: string, amountCents: int|null} $use    The use asked about.
 	 *
 	 * @return GuardResult The verdict.
+	 *
+	 * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#1-ask-decidiq
 	 */
-	private function verdictOf(mixed $answer): GuardResult {
+	private function verdictOf(mixed $answer, array $use): GuardResult {
 		if (is_array($answer) === true && ($answer['authorised'] ?? false) === true) {
 			return new GuardResult(
 				passed: true,
-				details: ['authority' => 'confirmed', 'allocation' => (string)($answer['allocation'] ?? '')],
+				details: ['authority' => 'confirmed', 'allocation' => (string)($answer['allocation'] ?? ''), 'use' => $use],
 			);
 		}
 

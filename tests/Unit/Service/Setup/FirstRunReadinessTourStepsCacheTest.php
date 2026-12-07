@@ -32,6 +32,7 @@ use PHPUnit\Framework\TestCase;
  * The cache is read, filled and keyed by the manifest file; without one the steps are judged every time.
  *
  * @covers \OCA\Dossiq\Service\Setup\FirstRunReadiness
+ * @uses \OCA\Dossiq\Service\Setup\ShippedManifestCache
  */
 class FirstRunReadinessTourStepsCacheTest extends TestCase {
 

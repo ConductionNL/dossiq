@@ -126,10 +126,6 @@ class NoDarkCapabilityTest extends TestCase {
 			.' R5 PRs that move DecisionDocumentImmutabilityListener, BewijsstukImmutabilityListener and the Woo'
 			.' delivered set guard onto the generic freeze, after the build lanes\' open PRs on them land; nothing moves'
 			.' in the PR that adds it.',
-		'DecidiqMandates' => 'C17 (mandate-matrix-asks-decidiq, procedures-are-configuration T12): the adapter that asks decidiq\'s'
-			.' mandate register (decidiq#2822). Its callers are that change\'s tasks 1.2 to 1.5 (record a use after a'
-			.' transition, the beschikking approval, the applicable-mandates read, escalation as a user task), each its own'
-			.' PR on top of this one; wiring them here would change four pinned contracts in one PR.',
 	];
 
 	/**
