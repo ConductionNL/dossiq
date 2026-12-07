@@ -15,9 +15,10 @@ Decided on 5 December 2026 (proposal.md, Decision): option C, the exceptions sta
   - Open: needs that measurement on the live instances.
   - Laptop demo host, 7 Dec 2026 (localhost-1; Ruben's 7 Dec decision: the laptop counts as the demo host; NC 34.0.0 + PostgreSQL 16, dossiq development 1ced3477, OpenRegister main 9b45fde8, zuiddrecht example set, 94 cases): the `CopyEmbeddedObjectionAuditTrail` step (maintenance:repair) reports 0 embedded bezwaar audit entries copied and 0 not copied on both registers (83, 111). Zero on this host; the deletion is handed back to a cloud lane.
   - Done 7 Dec 2026 (helper-keepiq-1): the repair step, its info.xml entry and fresh-install note, its unit test and its row in `RepairStepRegistrationTest` are deleted; REQ-BAT-004 now says the arrays stay as written and the copy step is retired (delta in `specs/bezwaar-awb-audit-trail`).
-- [ ] 2.3 `TenantMigrationService`: deleted by `tenancy-onto-openregister-organisation` task 6.4.
+- [x] 2.3 `TenantMigrationService`: deleted by `tenancy-onto-openregister-organisation` task 6.4.
   - Open: waits on that task (a person records `unmigrated = 0`).
   - Laptop demo host, 7 Dec 2026 (localhost-1; Ruben's 7 Dec decision: the laptop counts as the demo host; NC 34.0.0 + PostgreSQL 16, dossiq development 1ced3477, OpenRegister main 9b45fde8, zuiddrecht example set, 94 cases): the tenancy repair step reports `unmigrated = 0` (tenants migrated 0, already present 1, refused 0, failed 0, of 1), and `occ dossiq:migrate-tenants --dry-run` says the same (orphans 0). Recorded under tenancy-onto-openregister-organisation 6.4.
+  - Done 7 Dec 2026 (helper-filinq-1): deleted by dossiq#8929 (tenancy 6.4, change archived). For the archive: the 2.2 delta on bezwaar-awb-audit-trail is now REMOVED + ADDED under a new requirement name (a MODIFIED block cannot drop the old scenario), and `skip_specs` left `.openspec.yaml` because the change carries a delta.
 
 ## 3. Keep the sunsets honest
 
