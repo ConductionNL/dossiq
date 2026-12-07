@@ -9501,6 +9501,8 @@
 						"title": "Task history",
 						"content": {
 							"layout": "stacked",
+							"_orderNote": "DqTask Historie: newest first, 'Taak opgepakt' above 'Taak aangemaakt' (nextcloud-vue CnAuditTrailWidget content.order).",
+							"order": "newest",
 							"source": {
 								"kind": "flow-task"
 							},
