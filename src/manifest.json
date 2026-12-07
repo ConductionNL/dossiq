@@ -11003,6 +11003,7 @@
 						"content": {
 							"chartKind": "matrix",
 							"matrixLabelWidth": 200,
+							"matrixColumnMinWidth": 48,
 							"valueFormat": {
 								"name": "number",
 								"decimals": 0
@@ -12848,16 +12849,32 @@
 			"type": "index",
 			"title": "Data breach register",
 			"permission": "privacy",
-			"_note": "The datalek register, AVG art. 33. The schema shipped with sociaal-domein-zaaktypes and nothing ever showed it, so an incident could be recorded by an import and read by nobody, and the 72-hour notification clock the schema exists to evidence had no surface at all. The columns are the three facts a supervisor asks for in that hour: when it happened, whether the AP has to be told, and whether it has been. `cause` leads because a register nobody can scan is a register nobody uses. Only for the privacy officers, admin and beheerders (`permission: privacy`, schema block in register.d/92): a breach record names how personal data escaped, which is itself a disclosure.",
+			"_note": "The datalek register, AVG art. 33. The schema shipped with sociaal-domein-zaaktypes and nothing ever showed it, so an incident could be recorded by an import and read by nobody, and the 72-hour notification clock the schema exists to evidence had no surface at all. The columns follow the board (see _boardNote): the number, when it happened, what happened, how many people it concerns and where it stands; whether and when the AP was told stays on the record. Only for the privacy officers, admin and beheerders (`permission: privacy`, schema block in register.d/92): a breach record names how personal data escaped, which is itself a disclosure.",
 			"config": {
 				"register": "dossiq",
 				"schema": "avgIncident",
+				"_boardNote": "admin-privacy-breaches (DECISIONS 2026-12-07T05:35:51Z, option (a)): the card the board DqAdminAdvanced draws as 'Privacy: datalekken' lives here, on the in-app register the privacy role already reads, not on the admin settings page (admins only). Its columns: Nummer (identifier, DL-<year>-<seq>), the date, Wat (cause), Betrokkenen (affectedCount), Status, and Openen (the view action); its buttons: Datalek melden (add) and Exporteren voor de AP (the export menu, CSV or Excel, of the rows as filtered). The admin Advanced tab carries a one-line link here.",
 				"columns": [
+					"identifier",
 					"incidentDate",
 					"cause",
-					"reportAp",
-					"reportDate",
-					"reportReference"
+					"affectedCount",
+					"status"
+				],
+				"addLabel": "Report a data breach",
+				"allowExport": true,
+				"headerButtons": [
+					{
+						"action": "export",
+						"label": "Export for the AP",
+						"icon": "Download"
+					},
+					{
+						"action": "add",
+						"label": "Report a data breach",
+						"variant": "primary",
+						"icon": "Plus"
+					}
 				],
 				"showViewAction": true,
 				"defaultSort": "-incidentDate",

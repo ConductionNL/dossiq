@@ -1475,13 +1475,21 @@
             "avgIncident": {
                 "slug": "avgIncident",
                 "icon": "AlertOutline",
-                "version": "1.1.1",
+                "version": "1.2.0",
                 "searchable": false,
                 "title": "GDPR incident",
                 "description": "Datalek-incident registratie met AP-meldbeoordeling (AVG art. 33, 72-uurs meldplicht). OpenRegister-backed.",
                 "type": "object",
+                "configuration": {"exportable": true},
                 "required": ["incidentDate", "cause"],
                 "properties": {
+                    "identifier": {
+                        "title": "Number",
+                        "type": "string",
+                        "readOnly": true,
+                        "x-openregister-generated": {"sequence": "avgIncident", "format": "DL-{year}-{seq:3}", "resetOn": "year"},
+                        "description": "The breach number, e.g. DL-2026-007. Issued by OpenRegister from the breach register's own counter under a lock (x-openregister-generated), so two breaches recorded at once never share a number. The counter is not the case counter: a number quoted to the AP says nothing about how many cases were filed. Board DqAdminAdvanced 'Privacy: datalekken', column Nummer."
+                    },
                     "incidentDate": {
                         "title": "Incident Date",
                         "type": "string",
@@ -1497,6 +1505,12 @@
                         "title": "Data Impact",
                         "type": "string",
                         "description": "The impact on the data: its scope, the number of people affected, and whether it was encrypted"
+                    },
+                    "affectedCount": {
+                        "title": "People affected",
+                        "type": "integer",
+                        "minimum": 0,
+                        "description": "How many people the breach concerns, as far as known (board column Betrokkenen). gegevensImpact keeps the account of scope and encryption in words."
                     },
                     "reportAp": {
                         "title": "AP Notification Required",
@@ -1520,6 +1534,18 @@
                         "type": "array",
                         "items": {"type": "string"},
                         "description": "The remediating actions taken"
+                    },
+                    "status": {
+                        "title": "Status",
+                        "type": "string",
+                        "enum": ["assessing", "closed-no-notification", "reported-to-ap"],
+                        "default": "assessing",
+                        "x-enum-labels": {
+                            "assessing": "Being assessed",
+                            "closed-no-notification": "Closed, no notification needed",
+                            "reported-to-ap": "Reported to the AP"
+                        },
+                        "description": "Where the breach stands: being assessed, closed without a notification to the Autoriteit Persoonsgegevens, or reported to it (board column Status)."
                     }
                 }
             }

@@ -130,6 +130,17 @@ final class NoticeTemplates {
 	}//end shipped()
 
 	/**
+	 * The shipped rows, for a caller that holds an instance (the admin card's standard wording).
+	 *
+	 * @return array<int, array<string, mixed>> The rows.
+	 *
+	 * @spec openspec/changes/instance-notice-texts/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-resident-notice-req-ntx-001
+	 */
+	public function shippedRows(): array {
+		return self::shipped();
+	}//end shippedRows()
+
+	/**
 	 * The rows in the register, or none when it is not configured.
 	 *
 	 * @return array<int, array<string, mixed>> The rows.

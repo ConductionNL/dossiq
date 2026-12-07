@@ -28370,13 +28370,13 @@
 									"listen": "prerequest",
 									"script": {
 										"exec": [
-											"    pm.environment.set(\"jwt_token\", pm.environment.get(\"jwt-limited\"));\r",
-											"    pm.environment.set(\"_original_client_id\", pm.environment.get(\"client_id\"));",
-											"    pm.environment.set(\"_original_secret\", pm.environment.get(\"secret\"));",
-											"    pm.environment.set(\"client_id\", pm.environment.get(\"client_id_limited\"));",
-											"    pm.environment.set(\"secret\", pm.environment.get(\"secret_limited\"));",
-											"    pm.environment.set(\"client_id\", pm.environment.get(\"client_id_limited\"));",
-											"    pm.environment.set(\"secret\", pm.environment.get(\"secret_limited\"));",
+											"    pm.environment.set(\"jwt_token\", pm.environment.get(\"jwt_full\"));\r",
+											"    // dossiq: the limited consumer holds only zaaktypen.lezen, so ztc-009 keeps the full client (its creates and publishes need write scopes); the rules under test do not depend on the client.",
+											"    var origId = pm.environment.get(\"_original_client_id\");",
+											"    var origSecret = pm.environment.get(\"_original_secret\");",
+											"    if (origId) { pm.environment.set(\"client_id\", origId); }",
+											"    if (origSecret) { pm.environment.set(\"secret\", origSecret); }",
+											"    pm.environment.set(\"secret\", pm.environment.get(\"secret\") || \"procest-admin-secret-key-for-testing\");",
 											"   "
 										],
 										"type": "text/javascript",
