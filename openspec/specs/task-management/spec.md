@@ -1230,7 +1230,7 @@ library provides a row action.
 - **GIVEN** a hoorzitting task carrying a verslag form
 - **WHEN** a handler opens it on the case
 - **THEN** the form SHALL be shown there
-- **AND** completing it SHALL store the verslag on the task
+- **AND** completing it SHALL store the verslag on the record its form names (the case, for a form declaring `schema: case`)
 
 #### Scenario: a blank required field refuses
 @e2e tests/e2e/task-as-a-first-class-record.spec.ts
