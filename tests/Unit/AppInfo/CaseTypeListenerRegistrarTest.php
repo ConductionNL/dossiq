@@ -24,6 +24,8 @@ use OCA\Dossiq\Listener\CaseTypePortalJointFilingListener;
 use OCA\Dossiq\Listener\CaseTypeStatusActionKeysListener;
 use OCA\Dossiq\Listener\MilestoneDependencyCycleListener;
 use OCA\Dossiq\Listener\RequestReadsForgetListener;
+use OCA\Dossiq\Listener\HandlerPublicNameListener;
+use OCA\Dossiq\Listener\Registrar\CaseFactsListenerRegistrar;
 use OCA\Dossiq\Listener\Registrar\CaseTypeListenerRegistrar;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
@@ -63,6 +65,8 @@ class CaseTypeListenerRegistrarTest extends TestCase {
 
 		$expected[] = [ObjectCreatingEvent::class, CaseOpeningDefaultsListener::class, 0];
 		$expected[] = [ObjectCreatingEvent::class, RequestCaseFactsListener::class, 0];
+		$expected[] = [ObjectCreatingEvent::class, HandlerPublicNameListener::class, CaseFactsListenerRegistrar::HANDLER_NAME_PRIORITY];
+		$expected[] = [ObjectUpdatingEvent::class, HandlerPublicNameListener::class, CaseFactsListenerRegistrar::HANDLER_NAME_PRIORITY];
 		$expected[] = [ObjectCreatedEvent::class, CaseTeamAccessListener::class, 0];
 		$expected[] = [ObjectUpdatedEvent::class, CaseTeamAccessListener::class, 0];
 		$expected[] = [ObjectCreatingEvent::class, CaseAnchoredDeadlineListener::class, -105];

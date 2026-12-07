@@ -10630,7 +10630,7 @@
 						"id": "side-case-type-versions",
 						"type": "record-list",
 						"title": "Versions",
-						"tabs": ["overview", "statuses", "phases", "rules", "rights", "privacy", "translations", "versions", "portal", "properties", "history"],
+						"tabs": ["overview", "statuses", "phases", "rules", "priority", "rights", "privacy", "translations", "versions", "portal", "properties", "history"],
 						"content": {
 							"register": "dossiq",
 							"schema": "caseType",
@@ -10731,7 +10731,7 @@
 						"type": "facts",
 						"title": "Data",
 						"titleTone": "side",
-						"tabs": ["overview", "statuses", "phases", "rules", "rights", "privacy", "translations", "versions", "portal", "properties", "history"],
+						"tabs": ["overview", "statuses", "phases", "rules", "priority", "rights", "privacy", "translations", "versions", "portal", "properties", "history"],
 						"content": {
 							"fields": [
 								{
@@ -10876,16 +10876,22 @@
 						"id": "side-case-type-choice-list",
 						"type": "field-list",
 						"title": "Pick list: {name|fieldTitle}",
-						"_note": "DqCaseTypeFields Keuzelijst: the options of the field selected in the Fields table, or of its first field with a choice list (nextcloud-vue side-card-follows-row). The options live on that field's own propertyDefinition record, so the card follows the table's selected row and saves to it.",
+						"_note": "DqCaseTypeFields Keuzelijst: the options of the field selected in the Fields table, or of its first field with a choice list or a concept scheme (nextcloud-vue side-card-follows-row; a list `when` is any of, nextcloud-vue#3180). The options live on that field's own propertyDefinition record, so the card follows the table's selected row and saves to it.",
 						"tabs": ["fields"],
 						"follows": {
 							"widget": "case-type-fields-editor",
 							"register": "dossiq",
 							"schema": "propertyDefinition",
-							"when": {
-								"field": "enumValues",
-								"op": "notEmpty"
-							}
+							"when": [
+								{
+									"field": "enumValues",
+									"op": "notEmpty"
+								},
+								{
+									"field": "conceptScheme",
+									"op": "notEmpty"
+								}
+							]
 						},
 						"content": {
 							"field": "enumValues",
@@ -11137,6 +11143,14 @@
 									"countField": "rules"
 								},
 								{
+									"id": "priority",
+									"label": "Priority",
+									"widgetIds": [
+										"case-type-priority-matrix",
+										"case-type-priority-defaults"
+									]
+								},
+								{
 									"id": "rights",
 									"label": "Permissions",
 									"widgetIds": [
@@ -11205,6 +11219,117 @@
 									"label": "History"
 								}
 							]
+						}
+					},
+					{
+						"id": "case-type-priority-matrix",
+						"type": "field-list",
+						"title": "Priority from impact and urgency",
+						"subtitle": "A handler records how much a case matters and how soon. The priority follows from this matrix; nobody types it in.",
+						"_note": "DqCaseTypePriority Eigen matrix: caseType.priorityMatrix, the cells this case type declares on top of the instance matrix (CasePriorityService::matrixFor). A cell not listed answers from the instance default. Urgency keeps the model's three levels (low/medium/high); the board's fourth column 'Direct' is not in the model (DECISION dossiq-5 7 Dec).",
+						"content": {
+							"field": "priorityMatrix",
+							"variant": "table",
+							"lead": "Declare only the cells that differ from the instance matrix. A cell you leave out takes the instance value.",
+							"columns": [
+								{
+									"header": "Impact",
+									"path": "impact",
+									"map": {
+										"low": "Low",
+										"medium": "Medium",
+										"high": "High"
+									}
+								},
+								{
+									"header": "Urgency",
+									"path": "urgency",
+									"map": {
+										"low": "Low",
+										"medium": "Medium",
+										"high": "High"
+									}
+								},
+								{
+									"header": "Priority",
+									"path": "priority",
+									"pill": true,
+									"map": {
+										"low": "Low",
+										"normal": "Normal",
+										"high": "High",
+										"urgent": "Urgent"
+									},
+									"variantMap": {
+										"low": "default",
+										"normal": "info",
+										"high": "warning",
+										"urgent": "error"
+									}
+								}
+							],
+							"add": {
+								"label": "Add a cell",
+								"trigger": "button",
+								"placement": "title",
+								"fields": [
+									{
+										"key": "impact",
+										"label": "Impact",
+										"type": "select",
+										"required": true,
+										"options": [
+											{ "value": "low", "label": "Low" },
+											{ "value": "medium", "label": "Medium" },
+											{ "value": "high", "label": "High" }
+										]
+									},
+									{
+										"key": "urgency",
+										"label": "Urgency",
+										"type": "select",
+										"required": true,
+										"options": [
+											{ "value": "low", "label": "Low" },
+											{ "value": "medium", "label": "Medium" },
+											{ "value": "high", "label": "High" }
+										]
+									},
+									{
+										"key": "priority",
+										"label": "Priority",
+										"type": "select",
+										"required": true,
+										"options": [
+											{ "value": "low", "label": "Low" },
+											{ "value": "normal", "label": "Normal" },
+											{ "value": "high", "label": "High" },
+											{ "value": "urgent", "label": "Urgent" }
+										]
+									}
+								]
+							},
+							"edit": true,
+							"remove": {
+								"label": "Remove"
+							},
+							"emptyText": "This case type uses the instance matrix."
+						}
+					},
+					{
+						"id": "case-type-priority-defaults",
+						"type": "data",
+						"title": "Default at creation",
+						"subtitle": "A case without impact and urgency, for example from an intake channel, gets these values.",
+						"_note": "DqCaseTypePriority Standaard bij aanmaken: caseType.defaultImpact and defaultUrgency (CasePriorityService::defaultsFor; empty means medium).",
+						"content": {
+							"title": "Default at creation",
+							"columns": 2,
+							"include": [
+								"defaultImpact",
+								"defaultUrgency"
+							],
+							"hideEmpty": false
 						}
 					},
 					{
