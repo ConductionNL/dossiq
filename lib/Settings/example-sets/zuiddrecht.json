@@ -190,6 +190,10 @@
 		{
 			"key": "email_transport",
 			"value": "zaken@zuiddrecht.nl"
+		},
+		{
+			"key": "email_intake_role",
+			"value": "dossiq-coordinators"
 		}
 	],
 	"userPreferences": [

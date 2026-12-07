@@ -5887,6 +5887,7 @@ OC.L10N.register(
         "Message, plain text only": "Bericht, alleen platte tekst",
         "Messages": "Berichten",
         "messages for the whole organisation that belong to no case yet": "berichten van de hele organisatie die nog bij geen zaak horen",
+        "messages from the whole organisation that do not belong to a case yet": "berichten van de hele organisatie die nog bij geen zaak horen",
         "Messages per fetch": "Berichten per keer",
         "Messages per run": "Berichten per run",
         "Messages to a citizen's Mijn Overheid Berichtenbox.": "Berichten naar de Berichtenbox van een inwoner op MijnOverheid.",
