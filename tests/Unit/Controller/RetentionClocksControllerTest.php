@@ -123,7 +123,7 @@ class RetentionClocksControllerTest extends TestCase {
 
 		$response = $this->controller()->clocks(caseId: 'case-9');
 
-		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $response->getStatus());
 	}//end testTheClocksReadIsGuarded()
 
 	/**
@@ -146,9 +146,9 @@ class RetentionClocksControllerTest extends TestCase {
 
 		$data = $this->controller()->clocks(caseId: 'case-9')->getData();
 
-		$this->assertSame('2024-01-31', $data['lawfulPurpose']['date']);
-		$this->assertSame('2034-01-31', $data['archive']['date']);
-		$this->assertTrue($data['disagree']);
+		$this->assertSame(expected: '2024-01-31', actual: $data['lawfulPurpose']['date']);
+		$this->assertSame(expected: '2034-01-31', actual: $data['archive']['date']);
+		$this->assertTrue(condition: $data['disagree']);
 	}//end testTheClocksReadAnswersBothDates()
 
 	/**
@@ -166,7 +166,7 @@ class RetentionClocksControllerTest extends TestCase {
 
 		$response = $this->controller()->clocks(caseId: 'case-9');
 
-		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
+		$this->assertSame(expected: Http::STATUS_UNAUTHORIZED, actual: $response->getStatus());
 	}//end testAnAnonymousCallerReachesNothing()
 
 	/**
@@ -178,15 +178,15 @@ class RetentionClocksControllerTest extends TestCase {
 	 */
 	public function testTheRecycleRoutesAreGone(): void {
 		$routes = require __DIR__ . '/../../../appinfo/routes.php';
-		$names = array_column(($routes['routes'] ?? []), 'name');
-		$urls = array_column(($routes['routes'] ?? []), 'url');
+		$names = array_column(array: ($routes['routes'] ?? []), column_key: 'name');
+		$urls = array_column(array: ($routes['routes'] ?? []), column_key: 'url');
 
-		$this->assertSame([], preg_grep('/^caseRecycle#/', $names));
+		$this->assertSame(expected: [], actual: preg_grep(pattern: '/^caseRecycle#/', array: $names));
 		foreach (['/api/cases/deleted', '/api/case/{caseId}/restore', '/api/case/{caseId}/destruction-preview', '/api/case/{caseId}/destroy'] as $url) {
-			$this->assertNotContains($url, $urls);
+			$this->assertNotContains(needle: $url, haystack: $urls);
 		}
 
-		$this->assertContains('retentionClocks#clocks', $names);
-		$this->assertFileDoesNotExist(__DIR__ . '/../../../lib/Controller/CaseRecycleController.php');
+		$this->assertContains(needle: 'retentionClocks#clocks', haystack: $names);
+		$this->assertFileDoesNotExist(filename: __DIR__ . '/../../../lib/Controller/CaseRecycleController.php');
 	}//end testTheRecycleRoutesAreGone()
 }//end class
