@@ -88,6 +88,10 @@
             "description": "Which groups see each dashboard widget dossiq contributes."
         },
         {
+            "name": "notice-texts",
+            "description": "The instance-wide text of each resident notice, edited on the General tab."
+        },
+        {
             "name": "belplan",
             "description": "REST API for belplannen and datagedreven routing."
         },
@@ -24603,6 +24607,216 @@
                                 "schema": {}
                             }
                         }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    }
+                }
+            }
+        },
+        "/settings/notice-texts": {
+            "get": {
+                "operationId": "notice-texts-index",
+                "summary": "The resident notice texts",
+                "description": "The four resident notices (acknowledgement of receipt, status change, reminder, decision) with their current and standard Dutch wording, the keys each fills and the channels it goes out through. Needs a Nextcloud administrator.",
+                "tags": [
+                    "notice-texts"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    }
+                }
+            }
+        },
+        "/settings/notice-texts/{key}": {
+            "put": {
+                "operationId": "notice-texts-save",
+                "summary": "Store one notice's wording",
+                "description": "Store the instance-wide Dutch subject and text of one notice; the next notice of that kind uses it. Needs a Nextcloud administrator.",
+                "tags": [
+                    "notice-texts"
+                ],
+                "parameters": [
+                    {
+                        "name": "key",
+                        "in": "path",
+                        "required": true,
+                        "description": "The notice: `ontvangstbevestiging`, `status-changed`, `hersteltermijn-reminder` or `decision-made`.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "subject": {
+                                        "type": "string",
+                                        "description": "The subject line."
+                                    },
+                                    "body": {
+                                        "type": "string",
+                                        "description": "The text, with keys in braces."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "The notice is unknown, the text is empty, or it uses a key the notice does not fill; `message` names it."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    }
+                }
+            }
+        },
+        "/settings/notice-texts/{key}/restore": {
+            "post": {
+                "operationId": "notice-texts-restore",
+                "summary": "Put one notice's standard wording back",
+                "description": "Write the shipped wording of one notice back over the instance's own. Needs a Nextcloud administrator.",
+                "tags": [
+                    "notice-texts"
+                ],
+                "parameters": [
+                    {
+                        "name": "key",
+                        "in": "path",
+                        "required": true,
+                        "description": "The notice: `ontvangstbevestiging`, `status-changed`, `hersteltermijn-reminder` or `decision-made`.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "The notice is unknown, the text is empty, or it uses a key the notice does not fill; `message` names it."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    }
+                }
+            }
+        },
+        "/settings/notice-texts/{key}/preview": {
+            "post": {
+                "operationId": "notice-texts-preview",
+                "summary": "Preview one notice's wording",
+                "description": "The subject and text being edited, filled in for a case number (`caseNumber`) with example values for the other keys. Needs a Nextcloud administrator.",
+                "tags": [
+                    "notice-texts"
+                ],
+                "parameters": [
+                    {
+                        "name": "key",
+                        "in": "path",
+                        "required": true,
+                        "description": "The notice: `ontvangstbevestiging`, `status-changed`, `hersteltermijn-reminder` or `decision-made`.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "subject": {
+                                        "type": "string",
+                                        "description": "The subject line."
+                                    },
+                                    "body": {
+                                        "type": "string",
+                                        "description": "The text, with keys in braces."
+                                    },
+                                    "caseNumber": {
+                                        "type": "string",
+                                        "description": "The case number to show."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "The notice is unknown, the text is empty, or it uses a key the notice does not fill; `message` names it."
                     },
                     "401": {
                         "$ref": "#/components/responses/Problem401"

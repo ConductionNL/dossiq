@@ -844,6 +844,11 @@ $extra = [
     // Which groups may see each contributed dashboard widget. Admin only.
     ['name' => 'widgetAudience#show', 'url' => '/api/settings/widget-audience', 'verb' => 'GET'],
     ['name' => 'widgetAudience#save', 'url' => '/api/settings/widget-audience', 'verb' => 'PUT'],
+    // The resident notice texts on the General tab ('Tekst per melding', instance-notice-texts). Admin only.
+    ['name' => 'residentNoticeTexts#index',   'url' => '/api/settings/notice-texts',               'verb' => 'GET'],
+    ['name' => 'residentNoticeTexts#save',    'url' => '/api/settings/notice-texts/{key}',         'verb' => 'PUT'],
+    ['name' => 'residentNoticeTexts#restore', 'url' => '/api/settings/notice-texts/{key}/restore', 'verb' => 'POST'],
+    ['name' => 'residentNoticeTexts#preview', 'url' => '/api/settings/notice-texts/{key}/preview', 'verb' => 'POST'],
     ['name' => 'emailSettings#getSettings',    'url' => '/api/settings/email',                                          'verb' => 'GET'],
     ['name' => 'emailSettings#saveSettings',   'url' => '/api/settings/email',                                          'verb' => 'PUT'],
     ['name' => 'emailSettings#mailAccounts',    'url' => '/api/settings/email/mail-accounts',                             'verb' => 'GET'],
