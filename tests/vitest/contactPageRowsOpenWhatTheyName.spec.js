@@ -7,7 +7,7 @@
  * what it names (REQ-CRS-04, row 5.4). The lists were there; a documents row
  * opened only its case and a contact-moment row opened nothing.
  *
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/party-pages/spec.md#requirement-the-contact-page-lists-the-contacts-documents-and-communication-req-crs-04
+ * @spec openspec/specs/party-pages/spec.md#requirement-the-contact-page-lists-the-contacts-documents-and-communication-req-crs-04
  */
 
 import { mount } from '@vue/test-utils'

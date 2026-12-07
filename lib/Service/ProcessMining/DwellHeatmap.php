@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/process-mining-bottlenecks/spec.md
+ * @spec openspec/specs/process-mining-bottlenecks/spec.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use Exception;
  * reads the aggregated rows. A week a status had no visit in has no value
  * (null), not 0: zero hours is a measurement, an empty cell is not.
  *
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/process-mining-bottlenecks/spec.md
+ * @spec openspec/specs/process-mining-bottlenecks/spec.md
  */
 final class DwellHeatmap {
 	/**
@@ -59,7 +59,7 @@ final class DwellHeatmap {
 	 *     rows: array<int, array{statusId: string, label: string, values: array<int, float|null>}>
 	 * }
 	 *
-	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/process-mining-bottlenecks/spec.md
+	 * @spec openspec/specs/process-mining-bottlenecks/spec.md
 	 */
 	public function grid(array $intervals, array $dwellStats): array {
 		$hoursByStatusWeek = [];
@@ -100,7 +100,7 @@ final class DwellHeatmap {
 	 *
 	 * @return array<int, string> The labels, one per column.
 	 *
-	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/process-mining-bottlenecks/spec.md
+	 * @spec openspec/specs/process-mining-bottlenecks/spec.md
 	 */
 	private function labelsOf(array $columns): array {
 		$labels   = [];

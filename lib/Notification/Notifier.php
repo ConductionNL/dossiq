@@ -228,7 +228,7 @@ class Notifier implements INotifier, NotifierInterface {
 	 *
 	 * @return string The text, or '' to keep the shipped wording.
 	 *
-	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-notification-req-crs-13
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-notification-req-crs-13
 	 */
 	private function customText(NotificationText $text): string {
 		if ($this->appConfig === null) {

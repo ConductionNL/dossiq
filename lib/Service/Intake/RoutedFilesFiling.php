@@ -27,7 +27,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/intake-from-a-channel/spec.md#requirement-a-case-can-be-started-from-a-word-or-excel-document-req-crs-25
+ * @spec openspec/specs/intake-from-a-channel/spec.md#requirement-a-case-can-be-started-from-a-word-or-excel-document-req-crs-25
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use Throwable;
 /**
  * Writes a routed message's files onto its new case.
  *
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/intake-from-a-channel/spec.md#requirement-a-case-can-be-started-from-a-word-or-excel-document-req-crs-25
+ * @spec openspec/specs/intake-from-a-channel/spec.md#requirement-a-case-can-be-started-from-a-word-or-excel-document-req-crs-25
  */
 class RoutedFilesFiling {
 
@@ -75,7 +75,7 @@ class RoutedFilesFiling {
 	 *
 	 * @return integer How many files were filed.
 	 *
-	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/intake-from-a-channel/spec.md#requirement-a-case-can-be-started-from-a-word-or-excel-document-req-crs-25
+	 * @spec openspec/specs/intake-from-a-channel/spec.md#requirement-a-case-can-be-started-from-a-word-or-excel-document-req-crs-25
 	 */
 	public function fileOn(string $caseId, RoutedMessage $routed): int {
 		$filed = 0;

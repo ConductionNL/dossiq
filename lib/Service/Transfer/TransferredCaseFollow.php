@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/federated-case-collaboration/spec.md
+ * @spec openspec/specs/federated-case-collaboration/spec.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use Override;
 /**
  * Appends an act on a handed-over case to the sender activity of its accepted transfer.
  *
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/federated-case-collaboration/spec.md
+ * @spec openspec/specs/federated-case-collaboration/spec.md
  */
 class TransferredCaseFollow implements TransferredCaseFollowInterface {
 
@@ -90,7 +90,7 @@ class TransferredCaseFollow implements TransferredCaseFollowInterface {
 	 *
 	 * @return bool Whether the act was recorded.
 	 *
-	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/federated-case-collaboration/spec.md#requirement-a-transfer-hands-the-case-over-and-the-sender-follows-its-activity-req-crs-42
+	 * @spec openspec/specs/federated-case-collaboration/spec.md#requirement-a-transfer-hands-the-case-over-and-the-sender-follows-its-activity-req-crs-42
 	 */
 	#[Override]
 	public function record(string $caseId, string $act, string $actor = ''): bool {

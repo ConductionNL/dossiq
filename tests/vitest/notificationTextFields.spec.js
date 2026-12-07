@@ -6,7 +6,7 @@
  * 11.24). The admin settings carry one field per notification kind, keyed as
  * the settings service stores it and the Notifier reads it.
  *
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-notification-req-crs-13
+ * @spec openspec/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-notification-req-crs-13
  */
 
 import fs from 'fs'

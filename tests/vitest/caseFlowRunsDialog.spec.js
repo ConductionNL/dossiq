@@ -7,7 +7,7 @@
  * each opening OpenRegister's run page, whose Steps and Context tabs hold the
  * steps the run took and its variables (REQ-CRS-27, matrix row 2.22).
  *
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-management/spec.md#requirement-an-admin-reads-a-cases-flow-variables-and-run-log-req-crs-27
+ * @spec openspec/specs/case-management/spec.md#requirement-an-admin-reads-a-cases-flow-variables-and-run-log-req-crs-27
  */
 
 import { flushPromises, mount } from '@vue/test-utils'

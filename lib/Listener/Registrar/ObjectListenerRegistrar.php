@@ -103,7 +103,7 @@ class ObjectListenerRegistrar {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/gis-integration/spec.md
+	 * @spec openspec/specs/gis-integration/spec.md
 	 */
 	private function registerMapLayerHostListener(IRegistrationContext $context): void {
 		foreach ([ObjectCreatedEvent::class, ObjectUpdatedEvent::class] as $layerEvent) {

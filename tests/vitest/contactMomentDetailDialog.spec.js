@@ -6,7 +6,7 @@
  * ContactMomentDetailDialog: how a contact moment's times, codes and case
  * reference are put into words (REQ-CRS-04).
  *
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/party-pages/spec.md#requirement-the-contact-page-lists-the-contacts-documents-and-communication-req-crs-04
+ * @spec openspec/specs/party-pages/spec.md#requirement-the-contact-page-lists-the-contacts-documents-and-communication-req-crs-04
  */
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
