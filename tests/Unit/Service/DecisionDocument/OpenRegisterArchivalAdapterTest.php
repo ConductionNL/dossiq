@@ -100,7 +100,11 @@ class OpenRegisterArchivalAdapterTest extends TestCase {
 
 	public function testWithoutOpenRegisterTheContainerIsNotConsulted(): void {
 		// Where OpenRegister's TmloService is loaded the container may be asked for it.
-		$consulted = class_exists('OCA\OpenRegister\Service\TmloService') === true ? $this->any() : $this->never();
+		$consulted = $this->never();
+		if (class_exists('OCA\OpenRegister\Service\TmloService') === true) {
+			$consulted = $this->any();
+		}
+
 		$this->container->expects($consulted)->method('get');
 
 		$this->adapter()->ingest('b-7', 'f-7', ['bewaartermijn' => 'P2Y', 'creatieDatum' => '2020-01-01']);
