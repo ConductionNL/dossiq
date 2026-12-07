@@ -1779,6 +1779,10 @@
         "version": "1.68.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
+    "lib/Settings/register.d/93-case-type-advice-types.json::caseType": {
+        "version": "1.72.0",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
     "lib/Settings/register.d/93-tenant-subscription.json::tenantSubscription": {
         "version": "1.0.0",
         "digest": "c80f0ab5414808ddb708c434d5d64dfec32c6b6d247c999e09254d2b1ac21a0b"
@@ -2197,6 +2201,14 @@
     },
     "lib/Settings/register.d/99-field-portal-level.json::propertyDefinition": {
         "version": "1.12.0",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-finding-approval-and-letter.json::caseType": {
+        "version": "1.71.0",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-finding-approval-and-letter.json::finding": {
+        "version": "1.1.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
     "lib/Settings/register.d/99-intake-obligation-claim.json::case": {

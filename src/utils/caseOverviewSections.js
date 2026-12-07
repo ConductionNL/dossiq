@@ -366,6 +366,86 @@ export function choicesOf(section, record, caseType) {
 		.map((entry) => ({ key: entry.key, label: labelIn(entry.label) || entry.key, hint: labelIn(entry.hint) }))
 }
 
+/** The case endpoints a section action may post to: `/api/cases/{caseId}/...`. */
+const ACTION_PATH = /^\/api\/cases\/\{caseId\}\/[A-Za-z0-9/{}_-]+$/
+
+/**
+ * Whether a record holds a value for a field.
+ *
+ * @param {object} record The record.
+ * @param {string} field The field's name.
+ *
+ * @return {boolean}
+ */
+function holds(record, field) {
+	const value = record?.[field]
+	return value !== undefined && value !== null && value !== ''
+}
+
+/**
+ * Whether a record meets a condition `{ set?, unset? }`: every field in `set`
+ * holds a value and none in `unset` does. Each may be one name or a list. No
+ * condition is met by any record.
+ *
+ * @param {object} record The record.
+ * @param {object|undefined} condition The condition.
+ *
+ * @return {boolean}
+ */
+function meets(record, condition) {
+	if (!condition || typeof condition !== 'object') {
+		return true
+	}
+	const list = (value) => (Array.isArray(value) ? value : (typeof value === 'string' ? [value] : []))
+
+	return list(condition.set).every((field) => holds(record, field))
+		&& list(condition.unset).every((field) => !holds(record, field))
+}
+
+/**
+ * The record's id, as OpenRegister answers it.
+ *
+ * @param {object} record The record.
+ *
+ * @return {string}
+ */
+function recordIdOf(record) {
+	return String(record?.id ?? record?.uuid ?? record?.['@self']?.id ?? '')
+}
+
+/**
+ * The buttons a section draws for its record (`actions`): each posts to a
+ * case endpoint with the record's id (DqComplaints Oordeel: Oordeel
+ * goedkeuren, then Antwoordbrief maken). `showWhen` says when it is drawn and
+ * `enabledWhen` when it may be pressed, both over the record's fields; an
+ * action whose path is not a case endpoint, or that needs a record the case
+ * does not hold yet, is drawn disabled or not at all.
+ *
+ * @param {object} section The declared section.
+ * @param {object} record The record its rows read.
+ * @param {string} caseId The case's uuid.
+ *
+ * @return {Array<{id: string, label: string, enabled: boolean, path: string}>} The actions to draw.
+ *
+ * @spec openspec/changes/complaint-reply-letter/specs/complaint-reply-letter/spec.md
+ */
+export function actionsOf(section, record, caseId) {
+	if (!Array.isArray(section?.actions)) {
+		return []
+	}
+	const recordId = recordIdOf(record)
+
+	return section.actions
+		.filter((action) => action?.id && labelIn(action.label) && typeof action.path === 'string' && ACTION_PATH.test(action.path))
+		.filter((action) => meets(record, action.showWhen))
+		.map((action) => {
+			const needsRecord = action.path.includes('{recordId}')
+			const path = action.path.replace('{caseId}', encodeURIComponent(caseId)).replace('{recordId}', encodeURIComponent(recordId))
+			const enabled = caseId !== '' && (!needsRecord || recordId !== '') && meets(record, action.enabledWhen)
+			return { id: action.id, label: labelIn(action.label), enabled, path }
+		})
+}
+
 /**
  * The declared sections with their rows filled from the case. A section that
  * names a `record` reads its rows from the case's newest record of that
@@ -409,6 +489,7 @@ export function resolveOverviewSections(declared, caseObject, records = {}, look
 				rows: rows.map((row) => ({ label: labelIn(row.label), value: rowValue(row, recordOf(section), sources), muted: row.muted === true })),
 				choices,
 				pendingAction: labelIn(section.pendingAction),
+				actions: actionsOf(section, recordOf(section), String(caseObject?.uuid ?? caseObject?.id ?? '')),
 			}
 			return section.lookup ? { ...resolved, ...lookupOutcome(section, caseObject, lookups?.[section.id]) } : resolved
 		})

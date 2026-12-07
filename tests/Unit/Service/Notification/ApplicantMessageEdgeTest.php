@@ -46,6 +46,7 @@ final class ApplicantMessageEdgeTest extends TestCase {
 	 * @param TermNotificationService|null  $notifications The transport.
 	 * @param CaseTimeline|null                $timeline      The timeline.
 	 * @param array<string, mixed>|null        $term          The case's term instance.
+	 * @param array<int, string>               $applicant     The applicant's own addresses.
 	 *
 	 * @return ApplicantMessage
 	 */
@@ -55,11 +56,13 @@ final class ApplicantMessageEdgeTest extends TestCase {
 		?TermNotificationService $notifications = null,
 		?CaseTimeline $timeline = null,
 		?array $term = null,
+		array $applicant = [],
 	): ApplicantMessage {
 		$ack = $this->createMock(CaseTypeAcknowledgement::class);
 		$ack->method('momentsFor')->willReturn($moments);
 		$contacts = $this->createMock(CaseContactDirectory::class);
 		$contacts->method('collectAddresses')->willReturn($addresses);
+		$contacts->method('applicantAddresses')->willReturn($applicant);
 		$terms = $this->createMock(originalClassName: TermService::class);
 		$terms->method('getTermijnInstanceForZaak')->willReturn($term);
 		$logger = $this->createMock(LoggerInterface::class);
@@ -162,4 +165,28 @@ final class ApplicantMessageEdgeTest extends TestCase {
 
 		$this->assertTrue($outcome['sent']);
 	}//end testTheNoticeIsPlacedOnTheTerm()
+
+	/**
+	 * The applicant's own address (the intake's verzoekerEmail or initiatorSourceId) is the recipient, ahead of the
+	 * contact lists.
+	 *
+	 * @return void
+	 */
+	public function testTheApplicantsAddressComesFirst(): void {
+		$notifications = $this->createMock(originalClassName: TermNotificationService::class);
+		$notifications->expects($this->once())->method('sendTermijnNotification')
+			->with('tpl', '', 'sanne@example.nl', $this->anything(), $this->anything())
+			->willReturn([]);
+
+		$messages = $this->messages(
+			moments: [['moment' => 'm']],
+			addresses: ['contact@example.nl'],
+			notifications: $notifications,
+			applicant: ['sanne@example.nl']
+		);
+		$outcome = $messages->send(case: ['id' => 'case-1', 'initiatorSourceId' => 'sanne@example.nl'], caseType: [], moment: 'm', template: 'tpl');
+
+		$this->assertTrue(condition: $outcome['sent']);
+		$this->assertSame(expected: 'sanne@example.nl', actual: $outcome['recipient']);
+	}//end testTheApplicantsAddressComesFirst()
 }//end class

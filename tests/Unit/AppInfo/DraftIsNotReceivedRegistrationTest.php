@@ -30,8 +30,10 @@ use OCA\Dossiq\Listener\Registrar\IntakeListenerRegistrar;
 use OCA\Dossiq\Listener\Registrar\WorkflowListenerRegistrar;
 use OCA\Dossiq\Listener\Registrar\IntakeObligationListenerRegistrar;
 use OCA\Dossiq\BackgroundJob\AcknowledgementDispatchJob;
+use OCA\Dossiq\BackgroundJob\MandatoryAdviceJob;
 use OCA\Dossiq\BackgroundJob\ReportGroupingJob;
 use OCA\Dossiq\Listener\AcknowledgementOnCreateListener;
+use OCA\Dossiq\Listener\MandatoryAdviceOnReceiptListener;
 use OCA\Dossiq\Listener\CaseNumberListener;
 use OCA\Dossiq\Listener\CasePlanProjectionListener;
 use OCA\Dossiq\Listener\CaseTypeIntakeListener;
@@ -65,6 +67,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Dossiq\Listener\Registrar\IntakeFormListenerRegistrar
  * @covers \OCA\Dossiq\Listener\Registrar\WorkflowListenerRegistrar
  * @covers \OCA\Dossiq\Listener\AcknowledgementOnCreateListener
+ * @covers \OCA\Dossiq\Listener\MandatoryAdviceOnReceiptListener
  * @covers \OCA\Dossiq\Listener\CaseNumberListener
  * @covers \OCA\Dossiq\Listener\CasePlanProjectionListener
  * @covers \OCA\Dossiq\Listener\CaseTypeIntakeListener
@@ -290,6 +293,10 @@ class DraftIsNotReceivedRegistrationTest extends TestCase {
 		$acknowledgementJobs->method('add')->with(AcknowledgementDispatchJob::class, self::anything())
 			->willReturnCallback($counter(AcknowledgementOnCreateListener::class));
 
+		$adviceJobs = $this->createMock(originalClassName: IJobList::class);
+		$adviceJobs->method('add')->with(MandatoryAdviceJob::class, ['caseId' => self::CASE_ID, 'caseTypeId' => 'type-1'])
+			->willReturnCallback($counter(MandatoryAdviceOnReceiptListener::class));
+
 		$terms = $this->createMock(originalClassName: TermService::class);
 		$count[DeadlineCaseCreatedListener::class] = 0;
 		$terms->method('createTermijnInstance')->willReturnCallback(
@@ -329,6 +336,7 @@ class DraftIsNotReceivedRegistrationTest extends TestCase {
 			new ReportGroupingOnCreateListener($groupingJobs, $this->caseResolver(), $receipt),
 			new CasePlanProjectionListener($projection, $this->caseResolver(), $logger, $receipt),
 			new AcknowledgementOnCreateListener($acknowledgementJobs, $this->caseResolver(), $logger, $receipt),
+			new MandatoryAdviceOnReceiptListener(schemas: $this->caseResolver(), queue: $adviceJobs, receipt: $receipt),
 			new DeadlineCaseCreatedListener($terms, $this->caseResolver(), $caseTypes, $logger, null, null, null, $receipt),
 			new IntakeObligationListener($receipt, $this->caseResolver(), $intakeObligations, $this->createMock(\OCP\BackgroundJob\IJobList::class)),
 			new CaseTypeIntakeListener($settings, $intakeTypes, $logger, $links, new CaseTypeIntake(), $receipt),
@@ -368,6 +376,7 @@ class DraftIsNotReceivedRegistrationTest extends TestCase {
 				CaseTypeIntakeListener::class,
 				DeadlineCaseCreatedListener::class,
 				IntakeObligationListener::class,
+				MandatoryAdviceOnReceiptListener::class,
 				ReportGroupingOnCreateListener::class,
 			],
 			$onBoth,
