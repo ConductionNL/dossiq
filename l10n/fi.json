@@ -102,6 +102,138 @@
         "unknown": "tuntematon",
         "weeks": "viikkoa",
         "Withdrawn": "Peruutettu",
-        "Workflow": "Työnkulku"
+        "Workflow": "Työnkulku",
+        "_%1$s (%n complaint, from %2$s to %n)_::_%1$s (%n complaints, from %2$s to %n)_": [
+            "%1$s (%n valitus, %2$s–%n)",
+            "%1$s (%n valitusta, %2$s–%n)"
+        ],
+        "_%n advice request is past the date it was asked for._::_%n advice requests are past the date they were asked for._": [
+            "%n lausuntopyyntö on ylittänyt päivän, jolle se pyydettiin.",
+            "%n lausuntopyyntöä on ylittänyt päivän, jolle ne pyydettiin."
+        ],
+        "_%n as substitute_::_%n as substitute_": [
+            "%n sijaisena",
+            "%n sijaisena"
+        ],
+        "_%n at %s_::_%n at %s_": [
+            "%n klo %s",
+            "%n klo %s"
+        ],
+        "_%n case %s_::_%n cases %s_": [
+            "%n asia %s",
+            "%n asiaa %s"
+        ],
+        "_%n case closed %s_::_%n cases closed %s_": [
+            "%n asia suljettu %s",
+            "%n asiaa suljettu %s"
+        ],
+        "_%n case per month_::_%n cases per month_": [
+            "%n asia kuukaudessa",
+            "%n asiaa kuukaudessa"
+        ],
+        "_%n case, day %1$s of %2$s_::_%n cases, the longest at day %1$s of %2$s_": [
+            "%n asia, päivä %1$s / %2$s",
+            "%n asiaa, pisin päivänä %1$s / %2$s"
+        ],
+        "_%n case, day %s_::_%n cases, the longest at day %s_": [
+            "%n asia, päivä %s",
+            "%n asiaa, pisin päivänä %s"
+        ],
+        "_%n category rose by more than half in the %s_::_%n categories rose by more than half in the %s_": [
+            "%n luokka kasvoi yli puolella jaksolla %s",
+            "%n luokkaa kasvoi yli puolella jaksolla %s"
+        ],
+        "_%n day late_::_%n days late_": [
+            "%n päivä myöhässä",
+            "%n päivää myöhässä"
+        ],
+        "_%n day left_::_%n days left_": [
+            "%n päivä jäljellä",
+            "%n päivää jäljellä"
+        ],
+        "_%n day remaining_::_%n days remaining_": [
+            "%n päivä jäljellä",
+            "%n päivää jäljellä"
+        ],
+        "_%n day_::_%n days_": [
+            "%n päivä",
+            "%n päivää"
+        ],
+        "_%n document to review in the batch \"%s\"._::_%n documents to review in the batch \"%s\"._": [
+            "%n asiakirja tarkistettavana erässä ”%s”.",
+            "%n asiakirjaa tarkistettavana erässä ”%s”."
+        ],
+        "_%n inspection_::_%n inspections_": [
+            "%n tarkastus",
+            "%n tarkastusta"
+        ],
+        "_%n inspector_::_%n inspectors_": [
+            "%n tarkastaja",
+            "%n tarkastajaa"
+        ],
+        "_%n month_::_%n months_": [
+            "%n kuukausi",
+            "%n kuukautta"
+        ],
+        "_%n object_::_%n objects_": [
+            "%n objekti",
+            "%n objektia"
+        ],
+        "_%n open case on your name_::_%n open cases on your name_": [
+            "%n avoin asia nimissänne",
+            "%n avointa asiaa nimissänne"
+        ],
+        "_%n open task_::_%n open tasks_": [
+            "%n avoin tehtävä",
+            "%n avointa tehtävää"
+        ],
+        "_%n property_::_%n properties_": [
+            "%n ominaisuus",
+            "%n ominaisuutta"
+        ],
+        "_%n report in this group_::_%n reports in this group_": [
+            "%n raportti tässä ryhmässä",
+            "%n raporttia tässä ryhmässä"
+        ],
+        "_%n user %s_::_%n users %s_": [
+            "%n käyttäjä %s",
+            "%n käyttäjää %s"
+        ],
+        "_%n user_::_%n users_": [
+            "%n käyttäjä",
+            "%n käyttäjää"
+        ],
+        "_%n week_::_%n weeks_": [
+            "%n viikko",
+            "%n viikkoa"
+        ],
+        "_%n year_::_%n years_": [
+            "%n vuosi",
+            "%n vuotta"
+        ],
+        "_%s, %n day overdue_::_%s, %n days overdue_": [
+            "%s, %n päivä myöhässä",
+            "%s, %n päivää myöhässä"
+        ],
+        "_%s, deadline in %n day_::_%s, deadline in %n days_": [
+            "%s, määräaika %n päivän päästä",
+            "%s, määräaika %n päivän päästä"
+        ],
+        "_Annual supervision plan: %n inspection across %s_::_Annual supervision plan: %n inspections across %s_": [
+            "Vuotuinen valvontasuunnitelma: %n tarkastus, kohteena %s",
+            "Vuotuinen valvontasuunnitelma: %n tarkastusta, kohteena %s"
+        ],
+        "_Link to %n document_::_Link to %n documents_": [
+            "Linkki %n asiakirjaan",
+            "Linkki %n asiakirjaan"
+        ],
+        "_Recall sample of %n document_::_Recall sample of %n documents_": [
+            "%n asiakirjan tarkistusotos",
+            "%n asiakirjan tarkistusotos"
+        ],
+        "_This case type names a change nobody recognises as a reason to mark a case unread: %s. Nothing watches it, so the case type behaves as if it had named nothing._::_This case type names %n changes nobody recognises as a reason to mark a case unread: %s. Nothing watches them, so the case type behaves as if it had named nothing._": [
+            "Tämä asiatyyppi nimeää muutoksen, jota kukaan ei tunnista syyksi merkitä asia lukemattomaksi: %s. Mikään ei seuraa sitä, joten asiatyyppi toimii kuin se ei olisi nimennyt mitään.",
+            "Tämä asiatyyppi nimeää %n muutosta, joita kukaan ei tunnista syyksi merkitä asia lukemattomaksi: %s. Mikään ei seuraa niitä, joten asiatyyppi toimii kuin se ei olisi nimennyt mitään."
+        ]
     }
 }
