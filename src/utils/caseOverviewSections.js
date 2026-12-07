@@ -42,7 +42,8 @@ function propertyOf(caseObject, name) {
  * @spec openspec/specs/case-page/spec.md#requirement-a-case-type-declares-its-overview-cards
  */
 function rowValue(row, caseObject, sources = {}) {
-	const read = row.field ? (propertyOf(caseObject, row.field) ?? caseObject[row.field]) : row.value
+	// A fixed value may be written per language, as a title is.
+	const read = row.field ? (propertyOf(caseObject, row.field) ?? caseObject[row.field]) : (row.value && typeof row.value === 'object' ? labelIn(row.value) : row.value)
 	const scalar = typeof read === 'string' || typeof read === 'number'
 	if (sourceOf(row) && (!scalar || read === '')) {
 		// What the case itself holds for the row wins; the endpoint fills in otherwise.
@@ -392,6 +393,11 @@ export function resolveOverviewSections(declared, caseObject, records = {}, look
 	return declared
 		.filter((section) => section?.id && labelIn(section.title))
 		.map((section) => {
+			const choices = choicesOf(section, recordOf(section), caseType)
+			// While the choice is still open the record's facts would all read a
+			// dash, so only the fixed rows show (DqComplaints Oordeel: the
+			// Antwoordbrief line under the verdicts).
+			const rows = choices.length > 0 ? (section.rows || []).filter((row) => !row?.field) : (section.rows || [])
 			const resolved = {
 				...section,
 				title: labelIn(section.title),
@@ -400,8 +406,9 @@ export function resolveOverviewSections(declared, caseObject, records = {}, look
 				table: tableOf(section.table, caseObject, sources),
 				notes: (Array.isArray(section.notes) ? section.notes : []).map((note) => labelIn(note)).filter((note) => note !== ''),
 				pill: section.pillField ? (propertyOf(recordOf(section), section.pillField) ?? '') : '',
-				rows: (section.rows || []).map((row) => ({ label: labelIn(row.label), value: rowValue(row, recordOf(section), sources) })),
-				choices: choicesOf(section, recordOf(section), caseType),
+				rows: rows.map((row) => ({ label: labelIn(row.label), value: rowValue(row, recordOf(section), sources), muted: row.muted === true })),
+				choices,
+				pendingAction: labelIn(section.pendingAction),
 			}
 			return section.lookup ? { ...resolved, ...lookupOutcome(section, caseObject, lookups?.[section.id]) } : resolved
 		})

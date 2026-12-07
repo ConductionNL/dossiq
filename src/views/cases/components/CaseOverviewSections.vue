@@ -52,9 +52,18 @@ v-if="section.rows.length > 0"
 				:class="{ 'case-overview-sections__rows--two': section.columns === 2 }">
 				<div v-for="row in section.rows" :key="row.label">
 					<dt>{{ row.label }}</dt>
-					<dd>{{ row.value }}</dd>
+					<dd :class="{ 'case-overview-sections__value--muted': row.muted }">
+						{{ row.value }}
+					</dd>
 				</div>
 			</dl>
+			<NcButton
+v-if="section.pendingAction"
+				class="case-overview-sections__pending"
+				disabled
+				data-testid="case-overview-section-pending-action">
+				{{ section.pendingAction }}
+			</NcButton>
 			<div v-if="section.table" class="case-overview-sections__table" data-testid="case-overview-section-table">
 				<h4 v-if="section.table.title" :id="`case-section-${section.id}-table`">
 					{{ section.table.title }}
@@ -105,12 +114,14 @@ v-if="section.rows.length > 0"
 <script>
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
+import NcButton from '@nextcloud/vue/components/NcButton'
 import { lookupParamsOf, lookupPathOf, recordSchemasOf, resolveOverviewSections, rowSourcePathOf, rowSourcesOf } from '../../../utils/caseOverviewSections.js'
 
 export default {
 	name: 'CaseOverviewSections',
 
 	components: {
+		NcButton,
 		RecordFindingDialog: () => import('../../../dialogs/RecordFindingDialog.vue'),
 	},
 
@@ -644,6 +655,16 @@ export default {
 	margin: 0;
 	color: var(--color-text-maxcontrast);
 	font-size: 13px;
+}
+
+/* DqComplaints Oordeel: the Antwoordbrief line reads muted, and the button
+   that makes it waits, disabled, until the verdict is approved. */
+.case-overview-sections .case-overview-sections__rows dd.case-overview-sections__value--muted {
+	color: var(--color-text-maxcontrast);
+}
+
+.case-overview-sections .case-overview-sections__pending {
+	align-self: flex-start;
 }
 
 @media (max-width: 720px) {
