@@ -121,7 +121,19 @@ export function caseStrip(page: Page): Locator {
  * @param name The tab's label.
  */
 export async function openCaseTab(page: Page, name: RegExp): Promise<void> {
-	const strip = caseStrip(page)
+	await openTabOnStrip(page, caseStrip(page), name, 'the case strip')
+}
+
+/**
+ * Open a tab by its label on any CnTabs strip (the case page, a contact or
+ * organisation page), through its More menu when the tab does not fit.
+ *
+ * @param page The page.
+ * @param strip The strip holding the tabs.
+ * @param name The tab's label.
+ * @param where How the error names the strip.
+ */
+export async function openTabOnStrip(page: Page, strip: Locator, name: RegExp, where = 'the strip'): Promise<void> {
 	// The strip must have drawn its tabs before they are counted: a count
 	// taken while the page is still loading reads 0 for a tab that is on the
 	// strip, and the helper then looks for it in the overflow menu, where it
@@ -137,7 +149,7 @@ export async function openCaseTab(page: Page, name: RegExp): Promise<void> {
 		}
 		await page.waitForTimeout(1_000)
 	}
-	throw new Error(`no tab or menu entry ${name} on the case strip`)
+	throw new Error(`no tab or menu entry ${name} on ${where}`)
 }
 
 /**

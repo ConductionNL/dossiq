@@ -39,9 +39,10 @@
  * contacts story that was silently pointing at a JSON endpoint.
  */
 
-import type { APIRequestContext, Page } from '@playwright/test'
+import type { APIRequestContext, Locator, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
+import { openTabOnStrip } from './helpers/case-panels.ts'
 import {
 	cleanupRunObjects,
 	createObject,
@@ -190,13 +191,20 @@ async function clickContactAction(page: Page, testId: string, name: string): Pro
 /**
  * Open the contact page's Files tab, where its letters and documents are
  * listed (the board's tab strip: Overview, Cases, Contact moments, Files).
+ * At the suite's viewport the strip folds Contact moments and Files under
+ * its "More" tab, so the tab is reached through that menu when it is not on
+ * the strip. The Overview tab stays in the DOM, hidden, with its own
+ * documents card, so the caller reads the open panel only.
  *
  * @param page The contact page.
+ * @return The open Files tab panel.
  */
-async function openFilesTab(page: Page): Promise<void> {
-	const tab = page.getByRole('tab', { name: 'Files' })
-	await expect(tab).toBeVisible({ timeout: 30_000 })
-	await tab.click()
+async function openFilesTab(page: Page): Promise<Locator> {
+	const strip = page.locator('.cn-detail-page [role="tablist"]').first().locator('..')
+	await openTabOnStrip(page, strip, /^Files/, 'the contact page')
+	const open = page.locator('.cn-detail-page').getByRole('tabpanel', { name: /^Files/ })
+	await expect(open).toBeVisible({ timeout: 30_000 })
+	return open
 }
 
 async function openContact(page: Page, id: string) {
@@ -591,17 +599,17 @@ test.describe('Contacts', () => {
 		page,
 	}) => {
 		await openContact(page, personId)
-		await openFilesTab(page)
+		const files = await openFilesTab(page)
 
 		// The row this spec seeded, not any row: a panel whose filter names a
 		// property the schema does not carry renders empty, and "no documents
 		// for this contact" and "the filter is wrong" look identical.
-		const row = page.getByText(`${RUN_PREFIX} Besluit dakkapel`)
+		const row = files.getByText(`${RUN_PREFIX} Besluit dakkapel`)
 		await expect(row).toBeVisible({ timeout: 30_000 })
 
 		// The direction is what tells a letter sent out from one received, and
 		// it is rendered as a sentence rather than as the stored code.
-		await expect(page.getByText('Sent to this contact')).toBeVisible()
+		await expect(files.getByText('Sent to this contact')).toBeVisible()
 	})
 
 	// @e2e openspec/specs/kcc-klantcontact-integratie/spec.md#a-document-on-nobodys-behalf-does-not-appear
@@ -609,10 +617,10 @@ test.describe('Contacts', () => {
 		page,
 	}) => {
 		await openContact(page, emptyPersonId)
-		await openFilesTab(page)
+		const files = await openFilesTab(page)
 
 		await expect(
-			page.getByText('No letters or documents on file for this contact yet'),
+			files.getByText('No letters or documents on file for this contact yet'),
 		).toBeVisible({ timeout: 30_000 })
 	})
 
