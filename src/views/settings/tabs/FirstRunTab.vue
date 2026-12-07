@@ -113,8 +113,11 @@ export default {
 			this.loading = true
 			this.error = ''
 			try {
+				// The full report is asked for: the status every admin page
+				// boot reads carries only the wizard's own readiness items.
 				const { data } = await axios.get(
 					generateUrl('/apps/dossiq/api/setup/status'),
+					{ params: { include: 'firstRun' } },
 				)
 				this.readiness = Array.isArray(data?.readiness) ? data.readiness : []
 				this.brokenSteps = (

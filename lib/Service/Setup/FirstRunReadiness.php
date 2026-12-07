@@ -40,7 +40,6 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCP\IAppConfig;
-use OCP\ICache;
 use OCP\ICacheFactory;
 use RuntimeException;
 use Throwable;
@@ -78,19 +77,11 @@ class FirstRunReadiness implements FirstRunReadinessInterface {
 	private const MANIFEST = __DIR__ . '/../../../src/manifest.json';
 
 	/**
-	 * How long the judged tour steps of the shipped manifest are kept, in seconds.
+	 * The judged tour steps and wizard items of the shipped manifest, kept per manifest file.
 	 *
-	 * The key already changes with the manifest file, so this only bounds how
-	 * long an entry nobody asks for again stays in the cache.
+	 * @var ShippedManifestCache
 	 */
-	private const TOUR_STEPS_TTL = 86400;
-
-	/**
-	 * Where the judged tour steps of the shipped manifest are kept, or null without a cache.
-	 *
-	 * @var ICache|null
-	 */
-	private readonly ?ICache $cache;
+	private readonly ShippedManifestCache $shipped;
 
 	/**
 	 * Constructor.
@@ -104,7 +95,10 @@ class FirstRunReadiness implements FirstRunReadinessInterface {
 		private readonly IAppConfig $appConfig,
 		?ICacheFactory $cacheFactory = null,
 	) {
-		$this->cache = $cacheFactory?->createLocal(AppIdentity::APP_ID . '_setup');
+		$this->shipped = new ShippedManifestCache(
+			path: self::MANIFEST,
+			cache: $cacheFactory?->createLocal(AppIdentity::APP_ID . '_setup')
+		);
 	}//end __construct()
 
 	/**
@@ -115,7 +109,7 @@ class FirstRunReadiness implements FirstRunReadinessInterface {
 	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	public function declared(): array {
-		$parsed = self::readJsonFile(path: __DIR__ . '/../../Settings/first_run_readiness.json');
+		$parsed = $this->shipped->decode(path: __DIR__ . '/../../Settings/first_run_readiness.json');
 		$items = ($parsed['items'] ?? []);
 		if (is_array($items) === false) {
 			return [];
@@ -125,17 +119,23 @@ class FirstRunReadiness implements FirstRunReadinessInterface {
 	}//end declared()
 
 	/**
-	 * Every declared item, with whether it is done and why not.
+	 * Every declared item, or only the named ones, with whether it is done and why not.
 	 *
-	 * @return array<int, array<string, mixed>> The reported items.
+	 * @param array<int, string>|null $only The item ids to read, or null for every declared item.
+	 *
+	 * @return array<int, array<string, mixed>> The reported items, in declared order.
 	 *
 	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	#[Override]
-	public function report(): array {
+	public function report(?array $only = null): array {
 		$reported = [];
 		foreach ($this->declared() as $item) {
 			$id = (string)($item['id'] ?? '');
+			if ($only !== null && in_array($id, $only, true) === false) {
+				continue;
+			}
+
 			$read = $this->read(id: $id);
 			$reported[] = [
 				'id' => $id,
@@ -201,40 +201,48 @@ class FirstRunReadiness implements FirstRunReadinessInterface {
 	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	private function shippedBrokenTourSteps(): array {
-		$key = $this->manifestKey();
-		if ($this->cache !== null && $key !== '') {
-			$cached = $this->cache->get($key);
-			if (is_array($cached) === true) {
-				return $cached;
-			}
-		}
-
-		$broken = $this->brokenTourSteps(manifest: $this->manifest());
-		if ($this->cache !== null && $key !== '') {
-			$this->cache->set($key, $broken, self::TOUR_STEPS_TTL);
-		}
-
-		return $broken;
+		return $this->shipped->derive(
+			name: 'tour-steps',
+			reader: fn (array $manifest): array => $this->brokenTourSteps(manifest: $manifest)
+		);
 	}//end shippedBrokenTourSteps()
 
 	/**
-	 * The cache key of the shipped manifest as it is on disk now, or '' when it cannot be read.
+	 * The readiness items the setup wizard's rows name, in the shipped manifest.
 	 *
-	 * @return string The key.
+	 * The wizard's closing step marks a row done from the `readiness` item it
+	 * names (`readinessItem`), and it reads them from the status every admin
+	 * page boot carries. Those items, and only those, go into that boot
+	 * document; the First run tab asks for the full report.
+	 *
+	 * @return array<int, string> The item ids, each once.
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
-	private function manifestKey(): string {
-		if (is_file(self::MANIFEST) === false) {
-			return '';
+	#[Override]
+	public function wizardItems(): array {
+		return $this->shipped->derive(name: 'wizard-items', reader: [self::class, 'readinessItemsOf']);
+	}//end wizardItems()
+
+	/**
+	 * The readiness items the rows of a manifest's setup steps name.
+	 *
+	 * @param array<string, mixed> $manifest The app manifest.
+	 *
+	 * @return array<int, string> The item ids, each once.
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md
+	 */
+	public static function readinessItemsOf(array $manifest): array {
+		$ids = [];
+		foreach (($manifest['setup']['steps'] ?? []) as $step) {
+			foreach (($step['rows'] ?? []) as $row) {
+				$ids[] = (string)($row['readinessItem'] ?? '');
+			}
 		}
 
-		$modified = filemtime(self::MANIFEST);
-		$size = filesize(self::MANIFEST);
-		if ($modified === false || $size === false) {
-			return '';
-		}
-
-		return 'tour-steps-' . $modified . '-' . $size;
-	}//end manifestKey()
+		return array_values(array_unique(array_filter($ids)));
+	}//end readinessItemsOf()
 
 	/**
 	 * The steps of one tour that name a missing surface, or one that cannot be judged here.
@@ -323,42 +331,6 @@ class FirstRunReadiness implements FirstRunReadinessInterface {
 
 		return array_values(array_unique(array_filter($ids)));
 	}//end declaredSurfaces()
-
-	/**
-	 * The app manifest, as shipped.
-	 *
-	 * @return array<string, mixed> The manifest, empty when it cannot be read.
-	 *
-	 * @spec openspec/specs/first-time-setup/spec.md
-	 */
-	private function manifest(): array {
-		return self::readJsonFile(path: self::MANIFEST);
-	}//end manifest()
-
-	/**
-	 * A shipped JSON file, decoded.
-	 *
-	 * @param string $path The file.
-	 *
-	 * @return array<string, mixed> Its content, empty when it is missing, unreadable or not an object.
-	 */
-	private static function readJsonFile(string $path): array {
-		if (is_file($path) === false) {
-			return [];
-		}
-
-		$raw = file_get_contents($path);
-		if ($raw === false) {
-			return [];
-		}
-
-		$parsed = json_decode($raw, true);
-		if (is_array($parsed) === false) {
-			return [];
-		}
-
-		return $parsed;
-	}//end readJsonFile()
 
 	/**
 	 * Read one item, turning any failure into "not done" and a sentence.

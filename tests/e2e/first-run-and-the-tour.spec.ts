@@ -45,7 +45,7 @@ const APP_BASE = '/index.php/apps/dossiq'
  * @return The readiness items and the broken tour steps.
  */
 async function status(api: APIRequestContext): Promise<any> {
-	const res = await api.get(`${APP_BASE}/api/setup/status`, {
+	const res = await api.get(`${APP_BASE}/api/setup/status?include=firstRun`, {
 		headers: { 'OCS-APIRequest': 'true' },
 	})
 	expect(
@@ -149,6 +149,24 @@ test.describe('the first run names the minimum', () => {
 			await expect(row.locator('.first-run-tab__state'), `${entry.id} reads ${entry.done ? 'done' : 'still open'}`)
 				.toHaveText(entry.done ? ITEM_STATE.done : ITEM_STATE.open)
 		}
+	})
+
+	/**
+	 * @e2e Scenario: the boot status carries only what the wizard reads
+	 */
+	// @e2e first-time-setup::the-boot-status-carries-only-what-the-wizard-reads
+	test('the boot status carries only the wizard\'s readiness items', async ({
+		request,
+	}) => {
+		const res = await request.get(`${APP_BASE}/api/setup/status`, {
+			headers: { 'OCS-APIRequest': 'true' },
+		})
+		expect(res.ok(), `the setup status is missing: ${res.status()}`).toBeTruthy()
+		const body = await res.json()
+
+		// The shipped wizard's closing step names one readiness item, its mail row.
+		expect(body.readiness.map((entry: any) => entry.id)).toEqual(['mail-account'])
+		expect(body.tourSteps, 'the boot status still carries the tour steps').toBeUndefined()
 	})
 
 	/**

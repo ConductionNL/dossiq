@@ -25454,6 +25454,17 @@
                 "tags": [
                     "setup"
                 ],
+                "parameters": [
+                    {
+                        "name": "include",
+                        "in": "query",
+                        "required": false,
+                        "description": "`firstRun` adds every readiness item and the broken tour steps (`tourSteps`); without it `readiness` holds only the items the setup wizard's rows name.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "The request succeeded.",

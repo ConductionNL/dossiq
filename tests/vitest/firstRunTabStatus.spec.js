@@ -40,7 +40,9 @@ describe('FirstRunTab', () => {
 		const wrapper = mount(FirstRunTab)
 		await flushPromises()
 
-		expect(mockGet).toHaveBeenCalledWith('/apps/dossiq/api/setup/status')
+		expect(mockGet).toHaveBeenCalledWith('/apps/dossiq/api/setup/status', {
+			params: { include: 'firstRun' },
+		})
 		const items = wrapper.findAll('.first-run-tab__item')
 		expect(items).toHaveLength(2)
 		expect(items[0].find('a').attributes('href')).toBe('/apps/dossiq/#/case-types')
