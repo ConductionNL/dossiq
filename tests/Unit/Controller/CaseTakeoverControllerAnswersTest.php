@@ -43,6 +43,7 @@ use Psr\Log\LoggerInterface;
  * The branches the access-focused CaseTakeoverControllerTest leaves out.
  *
  * @covers \OCA\Dossiq\Controller\CaseTakeoverController
+ * @uses   \OCA\Dossiq\Service\Custody\CustodyNames
  * @uses   \OCA\Dossiq\Controller\Support\CaseCaller
  * @uses   \OCA\Dossiq\Exception\RefusedException
  */
