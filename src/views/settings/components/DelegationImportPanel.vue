@@ -74,7 +74,7 @@
 				</span>
 				<span class="mandaat-import__counter mandaat-import__counter--warn">
 					{{
-						t('dossiq', '{n} update', {
+						n('dossiq', '{n} update', '{n} updates', previewResult.summary?.update || 0, {
 							n: previewResult.summary?.update || 0,
 						})
 					}}
@@ -82,7 +82,7 @@
 				<span
 					class="mandaat-import__counter mandaat-import__counter--neutral">
 					{{
-						t('dossiq', '{n} skip', {
+						n('dossiq', '{n} skip', '{n} skips', previewResult.summary?.skip || 0, {
 							n: previewResult.summary?.skip || 0,
 						})
 					}}
