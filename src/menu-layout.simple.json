@@ -1689,7 +1689,8 @@
 								"field": "principal.id",
 								"op": "in",
 								"value": [
-									"dossiq-background-service"
+									"dossiq-background-service",
+									"__system__"
 								]
 							},
 							"emptyText": "Nobody else has access to this case",
@@ -7306,7 +7307,8 @@
 										"field": "principal.id",
 										"op": "in",
 										"value": [
-											"dossiq-background-service"
+											"dossiq-background-service",
+											"__system__"
 										]
 									},
 									"emptyText": "Nobody else has access to this case",
