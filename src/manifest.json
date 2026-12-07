@@ -15098,7 +15098,9 @@
 								},
 								{
 									"key": "isDraft",
-									"label": "Draft"
+									"label": "Status",
+									"widgetProps": { "trueLabel": "Draft", "falseLabel": "Published", "pill": true },
+									"_widgetPropsNote": "zaaktype-versioning REQ-ZV-04: a version reads as draft or published in words. Without the labels the cell drew a bare check icon for a draft and a dash for a published version, which no one reads as either."
 								},
 								{
 									"key": "validFrom",
