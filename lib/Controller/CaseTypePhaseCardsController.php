@@ -34,7 +34,6 @@ use OCA\Dossiq\Controller\Support\RefusesUnreadableCaseTypes;
 use OCA\Dossiq\Kernel\Contracts\CaseTypePhaseCardsInterface;
 use OCA\Dossiq\Kernel\Contracts\ReadableObjectsInterface;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -49,6 +48,16 @@ use OCP\IRequest;
  */
 class CaseTypePhaseCardsController extends Controller {
 	use RefusesUnreadableCaseTypes;
+
+	/**
+	 * The status of a case type that cannot be found.
+	 */
+	private const NOT_FOUND = 404;
+
+	/**
+	 * The status of steps the register cannot give.
+	 */
+	private const UNAVAILABLE = 503;
 
 	/**
 	 * Constructor.
@@ -84,7 +93,7 @@ class CaseTypePhaseCardsController extends Controller {
 		return $this->guarded(
 			id: $id,
 			read: fn (): ?array => $this->cards->handlingFor(caseTypeId: $id),
-			absent: new JSONResponse(['error' => 'Case type not found'], Http::STATUS_NOT_FOUND),
+			absent: new JSONResponse(['error' => 'Case type not found'], self::NOT_FOUND),
 		);
 	}//end handling()
 
@@ -103,7 +112,7 @@ class CaseTypePhaseCardsController extends Controller {
 		return $this->guarded(
 			id: $id,
 			read: fn (): ?array => $this->cards->reusableStepsFor(caseTypeId: $id),
-			absent: new JSONResponse(['error' => 'The reusable steps could not be read. Try again later.'], Http::STATUS_SERVICE_UNAVAILABLE),
+			absent: new JSONResponse(['error' => 'The reusable steps could not be read. Try again later.'], self::UNAVAILABLE),
 		);
 	}//end reusableSteps()
 
