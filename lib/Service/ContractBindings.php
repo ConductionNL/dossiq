@@ -123,7 +123,6 @@ use OCA\Dossiq\Kernel\Contracts\CasePaymentReaderInterface;
 use OCA\Dossiq\Kernel\Contracts\CasePaymentStateInterface;
 use OCA\Dossiq\Kernel\Contracts\CasePlanGoalsInterface;
 use OCA\Dossiq\Kernel\Contracts\CasePlanInterventionsInterface;
-use OCA\Dossiq\Kernel\Contracts\CasePlanMigrationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\CasePlanProjectionServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\CasePlanReviewInterface;
 use OCA\Dossiq\Kernel\Contracts\CasePriorityServiceInterface;
@@ -519,7 +518,6 @@ use OCA\Dossiq\Service\Board\CaseChangesFeed;
 use OCA\Dossiq\Service\Bulk\BulkJobHandoff;
 use OCA\Dossiq\Service\CaseDefinition\PackageAdminTabs;
 use OCA\Dossiq\Service\CaseDefinition\PackageInstaller;
-use OCA\Dossiq\Service\CasePlanDrain\CasePlanMigrationService;
 use OCA\Dossiq\Service\Cases\ApprovalRequest;
 use OCA\Dossiq\Service\Cases\CaseApprovalRoute;
 use OCA\Dossiq\Service\Cases\CaseNextStatus;
@@ -965,7 +963,6 @@ final class ContractBindings {
 		CasePaymentStateInterface::class => CasePaymentState::class,
 		CasePlanGoalsInterface::class => CasePlanGoals::class,
 		CasePlanInterventionsInterface::class => CasePlanInterventions::class,
-		CasePlanMigrationServiceInterface::class => CasePlanMigrationService::class,
 		CasePlanProjectionServiceInterface::class => CasePlanProjectionService::class,
 		CasePlanReviewInterface::class => CasePlanReview::class,
 		CasePriorityServiceInterface::class => CasePriorityService::class,
