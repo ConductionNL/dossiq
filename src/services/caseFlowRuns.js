@@ -7,7 +7,7 @@
  * OpenRegister's page of one run, whose Steps and Context tabs hold the steps
  * it took and its variables. dossiq keeps no copy of a run.
  *
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-management/spec.md#requirement-an-admin-reads-a-cases-flow-variables-and-run-log-req-crs-27
+ * @spec openspec/specs/case-management/spec.md#requirement-an-admin-reads-a-cases-flow-variables-and-run-log-req-crs-27
  */
 
 import axios from '@nextcloud/axios'
@@ -24,7 +24,7 @@ const RUN_LIMIT = 50
  *
  * @param {string} caseId The case uuid.
  * @return {Promise<object[]>} The run rows.
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-management/spec.md#requirement-an-admin-reads-a-cases-flow-variables-and-run-log-req-crs-27
+ * @spec openspec/specs/case-management/spec.md#requirement-an-admin-reads-a-cases-flow-variables-and-run-log-req-crs-27
  */
 export async function readCaseFlowRuns(caseId) {
 	const answers = await Promise.all(
@@ -41,7 +41,7 @@ export async function readCaseFlowRuns(caseId) {
  *
  * @param {object} run A run row.
  * @return {string} The address of the run page.
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-management/spec.md#requirement-an-admin-reads-a-cases-flow-variables-and-run-log-req-crs-27
+ * @spec openspec/specs/case-management/spec.md#requirement-an-admin-reads-a-cases-flow-variables-and-run-log-req-crs-27
  */
 export function flowRunPageUrl(run) {
 	return generateUrl(`/apps/openregister/flow-runs/${encodeURIComponent(String(run.uuid))}`)

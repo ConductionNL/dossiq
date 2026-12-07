@@ -311,7 +311,7 @@ export default {
 		 * installed or does not answer, so the library alone stays.
 		 *
 		 * @return {Promise<Array>} Filinq's rows.
-		 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/generate-fills-per-template/spec.md
+		 * @spec openspec/specs/generate-fills-per-template/spec.md
 		 */
 		async fetchFilinqTemplates() {
 			try {

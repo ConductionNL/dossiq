@@ -54,7 +54,7 @@ const SHARE_TYPE_GROUP = 1
  *
  * @param {string} term What was typed.
  * @return {Promise<Array<{id: string, label: string}>>} The groups.
- * @spec openspec/changes/capability-rows-say-the-whole-capability/tasks.md
+ * @spec openspec/changes/archive/2026-12-07-capability-rows-say-the-whole-capability/tasks.md
  */
 export async function searchGroups(term) {
 	const search = String(term ?? '').trim()

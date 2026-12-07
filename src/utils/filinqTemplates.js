@@ -12,7 +12,7 @@
  * (CaseDocumentGenerationService::FILINQ_TEMPLATE).
  *
  * @module utils/filinqTemplates
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/generate-fills-per-template/spec.md
+ * @spec openspec/specs/generate-fills-per-template/spec.md
  */
 
 /** The prefix that tells a Filinq template's choice from a library one. */
@@ -25,7 +25,7 @@ export const CASE_HOST = Object.freeze({ register: 'dossiq', schema: 'case' })
  * The URL that lists Filinq's templates for a case.
  *
  * @return {string} The path, for generateUrl.
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/generate-fills-per-template/spec.md
+ * @spec openspec/specs/generate-fills-per-template/spec.md
  */
 export function filinqTemplatesPath() {
 	return `/apps/filinq/api/templates/for-object?register=${CASE_HOST.register}&schema=${CASE_HOST.schema}`
@@ -36,7 +36,7 @@ export function filinqTemplatesPath() {
  *
  * @param {Array<{id?: string, name?: string, description?: string}>} rows Filinq's answer.
  * @return {Array<{value: string, label: string, description: string}>} The options.
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/generate-fills-per-template/spec.md
+ * @spec openspec/specs/generate-fills-per-template/spec.md
  */
 export function filinqTemplateOptions(rows) {
 	if (!Array.isArray(rows)) {

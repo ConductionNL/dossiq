@@ -6,7 +6,7 @@
  * (REQ-CRS-14). The roles and their acts come from the `roleActs` initial
  * state (lib/Service/Access/RoleActs.php); this file words them.
  *
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-access-control/spec.md#requirement-each-application-role-states-what-its-members-may-do-req-crs-14
+ * @spec openspec/specs/case-access-control/spec.md#requirement-each-application-role-states-what-its-members-may-do-req-crs-14
  */
 
 /**
@@ -15,7 +15,7 @@
  *
  * @param {(app: string, text: string) => string} t The app's translate.
  * @return {Record<string, string>} Act => its description.
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-access-control/spec.md#requirement-each-application-role-states-what-its-members-may-do-req-crs-14
+ * @spec openspec/specs/case-access-control/spec.md#requirement-each-application-role-states-what-its-members-may-do-req-crs-14
  */
 export function roleActLabels(t) {
 	return {
@@ -49,7 +49,7 @@ export function roleActLabels(t) {
  * @param {(app: string, text: string) => string} t The app's translate.
  * @param {Array<{group: string, acts: Array<string>}>} table The `roleActs` initial state.
  * @return {Array<{group: string, acts: Array<string>}>} The rows; an unknown act shows its key.
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-access-control/spec.md#requirement-each-application-role-states-what-its-members-may-do-req-crs-14
+ * @spec openspec/specs/case-access-control/spec.md#requirement-each-application-role-states-what-its-members-may-do-req-crs-14
  */
 export function roleActRows(t, table) {
 	const labels = roleActLabels(t)

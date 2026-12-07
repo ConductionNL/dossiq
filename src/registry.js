@@ -41,7 +41,7 @@
 // (case-type-labels-are-translatable, row 11.13).
 // @spec openspec/specs/case-configuration-i18n/spec.md
 // A KPI against its target, added from the dashboard's presets (row 10.1).
-// @spec openspec/changes/capability-rows-say-the-whole-capability/specs/dashboard/spec.md
+// @spec openspec/specs/dashboard/spec.md
 // The task page's leaves, as detail widgets (task-page-on-the-manifest).
 // Initiator (indiener) selection + display — brp-kvk-register-sets.
 // @spec openspec/specs/initiator-selection/spec.md
@@ -712,7 +712,7 @@ const registry = {
 	},
 
 	// --- Every flow run on the case, each opening OpenRegister's run page (row 2.22, REQ-CRS-27). ---
-	// @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-management/spec.md#requirement-an-admin-reads-a-cases-flow-variables-and-run-log-req-crs-27
+	// @spec openspec/specs/case-management/spec.md#requirement-an-admin-reads-a-cases-flow-variables-and-run-log-req-crs-27
 	CaseFlowRunsDialog: {
 		kind: 'modal',
 		component: CaseFlowRunsDialog,
@@ -770,14 +770,14 @@ const registry = {
 		propsSchema: {},
 		_note: 'CaseDetail Communication tab, the contact moments from pipelinq: files one moment on another case too. Opened from the record list row actions with `caseId` and the moment as `row`; pipelinq records who filed it and when, and its refusal is shown in the dialog. Asks the page to refresh on success, so the list reads again.',
 	},
-	// @spec openspec/changes/capability-rows-say-the-whole-capability/specs/party-pages/spec.md#requirement-the-contact-page-lists-the-contacts-documents-and-communication-req-crs-04
+	// @spec openspec/specs/party-pages/spec.md#requirement-the-contact-page-lists-the-contacts-documents-and-communication-req-crs-04
 	ContactMomentDetailDialog: {
 		kind: 'modal',
 		component: ContactMomentDetailDialog,
 		propsSchema: {},
 		_note: 'The contact and organisation pages\' Contact moments panels: opens the moment a row names, read-only. Opened by the open-moment row action with the moment as `row`. No contact-moment page exists, and a modal over the list keeps the agent on the contact. A field the reader may not see arrives empty from OpenRegister and is left out rather than shown blank.',
 	},
-	// @spec openspec/changes/capability-rows-say-the-whole-capability/tasks.md
+	// @spec openspec/changes/archive/2026-12-07-capability-rows-say-the-whole-capability/tasks.md
 	TaskAssignDialog: {
 		kind: 'modal',
 		component: TaskAssignDialog,
@@ -1367,7 +1367,7 @@ const registry = {
 		handler: openCaseOfDocument,
 		_note: "The contact and organisation Documents panels' open-case row action. A function because the row is a `dispatch` and the destination is its CASE: `rowRoute` pushes the row's own id, which would navigate to a case page for a uuid no case has, and that looks exactly like a deleted case rather than like a bug.",
 	},
-	// @spec openspec/changes/capability-rows-say-the-whole-capability/specs/party-pages/spec.md#requirement-the-contact-page-lists-the-contacts-documents-and-communication-req-crs-04
+	// @spec openspec/specs/party-pages/spec.md#requirement-the-contact-page-lists-the-contacts-documents-and-communication-req-crs-04
 	openDocumentOfDispatch: {
 		kind: 'handler',
 		handler: openDocumentOfDispatch,

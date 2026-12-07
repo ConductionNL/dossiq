@@ -49,7 +49,7 @@ class EmailTemplateService implements EmailTemplateServiceInterface {
 	/**
 	 * The template id the case E-mail tab sends for an empty draft.
 	 *
-	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-email-integration/spec.md
+	 * @spec openspec/specs/case-email-integration/spec.md
 	 */
 	public const BLANK_TEMPLATE_ID = 'blank';
 

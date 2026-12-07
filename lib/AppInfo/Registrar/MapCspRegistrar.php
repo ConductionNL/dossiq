@@ -98,7 +98,7 @@ class MapCspRegistrar {
 	 *
 	 * @return list<string>
 	 *
-	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/gis-integration/spec.md#requirement-the-map-can-show-layers-from-an-arcgis-service-req-crs-41
+	 * @spec openspec/specs/gis-integration/spec.md#requirement-the-map-can-show-layers-from-an-arcgis-service-req-crs-41
 	 */
 	private function layerHosts($server): array {
 		try {

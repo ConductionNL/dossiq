@@ -7,7 +7,7 @@
  * sharing tab (REQ-CRS-43): the grants OpenRegister lists, the grant the form
  * posts, the withdraw call, and what the owner-only refusal shows.
  *
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-access-control/spec.md
+ * @spec openspec/specs/case-access-control/spec.md
  */
 
 import { flushPromises, mount } from '@vue/test-utils'

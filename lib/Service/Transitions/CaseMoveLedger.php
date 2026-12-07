@@ -252,7 +252,7 @@ class CaseMoveLedger {
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#1-ask-decidiq
-	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/ai-assistance/spec.md#requirement-the-assistant-carries-out-a-case-action-after-the-handler-confirms-it-req-crs-24
+	 * @spec openspec/specs/ai-assistance/spec.md#requirement-the-assistant-carries-out-a-case-action-after-the-handler-confirms-it-req-crs-24
 	 */
 	public function record(string $caseId, array $move): array {
 		// The move is committed: the mandate uses its guards confirmed are uses now (mandate-matrix-asks-decidiq 1.2).

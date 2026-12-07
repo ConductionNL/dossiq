@@ -516,7 +516,7 @@ test.describe('Case objects', () => {
 		)
 	})
 
-	// @e2e openspec/changes/capability-rows-say-the-whole-capability/specs/admin-settings/spec.md#a-new-object-type-is-offered-on-the-case
+	// @e2e openspec/specs/admin-settings/spec.md#a-new-object-type-is-offered-on-the-case
 	test('an object type an administrator made is offered on the case, and a record schema is not', async ({
 		page,
 	}) => {

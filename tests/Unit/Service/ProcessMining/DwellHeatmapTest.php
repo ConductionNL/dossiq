@@ -29,7 +29,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Dossiq\Service\ProcessMining\DwellHeatmap
  *
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/process-mining-bottlenecks/spec.md
+ * @spec openspec/specs/process-mining-bottlenecks/spec.md
  */
 class DwellHeatmapTest extends TestCase {
 

@@ -1106,7 +1106,7 @@ export default {
 		 * The roles card's rows: each provisioned group with its acts in words.
 		 *
 		 * @return {Array<{group: string, acts: Array<string>}>} The rows.
-		 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-access-control/spec.md#requirement-each-application-role-states-what-its-members-may-do-req-crs-14
+		 * @spec openspec/specs/case-access-control/spec.md#requirement-each-application-role-states-what-its-members-may-do-req-crs-14
 		 */
 		roleActRows() {
 			return roleActRows(this.t, this.roleActs)
@@ -1436,7 +1436,7 @@ export default {
 		 * The administrator's own text per notification kind (REQ-CRS-13).
 		 *
 		 * @return {Array<object>} The fields.
-		 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-notification-req-crs-13
+		 * @spec openspec/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-notification-req-crs-13
 		 */
 		notificationTextFields() {
 			return notificationTextFields(this.t.bind(this))
@@ -1590,7 +1590,7 @@ export default {
 		 *
 		 * @return {object} The widget content.
 		 * @spec openspec/specs/admin-settings/spec.md
-		 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/termijnbewaking-schemas/spec.md
+		 * @spec openspec/specs/termijnbewaking-schemas/spec.md
 		 */
 		workingCalendarContent() {
 			return {

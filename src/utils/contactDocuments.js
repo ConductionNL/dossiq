@@ -85,7 +85,7 @@ export function openCaseOfDocument(...args) {
  *
  * @param {object} row One `dispatch` row.
  * @return {string} The address, or the empty string.
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/party-pages/spec.md#requirement-the-contact-page-lists-the-contacts-documents-and-communication-req-crs-04
+ * @spec openspec/specs/party-pages/spec.md#requirement-the-contact-page-lists-the-contacts-documents-and-communication-req-crs-04
  */
 export function documentUrlOfDispatch(row) {
 	const doc = row && row.document
@@ -113,7 +113,7 @@ export function documentUrlOfDispatch(row) {
  * @param {...object} args The dispatch arguments, read as `openCaseOfDocument`
  *   reads them.
  * @return {void}
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/party-pages/spec.md#requirement-the-contact-page-lists-the-contacts-documents-and-communication-req-crs-04
+ * @spec openspec/specs/party-pages/spec.md#requirement-the-contact-page-lists-the-contacts-documents-and-communication-req-crs-04
  */
 export function openDocumentOfDispatch(...args) {
 	let row = null
