@@ -61,6 +61,24 @@ describe('the Statuses tab against DqCaseTypeStatuses', () => {
 		expect(widget('case-type-statuses-editor').content.formIncludeFields).toEqual(expect.arrayContaining(['order', 'role', 'waitingOn']))
 	})
 
+	it('names a role type in bold text and its generic role as a plain word', () => {
+		const roles = widget('case-type-roles').content
+		expect(roles.rowTitle).toBe('strong')
+		expect(roles.rowRoute).toBe('RoleTypeDetail')
+		const generic = roles.columns.find((c) => c.key === 'genericRole')
+		expect(generic.widget).toBe('label')
+		expect(['initiator', 'co_initiator', 'handler', 'advisor', 'decision_maker', 'coordinator', 'stakeholder', 'contact', 'gemachtigde']
+			.map((v) => dutch(generic.enumLabels[v])))
+			.toEqual(['Initiator', 'Mede-initiator', 'Behandelaar', 'Adviseur', 'Besluitvormer', 'Coördinator', 'Belanghebbende', 'Contact', 'Gemachtigde'])
+	})
+
+	it('labels every generic role the role type schema allows', async () => {
+		const register = (await import('../../lib/Settings/dossiq_register.json')).default
+		const schemas = register.components?.schemas || register.schemas
+		const allowed = schemas.roleType.properties.genericRole.enum
+		expect(Object.keys(widget('case-type-roles').content.columns.find((c) => c.key === 'genericRole').enumLabels).sort()).toEqual([...allowed].sort())
+	})
+
 	it('reads a result\'s retention period in words', () => {
 		const period = widget('case-type-results').content.columns.find((c) => c.key === 'archivalPeriod')
 		expect(period.formatter).toBe('isoDuration')
