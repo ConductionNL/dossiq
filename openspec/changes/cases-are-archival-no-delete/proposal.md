@@ -27,9 +27,8 @@ something that cannot fill.
   entry (`CasesDeletedMenu`) are removed from the manifest and both menu
   layouts. The UI offers withdraw and close in the case's lifecycle menu
   instead; there is no delete gesture on a case anywhere.
-- The recovery window is dropped from the spec: REQ-CRW-01 is removed and
-  REQ-CRW-02 is narrowed to what remains true for cases soft-deleted before
-  this change.
+- The recovery window is dropped from the spec: REQ-CRW-01 and REQ-CRW-02
+  are removed.
 - `deleted-cases-read-the-case-table` (the deleted lens reading the case
   table) and the tasks of `case-recycle-window` are superseded by this change.
 
@@ -41,6 +40,8 @@ something that cannot fill.
 - The archival destruction list (vernietigingslijst) and its approval keep
   working; that is the one lawful way a case leaves.
 - The restore and destroy endpoints of `CaseRecycleController` stay for cases
-  soft-deleted before this change. They are reachable by API only and are
-  removed in a later change once no instance holds such rows.
+  soft-deleted before this change, reachable by API only, until no instance
+  holds such rows. Task 4.1 measured that (7 Dec 2026, none) and removed them
+  with the deleted lens endpoint; REQ-CRW-02 is then removed rather than
+  narrowed.
 - The two retention clocks (REQ-CRW-03) are unchanged.
