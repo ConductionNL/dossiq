@@ -71,7 +71,7 @@ Lane order, waits and file coordination: hydra `openspec/changes/procedures-are-
        `approved-mandate` and `received-confirmation` stay as the beschikking kind's extra edges.
     2. **Grant** (`Grant/GrantDecisionService`) has no approval step and stores `status` draft/granted/withdrawn on
        `subsidieBeschikking`, not `currentStatus`. Moving it adds an approval step the grant board DqGrant does not
-       draw and migrates stored grant decisions, so it follows the board answer of question Q1 (screens.md).
+       draw and migrates stored grant decisions, so it follows the board answer of question Q1 (design.md, Screens).
     3. **Bezwaar** (`Objection/DecisionService`) is T10's order (R7), after this.
     4. **Woo** (`DisclosureDecisionService`) is T11 (R8), last.
 - [ ] **T09** R6 one term capability and notice templates
