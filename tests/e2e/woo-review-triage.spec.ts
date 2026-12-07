@@ -53,6 +53,7 @@ import {
 	cleanupRunObjects,
 	createObject,
 	FIXTURE_SCHEMAS,
+	FLOW_TASKS_BASE,
 	getRequestToken,
 	listObjects,
 	objectId,
@@ -326,6 +327,27 @@ test.describe('Triage, batches, pages seen and the decision, on the Woo case pag
 		}
 		for (const [schema, id] of serverMade) {
 			await tryDeleteObject(api, token, schema, id)
+		}
+		// A review batch hands its reviewer an engine task ("Review the batch
+		// ..."), which is not an OpenRegister object, so nothing above reaches
+		// it and it stayed on the Tasks list after the run. The engine has no
+		// delete: cancel each open task on the run's cases, best effort (a
+		// finished task answers 409).
+		for (const caseId of cases) {
+			const res = await api.get(`${FLOW_TASKS_BASE}?scope=all&objectUuid=${caseId}&limit=200`, {
+				headers: { 'OCS-APIRequest': 'true', Accept: 'application/json' },
+			})
+			const tasks = res.ok() ? (((await res.json())?.results ?? []) as any[]) : []
+			for (const task of tasks) {
+				const uuid = String(task?.uuid ?? task?.id ?? '')
+				if (uuid === '') {
+					continue
+				}
+				await api.post(`${FLOW_TASKS_BASE}/${uuid}/cancel`, {
+					headers: { requesttoken: token, 'OCS-APIRequest': 'true', 'Content-Type': 'application/json' },
+					data: {},
+				}).catch(() => undefined)
+			}
 		}
 		await cleanupRunObjects(api, token, ['documentReview', ...FIXTURE_SCHEMAS])
 		await provisioning.delete(`/ocs/v2.php/cloud/users/${SECOND_REVIEWER}?format=json`)

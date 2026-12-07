@@ -111,7 +111,173 @@
         "weeks": "недель",
         "yesterday": "вчера",
         "zaaktype is required when a scope related to zaken is specified.": "zaaktype обязателен, когда указана область, связанная с zaken.",
-        "Vergadering": "Заседание"
+        "Vergadering": "Заседание",
+        "_%1$s (%n complaint, from %2$s to %n)_::_%1$s (%n complaints, from %2$s to %n)_": [
+            "%1$s (%n жалоба, с %2$s по %n)",
+            "%1$s (%n жалобы, с %2$s по %n)",
+            "%1$s (%n жалоб, с %2$s по %n)"
+        ],
+        "_%n advice request is past the date it was asked for._::_%n advice requests are past the date they were asked for._": [
+            "%n запрос заключения просрочил дату, к которой его запросили.",
+            "%n запроса заключения просрочили дату, к которой их запросили.",
+            "%n запросов заключения просрочили дату, к которой их запросили."
+        ],
+        "_%n as substitute_::_%n as substitute_": [
+            "%n как заместитель",
+            "%n как заместители",
+            "%n как заместители"
+        ],
+        "_%n at %s_::_%n at %s_": [
+            "%n в %s",
+            "%n в %s",
+            "%n в %s"
+        ],
+        "_%n case %s_::_%n cases %s_": [
+            "%n дело %s",
+            "%n дела %s",
+            "%n дел %s"
+        ],
+        "_%n case closed %s_::_%n cases closed %s_": [
+            "%n дело закрыто %s",
+            "%n дела закрыты %s",
+            "%n дел закрыто %s"
+        ],
+        "_%n case per month_::_%n cases per month_": [
+            "%n дело в месяц",
+            "%n дела в месяц",
+            "%n дел в месяц"
+        ],
+        "_%n case, day %1$s of %2$s_::_%n cases, the longest at day %1$s of %2$s_": [
+            "%n дело, день %1$s из %2$s",
+            "%n дела, самое долгое на дне %1$s из %2$s",
+            "%n дел, самое долгое на дне %1$s из %2$s"
+        ],
+        "_%n case, day %s_::_%n cases, the longest at day %s_": [
+            "%n дело, день %s",
+            "%n дела, самое долгое на дне %s",
+            "%n дел, самое долгое на дне %s"
+        ],
+        "_%n category rose by more than half in the %s_::_%n categories rose by more than half in the %s_": [
+            "%n категория выросла более чем наполовину за %s",
+            "%n категории выросли более чем наполовину за %s",
+            "%n категорий выросли более чем наполовину за %s"
+        ],
+        "_%n day late_::_%n days late_": [
+            "%n день просрочки",
+            "%n дня просрочки",
+            "%n дней просрочки"
+        ],
+        "_%n day left_::_%n days left_": [
+            "Остался %n день",
+            "Осталось %n дня",
+            "Осталось %n дней"
+        ],
+        "_%n day remaining_::_%n days remaining_": [
+            "Остался %n день",
+            "Осталось %n дня",
+            "Осталось %n дней"
+        ],
+        "_%n day_::_%n days_": [
+            "%n день",
+            "%n дня",
+            "%n дней"
+        ],
+        "_%n document to review in the batch \"%s\"._::_%n documents to review in the batch \"%s\"._": [
+            "%n документ на проверку в пакете «%s».",
+            "%n документа на проверку в пакете «%s».",
+            "%n документов на проверку в пакете «%s»."
+        ],
+        "_%n inspection_::_%n inspections_": [
+            "%n проверка",
+            "%n проверки",
+            "%n проверок"
+        ],
+        "_%n inspector_::_%n inspectors_": [
+            "%n инспектор",
+            "%n инспектора",
+            "%n инспекторов"
+        ],
+        "_%n month_::_%n months_": [
+            "%n месяц",
+            "%n месяца",
+            "%n месяцев"
+        ],
+        "_%n object_::_%n objects_": [
+            "%n объект",
+            "%n объекта",
+            "%n объектов"
+        ],
+        "_%n open case on your name_::_%n open cases on your name_": [
+            "%n открытое дело на ваше имя",
+            "%n открытых дела на ваше имя",
+            "%n открытых дел на ваше имя"
+        ],
+        "_%n open task_::_%n open tasks_": [
+            "%n открытая задача",
+            "%n открытые задачи",
+            "%n открытых задач"
+        ],
+        "_%n property_::_%n properties_": [
+            "%n свойство",
+            "%n свойства",
+            "%n свойств"
+        ],
+        "_%n report in this group_::_%n reports in this group_": [
+            "%n отчёт в этой группе",
+            "%n отчёта в этой группе",
+            "%n отчётов в этой группе"
+        ],
+        "_%n user %s_::_%n users %s_": [
+            "%n пользователь %s",
+            "%n пользователя %s",
+            "%n пользователей %s"
+        ],
+        "_%n user_::_%n users_": [
+            "%n пользователь",
+            "%n пользователя",
+            "%n пользователей"
+        ],
+        "_%n week_::_%n weeks_": [
+            "%n неделя",
+            "%n недели",
+            "%n недель"
+        ],
+        "_%n year_::_%n years_": [
+            "%n год",
+            "%n года",
+            "%n лет"
+        ],
+        "_%s, %n day overdue_::_%s, %n days overdue_": [
+            "%s, %n день просрочки",
+            "%s, %n дня просрочки",
+            "%s, %n дней просрочки"
+        ],
+        "_%s, deadline in %n day_::_%s, deadline in %n days_": [
+            "%s, срок через %n день",
+            "%s, срок через %n дня",
+            "%s, срок через %n дней"
+        ],
+        "_Annual supervision plan: %n inspection across %s_::_Annual supervision plan: %n inspections across %s_": [
+            "Годовой план надзора: %n проверка по %s",
+            "Годовой план надзора: %n проверки по %s",
+            "Годовой план надзора: %n проверок по %s"
+        ],
+        "_Link to %n document_::_Link to %n documents_": [
+            "Ссылка на %n документ",
+            "Ссылка на %n документа",
+            "Ссылка на %n документов"
+        ],
+        "_Recall sample of %n document_::_Recall sample of %n documents_": [
+            "Контрольная выборка из %n документа",
+            "Контрольная выборка из %n документов",
+            "Контрольная выборка из %n документов"
+        ],
+        "_This case type names a change nobody recognises as a reason to mark a case unread: %s. Nothing watches it, so the case type behaves as if it had named nothing._::_This case type names %n changes nobody recognises as a reason to mark a case unread: %s. Nothing watches them, so the case type behaves as if it had named nothing._": [
+            "Этот тип дела указывает изменение, которое никто не признаёт причиной пометить дело непрочитанным: %s. Его ничто не отслеживает, поэтому тип дела ведёт себя так, будто ничего не указал.",
+            "Этот тип дела указывает %n изменения, которые никто не признаёт причиной пометить дело непрочитанным: %s. Их ничто не отслеживает, поэтому тип дела ведёт себя так, будто ничего не указал.",
+            "Этот тип дела указывает %n изменений, которые никто не признаёт причиной пометить дело непрочитанным: %s. Их ничто не отслеживает, поэтому тип дела ведёт себя так, будто ничего не указал."
+        ]
     },
-    "plurals": ""
+    "plurals": "",
+    "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 }
