@@ -1,0 +1,20 @@
+# Tasks: mandate-matrix-asks-decidiq
+
+## 1. Ask decidiq
+
+- [x] 1.1 A `DecidiqMandates` adapter (container lookup under FleetAppId, cents to euro at the seam, fail closed without decidiq) for `check`, `heldBy`, `holdersOf` and `record`, with unit tests on a fake decidiq.
+- [ ] 1.2 `DelegatedAuthorityGuard` records each authorised use through `record()`; the case's mandate audit trail reads `AuthorityUseLog::usesOf(caseId)`.
+- [ ] 1.3 `DecisionDocument/MandaatVerifier` asks `check()` with the beschikking's amount; the `mandaat-regeling` level walk goes.
+- [ ] 1.4 `CaseType/RoleMandateCeilings` and the applicable-mandates read use `heldBy()`.
+- [ ] 1.5 Escalation opens an OpenRegister user task with `holdersOf()` as candidates (design.md section 3).
+
+## 2. Move the rows
+
+- [ ] 2.1 `occ dossiq:mandates:copy-to-decidiq [--dry-run]`, idempotent on `migratedFromObject` (design.md section 2; waits on the holder question).
+
+## 3. Retire the local matrix (after 2.1 reports zero on the reference instances)
+
+- [ ] 3.1 Delete `MandaatCheckService`, `MandaatEscalatieService`, `MandaatGebruikService`, `MandaatImportService`, `Mandaat/MandaatCsvParser`, `Mandaat/MandaatRepository`, `Mandaat/MandaatRegistryService`, `MandateCheck`, `MandateApproval`, `MandateImportTally`, their interfaces and `ContractBindings` rows, `MandaatMatrixController`, `MandaatRegistryController` and the `/api/mandate/*` routes.
+- [ ] 3.2 Remove `DelegationImportPanel`, `RoleAssignmentsTable`, `DelegationMatrixTab`; the settings page links to decidiq's delegations index.
+- [ ] 3.3 Deactivate the five schemas (rows stay readable) and retire the stored keys `mandaat_decidesk_connection`, `mandaat_default_extension_days`, `mandaat_auto_finalize_approved`.
+- [ ] 3.4 Tick `procedures-are-configuration-dossiq` T12.
