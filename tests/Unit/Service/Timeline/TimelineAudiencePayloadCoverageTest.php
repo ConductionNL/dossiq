@@ -63,7 +63,7 @@ class TimelineAudiencePayloadCoverageTest extends TestCase {
 	public function testNoGroupsReturnsThePayloadUnchanged(): void {
 		$payload = new TimelineAudiencePayload(entryClass: 'OCA\\Nowhere\\Missing');
 
-		$this->assertSame(['a' => 1], $payload->withGroups(data: ['a' => 1], groups: []));
+		$this->assertSame(expected: ['a' => 1], actual: $payload->withGroups(data: ['a' => 1], groups: []));
 	}//end testNoGroupsReturnsThePayloadUnchanged()
 
 	/**
@@ -74,7 +74,7 @@ class TimelineAudiencePayloadCoverageTest extends TestCase {
 	public function testMissingEntryClassRefusesGroups(): void {
 		$payload = new TimelineAudiencePayload(entryClass: 'OCA\\Nowhere\\Missing');
 
-		$this->assertNull($payload->withGroups(data: ['a' => 1], groups: ['g']));
+		$this->assertNull(actual: $payload->withGroups(data: ['a' => 1], groups: ['g']));
 	}//end testMissingEntryClassRefusesGroups()
 
 	/**
@@ -85,7 +85,7 @@ class TimelineAudiencePayloadCoverageTest extends TestCase {
 	public function testEntryWithoutAudienceRefusesGroups(): void {
 		$payload = new TimelineAudiencePayload(entryClass: AudienceLessEntryStub::class);
 
-		$this->assertNull($payload->withGroups(data: ['a' => 1], groups: ['g']));
+		$this->assertNull(actual: $payload->withGroups(data: ['a' => 1], groups: ['g']));
 	}//end testEntryWithoutAudienceRefusesGroups()
 
 	/**
@@ -97,8 +97,8 @@ class TimelineAudiencePayloadCoverageTest extends TestCase {
 		$payload = new TimelineAudiencePayload(entryClass: AudienceKeepingEntryStub::class);
 
 		$this->assertSame(
-			['a' => 1, 'audienceGroups' => ['admin', 'staff']],
-			$payload->withGroups(data: ['a' => 1], groups: [3 => 'admin', 7 => 'staff'])
+			expected: ['a' => 1, 'audienceGroups' => ['admin', 'staff']],
+			actual: $payload->withGroups(data: ['a' => 1], groups: [3 => 'admin', 7 => 'staff'])
 		);
 	}//end testGroupsAreAddedReindexed()
 }//end class
