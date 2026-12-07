@@ -294,15 +294,18 @@ final class ConsultationControllerActionsTest extends TestCase {
 	 * @spec openspec/specs/consultation-management/spec.md
 	 */
 	public function testALifecycleRefusalIsAConflict(): void {
-		$this->signIn('bert');
+		$this->signIn(uid: 'bert');
 		$this->body = (string)json_encode(['advice' => 'positive']);
 		$this->consultationService->method('submitResponse')->willThrowException(
 			new HookStoppedException('No transition allows moving "status" from "open" to "advice_uitgebracht"', ['error' => 'lifecycle'])
 		);
 
 		$refused = $this->controller()->submitResponse(id: 'c-1');
-		self::assertSame(Http::STATUS_CONFLICT, $refused->getStatus());
-		self::assertSame(['error' => 'No transition allows moving "status" from "open" to "advice_uitgebracht"'], $refused->getData());
+		self::assertSame(expected: Http::STATUS_CONFLICT, actual: $refused->getStatus());
+		self::assertSame(
+			expected: ['error' => 'No transition allows moving "status" from "open" to "advice_uitgebracht"'],
+			actual: $refused->getData()
+		);
 	}//end testALifecycleRefusalIsAConflict()
 
 	/**

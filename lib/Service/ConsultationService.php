@@ -379,7 +379,13 @@ class ConsultationService implements ConsultationServiceInterface {
 		// OpenRegister's lifecycle check passes and the trail shows them.
 		$stored = $this->getConsultation(consultationId: $consultationId);
 		foreach ($this->rules->stepsBeforeAnswer(current: (string)($stored['status'] ?? '')) as $step) {
-			$this->patchObjectAsArray(objectService: $objectService, register: $register, schema: $schema, id: (string)$consultationId, changes: ['status' => $step]);
+			$this->patchObjectAsArray(
+				objectService: $objectService,
+				register: $register,
+				schema: $schema,
+				id: (string)$consultationId,
+				changes: ['status' => $step]
+			);
 		}
 
 		$this->patchObjectAsArray(objectService: $objectService, register: $register, schema: $schema, id: (string)$consultationId, changes: $updateData);
