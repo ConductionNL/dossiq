@@ -47,14 +47,16 @@
 							<div class="resident-notice-texts__editor" :data-testid="`dossiq-notice-text-editor-${notice.key}`">
 								<NcTextField v-model="draft.subject" :label="t('dossiq', 'Subject')" />
 								<label class="resident-notice-texts__label" :for="`dossiq-notice-body-${notice.key}`">{{ t('dossiq', 'Text') }}</label>
-								<textarea :id="`dossiq-notice-body-${notice.key}`"
+								<textarea
+:id="`dossiq-notice-body-${notice.key}`"
 									ref="body"
 									v-model="draft.body"
 									class="resident-notice-texts__body"
 									rows="8" />
 								<div class="resident-notice-texts__keys">
 									<span>{{ t('dossiq', 'Insert') }}</span>
-									<NcButton v-for="key in notice.placeholders"
+									<NcButton
+v-for="key in notice.placeholders"
 										:key="key"
 										variant="secondary"
 										size="small"
@@ -141,7 +143,7 @@ export default {
 			this.error = ''
 			try {
 				this.notices = await listNoticeTexts()
-			} catch (e) {
+			} catch {
 				this.error = t('dossiq', 'The notice texts could not be read.')
 			} finally {
 				this.loading = false
@@ -288,7 +290,7 @@ export default {
 		/**
 		 * Run a save or restore, take the answer into the list and close the editor.
 		 *
-		 * @param {Function} call The request.
+		 * @param {() => Promise<object>} call The request.
 		 * @param {string} done The message when it worked.
 		 * @return {Promise<void>}
 		 */
@@ -316,7 +318,7 @@ export default {
 		async showPreview(notice) {
 			try {
 				this.preview = await previewNoticeText(notice.key, this.draft, this.caseNumber)
-			} catch (e) {
+			} catch {
 				showError(t('dossiq', 'The preview could not be made.'))
 			}
 		},

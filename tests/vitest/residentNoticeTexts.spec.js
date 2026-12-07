@@ -34,17 +34,26 @@ vi.mock('@nextcloud/vue', () => {
 
 const { default: ResidentNoticeTexts } = await import('../../src/views/settings/components/ResidentNoticeTexts.vue')
 
-const notice = (key, extra = {}) => ({
-	key,
-	subject: `Subject ${key}`,
-	body: `Beste aanvrager,\n\nFirst line of ${key}.`,
-	standardSubject: `Subject ${key}`,
-	standardBody: `Beste aanvrager,\n\nFirst line of ${key}.`,
-	customised: false,
-	placeholders: ['reference', 'status'],
-	channels: ['portal', 'email'],
-	...extra,
-})
+/**
+ * One notice as the API answers it.
+ *
+ * @param {string} key The notice.
+ * @param {object} extra Fields to override.
+ * @return {object} The notice.
+ */
+function notice(key, extra = {}) {
+	return {
+		key,
+		subject: `Subject ${key}`,
+		body: `Beste aanvrager,\n\nFirst line of ${key}.`,
+		standardSubject: `Subject ${key}`,
+		standardBody: `Beste aanvrager,\n\nFirst line of ${key}.`,
+		customised: false,
+		placeholders: ['reference', 'status'],
+		channels: ['portal', 'email'],
+		...extra,
+	}
+}
 const notices = [notice('ontvangstbevestiging'), notice('status-changed'), notice('hersteltermijn-reminder'), notice('decision-made')]
 
 /**
