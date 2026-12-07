@@ -12866,7 +12866,7 @@
 					{
 						"action": "export",
 						"label": "Export for the AP",
-						"icon": "TrayArrowDown"
+						"icon": "Download"
 					},
 					{
 						"action": "add",
