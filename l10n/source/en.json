@@ -238,6 +238,10 @@
             "%n draft",
             "%n drafts"
         ],
+        "_%n field mapped_::_%n fields mapped_": [
+            "%n field mapped",
+            "%n fields mapped"
+        ],
         "_%n inspection_::_%n inspections_": [
             "%n inspection",
             "%n inspections"
@@ -4583,6 +4587,8 @@
         "Former reference": "Former reference",
         "Former references": "Former references",
         "Forms and receipt": "Forms and receipt",
+        "Forms of other apps that make a case of this type, and whether their mapping still fits": "Forms of other apps that make a case of this type, and whether their mapping still fits",
+        "Forms that open this case type": "Forms that open this case type",
         "Formula: {title}": "Formula: {title}",
         "Forward": "Forward",
         "Forward (doorstuur)": "Forward (doorstuur)",
@@ -6115,6 +6121,7 @@
         "Map with case locations": "Map with case locations",
         "Map with case locations (read-only)": "Map with case locations (read-only)",
         "Mapped Status Type": "Mapped Status Type",
+        "Mapping fits": "Mapping fits",
         "Mapping ID": "Mapping ID",
         "Mapping saved successfully": "Mapping saved successfully",
         "March": "March",
@@ -6806,6 +6813,7 @@
         "No flows are running": "No flows are running",
         "No flows have run yet": "No flows have run yet",
         "No form bound": "No form bound",
+        "No form of another app opens this case type": "No form of another app opens this case type",
         "no goals yet: what does the requester want to change?": "no goals yet: what does the requester want to change?",
         "No grant decisions yet": "No grant decisions yet",
         "No ground cited yet": "No ground cited yet",
@@ -8356,6 +8364,7 @@
         "Publishing a file on this case is refused, because of {party}.": "Publishing a file on this case is refused, because of {party}.",
         "Publishing comes after this. Once the decision is recorded the publication is ready, and Publish (Woo) under More sends the public and partly public documents to the reading room. What is not public never goes along.": "Publishing comes after this. Once the decision is recorded the publication is ready, and Publish (Woo) under More sends the public and partly public documents to the reading room. What is not public never goes along.",
         "Publishing comes afterwards": "Publishing comes afterwards",
+        "Publishing is refused for a form whose owning app says refuse; otherwise the case type is saved, the form is unpublished and its author is told.": "Publishing is refused for a form whose owning app says refuse; otherwise the case type is saved, the form is unpublished and its author is told.",
         "Publishing waits until every required page has been seen.": "Publishing waits until every required page has been seen.",
         "Publishing …": "Publishing …",
         "Purple": "Purple",
@@ -14793,6 +14802,7 @@
         "{period}, until {date}": "{period}, until {date}",
         "{present}/{total} complete": "{present}/{total} complete",
         "{price} per {unit}": "{price} per {unit}",
+        "{problem}": "{problem}",
         "{profile}: {objects}, {frequency}": "{profile}: {objects}, {frequency}",
         "{progress.progress} percent done, entered by hand.": "{progress.progress} percent done, entered by hand.",
         "{progress.progress} percent done, measured by the closed tasks of the programme.": "{progress.progress} percent done, measured by the closed tasks of the programme.",

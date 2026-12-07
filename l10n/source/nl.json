@@ -238,6 +238,10 @@
             "%n concept",
             "%n concept"
         ],
+        "_%n field mapped_::_%n fields mapped_": [
+            "%n veld gekoppeld",
+            "%n velden gekoppeld"
+        ],
         "_%n inspection_::_%n inspections_": [
             "%n inspectie",
             "%n inspecties"
@@ -4583,6 +4587,8 @@
         "Former reference": "Eerder kenmerk",
         "Former references": "Eerdere kenmerken",
         "Forms and receipt": "Formulieren en ontvangst",
+        "Forms of other apps that make a case of this type, and whether their mapping still fits": "Formulieren van andere apps die een zaak van dit type maken, en of hun koppeling nog klopt",
+        "Forms that open this case type": "Formulieren die dit zaaktype openen",
         "Formula: {title}": "Formule: {title}",
         "Forward": "Doorsturen",
         "Forward (doorstuur)": "Doorsturen (doorstuur)",
@@ -6115,6 +6121,7 @@
         "Map with case locations": "Kaart met zaaklocaties",
         "Map with case locations (read-only)": "Kaart met zaaklocaties (alleen-lezen)",
         "Mapped Status Type": "Gekoppeld statustype",
+        "Mapping fits": "Koppeling klopt",
         "Mapping ID": "Koppeling-ID",
         "Mapping saved successfully": "Toewijzing succesvol opgeslagen",
         "March": "maart",
@@ -6806,6 +6813,7 @@
         "No flows are running": "Er loopt op dit moment geen flow",
         "No flows have run yet": "Er is nog geen flow uitgevoerd",
         "No form bound": "Geen formulier gekoppeld",
+        "No form of another app opens this case type": "Geen formulier van een andere app opent dit zaaktype",
         "no goals yet: what does the requester want to change?": "nog geen doelen: wat wil de verzoeker dat er verandert?",
         "No grant decisions yet": "Nog geen beschikkingen",
         "No ground cited yet": "Nog geen grond aangevoerd",
@@ -8356,6 +8364,7 @@
         "Publishing a file on this case is refused, because of {party}.": "Een bestand publiceren bij deze zaak wordt geweigerd, vanwege {party}.",
         "Publishing comes after this. Once the decision is recorded the publication is ready, and Publish (Woo) under More sends the public and partly public documents to the reading room. What is not public never goes along.": "Publiceren doet u daarna. Na het vastleggen staat de publicatie klaar. Met Publiceren (Woo) in Meer gaan de openbare en deels openbare documenten naar de leeskamer. Wat niet openbaar is, gaat nooit mee.",
         "Publishing comes afterwards": "Publiceren doet u daarna",
+        "Publishing is refused for a form whose owning app says refuse; otherwise the case type is saved, the form is unpublished and its author is told.": "Publiceren wordt geweigerd voor een formulier waarvan de eigen app weigeren zegt; anders wordt het zaaktype opgeslagen, het formulier teruggetrokken en de maker geïnformeerd.",
         "Publishing waits until every required page has been seen.": "Publiceren wacht tot elke verplichte pagina is gezien.",
         "Publishing …": "Bezig met publiceren …",
         "Purple": "Paars",
@@ -14793,6 +14802,7 @@
         "{period}, until {date}": "{period}, tot {date}",
         "{present}/{total} complete": "{present}/{total} compleet",
         "{price} per {unit}": "{price} per {unit}",
+        "{problem}": "{problem}",
         "{profile}: {objects}, {frequency}": "{profile}: {objects}, {frequency}",
         "{progress.progress} percent done, entered by hand.": "{progress.progress} procent klaar, met de hand ingevuld.",
         "{progress.progress} percent done, measured by the closed tasks of the programme.": "{progress.progress} procent klaar, gemeten aan de afgeronde taken van het programma.",

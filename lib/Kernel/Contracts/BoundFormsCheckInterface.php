@@ -124,4 +124,16 @@ interface BoundFormsCheckInterface {
 	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-publishing-a-case-type-must-re-check-the-forms-bound-to-it
 	 */
 	public function sentenceFor(array $assessment): string;
+
+	/**
+	 * Every form of another app that opens a case of this type, judged or not.
+	 *
+	 * @param array<string, mixed> $caseType The case type.
+	 *
+	 * @return array<int, array{id: string, app: string, title: string, mappedFields: int, findings: array<int, array<string, mixed>>}>
+	 *         The forms, without the form objects.
+	 *
+	 * @spec openspec/changes/case-type-bound-forms/specs/case-types/spec.md
+	 */
+	public function boundForms(array $caseType): array;
 }//end interface

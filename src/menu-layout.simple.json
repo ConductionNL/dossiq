@@ -11076,6 +11076,7 @@
 										"case-type-fields-editor",
 										"case-type-field-rules",
 										"case-type-forms-receipt",
+										"case-type-bound-forms",
 										"case-type-package"
 									],
 									"countFrom": {
@@ -11405,10 +11406,45 @@
 						}
 					},
 					{
+						"id": "case-type-bound-forms",
+						"type": "record-list",
+						"title": "Forms that open this case type",
+						"subtitle": "Forms of other apps that make a case of this type, and whether their mapping still fits",
+						"_note": "DqCaseTypeFields Formulieren en ontvangst (case-type-bound-forms): the bound forms with their mapping state, from GET /api/case-types/{id}/bound-forms over BoundFormsCheck::boundForms, the same forms publishing re-checks. A form whose mapping fits reads how many fields it maps; a broken one reads its first finding and carries the finding's code as its pill, as the board draws required-unmapped.",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/dossiq/api/case-types/@objectId/bound-forms",
+								"responsePath": "items"
+							},
+							"presentation": "rows",
+							"strongTitle": true,
+							"title": "{title}",
+							"meta": "{summary}",
+							"pill": {
+								"cases": [
+									{
+										"when": {
+											"field": "fits",
+											"op": "eq",
+											"value": true
+										},
+										"label": "Mapping fits",
+										"variant": "success"
+									}
+								],
+								"label": "{problem}",
+								"variant": "error"
+							},
+							"limit": 50,
+							"footnote": "Publishing is refused for a form whose owning app says refuse; otherwise the case type is saved, the form is unpublished and its author is told.",
+							"emptyText": "No form of another app opens this case type"
+						}
+					},
+					{
 						"id": "case-type-forms-receipt",
 						"type": "facts",
 						"title": "Forms and receipt",
-						"_note": "DqCaseTypeFields Formulieren en ontvangst: what the case type already declares (intakeFormRef, acknowledgement). The list of bound forms with their mapping state waits for an endpoint over IntakeFormBindingCheck.",
+						"_note": "DqCaseTypeFields Formulieren en ontvangst: what the case type already declares (intakeFormRef, acknowledgement). The bound forms with their mapping state are the next card, case-type-bound-forms.",
 						"content": {
 							"headerPill": { "text": "Checked on publishing", "variant": "info" },
 							"hideEmpty": false,

@@ -17,6 +17,7 @@
         "{consultationDate|datetime}",
         "{participantsLine}",
         "{usage}",
+        "{problem}",
         "#",
         "1 week",
         "{n} conflict",

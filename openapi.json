@@ -4332,6 +4332,51 @@
                 }
             }
         },
+        "/case-types/{id}/bound-forms": {
+            "get": {
+                "operationId": "case-type-phase-cards-bound-forms",
+                "summary": "The forms of other apps that open a case of this type",
+                "description": "The forms of other apps that open a case of this type, each with its owning app, how many fields it maps or its first finding, and whether its mapping still fits the case schema and the case type's intake requirements. The case type is first read with the caller's own rights; one the caller may not read answers 404, the same as a missing one. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "case-type-phase-cards"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The case type id.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
         "/case/{caseId}/abort": {
             "post": {
                 "operationId": "case-acts-abort",
