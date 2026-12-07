@@ -62,9 +62,9 @@ class MunicipalRoleSetCountsTest extends TestCase {
 	 * @return MunicipalRoleSetService The service.
 	 */
 	private function service(StarterStoreHarness $harness, ?IUserManager $users): MunicipalRoleSetService {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createMock(originalClassName: IUser::class);
 		$user->method('getUID')->willReturn('noor');
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createMock(originalClassName: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return new MunicipalRoleSetService(
@@ -77,10 +77,10 @@ class MunicipalRoleSetCountsTest extends TestCase {
 					logger: new NullLogger(),
 				),
 				sets: new ShippedSets(),
+				facts: new RoleSetOfferFacts(users: $users),
 			),
 			session: $session,
 			logger: new NullLogger(),
-			offerFacts: new RoleSetOfferFacts(users: $users),
 		);
 	}//end service()
 
@@ -158,7 +158,7 @@ class MunicipalRoleSetCountsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheAdopterIsNamedByDisplayName(): void {
-		$users = $this->createMock(IUserManager::class);
+		$users = $this->createMock(originalClassName: IUserManager::class);
 		$users->method('getDisplayName')->willReturnMap([['noor', 'Noor Yilmaz']]);
 
 		$harness = new StarterStoreHarness(test: $this);
@@ -171,7 +171,7 @@ class MunicipalRoleSetCountsTest extends TestCase {
 		self::assertSame(expected: 'noor', actual: $offer['adoptedBy']);
 		self::assertSame(expected: 'Noor Yilmaz', actual: $offer['adoptedByName']);
 
-		$nameless = $this->createMock(IUserManager::class);
+		$nameless = $this->createMock(originalClassName: IUserManager::class);
 		$nameless->method('getDisplayName')->willReturn(null);
 		$offer = $this->service(harness: $harness, users: $nameless)->offer();
 		self::assertSame(expected: 'noor', actual: $offer['adoptedByName'] ?? '');
@@ -183,7 +183,7 @@ class MunicipalRoleSetCountsTest extends TestCase {
 	 * @return void
 	 */
 	public function testADormantSetNamesNobody(): void {
-		$users = $this->createMock(IUserManager::class);
+		$users = $this->createMock(originalClassName: IUserManager::class);
 		$users->expects(self::never())->method('getDisplayName');
 
 		$harness = new StarterStoreHarness(test: $this);

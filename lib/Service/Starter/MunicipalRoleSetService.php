@@ -111,12 +111,11 @@ class MunicipalRoleSetService implements MunicipalRoleSetServiceInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param ShippedRoleSources $shippedRoles The starter store, the shipped configuration ledger and the shipped sets.
+	 * @param ShippedRoleSources $shippedRoles The starter store, the shipped configuration ledger, the shipped sets and the card's offer facts.
 	 * @param IUserSession                $session Who is acting.
 	 * @param LoggerInterface             $logger  Logger.
 	 * @param LanguageMapText             $text    Reads a role type name Dutch first, the key it is seeded by.
 	 * @param TranslatedText              $reader  Reads a role type name or description in the reader's language.
-	 * @param RoleSetOfferFacts           $offerFacts Grant counts and the adopter's name for the offer.
 	 */
 	public function __construct(
 		private readonly ShippedRoleSources $shippedRoles,
@@ -124,7 +123,6 @@ class MunicipalRoleSetService implements MunicipalRoleSetServiceInterface {
 		private readonly LoggerInterface $logger,
 		private readonly LanguageMapText $text = new LanguageMapText(),
 		private readonly TranslatedText $reader = new TranslatedText(),
-		private readonly RoleSetOfferFacts $offerFacts = new RoleSetOfferFacts(),
 	) {
 	}//end __construct()
 
@@ -234,7 +232,7 @@ class MunicipalRoleSetService implements MunicipalRoleSetServiceInterface {
 		}
 
 		$adoption = $this->openAdoption();
-		$grants = $this->offerFacts->grantsPerRole(store: $this->shippedRoles->store, roles: $roles);
+		$grants = $this->shippedRoles->facts->grantsPerRole(store: $this->shippedRoles->store, roles: $roles);
 
 		return [
 			'set' => ShippedSets::MUNICIPAL_ROLES,
@@ -242,8 +240,8 @@ class MunicipalRoleSetService implements MunicipalRoleSetServiceInterface {
 			'adopted' => ($adoption !== null),
 			'adoptedBy' => (string)(($adoption['adoptedBy'] ?? '')),
 			'adoptedAt' => (string)(($adoption['adoptedAt'] ?? '')),
-			'adoptedByName' => $this->offerFacts->displayNameOf(uid: (string)(($adoption['adoptedBy'] ?? ''))),
-			'rolesInUse' => $this->offerFacts->namesInUse(roles: $roles, grants: $grants),
+			'adoptedByName' => $this->shippedRoles->facts->displayNameOf(uid: (string)(($adoption['adoptedBy'] ?? ''))),
+			'rolesInUse' => $this->shippedRoles->facts->namesInUse(roles: $roles, grants: $grants),
 			'roles' => array_map(
 				fn (array $role, ?int $count): array => [
 					'id' => $this->shippedRoles->store->idOf(row: $role),
