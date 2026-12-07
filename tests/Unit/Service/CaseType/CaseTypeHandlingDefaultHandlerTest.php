@@ -115,6 +115,7 @@ class CaseTypeHandlingDefaultHandlerTest extends TestCase {
 				'defaultHandler' => 'anna',
 				'automaticMessages' => ['extension', 'doorzending'],
 				'intakeScreen' => 'woo-intake',
+				'teamHandlesUnclaimed' => false,
 			],
 			(new CaseTypeHandling())->block(caseType: $caseType)
 		);
@@ -133,6 +134,7 @@ class CaseTypeHandlingDefaultHandlerTest extends TestCase {
 				'defaultHandler' => '',
 				'automaticMessages' => CaseTypeHandling::MESSAGES,
 				'intakeScreen' => '',
+				'teamHandlesUnclaimed' => false,
 			],
 			(new CaseTypeHandling())->block(caseType: ['intakeDestinations' => ['x', 7]])
 		);

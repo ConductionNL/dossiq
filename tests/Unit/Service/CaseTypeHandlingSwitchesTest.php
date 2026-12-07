@@ -256,6 +256,21 @@ class CaseTypeHandlingSwitchesTest extends TestCase {
 	}//end testTheIntakeScreenFollowsTheCaseType()
 
 	/**
+	 * A handling team handles unclaimed cases only where the case type says so in so many words.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/handling-team-takes-unclaimed-cases/specs/case-access-control/spec.md
+	 */
+	public function testTheTeamHandlesUnclaimedCasesOnlyWhenDeclared(): void {
+		self::assertTrue(condition: $this->handling->teamHandlesUnclaimed(caseType: ['handling' => ['teamHandlesUnclaimed' => true]]));
+		self::assertFalse(condition: $this->handling->teamHandlesUnclaimed(caseType: ['handling' => ['teamHandlesUnclaimed' => 'yes']]));
+		self::assertFalse(condition: $this->handling->teamHandlesUnclaimed(caseType: ['handling' => []]));
+		self::assertFalse(condition: $this->handling->teamHandlesUnclaimed(caseType: []));
+		self::assertSame(expected: [], actual: $this->handling->unreadSwitches(caseType: ['handling' => ['teamHandlesUnclaimed' => true]]));
+	}//end testTheTeamHandlesUnclaimedCasesOnlyWhenDeclared()
+
+	/**
 	 * A switch nothing reads is named, so publication can refuse it.
 	 *
 	 * @return void

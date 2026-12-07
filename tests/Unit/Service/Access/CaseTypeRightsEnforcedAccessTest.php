@@ -585,7 +585,7 @@ class CaseTypeRightsEnforcedAccessTest extends TestCase {
 			message: 'anna is in team-vergunningen, the handling team of ct-permit, whose cases are all unclaimed',
 		);
 		self::assertSame(expected: ['c-1', 'c-2', 'c-3', 'c-4'], actual: $this->admitted(uid: 'anna', action: 'readGrants'));
-		self::assertSame(expected: [], actual: $this->admitted(uid: 'gijs', action: 'handle'), message: 'team-elders handles ct-other, which does not opt in');
+		self::assertSame(expected: [], actual: $this->admitted(uid: 'gijs', action: 'handle'), message: 'ct-other does not opt in');
 		self::assertSame(expected: [], actual: $this->admitted(uid: 'bram', action: 'handle'), message: 'bram is in no handling team');
 		self::assertSame(expected: ['c-5'], actual: $this->admitted(uid: 'dirk', action: 'handle'), message: 'the assignee keeps their case');
 
@@ -593,7 +593,8 @@ class CaseTypeRightsEnforcedAccessTest extends TestCase {
 		$femke = $this->admitted(uid: 'femke', action: 'handle');
 		self::assertNotContains(needle: 'c-5', haystack: $femke, message: 'c-5 is assigned to dirk, so it stays his');
 		self::assertContains(needle: 'c-7', haystack: $femke, message: 'c-7 is an unclaimed ct-other case');
-		self::assertSame(expected: [], actual: array_values(array_intersect($femke, ['c-1', 'c-2', 'c-3', 'c-4'])), message: 'ct-permit is not her team\'s');
+		$permits = ['c-1', 'c-2', 'c-3', 'c-4'];
+		self::assertSame(expected: [], actual: array_values(array_intersect($femke, $permits)), message: 'ct-permit is not her team\'s');
 	}//end testATeamHandlesItsUnclaimedCasesWhereTheTypeSaysSo()
 
 	/**

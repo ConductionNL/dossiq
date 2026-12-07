@@ -60,6 +60,9 @@ class CaseAuthorizationEntriesTest extends TestCase {
 			'group not a string' => [['group' => 7, 'match' => ['caseType' => 'x']], false],
 			'match on another field' => [['group' => 'team-a', 'match' => ['assignee' => '$userId']], false],
 			'match on caseType and more' => [['group' => 'team-a', 'match' => ['caseType' => 'x', 'status' => 'y']], false],
+			'team rule on an unclaimed case' => [['group' => 'team-a', 'match' => ['caseType' => ['$in' => ['t1']], 'assignee' => null]], true],
+			'team rule on an empty assignee' => [['group' => 'team-a', 'match' => ['assignee' => '', 'caseType' => ['$in' => ['t1']]]], true],
+			'caseType and a named assignee' => [['group' => 'team-a', 'match' => ['caseType' => 'x', 'assignee' => '$userId']], false],
 		];
 	}//end teamShapes()
 

@@ -150,4 +150,43 @@ class CaseTeamAccessRulesTest extends TestCase {
 		$this->assertNotSame($before, $after);
 		$this->assertSame(self::SHIPPED, $after);
 	}//end testATeamTakenOffLosesItsRule()
+
+	/**
+	 * A type that switches teamHandlesUnclaimed on gives its teams handle on its unclaimed cases and readGrants.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/handling-team-takes-unclaimed-cases/specs/case-access-control/spec.md
+	 */
+	public function testAnOptedInTypeGivesItsTeamsHandleOnUnclaimedCases(): void {
+		$block = (new CaseTeamAccessRules())->block(
+			shipped: ['handle' => [['group' => 'authenticated', 'match' => ['assignee' => '$userId']]]],
+			caseTypes: [
+				['id' => 'ct-a', 'teams' => ['team-a'], 'teamHandlesUnclaimed' => true],
+				['id' => 'ct-b', 'teams' => ['team-b']],
+			],
+		);
+
+		self::assertSame(
+			expected: [
+				['group' => 'authenticated', 'match' => ['assignee' => '$userId']],
+				['group' => 'team-a', 'match' => ['caseType' => ['$in' => ['ct-a']], 'assignee' => null]],
+				['group' => 'team-a', 'match' => ['caseType' => ['$in' => ['ct-a']], 'assignee' => '']],
+			],
+			actual: $block['handle'],
+		);
+		self::assertSame(expected: [['group' => 'team-a', 'match' => ['caseType' => ['$in' => ['ct-a']]]]], actual: $block['readGrants']);
+	}//end testAnOptedInTypeGivesItsTeamsHandleOnUnclaimedCases()
+
+	/**
+	 * Without the switch the block has no team handle and no team readGrants.
+	 *
+	 * @return void
+	 */
+	public function testWithoutTheSwitchHandleStaysTheAssignees(): void {
+		$block = (new CaseTeamAccessRules())->block(shipped: [], caseTypes: [['id' => 'ct-b', 'teams' => ['team-b']]]);
+
+		self::assertArrayNotHasKey(key: 'handle', array: $block);
+		self::assertArrayNotHasKey(key: 'readGrants', array: $block);
+	}//end testWithoutTheSwitchHandleStaysTheAssignees()
 }//end class
