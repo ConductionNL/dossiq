@@ -205,6 +205,10 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 		// THE TEAM, in words a resident can place. The internal name stays
 		// internal; a team without a public name shows no team at all.
 		'assignedGroupPublicName',
+		// THE HANDLER, by name, only where the handling team opts in
+		// (organisatieRol publishesHandlerName); empty everywhere else, so
+		// the default keeps the handler internal (handler-public-name).
+		'assigneePublicName',
 		// THE ORGANISATION, in words a resident can place, for a portal that
 		// shows cases of more than one organisation (board
 		// rijkshuisstijl/PtOverview: "Dienst Voorbeeldregelingen · DVR-...").

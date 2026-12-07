@@ -32,10 +32,12 @@ namespace OCA\Dossiq\Listener\Registrar;
 
 use OCA\Dossiq\Listener\CaseOpeningDefaultsListener;
 use OCA\Dossiq\Listener\CaseTeamAccessListener;
+use OCA\Dossiq\Listener\HandlerPublicNameListener;
 use OCA\Dossiq\Listener\RequestCaseFactsListener;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
+use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 
 /**
@@ -44,6 +46,11 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
  * @spec openspec/specs/case-types/spec.md
  */
 class CaseFactsListenerRegistrar {
+	/**
+	 * After OpenRegister's calculations (priority 0), so the team's opt-in is read as stored.
+	 */
+	public const HANDLER_NAME_PRIORITY = -130;
+
 
 	/**
 	 * Register the case facts listeners, in the order they run at the same priority.
@@ -65,6 +72,17 @@ class CaseFactsListenerRegistrar {
 		// carries its case's portal account, title and theme as a sent one
 		// does, the fields the portal reads it by.
 		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: RequestCaseFactsListener::class);
+
+		// The handler's name for the resident, only where the handling team
+		// opts in (handler-public-name). Below OpenRegister's calculation
+		// listener, so it reads the team's opt-in as the save stores it.
+		foreach ([ObjectCreatingEvent::class, ObjectUpdatingEvent::class] as $event) {
+			$context->registerEventListener(
+				event: $event,
+				listener: HandlerPublicNameListener::class,
+				priority: self::HANDLER_NAME_PRIORITY
+			);
+		}
 
 		// A saved case type writes its handling teams onto the case schema's
 		// access rules (case-access-by-handling-team). After the save, so the

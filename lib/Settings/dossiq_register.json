@@ -1944,7 +1944,7 @@
                     }
                 },
                 "icon": "FolderAccountOutline",
-                "version": "1.54.7",
+                "version": "1.55.0",
                 "x-schema-org": "schema:Project",
                 "x-zgw-equivalent": "Zaak",
                 "x-openregister-archival": {
@@ -2464,6 +2464,62 @@
                                                 ]
                                             },
                                             ""
+                                        ]
+                                    }
+                                ]
+                            }
+                        },
+                        "assignedGroupPublishesHandlerName": {
+                            "type": "boolean",
+                            "materialise": true,
+                            "description": "Whether the handling team lets a resident read the name of the colleague who handles the case (`organisatieRol.publishesHandlerName`). Found the way assignedGroupPublicName finds the team, by its `ncGroupId`. False when no role is bound to the group or the role does not opt in; dossiq then writes no assigneePublicName.",
+                            "expression": {
+                                "if": [
+                                    {
+                                        "eq": [
+                                            {
+                                                "coalesce": [
+                                                    {
+                                                        "prop": "assignedGroup"
+                                                    },
+                                                    ""
+                                                ]
+                                            },
+                                            ""
+                                        ]
+                                    },
+                                    false,
+                                    {
+                                        "if": [
+                                            {
+                                                "eq": [
+                                                    {
+                                                        "coalesce": [
+                                                            {
+                                                                "prop": "@ref.team.ncGroupId"
+                                                            },
+                                                            "-none-"
+                                                        ]
+                                                    },
+                                                    {
+                                                        "prop": "assignedGroup"
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "eq": [
+                                                    {
+                                                        "coalesce": [
+                                                            {
+                                                                "prop": "@ref.team.publishesHandlerName"
+                                                            },
+                                                            false
+                                                        ]
+                                                    },
+                                                    true
+                                                ]
+                                            },
+                                            false
                                         ]
                                     }
                                 ]
@@ -3368,6 +3424,21 @@
                         "visible": false,
                         "title": "Team the resident reads",
                         "description": "The handling team's public name, kept on the case so the portal can show it. It is empty while the team has no public name, and it never falls back to the team's internal name. It is calculated, so after you rename a team run occ openregister:rematerialise-calculations."
+                    },
+                    "assignedGroupPublishesHandlerName": {
+                        "type": "boolean",
+                        "readOnly": true,
+                        "visible": false,
+                        "default": false,
+                        "title": "Team names its handler to the resident",
+                        "description": "Whether the handling team lets a resident read who handles the case. Calculated from the team's publishesHandlerName."
+                    },
+                    "assigneePublicName": {
+                        "type": "string",
+                        "readOnly": true,
+                        "visible": false,
+                        "title": "Handler the resident reads",
+                        "description": "The display name of the colleague who handles the case, written by dossiq on every save, and only when the handling team opts in (publishesHandlerName). Empty otherwise: the default keeps the handler internal."
                     },
                     "isFinalStatus": {
                         "type": "boolean",

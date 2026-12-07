@@ -612,8 +612,8 @@
         "digest": "d192c5258cfac5265db0ba34a5b226609855f6eac2abd56b6873df27df76427d"
     },
     "lib/Settings/dossiq_register.json::case": {
-        "version": "1.54.7",
-        "digest": "34cd24df2b82fe8eea3588ba894633cc919426e857de2e2d31ebcaad6f57b990"
+        "version": "1.55.0",
+        "digest": "c4df6b2b1a082debadc558c2c55d8b83ec4c56be6164fc80c04ffa172e0a4b10"
     },
     "lib/Settings/dossiq_register.json::case-location": {
         "version": "1.1.0",
@@ -1284,7 +1284,7 @@
         "digest": "3391da0907a3bd6a980484ef5b5f717950a053d465b738b34ffa6ed8394ffef9"
     },
     "lib/Settings/register.d/61-mandaat-matrix.json::organisatieRol": {
-        "version": "1.4.0",
+        "version": "1.5.0",
         "digest": "423897ce2daa7becc764809b952278c82c2b81c4184e313b3209f3828bfbc679"
     },
     "lib/Settings/register.d/62-handler-vervanging.json::substitution": {

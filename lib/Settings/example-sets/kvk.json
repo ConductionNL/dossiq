@@ -176,7 +176,8 @@
 				"roleType": "ambtelijk",
 				"ncGroupId": "kvk-registratie",
 				"teamLead": "{{cast:ruud.uid}}",
-				"queueIncludesSubTeams": true
+				"queueIncludesSubTeams": true,
+				"publishesHandlerName": true
 			}
 		},
 		{
