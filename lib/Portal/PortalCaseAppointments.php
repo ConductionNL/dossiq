@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-appointments-for-the-resident/specs/portal-contribution/spec.md
+ * @spec openspec/specs/portal-contribution/spec.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use Throwable;
 /**
  * Reads one case's public appointments through OpenRegister.
  *
- * @spec openspec/changes/case-appointments-for-the-resident/specs/portal-contribution/spec.md#requirement-a-case-hands-the-portal-the-appointments-marked-for-the-resident
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-case-hands-the-portal-the-appointments-marked-for-the-resident
  */
 class PortalCaseAppointments {
 
@@ -73,7 +73,7 @@ class PortalCaseAppointments {
 	 *
 	 * @return array<int, array{title: string, location: string, start: string, end: string}>
 	 *
-	 * @spec openspec/changes/case-appointments-for-the-resident/specs/portal-contribution/spec.md#requirement-a-case-hands-the-portal-the-appointments-marked-for-the-resident
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-case-hands-the-portal-the-appointments-marked-for-the-resident
 	 */
 	public function forCase(string $caseId): array {
 		if (trim($caseId) === '' || $this->container->has(self::READER) === false) {

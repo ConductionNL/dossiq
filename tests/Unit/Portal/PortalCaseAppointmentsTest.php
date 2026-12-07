@@ -70,7 +70,7 @@ class PortalCaseAppointmentsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-appointments-for-the-resident/specs/portal-contribution/spec.md#requirement-a-case-hands-the-portal-the-appointments-marked-for-the-resident
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-case-hands-the-portal-the-appointments-marked-for-the-resident
 	 */
 	public function testTheCasesPublicAppointmentsComeBack(): void {
 		$appointments = new PortalCaseAppointments(
