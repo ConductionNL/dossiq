@@ -7,7 +7,7 @@
  * retired tenant store (tenancy-onto-openregister-organisation 6.10). The
  * organisation's uuid is the tenant id every onboarding route takes.
  *
- * @spec openspec/changes/tenancy-onto-openregister-organisation/specs/tenant-organisation-boundary/spec.md
+ * @spec openspec/changes/archive/2026-12-07-tenancy-onto-openregister-organisation/specs/tenant-organisation-boundary/spec.md
  */
 
 import { flushPromises, shallowMount } from '@vue/test-utils'

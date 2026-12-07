@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/tenancy-onto-openregister-organisation/tasks.md
+ * @spec openspec/changes/archive/2026-12-07-tenancy-onto-openregister-organisation/tasks.md
  */
 
 declare(strict_types=1);
@@ -35,13 +35,13 @@ use Override;
 /**
  * Finds satellite rows pointing at a tenant that does not exist.
  *
- * Lives beside `TenantMigrationService` rather than inside it. Scanning is a
- * read-only audit of the five satellites and migrating is a write against the
- * tenant store; folding the two together put that class over phpmd's
- * complexity ceiling, which was a fair description of the problem rather than
- * only a number.
+ * A read-only audit of the five satellites. It reported beside the tenant
+ * migration (`occ dossiq:migrate-tenants`) until that migration was removed
+ * once it counted nothing left (tenancy-onto-openregister-organisation 6.4);
+ * its tier-template references still tell the quota carry-over which rows
+ * are templates, not tenants.
  *
- * @spec openspec/changes/tenancy-onto-openregister-organisation/tasks.md
+ * @spec openspec/changes/archive/2026-12-07-tenancy-onto-openregister-organisation/tasks.md
  */
 class SatelliteOrphanScanner implements SatelliteOrphanScannerInterface {
 
@@ -126,7 +126,7 @@ class SatelliteOrphanScanner implements SatelliteOrphanScannerInterface {
 	 *               rows:array<int, array{schema:string, row:string, tenantRef:string}>}
 	 *               What was scanned and what does not resolve.
 	 *
-	 * @spec openspec/changes/tenancy-onto-openregister-organisation/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-tenancy-onto-openregister-organisation/tasks.md
 	 */
 	#[Override]
 	public function reportOrphans(): array {
@@ -153,7 +153,7 @@ class SatelliteOrphanScanner implements SatelliteOrphanScannerInterface {
 	 *               bySchema:array<string, array{scanned:int, orphans:int, templates:int}>,
 	 *               rows:array<int, array{schema:string, row:string, tenantRef:string}>}
 	 *
-	 * @spec openspec/changes/tenancy-onto-openregister-organisation/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-tenancy-onto-openregister-organisation/tasks.md
 	 */
 	private function emptyReport(): array {
 		return [
@@ -175,7 +175,7 @@ class SatelliteOrphanScanner implements SatelliteOrphanScannerInterface {
 	 *               bySchema:array<string, array{scanned:int, orphans:int, templates:int}>,
 	 *               rows:array<int, array{schema:string, row:string, tenantRef:string}>}
 	 *
-	 * @spec openspec/changes/tenancy-onto-openregister-organisation/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-tenancy-onto-openregister-organisation/tasks.md
 	 */
 	private function scanAll(object $objectService, object $mapper): array {
 		$report = $this->emptyReport();
@@ -206,7 +206,7 @@ class SatelliteOrphanScanner implements SatelliteOrphanScannerInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tenancy-onto-openregister-organisation/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-tenancy-onto-openregister-organisation/tasks.md
 	 */
 	private function logScan(array $report): void {
 		$this->logger->info(
@@ -230,7 +230,7 @@ class SatelliteOrphanScanner implements SatelliteOrphanScannerInterface {
 	 *               rows: array<int, array{schema:string, row:string, tenantRef:string}>}
 	 *               The counts and orphan rows of this schema.
 	 *
-	 * @spec openspec/changes/tenancy-onto-openregister-organisation/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-tenancy-onto-openregister-organisation/tasks.md
 	 */
 	private function scanSchema(array $source, array &$tenants): array {
 		[$objectService, $schema] = $source;
@@ -269,7 +269,7 @@ class SatelliteOrphanScanner implements SatelliteOrphanScannerInterface {
 	 *
 	 * @return bool True when the organisation exists.
 	 *
-	 * @spec openspec/changes/tenancy-onto-openregister-organisation/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-tenancy-onto-openregister-organisation/tasks.md
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */

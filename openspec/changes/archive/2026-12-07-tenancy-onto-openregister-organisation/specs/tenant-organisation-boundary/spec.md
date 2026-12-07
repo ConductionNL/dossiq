@@ -1,38 +1,25 @@
 ## ADDED Requirements
 
-### Requirement: The tenant migration runs on upgrade for one release and reports what is left (REQ-TOO-001)
+### Requirement: The tenant migration ran for one release and is gone (REQ-TOO-001)
 
-Decided by Ruben on 2026-10-08 (Q1). A repair step SHALL run the tenant migration on every upgrade
-for one release and SHALL report `unmigrated`: the number of stored tenants with no Organisation of
-the same uuid, refused collisions included. `occ dossiq:migrate-tenants` SHALL report the same count
-and SHALL accept `--dry-run`, which writes nothing to OpenRegister. `TenantMigrationService` SHALL
-be removed in the release after, and only once a person has recorded `unmigrated = 0`.
+Decided by Ruben on 2026-10-08 (Q1). The tenant migration ran as a repair step on every upgrade for
+one release and reported `unmigrated`, the stored tenants with no Organisation of the same uuid.
+Once a person recorded `unmigrated = 0` (7 Dec 2026, the demo host), `TenantMigrationService`,
+`occ dossiq:migrate-tenants` and the repair step SHALL be removed. No class under `lib/` SHALL name
+`TenantMigrationService`.
 
-#### Scenario: A dry run writes nothing
-- **GIVEN** two stored tenants, one of whose slugs is held by another Organisation
-- **WHEN** an operator runs `occ dossiq:migrate-tenants --dry-run`
-- **THEN** the output SHALL list one mapping, one `REFUSED` collision and `unmigrated = 2`
-- **AND** no Organisation SHALL be inserted or updated and no object SHALL be saved
-
-#### Scenario: The upgrade migrates and counts what is left
-- **GIVEN** the same two tenants
-- **WHEN** the post-migration repair step runs on upgrade
-- **THEN** one tenant SHALL be migrated and the step SHALL report `unmigrated = 1`
-- **AND** a second run SHALL migrate nothing and report `unmigrated = 1` again
-
-#### Scenario: The migration code outlives the release only while something is left
-- **GIVEN** the issue records no `unmigrated = 0` from the repair step
-- **WHEN** a build session reaches task 6.4
-- **THEN** it SHALL stop and leave `TenantMigrationService` in place
+#### Scenario: Nothing under lib names the migration
+- **GIVEN** development after task 6.4
+- **WHEN** the files under `lib/` and `appinfo/info.xml` are read
+- **THEN** no file SHALL name `TenantMigrationService`
+- **AND** `info.xml` SHALL list neither `MigrateTenantsCommand` nor `MigrateTenantsToOrganisations`
 
 ### Requirement: Tenant objects stay as the read-only anchor of the tenant audit trail (REQ-TOO-002)
 
-Decided by Ruben on 2026-10-08 (Q4). dossiq SHALL NOT delete or update a stored tenant object. Once
-the local admin store is gone, the only write on the `tenant` schema SHALL be the creation of an
-audit anchor (REQ-TOO-006). The `tenant` schema SHALL stay declared and SHALL
-be described as the read-only audit anchor. No other property SHALL carry `$ref: tenant`:
-`automaticAction.tenantId` and `tenantOnboardingTask.tenantRef` SHALL reference `nc-organisation`,
-keeping their stored values, because the migration kept every tenant uuid on its Organisation.
+Decided by Ruben on 2026-10-08 (Q4). dossiq SHALL NOT delete or update a stored tenant object; the
+only write on the `tenant` schema SHALL be the creation of an audit anchor (REQ-TOO-006). The schema
+SHALL stay declared as the read-only audit anchor. No other property SHALL carry `$ref: tenant`:
+`automaticAction.tenantId` and `tenantOnboardingTask.tenantRef` SHALL reference `nc-organisation`.
 
 #### Scenario: The descriptors keep the anchor and nothing else points at it
 - **GIVEN** `lib/Settings/dossiq_register.json` and `lib/Settings/dossiq_mock_register.json`
@@ -88,25 +75,21 @@ Organisation's, governed by OpenRegister's lifecycle. Onboarding SHALL NOT write
 ### Requirement: ADR-004 names exactly what is left (REQ-TOO-005)
 
 `openspec/architecture/adr-004-tenant-cluster-adr-022-exception.md` SHALL cover
-`TenantOrganisationResolver` for rule 4 once its fallback is gone, SHALL cover
-`TenantMigrationService` for rule 4 for the one release it runs as a repair step, stating that
-reason and a sunset of the next dossiq release, SHALL record that
+`TenantOrganisationResolver` for rule 4 once its fallback is gone, SHALL record that
 tenant objects are kept read-only as the audit anchor, and SHALL name no file that no longer exists.
 
 #### Scenario: The gate output matches the ADR
 - **GIVEN** this change merged on `development`
 - **WHEN** gate 23 runs with `--base origin/development`
-- **THEN** `TenantOrganisationResolver.php` and `TenantMigrationService.php` SHALL be printed as suppressed for rule 4 only
-- **AND** neither `TenantSaasService.php` nor `TenantSaasController.php` SHALL be listed
+- **THEN** `TenantOrganisationResolver.php` SHALL be printed as suppressed for rule 4 only
+- **AND** none of `TenantSaasService.php`, `TenantSaasController.php` and `TenantMigrationService.php` SHALL be listed
 
 ### Requirement: Every tenant has one audit anchor (REQ-TOO-006)
 
-Decided by Ruben on 2026-10-08 (Q6). When dossiq onboarding is initialised for an OpenRegister
+Decided by Ruben on 2026-10-08 (Q6). When onboarding is initialised for an OpenRegister
 Organisation, dossiq SHALL create, once, a read-only tenant object with the Organisation's uuid,
-slug and name, before it writes any onboarding step. The tenant migration repair step SHALL create
-the same anchor for any Organisation a `tenantUser` row points at that has none.
-`TenantAuditTrailService::emit()` SHALL write a new tenant's entries against that anchor, and SHALL
-still write no row, log at error and answer `persisted: false` when no anchor exists.
+slug and name, before any onboarding step. `TenantAuditTrailService::emit()` SHALL write a tenant's
+entries against that anchor, and SHALL write no row and answer `persisted: false` when none exists.
 
 #### Scenario: A new tenant gets its anchor when onboarding starts
 - **GIVEN** an Organisation created in OpenRegister after the migration, with no tenant object

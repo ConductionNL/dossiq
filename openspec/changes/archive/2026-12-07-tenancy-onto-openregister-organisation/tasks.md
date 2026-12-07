@@ -496,7 +496,7 @@ and seen red; note the failure line in the PR body.
   `occ dossiq:migrate-tenants --dry-run` on the dev instance, read the
   collision and orphan report, and paste the output into this change's issue
   (REQ-TOO-001). Evidence: the pasted output.
-- [ ] 6.4 Held for the release after this one. Once a person records in the
+- [x] 6.4 Held for the release after this one. Once a person records in the
   issue that the repair step reports `unmigrated = 0`, delete
   `TenantMigrationService`, `MigrateTenantsCommand`, the repair step of 6.2 and
   their tests, re-point `SatelliteOrphanScanner` and `PartnerMigrationService`,
@@ -504,6 +504,7 @@ and seen red; note the failure line in the PR body.
   - **fails before**: `tests/Unit/Architecture/NoRetiredTenantStoreTest.php`
     `testNoClassUnderLibNamesTenantMigrationService`.
   - Laptop demo host, 7 Dec 2026 (localhost-1; Ruben's 7 Dec decision: the laptop counts as the demo host; NC 34.0.0 + PostgreSQL 16, dossiq development 1ced3477, OpenRegister main 9b45fde8, zuiddrecht example set, 94 cases): recorded: the repair step reports `unmigrated = 0` (1 tenant, already present; refused 0, failed 0) and `occ dossiq:migrate-tenants --dry-run` reports total 1, skipped 1, unmigrated 0, satellite orphans 0. The deletion is handed back to a cloud lane.
+  - Done 7 Dec 2026 (helper-filinq-1, overflow): deleted `TenantMigrationService` with its interface, binding and run object, its two helpers (`TenantMigration/LegacyTenant`, `OrganisationFromLegacyTenant`), `MigrateTenantsCommand`, the repair step `MigrateTenantsToOrganisations` (both out of info.xml) and their tests and test trait; the two read-miss rows left the catch allowlist (ceiling 231 to 229). `SatelliteOrphanScanner` and `PartnerMigrationService` no longer name the class (docblocks re-pointed; the scanner's tier-template refs still serve the quota carry-over). ADR-004 loses the migration section and its Next says done. `NoRetiredTenantStoreTest::testNoClassUnderLibNamesTenantMigrationService` added (red before, green after). Deltas: REQ-TOO-001 states the end state, REQ-TOO-005/006 drop the migration cover and the repair-step anchor clause, and dossiq-tenant-migration's one-time migration requirement is REMOVED.
 
 ### The schema, the resolver and the store
 
@@ -622,7 +623,8 @@ and seen red; note the failure line in the PR body.
   requires (check `package.json`). Then
   `scripts/run-hydra-gates.sh --base origin/development` and count the gates
   that ran. The coverage guard needs tests for every added statement.
-- [ ] 6.14 One PR, `--base development`. Merge development in, never rebase.
+- [x] 6.14 One PR, `--base development`. Merge development in, never rebase.
   No `Co-Authored-By` on any commit. Done means merged on `development` with
   CI green and task 6.3 ticked by a person. Task 6.4 is done in the release
   after.
+  - 7 Dec 2026: the last open rows (6.4) went in one PR on `development` (helper-filinq-1).

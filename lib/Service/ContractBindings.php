@@ -438,7 +438,6 @@ use OCA\Dossiq\Kernel\Contracts\TenantAuditTrailServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\TenantAuthenticationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\TenantBillingServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\TenantContextInterface;
-use OCA\Dossiq\Kernel\Contracts\TenantMigrationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\TenantOnboardingServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\TenantQuotaServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\TenantServiceInterface;
@@ -1275,7 +1274,6 @@ final class ContractBindings {
 		TenantAuthenticationServiceInterface::class => TenantAuthenticationService::class,
 		TenantBillingServiceInterface::class => TenantBillingService::class,
 		TenantContextInterface::class => TenantContext::class,
-		TenantMigrationServiceInterface::class => TenantMigrationService::class,
 		TenantOnboardingServiceInterface::class => TenantOnboardingService::class,
 		TenantQuotaServiceInterface::class => TenantQuotaService::class,
 		TenantServiceInterface::class => TenantService::class,
