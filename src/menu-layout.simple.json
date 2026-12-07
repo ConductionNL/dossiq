@@ -12150,7 +12150,9 @@
 										"hersteltermijn-request": "Additional information needed",
 										"hersteltermijn-reminder": "Reminder of additional information",
 										"doorzending": "Forwarded",
-										"niet-ontvankelijk": "Not admissible"
+										"niet-ontvankelijk": "Not admissible",
+										"status-changed": "Status changed",
+										"decision-made": "Decision made"
 									},
 									"emptyValue": "None"
 								},

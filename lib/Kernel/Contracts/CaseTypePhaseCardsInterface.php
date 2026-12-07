@@ -48,7 +48,7 @@ interface CaseTypePhaseCardsInterface {
 	 *     intakeScreen: string
 	 * }|null The block, or null when the case type cannot be found.
 	 *
-	 * @spec openspec/changes/case-type-phases-tab-cards/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function handlingFor(string $caseTypeId): ?array;
 
@@ -60,7 +60,7 @@ interface CaseTypePhaseCardsInterface {
 	 * @return array{items: array<int, array{id: string, name: string, summary: string, usage: string, usedByCount: int}>, total: int}|null
 	 *         The steps, or null when the register cannot be read.
 	 *
-	 * @spec openspec/changes/case-type-phases-tab-cards/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function reusableStepsFor(string $caseTypeId): ?array;
 }//end interface

@@ -6,9 +6,11 @@
  * Reusable steps cards read the case type's handling block, its portal ways in
  * and its reusable steps, each from where dossiq keeps them.
  *
- * @spec openspec/changes/case-type-phases-tab-cards/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import nl from '../../l10n/source/nl.json'
 import layout from '../../src/menu-layout.simple.json'
@@ -31,11 +33,12 @@ describe('the cards under the messages on Phases and tasks', () => {
 
 	it('labels every automatic message the handling block may name', () => {
 		const messages = widget('case-type-handling').content.fields.find((f) => f.path === 'automaticMessages')
-		// CaseTypeHandling::MESSAGES, the vocabulary the block's enum allows.
-		expect(Object.keys(messages.map).sort()).toEqual([
-			'doorzending', 'dwangsom-payment', 'extension', 'hersteltermijn-reminder', 'hersteltermijn-request',
-			'ingebrekestelling-receipt', 'niet-ontvankelijk', 'ontvangstbevestiging',
-		])
+		// CaseTypeHandling::MESSAGES, read from the class so a message added there cannot show as its raw code here.
+		const php = readFileSync(resolve(__dirname, '../../lib/Service/CaseType/CaseTypeHandling.php'), 'utf8')
+		const block = php.match(/const MESSAGES = \[([^\]]*)\]/)[1]
+		const vocabulary = [...block.matchAll(/'([^']+)'/g)].map((m) => m[1]).sort()
+		expect(vocabulary.length).toBeGreaterThan(0)
+		expect(Object.keys(messages.map).sort()).toEqual(vocabulary)
 		Object.values(messages.map).forEach((label) => expect(dutch[label]).toBeTruthy())
 	})
 

@@ -22,7 +22,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/case-type-phases-tab-cards/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 
 declare(strict_types=1);
@@ -44,7 +44,7 @@ use OCP\IRequest;
  * Both read the case type with the caller's own rights first: one the caller
  * may not read answers 404, the same as a missing one.
  *
- * @spec openspec/changes/case-type-phases-tab-cards/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 class CaseTypePhaseCardsController extends Controller {
 	use RefusesUnreadableCaseTypes;
@@ -67,7 +67,7 @@ class CaseTypePhaseCardsController extends Controller {
 	 * @param CaseTypePhaseCardsInterface $cards    The handling block and the reusable steps of a case type.
 	 * @param ReadableObjectsInterface    $readable Whether a caller is signed in and may read the requested object.
 	 *
-	 * @spec openspec/changes/case-type-phases-tab-cards/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function __construct(
 		string $appName,
@@ -86,7 +86,7 @@ class CaseTypePhaseCardsController extends Controller {
 	 * @return JSONResponse The handling block, or 401/404/503 from the read guard,
 	 *                      or 404 when the case type cannot be found.
 	 *
-	 * @spec openspec/changes/case-type-phases-tab-cards/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	#[NoAdminRequired]
 	public function handling(string $id): JSONResponse {
@@ -105,7 +105,7 @@ class CaseTypePhaseCardsController extends Controller {
 	 * @return JSONResponse The steps, or 401/404/503 from the read guard, or 503
 	 *                      when the register cannot be read.
 	 *
-	 * @spec openspec/changes/case-type-phases-tab-cards/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	#[NoAdminRequired]
 	public function reusableSteps(string $id): JSONResponse {
