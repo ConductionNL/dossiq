@@ -50,6 +50,8 @@ describe('complaint patterns on the process analysis page (DqProcessAnalysis)', 
 
 	it('reads the board\'s Dutch titles', () => {
 		expect(nl[widget('pm-complaint-kpis').title]).toBe('Klachten: terugkerende patronen')
+		// Board DqProcessAnalysis: the line under the heading says what is compared and why it matters.
+		expect(nl[widget('pm-complaint-kpis').subtitle]).toMatch(/^Het laatste volle kwartaal vergeleken met het vorige\. Terugkerende klachten/)
 		expect(nl[widget('pm-complaints-by-category').title]).toBe('Klachten per categorie')
 		expect(nl[widget('pm-complaint-resolution').title]).toBe('Gemiddelde afhandeltijd per categorie')
 	})

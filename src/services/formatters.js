@@ -575,6 +575,37 @@ export default {
 	},
 
 	/**
+	 * The library's sign-picked phrase (`formatterOptions` `negative`, `zero`,
+	 * `positive`, `{n}` the absolute value), translated. The library takes the
+	 * phrases pre-translated and a manifest string is not, so "{n} days
+	 * overdue" read in English to a Dutch reader (DqMyWork Termijnsignalen,
+	 * "249 days overdue" for "249 dagen te laat"). Same results otherwise:
+	 * '' for no value, the value itself when it is no number or has no phrase.
+	 *
+	 * @param {unknown} value A number (or numeric string).
+	 * @param {object} row The row (unused).
+	 * @param {object} property The property (unused).
+	 * @param {{negative?: string, zero?: string, positive?: string}} options The column's formatter options.
+	 * @return {string}
+	 * @spec openspec/specs/sign-phrases-translated/spec.md
+	 */
+	conditionalPhrase: (value, row, property, options) => {
+		if (value === null || value === undefined || value === '') {
+			return ''
+		}
+		const num = Number(value)
+		if (!Number.isFinite(num)) {
+			return String(value)
+		}
+		const opts = options || {}
+		const phrase = num < 0 ? opts.negative : (num > 0 ? opts.positive : opts.zero)
+		if (typeof phrase !== 'string' || phrase === '') {
+			return String(value)
+		}
+		return t('dossiq', phrase, { n: Math.abs(num) })
+	},
+
+	/**
 	 * "Received 7 Aug": the day a notice came in, as the deadline dashboard
 	 * names it (DqDeadlines "Ontvangen 7 aug"); empty without a day.
 	 *

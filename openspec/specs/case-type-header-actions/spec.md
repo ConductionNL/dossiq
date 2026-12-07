@@ -63,3 +63,10 @@ The complaint case type and the grant case type in the shipped register SHALL de
 - **AND** the Verdict card SHALL show the newest finding
 - **AND** the case SHALL stay open, its result picked when it is closed
 - **AND** a verdict the case type does not declare, or an empty motivation, SHALL be refused
+
+#### Scenario: The complaint's Verdict card names the reply letter that waits on the verdict
+
+- **GIVEN** a complaint without a finding (board DqComplaints, Oordeel)
+- **WHEN** a handler opens it
+- **THEN** the card SHALL offer the verdicts inline and SHALL NOT show the finding's empty facts
+- **AND** it SHALL show the muted Antwoordbrief line (made from the template Antwoord op klacht once the verdict is approved) and a disabled Antwoordbrief maken button
