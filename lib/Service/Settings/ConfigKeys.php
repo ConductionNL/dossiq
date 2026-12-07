@@ -225,7 +225,6 @@ class ConfigKeys {
 		'complaint_category_schema',
 		// Zaakportaal "Mijn gemeente" citizen portal (zaakportaal-mijngemeente).
 		'portaal_bericht_schema',
-		'portaal_verzoek_schema',
 		'portaal_notificatie_voorkeur_schema',
 		// Termijnbewaking + dwangsom engine (AWB 4:13/4:14/4:17).
 		'termijn_definitie_schema',

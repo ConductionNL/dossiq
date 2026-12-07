@@ -667,26 +667,6 @@
                 }
             },
             {
-                "id": "verzoeken",
-                "register": "dossiq",
-                "schema": "portaalVerzoek",
-                "scopeField": "submitterRef",
-                "label": "Mijn verzoeken",
-                "listable": true,
-                "minTrust": "low",
-                "fields": [
-                    "kind",
-                    "category",
-                    "subject",
-                    "rationale",
-                    "reference",
-                    "status",
-                    "submittedAt",
-                    "deadline",
-                    "withinTerm"
-                ]
-            },
-            {
                 "id": "mijnVergunningen",
                 "register": "dossiq",
                 "schema": "permit",
@@ -1892,22 +1872,6 @@
                     {
                         "type": "detail",
                         "collection": "berichten"
-                    }
-                ]
-            },
-            {
-                "id": "verzoeken",
-                "label": "Mijn verzoeken",
-                "group": "Mijn zaken en verzoeken",
-                "menu": false,
-                "blocks": [
-                    {
-                        "type": "collection",
-                        "collection": "verzoeken"
-                    },
-                    {
-                        "type": "detail",
-                        "collection": "verzoeken"
                     }
                 ]
             },
@@ -2269,26 +2233,6 @@
                 }
             },
             {
-                "id": "verzoeken",
-                "register": "dossiq",
-                "schema": "portaalVerzoek",
-                "scopeField": "submitterRef",
-                "label": "Mijn verzoeken",
-                "listable": true,
-                "minTrust": "low",
-                "fields": [
-                    "kind",
-                    "category",
-                    "subject",
-                    "rationale",
-                    "reference",
-                    "status",
-                    "submittedAt",
-                    "deadline",
-                    "withinTerm"
-                ]
-            },
-            {
                 "id": "mijnVergunningen",
                 "register": "dossiq",
                 "schema": "permit",
@@ -3498,22 +3442,6 @@
                 ]
             },
             {
-                "id": "verzoeken",
-                "label": "Mijn verzoeken",
-                "group": "Mijn zaken en verzoeken",
-                "menu": false,
-                "blocks": [
-                    {
-                        "type": "collection",
-                        "collection": "verzoeken"
-                    },
-                    {
-                        "type": "detail",
-                        "collection": "verzoeken"
-                    }
-                ]
-            },
-            {
                 "id": "sharedCases",
                 "label": "Gedeelde zaken",
                 "group": "Mijn zaken en verzoeken",
@@ -3869,26 +3797,6 @@
                     },
                     "subjectFrom": "subject"
                 }
-            },
-            {
-                "id": "verzoeken",
-                "register": "dossiq",
-                "schema": "portaalVerzoek",
-                "scopeField": "submitterRef",
-                "label": "Mijn verzoeken",
-                "listable": true,
-                "minTrust": "low",
-                "fields": [
-                    "kind",
-                    "category",
-                    "subject",
-                    "rationale",
-                    "reference",
-                    "status",
-                    "submittedAt",
-                    "deadline",
-                    "withinTerm"
-                ]
             },
             {
                 "id": "mijnVergunningen",
@@ -5096,22 +5004,6 @@
                     {
                         "type": "detail",
                         "collection": "berichten"
-                    }
-                ]
-            },
-            {
-                "id": "verzoeken",
-                "label": "Verzoeken van uw bedrijf",
-                "group": "Uw bedrijf",
-                "menu": false,
-                "blocks": [
-                    {
-                        "type": "collection",
-                        "collection": "verzoeken"
-                    },
-                    {
-                        "type": "detail",
-                        "collection": "verzoeken"
                     }
                 ]
             },

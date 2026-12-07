@@ -12118,7 +12118,7 @@
 				"plan": [
 					"openspec/changes/a-portal-filed-case-opens-like-a-staff-created-one",
 					"openspec/changes/archive/2026-11-28-a-portal-request-names-its-requester",
-					"openspec/changes/a-request-form-opens-the-case-at-once",
+					"openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once",
 					"openspec/changes/archive/2026-11-28-portal-submission-is-made-once",
 					"openspec/changes/resident-start-points-have-a-page",
 					"openspec/changes/woo-request-takes-over-from-opencatalogi"
@@ -17662,7 +17662,7 @@
 					"openspec/changes/capability-rows-say-the-whole-capability/specs/termijn-binding :: A lead time in days yields the case's target date (REQ-CRS-19)"
 				],
 				"plan": [
-					"openspec/changes/a-request-form-opens-the-case-at-once",
+					"openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once",
 					"openspec/changes/archive/2026-11-24-intake-says-when-the-term-starts",
 					"openspec/changes/archive/2026-11-24-omgevingsvergunning-starts-its-term",
 					"openspec/changes/woo-request-takes-over-from-opencatalogi",

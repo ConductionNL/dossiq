@@ -40,7 +40,7 @@ interface IntakeCaseTypesInterface {
 	 *
 	 * @return array<string, string> Path key to case type uuid; a path whose case type is unknown is left out.
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-portal-filing-must-not-be-held-in-an-intermediate-object
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-portal-filing-must-not-be-held-in-an-intermediate-object
 	 */
 	public function caseTypes(): array;
 

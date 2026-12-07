@@ -39,13 +39,6 @@ use OCP\L10N\IFactory;
 class PortalPages {
 
 	/**
-	 * The create a list page starts with when that create writes elsewhere.
-	 *
-	 * @var array<string, string>
-	 */
-	private const PAGE_START_ACTIONS = ['verzoeken' => 'createKlacht'];
-
-	/**
 	 * The keys of a start action's icon that its tile on the overview carries
 	 * (portaliq: a cta's `icon` and `iconPath`, board MyOverview).
 	 *
@@ -288,11 +281,9 @@ class PortalPages {
 				'menu' => false,
 				'blocks' => [],
 			];
-			foreach ($portal->actions as $action) {
-				if ($this->startsOn(action: $action, page: $id, collections: $collections) === true) {
-					$page['blocks'][] = ['type' => 'action', 'action' => (string)$action['id']];
-					break;
-				}
+			$start = (new PageStartAction())->forPage(page: $id, actions: $portal->actions, collections: $collections);
+			if ($start !== null) {
+				$page['blocks'][] = ['type' => 'action', 'action' => $start];
 			}
 
 			$page['blocks'][] = ['type' => 'collection', 'collection' => $id];
@@ -633,30 +624,4 @@ class PortalPages {
 
 		return $pages;
 	}//end withCaseScreen()
-
-	/**
-	 * Whether a create action is the one a list page starts with.
-	 *
-	 * The action that writes the page's own schema, or the one named for the
-	 * page in {@see self::PAGE_START_ACTIONS}: the complaint opens a case now
-	 * (decision 179, Q8), not a row of the page's list, and the "Klacht
-	 * indienen" page still starts with it.
-	 *
-	 * @param array<string, mixed>             $action      The action.
-	 * @param string                           $page        The page (and collection) id.
-	 * @param array<int, array<string, mixed>> $collections The citizen collections.
-	 *
-	 * @return bool True when the page starts with this action.
-	 */
-	private function startsOn(array $action, string $page, array $collections): bool {
-		if (($action['type'] ?? '') !== 'create') {
-			return false;
-		}
-
-		if ((self::PAGE_START_ACTIONS[$page] ?? '') === ($action['id'] ?? null)) {
-			return true;
-		}
-
-		return ($action['schema'] ?? '') === $this->rows->schemaOf(collections: $collections, id: $page);
-	}//end startsOn()
 }//end class
