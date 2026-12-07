@@ -68,11 +68,59 @@
 						"exec": [
 							"pm.test('zaaktype created', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]) })",
 							"var b = pm.response.json()",
-							"pm.collectionVariables.set('zaaktype_url', b.url || '')"
+							"pm.collectionVariables.set('zaaktype_url', b.url || '')",
+							"pm.collectionVariables.set('zaaktype_uuid', b.uuid || (b.url || '').split('/').pop())"
 						]
 					}
 				}
 			]
+		},
+		{
+			"name": "Catalogi — Publish zaaktype",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"// A zaak may only be created on a published zaaktype (ZGW refuses a concept one: code not-published).",
+							"pm.test('zaaktype published', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]) })"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{}"
+				},
+				"url": {
+					"raw": "{{base_url}}/api/zgw/catalogi/v1/zaaktypen/{{zaaktype_uuid}}/publish",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"zgw",
+						"catalogi",
+						"v1",
+						"zaaktypen",
+						"{{zaaktype_uuid}}",
+						"publish"
+					]
+				}
+			}
 		},
 		{
 			"name": "Zaken — Create zaak A",
@@ -326,9 +374,9 @@
 				"method": "DELETE",
 				"header": [ { "key": "OCS-APIRequest", "value": "true" } ],
 				"url": {
-					"raw": "{{base_url}}/api/zgw/catalogi/v1/zaaktypen/{{zaaktype_url}}",
+					"raw": "{{base_url}}/api/zgw/catalogi/v1/zaaktypen/{{zaaktype_uuid}}",
 					"host": ["{{base_url}}"],
-					"path": ["api", "zgw", "catalogi", "v1", "zaaktypen", "{{zaaktype_url}}"]
+					"path": ["api", "zgw", "catalogi", "v1", "zaaktypen", "{{zaaktype_uuid}}"]
 				}
 			},
 			"event": [

@@ -397,7 +397,7 @@
                                 "fields": {
                                     "title": "Fields",
                                     "type": "array",
-                                    "description": "Each {to, from | value, as, maxLength, values, default, required}. from @id reads the record's uuid; as is text, date, dateTime or integer.",
+                                    "description": "Each {to, from | value, as, maxLength, values, default, required, property, lookup}. from @id reads the record's uuid; as is text, date, dateTime or integer. property {definition?, name} adds the value to the answers at to (without a definition the answer is kept by name alone); lookup {schema, field, register?} reads from as a reference and takes that object's field (register defaults to the source register).",
                                     "items": {
                                         "type": "object",
                                         "required": [
@@ -13190,7 +13190,7 @@
                 "@self": {
                     "register": "dossiq",
                     "schema": "caseType",
-                    "version": "1.12.0",
+                    "version": "1.13.0",
                     "slug": "klacht-behandeling"
                 },
                 "title": {"nl": "Klacht behandeling", "en": "Complaint handling"},
@@ -13583,6 +13583,24 @@
                             {
                                 "to": "externalReference",
                                 "from": "@id"
+                            },
+                            {
+                                "to": "properties",
+                                "from": "involvedDepartment",
+                                "property": {
+                                    "name": "afdeling"
+                                }
+                            },
+                            {
+                                "to": "properties",
+                                "from": "category",
+                                "lookup": {
+                                    "schema": "complaintCategory",
+                                    "field": "name"
+                                },
+                                "property": {
+                                    "name": "klachtCategorie"
+                                }
                             }
                         ],
                         "matchField": "externalReference",

@@ -72,6 +72,26 @@ class RecordValuesTest extends TestCase {
 		$this->assertSame('Café', $values->answer($property, 'Café')['value']);
 		$this->assertSame('["a","b/c"]', $values->answer($property, ['a', 'b/c'])['value']);
 		$this->assertSame('null', $values->answer($property, null)['value']);
-		$this->assertSame(['propertyDefinition' => '', 'name' => '', 'value' => 'x'], $values->answer([], 'x'));
+		$this->assertSame(expected: ['name' => '', 'value' => 'x'], actual: $values->answer([], 'x'));
 	}//end testAnAnswerKeepsScalarsAsTextAndEncodesTheRest()
+
+	/**
+	 * A field that names no definition answers by name alone.
+	 *
+	 * @spec openspec/changes/complaint-patterns-read-complaint-cases/tasks.md#task-2.1
+	 *
+	 * @return void
+	 */
+	public function testAnAnswerWithoutADefinitionAnswersByNameAlone(): void {
+		$values = new RecordValues();
+
+		$this->assertSame(
+			expected: ['name' => 'afdeling', 'value' => 'Burgerzaken'],
+			actual: $values->answer(property: ['name' => 'afdeling'], value: 'Burgerzaken')
+		);
+		$this->assertSame(
+			expected: ['name' => 'afdeling', 'value' => 'Burgerzaken'],
+			actual: $values->answer(property: ['definition' => ' ', 'name' => 'afdeling'], value: 'Burgerzaken')
+		);
+	}//end testAnAnswerWithoutADefinitionAnswersByNameAlone()
 }//end class
