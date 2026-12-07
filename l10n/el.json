@@ -103,6 +103,138 @@
         "Withdrawn": "Αποσύρθηκε",
         "Workflow": "Ροή εργασίας",
         "Zaak": "Υπόθεση",
-        "verlopen": "εκπρόθεσμο"
+        "verlopen": "εκπρόθεσμο",
+        "_%1$s (%n complaint, from %2$s to %n)_::_%1$s (%n complaints, from %2$s to %n)_": [
+            "%1$s (%n παράπονο, από %2$s έως %n)",
+            "%1$s (%n παράπονα, από %2$s έως %n)"
+        ],
+        "_%n advice request is past the date it was asked for._::_%n advice requests are past the date they were asked for._": [
+            "%n αίτημα γνωμοδότησης έχει περάσει την ημερομηνία για την οποία ζητήθηκε.",
+            "%n αιτήματα γνωμοδότησης έχουν περάσει την ημερομηνία για την οποία ζητήθηκαν."
+        ],
+        "_%n as substitute_::_%n as substitute_": [
+            "%n ως αναπληρωτής",
+            "%n ως αναπληρωτές"
+        ],
+        "_%n at %s_::_%n at %s_": [
+            "%n στις %s",
+            "%n στις %s"
+        ],
+        "_%n case %s_::_%n cases %s_": [
+            "%n υπόθεση %s",
+            "%n υποθέσεις %s"
+        ],
+        "_%n case closed %s_::_%n cases closed %s_": [
+            "%n υπόθεση έκλεισε %s",
+            "%n υποθέσεις έκλεισαν %s"
+        ],
+        "_%n case per month_::_%n cases per month_": [
+            "%n υπόθεση τον μήνα",
+            "%n υποθέσεις τον μήνα"
+        ],
+        "_%n case, day %1$s of %2$s_::_%n cases, the longest at day %1$s of %2$s_": [
+            "%n υπόθεση, ημέρα %1$s από %2$s",
+            "%n υποθέσεις, η μεγαλύτερη στην ημέρα %1$s από %2$s"
+        ],
+        "_%n case, day %s_::_%n cases, the longest at day %s_": [
+            "%n υπόθεση, ημέρα %s",
+            "%n υποθέσεις, η μεγαλύτερη στην ημέρα %s"
+        ],
+        "_%n category rose by more than half in the %s_::_%n categories rose by more than half in the %s_": [
+            "%n κατηγορία αυξήθηκε πάνω από το μισό στο %s",
+            "%n κατηγορίες αυξήθηκαν πάνω από το μισό στο %s"
+        ],
+        "_%n day late_::_%n days late_": [
+            "%n ημέρα καθυστέρηση",
+            "%n ημέρες καθυστέρηση"
+        ],
+        "_%n day left_::_%n days left_": [
+            "%n ημέρα απομένει",
+            "%n ημέρες απομένουν"
+        ],
+        "_%n day remaining_::_%n days remaining_": [
+            "%n ημέρα απομένει",
+            "%n ημέρες απομένουν"
+        ],
+        "_%n day_::_%n days_": [
+            "%n ημέρα",
+            "%n ημέρες"
+        ],
+        "_%n document to review in the batch \"%s\"._::_%n documents to review in the batch \"%s\"._": [
+            "%n έγγραφο προς έλεγχο στη δέσμη «%s».",
+            "%n έγγραφα προς έλεγχο στη δέσμη «%s»."
+        ],
+        "_%n inspection_::_%n inspections_": [
+            "%n επιθεώρηση",
+            "%n επιθεωρήσεις"
+        ],
+        "_%n inspector_::_%n inspectors_": [
+            "%n επιθεωρητής",
+            "%n επιθεωρητές"
+        ],
+        "_%n month_::_%n months_": [
+            "%n μήνας",
+            "%n μήνες"
+        ],
+        "_%n object_::_%n objects_": [
+            "%n αντικείμενο",
+            "%n αντικείμενα"
+        ],
+        "_%n open case on your name_::_%n open cases on your name_": [
+            "%n ανοιχτή υπόθεση στο όνομά σας",
+            "%n ανοιχτές υποθέσεις στο όνομά σας"
+        ],
+        "_%n open task_::_%n open tasks_": [
+            "%n ανοιχτή εργασία",
+            "%n ανοιχτές εργασίες"
+        ],
+        "_%n property_::_%n properties_": [
+            "%n ιδιότητα",
+            "%n ιδιότητες"
+        ],
+        "_%n report in this group_::_%n reports in this group_": [
+            "%n αναφορά σε αυτή την ομάδα",
+            "%n αναφορές σε αυτή την ομάδα"
+        ],
+        "_%n user %s_::_%n users %s_": [
+            "%n χρήστης %s",
+            "%n χρήστες %s"
+        ],
+        "_%n user_::_%n users_": [
+            "%n χρήστης",
+            "%n χρήστες"
+        ],
+        "_%n week_::_%n weeks_": [
+            "%n εβδομάδα",
+            "%n εβδομάδες"
+        ],
+        "_%n year_::_%n years_": [
+            "%n έτος",
+            "%n έτη"
+        ],
+        "_%s, %n day overdue_::_%s, %n days overdue_": [
+            "%s, %n ημέρα εκπρόθεσμη",
+            "%s, %n ημέρες εκπρόθεσμη"
+        ],
+        "_%s, deadline in %n day_::_%s, deadline in %n days_": [
+            "%s, προθεσμία σε %n ημέρα",
+            "%s, προθεσμία σε %n ημέρες"
+        ],
+        "_Annual supervision plan: %n inspection across %s_::_Annual supervision plan: %n inspections across %s_": [
+            "Ετήσιο σχέδιο εποπτείας: %n επιθεώρηση σε %s",
+            "Ετήσιο σχέδιο εποπτείας: %n επιθεωρήσεις σε %s"
+        ],
+        "_Link to %n document_::_Link to %n documents_": [
+            "Σύνδεσμος σε %n έγγραφο",
+            "Σύνδεσμος σε %n έγγραφα"
+        ],
+        "_Recall sample of %n document_::_Recall sample of %n documents_": [
+            "Δείγμα ελέγχου %n εγγράφου",
+            "Δείγμα ελέγχου %n εγγράφων"
+        ],
+        "_This case type names a change nobody recognises as a reason to mark a case unread: %s. Nothing watches it, so the case type behaves as if it had named nothing._::_This case type names %n changes nobody recognises as a reason to mark a case unread: %s. Nothing watches them, so the case type behaves as if it had named nothing._": [
+            "Αυτός ο τύπος υπόθεσης ορίζει μια αλλαγή που κανείς δεν αναγνωρίζει ως λόγο να σημανθεί μια υπόθεση ως μη αναγνωσμένη: %s. Τίποτα δεν την παρακολουθεί, οπότε ο τύπος υπόθεσης συμπεριφέρεται σαν να μην είχε ορίσει τίποτα.",
+            "Αυτός ο τύπος υπόθεσης ορίζει %n αλλαγές που κανείς δεν αναγνωρίζει ως λόγο να σημανθεί μια υπόθεση ως μη αναγνωσμένη: %s. Τίποτα δεν τις παρακολουθεί, οπότε ο τύπος υπόθεσης συμπεριφέρεται σαν να μην είχε ορίσει τίποτα."
+        ]
     }
 }
