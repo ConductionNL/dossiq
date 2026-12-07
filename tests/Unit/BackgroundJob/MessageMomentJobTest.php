@@ -151,7 +151,7 @@ class MessageMomentJobTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/instance-notice-texts/specs/burger-notifications/spec.md#requirement-a-declared-moment-without-a-case-type-template-gets-the-instance-text-req-ntx-002
+	 * @spec openspec/specs/burger-notifications/spec.md#requirement-a-declared-moment-without-a-case-type-template-gets-the-instance-text-req-ntx-002
 	 */
 	public function testNoTemplateOnTheMomentAsksForTheInstanceText(): void {
 		$fallback = $this->createMock(originalClassName: InstanceNoticeFallback::class);
@@ -172,7 +172,7 @@ class MessageMomentJobTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/instance-notice-texts/specs/burger-notifications/spec.md#requirement-a-declared-moment-without-a-case-type-template-gets-the-instance-text-req-ntx-002
+	 * @spec openspec/specs/burger-notifications/spec.md#requirement-a-declared-moment-without-a-case-type-template-gets-the-instance-text-req-ntx-002
 	 */
 	public function testATemplateOnTheMomentWinsOverTheInstanceText(): void {
 		$fallback = $this->createMock(originalClassName: InstanceNoticeFallback::class);
