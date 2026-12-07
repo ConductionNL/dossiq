@@ -300,7 +300,13 @@ class CaseTypePhaseCardsTest extends TestCase {
 			expected: [
 				'items' => [
 					['id' => 'f-1', 'title' => 'Aanvraag omgevingsvergunning', 'summary' => 'portaliq · 12 fields mapped', 'fits' => true, 'problem' => ''],
-					['id' => 'f-2', 'title' => 'Melding sloop', 'summary' => 'portaliq · soortBouwwerk required-unmapped', 'fits' => false, 'problem' => 'required-unmapped'],
+					[
+						'id'      => 'f-2',
+						'title'   => 'Melding sloop',
+						'summary' => 'portaliq · soortBouwwerk required-unmapped',
+						'fits'    => false,
+						'problem' => 'required-unmapped',
+					],
 				],
 				'total' => 2,
 			],

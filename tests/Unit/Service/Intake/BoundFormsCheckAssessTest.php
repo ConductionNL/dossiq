@@ -268,15 +268,21 @@ class BoundFormsCheckAssessTest extends TestCase {
 			$this->form(id: 'broken', app: 'portaliq', caseType: 'ct-1'),
 		];
 		$this->check->method('findingsOfMapping')->willReturnCallback(
-			static fn (array $caseType, array $mapping): array => ($mapping['fields'][0]['key'] === 'fits') ? [] : [$finding]
+			static function (array $caseType, array $mapping) use ($finding): array {
+				if ($mapping['fields'][0]['key'] === 'fits') {
+					return [];
+				}
+
+				return [$finding];
+			}
 		);
 
 		self::assertSame(
-			[
+			expected: [
 				['id' => 'fits', 'app' => 'portaliq', 'title' => 'Form fits', 'mappedFields' => 1, 'findings' => []],
 				['id' => 'broken', 'app' => 'portaliq', 'title' => 'Form broken', 'mappedFields' => 1, 'findings' => [$finding]],
 			],
-			$this->forms()->boundForms(caseType: ['id' => 'ct-1', 'isDraft' => true])
+			actual: $this->forms()->boundForms(caseType: ['id' => 'ct-1', 'isDraft' => true])
 		);
 	}//end testBoundFormsListsEveryForeignFormOfTheType()
 
@@ -291,7 +297,7 @@ class BoundFormsCheckAssessTest extends TestCase {
 		$this->check->method('caseSchema')->willReturn(null);
 		$this->dependents = [$this->form(id: 'fits', app: 'portaliq', caseType: 'ct-1')];
 
-		self::assertSame([], $this->forms()->boundForms(caseType: ['id' => 'ct-1']));
+		self::assertSame(expected: [], actual: $this->forms()->boundForms(caseType: ['id' => 'ct-1']));
 	}//end testBoundFormsWithoutACaseSchemaIsEmpty()
 
 	/**
