@@ -141,6 +141,9 @@ $extra = [
     ['name' => 'caseType#blueprint',       'url' => '/api/case-types/{id}/blueprint',        'verb' => 'GET'],
     ['name' => 'caseTypePhases#index',     'url' => '/api/case-types/{id}/phases',           'verb' => 'GET'],
     ['name' => 'caseTypeTerms#index',      'url' => '/api/case-types/{id}/terms',            'verb' => 'GET'],
+    // Board DqCaseType Fasen en taken: the Handling and Reusable steps cards (case-type-phases-tab-cards).
+    ['name' => 'caseTypePhaseCards#handling',      'url' => '/api/case-types/{id}/handling',       'verb' => 'GET'],
+    ['name' => 'caseTypePhaseCards#reusableSteps', 'url' => '/api/case-types/{id}/reusable-steps', 'verb' => 'GET'],
     ['name' => 'caseTypeRules#index',      'url' => '/api/case-types/{id}/rules',            'verb' => 'GET'],
     ['name' => 'caseTypeRights#index',     'url' => '/api/case-types/{id}/rights-by-role',   'verb' => 'GET'],
     ['name' => 'caseType#validatePublish', 'url' => '/api/case-types/{id}/publish/validate', 'verb' => 'GET'],

@@ -10630,7 +10630,7 @@
 						"id": "side-case-type-versions",
 						"type": "record-list",
 						"title": "Versions",
-						"tabs": ["overview", "statuses", "phases", "rules", "rights", "privacy", "translations", "versions", "portal", "properties", "history"],
+						"tabs": ["overview", "statuses", "phases", "rules", "priority", "rights", "privacy", "translations", "versions", "portal", "properties", "history"],
 						"content": {
 							"register": "dossiq",
 							"schema": "caseType",
@@ -10731,7 +10731,7 @@
 						"type": "facts",
 						"title": "Data",
 						"titleTone": "side",
-						"tabs": ["overview", "statuses", "phases", "rules", "rights", "privacy", "translations", "versions", "portal", "properties", "history"],
+						"tabs": ["overview", "statuses", "phases", "rules", "priority", "rights", "privacy", "translations", "versions", "portal", "properties", "history"],
 						"content": {
 							"fields": [
 								{
@@ -10876,16 +10876,22 @@
 						"id": "side-case-type-choice-list",
 						"type": "field-list",
 						"title": "Pick list: {name|fieldTitle}",
-						"_note": "DqCaseTypeFields Keuzelijst: the options of the field selected in the Fields table, or of its first field with a choice list (nextcloud-vue side-card-follows-row). The options live on that field's own propertyDefinition record, so the card follows the table's selected row and saves to it.",
+						"_note": "DqCaseTypeFields Keuzelijst: the options of the field selected in the Fields table, or of its first field with a choice list or a concept scheme (nextcloud-vue side-card-follows-row; a list `when` is any of, nextcloud-vue#3180). The options live on that field's own propertyDefinition record, so the card follows the table's selected row and saves to it.",
 						"tabs": ["fields"],
 						"follows": {
 							"widget": "case-type-fields-editor",
 							"register": "dossiq",
 							"schema": "propertyDefinition",
-							"when": {
-								"field": "enumValues",
-								"op": "notEmpty"
-							}
+							"when": [
+								{
+									"field": "enumValues",
+									"op": "notEmpty"
+								},
+								{
+									"field": "conceptScheme",
+									"op": "notEmpty"
+								}
+							]
 						},
 						"content": {
 							"field": "enumValues",
@@ -11113,6 +11119,9 @@
 										"case-type-variants",
 										"case-type-terms-written",
 										"case-type-messages",
+										"case-type-handling",
+										"case-type-portal-reach",
+										"case-type-reusable-steps",
 										"case-type-milestones"
 									],
 									"countFrom": {
@@ -11135,6 +11144,14 @@
 										"case-type-rules"
 									],
 									"countField": "rules"
+								},
+								{
+									"id": "priority",
+									"label": "Priority",
+									"widgetIds": [
+										"case-type-priority-matrix",
+										"case-type-priority-defaults"
+									]
 								},
 								{
 									"id": "rights",
@@ -11205,6 +11222,117 @@
 									"label": "History"
 								}
 							]
+						}
+					},
+					{
+						"id": "case-type-priority-matrix",
+						"type": "field-list",
+						"title": "Priority from impact and urgency",
+						"subtitle": "A handler records how much a case matters and how soon. The priority follows from this matrix; nobody types it in.",
+						"_note": "DqCaseTypePriority Eigen matrix: caseType.priorityMatrix, the cells this case type declares on top of the instance matrix (CasePriorityService::matrixFor). A cell not listed answers from the instance default. Urgency keeps the model's three levels (low/medium/high); the board's fourth column 'Direct' is not in the model (DECISION dossiq-5 7 Dec).",
+						"content": {
+							"field": "priorityMatrix",
+							"variant": "table",
+							"lead": "Declare only the cells that differ from the instance matrix. A cell you leave out takes the instance value.",
+							"columns": [
+								{
+									"header": "Impact",
+									"path": "impact",
+									"map": {
+										"low": "Low",
+										"medium": "Medium",
+										"high": "High"
+									}
+								},
+								{
+									"header": "Urgency",
+									"path": "urgency",
+									"map": {
+										"low": "Low",
+										"medium": "Medium",
+										"high": "High"
+									}
+								},
+								{
+									"header": "Priority",
+									"path": "priority",
+									"pill": true,
+									"map": {
+										"low": "Low",
+										"normal": "Normal",
+										"high": "High",
+										"urgent": "Urgent"
+									},
+									"variantMap": {
+										"low": "default",
+										"normal": "info",
+										"high": "warning",
+										"urgent": "error"
+									}
+								}
+							],
+							"add": {
+								"label": "Add a cell",
+								"trigger": "button",
+								"placement": "title",
+								"fields": [
+									{
+										"key": "impact",
+										"label": "Impact",
+										"type": "select",
+										"required": true,
+										"options": [
+											{ "value": "low", "label": "Low" },
+											{ "value": "medium", "label": "Medium" },
+											{ "value": "high", "label": "High" }
+										]
+									},
+									{
+										"key": "urgency",
+										"label": "Urgency",
+										"type": "select",
+										"required": true,
+										"options": [
+											{ "value": "low", "label": "Low" },
+											{ "value": "medium", "label": "Medium" },
+											{ "value": "high", "label": "High" }
+										]
+									},
+									{
+										"key": "priority",
+										"label": "Priority",
+										"type": "select",
+										"required": true,
+										"options": [
+											{ "value": "low", "label": "Low" },
+											{ "value": "normal", "label": "Normal" },
+											{ "value": "high", "label": "High" },
+											{ "value": "urgent", "label": "Urgent" }
+										]
+									}
+								]
+							},
+							"edit": true,
+							"remove": {
+								"label": "Remove"
+							},
+							"emptyText": "This case type uses the instance matrix."
+						}
+					},
+					{
+						"id": "case-type-priority-defaults",
+						"type": "data",
+						"title": "Default at creation",
+						"subtitle": "A case without impact and urgency, for example from an intake channel, gets these values.",
+						"_note": "DqCaseTypePriority Standaard bij aanmaken: caseType.defaultImpact and defaultUrgency (CasePriorityService::defaultsFor; empty means medium).",
+						"content": {
+							"title": "Default at creation",
+							"columns": 2,
+							"include": [
+								"defaultImpact",
+								"defaultUrgency"
+							],
+							"hideEmpty": false
 						}
 					},
 					{
@@ -11830,6 +11958,159 @@
 						}
 					},
 					{
+						"id": "case-type-handling",
+						"type": "facts",
+						"title": "How a case is handled",
+						"subtitle": "The case type carries its own switches. Whoever acts on them reads them here; nobody keeps a copy of their own.",
+						"_note": "DqCaseType Fasen en taken, Afhandeling (case-type-phases-tab-cards): the handling block from GET /api/case-types/{id}/handling, read through CaseTypeHandling, the one reader, so a case type that still keeps the legacy defaultAssignee shows that handler, not an empty row.",
+						"headerActions": [
+							{
+								"label": "Edit",
+								"icon": "Pencil",
+								"action": {
+									"type": "navigate",
+									"target": "/settings/case-types/@objectId#properties"
+								}
+							}
+						],
+						"content": {
+							"endpointSource": {
+								"url": "/apps/dossiq/api/case-types/@objectId/handling"
+							},
+							"fields": [
+								{
+									"label": "Handling group",
+									"path": "defaultGroup",
+									"format": "group",
+									"emptyValue": "No group named"
+								},
+								{
+									"label": "Falls to",
+									"path": "defaultHandler",
+									"format": "user",
+									"emptyValue": "Nobody: the group picks it up from the queue"
+								},
+								{
+									"label": "Automatic messages",
+									"path": "automaticMessages",
+									"format": "list",
+									"map": {
+										"ontvangstbevestiging": "Case received",
+										"extension": "Term extended",
+										"ingebrekestelling-receipt": "Notice of default received",
+										"dwangsom-payment": "Penalty payment",
+										"hersteltermijn-request": "Additional information needed",
+										"hersteltermijn-reminder": "Reminder of additional information",
+										"doorzending": "Forwarded",
+										"niet-ontvankelijk": "Not admissible"
+									},
+									"emptyValue": "None"
+								},
+								{
+									"label": "Intake screen",
+									"path": "intakeScreen",
+									"emptyValue": "The standard intake screen",
+									"note": {
+										"parts": [
+											{
+												"text": "A new case of this type opens this screen"
+											}
+										]
+									}
+								}
+							],
+							"emptyText": "This case type names no handling yet"
+						}
+					},
+					{
+						"id": "case-type-portal-reach",
+						"type": "facts",
+						"title": "Reachable in the portal",
+						"subtitle": "Who sees cases of this type in the portal; the portal reads this from the case type",
+						"_note": "DqCaseType Fasen en taken, Bereikbaar in het portaal (case-type-phases-tab-cards): read from the case type's portalIdentityKind (75-portal-case-declarations). An account (DigiD for a resident, eHerkenning for an organisation) always reaches the case; a case number with an e-mail address only once the type allows reference, which no shipped type does because portaliq does not check the address yet. The three when-rows say 'reference allowed', 'not set' and 'account only': visibleWhen has no negation.",
+						"content": {
+							"fields": [
+								{
+									"label": "With DigiD",
+									"parts": [
+										{
+											"text": "The applicant with the BSN on the case"
+										}
+									]
+								},
+								{
+									"label": "With eHerkenning",
+									"parts": [
+										{
+											"text": "The organisation with the KvK number on the case"
+										}
+									]
+								},
+								{
+									"label": "With a case number and an e-mail address",
+									"when": {
+										"field": "portalIdentityKind",
+										"op": "contains",
+										"value": "reference"
+									},
+									"parts": [
+										{
+											"text": "Allowed"
+										}
+									]
+								},
+								{
+									"label": "With a case number and an e-mail address",
+									"when": {
+										"field": "portalIdentityKind",
+										"op": "empty"
+									},
+									"parts": [
+										{
+											"text": "Available once the portal checks the address against the case."
+										}
+									]
+								},
+								{
+									"label": "With a case number and an e-mail address",
+									"when": {
+										"field": "portalIdentityKind",
+										"op": "eq",
+										"value": "account"
+									},
+									"parts": [
+										{
+											"text": "Available once the portal checks the address against the case."
+										}
+									]
+								}
+							]
+						}
+					},
+					{
+						"id": "case-type-reusable-steps",
+						"type": "record-list",
+						"title": "Reusable steps",
+						"subtitle": "A step that runs in several case types; a change reaches all of them",
+						"_note": "DqCaseType Fasen en taken, Herbruikbare stappen (case-type-phases-tab-cards): the steps the case type references (caseType.reusableSteps) from GET /api/case-types/{id}/reusable-steps, each with a line naming who else uses it and the count as a pill. The users are read from every case type, which no declared list can join.",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/dossiq/api/case-types/@objectId/reusable-steps",
+								"responsePath": "items"
+							},
+							"presentation": "rows",
+							"strongTitle": true,
+							"title": "{name}",
+							"meta": "{summary}",
+							"pill": {
+								"label": "{usage}",
+								"variant": "default"
+							},
+							"limit": 50,
+							"emptyText": "This case type uses no reusable steps"
+						}
+					},
+					{
 						"id": "case-type-results",
 						"type": "object-list",
 						"title": "Results",
@@ -12129,7 +12410,7 @@
 							"tableLook": "data",
 							"sortable": true,
 							"filterable": true,
-							"footnote": "Anyone who opted out of messages only receives what the law requires. Every e-mail carries an unsubscribe link.",
+							"footnote": "Anyone who opted out of messages only receives what the law requires. Every e-mail carries an unsubscribe link. If sending fails, the case is still created and the message goes again. Until it succeeds, or until someone records on the case that it happened another way (by letter, for example), the obligation stands on the case as not met, not only in the log.",
 							"footnoteVariant": "info",
 							"emptyText": "This case type sends no messages yet"
 						}

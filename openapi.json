@@ -308,6 +308,10 @@
             "description": "Answers a case type's terms in words."
         },
         {
+            "name": "case-type-phase-cards",
+            "description": "The Handling and Reusable steps cards of the case type page."
+        },
+        {
             "name": "case-version",
             "description": "Reads a case type's version chain, and moves a case along it."
         },
@@ -4200,6 +4204,96 @@
                 "description": "The terms of a case type in words. Ordinary users read case types on the case page. The case type is first read with the caller's own rights; one the caller may not read answers 404, the same as a missing one. Needs a signed-in Nextcloud user.",
                 "tags": [
                     "case-type-terms"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The case type id.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
+        "/case-types/{id}/handling": {
+            "get": {
+                "operationId": "case-type-phase-cards-handling",
+                "summary": "How a case of this type is handled",
+                "description": "How a case of this type is handled: the handling group, the default handler, the automatic messages and the intake screen, read through the one reader of the handling block. The case type is first read with the caller's own rights; one the caller may not read answers 404, the same as a missing one. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "case-type-phase-cards"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The case type id.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
+        "/case-types/{id}/reusable-steps": {
+            "get": {
+                "operationId": "case-type-phase-cards-reusable-steps",
+                "summary": "The reusable steps a case type uses",
+                "description": "The reusable steps a case type uses, each with a line in the reader's language naming who uses it and the number of case types that use it. The case type is first read with the caller's own rights; one the caller may not read answers 404, the same as a missing one. Answers 503 when the register cannot be read. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "case-type-phase-cards"
                 ],
                 "parameters": [
                     {

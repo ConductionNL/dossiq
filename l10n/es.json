@@ -137,6 +137,10 @@
             "%n caso al mes",
             "%n casos al mes"
         ],
+        "_%n case type_::_%n case types_": [
+            "%n tipo de caso",
+            "%n tipos de caso"
+        ],
         "_%n case, day %1$s of %2$s_::_%n cases, the longest at day %1$s of %2$s_": [
             "%n caso, día %1$s de %2$s",
             "%n casos, el más largo en el día %1$s de %2$s"
