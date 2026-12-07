@@ -75,6 +75,10 @@ Lane order, waits and file coordination: hydra `openspec/changes/procedures-are-
        `DecisionAuthority` is now bound to decidiq (`Mandate/DecidiqDecisionAuthority`: decidiq's check on the
        definition's `authorityAct` and the document's `feeAmount`; 403 not authorised, 503 cannot answer). What is
        left of path 1 is moving `akkoord`/`onderteken`/`verzend`/`archive` onto `DecisionDocumentLifecycle::transition()`.
+       Note for that move: the core's `decisionDocuments[].authorityAct` is one act per document kind, while the
+       beschikking's approval asks per kind of decision (`caseType.decisionActs`, decided 7 Dec 2026 option (c)).
+       Keep `decisionActs` as the beschikking kind's act source (falling back to `authorityAct` only if the coordinator
+       decides so), or the toekenning/rejection split is lost.
     2. **Grant** (`Grant/GrantDecisionService`) has no approval step and stores `status` draft/granted/withdrawn on
        `subsidieBeschikking`, not `currentStatus`. Moving it adds an approval step the grant board DqGrant does not
        draw and migrates stored grant decisions, so it follows the board answer of question Q1 (design.md, Screens).
