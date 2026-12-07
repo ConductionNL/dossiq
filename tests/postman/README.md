@@ -38,4 +38,35 @@ Left out, and why (measured on a clean NC34 + PG16, 7 Dec 2026):
 | `GET /api/zgw/{api}/openapi.yaml` | YAML; the JSON index `/api/zgw/openapi` is covered |
 | `GET /api/cases/{id}/woo/delivered-sets/{setId}/items/{index}[/{side}]` | needs a real delivered Woo set; an unknown one answers an empty 404 |
 
-POST, PUT, PATCH and DELETE routes are the next collection.
+POST, PUT, PATCH and DELETE routes: see the next section.
+
+## dossiq-api-write-guards.postman_collection.json
+
+Every POST, PUT, PATCH and DELETE route in `appinfo/routes.php` that no other
+CI-run collection calls. It never calls a write that could succeed:
+
+- an anonymous call with an empty JSON body that must be refused (401/403) and
+  return no data; the public routes (`/api/public/...`) assert their 400/404 for
+  an unknown token or an empty message;
+- where the route takes an id: the admin call with a made-up id, asserting the
+  error path (400, 403, 404, 409 or 422), and a non-admin call that must answer
+  403 where the route is admin-only.
+
+A write without an id is only called anonymously: an admin call with an empty
+body could create something for real. Admin calls whose answer differed between
+two runs on the same instance (a write that upserts the made-up id) are left out.
+
+Answer 500 (or 503) to an admin call with a made-up id, measured on a clean
+NC34 + PG16, 7 Dec 2026; each should be a 404 or 400. Their anonymous refusal is
+covered; add the admin error path once fixed:
+
+`DELETE /api/kcc/routing-rules/{id}`, `DELETE /api/federation/shares/{shareId}`,
+`POST /api/cases/{id}/reroute`, `POST /api/cases/{id}/advice-requests` (and
+`/api/vth/...`), `PATCH /api/beschikkingen/{id}`, `DELETE /api/consultations/{id}`,
+`POST /api/consultations/{id}/extension`, `POST /api/email/{caseId}/send` (503),
+`PUT /api/email-templates/{templateId}`, `POST /api/cases/{id}/woo/decision`,
+`POST /api/dso/samenwerking/{samenwerkId}/respond`, `PUT /api/kcc/belplannen/{id}`,
+`PATCH /api/mandate/mandaten/{id}`, `PATCH /api/mandate/rollen/{id}`,
+`DELETE /api/mandate/rollen/{id}`, `PATCH /api/mandate/toewijzingen/{id}`,
+`POST /api/substitutions/{id}/revoke`, `PATCH /api/deadlines/definitions/{id}`
+(and `/api/termijn/definities/{id}`).

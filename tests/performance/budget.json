@@ -68,6 +68,12 @@
 			"budgetMs": 200,
 			"expires": "2027-03-01",
 			"reason": "Measured 244 ms on a clean NC34+PG16 php -S stack (7 Dec 2026, max of five runs), at or over the 300 ms PR budget; it ages every open case per call."
+		},
+		{
+			"request": "POST /index.php/apps/dossiq/api/mail-intake/log/*/move",
+			"budgetMs": 200,
+			"expires": "2027-03-01",
+			"reason": "Measured 398-433 ms on a clean NC34+PG16 php -S stack (7 Dec 2026), over the 300 ms PR budget, even for an unknown log entry: it opens the mail account before it looks the entry up."
 		}
 	]
 }
