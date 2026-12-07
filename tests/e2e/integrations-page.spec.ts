@@ -408,27 +408,54 @@ test.describe('Integrations', () => {
 		}
 	})
 
-	test('shows what the Mail accounts read found on the mailbox row, with a fresh timestamp', async () => {
+	// @e2e admin-settings::the-mailbox-card-reads-what-the-mail-accounts-read-found
+	// @e2e admin-settings::the-mail-accounts-read-reaches-the-row
+	test('shows what the mailbox section\'s Mail accounts read found on the mailbox row, with a fresh timestamp', async ({
+		page,
+	}) => {
 		const before = new Date()
 
 		// The IMAP Test connection (test-imap) is gone: it was a port prober.
-		// The read of the Nextcloud Mail accounts intake can use reports the
-		// mailbox now (MailIntakeSettings::accounts).
-		const res = await api.get('/index.php/apps/dossiq/api/settings/email/mail-accounts', {
-			headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
-		})
-		expect(res.ok(), `mail-accounts -> ${res.status()}`).toBeTruthy()
-		const read = await res.json()
-
-		const mailbox = (await integrationsByKey(api)).mailbox
+		// The mailbox section reads the Nextcloud Mail accounts intake can use
+		// when it mounts (MailIntakeSettings::accounts), and that read reports
+		// the mailbox row. The card sits on the System tab and mounts once it
+		// comes near the viewport.
+		const accountsRead = page.waitForResponse(
+			(response) => response.url().includes('/api/settings/email/mail-accounts')
+				&& response.request().method() === 'GET',
+			{ timeout: 60_000 },
+		)
+		await page.goto('/index.php/settings/admin/dossiq#system')
+		await dismissSupportDialog(page)
+		await page.locator('[data-section="section-mailbox"]').scrollIntoViewIfNeeded({ timeout: 30_000 })
+		await expect(page.locator('#section-mailbox')).toBeVisible({ timeout: 30_000 })
+		const answered = await accountsRead
+		expect(answered.ok(), `mail-accounts -> ${answered.status()}`).toBeTruthy()
+		const read = await answered.json()
 		const holdsAccount = read.available === true && Array.isArray(read.accounts) && read.accounts.length > 0
+
+		// The next load of the Integrations page reads what that read found.
+		const byKey = await integrationsByKey(api)
+		const mailbox = byKey.mailbox
 		expect(mailbox.status).toBe(holdsAccount ? 'configured' : 'unconfigured')
-		expect(String(mailbox.statusMessage || '')).toMatch(
+		const message = String(mailbox.statusMessage || '')
+		expect(message, 'the message says which it found').toMatch(
 			holdsAccount ? /account\(s\) intake can read/ : /Mail app is not installed|No mail account/,
 		)
-		expect(new Date(mailbox.checkedAt).getTime()).toBeGreaterThanOrEqual(
-			before.getTime() - 60_000,
-		)
+		expect(
+			new Date(mailbox.checkedAt).getTime(),
+			'the row was checked by this read, not an older one',
+		).toBeGreaterThanOrEqual(before.getTime() - 60_000)
+
+		await openIntegrations(page)
+		const row = connectionRow(page, mailbox.title)
+		await expect(row).toBeVisible({ timeout: 30_000 })
+		await expect(row).toContainText(holdsAccount ? STATUS_LABEL.configured : STATUS_LABEL.unconfigured)
+		// A short message is drawn whole; a long one is cut and carried in a title.
+		await expect(
+			row.locator(`[title="${message}"]`).or(row.getByText(message, { exact: true })).first(),
+			'the row carries the message',
+		).toBeVisible()
 	})
 
 	// @e2e admin-settings::saving-the-kcc-section-marks-it-configured
