@@ -87,6 +87,8 @@ export default {
 	props: {
 		/** The case uuid the finding is recorded on. */
 		caseId: { type: String, required: true },
+		/** A verdict key to start with, e.g. the one picked on the overview card; ignored when the case type does not offer it. */
+		initialVerdict: { type: String, default: '' },
 	},
 
 	emits: ['close', 'done'],
@@ -146,6 +148,9 @@ export default {
 			try {
 				const { data } = await axios.get(this.url())
 				this.verdicts = Array.isArray(data?.verdicts) ? data.verdicts : []
+				if (this.verdict === null && this.verdicts.some((option) => option.key === this.initialVerdict)) {
+					this.verdict = this.initialVerdict
+				}
 			} catch (e) {
 				this.verdicts = []
 				this.error = e?.response?.data?.message || t('dossiq', 'The verdicts of this case type could not be read.')

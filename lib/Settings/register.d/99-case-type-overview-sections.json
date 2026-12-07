@@ -12,7 +12,7 @@
           "overviewSections": {
             "type": "array",
             "title": "Overview sections",
-            "description": "Cards on the Overview tab of a case of this type: id, title, optional intro and note, columns, pillField, an optional record (a schema whose newest record on the case the rows read instead of the case), and rows of label plus field or value.",
+            "description": "Cards on the Overview tab of a case of this type: id, title, optional intro and note, columns, pillField, an optional record (a schema whose newest record on the case the rows read instead of the case), an optional pendingAction (the label of a button drawn disabled, a step that waits), and rows of label plus field or value (a value may be written per language; muted draws it muted). While a choice is open the rows that read a field are left out.",
             "items": {
               "type": "object"
             }

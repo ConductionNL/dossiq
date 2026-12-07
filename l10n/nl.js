@@ -11093,6 +11093,7 @@ OC.L10N.register(
         "The last check failed. The next check tries again.": "De laatste controle is mislukt. De volgende controle probeert het opnieuw.",
         "The last day it can be done.": "De laatste dag waarop het kan.",
         "The last day the permit is valid.": "De laatste dag dat de vergunning geldt.",
+        "The last full quarter against the one before. Recurring complaints about the same subject, the same department or the same employee point to a structural problem.": "Het laatste volle kwartaal vergeleken met het vorige. Terugkerende klachten over hetzelfde onderwerp, dezelfde afdeling of dezelfde medewerker wijzen op een structureel probleem.",
         "The last twelve months": "Afgelopen twaalf maanden",
         "The later notice that takes this one's place.": "De latere aankondiging die deze vervangt.",
         "The lawful purpose of this case has ended while its archive period has not. Somebody has to decide which rule wins.": "Het doel van de verwerking is bij deze zaak geëindigd, de bewaartermijn nog niet. Iemand moet beslissen welke regel voorgaat.",
