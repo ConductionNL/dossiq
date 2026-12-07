@@ -10,8 +10,8 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import layout from '../../src/menu-layout.simple.json'
 import nl from '../../l10n/source/nl.json'
+import layout from '../../src/menu-layout.simple.json'
 
 const page = layout.pages.find((p) => p.id === 'CaseTypeDetail')
 const widget = (id) => page.configAppend.widgets.find((w) => w.id === id)
