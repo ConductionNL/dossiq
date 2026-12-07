@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/handler-public-name/specs/portal-contribution/spec.md
+ * @spec openspec/changes/archive/2026-12-07-handler-public-name/specs/portal-contribution/spec.md
  */
 
 declare(strict_types=1);
