@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /**
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -11,6 +12,7 @@
  */
 
 import { buildManifest } from '@conduction/nextcloud-vue/src/utils/buildManifest.js'
+import { followedRow } from '@conduction/nextcloud-vue/src/utils/widgetSelection.js'
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
@@ -212,8 +214,21 @@ describe('the choice list beside Fields (DqCaseTypeFields, nextcloud-vue side-ca
 			widget: 'case-type-fields-editor',
 			register: 'dossiq',
 			schema: 'propertyDefinition',
-			when: { field: 'enumValues', op: 'notEmpty' },
+			when: [
+				{ field: 'enumValues', op: 'notEmpty' },
+				{ field: 'conceptScheme', op: 'notEmpty' },
+			],
 		})
+	})
+
+	it('follows a field whose options come from a concept scheme as well as one with its own options (nextcloud-vue follows-when-any-of)', () => {
+		const text = { id: 't', name: 'note', propertyType: 'string' }
+		const scheme = { id: 's', name: 'kind', propertyType: 'string', conceptScheme: 'bouwwerken' }
+		const own = { id: 'o', name: 'size', propertyType: 'enum', enumValues: ['S', 'M'] }
+		expect(followedRow({ rows: [text, scheme, own] }, card.follows)).toBe(scheme)
+		expect(followedRow({ rows: [text, own] }, card.follows)).toBe(own)
+		expect(followedRow({ rows: [text], selected: text }, card.follows)).toBeNull()
+		expect(followedRow({ rows: [text, scheme], selected: scheme }, card.follows)).toBe(scheme)
 	})
 
 	it('lists the options and adds one as a plain value', () => {
