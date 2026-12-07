@@ -11060,22 +11060,45 @@
 								{
 									"label": "Complaints per month",
 									"valueField": "kpis.perMonth",
-									"caption": "{kpis.perMonthNote}"
+									"caption": "{kpis.perMonthNote}",
+									"variantWhen": [{ "op": "gt", "value": 10, "variant": "error" }],
+									"captionVariantWhen": [
+										{ "op": "gt", "value": 10, "variant": "error" },
+										{ "op": "lte", "value": 10, "variant": "success" }
+									]
 								},
 								{
 									"label": "Handled within the Awb term",
 									"valueField": "kpis.withinAwbPercent",
-									"caption": "{kpis.withinAwbNote}"
+									"caption": "{kpis.withinAwbNote}",
+									"format": { "style": "decimal", "decimals": 0, "suffix": " %" },
+									"variantWhen": [{ "op": "lte", "value": 90, "variant": "error" }],
+									"captionVariantWhen": [
+										{ "op": "lte", "value": 90, "variant": "error" },
+										{ "op": "gt", "value": 90, "variant": "success" }
+									]
 								},
 								{
 									"label": "Declared well-founded",
 									"valueField": "kpis.upheldPercent",
-									"caption": "{kpis.upheldNote}"
+									"caption": "{kpis.upheldNote}",
+									"format": { "style": "decimal", "decimals": 0, "suffix": " %" },
+									"variantWhen": [{ "op": "gte", "value": 15, "variant": "error" }],
+									"captionVariantWhen": [
+										{ "op": "gte", "value": 15, "variant": "error" },
+										{ "op": "lt", "value": 15, "variant": "success" }
+									]
 								},
 								{
 									"label": "Average handling time",
 									"valueField": "kpis.averageDays",
-									"caption": "{kpis.averageDaysNote}"
+									"caption": "{kpis.averageDaysNote}",
+									"format": { "style": "decimal", "decimals": 0, "suffix": " d" },
+									"variantWhen": [{ "op": "gt", "value": 42, "variant": "error" }],
+									"captionVariantWhen": [
+										{ "op": "gt", "value": 42, "variant": "error" },
+										{ "op": "lte", "value": 42, "variant": "success" }
+									]
 								}
 							]
 						}
@@ -11372,11 +11395,13 @@
 								},
 								{
 									"key": "averageDays",
-									"label": "Average"
+									"label": "Average",
+									"format": { "style": "decimal", "decimals": 0, "suffix": " d" }
 								},
 								{
 									"key": "upheldPercent",
-									"label": "Well-founded"
+									"label": "Well-founded",
+									"format": { "style": "decimal", "decimals": 0, "suffix": " %" }
 								}
 							],
 							"emptyText": "No complaint was handled this quarter"
@@ -11520,32 +11545,35 @@
 						"widgetId": "pm-complaints-by-category",
 						"gridX": 0,
 						"gridY": 42,
-						"gridWidth": 6,
+						"gridWidth": 4,
 						"gridHeight": 4,
-						"sizeToContent": true
+						"sizeToContent": true,
+						"sameHeight": true
 					},
 					{
 						"id": 23,
 						"widgetId": "pm-complaints-by-department",
-						"gridX": 6,
+						"gridX": 4,
 						"gridY": 42,
-						"gridWidth": 6,
+						"gridWidth": 4,
 						"gridHeight": 4,
-						"sizeToContent": true
+						"sizeToContent": true,
+						"sameHeight": true
 					},
 					{
 						"id": 24,
 						"widgetId": "pm-complaints-by-channel",
-						"gridX": 0,
-						"gridY": 46,
-						"gridWidth": 6,
+						"gridX": 8,
+						"gridY": 42,
+						"gridWidth": 4,
 						"gridHeight": 4,
-						"sizeToContent": true
+						"sizeToContent": true,
+						"sameHeight": true
 					},
 					{
 						"id": 25,
 						"widgetId": "pm-complaints-by-month",
-						"gridX": 6,
+						"gridX": 0,
 						"gridY": 46,
 						"gridWidth": 6,
 						"gridHeight": 4,
@@ -11554,11 +11582,12 @@
 					{
 						"id": 26,
 						"widgetId": "pm-complaint-resolution",
-						"gridX": 0,
-						"gridY": 50,
-						"gridWidth": 12,
+						"gridX": 6,
+						"gridY": 46,
+						"gridWidth": 6,
 						"gridHeight": 4,
-						"sizeToContent": true
+						"sizeToContent": true,
+						"sameHeight": true
 					}
 				],
 				"documentationUrl": "https://dossiq.conduction.nl"
