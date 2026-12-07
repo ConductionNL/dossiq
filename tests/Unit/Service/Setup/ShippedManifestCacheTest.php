@@ -114,6 +114,6 @@ class ShippedManifestCacheTest extends TestCase {
 		$shipped->derive(name: 'items', reader: $reader);
 
 		$this->assertSame(expected: 2, actual: $runs);
-		$this->assertSame(expected: [], actual: ShippedManifestCache::decode(path: $this->path . '-gone'));
+		$this->assertSame(expected: [], actual: $shipped->decode(path: $this->path . '-gone'));
 	}//end testWithoutACacheEveryCallReadsAndAMissingFileIsEmpty()
 }//end class

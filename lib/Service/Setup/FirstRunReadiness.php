@@ -109,7 +109,7 @@ class FirstRunReadiness implements FirstRunReadinessInterface {
 	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	public function declared(): array {
-		$parsed = ShippedManifestCache::decode(path: __DIR__ . '/../../Settings/first_run_readiness.json');
+		$parsed = $this->shipped->decode(path: __DIR__ . '/../../Settings/first_run_readiness.json');
 		$items = ($parsed['items'] ?? []);
 		if (is_array($items) === false) {
 			return [];
@@ -230,6 +230,8 @@ class FirstRunReadiness implements FirstRunReadinessInterface {
 	 * @param array<string, mixed> $manifest The app manifest.
 	 *
 	 * @return array<int, string> The item ids, each once.
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	public static function readinessItemsOf(array $manifest): array {
 		$ids = [];

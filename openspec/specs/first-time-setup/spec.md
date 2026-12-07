@@ -111,6 +111,7 @@ readiness item SHALL block it.
 - **AND** it SHALL name the failure
 
 #### Scenario: the boot status carries only what the wizard reads
+@e2e tests/e2e/first-run-and-the-tour.spec.ts
 
 - **GIVEN** an administrator opening any dossiq page
 - **WHEN** the shell reads `GET /api/setup/status` without `include`

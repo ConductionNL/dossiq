@@ -76,7 +76,7 @@ class ShippedManifestCache {
 			}
 		}
 
-		$result = $reader(self::decode(path: $this->path));
+		$result = $reader($this->decode(path: $this->path));
 		if ($this->cache !== null && $key !== '') {
 			$this->cache->set($key, $result, self::TTL);
 		}
@@ -114,7 +114,7 @@ class ShippedManifestCache {
 	 *
 	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
-	public static function decode(string $path): array {
+	public function decode(string $path): array {
 		if (is_file($path) === false) {
 			return [];
 		}

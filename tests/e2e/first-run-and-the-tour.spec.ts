@@ -152,6 +152,24 @@ test.describe('the first run names the minimum', () => {
 	})
 
 	/**
+	 * @e2e Scenario: the boot status carries only what the wizard reads
+	 */
+	// @e2e first-time-setup::the-boot-status-carries-only-what-the-wizard-reads
+	test('the boot status carries only the wizard\'s readiness items', async ({
+		request,
+	}) => {
+		const res = await request.get(`${APP_BASE}/api/setup/status`, {
+			headers: { 'OCS-APIRequest': 'true' },
+		})
+		expect(res.ok(), `the setup status is missing: ${res.status()}`).toBeTruthy()
+		const body = await res.json()
+
+		// The shipped wizard's closing step names one readiness item, its mail row.
+		expect(body.readiness.map((entry: any) => entry.id)).toEqual(['mail-account'])
+		expect(body.tourSteps, 'the boot status still carries the tour steps').toBeUndefined()
+	})
+
+	/**
 	 * @e2e Scenario: a readiness item re-reads itself
 	 *
 	 * The whole point of D-2, and the one assertion a stored completion flag
