@@ -72,7 +72,10 @@ interface RouteSeamObjectServiceStub {
 /**
  * The engine resolves the workflow through the case.
  *
- * @covers \OCA\Dossiq\Service\StatusTransitionService
+ * @covers \OCA\Dossiq\Service\Transitions\GuardedMove
+ * @covers \OCA\Dossiq\Service\Transitions\MoveOutcome
+ * @covers \OCA\Dossiq\Service\Transitions\FreeFormMove
+ * @covers \OCA\Dossiq\Service\Transitions\CaseStatusPanel
  * @uses \OCA\Dossiq\Service\Transitions\TransitionAsk
  * @uses \OCA\Dossiq\Service\Transitions\TransitionStep
  * @uses \OCA\Dossiq\Service\Transitions\CaseDeclarations
