@@ -4942,7 +4942,11 @@
 										"id": "case-decision-advice",
 										"type": "object-list",
 										"title": "Advice from a decision table",
-										"_note": "Every advice a decision table gave on this case, newest first: what it recommended and what the handler chose. NO CREATE: an advice is written by the Advice from the decision table header action only, which asks the table the case type names; a hand-made row would record advice no table gave. Rows carry no `rowRoute`: there is no decisionAdvice detail page.",
+										"visibleWhen": {
+											"field": "@context.caseType.adviceDecisionTable",
+											"op": "notEmpty"
+										},
+										"_note": "Every advice a decision table gave on this case, newest first: what it recommended and what the handler chose. NO CREATE: an advice is written by the Advice from the decision table header action only, which asks the table the case type names; a hand-made row would record advice no table gave. Rows carry no `rowRoute`: there is no decisionAdvice detail page. Shown only where the case type names an advice decision table, the same condition as that header action: board DqCaseDecisions draws no such section on a case type without one.",
 										"content": {
 											"register": "dossiq",
 											"schema": "decisionAdvice",
@@ -4988,7 +4992,14 @@
 										"id": "case-lhs-recommendations",
 										"type": "object-list",
 										"title": "Enforcement recommendations",
-										"_note": "The enforcement recommendations the LHS engine stored on this case (POST /api/lhs/recommend), with the intervention the inspector finally chose. They used to be reachable only through the LhsRecommendations list under settings, which had no menu entry: a recommendation belongs to its case, so the case's Decisions tab is where it is read (enforcement-intervention-from-the-case 3.4). NO CREATE: a recommendation is written by the engine, never by hand. A row opens LhsRecommendationDetail, which stays routable for the object's deep link.",
+										"visibleWhen": {
+											"field": "@context.caseType.category",
+											"op": "in",
+											"value": [
+												"Toezicht en handhaving"
+											]
+										},
+										"_note": "The enforcement recommendations the LHS engine stored on this case (POST /api/lhs/recommend), with the intervention the inspector finally chose. They used to be reachable only through the LhsRecommendations list under settings, which had no menu entry: a recommendation belongs to its case, so the case's Decisions tab is where it is read (enforcement-intervention-from-the-case 3.4). NO CREATE: a recommendation is written by the engine, never by hand. A row opens LhsRecommendationDetail, which stays routable for the object's deep link. Shown only on supervision and enforcement case types, the same condition as the side column's Enforcement on the case: board DqCaseDecisions draws no such section on a Woo request.",
 										"content": {
 											"register": "dossiq",
 											"schema": "lhsRecommendation",
