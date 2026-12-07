@@ -109,7 +109,173 @@
         "weeks": "тижнів",
         "yesterday": "вчора",
         "zaaktype is required when a scope related to zaken is specified.": "zaaktype є обов'язковим, коли вказано область, пов'язану з zaken.",
-        "Vergadering": "Засідання"
+        "Vergadering": "Засідання",
+        "_%1$s (%n complaint, from %2$s to %n)_::_%1$s (%n complaints, from %2$s to %n)_": [
+            "%1$s (%n скарга, з %2$s до %n)",
+            "%1$s (%n скарги, з %2$s до %n)",
+            "%1$s (%n скарг, з %2$s до %n)"
+        ],
+        "_%n advice request is past the date it was asked for._::_%n advice requests are past the date they were asked for._": [
+            "%n запит на висновок прострочив дату, до якої його запросили.",
+            "%n запити на висновок прострочили дату, до якої їх запросили.",
+            "%n запитів на висновок прострочили дату, до якої їх запросили."
+        ],
+        "_%n as substitute_::_%n as substitute_": [
+            "%n як заступник",
+            "%n як заступники",
+            "%n як заступники"
+        ],
+        "_%n at %s_::_%n at %s_": [
+            "%n о %s",
+            "%n о %s",
+            "%n о %s"
+        ],
+        "_%n case %s_::_%n cases %s_": [
+            "%n справа %s",
+            "%n справи %s",
+            "%n справ %s"
+        ],
+        "_%n case closed %s_::_%n cases closed %s_": [
+            "%n справу закрито %s",
+            "%n справи закрито %s",
+            "%n справ закрито %s"
+        ],
+        "_%n case per month_::_%n cases per month_": [
+            "%n справа на місяць",
+            "%n справи на місяць",
+            "%n справ на місяць"
+        ],
+        "_%n case, day %1$s of %2$s_::_%n cases, the longest at day %1$s of %2$s_": [
+            "%n справа, день %1$s з %2$s",
+            "%n справи, найдовша на дні %1$s з %2$s",
+            "%n справ, найдовша на дні %1$s з %2$s"
+        ],
+        "_%n case, day %s_::_%n cases, the longest at day %s_": [
+            "%n справа, день %s",
+            "%n справи, найдовша на дні %s",
+            "%n справ, найдовша на дні %s"
+        ],
+        "_%n category rose by more than half in the %s_::_%n categories rose by more than half in the %s_": [
+            "%n категорія зросла більш ніж наполовину за %s",
+            "%n категорії зросли більш ніж наполовину за %s",
+            "%n категорій зросли більш ніж наполовину за %s"
+        ],
+        "_%n day late_::_%n days late_": [
+            "%n день прострочення",
+            "%n дні прострочення",
+            "%n днів прострочення"
+        ],
+        "_%n day left_::_%n days left_": [
+            "Залишився %n день",
+            "Залишилося %n дні",
+            "Залишилося %n днів"
+        ],
+        "_%n day remaining_::_%n days remaining_": [
+            "Залишився %n день",
+            "Залишилося %n дні",
+            "Залишилося %n днів"
+        ],
+        "_%n day_::_%n days_": [
+            "%n день",
+            "%n дні",
+            "%n днів"
+        ],
+        "_%n document to review in the batch \"%s\"._::_%n documents to review in the batch \"%s\"._": [
+            "%n документ на перевірку в пакеті «%s».",
+            "%n документи на перевірку в пакеті «%s».",
+            "%n документів на перевірку в пакеті «%s»."
+        ],
+        "_%n inspection_::_%n inspections_": [
+            "%n перевірка",
+            "%n перевірки",
+            "%n перевірок"
+        ],
+        "_%n inspector_::_%n inspectors_": [
+            "%n інспектор",
+            "%n інспектори",
+            "%n інспекторів"
+        ],
+        "_%n month_::_%n months_": [
+            "%n місяць",
+            "%n місяці",
+            "%n місяців"
+        ],
+        "_%n object_::_%n objects_": [
+            "%n об'єкт",
+            "%n об'єкти",
+            "%n об'єктів"
+        ],
+        "_%n open case on your name_::_%n open cases on your name_": [
+            "%n відкрита справа на ваше ім'я",
+            "%n відкриті справи на ваше ім'я",
+            "%n відкритих справ на ваше ім'я"
+        ],
+        "_%n open task_::_%n open tasks_": [
+            "%n відкрите завдання",
+            "%n відкриті завдання",
+            "%n відкритих завдань"
+        ],
+        "_%n property_::_%n properties_": [
+            "%n властивість",
+            "%n властивості",
+            "%n властивостей"
+        ],
+        "_%n report in this group_::_%n reports in this group_": [
+            "%n звіт у цій групі",
+            "%n звіти в цій групі",
+            "%n звітів у цій групі"
+        ],
+        "_%n user %s_::_%n users %s_": [
+            "%n користувач %s",
+            "%n користувачі %s",
+            "%n користувачів %s"
+        ],
+        "_%n user_::_%n users_": [
+            "%n користувач",
+            "%n користувачі",
+            "%n користувачів"
+        ],
+        "_%n week_::_%n weeks_": [
+            "%n тиждень",
+            "%n тижні",
+            "%n тижнів"
+        ],
+        "_%n year_::_%n years_": [
+            "%n рік",
+            "%n роки",
+            "%n років"
+        ],
+        "_%s, %n day overdue_::_%s, %n days overdue_": [
+            "%s, %n день прострочення",
+            "%s, %n дні прострочення",
+            "%s, %n днів прострочення"
+        ],
+        "_%s, deadline in %n day_::_%s, deadline in %n days_": [
+            "%s, строк через %n день",
+            "%s, строк через %n дні",
+            "%s, строк через %n днів"
+        ],
+        "_Annual supervision plan: %n inspection across %s_::_Annual supervision plan: %n inspections across %s_": [
+            "Річний план нагляду: %n перевірка в %s",
+            "Річний план нагляду: %n перевірки в %s",
+            "Річний план нагляду: %n перевірок у %s"
+        ],
+        "_Link to %n document_::_Link to %n documents_": [
+            "Посилання на %n документ",
+            "Посилання на %n документи",
+            "Посилання на %n документів"
+        ],
+        "_Recall sample of %n document_::_Recall sample of %n documents_": [
+            "Контрольна вибірка з %n документа",
+            "Контрольна вибірка з %n документів",
+            "Контрольна вибірка з %n документів"
+        ],
+        "_This case type names a change nobody recognises as a reason to mark a case unread: %s. Nothing watches it, so the case type behaves as if it had named nothing._::_This case type names %n changes nobody recognises as a reason to mark a case unread: %s. Nothing watches them, so the case type behaves as if it had named nothing._": [
+            "Цей тип справи називає зміну, яку ніхто не визнає причиною позначити справу непрочитаною: %s. Її ніщо не відстежує, тож тип справи поводиться так, ніби нічого не назвав.",
+            "Цей тип справи називає %n зміни, які ніхто не визнає причиною позначити справу непрочитаною: %s. Їх ніщо не відстежує, тож тип справи поводиться так, ніби нічого не назвав.",
+            "Цей тип справи називає %n змін, які ніхто не визнає причиною позначити справу непрочитаною: %s. Їх ніщо не відстежує, тож тип справи поводиться так, ніби нічого не назвав."
+        ]
     },
-    "plurals": ""
+    "plurals": "",
+    "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 }
