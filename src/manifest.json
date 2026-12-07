@@ -11052,10 +11052,12 @@
 						"_rolesNote": "widget-roles-declared REQ-WRD-01, as the other cards on this page: complaint figures per category, department and channel judge how the gemeente serves people.",
 						"_complaintPatternsNote": "Board DqProcessAnalysis \"Klachten: terugkerende patronen\" (complaint-management, frequency analysis): the last full quarter against the one before. GET /api/complaints/patterns is SIG's (R20/DQB-C/FOR-SIG.md) and answers `available: true`; until it does none of these cards is drawn. It never carries the per-employee threshold alert, which goes only to the hr coordinator and the department head.",
 						"type": "stat-grid",
+						"borderless": true,
 						"title": "Complaints: recurring patterns",
 						"subtitle": "The last full quarter against the one before. Recurring complaints about the same subject, the same department or the same employee point to a structural problem.",
 						"content": {
 							"columns": 4,
+							"tiles": "card",
 							"endpointSource": {
 								"url": "/apps/dossiq/api/complaints/patterns"
 							},
@@ -11195,6 +11197,12 @@
 						"content": {
 							"chartKind": "bar-list",
 							"barValueAtEnd": true,
+							"barNorm": {
+								"value": 50,
+								"comparePath": "byCategory.risePercent",
+								"tone": "error",
+								"mark": false
+							},
 							"endpointSource": {
 								"url": "/apps/dossiq/api/complaints/patterns",
 								"labelsPath": "byCategory.labels",

@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/complaint-reply-letter/specs/complaint-reply-letter/spec.md
+ * @spec openspec/specs/complaint-reply-letter/spec.md
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use Throwable;
 /**
  * Approve a finding and write the letter that answers it.
  *
- * @spec openspec/changes/complaint-reply-letter/specs/complaint-reply-letter/spec.md
+ * @spec openspec/specs/complaint-reply-letter/spec.md
  */
 class CaseFindingFollowUpController extends Controller {
 
@@ -77,7 +77,7 @@ class CaseFindingFollowUpController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/complaint-reply-letter/specs/complaint-reply-letter/spec.md
+	 * @spec openspec/specs/complaint-reply-letter/spec.md
 	 */
 	#[NoAdminRequired]
 	public function approve(string $caseId, string $findingId): JSONResponse {
@@ -115,7 +115,7 @@ class CaseFindingFollowUpController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/complaint-reply-letter/specs/complaint-reply-letter/spec.md
+	 * @spec openspec/specs/complaint-reply-letter/spec.md
 	 */
 	#[NoAdminRequired]
 	public function letter(string $caseId, string $findingId): JSONResponse {

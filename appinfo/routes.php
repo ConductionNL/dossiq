@@ -145,6 +145,7 @@ $extra = [
     ['name' => 'caseTypePhaseCards#handling',      'url' => '/api/case-types/{id}/handling',       'verb' => 'GET'],
     ['name' => 'caseTypePhaseCards#reusableSteps', 'url' => '/api/case-types/{id}/reusable-steps', 'verb' => 'GET'],
     ['name' => 'caseTypeRules#index',      'url' => '/api/case-types/{id}/rules',            'verb' => 'GET'],
+    ['name' => 'priorityRaiseRule#index',  'url' => '/api/priority/raise-rule',              'verb' => 'GET'],
     ['name' => 'caseTypeRights#index',     'url' => '/api/case-types/{id}/rights-by-role',   'verb' => 'GET'],
     ['name' => 'caseType#validatePublish', 'url' => '/api/case-types/{id}/publish/validate', 'verb' => 'GET'],
     ['name' => 'caseType#publish',         'url' => '/api/case-types/{id}/publish',          'verb' => 'POST'],

@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/complaint-reply-letter/specs/complaint-reply-letter/spec.md
+ * @spec openspec/specs/complaint-reply-letter/spec.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use RuntimeException;
 /**
  * Reads a finding with its case and case type, and writes fields onto it.
  *
- * @spec openspec/changes/complaint-reply-letter/specs/complaint-reply-letter/spec.md
+ * @spec openspec/specs/complaint-reply-letter/spec.md
  */
 class FindingOnCase {
 	use SearchesObjects;
@@ -64,7 +64,7 @@ class FindingOnCase {
 	 * @throws InvalidArgumentException When the finding is not one of this case's.
 	 * @throws RuntimeException When the case or its type cannot be read.
 	 *
-	 * @spec openspec/changes/complaint-reply-letter/specs/complaint-reply-letter/spec.md
+	 * @spec openspec/specs/complaint-reply-letter/spec.md
 	 */
 	public function read(string $caseId, string $findingId): array {
 		$reads         = new CaseRegisterReads(settingsService: $this->settingsService);
@@ -103,7 +103,7 @@ class FindingOnCase {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/complaint-reply-letter/specs/complaint-reply-letter/spec.md
+	 * @spec openspec/specs/complaint-reply-letter/spec.md
 	 */
 	public function approvingRole(array $caseType): string {
 		$approval = $caseType['findingApproval'] ?? null;
@@ -124,7 +124,7 @@ class FindingOnCase {
 	 *
 	 * @throws RuntimeException When the register stores nothing.
 	 *
-	 * @spec openspec/changes/complaint-reply-letter/specs/complaint-reply-letter/spec.md
+	 * @spec openspec/specs/complaint-reply-letter/spec.md
 	 */
 	public function write(string $findingId, array $changes): array {
 		$reads  = new CaseRegisterReads(settingsService: $this->settingsService);

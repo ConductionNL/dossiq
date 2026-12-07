@@ -10876,22 +10876,16 @@
 						"id": "side-case-type-choice-list",
 						"type": "field-list",
 						"title": "Pick list: {name|fieldTitle}",
-						"_note": "DqCaseTypeFields Keuzelijst: the options of the field selected in the Fields table, or of its first field with a choice list or a concept scheme (nextcloud-vue side-card-follows-row; a list `when` is any of, nextcloud-vue#3180). The options live on that field's own propertyDefinition record, so the card follows the table's selected row and saves to it.",
+						"_note": "DqCaseTypeFields Keuzelijst: the options of the field selected in the Fields table, or of its first field with a choice list (nextcloud-vue side-card-follows-row). The options live on that field's own propertyDefinition record, so the card follows the table's selected row and saves to it.",
 						"tabs": ["fields"],
 						"follows": {
 							"widget": "case-type-fields-editor",
 							"register": "dossiq",
 							"schema": "propertyDefinition",
-							"when": [
-								{
-									"field": "enumValues",
-									"op": "notEmpty"
-								},
-								{
-									"field": "conceptScheme",
-									"op": "notEmpty"
-								}
-							]
+							"when": {
+								"field": "enumValues",
+								"op": "notEmpty"
+							}
 						},
 						"content": {
 							"field": "enumValues",
@@ -11151,7 +11145,9 @@
 									"label": "Priority",
 									"widgetIds": [
 										"case-type-priority-matrix",
-										"case-type-priority-defaults"
+										"case-type-priority-defaults",
+										"case-type-priority-raise",
+										"case-type-priority-levels"
 									]
 								},
 								{
@@ -11334,6 +11330,36 @@
 								"defaultUrgency"
 							],
 							"hideEmpty": false
+						}
+					},
+					{
+						"id": "case-type-priority-raise",
+						"type": "facts",
+						"title": "Raise as the term nears",
+						"_note": "DqCaseTypePriority Verhogen als de termijn nadert: the declared term-raise rule (lib/Settings/priority_raise_rule.json, run by OpenRegister) in words from GET /api/priority/raise-rule. Instance-wide and read only: the rule is a declaration, not per case type.",
+						"content": {
+							"source": {
+								"url": "/apps/dossiq/api/priority/raise-rule"
+							},
+							"fields": [],
+							"rowsPath": "rows",
+							"emptyWhen": "empty",
+							"footnote": "A rule only raises the priority, never lowers it. An extended term leaves a raised case where it is. OpenRegister runs the rule on every save and every night.",
+							"emptyText": "No rule raises the priority."
+						}
+					},
+					{
+						"id": "case-type-priority-levels",
+						"type": "facts",
+						"title": "Priorities, order and colour",
+						"_note": "DqCaseTypePriority Prioriteiten, volgorde en kleur: the instance's priorities in queue order with their palette colour (CasePriorityService::PRIORITY_ORDER / PRIORITY_COLOURS), from the same GET /api/priority/raise-rule. Read only: it holds for the whole instance.",
+						"content": {
+							"source": {
+								"url": "/apps/dossiq/api/priority/raise-rule"
+							},
+							"fields": [],
+							"rowsPath": "levels",
+							"footnote": "Holds for the whole instance. The order sorts the work queue; the colour is a theme token, never a hex value."
 						}
 					},
 					{
@@ -12124,7 +12150,9 @@
 										"hersteltermijn-request": "Additional information needed",
 										"hersteltermijn-reminder": "Reminder of additional information",
 										"doorzending": "Forwarded",
-										"niet-ontvankelijk": "Not admissible"
+										"niet-ontvankelijk": "Not admissible",
+										"status-changed": "Status changed",
+										"decision-made": "Decision made"
 									},
 									"emptyValue": "None"
 								},
