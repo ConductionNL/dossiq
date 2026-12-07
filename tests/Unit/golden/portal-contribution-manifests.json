@@ -202,6 +202,10 @@
                     "label": "Waar staat uw aanvraag?",
                     "provider": "caseSteps"
                 },
+                "appointments": {
+                    "label": "Afspraak",
+                    "provider": "caseAppointments"
+                },
                 "turnField": "portalTurn",
                 "dueField": "deadline",
                 "valueLabels": {
@@ -532,6 +536,10 @@
                 "steps": {
                     "label": "Waar staat uw aanvraag?",
                     "provider": "caseSteps"
+                },
+                "appointments": {
+                    "label": "Afspraak",
+                    "provider": "caseAppointments"
                 },
                 "turnField": "portalTurn",
                 "dueField": "deadline",
@@ -1031,6 +1039,10 @@
                 "steps": {
                     "label": "Waar staat uw aanvraag?",
                     "provider": "caseSteps"
+                },
+                "appointments": {
+                    "label": "Afspraak",
+                    "provider": "caseAppointments"
                 },
                 "turnField": "portalTurn",
                 "dueField": "deadline",
@@ -2127,6 +2139,10 @@
                     "label": "Waar staat uw aanvraag?",
                     "provider": "caseSteps"
                 },
+                "appointments": {
+                    "label": "Afspraak",
+                    "provider": "caseAppointments"
+                },
                 "turnField": "portalTurn",
                 "dueField": "deadline",
                 "valueLabels": {
@@ -2625,6 +2641,10 @@
                 "steps": {
                     "label": "Waar staat uw aanvraag?",
                     "provider": "caseSteps"
+                },
+                "appointments": {
+                    "label": "Afspraak",
+                    "provider": "caseAppointments"
                 },
                 "turnField": "portalTurn",
                 "dueField": "deadline",
@@ -3721,6 +3741,10 @@
                     "label": "Waar staat uw aanvraag?",
                     "provider": "caseSteps"
                 },
+                "appointments": {
+                    "label": "Afspraak",
+                    "provider": "caseAppointments"
+                },
                 "turnField": "portalTurn",
                 "dueField": "deadline",
                 "valueLabels": {
@@ -4219,6 +4243,10 @@
                 "steps": {
                     "label": "Waar staat uw aanvraag?",
                     "provider": "caseSteps"
+                },
+                "appointments": {
+                    "label": "Afspraak",
+                    "provider": "caseAppointments"
                 },
                 "turnField": "portalTurn",
                 "dueField": "deadline",

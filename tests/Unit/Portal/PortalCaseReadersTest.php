@@ -43,6 +43,7 @@ class PortalCaseReadersTest extends TestCase {
 
 		$this->assertSame([], $readers->caseDocuments('case-1'));
 		$this->assertSame([], $readers->caseSteps('case-1'));
+		$this->assertSame([], $readers->caseAppointments('case-1'));
 		$this->assertSame([], $readers->caseMessages('case-1'));
 		$this->assertSame([], $readers->reportThreadFacts('report-1'));
 		$this->assertNull($readers->messageBoxRecipient('message-1'));
@@ -57,6 +58,7 @@ class PortalCaseReadersTest extends TestCase {
 		$provider = new PortalContributionProvider(readers: new PortalCaseReaders());
 
 		$this->assertSame([], $provider->caseSteps('case-1'));
+		$this->assertSame([], $provider->caseAppointments('case-1'));
 		$this->assertSame([], $provider->caseDocuments('case-1'));
 		$this->assertNull($provider->messageBoxRecipient('message-1'));
 	}//end testTheProviderWithEmptyReadersAnswersEmpty()

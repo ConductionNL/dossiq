@@ -44,6 +44,7 @@ final class PortalCaseReaders {
 	 * @param PortalCaseSteps|null           $steps       Where a case stands in its type's public steps, or null.
 	 * @param PortalCaseMessages|null        $messages    The resident's messages on a case, or null.
 	 * @param PortalReportFacts|null         $reportFacts What a reporter sees about the case of a report, or null.
+	 * @param PortalCaseAppointments|null    $appointments The appointments marked for the resident on a case, or null.
 	 */
 	public function __construct(
 		private readonly ?PortalCaseDocuments $documents = null,
@@ -51,6 +52,7 @@ final class PortalCaseReaders {
 		private readonly ?PortalCaseSteps $steps = null,
 		private readonly ?PortalCaseMessages $messages = null,
 		private readonly ?PortalReportFacts $reportFacts = null,
+		private readonly ?PortalCaseAppointments $appointments = null,
 	) {
 	}//end __construct()
 
@@ -118,4 +120,17 @@ final class PortalCaseReaders {
 	public function caseSteps(string $caseId): array {
 		return ($this->steps?->forCase(caseId: $caseId) ?? []);
 	}//end caseSteps()
+
+	/**
+	 * The appointments marked for the resident on one case, earliest first.
+	 *
+	 * @param string $caseId The case.
+	 *
+	 * @return array<int, array{title: string, location: string, start: string, end: string}>
+	 *
+	 * @spec openspec/changes/case-appointments-for-the-resident/specs/portal-contribution/spec.md#requirement-a-case-hands-the-portal-the-appointments-marked-for-the-resident
+	 */
+	public function caseAppointments(string $caseId): array {
+		return ($this->appointments?->forCase(caseId: $caseId) ?? []);
+	}//end caseAppointments()
 }//end class
