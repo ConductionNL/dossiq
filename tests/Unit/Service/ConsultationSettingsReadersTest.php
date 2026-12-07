@@ -334,6 +334,46 @@ class ConsultationSettingsReadersTest extends TestCase {
 			actual: $handed
 		);
 	}//end testAnAnswerAndAWithdrawalReachTheTaskStore()
+
+	/**
+	 * An answer settles the obligation behind its advice request, so the step it withheld is released.
+	 *
+	 * The live pass of case-type-advice-types 4.1 (7 Dec 2026) answered a
+	 * mandatory Brandveiligheid advice and the step to Besluitvorming stayed
+	 * withheld: only a status move settled the obligation, the answer did not.
+	 *
+	 * @spec openspec/changes/case-type-advice-types/tasks.md
+	 *
+	 * @return void
+	 */
+	public function testAnAnswerSettlesTheAdviceObligation(): void {
+		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings->method('getObjectService')->willReturn(new SettingsReadersObjectStore());
+		$settings->method('getConfigValue')->willReturnCallback(
+			static fn (string $key, string $default = ''): string => (['register' => 'dossiq', 'consultation_schema' => 'consultation'][$key] ?? $default)
+		);
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$obligations = $this->createMock(originalClassName: ObligationService::class);
+		$obligations->method('idForSource')->willReturnMap([['cn-1', 'obligation-1']]);
+		$obligations->expects($this->once())->method('meet')->with('obligation-1', $this->stringContains('advice_uitgebracht'))->willReturn(true);
+		$obligations->expects($this->never())->method('withdraw');
+		$repository = new ConsultationRepository(settingsService: $settings, logger: $logger);
+		$service = new ConsultationService(
+			settingsService: $settings,
+			logger: $logger,
+			adviceDelegation: $this->createMock(originalClassName: AdviceDelegationService::class),
+			records: new ConsultationRecords(
+				repository: $repository,
+				dependencyGraph: new ConsultationDependencyGraph(repository: $repository),
+				obligations: $obligations,
+			),
+			dates: $this->caseDates(),
+		);
+
+		$answer = $service->submitResponse(consultationId: 'cn-1', response: ['advice' => 'positive', 'notes' => 'Brandtrap voldoet']);
+
+		self::assertSame(expected: 'advice_uitgebracht', actual: $answer['status']);
+	}//end testAnAnswerSettlesTheAdviceObligation()
 	/**
 	 * Under the task store the case's consultations come from its tasks; the rows answer when it does not answer.
 	 *
