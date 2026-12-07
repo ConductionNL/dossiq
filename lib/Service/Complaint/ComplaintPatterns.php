@@ -157,11 +157,41 @@ class ComplaintPatterns implements ComplaintPatternsInterface {
 			'findings' => $this->findings(period: $period, byCategory: $figures['byCategory']),
 			'byCategory' => $figures['byCategory'],
 			'byDepartment' => $figures['byDepartment'],
-			'byChannel' => $figures['byChannel'],
+			'byChannel' => $this->channelsInWords(byChannel: $figures['byChannel']),
 			'byMonth' => $figures['byMonth'] + ['target' => array_fill(0, count($months), $targets[self::TARGET_PER_MONTH])],
 			'resolutionByCategory' => $figures['handling']['resolutionByCategory'],
 		];
 	}//end patterns()
+
+	/**
+	 * The channel breakdown with each intake channel in words, as the case schema's
+	 * `x-enum-labels` name them; a channel without a label keeps its stored value.
+	 *
+	 * @param array{labels: list<string>, counts: list<int>} $byChannel The channel breakdown.
+	 *
+	 * @return array{labels: list<string>, counts: list<int>} The same breakdown, labelled.
+	 *
+	 * @spec openspec/specs/complaint-management/spec.md#requirement-the-complaint-patterns-sit-on-the-process-analysis-page
+	 */
+	private function channelsInWords(array $byChannel): array {
+		$words = [
+			'manual' => $this->l10n->t('Manual'),
+			'balie' => $this->l10n->t('Counter'),
+			'phone' => $this->l10n->t('Phone'),
+			'email' => $this->l10n->t('Email'),
+			'post' => $this->l10n->t('Letter'),
+			'website' => $this->l10n->t('Website'),
+			'forms' => $this->l10n->t('Web form'),
+			'other' => $this->l10n->t('Other'),
+			'zgw-api' => $this->l10n->t('ZGW API'),
+		];
+		$byChannel['labels'] = array_map(
+			static fn (string $channel): string => ($words[$channel] ?? $channel),
+			$byChannel['labels']
+		);
+
+		return $byChannel;
+	}//end channelsInWords()
 
 	/**
 	 * The findings recorded on the complaint cases read.
