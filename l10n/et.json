@@ -153,6 +153,10 @@
             "%n juhtum kuus",
             "%n juhtumit kuus"
         ],
+        "_%n case type_::_%n case types_": [
+            "%n juhtumitüüp",
+            "%n juhtumitüüpi"
+        ],
         "_%n case, day %1$s of %2$s_::_%n cases, the longest at day %1$s of %2$s_": [
             "%n juhtum, päev %1$s / %2$s",
             "%n juhtumit, pikim päeval %1$s / %2$s"

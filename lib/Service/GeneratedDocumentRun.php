@@ -90,6 +90,22 @@ final class GeneratedDocumentRun {
 	public string $filinqTemplateId = '';
 
 	/**
+	 * A Filinq template named by its slug and namespace, as
+	 * `['slug' => ..., 'namespace' => ...]`; empty otherwise.
+	 *
+	 * @var array<string, string>
+	 */
+	public array $filinqTemplateSlug = [];
+
+	/**
+	 * The render context when the caller builds its own; null renders over
+	 * the case.
+	 *
+	 * @var array<string, mixed>|null
+	 */
+	public ?array $renderData = null;
+
+	/**
 	 * Start a document for a case. A case read through a projection that
 	 * drops its id would otherwise file the document nowhere, so the id the
 	 * case was asked for stands in for a missing one.

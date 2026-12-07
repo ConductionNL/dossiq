@@ -14,7 +14,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/admin-privacy-breaches/specs/admin-data-access/spec.md#requirement-the-data-breach-register-shows-the-boards-columns-req-dlk-001
+ * @spec openspec/specs/admin-data-access/spec.md#requirement-the-data-breach-register-shows-the-boards-columns-req-dlk-001
  */
 
 declare(strict_types=1);
@@ -112,4 +112,40 @@ final class DataBreachRegisterTest extends TestCase {
 			$this->assertArrayHasKey(key: $column, array: self::schema()['properties']);
 		}
 	}//end testThePageShowsTheBoardsColumns()
+
+	/**
+	 * The page draws the board's header: the title shown, the count line, and no view toggle
+	 * (board DqDataBreaches).
+	 *
+	 * @return void
+	 */
+	public function testThePageDrawsTheBoardsHeader(): void {
+		$config = self::page()['config'];
+
+		$this->assertTrue(condition: $config['showTitle']);
+		$this->assertStringContainsString(needle: '{total}', haystack: $config['headerMeta']);
+		$this->assertFalse(condition: $config['showViewToggle']);
+		$this->assertFalse(condition: $config['selectable']);
+		$this->assertSame(expected: 'Reported on', actual: $config['columnOverrides']['incidentDate']['label']);
+		$this->assertSame(expected: 'What', actual: $config['columnOverrides']['cause']['label']);
+	}//end testThePageDrawsTheBoardsHeader()
+
+	/**
+	 * The privacy officers hold the export grant, so 'Export for the AP' is theirs and not admin's alone;
+	 * an ordinary member of staff may report a breach but neither read nor export one.
+	 *
+	 * @return void
+	 */
+	public function testThePrivacyOfficerMayExport(): void {
+		$block = json_decode(
+			json: (string)file_get_contents(filename: __DIR__ . '/../../../lib/Settings/register.d/92-admin-data-access.json'),
+			associative: true,
+			flags: JSON_THROW_ON_ERROR
+		)['components']['schemas']['avgIncident']['authorization'];
+
+		$this->assertContains(needle: 'dossiq-privacy', haystack: $block['export']);
+		$this->assertNotContains(needle: 'dossiq-medewerkers', haystack: $block['export']);
+		$this->assertNotContains(needle: 'dossiq-medewerkers', haystack: $block['read']);
+		$this->assertContains(needle: 'dossiq-medewerkers', haystack: $block['create']);
+	}//end testThePrivacyOfficerMayExport()
 }//end class

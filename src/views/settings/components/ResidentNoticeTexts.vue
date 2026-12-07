@@ -6,7 +6,7 @@
   SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
   SPDX-License-Identifier: EUPL-1.2
 
-  @spec openspec/changes/instance-notice-texts/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-resident-notice-req-ntx-001
+  @spec openspec/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-resident-notice-req-ntx-001
 -->
 <template>
 	<div class="resident-notice-texts" data-testid="dossiq-notice-texts">
@@ -37,7 +37,10 @@
 						</td>
 						<td>{{ channelLabels(notice.channels) }}</td>
 						<td>
-							<NcButton variant="tertiary" :disabled="editing === notice.key" @click="edit(notice)">
+							<NcButton variant="secondary" size="small" :disabled="editing === notice.key" @click="edit(notice)">
+								<template #icon>
+									<PencilIcon :size="16" />
+								</template>
 								{{ t('dossiq', 'Edit') }}
 							</NcButton>
 						</td>
@@ -104,13 +107,14 @@ v-for="key in notice.placeholders"
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { translate as t } from '@nextcloud/l10n'
 import { NcButton, NcLoadingIcon, NcNoteCard, NcTextField } from '@nextcloud/vue'
+import PencilIcon from 'vue-material-design-icons/Pencil.vue'
 import { loadOnMount } from '../../../mixins/loadOnMount.js'
 import { listNoticeTexts, previewNoticeText, restoreNoticeText, saveNoticeText } from '../../../services/noticeTextsApi.js'
 
 export default {
 	name: 'ResidentNoticeTexts',
 
-	components: { NcButton, NcLoadingIcon, NcNoteCard, NcTextField },
+	components: { NcButton, NcLoadingIcon, NcNoteCard, NcTextField, PencilIcon },
 
 	mixins: [loadOnMount],
 
@@ -118,7 +122,7 @@ export default {
 	 * Gives the template the translator.
 	 *
 	 * @return {{t: (app: string, text: string, vars?: object) => string}} The translator.
-	 * @spec openspec/changes/instance-notice-texts/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-resident-notice-req-ntx-001
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-resident-notice-req-ntx-001
 	 */
 	setup() {
 		return { t }
@@ -142,7 +146,7 @@ export default {
 		 * Read the four notices.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/instance-notice-texts/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-resident-notice-req-ntx-001
+		 * @spec openspec/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-resident-notice-req-ntx-001
 		 */
 		async load() {
 			this.loading = true
@@ -161,13 +165,13 @@ export default {
 		 *
 		 * @param {string} key The notice.
 		 * @return {string} The name.
-		 * @spec openspec/changes/instance-notice-texts/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-resident-notice-req-ntx-001
+		 * @spec openspec/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-resident-notice-req-ntx-001
 		 */
 		noticeLabel(key) {
 			return {
 				ontvangstbevestiging: t('dossiq', 'Acknowledgement of receipt'),
 				'status-changed': t('dossiq', 'Status change'),
-				'hersteltermijn-reminder': t('dossiq', 'Reminder'),
+				'hersteltermijn-reminder': t('dossiq', 'Term reminder'),
 				'decision-made': t('dossiq', 'Decision sent'),
 			}[key] || key
 		},
@@ -177,7 +181,7 @@ export default {
 		 *
 		 * @param {string} key The key.
 		 * @return {string} The key in braces.
-		 * @spec openspec/changes/instance-notice-texts/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-resident-notice-req-ntx-001
+		 * @spec openspec/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-resident-notice-req-ntx-001
 		 */
 		braced(key) {
 			return '{' + key + '}'
@@ -188,7 +192,7 @@ export default {
 		 *
 		 * @param {string} key The key.
 		 * @return {string} Its meaning.
-		 * @spec openspec/changes/instance-notice-texts/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-resident-notice-req-ntx-001
+		 * @spec openspec/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-resident-notice-req-ntx-001
 		 */
 		keyLabel(key) {
 			return {
@@ -208,7 +212,7 @@ export default {
 		 *
 		 * @param {Array<string>} channels The channels.
 		 * @return {string} The line.
-		 * @spec openspec/changes/instance-notice-texts/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-resident-notice-req-ntx-001
+		 * @spec openspec/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-resident-notice-req-ntx-001
 		 */
 		channelLabels(channels) {
 			const labels = {
@@ -224,7 +228,7 @@ export default {
 		 *
 		 * @param {string} body The text.
 		 * @return {string} The excerpt.
-		 * @spec openspec/changes/instance-notice-texts/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-resident-notice-req-ntx-001
+		 * @spec openspec/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-resident-notice-req-ntx-001
 		 */
 		excerpt(body) {
 			const line = String(body || '').split('\n').find((part) => part.trim() !== '' && !/^(Beste|Dear)\b/.test(part)) || ''
@@ -236,7 +240,7 @@ export default {
 		 *
 		 * @param {object} notice The notice.
 		 * @return {void}
-		 * @spec openspec/changes/instance-notice-texts/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-resident-notice-req-ntx-001
+		 * @spec openspec/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-resident-notice-req-ntx-001
 		 */
 		edit(notice) {
 			this.editing = notice.key
@@ -248,7 +252,7 @@ export default {
 		 * Close the editor without saving.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/instance-notice-texts/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-resident-notice-req-ntx-001
+		 * @spec openspec/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-resident-notice-req-ntx-001
 		 */
 		cancel() {
 			this.editing = ''
@@ -260,7 +264,7 @@ export default {
 		 *
 		 * @param {string} key The key.
 		 * @return {void}
-		 * @spec openspec/changes/instance-notice-texts/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-resident-notice-req-ntx-001
+		 * @spec openspec/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-resident-notice-req-ntx-001
 		 */
 		insertKey(key) {
 			const area = Array.isArray(this.$refs.body) ? this.$refs.body[0] : this.$refs.body
@@ -274,7 +278,7 @@ export default {
 		 *
 		 * @param {object} updated The notice.
 		 * @return {void}
-		 * @spec openspec/changes/instance-notice-texts/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-resident-notice-req-ntx-001
+		 * @spec openspec/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-resident-notice-req-ntx-001
 		 */
 		replace(updated) {
 			this.notices = this.notices.map((notice) => (notice.key === updated.key ? updated : notice))
@@ -285,7 +289,7 @@ export default {
 		 *
 		 * @param {object} notice The notice.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/instance-notice-texts/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-resident-notice-req-ntx-001
+		 * @spec openspec/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-resident-notice-req-ntx-001
 		 */
 		async save(notice) {
 			await this.act(() => saveNoticeText(notice.key, this.draft), t('dossiq', 'Notice text saved.'))
@@ -296,7 +300,7 @@ export default {
 		 *
 		 * @param {object} notice The notice.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/instance-notice-texts/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-resident-notice-req-ntx-001
+		 * @spec openspec/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-resident-notice-req-ntx-001
 		 */
 		async restore(notice) {
 			await this.act(() => restoreNoticeText(notice.key), t('dossiq', 'Standard text restored.'))
@@ -308,7 +312,7 @@ export default {
 		 * @param {() => Promise<object>} call The request.
 		 * @param {string} done The message when it worked.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/instance-notice-texts/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-resident-notice-req-ntx-001
+		 * @spec openspec/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-resident-notice-req-ntx-001
 		 */
 		async act(call, done) {
 			this.saving = true
@@ -329,7 +333,7 @@ export default {
 		 *
 		 * @param {object} notice The notice.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/instance-notice-texts/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-resident-notice-req-ntx-001
+		 * @spec openspec/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-resident-notice-req-ntx-001
 		 */
 		async showPreview(notice) {
 			try {
@@ -359,10 +363,16 @@ export default {
 .resident-notice-texts__table th {
 	color: var(--color-text-maxcontrast);
 	font-weight: normal;
+	white-space: nowrap;
+}
+
+/* The board look sets tables to nowrap; the cells wrap so Channels and Edit stay inside the card. */
+.resident-notice-texts__table td {
+	white-space: normal;
 }
 
 .resident-notice-texts__name {
-	font-weight: bold;
+	font-weight: normal;
 }
 
 .resident-notice-texts__own {

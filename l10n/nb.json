@@ -134,6 +134,10 @@
             "%n sak per måned",
             "%n saker per måned"
         ],
+        "_%n case type_::_%n case types_": [
+            "%n sakstype",
+            "%n sakstyper"
+        ],
         "_%n case, day %1$s of %2$s_::_%n cases, the longest at day %1$s of %2$s_": [
             "%n sak, dag %1$s av %2$s",
             "%n saker, den lengste på dag %1$s av %2$s"

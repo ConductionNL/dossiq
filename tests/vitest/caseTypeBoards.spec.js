@@ -51,9 +51,10 @@ describe('the case type tab strip (REQ-CTB-1)', () => {
 })
 
 describe('Phases and tasks (REQ-CTB-2)', () => {
-	it('holds the board\'s five cards, in order', () => {
+	it('holds the board\'s cards, in order', () => {
 		expect(idsOf(tab('phases'))).toEqual([
-			'case-type-phase-board', 'case-type-variants', 'case-type-terms-written', 'case-type-messages', 'case-type-milestones',
+			'case-type-phase-board', 'case-type-variants', 'case-type-terms-written', 'case-type-messages',
+			'case-type-advice-types', 'case-type-handling', 'case-type-portal-reach', 'case-type-reusable-steps', 'case-type-milestones',
 		])
 	})
 

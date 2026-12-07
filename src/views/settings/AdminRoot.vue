@@ -71,7 +71,7 @@
 			id="section-resident-notice-texts"
 			:wide="true"
 			:name="t('dossiq', 'Resident notice texts')"
-			:description="t('dossiq', 'The text residents receive for each notice. A case type with its own message template on a moment keeps its template.')">
+			:description="t('dossiq', 'The text a resident receives for each notice from the case. Keys in braces are filled in from the case; an unknown key is refused on save, with its name. A case type with its own message template on a moment keeps its template.')">
 			<WhenNearView data-section="section-resident-notice-texts" placeholderHeight="360px">
 				<ResidentNoticeTexts />
 			</WhenNearView>
@@ -1660,7 +1660,7 @@ export default {
 		 * The in-app data breach register (board DqAdminAdvanced 'Privacy: datalekken').
 		 *
 		 * @return {string} The address.
-		 * @spec openspec/changes/admin-privacy-breaches/specs/admin-data-access/spec.md#requirement-the-data-breach-register-shows-the-boards-columns-req-dlk-001
+		 * @spec openspec/specs/admin-data-access/spec.md#requirement-the-data-breach-register-shows-the-boards-columns-req-dlk-001
 		 */
 		breachRegisterUrl() {
 			return generateUrl('/apps/dossiq/settings/avg-incidents')

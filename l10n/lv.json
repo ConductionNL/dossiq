@@ -149,6 +149,11 @@
             "%n lieta mēnesī",
             "%n lietas mēnesī"
         ],
+        "_%n case type_::_%n case types_": [
+            "%n lietu tipi",
+            "%n lietas tips",
+            "%n lietu tipi"
+        ],
         "_%n case, day %1$s of %2$s_::_%n cases, the longest at day %1$s of %2$s_": [
             "%n lietas, ilgākā ir %1$s. dienā no %2$s",
             "%n lieta, %1$s. diena no %2$s",
