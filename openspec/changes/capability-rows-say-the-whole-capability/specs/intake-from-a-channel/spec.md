@@ -33,7 +33,7 @@ A user SHALL be able to send an open Word or Excel document to intake from the O
 Rows: `1.9` (dossiq matrix).
 
 #### Scenario: A Word document becomes a case
-@e2e exclude not built: task 1.13 waits on integriq's Office add-ins
+@e2e exclude Word hosts integriq's task pane and cannot be driven from Playwright; covered by PHPUnit (RoutedFilesFilingTest, IntakeMessageRoutedListenerTest) and integriq's office-document-intake-pane tests
 - **GIVEN** a routing rule that sends documents titled "Aanvraag" to the permit case type
 - **WHEN** a user sends an open Word document titled "Aanvraag dakkapel"
 - **THEN** a permit case exists with the document attached

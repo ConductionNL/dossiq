@@ -165,6 +165,7 @@ class IntakeMessageRoutedListener implements IEventListener {
 			message: $getters->arrayFrom(event: $event, method: 'getMessage'),
 			targetPayload: $getters->arrayFrom(event: $event, method: 'getTargetPayload'),
 			ruleName: $getters->stringFrom(event: $event, method: 'getRuleName'),
+			files: $getters->arrayFrom(event: $event, method: 'getFiles'),
 		);
 
 		if ($caseId === '' || method_exists($event, 'setCreatedRef') === false) {
