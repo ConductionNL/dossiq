@@ -342,7 +342,7 @@ class ConsultationSettingsReadersTest extends TestCase {
 	 * mandatory Brandveiligheid advice and the step to Besluitvorming stayed
 	 * withheld: only a status move settled the obligation, the answer did not.
 	 *
-	 * @spec openspec/changes/case-type-advice-types/tasks.md
+	 * @spec openspec/specs/consultation-management/spec.md
 	 *
 	 * @return void
 	 */
