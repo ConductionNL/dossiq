@@ -108,7 +108,6 @@ class RepairStepRegistrationTest extends TestCase {
 		'FoldCasePropertiesOntoCase' => 'backfill over existing cases',
 		'BackfillInformatieobjectMetadata' => 'backfill over existing documents',
 		'BackfillAdviceRequestObjection' => 'backfill over existing bacAdviceRequests',
-		'CopyEmbeddedObjectionAuditTrail' => 'copies embedded bezwaar audit entries; a fresh install has none',
 		'RewriteDisclosurePublicationSummaries' => 'rewrites existing Woo decisions and publications; a fresh install has none',
 		'MapDisclosureRefusalGroundCodes' => 'rewrites refusal ground codes on existing Woo assessments and decisions; a fresh install has none',
 		'CreateDocumentReviews' => 'marks existing assessed Woo documents in scope; a fresh install has no assessments',
