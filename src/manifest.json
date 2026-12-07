@@ -9691,11 +9691,33 @@
 							"caseType": "@workspace.caseType?"
 						},
 						"download": true,
+						"visibleWhen": {
+							"endpoint": "/apps/dossiq/api/dashboard/widget-visibility",
+							"field": "visible.processing-time-monthly",
+							"op": "eq",
+							"value": true
+						},
 						"filename": "doorlooptijd.csv",
 						"successMessage": "Download started"
 					}
 				],
 				"widgets": [
+					{
+						"id": "lt-refused",
+						"type": "banner",
+						"title": "Not for your role",
+						"_note": "A reader outside the lead time audience (controllers, beheerders, admin) reads who the page is for instead of four empty figures and an empty page, as Procesanalyse does (FINISH-ORDER DECISIONS 2026-12-06T23:35:28Z: a report page never answers a refused reader with a blank page). Shown when the visibility endpoint answers false for the monthly chart; fail-safe hidden when it cannot be read. The audience itself is unchanged.",
+						"content": {
+							"variant": "info",
+							"text": "Lead time covers every case, so it is for the controller and beheerder roles.",
+							"visibleWhen": {
+								"endpoint": "/apps/dossiq/api/dashboard/widget-visibility",
+								"field": "visible.processing-time-monthly",
+								"op": "eq",
+								"value": false
+							}
+						}
+					},
 					{
 						"id": "processing-time-average",
 						"roles": ["controllers", "beheerders", "admin"],
@@ -10360,10 +10382,19 @@
 				],
 				"layout": [
 					{
+						"id": 7,
+						"widgetId": "lt-refused",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 1,
+						"sizeToContent": true
+					},
+					{
 						"id": 1,
 						"widgetId": "processing-time-monthly",
 						"gridX": 0,
-						"gridY": 0,
+						"gridY": 1,
 						"gridWidth": 12,
 						"gridHeight": 4,
 						"sizeToContent": true
@@ -10372,7 +10403,7 @@
 						"id": 2,
 						"widgetId": "processing-time-within-by-type",
 						"gridX": 0,
-						"gridY": 4,
+						"gridY": 5,
 						"gridWidth": 12,
 						"gridHeight": 3,
 						"sizeToContent": true
@@ -10381,7 +10412,7 @@
 						"id": 3,
 						"widgetId": "processing-time-compliance",
 						"gridX": 0,
-						"gridY": 7,
+						"gridY": 8,
 						"gridWidth": 12,
 						"gridHeight": 6,
 						"sizeToContent": true
@@ -10390,7 +10421,7 @@
 						"id": 4,
 						"widgetId": "processing-time-case-type-deadlines",
 						"gridX": 0,
-						"gridY": 13,
+						"gridY": 14,
 						"gridWidth": 12,
 						"gridHeight": 5,
 						"sizeToContent": true
@@ -10399,7 +10430,7 @@
 						"id": 5,
 						"widgetId": "processing-time-at-risk",
 						"gridX": 0,
-						"gridY": 18,
+						"gridY": 19,
 						"gridWidth": 6,
 						"gridHeight": 6,
 						"sizeToContent": true,
@@ -10409,7 +10440,7 @@
 						"id": 6,
 						"widgetId": "processing-time-breakdown",
 						"gridX": 6,
-						"gridY": 18,
+						"gridY": 19,
 						"gridWidth": 6,
 						"gridHeight": 6,
 						"sizeToContent": true,

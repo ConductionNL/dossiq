@@ -65,6 +65,7 @@ class WidgetDeclaresRolesTest extends TestCase {
 		'eod-how' => 'A fixed sentence on how the end-of-day page works; it shows no data.',
 		'eod-ready' => 'A fixed sentence above the close-out buttons of the reader\'s own notes; it shows no data.',
 		'pm-refused' => 'A fixed sentence on the Procesanalyse page saying who the page is for; it shows no data and appears only to a reader the page refuses.',
+		'lt-refused' => 'A fixed sentence on the Doorlooptijd page saying who the page is for; it shows no data and appears only to a reader the page refuses.',
 		'kpi-my-tasks' => "The reader's own tasks: it can hold nothing they may not see, because it is filtered to them.",
 		'personal-queue' => "Everything waiting on the reader, from their own queue, which the server filters to them.",
 		'cases-by-status' => 'Where the open caseload sits, which is the shape of the same list everyone can already read.',
