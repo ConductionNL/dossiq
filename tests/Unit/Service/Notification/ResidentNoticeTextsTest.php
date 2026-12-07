@@ -63,14 +63,21 @@ class ResidentNoticeTextsTest extends TestCase {
 
 			/**
 			 * @param array<string, mixed> $query The query.
+			 * @param mixed                ...$rest The scope.
 			 *
 			 * @return array<int, array<string, mixed>>
 			 */
 			public function searchObjects(array $query = [], mixed ...$rest): array {
-				return array_values(array_filter($this->rows, static fn (array $row): bool => ($row['key'] ?? '') === ($query['key'] ?? ($row['key'] ?? ''))));
+				$key = ($query['key'] ?? null);
+
+				return array_values(array_filter($this->rows, static fn (array $row): bool => $key === null || ($row['key'] ?? '') === $key));
 			}
 
 			/**
+			 * @param array<string, mixed> $object  The object.
+			 * @param mixed                $options The save options.
+			 * @param mixed                ...$rest The scope.
+			 *
 			 * @return array<string, mixed>
 			 */
 			public function saveObject(array $object, mixed $options = null, mixed ...$rest): array {
@@ -78,9 +85,13 @@ class ResidentNoticeTextsTest extends TestCase {
 				return $object;
 			}
 		};
-		$settings = $this->createMock(SettingsService::class);
-		$settings->method('getObjectService')->willReturn($configured === true ? $objectService : null);
-		$settings->method('getConfigValue')->willReturnMap([['register', '', '7'], ['notice_template_schema', '', '9']]);
+		$settings = $this->createMock(originalClassName: SettingsService::class);
+		if ($configured === false) {
+			$objectService = null;
+		}
+
+		$settings->method('getObjectService')->willReturn(value: $objectService);
+		$settings->method('getConfigValue')->willReturnMap(valueMap: [['register', '', '7'], ['notice_template_schema', '', '9']]);
 
 		return new ResidentNoticeTexts(settings: $settings, templates: new NoticeTemplates());
 	}//end texts()
@@ -93,12 +104,15 @@ class ResidentNoticeTextsTest extends TestCase {
 	public function testListsTheFourNotices(): void {
 		$notices = $this->texts()->list();
 
-		$this->assertSame(['ontvangstbevestiging', 'status-changed', 'hersteltermijn-reminder', 'decision-made'], array_column($notices, 'key'));
-		$this->assertSame('Uw zaak {reference} heeft een nieuwe status', $notices[1]['subject']);
-		$this->assertSame($notices[1]['subject'], $notices[1]['standardSubject']);
-		$this->assertFalse($notices[1]['customised']);
-		$this->assertSame(['reference', 'status', 'subjectPhrase'], $notices[1]['placeholders']);
-		$this->assertSame(['portal', 'email', 'digital-post'], $notices[0]['channels']);
+		$this->assertSame(
+			expected: ['ontvangstbevestiging', 'status-changed', 'hersteltermijn-reminder', 'decision-made'],
+			actual: array_column($notices, 'key')
+		);
+		$this->assertSame(expected: 'Uw zaak {reference} heeft een nieuwe status', actual: $notices[1]['subject']);
+		$this->assertSame(expected: $notices[1]['subject'], actual: $notices[1]['standardSubject']);
+		$this->assertFalse(condition: $notices[1]['customised']);
+		$this->assertSame(expected: ['reference', 'status', 'subjectPhrase'], actual: $notices[1]['placeholders']);
+		$this->assertSame(expected: ['portal', 'email', 'digital-post'], actual: $notices[0]['channels']);
 	}//end testListsTheFourNotices()
 
 	/**
@@ -109,12 +123,18 @@ class ResidentNoticeTextsTest extends TestCase {
 	public function testSaveWritesTheDutchRow(): void {
 		$entry = $this->texts()->save(key: 'status-changed', subject: 'Nieuwe status voor {reference}', body: 'Uw zaak staat nu op {status}.');
 
-		$this->assertTrue($entry['customised']);
-		$this->assertSame('Nieuwe status voor {reference}', $entry['subject']);
-		$this->assertCount(1, $this->saved);
+		$this->assertTrue(condition: $entry['customised']);
+		$this->assertSame(expected: 'Nieuwe status voor {reference}', actual: $entry['subject']);
+		$this->assertCount(expectedCount: 1, haystack: $this->saved);
 		$this->assertSame(
-			['key' => 'status-changed', 'language' => 'nl', 'subject' => 'Nieuwe status voor {reference}', 'body' => 'Uw zaak staat nu op {status}.', 'placeholders' => ['reference', 'status', 'subjectPhrase']],
-			$this->saved[0][0]
+			expected: [
+				'key' => 'status-changed',
+				'language' => 'nl',
+				'subject' => 'Nieuwe status voor {reference}',
+				'body' => 'Uw zaak staat nu op {status}.',
+				'placeholders' => ['reference', 'status', 'subjectPhrase'],
+			],
+			actual: $this->saved[0][0]
 		);
 	}//end testSaveWritesTheDutchRow()
 
@@ -124,11 +144,12 @@ class ResidentNoticeTextsTest extends TestCase {
 	 * @return void
 	 */
 	public function testRestoreWritesTheStandardWordingOverTheStoredRow(): void {
-		$entry = $this->texts(stored: [['id' => 'row-1', 'key' => 'decision-made', 'language' => 'nl', 'subject' => 'Eigen', 'body' => 'Eigen']])->restore(key: 'decision-made');
+		$stored = [['id' => 'row-1', 'key' => 'decision-made', 'language' => 'nl', 'subject' => 'Eigen', 'body' => 'Eigen']];
+		$entry = $this->texts(stored: $stored)->restore(key: 'decision-made');
 
-		$this->assertFalse($entry['customised']);
-		$this->assertSame('row-1', $this->saved[0][1]);
-		$this->assertSame('Er is een besluit genomen over zaak {reference}', $this->saved[0][0]['subject']);
+		$this->assertFalse(condition: $entry['customised']);
+		$this->assertSame(expected: 'row-1', actual: $this->saved[0][1]);
+		$this->assertSame(expected: 'Er is een besluit genomen over zaak {reference}', actual: $this->saved[0][0]['subject']);
 	}//end testRestoreWritesTheStandardWordingOverTheStoredRow()
 
 	/**
@@ -138,16 +159,17 @@ class ResidentNoticeTextsTest extends TestCase {
 	 */
 	public function testRefusesWhatWouldNotRender(): void {
 		$texts = $this->texts();
-		foreach ([['extension', 'a', 'b'], ['status-changed', '', 'b'], ['status-changed', 'Zaak {zaaknummer}', 'Beste {naam}']] as [$key, $subject, $body]) {
+		$refused = [['extension', 'a', 'b'], ['status-changed', '', 'b'], ['status-changed', 'Zaak {zaaknummer}', 'Beste {naam}']];
+		foreach ($refused as [$key, $subject, $body]) {
 			try {
 				$texts->save(key: $key, subject: $subject, body: $body);
-				$this->fail('Expected a refusal for ' . $key);
+				$this->fail(message: 'Expected a refusal for ' . $key);
 			} catch (InvalidArgumentException $e) {
-				$this->assertNotSame('', $e->getMessage());
+				$this->assertNotSame(expected: '', actual: $e->getMessage());
 			}
 		}
 
-		$this->assertSame([], $this->saved);
+		$this->assertSame(expected: [], actual: $this->saved);
 	}//end testRefusesWhatWouldNotRender()
 
 	/**
@@ -156,7 +178,7 @@ class ResidentNoticeTextsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnconfiguredRegisterIsSaid(): void {
-		$this->expectException(RuntimeException::class);
+		$this->expectException(exception: RuntimeException::class);
 		$this->texts(configured: false)->restore(key: 'ontvangstbevestiging');
 	}//end testAnUnconfiguredRegisterIsSaid()
 
@@ -166,9 +188,14 @@ class ResidentNoticeTextsTest extends TestCase {
 	 * @return void
 	 */
 	public function testPreviewFillsTheCaseNumber(): void {
-		$preview = $this->texts()->preview(key: 'status-changed', subject: 'Zaak {reference}', body: 'Status: {status}{subjectPhrase}', caseNumber: '2026-0110');
+		$preview = $this->texts()->preview(
+			key: 'status-changed',
+			subject: 'Zaak {reference}',
+			body: 'Status: {status}{subjectPhrase}',
+			caseNumber: '2026-0110'
+		);
 
-		$this->assertSame('Zaak 2026-0110', $preview['subject']);
-		$this->assertSame('Status: In behandeling over een dakkapel aan de Lindelaan 4', $preview['body']);
+		$this->assertSame(expected: 'Zaak 2026-0110', actual: $preview['subject']);
+		$this->assertSame(expected: 'Status: In behandeling over een dakkapel aan de Lindelaan 4', actual: $preview['body']);
 	}//end testPreviewFillsTheCaseNumber()
 }//end class

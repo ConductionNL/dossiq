@@ -54,11 +54,11 @@ class InstanceNoticeFallbackTest extends TestCase {
 	 * @return InstanceNoticeFallback
 	 */
 	private function fallback(mixed $declared, bool $sent = true, array $extra = []): InstanceNoticeFallback {
-		$caseTypes = $this->createMock(CaseTypeResolverInterface::class);
-		$caseTypes->method('effectiveCaseType')->willReturn(['id' => 'ct-1', 'notificationMoments' => $declared] + $extra);
-		$messages = $this->createMock(ApplicantMessage::class);
+		$caseTypes = $this->createMock(originalClassName: CaseTypeResolverInterface::class);
+		$caseTypes->method('effectiveCaseType')->willReturn(value: ['id' => 'ct-1', 'notificationMoments' => $declared] + $extra);
+		$messages = $this->createMock(originalClassName: ApplicantMessage::class);
 		$messages->method('declares')->willReturnCallback(
-			static function (array $caseType, string $moment): bool {
+			callback: static function (array $caseType, string $moment): bool {
 				foreach ((array)($caseType['notificationMoments'] ?? []) as $entry) {
 					if (($entry['moment'] ?? '') === $moment) {
 						return (($entry['enabled'] ?? true) !== false);
@@ -69,13 +69,18 @@ class InstanceNoticeFallbackTest extends TestCase {
 			}
 		);
 		$messages->method('send')->willReturnCallback(
-			function (array $case, array $caseType, string $moment, string $template, array $context = []) use ($sent): array {
+			callback: function (array $case, array $caseType, string $moment, string $template, array $context = []) use ($sent): array {
 				$this->sends[] = ['moment' => $moment, 'template' => $template, 'context' => $context];
-				return ['sent' => $sent, 'reason' => ($sent === true ? '' : 'no-address')];
+				$reason = 'no-address';
+				if ($sent === true) {
+					$reason = '';
+				}
+
+				return ['sent' => $sent, 'reason' => $reason];
 			}
 		);
-		$statuses = $this->createMock(CaseStatusStore::class);
-		$statuses->method('lookupStatusName')->with('st-2')->willReturn('In behandeling');
+		$statuses = $this->createMock(originalClassName: CaseStatusStore::class);
+		$statuses->method('lookupStatusName')->with('st-2')->willReturn(value: 'In behandeling');
 
 		return new InstanceNoticeFallback(caseTypes: $caseTypes, messages: $messages, statuses: $statuses, logger: new NullLogger());
 	}//end fallback()
@@ -90,14 +95,34 @@ class InstanceNoticeFallbackTest extends TestCase {
 	}//end case()
 
 	/**
+	 * Whether the fallback sends for this moment of the case.
+	 *
+	 * @param InstanceNoticeFallback    $fallback   The fallback.
+	 * @param string                    $moment     The moment.
+	 * @param string                    $occurrence The occurrence.
+	 * @param array<string, mixed>|null $case       The case; the standard one when null.
+	 *
+	 * @return boolean
+	 */
+	private function sendsFor(InstanceNoticeFallback $fallback, string $moment, string $occurrence, ?array $case = null): bool {
+		return $fallback->send(case: ($case ?? self::case()), moment: $moment, occurrence: $occurrence);
+	}//end sendsFor()
+
+	/**
 	 * A declared status change sends the status-changed text with the status name, keyed once per occurrence.
 	 *
 	 * @return void
 	 */
 	public function testADeclaredStatusChangeSendsTheInstanceText(): void {
-		$this->assertTrue($this->fallback(declared: [['moment' => 'status-changed']])->send(case: self::case(), moment: 'status-changed', occurrence: 'st-2@t1'));
+		$this->assertTrue(
+			condition: $this->sendsFor(
+				fallback: $this->fallback(declared: [['moment' => 'status-changed']]),
+				moment: 'status-changed',
+				occurrence: 'st-2@t1'
+			)
+		);
 		$this->assertSame(
-			[
+			expected: [
 				[
 					'moment' => 'status-changed',
 					'template' => 'status-changed',
@@ -108,7 +133,7 @@ class InstanceNoticeFallbackTest extends TestCase {
 					],
 				],
 			],
-			$this->sends
+			actual: $this->sends
 		);
 	}//end testADeclaredStatusChangeSendsTheInstanceText()
 
@@ -118,10 +143,16 @@ class InstanceNoticeFallbackTest extends TestCase {
 	 * @return void
 	 */
 	public function testADecisionIsDeclaredAsCaseDecided(): void {
-		$this->assertTrue($this->fallback(declared: [['moment' => 'case-decided', 'enabled' => true]])->send(case: self::case(), moment: 'decision-made', occurrence: 'd-1'));
-		$this->assertSame('case-decided', $this->sends[0]['moment']);
-		$this->assertSame('decision-made', $this->sends[0]['template']);
-		$this->assertArrayNotHasKey('status', $this->sends[0]['context']);
+		$this->assertTrue(
+			condition: $this->sendsFor(
+				fallback: $this->fallback(declared: [['moment' => 'case-decided', 'enabled' => true]]),
+				moment: 'decision-made',
+				occurrence: 'd-1'
+			)
+		);
+		$this->assertSame(expected: 'case-decided', actual: $this->sends[0]['moment']);
+		$this->assertSame(expected: 'decision-made', actual: $this->sends[0]['template']);
+		$this->assertArrayNotHasKey(key: 'status', array: $this->sends[0]['context']);
 	}//end testADecisionIsDeclaredAsCaseDecided()
 
 	/**
@@ -130,12 +161,37 @@ class InstanceNoticeFallbackTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoMailWhereNoneWentBefore(): void {
-		$this->assertFalse($this->fallback(declared: [['moment' => 'case-received']])->send(case: self::case(), moment: 'status-changed', occurrence: 'st-2'));
-		$this->assertFalse($this->fallback(declared: null)->send(case: self::case(), moment: 'decision-made', occurrence: 'd-1'));
-		$this->assertFalse($this->fallback(declared: [['moment' => 'status-changed', 'enabled' => false]])->send(case: self::case(), moment: 'status-changed', occurrence: 'st-2'));
-		$this->assertFalse($this->fallback(declared: [['moment' => 'status-changed']])->send(case: self::case(), moment: 'case-closed', occurrence: ''));
-		$this->assertFalse($this->fallback(declared: [['moment' => 'status-changed']])->send(case: ['id' => 'case-1'], moment: 'status-changed', occurrence: 'st-2'));
-		$this->assertSame([], $this->sends);
+		$this->assertFalse(
+			condition: $this->sendsFor(
+				fallback: $this->fallback(declared: [['moment' => 'case-received']]),
+				moment: 'status-changed',
+				occurrence: 'st-2'
+			)
+		);
+		$this->assertFalse(condition: $this->sendsFor(fallback: $this->fallback(declared: null), moment: 'decision-made', occurrence: 'd-1'));
+		$this->assertFalse(
+			condition: $this->sendsFor(
+				fallback: $this->fallback(declared: [['moment' => 'status-changed', 'enabled' => false]]),
+				moment: 'status-changed',
+				occurrence: 'st-2'
+			)
+		);
+		$this->assertFalse(
+			condition: $this->sendsFor(
+				fallback: $this->fallback(declared: [['moment' => 'status-changed']]),
+				moment: 'case-closed',
+				occurrence: ''
+			)
+		);
+		$this->assertFalse(
+			condition: $this->sendsFor(
+				fallback: $this->fallback(declared: [['moment' => 'status-changed']]),
+				moment: 'status-changed',
+				occurrence: 'st-2',
+				case: ['id' => 'case-1']
+			)
+		);
+		$this->assertSame(expected: [], actual: $this->sends);
 	}//end testNoMailWhereNoneWentBefore()
 
 	/**
@@ -147,9 +203,21 @@ class InstanceNoticeFallbackTest extends TestCase {
 		$without = ['handling' => ['automaticMessages' => ['ontvangstbevestiging']]];
 		$with = ['handling' => ['automaticMessages' => ['ontvangstbevestiging', 'status-changed']]];
 
-		$this->assertFalse($this->fallback(declared: [['moment' => 'status-changed']], extra: $without)->send(case: self::case(), moment: 'status-changed', occurrence: 'st-2'));
-		$this->assertSame([], $this->sends);
-		$this->assertTrue($this->fallback(declared: [['moment' => 'status-changed']], extra: $with)->send(case: self::case(), moment: 'status-changed', occurrence: 'st-2'));
+		$this->assertFalse(
+			condition: $this->sendsFor(
+				fallback: $this->fallback(declared: [['moment' => 'status-changed']], extra: $without),
+				moment: 'status-changed',
+				occurrence: 'st-2'
+			)
+		);
+		$this->assertSame(expected: [], actual: $this->sends);
+		$this->assertTrue(
+			condition: $this->sendsFor(
+				fallback: $this->fallback(declared: [['moment' => 'status-changed']], extra: $with),
+				moment: 'status-changed',
+				occurrence: 'st-2'
+			)
+		);
 	}//end testAnExplicitAutomaticMessagesListDecides()
 
 	/**
@@ -158,7 +226,13 @@ class InstanceNoticeFallbackTest extends TestCase {
 	 * @return void
 	 */
 	public function testANoticeThatDidNotGoOutIsNotCounted(): void {
-		$this->assertFalse($this->fallback(declared: [['moment' => 'status-changed']], sent: false)->send(case: self::case(), moment: 'status-changed', occurrence: 'st-2'));
-		$this->assertCount(1, $this->sends);
+		$this->assertFalse(
+			condition: $this->sendsFor(
+				fallback: $this->fallback(declared: [['moment' => 'status-changed']], sent: false),
+				moment: 'status-changed',
+				occurrence: 'st-2'
+			)
+		);
+		$this->assertCount(expectedCount: 1, haystack: $this->sends);
 	}//end testANoticeThatDidNotGoOutIsNotCounted()
 }//end class

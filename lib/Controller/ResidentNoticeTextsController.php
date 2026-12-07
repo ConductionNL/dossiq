@@ -81,7 +81,7 @@ class ResidentNoticeTextsController extends Controller {
 	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
 	public function save(string $key): JSONResponse {
 		return $this->answer(
-			fn (): array => $this->texts->save(
+			act: fn (): array => $this->texts->save(
 				key: $key,
 				subject: (string)$this->request->getParam('subject', ''),
 				body: (string)$this->request->getParam('body', '')
@@ -100,7 +100,7 @@ class ResidentNoticeTextsController extends Controller {
 	 */
 	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
 	public function restore(string $key): JSONResponse {
-		return $this->answer(fn (): array => $this->texts->restore(key: $key));
+		return $this->answer(act: fn (): array => $this->texts->restore(key: $key));
 	}//end restore()
 
 	/**
@@ -115,7 +115,7 @@ class ResidentNoticeTextsController extends Controller {
 	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
 	public function preview(string $key): JSONResponse {
 		return $this->answer(
-			fn (): array => $this->texts->preview(
+			act: fn (): array => $this->texts->preview(
 				key: $key,
 				subject: (string)$this->request->getParam('subject', ''),
 				body: (string)$this->request->getParam('body', ''),

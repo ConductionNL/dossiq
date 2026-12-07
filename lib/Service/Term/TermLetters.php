@@ -479,6 +479,9 @@ class TermLetters {
 	 */
 	private function statusChanged(TermLetter $letter): array {
 		$status = $letter->text(key: 'status');
+		if ($status === '') {
+			$status = '–';
+		}
 
 		return $this->letter(
 			key: 'status-changed',
@@ -486,7 +489,7 @@ class TermLetters {
 			values: [
 				'reference' => $letter->reference,
 				'subjectPhrase' => $this->subjectPhrase(letter: $letter),
-				'status' => ($status !== '' ? $status : '–'),
+				'status' => $status,
 			]
 		);
 	}//end statusChanged()

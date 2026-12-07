@@ -39,9 +39,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\BackgroundJob;
 
-use OCA\Dossiq\Kernel\Contracts\EmailTemplateServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\SendTemplateMessageHandlerInterface;
-use OCA\Dossiq\Service\Notification\InstanceNoticeFallback;
+use OCA\Dossiq\Service\Notification\MomentTemplates;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\ReferenceId;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
@@ -71,22 +70,20 @@ class MessageMomentJob extends QueuedJob {
 	 *
 	 * @param ITimeFactory               $time        The time factory.
 	 * @param CaseStatusStore            $cases       Reads the case.
-	 * @param EmailTemplateServiceInterface       $templates   The case type's active templates.
+	 * @param MomentTemplates            $templates   The case type's templates on a moment, else the instance text.
 	 * @param SendTemplateMessageHandlerInterface $sender      Renders, sends once and files a template.
 	 * @param SettingsService            $settings    Gives OpenRegister's object service, for the system scope.
 	 * @param IUserSession               $userSession Cleared for the run, so the system scope holds.
 	 * @param LoggerInterface            $logger      The logger.
-	 * @param InstanceNoticeFallback|null $fallback   The instance text for a declared moment without a template.
 	 */
 	public function __construct(
 		ITimeFactory $time,
 		private readonly CaseStatusStore $cases,
-		private readonly EmailTemplateServiceInterface $templates,
+		private readonly MomentTemplates $templates,
 		private readonly SendTemplateMessageHandlerInterface $sender,
 		private readonly SettingsService $settings,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
-		private readonly ?InstanceNoticeFallback $fallback = null,
 	) {
 		parent::__construct(time: $time);
 	}//end __construct()
@@ -128,41 +125,59 @@ class MessageMomentJob extends QueuedJob {
 	 * @spec openspec/changes/instance-notice-texts/specs/burger-notifications/spec.md#requirement-a-declared-moment-without-a-case-type-template-gets-the-instance-text-req-ntx-002
 	 */
 	public function send(mixed $argument): array {
-		if (is_array($argument) === false) {
-			return [];
+		$job = $this->jobOf(argument: $argument);
+		$case = null;
+		if ($job !== null) {
+			$case = $this->cases->loadCase(caseId: $job['caseId']);
 		}
 
-		$caseId = (string)($argument['caseId'] ?? '');
-		$moment = (string)($argument['moment'] ?? '');
-		$occurrence = (string)($argument['occurrence'] ?? '');
-		if ($caseId === '' || $moment === '') {
-			return [];
-		}
-
-		$case = $this->cases->loadCase(caseId: $caseId);
 		$caseTypeId = (new ReferenceId())->idOf(value: ($case['caseType'] ?? null));
-		if ($case === null || $caseTypeId === '') {
+		if ($job === null || $case === null || $caseTypeId === '') {
 			return [];
 		}
 
-		$onMoment = $this->templatesOnMoment(caseTypeId: $caseTypeId, moment: $moment);
+		$onMoment = $this->templates->onMoment(caseTypeId: $caseTypeId, moment: $job['moment']);
 		if ($onMoment === []) {
 			// No template of its own on this moment, on any channel: the
 			// instance text, when the case type declares the moment
 			// (instance-notice-texts). A template on another channel still
 			// wins, so nothing goes out beside it.
-			return $this->sendInstanceText(case: $case, moment: $moment, occurrence: $occurrence);
+			return $this->sendInstanceText(case: $case, moment: $job['moment'], occurrence: $job['occurrence']);
 		}
 
 		$sent = [];
 		foreach ($this->byEmail(templates: $onMoment) as $templateId) {
-			if ($this->sendOne(case: $case, templateId: $templateId, once: $moment . ':' . $templateId . ':' . $occurrence) === true) {
+			if ($this->sendOne(case: $case, templateId: $templateId, once: $job['moment'] . ':' . $templateId . ':' . $job['occurrence']) === true) {
 				$sent[] = $templateId;
 			}
 		}
 
 		return $sent;
 	}//end send()
+
+	/**
+	 * The job's case, moment and occurrence, or null when the case or the moment is missing.
+	 *
+	 * @param mixed $argument `{caseId, moment, occurrence}`.
+	 *
+	 * @return array{caseId: string, moment: string, occurrence: string}|null The job.
+	 */
+	private function jobOf(mixed $argument): ?array {
+		if (is_array($argument) === false) {
+			return null;
+		}
+
+		$job = [
+			'caseId' => (string)($argument['caseId'] ?? ''),
+			'moment' => (string)($argument['moment'] ?? ''),
+			'occurrence' => (string)($argument['occurrence'] ?? ''),
+		];
+		if ($job['caseId'] === '' || $job['moment'] === '') {
+			return null;
+		}
+
+		return $job;
+	}//end jobOf()
 
 	/**
 	 * Send the instance text for a moment the case type has no template on.
@@ -176,12 +191,8 @@ class MessageMomentJob extends QueuedJob {
 	 * @spec openspec/changes/instance-notice-texts/specs/burger-notifications/spec.md#requirement-a-declared-moment-without-a-case-type-template-gets-the-instance-text-req-ntx-002
 	 */
 	private function sendInstanceText(array $case, string $moment, string $occurrence): array {
-		if ($this->fallback === null) {
-			return [];
-		}
-
 		try {
-			$sent = $this->fallback->send(case: $case, moment: $moment, occurrence: $occurrence);
+			$sent = $this->templates->sendInstanceText(case: $case, moment: $moment, occurrence: $occurrence);
 		} catch (Throwable $e) {
 			$this->logger->warning('Dossiq message moment: the instance text was not sent', ['moment' => $moment, 'error' => $e->getMessage()]);
 			return [];
@@ -193,29 +204,6 @@ class MessageMomentJob extends QueuedJob {
 
 		return [];
 	}//end sendInstanceText()
-
-	/**
-	 * The case type's active templates on this moment, on any channel.
-	 *
-	 * @param string $caseTypeId The case type.
-	 * @param string $moment     The moment.
-	 *
-	 * @return array<int, array<string, mixed>> The templates.
-	 */
-	private function templatesOnMoment(string $caseTypeId, string $moment): array {
-		$onMoment = [];
-		foreach ($this->templates->listTemplates(caseTypeId: $caseTypeId) as $template) {
-			$id = (string)($template['id'] ?? ($template['@self']['id'] ?? ''));
-			if ($id === '' || (string)($template['moment'] ?? '') !== $moment) {
-				continue;
-			}
-
-			$template['id'] = $id;
-			$onMoment[]     = $template;
-		}
-
-		return $onMoment;
-	}//end templatesOnMoment()
 
 	/**
 	 * The ids of the templates that go by e-mail; the others are logged and skipped.

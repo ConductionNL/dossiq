@@ -46,8 +46,10 @@ class ResidentNoticeTextsControllerTest extends TestCase {
 	 * @return ResidentNoticeTextsController
 	 */
 	private function controller(ResidentNoticeTexts $texts, array $params = []): ResidentNoticeTextsController {
-		$request = $this->createMock(IRequest::class);
-		$request->method('getParam')->willReturnCallback(static fn (string $name, mixed $default = null): mixed => ($params[$name] ?? $default));
+		$request = $this->createMock(originalClassName: IRequest::class);
+		$request->method('getParam')->willReturnCallback(
+			callback: static fn (string $name, mixed $default = null): mixed => ($params[$name] ?? $default)
+		);
 
 		return new ResidentNoticeTextsController(request: $request, texts: $texts);
 	}//end controller()
@@ -59,7 +61,8 @@ class ResidentNoticeTextsControllerTest extends TestCase {
 	 */
 	public function testEveryActionIsAdminOnly(): void {
 		foreach (['index', 'save', 'restore', 'preview'] as $method) {
-			$this->assertNotEmpty((new ReflectionMethod(ResidentNoticeTextsController::class, $method))->getAttributes(AuthorizedAdminSetting::class), $method);
+			$attributes = (new ReflectionMethod(ResidentNoticeTextsController::class, $method))->getAttributes(AuthorizedAdminSetting::class);
+			$this->assertNotEmpty(actual: $attributes, message: $method);
 		}
 	}//end testEveryActionIsAdminOnly()
 
@@ -69,15 +72,17 @@ class ResidentNoticeTextsControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testPassesTheRequestThrough(): void {
-		$texts = $this->createMock(ResidentNoticeTexts::class);
-		$texts->method('list')->willReturn([['key' => 'status-changed']]);
-		$texts->expects($this->once())->method('save')->with('status-changed', 'S', 'B')->willReturn(['key' => 'status-changed', 'subject' => 'S']);
-		$texts->expects($this->once())->method('preview')->with('status-changed', 'S', 'B', '2026-0110')->willReturn(['subject' => 'S', 'body' => 'B']);
+		$texts = $this->createMock(originalClassName: ResidentNoticeTexts::class);
+		$texts->method('list')->willReturn(value: [['key' => 'status-changed']]);
+		$texts->expects($this->once())->method('save')->with('status-changed', 'S', 'B')
+			->willReturn(value: ['key' => 'status-changed', 'subject' => 'S']);
+		$texts->expects($this->once())->method('preview')->with('status-changed', 'S', 'B', '2026-0110')
+			->willReturn(value: ['subject' => 'S', 'body' => 'B']);
 		$controller = $this->controller(texts: $texts, params: ['subject' => 'S', 'body' => 'B', 'caseNumber' => '2026-0110']);
 
-		$this->assertSame(['notices' => [['key' => 'status-changed']]], $controller->index()->getData());
-		$this->assertSame('S', $controller->save(key: 'status-changed')->getData()['subject']);
-		$this->assertSame(200, $controller->preview(key: 'status-changed')->getStatus());
+		$this->assertSame(expected: ['notices' => [['key' => 'status-changed']]], actual: $controller->index()->getData());
+		$this->assertSame(expected: 'S', actual: $controller->save(key: 'status-changed')->getData()['subject']);
+		$this->assertSame(expected: 200, actual: $controller->preview(key: 'status-changed')->getStatus());
 	}//end testPassesTheRequestThrough()
 
 	/**
@@ -86,14 +91,14 @@ class ResidentNoticeTextsControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testRefusalsAndAnUnconfiguredRegister(): void {
-		$texts = $this->createMock(ResidentNoticeTexts::class);
-		$texts->method('save')->willThrowException(new InvalidArgumentException('This notice does not fill: {naam}'));
-		$texts->method('restore')->willThrowException(new RuntimeException('not configured'));
+		$texts = $this->createMock(originalClassName: ResidentNoticeTexts::class);
+		$texts->method('save')->willThrowException(exception: new InvalidArgumentException('This notice does not fill: {naam}'));
+		$texts->method('restore')->willThrowException(exception: new RuntimeException('not configured'));
 		$controller = $this->controller(texts: $texts);
 
 		$refused = $controller->save(key: 'status-changed');
-		$this->assertSame(400, $refused->getStatus());
-		$this->assertSame('This notice does not fill: {naam}', $refused->getData()['message']);
-		$this->assertSame(503, $controller->restore(key: 'status-changed')->getStatus());
+		$this->assertSame(expected: 400, actual: $refused->getStatus());
+		$this->assertSame(expected: 'This notice does not fill: {naam}', actual: $refused->getData()['message']);
+		$this->assertSame(expected: 503, actual: $controller->restore(key: 'status-changed')->getStatus());
 	}//end testRefusalsAndAnUnconfiguredRegister()
 }//end class

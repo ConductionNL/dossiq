@@ -47,8 +47,11 @@ final class TermLettersInstanceNoticesTest extends TestCase {
 			context: ['case' => '2026-0110', 'subject' => 'een dakkapel', 'status' => 'In behandeling']
 		);
 
-		$this->assertSame('Uw zaak 2026-0110 heeft een nieuwe status', $letter['subject']);
-		$this->assertStringContainsString('Uw zaak 2026-0110 over een dakkapel heeft een nieuwe status: In behandeling.', $letter['body']);
+		$this->assertSame(expected: 'Uw zaak 2026-0110 heeft een nieuwe status', actual: $letter['subject']);
+		$this->assertStringContainsString(
+			needle: 'Uw zaak 2026-0110 over een dakkapel heeft een nieuwe status: In behandeling.',
+			haystack: $letter['body']
+		);
 	}//end testTheStatusChangeText()
 
 	/**
@@ -59,8 +62,8 @@ final class TermLettersInstanceNoticesTest extends TestCase {
 	public function testTheStatusChangeTextWithoutOptionalValues(): void {
 		$letter = (new TermLetters())->render(type: 'status-changed', instance: [], context: ['case' => '2026-0110', 'locale' => 'en']);
 
-		$this->assertSame('Your case 2026-0110 has a new status', $letter['subject']);
-		$this->assertStringContainsString('Your case 2026-0110 has a new status: –.', $letter['body']);
+		$this->assertSame(expected: 'Your case 2026-0110 has a new status', actual: $letter['subject']);
+		$this->assertStringContainsString(needle: 'Your case 2026-0110 has a new status: –.', haystack: $letter['body']);
 	}//end testTheStatusChangeTextWithoutOptionalValues()
 
 	/**
@@ -71,8 +74,8 @@ final class TermLettersInstanceNoticesTest extends TestCase {
 	public function testTheDecisionText(): void {
 		$letter = (new TermLetters())->render(type: 'decision-made', instance: [], context: ['case' => '2026-0110']);
 
-		$this->assertSame('Er is een besluit genomen over zaak 2026-0110', $letter['subject']);
-		$this->assertStringContainsString('Er is een besluit genomen over uw zaak 2026-0110.', $letter['body']);
+		$this->assertSame(expected: 'Er is een besluit genomen over zaak 2026-0110', actual: $letter['subject']);
+		$this->assertStringContainsString(needle: 'Er is een besluit genomen over uw zaak 2026-0110.', haystack: $letter['body']);
 	}//end testTheDecisionText()
 
 	/**
@@ -81,7 +84,7 @@ final class TermLettersInstanceNoticesTest extends TestCase {
 	 * @return void
 	 */
 	public function testBothAreKnownTemplates(): void {
-		$this->assertContains('status-changed', TermNotificationService::TEMPLATES);
-		$this->assertContains('decision-made', TermNotificationService::TEMPLATES);
+		$this->assertContains(needle: 'status-changed', haystack: TermNotificationService::TEMPLATES);
+		$this->assertContains(needle: 'decision-made', haystack: TermNotificationService::TEMPLATES);
 	}//end testBothAreKnownTemplates()
 }//end class

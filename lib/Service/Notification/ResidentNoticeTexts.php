@@ -184,7 +184,12 @@ class ResidentNoticeTexts {
 	 */
 	public function preview(string $key, string $subject, string $body, string $caseNumber): array {
 		$this->standardOf(key: $key);
-		$fill = ['{reference}' => (trim($caseNumber) !== '' ? trim($caseNumber) : '2026-0110')];
+		$reference = trim($caseNumber);
+		if ($reference === '') {
+			$reference = '2026-0110';
+		}
+
+		$fill = ['{reference}' => $reference];
 		foreach (self::EXAMPLES as $name => $value) {
 			$fill['{' . $name . '}'] = $value;
 		}
@@ -217,7 +222,7 @@ class ResidentNoticeTexts {
 	 */
 	private function shippedRows(): array {
 		$rows = [];
-		foreach (NoticeTemplates::shipped() as $row) {
+		foreach ($this->templates->shippedRows() as $row) {
 			$key = (string)($row['key'] ?? '');
 			if (isset(self::NOTICES[$key]) === false || ($row['language'] ?? '') !== self::LANGUAGE) {
 				continue;
@@ -290,9 +295,24 @@ class ResidentNoticeTexts {
 			register: $register,
 			schema: $schema,
 			object: ['key' => $key, 'language' => self::LANGUAGE, 'subject' => $subject, 'body' => $body, 'placeholders' => $placeholders],
-			uuid: ($uuid !== '' ? $uuid : null),
+			uuid: $this->uuidOrNull(uuid: $uuid),
 		);
 	}//end write()
+
+	/**
+	 * The row to update, or null to create one.
+	 *
+	 * @param string|null $uuid The stored row's id, '' or null when there is none.
+	 *
+	 * @return string|null The id, or null.
+	 */
+	private function uuidOrNull(?string $uuid): ?string {
+		if ($uuid === null || $uuid === '') {
+			return null;
+		}
+
+		return $uuid;
+	}//end uuidOrNull()
 
 	/**
 	 * One notice as list() gives it, with this wording as the current one.
