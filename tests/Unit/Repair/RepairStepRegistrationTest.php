@@ -89,7 +89,6 @@ class RepairStepRegistrationTest extends TestCase {
 		'MoveDecisionTablesToOpenRegister' => 'copies existing dossiq decision tables into OpenRegister; a fresh install has none',
 		'CopyMessageAttachmentsIntoMessageFolders' => 'copies existing portal message attachments into the message folder; a fresh install has none',
 		'MigratePartnersToOrganisations' => 'moves existing ketenpartner rows onto Organisation',
-		'MigrateTenantsToOrganisations' => 'moves existing legacy tenant rows onto Organisation; a fresh install has none',
 		'MigrateGrantSchemeToCaseType' => 'moves existing subsidieRegeling rows onto case types',
 		'MigrateAiOversightToHermiq' => 'replays existing audit history into hermiq',
 		'MigrateCommitteesToDecidiq' => 'raises existing committees; a fresh install seeds none',

@@ -15,8 +15,8 @@
  * onto a model that cannot hold what the source held, and the answer is a
  * silent loss of record. Here the target is a superset, field for field.
  *
- * Idempotent by the partner's own UUID, and this is where it differs from
- * TenantMigrationService, which keys on the slug. `partnerOrganization`
+ * Idempotent by the partner's own UUID, and this is where it differed from
+ * the tenant migration (removed, tenancy 6.4), which keyed on the slug. `partnerOrganization`
  * requires only `name` and `contactEmail`, so a slug-less partner is ordinary
  * data and keying on the slug would fail the migration on exactly the rows it
  * exists to move. Deriving a slug from the name is worse still: two partners

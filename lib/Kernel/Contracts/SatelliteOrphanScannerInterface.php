@@ -52,7 +52,7 @@ interface SatelliteOrphanScannerInterface {
 	 *               rows:array<int, array{schema:string, row:string, tenantRef:string}>}
 	 *               What was scanned and what does not resolve.
 	 *
-	 * @spec openspec/changes/tenancy-onto-openregister-organisation/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-tenancy-onto-openregister-organisation/tasks.md
 	 */
 	public function reportOrphans(): array;
 }//end interface

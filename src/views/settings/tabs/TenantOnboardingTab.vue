@@ -337,7 +337,7 @@ export default {
 		 * with the tenant admin store.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/tenancy-onto-openregister-organisation/specs/tenant-organisation-boundary/spec.md
+		 * @spec openspec/changes/archive/2026-12-07-tenancy-onto-openregister-organisation/specs/tenant-organisation-boundary/spec.md
 		 */
 		async loadTenants() {
 			this.loading = true

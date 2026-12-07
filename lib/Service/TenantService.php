@@ -117,7 +117,7 @@ class TenantService implements TenantServiceInterface {
 	 *
 	 * @return bool True when the anchor exists afterwards.
 	 *
-	 * @spec openspec/changes/tenancy-onto-openregister-organisation/specs/tenant-organisation-boundary/spec.md
+	 * @spec openspec/changes/archive/2026-12-07-tenancy-onto-openregister-organisation/specs/tenant-organisation-boundary/spec.md
 	 */
 	#[Override]
 	public function ensureAuditAnchor(string $organisationUuid): bool {
@@ -142,7 +142,7 @@ class TenantService implements TenantServiceInterface {
 	 *
 	 * @return bool True when the anchor exists afterwards.
 	 *
-	 * @spec openspec/changes/tenancy-onto-openregister-organisation/specs/tenant-organisation-boundary/spec.md
+	 * @spec openspec/changes/archive/2026-12-07-tenancy-onto-openregister-organisation/specs/tenant-organisation-boundary/spec.md
 	 */
 	private function writeAnchor(object $objectService, string $uuid): bool {
 		$organisation = $this->organisations->findOrganisation(uuid: $uuid);

@@ -22656,7 +22656,7 @@
 				"plan": [
 					"openspec/changes/tenant-quotas-enforced-and-billing-shown",
 					"openspec/changes/case-type-rights-enforced",
-					"openspec/changes/tenancy-onto-openregister-organisation"
+					"openspec/changes/archive/2026-12-07-tenancy-onto-openregister-organisation"
 				],
 				"requirement": [
 					"openspec/specs/tenant-crud-lifecycle :: Tenant lifecycle state machine (REQ-001-A-LIFECYCLE)",
