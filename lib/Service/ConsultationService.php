@@ -374,6 +374,20 @@ class ConsultationService implements ConsultationServiceInterface {
 
 		$updateData = $this->adviceChanges(advies: $advies, response: $response);
 
+		// The lifecycle takes an answer from in_handling only: a request still
+		// open or received first walks the declared steps, one write each, so
+		// OpenRegister's lifecycle check passes and the trail shows them.
+		$stored = $this->getConsultation(consultationId: $consultationId);
+		foreach ($this->rules->stepsBeforeAnswer(current: (string)($stored['status'] ?? '')) as $step) {
+			$this->patchObjectAsArray(
+				objectService: $objectService,
+				register: $register,
+				schema: $schema,
+				id: (string)$consultationId,
+				changes: ['status' => $step]
+			);
+		}
+
 		$this->patchObjectAsArray(objectService: $objectService, register: $register, schema: $schema, id: (string)$consultationId, changes: $updateData);
 		// The answer is what the obligation waits on, as for a status move: an
 		// answered mandatory advice that left its obligation open withheld the

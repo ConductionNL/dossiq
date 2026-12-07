@@ -230,8 +230,11 @@ class CaseTeamAccessProjectorTest extends TestCase {
 		$block = $this->projector(rows: [])->shippedBlock();
 
 		$assignee = ['group' => 'authenticated', 'match' => ['assignee' => '$userId']];
+		// The person a role row on the case binds reads it (case-role-binding-grants-read).
+		$memberOf = ['schema' => 'role', 'register' => 'dossiq', 'property' => 'case', 'match' => 'holderUid'];
+		$roleHolder = ['group' => 'authenticated', 'match' => ['_uuid' => ['$memberOf' => $memberOf]]];
 		$this->assertArrayHasKey('roles', $block);
-		$this->assertSame([$assignee, 'dossiq-background-service'], $block['read']);
+		$this->assertSame(expected: [$assignee, 'dossiq-background-service', $roleHolder], actual: $block['read']);
 		$this->assertSame([$assignee, 'dossiq-background-service'], $block['update']);
 		$this->assertSame(expected: ['dossiq-medewerkers', 'dossiq-background-service', 'app:portaliq'], actual: $block['create']);
 		$this->assertSame(['admin'], $block['delete']);

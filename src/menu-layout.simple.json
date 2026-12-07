@@ -3239,7 +3239,7 @@
 								},
 								{
 									"id": "case-parties-card",
-									"label": "Parties",
+									"label": "Parties involved",
 									"icon": "AccountMultipleOutline",
 									"overflow": true,
 									"widgetIds": [
@@ -6805,7 +6805,7 @@
 						"content": {
 							"manage": {
 								"add": {
-									"label": "Add party",
+									"label": "Add party involved",
 									"dialogTitle": "Add party",
 									"confirmLabel": "Add",
 									"placement": "title",

@@ -279,7 +279,7 @@ class CaseTypePhaseCardsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-type-bound-forms/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function testEachBoundFormSaysWhetherItsMappingFits(): void {
 		$answer = $this->cards(

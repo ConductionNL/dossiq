@@ -6,7 +6,7 @@
  * that open a case of the type, each with its mapping state, under the
  * intake form and the receipt.
  *
- * @spec openspec/changes/case-type-bound-forms/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 
 import { describe, expect, it } from 'vitest'
