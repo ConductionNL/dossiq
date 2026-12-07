@@ -14,6 +14,17 @@
             "extensionPeriod": "P42D",
             "confidentiality": "openbaar",
             "origin": "aanvragen",
+            "lifecycle": {
+                "initial": "intake",
+                "edges": [
+                    {"from": "intake", "to": "pending-info"},
+                    {"from": "intake", "to": "in-progress"},
+                    {"from": "pending-info", "to": "in-progress"},
+                    {"from": "pending-info", "to": "stranded"},
+                    {"from": "in-progress", "to": "review"},
+                    {"from": "review", "to": "closed"}
+                ]
+            },
             "statusTypes": [
                 {
                     "name": "Ontvangen",
