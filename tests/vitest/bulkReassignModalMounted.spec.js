@@ -102,6 +102,28 @@ beforeEach(() => {
 	})
 })
 
+describe('BulkReassignModal preview rows (DqHandOverWork)', () => {
+	it('names a case\'s status and a task\'s state, and dates as day and short month', async () => {
+		objectStore.fetchCollection.mockImplementation(async (schema) => (schema === 'statusType'
+			? [{ id: 'st-1', name: 'In behandeling' }]
+			: [{ id: 'ct-1', title: 'Omgevingsvergunning' }]))
+		previewReassignment.mockResolvedValue({
+			cases: [{ id: 'c1', title: 'Dakkapel Lindelaan 14', caseType: 'ct-1', status: 'st-1', deadline: '2026-11-12T00:00:00Z' }],
+			tasks: [{ id: 't1', title: 'Advies Groenbeheer beoordelen', status: 'active', dueDate: '2026-10-30' }],
+		})
+		const wrapper = await mounted('jan', 'piet')
+		buttons(wrapper)[0].vm.$emit('click')
+		await flushPromises()
+
+		expect(objectStore.fetchCollection).toHaveBeenCalledWith('statusType', { _limit: 500 })
+		const rows = wrapper.findAll('tbody tr').map((tr) => tr.findAll('td').map((td) => td.text()))
+		expect(rows).toEqual([
+			['Case', 'Dakkapel Lindelaan 14', 'Omgevingsvergunning', 'In behandeling', 'Nov 12'],
+			['Task', 'Advies Groenbeheer beoordelen', '', 'In execution', 'Oct 30'],
+		])
+	})
+})
+
 describe('BulkReassignModal mounted', () => {
 	it('offers the case types and keeps preview and reassign off until there is something to do', async () => {
 		const wrapper = await mounted()
@@ -121,10 +143,10 @@ describe('BulkReassignModal mounted', () => {
 		await flushPromises()
 
 		expect(previewReassignment).toHaveBeenCalledWith('jan', 'ct-1')
-		expect(wrapper.find('[data-testid="reassign-preview"] h4').text()).toBe('Affected open work (2)')
+		expect(wrapper.find('[data-testid="reassign-preview"] h4').text()).toBe('What moves: 1 open case and 1 open task')
 		const rows = wrapper.findAll('tbody tr').map((tr) => tr.findAll('td').map((td) => td.text()))
 		expect(rows).toEqual([
-			['Case', 'Dakkapel', 'Omgevingsvergunning', 'open', '2026-12-01'],
+			['Case', 'Dakkapel', 'Omgevingsvergunning', 'open', 'Dec 1'],
 			['Task', '—', '', 'todo', '—'],
 		])
 		expect(buttons(wrapper)[2].props('disabled')).toBe(false)
