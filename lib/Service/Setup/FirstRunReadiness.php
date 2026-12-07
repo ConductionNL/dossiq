@@ -38,7 +38,10 @@ namespace OCA\Dossiq\Service\Setup;
 use OCA\Dossiq\Kernel\Contracts\FirstRunReadinessInterface;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Kernel\AppIdentity;
 use OCP\IAppConfig;
+use OCP\ICache;
+use OCP\ICacheFactory;
 use RuntimeException;
 use Throwable;
 use Override;
@@ -68,15 +71,40 @@ class FirstRunReadiness implements FirstRunReadinessInterface {
 	public const ORGANISATION_MAPPER_CLASS = 'OCA\OpenRegister\Db\OrganisationMapper';
 
 	/**
+	 * The shipped manifest the tour steps are judged against.
+	 *
+	 * @var string
+	 */
+	private const MANIFEST = __DIR__ . '/../../../src/manifest.json';
+
+	/**
+	 * How long the judged tour steps of the shipped manifest are kept, in seconds.
+	 *
+	 * The key already changes with the manifest file, so this only bounds how
+	 * long an entry nobody asks for again stays in the cache.
+	 */
+	private const TOUR_STEPS_TTL = 86400;
+
+	/**
+	 * Where the judged tour steps of the shipped manifest are kept, or null without a cache.
+	 *
+	 * @var ICache|null
+	 */
+	private readonly ?ICache $cache;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param SettingsService $settingsService OpenRegister availability and config.
-	 * @param IAppConfig      $appConfig       App-config reader.
+	 * @param SettingsService    $settingsService OpenRegister availability and config.
+	 * @param IAppConfig         $appConfig       App-config reader.
+	 * @param ICacheFactory|null $cacheFactory    The local cache for the judged tour steps; null judges every time.
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
 		private readonly IAppConfig $appConfig,
+		?ICacheFactory $cacheFactory = null,
 	) {
+		$this->cache = $cacheFactory?->createLocal(AppIdentity::APP_ID . '_setup');
 	}//end __construct()
 
 	/**
@@ -146,7 +174,10 @@ class FirstRunReadiness implements FirstRunReadinessInterface {
 	 */
 	#[Override]
 	public function brokenTourSteps(?array $manifest = null): array {
-		$manifest = ($manifest ?? $this->manifest());
+		if ($manifest === null) {
+			return $this->shippedBrokenTourSteps();
+		}
+
 		$surfaces = $this->declaredSurfaces(manifest: $manifest);
 		$broken = [];
 
@@ -156,6 +187,54 @@ class FirstRunReadiness implements FirstRunReadinessInterface {
 
 		return $broken;
 	}//end brokenTourSteps()
+
+	/**
+	 * The broken tour steps of the shipped manifest, judged once per manifest file.
+	 *
+	 * The shipped manifest only changes with an app update, and decoding it
+	 * (about 750 KB) took 5 ms of every admin page boot (perf-K1, 7 Dec
+	 * 2026, GET /api/setup/status). The key carries the file's modification
+	 * time and size, so an updated manifest is judged afresh.
+	 *
+	 * @return array<int, array<string, mixed>> The broken and unverifiable steps.
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md
+	 */
+	private function shippedBrokenTourSteps(): array {
+		$key = $this->manifestKey();
+		if ($this->cache !== null && $key !== '') {
+			$cached = $this->cache->get($key);
+			if (is_array($cached) === true) {
+				return $cached;
+			}
+		}
+
+		$broken = $this->brokenTourSteps(manifest: $this->manifest());
+		if ($this->cache !== null && $key !== '') {
+			$this->cache->set($key, $broken, self::TOUR_STEPS_TTL);
+		}
+
+		return $broken;
+	}//end shippedBrokenTourSteps()
+
+	/**
+	 * The cache key of the shipped manifest as it is on disk now, or '' when it cannot be read.
+	 *
+	 * @return string The key.
+	 */
+	private function manifestKey(): string {
+		if (is_file(self::MANIFEST) === false) {
+			return '';
+		}
+
+		$modified = filemtime(self::MANIFEST);
+		$size = filesize(self::MANIFEST);
+		if ($modified === false || $size === false) {
+			return '';
+		}
+
+		return 'tour-steps-' . $modified . '-' . $size;
+	}//end manifestKey()
 
 	/**
 	 * The steps of one tour that name a missing surface, or one that cannot be judged here.
@@ -253,7 +332,7 @@ class FirstRunReadiness implements FirstRunReadinessInterface {
 	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	private function manifest(): array {
-		return self::readJsonFile(path: __DIR__ . '/../../../src/manifest.json');
+		return self::readJsonFile(path: self::MANIFEST);
 	}//end manifest()
 
 	/**
