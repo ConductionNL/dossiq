@@ -18375,6 +18375,7 @@
 						"_note": "The board's tab strip (DqContact, DqOrganisation): Overview, Cases, Contact moments, Files. Overview is a stack (`widgetIds`): the record's card, its cases and its latest contact moments, as the canonical relation page (nextcloud-vue screens-relation-pages). The history is the sidebar's own tab, which the board draws as a fifth tab; the board's Tickets tab has no data behind it in dossiq (no ticket schema), so it is not drawn.",
 						"content": {
 							"ariaLabel": "Details",
+							"hideEmpty": true,
 							"tabs": [
 								{
 									"widgetIds": [
