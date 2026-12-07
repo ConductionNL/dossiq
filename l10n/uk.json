@@ -42,6 +42,7 @@
         "Gearchiveerd": "Заархівовано",
         "Gemeente": "Муніципалітет",
         "Geweigerd": "Відмовлено",
+        "High": "Високий",
         "In behandeling": "В обробці",
         "In progress": "У процесі",
         "Inadmissible": "Неприйнятний",
@@ -49,10 +50,12 @@
         "Letter": "Лист",
         "Link": "Посилання",
         "Location": "Місцезнаходження",
+        "Low": "Низький",
         "Manual": "Вручну",
         "Monthly SLA Trend": "Місячна тенденція SLA",
         "My cases": "Мої справи",
         "No": "Ні",
+        "Normal": "Звичайний",
         "On track": "За планом",
         "Onderwerp": "Тема",
         "Onderwerp is verplicht": "Тема обов'язкова",
@@ -86,6 +89,7 @@
         "Throughput (cases closed per week)": "Пропускна здатність (Справ закрито за тиждень)",
         "Title": "Назва",
         "Unknown": "Невідомо",
+        "Urgent": "Терміново",
         "Website": "Вебсайт",
         "When heeftAlleAutorisaties is false, autorisaties must be specified.": "Коли heeftAlleAutorisaties має значення false, autorisaties має бути вказано.",
         "When heeftAlleAutorisaties is true, autorisaties must not be specified. When heeftAlleAutorisaties is false, autorisaties must be specified.": "Коли heeftAlleAutorisaties має значення true, autorisaties не має бути вказано. Коли heeftAlleAutorisaties має значення false, autorisaties має бути вказано.",
@@ -151,6 +155,11 @@
             "%n справа на місяць",
             "%n справи на місяць",
             "%n справ на місяць"
+        ],
+        "_%n case type_::_%n case types_": [
+            "%n тип справи",
+            "%n типи справ",
+            "%n типів справ"
         ],
         "_%n case, day %1$s of %2$s_::_%n cases, the longest at day %1$s of %2$s_": [
             "%n справа, день %1$s з %2$s",

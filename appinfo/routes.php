@@ -141,7 +141,11 @@ $extra = [
     ['name' => 'caseType#blueprint',       'url' => '/api/case-types/{id}/blueprint',        'verb' => 'GET'],
     ['name' => 'caseTypePhases#index',     'url' => '/api/case-types/{id}/phases',           'verb' => 'GET'],
     ['name' => 'caseTypeTerms#index',      'url' => '/api/case-types/{id}/terms',            'verb' => 'GET'],
+    // Board DqCaseType Fasen en taken: the Handling and Reusable steps cards (case-type-phases-tab-cards).
+    ['name' => 'caseTypePhaseCards#handling',      'url' => '/api/case-types/{id}/handling',       'verb' => 'GET'],
+    ['name' => 'caseTypePhaseCards#reusableSteps', 'url' => '/api/case-types/{id}/reusable-steps', 'verb' => 'GET'],
     ['name' => 'caseTypeRules#index',      'url' => '/api/case-types/{id}/rules',            'verb' => 'GET'],
+    ['name' => 'priorityRaiseRule#index',  'url' => '/api/priority/raise-rule',              'verb' => 'GET'],
     ['name' => 'caseTypeRights#index',     'url' => '/api/case-types/{id}/rights-by-role',   'verb' => 'GET'],
     ['name' => 'caseType#validatePublish', 'url' => '/api/case-types/{id}/publish/validate', 'verb' => 'GET'],
     ['name' => 'caseType#publish',         'url' => '/api/case-types/{id}/publish',          'verb' => 'POST'],
@@ -165,6 +169,9 @@ $extra = [
     // Record a finding on a case: a verdict its case type declares and the motivation (case-type-declares-its-header-actions 2, record-finding).
     ['name' => 'caseFinding#index', 'url' => '/api/cases/{caseId}/findings', 'verb' => 'GET'],
     ['name' => 'caseFinding#create', 'url' => '/api/cases/{caseId}/findings', 'verb' => 'POST'],
+    // What follows a finding when its case type declares it: approval by the named role, then the letter (complaint-reply-letter).
+    ['name' => 'caseFindingFollowUp#approve', 'url' => '/api/cases/{caseId}/findings/{findingId}/approve', 'verb' => 'POST'],
+    ['name' => 'caseFindingFollowUp#letter', 'url' => '/api/cases/{caseId}/findings/{findingId}/letter', 'verb' => 'POST'],
     // The settlements of a case, reached through its applications and their executions (overview-cards-per-case-type).
     ['name' => 'settlement#forCase', 'url' => '/api/cases/{caseId}/settlements', 'verb' => 'GET'],
     // The executions of a case's grants with what the grant header actions need (grant-cases-from-application-to-settlement 1.2).

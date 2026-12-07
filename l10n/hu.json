@@ -38,6 +38,7 @@
         "Throughput (cases closed per week)": "Átbocsátás (hetente lezárt ügyek)",
         "Title": "Cím",
         "Unknown": "Ismeretlen",
+        "Urgent": "Sürgős",
         "Verzonden": "Elküldve",
         "When heeftAlleAutorisaties is false, autorisaties must be specified.": "Ha a heeftAlleAutorisaties értéke hamis, az autorisaties megadása kötelező.",
         "When heeftAlleAutorisaties is true, autorisaties must not be specified. When heeftAlleAutorisaties is false, autorisaties must be specified.": "Ha a heeftAlleAutorisaties értéke igaz, az autorisaties nem adható meg. Ha a heeftAlleAutorisaties értéke hamis, az autorisaties megadása kötelező.",
@@ -86,6 +87,7 @@
         "Geweigerd": "Elutasítva",
         "Hersteltermijn": "Helyreállítási határidő",
         "high": "magas",
+        "High": "Magas",
         "In progress": "Folyamatban",
         "Inadmissible": "Elfogadhatatlan",
         "Ingetrokken": "Visszavonva",
@@ -93,9 +95,11 @@
         "Link": "Hivatkozás",
         "Location": "Hely",
         "low": "alacsony",
+        "Low": "Alacsony",
         "Manual": "Kézi",
         "medium": "közepes",
         "Monthly SLA Trend": "Havi SLA-trend",
+        "Normal": "Normál",
         "Onderwerp is verplicht": "A tárgy kötelező",
         "Other": "Egyéb",
         "Outcome": "Eredmény",
@@ -148,6 +152,10 @@
         "_%n case per month_::_%n cases per month_": [
             "havonta %n ügy",
             "havonta %n ügy"
+        ],
+        "_%n case type_::_%n case types_": [
+            "%n ügytípus",
+            "%n ügytípus"
         ],
         "_%n case, day %1$s of %2$s_::_%n cases, the longest at day %1$s of %2$s_": [
             "%n ügy, %1$s. nap / %2$s",

@@ -6,7 +6,7 @@
  * The resident notice texts card (board DqSettingsGeneral, 'Tekst per melding'): it lists the
  * four notices, edits one inline with its keys, saves, restores and previews it.
  *
- * @spec openspec/changes/instance-notice-texts/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-resident-notice-req-ntx-001
+ * @spec openspec/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-resident-notice-req-ntx-001
  */
 
 import { flushPromises, shallowMount } from '@vue/test-utils'

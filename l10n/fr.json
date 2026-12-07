@@ -80,12 +80,14 @@
         "End date": "Date de fin",
         "Failed to delete checklist": "Échec de la suppression de la liste de contrôle",
         "high": "élevé",
+        "High": "Élevé",
         "In progress": "En cours",
         "Inadmissible": "Irrecevable",
         "Letter": "Lettre",
         "Link": "Lien",
         "Location": "Emplacement",
         "low": "faible",
+        "Low": "Faible",
         "Manual": "Manuel",
         "medium": "moyen",
         "Monthly SLA Trend": "Tendance mensuelle du SLA",
@@ -134,6 +136,10 @@
         "_%n case per month_::_%n cases per month_": [
             "%n affaire par mois",
             "%n affaires par mois"
+        ],
+        "_%n case type_::_%n case types_": [
+            "%n type d'affaire",
+            "%n types d'affaire"
         ],
         "_%n case, day %1$s of %2$s_::_%n cases, the longest at day %1$s of %2$s_": [
             "%n affaire, jour %1$s sur %2$s",

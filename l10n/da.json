@@ -37,6 +37,7 @@
         "Throughput (cases closed per week)": "Gennemstrømning (sager afsluttet pr. uge)",
         "Title": "Titel",
         "Unknown": "Ukendt",
+        "Urgent": "Haster",
         "Verzonden": "Sendt",
         "When heeftAlleAutorisaties is false, autorisaties must be specified.": "Når heeftAlleAutorisaties er false, skal autorisaties angives.",
         "When heeftAlleAutorisaties is true, autorisaties must not be specified. When heeftAlleAutorisaties is false, autorisaties must be specified.": "Når heeftAlleAutorisaties er true, må autorisaties ikke angives. Når heeftAlleAutorisaties er false, skal autorisaties angives.",
@@ -85,12 +86,14 @@
         "Geweigerd": "Afslået",
         "Hersteltermijn": "Afhjælpningsfrist",
         "high": "høj",
+        "High": "Høj",
         "In progress": "Under behandling",
         "Inadmissible": "Afvist",
         "Ingetrokken": "Trukket tilbage",
         "Letter": "Brev",
         "Location": "Lokation",
         "low": "lav",
+        "Low": "Lav",
         "Manual": "Manuel",
         "max": "maks",
         "medium": "mellem",
@@ -143,6 +146,10 @@
         "_%n case per month_::_%n cases per month_": [
             "%n sag om måneden",
             "%n sager om måneden"
+        ],
+        "_%n case type_::_%n case types_": [
+            "%n sagstype",
+            "%n sagstyper"
         ],
         "_%n case, day %1$s of %2$s_::_%n cases, the longest at day %1$s of %2$s_": [
             "%n sag, dag %1$s af %2$s",

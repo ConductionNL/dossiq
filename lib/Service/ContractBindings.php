@@ -162,6 +162,7 @@ use OCA\Dossiq\Kernel\Contracts\CaseTypePackageChoiceInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseTypePhasesInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseTypePublishServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseTypeReaderInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseTypePhaseCardsInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseTypeResolverInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseTypeRetirementServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseTypeRightsByRoleInterface;
@@ -190,6 +191,7 @@ use OCA\Dossiq\Kernel\Contracts\ConnectionTestServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ConsultationAccessGuardInterface;
 use OCA\Dossiq\Kernel\Contracts\ConsultationReportsInterface;
 use OCA\Dossiq\Kernel\Contracts\ConsultationServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\MandatoryAdviceRequestsInterface;
 use OCA\Dossiq\Kernel\Contracts\ContactMomentBridgeInterface;
 use OCA\Dossiq\Kernel\Contracts\ContactMomentServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ContentTemplateServiceInterface;
@@ -506,6 +508,7 @@ use OCA\Dossiq\Service\Assessment\OutstandingDocuments;
 use OCA\Dossiq\Service\Assistant\CaseAssistantService;
 use OCA\Dossiq\Service\Assistant\HermiqAiFeatureClient;
 use OCA\Dossiq\Service\Assistant\HermiqAssistantClient;
+use OCA\Dossiq\Service\Consultation\MandatoryAdviceRequests;
 use OCA\Dossiq\Service\DecisionDocument\ObjectionPeriodArchiveTimer;
 use OCA\Dossiq\Service\DecisionDocument\ObjectionPeriodArchiveTrigger;
 use OCA\Dossiq\Service\Objection\AdvisoryCommitteeService;
@@ -529,6 +532,7 @@ use OCA\Dossiq\Service\CaseType\CaseTypeHandling;
 use OCA\Dossiq\Service\CaseType\CaseTypePhases;
 use OCA\Dossiq\Service\CaseType\CaseTypeRightsByRole;
 use OCA\Dossiq\Service\CaseType\CaseTypeRuleSentences;
+use OCA\Dossiq\Service\CaseType\CaseTypePhaseCards;
 use OCA\Dossiq\Service\CaseType\CaseTypeTerms;
 use OCA\Dossiq\Service\CaseType\CaseTypeVersionChain;
 use OCA\Dossiq\Service\CaseType\CaseTypeVersionWindow;
@@ -1006,6 +1010,7 @@ final class ContractBindings {
 		CaseTypeRuleSentencesInterface::class => CaseTypeRuleSentences::class,
 		CaseTypeSlugResolverInterface::class => CaseTypeSlugResolver::class,
 		CaseTypeStoreInterface::class => CaseTypeStore::class,
+		CaseTypePhaseCardsInterface::class => CaseTypePhaseCards::class,
 		CaseTypeTermsInterface::class => CaseTypeTerms::class,
 		CaseTypeVersionChainInterface::class => CaseTypeVersionChain::class,
 		CaseTypeVersionWindowInterface::class => CaseTypeVersionWindow::class,
@@ -1028,6 +1033,7 @@ final class ContractBindings {
 		ConsultationAccessGuardInterface::class => ConsultationAccessGuard::class,
 		ConsultationReportsInterface::class => ConsultationReports::class,
 		ConsultationServiceInterface::class => ConsultationService::class,
+		MandatoryAdviceRequestsInterface::class => MandatoryAdviceRequests::class,
 		ContactMomentBridgeInterface::class => ContactMomentBridge::class,
 		ContactMomentServiceInterface::class => ContactMomentService::class,
 		ContentTemplateServiceInterface::class => ContentTemplateService::class,

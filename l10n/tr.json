@@ -40,12 +40,14 @@
         "Failed to delete checklist": "Kontrol listesi silinemedi",
         "Gearchiveerd": "Arşivlendi",
         "Gemeente": "Belediye",
+        "High": "Yüksek",
         "In behandeling": "İşleniyor",
         "In progress": "Devam ediyor",
         "Inadmissible": "Kabul edilemez",
         "Letter": "Mektup",
         "Link": "Bağlantı",
         "Location": "Konum",
+        "Low": "Düşük",
         "Manual": "El ile",
         "Monthly SLA Trend": "Aylık SLA Eğilimi",
         "My cases": "Davalarım",
@@ -83,6 +85,7 @@
         "Throughput (cases closed per week)": "İş hacmi (haftada kapatılan dava)",
         "Title": "Başlık",
         "Unknown": "Bilinmeyen",
+        "Urgent": "Acil",
         "Vastgesteld": "Kabul edildi",
         "Vergadering": "Toplantı",
         "Verzonden": "Gönderildi",
@@ -144,6 +147,10 @@
         "_%n case per month_::_%n cases per month_": [
             "ayda %n dava",
             "ayda %n dava"
+        ],
+        "_%n case type_::_%n case types_": [
+            "%n dava türü",
+            "%n dava türü"
         ],
         "_%n case, day %1$s of %2$s_::_%n cases, the longest at day %1$s of %2$s_": [
             "%n dava, en uzunu %1$s. günde / %2$s",

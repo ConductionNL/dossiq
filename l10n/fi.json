@@ -38,6 +38,7 @@
         "Throughput (cases closed per week)": "Läpimeno (suljettuja asioita viikossa)",
         "Title": "Otsikko",
         "Unknown": "Tuntematon",
+        "Urgent": "Kiireellinen",
         "Verzonden": "Lähetetty",
         "When heeftAlleAutorisaties is false, autorisaties must be specified.": "Kun heeftAlleAutorisaties on false, autorisaties on määritettävä.",
         "When heeftAlleAutorisaties is true, autorisaties must not be specified. When heeftAlleAutorisaties is false, autorisaties must be specified.": "Kun heeftAlleAutorisaties on true, autorisaties ei saa määrittää. Kun heeftAlleAutorisaties on false, autorisaties on määritettävä.",
@@ -81,16 +82,19 @@
         "End date": "Päättymispäivä",
         "Failed to delete checklist": "Tarkistuslistan poistaminen epäonnistui",
         "high": "korkea",
+        "High": "Korkea",
         "In progress": "Käynnissä",
         "Inadmissible": "Tutkimatta jätettävä",
         "Letter": "Kirje",
         "Link": "Linkki",
         "Location": "Sijainti",
         "low": "matala",
+        "Low": "Matala",
         "Manual": "Manuaalinen",
         "max": "enint.",
         "medium": "keskitaso",
         "Monthly SLA Trend": "Kuukausittainen SLA-trendi",
+        "Normal": "Normaali",
         "Other": "Muu",
         "Outcome": "Lopputulos",
         "pending": "odottaa",
@@ -137,6 +141,10 @@
         "_%n case per month_::_%n cases per month_": [
             "%n asia kuukaudessa",
             "%n asiaa kuukaudessa"
+        ],
+        "_%n case type_::_%n case types_": [
+            "%n asiatyyppi",
+            "%n asiatyyppiä"
         ],
         "_%n case, day %1$s of %2$s_::_%n cases, the longest at day %1$s of %2$s_": [
             "%n asia, päivä %1$s / %2$s",

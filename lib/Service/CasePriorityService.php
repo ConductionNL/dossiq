@@ -346,6 +346,7 @@ class CasePriorityService implements CasePriorityServiceInterface {
 	 *
 	 * @spec openspec/specs/case-priority/spec.md
 	 */
+	#[Override]
 	public function termRaiseRule(): array {
 		if ($this->raiseRule !== null) {
 			return $this->raiseRule;

@@ -38,6 +38,7 @@
         "Throughput (cases closed per week)": "Priepustnosť (prípady uzatvorené za týždeň)",
         "Title": "Názov",
         "Unknown": "Neznáme",
+        "Urgent": "Naliehavé",
         "Verzonden": "Odoslané",
         "When heeftAlleAutorisaties is false, autorisaties must be specified.": "Keď je heeftAlleAutorisaties false, autorisaties musia byť špecifikované.",
         "When heeftAlleAutorisaties is true, autorisaties must not be specified. When heeftAlleAutorisaties is false, autorisaties must be specified.": "Keď je heeftAlleAutorisaties true, autorisaties nesmú byť špecifikované. Keď je heeftAlleAutorisaties false, autorisaties musia byť špecifikované.",
@@ -86,6 +87,7 @@
         "Geweigerd": "Zamietnuté",
         "Hersteltermijn": "Lehota na nápravu",
         "high": "vysoká",
+        "High": "Vysoká",
         "In progress": "V spracovaní",
         "Inadmissible": "Neprípustné",
         "Ingetrokken": "Stiahnuté",
@@ -93,9 +95,11 @@
         "Link": "Odkaz",
         "Location": "Lokalita",
         "low": "nízka",
+        "Low": "Nízka",
         "Manual": "Manuálne",
         "medium": "stredná",
         "Monthly SLA Trend": "Mesačný trend SLA",
+        "Normal": "Normálne",
         "Onderwerp is verplicht": "Predmet je povinný",
         "Other": "Iné",
         "Outcome": "Výsledok",
@@ -154,6 +158,11 @@
             "%n prípad mesačne",
             "%n prípady mesačne",
             "%n prípadov mesačne"
+        ],
+        "_%n case type_::_%n case types_": [
+            "%n typ prípadu",
+            "%n typy prípadov",
+            "%n typov prípadov"
         ],
         "_%n case, day %1$s of %2$s_::_%n cases, the longest at day %1$s of %2$s_": [
             "%n prípad, deň %1$s z %2$s",

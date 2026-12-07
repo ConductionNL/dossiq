@@ -1,0 +1,85 @@
+{
+  "_note": "complaint-reply-letter (board DqComplaints Oordeel and step 5 Antwoordbrief; live-dossiq-3 04:42Z APP RED, filinq#2711). What follows a finding is configuration on its case type. `findingApproval: { genericRole }` makes a finding wait for approval by whoever holds that generic role on the case; `findingLetter: { template: { slug, namespace }, block, fields }` names the Filinq template of the letter that answers the verdict, the block it reads and the case fields (first one holding a value) that fill each key of that block; the finding fills verdict, verdictLabel and motivation, the letter is dated today and signed by the approver. The finding records who approved it and when, and the letter it was answered with. finding moves to 1.1.0 and caseType to 1.71.0 so an existing instance re-imports them.",
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V."
+  },
+  "components": {
+    "schemas": {
+      "finding": {
+        "version": "1.1.0",
+        "properties": {
+          "approvedBy": {
+            "type": "string",
+            "maxLength": 255,
+            "title": "Approved by",
+            "description": "The Nextcloud user who approved the finding, when its case type asks for approval."
+          },
+          "approvedByName": {
+            "type": "string",
+            "maxLength": 255,
+            "title": "Approved by (name)",
+            "description": "The approver's display name, as the letter signs it."
+          },
+          "approvedAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Approved at",
+            "description": "When the finding was approved."
+          },
+          "letter": {
+            "type": "string",
+            "maxLength": 255,
+            "title": "Letter",
+            "description": "The informatieobject of the letter that answers this finding, filed on the case."
+          },
+          "letterAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Letter made at",
+            "description": "When the letter that answers this finding was made."
+          }
+        }
+      },
+      "caseType": {
+        "version": "1.71.0",
+        "properties": {
+          "findingApproval": {
+            "type": "object",
+            "title": "Finding approval",
+            "description": "When set, a finding on a case of this type waits for approval by whoever holds this generic role on the case (genericRole, e.g. coordinator) before its letter can be made. Leave it empty and findings need no approval.",
+            "properties": {
+              "genericRole": {
+                "type": "string",
+                "maxLength": 100,
+                "title": "Approving role",
+                "description": "The generic role (omschrijvingGeneriek) whose holder on the case approves the verdict."
+              }
+            }
+          },
+          "findingLetter": {
+            "type": "object",
+            "title": "Finding letter",
+            "description": "The letter that answers a finding of this type: a Filinq template by slug and namespace, the block the template reads (block) and, per key of that block, the case fields that fill it, the first one holding a value (fields). The finding adds verdict, verdictLabel and motivation; date, signatory (the approver) and organisation are added too. Leave it empty and no letter is offered.",
+            "properties": {
+              "template": {
+                "type": "object",
+                "properties": {
+                  "slug": {"type": "string", "maxLength": 255},
+                  "namespace": {"type": "string", "maxLength": 255}
+                }
+              },
+              "block": {
+                "type": "string",
+                "maxLength": 100
+              },
+              "fields": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

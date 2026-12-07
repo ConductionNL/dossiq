@@ -38,6 +38,7 @@
         "Throughput (cases closed per week)": "Prepustnost (zaprtih zadev na teden)",
         "Title": "Naslov",
         "Unknown": "Neznano",
+        "Urgent": "Nujno",
         "Verzonden": "Poslano",
         "When heeftAlleAutorisaties is false, autorisaties must be specified.": "Ko je heeftAlleAutorisaties false, mora biti določen autorisaties.",
         "When heeftAlleAutorisaties is true, autorisaties must not be specified. When heeftAlleAutorisaties is false, autorisaties must be specified.": "Ko je heeftAlleAutorisaties true, autorisaties ne sme biti določen. Ko je heeftAlleAutorisaties false, mora biti autorisaties določen.",
@@ -87,6 +88,7 @@
         "Geweigerd": "Zavrnjeno",
         "Hersteltermijn": "Rok za odpravo",
         "high": "visoko",
+        "High": "Visoko",
         "In progress": "V teku",
         "Inadmissible": "Nedopustno",
         "Ingetrokken": "Umaknjeno",
@@ -94,10 +96,12 @@
         "Link": "Povezava",
         "Location": "Lokacija",
         "low": "nizko",
+        "Low": "Nizko",
         "Manual": "Ročno",
         "max": "največ",
         "medium": "srednje",
         "Monthly SLA Trend": "Mesečni trend SLA",
+        "Normal": "Običajno",
         "Onderwerp is verplicht": "Zadeva je obvezna",
         "Other": "Drugo",
         "Outcome": "Izid",
@@ -163,6 +167,12 @@
             "%n zadevi na mesec",
             "%n zadeve na mesec",
             "%n zadev na mesec"
+        ],
+        "_%n case type_::_%n case types_": [
+            "%n vrsta zadeve",
+            "%n vrsti zadev",
+            "%n vrste zadev",
+            "%n vrst zadev"
         ],
         "_%n case, day %1$s of %2$s_::_%n cases, the longest at day %1$s of %2$s_": [
             "%n zadeva, dan %1$s od %2$s",

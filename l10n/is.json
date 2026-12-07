@@ -44,6 +44,7 @@
         "Gemeente": "Sveitarfélag",
         "Geweigerd": "Hafnað",
         "Hersteltermijn": "Úrbótafrestur",
+        "High": "Hátt",
         "In behandeling": "Í vinnslu",
         "In progress": "Í vinnslu",
         "Inadmissible": "Vísað frá",
@@ -51,10 +52,12 @@
         "Letter": "Bréf",
         "Link": "Tengill",
         "Location": "Staðsetning",
+        "Low": "Lágt",
         "Manual": "Handvirkt",
         "Monthly SLA Trend": "Mánaðarleg SLA-þróun",
         "My cases": "Málin mín",
         "No": "Nei",
+        "Normal": "Eðlilegt",
         "On track": "Á réttri leið",
         "Onderwerp": "Efni",
         "Onderwerp is verplicht": "Efni er skyldubundið",
@@ -88,6 +91,7 @@
         "Throughput (cases closed per week)": "Afköst (mál lokuð á viku)",
         "Title": "Titill",
         "Unknown": "Óþekkt",
+        "Urgent": "Áríðandi",
         "Vastgesteld": "Samþykkt",
         "Vergadering": "Fundur",
         "Verzonden": "Sent",
@@ -148,6 +152,10 @@
         "_%n case per month_::_%n cases per month_": [
             "%n mál á mánuði",
             "%n mál á mánuði"
+        ],
+        "_%n case type_::_%n case types_": [
+            "%n málategund",
+            "%n málategundir"
         ],
         "_%n case, day %1$s of %2$s_::_%n cases, the longest at day %1$s of %2$s_": [
             "%n mál, dagur %1$s af %2$s",
