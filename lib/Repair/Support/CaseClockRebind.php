@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/one-term-capability/specs/termijn-binding/spec.md#requirement-every-clock-on-a-case-is-a-term-instance-req-term-one-01
+ * @spec openspec/changes/archive/2026-12-07-one-term-capability/specs/termijn-binding/spec.md#requirement-every-clock-on-a-case-is-a-term-instance-req-term-one-01
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use OCA\Dossiq\Service\TermKind;
 /**
  * Moves one case's own clock onto its statutory term.
  *
- * @spec openspec/changes/one-term-capability/specs/termijn-binding/spec.md#requirement-every-clock-on-a-case-is-a-term-instance-req-term-one-01
+ * @spec openspec/changes/archive/2026-12-07-one-term-capability/specs/termijn-binding/spec.md#requirement-every-clock-on-a-case-is-a-term-instance-req-term-one-01
  */
 final class CaseClockRebind {
 	/**
@@ -85,7 +85,7 @@ final class CaseClockRebind {
 	 *
 	 * @return array{outcome: string, from: string, to: string} What happened, and the old and new date when it moved.
 	 *
-	 * @spec openspec/changes/one-term-capability/specs/termijn-binding/spec.md#requirement-every-clock-on-a-case-is-a-term-instance-req-term-one-01
+	 * @spec openspec/changes/archive/2026-12-07-one-term-capability/specs/termijn-binding/spec.md#requirement-every-clock-on-a-case-is-a-term-instance-req-term-one-01
 	 */
 	public function rebind(array $case): array {
 		$caseId = (string)($case['id'] ?? ($case['uuid'] ?? ''));

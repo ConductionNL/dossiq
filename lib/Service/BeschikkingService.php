@@ -14,7 +14,7 @@
  * owns the transitions themselves and nothing else: persistence lives in
  * {@see DecisionDocumentRepository}, the authority rules in {@see MandaatVerifier},
  * the export in {@see \OCA\Dossiq\Service\DecisionDocument\AuditPacketBuilder}, and the Awb 6:7 objection period in
- * {@see ObjectionTermScheduler}.
+ * {@see ObjectionTermDates}.
  *
  * Special-category identifiers (BSN) are never logged raw; only masked.
  *

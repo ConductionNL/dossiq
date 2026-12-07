@@ -178,11 +178,10 @@ Vrij en open source onder de EUPL-1.2-licentie.
         -->
         <job>OCA\Dossiq\BackgroundJob\AutoCloseOnSilenceJob</job>
         <!--
-            BezwaarTermijnJob is RETIRED: an active bezwaarTrigger now carries
-            an armed OpenRegister FlowTimer anchored on the bekendmaking
-            (Service/DecisionDocument/ObjectionPeriodArchiveTimer.php); its breach archives
-            the beschikking through ObjectionPeriodArchiveTrigger
-            (termijnbewaking-op-engine-timers 2.2).
+            BezwaarTermijnJob is RETIRED, and so is the bezwaarTrigger timer that
+            replaced it: the bezwaartermijn is the decision's remedy term
+            (CaseRemedy::bindTerm), whose breach archives the beschikking
+            (one-term-capability D3; drained and removed in task 4.4).
         -->
         <!--
             pause-reason-with-chasing REQ-TERM-011: a pause reason declares its
@@ -697,10 +696,6 @@ Vrij en open source onder de EUPL-1.2-licentie.
                  advice_store is task. Keyed on the row, so a second run
                  writes nothing. -->
             <step>OCA\Dossiq\Repair\MoveAdviceRequestsOntoTasks</step>
-            <!-- Arms the bezwaartermijn timer of every trigger active before
-                 BezwaarTermijnJob retired, handling the ones already due.
-                 Supersedes, so a second run arms nothing twice. -->
-            <step>OCA\Dossiq\Repair\ArmObjectionPeriodArchiveTimers</step>
             <!-- one-term-capability D3: every active objection-period trigger is
                  handed to the remedy term of its decision and switched off; one
                  that cannot be bound keeps its timer and is listed. Idempotent. -->
@@ -1010,7 +1005,6 @@ Vrij en open source onder de EUPL-1.2-licentie.
               ArmTermijnEngineTimers            arms existing TermijnInstances; none exist yet
               ArmAdviceTimers                   arms existing open advice requests; none exist yet
               MoveAdviceRequestsOntoTasks       moves existing advice rows onto tasks; only with advice_store=task
-              ArmObjectionPeriodArchiveTimers   arms existing bezwaar triggers; none exist yet
               MoveObjectionTriggersOntoRemedyTerms moves existing bezwaar triggers onto remedy terms; none exist yet
               MoveOwnDeadlineClocksOntoTerms    binds terms to existing open DSO cases; none exist yet
               ArmMilestoneStallTimers           arms existing cases waiting on a milestone; none exist yet

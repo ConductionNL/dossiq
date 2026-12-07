@@ -152,7 +152,7 @@ final class TermRungActions {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/one-term-capability/specs/termijn-binding/spec.md#requirement-what-happens-when-a-remedy-term-expires-is-declared-req-term-one-02
+	 * @spec openspec/changes/archive/2026-12-07-one-term-capability/specs/termijn-binding/spec.md#requirement-what-happens-when-a-remedy-term-expires-is-declared-req-term-one-02
 	 */
 	private function handleRemedyRung(TermRungFire $fire): void {
 		$status = (string)($fire->instance['status'] ?? '');

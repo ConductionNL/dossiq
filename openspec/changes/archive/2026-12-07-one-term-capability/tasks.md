@@ -86,11 +86,12 @@ otherwise; `--base development`, `[skip ci]`, merge development in, never rebase
       Live 5 Dec: an active trigger (announced 1 Dec) became a remedy term ending 12 Jan 2027 with an armed
       `Rechtsmiddeltermijn` timer; the trigger was switched off and its `Bezwaartermijn` timer cancelled; a second run
       found nothing.
-- [ ] 4.4 When 4.3 reports zero unbound rows on the live instances: remove `bezwaarTrigger`, `ObjectionPeriodArchiveTimer`,
+- [x] 4.4 When 4.3 reports zero unbound rows on the live instances: remove `bezwaarTrigger`, `ObjectionPeriodArchiveTimer`,
       `ObjectionPeriodArchiveTrigger`, `ObjectionTermScheduler`, both listeners, `ArmObjectionPeriodArchiveTimers`, their
       interfaces, bindings, slug map entries and tests (drain; its own PR).
       Waits: the sandbox instance reports zero; the demo hosts have not run the 4.3 step yet (needs a release there).
   - Laptop demo host, 7 Dec 2026 (localhost-1; Ruben's 7 Dec decision: the laptop counts as the demo host; NC 34.0.0 + PostgreSQL 16, dossiq development 1ced3477, OpenRegister main 9b45fde8, zuiddrecht example set, 94 cases): the 4.3 repair step reports 0 bound, 0 already bound, 0 triggers left on their own timer (0 unbound rows; bezwaarTrigger holds 0 rows). The removal is handed back to a cloud lane.
+  - Built 7 Dec 2026 (helper-filinq-1, overflow): removed `bezwaarTrigger` (30-beschikking.json, the background-service grant, the mock register with its 3 demo rows, slug map, config key, digests), `ObjectionPeriodArchiveTimer`, `ObjectionPeriodArchiveTrigger` and their interfaces and bindings, both listeners, `ArmObjectionPeriodArchiveTimers` (info.xml step), the timer's parameter object `ArchiveTimerStart`, and their tests. `ObjectionTermScheduler` went too: sending a decision still wrote an active `bezwaarTrigger`, so `DecisionObjectionTerm::start()` now only binds the remedy term; the date half (`computeTermijn`, the end date and reminder stored on the decision, rolled on the working calendar) is `ObjectionTermDates`. `MoveObjectionTriggersOntoRemedyTerms` (4.3) stays: it reads its setting by name, finds nothing where the schema is gone, and still hands over a trigger on an instance that skipped releases. Deltas on beschikking-generatie (REQ-BES-006, REQ-BES-011) and termijnbewaking-schemas (REQ-TERM-018). Full unit suite: the 31 failures development has, no new ones.
 - [x] 4.5 Live: a decision sent without objection is archived the day after its remedy term; one lodged in time is not.
       Done 5 Dec on NC 34 + PG 16 (OpenRegister main 20cf70f8). Found first: a remedy term bound through
       `bindLeadTime` got no engine timer, so it never ran out; `CaseRemedy::bindTerm` now arms one
@@ -134,6 +135,7 @@ otherwise; `--base development`, `[skip ci]`, merge development in, never rebase
       phpstan, phpmd clean; psalm clean on them apart from the sandbox's MissingOverrideAttribute and two InvalidOperand
       lines in CaseTermsService from #8224 (not this change); the NoticeTemplates finding fixed here. 33/33 test files
       green. `npm run test:l10n` green after #8389 sorted the catalogues (other PRs' keys, no key changed).
-- [ ] 6.2 Sync the delta into `openspec/specs/termijn-binding/spec.md`; tick T09 in the parent change; archive.
+- [x] 6.2 Sync the delta into `openspec/specs/termijn-binding/spec.md`; tick T09 in the parent change; archive.
       Waits on 4.4 (the drain after the demo hosts run the 4.3 repair step).
   - 7 Dec 2026, laptop lane localhost-1: the drains and repair counts this row waits on are measured zero on the laptop demo host (dossiq#8889: portaalVerzoek, soft-deleted cases, embedded objection audit, tenancy unmigrated, inspection carry-over, one-term unbound rows, CMMN case plans). What is left is build work for a cloud lane, handed back in COORDINATOR-QUEUE.md.
+  - 7 Dec 2026 (helper-filinq-1): deltas synced by archive; T09 ticked in procedures-are-configuration-dossiq.
