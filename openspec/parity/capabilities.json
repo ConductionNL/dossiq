@@ -12170,7 +12170,7 @@
 					]
 				},
 				"requirement": [
-					"openspec/changes/contacts-domain/specs/initiator-selection :: New case from a contact opens the case form with the requester filled in (REQ-IS-5)"
+					"openspec/specs/initiator-selection :: New case from a contact opens the case form with the requester filled in (REQ-IS-5)"
 				]
 			},
 			"evidence": {
@@ -15907,7 +15907,7 @@
 					]
 				},
 				"requirement": [
-					"openspec/changes/contacts-domain/specs/initiator-display :: The Contacts index lists the people dossiq knows (REQ-ID-4)",
+					"openspec/specs/initiator-display :: The Contacts index lists the people dossiq knows (REQ-ID-4)",
 					"openspec/specs/initiator-display :: The Organisations index lists the organisations dossiq knows (REQ-ID-6)"
 				],
 				"plan": [
@@ -16564,7 +16564,7 @@
 				},
 				"requirement": [
 					"openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption :: A contact moment logged on a case is appended to pipelinq's record (REQ-PLQ-02)",
-					"openspec/changes/contacts-domain/specs/kcc-klantcontact-integratie :: A contact moment names its contact and you log one from the contact page (REQ-KCC-011)",
+					"openspec/specs/kcc-klantcontact-integratie :: A contact moment names its contact and you log one from the contact page (REQ-KCC-011)",
 					"openspec/specs/kcc-werkplek-zaaksysteem-bridge :: You log a contact from the case (REQ-KWZ-13)"
 				],
 				"plan": [

@@ -52,7 +52,7 @@ use Override;
  * 🔴 BEST EFFORT. Everything here is answered, never thrown: a case save must
  * not fail because OpenRegister predates the capability or a row has no BSN.
  *
- * @spec openspec/changes/contacts-domain/tasks.md#4-the-contact-reference-on-a-contact-moment
+ * @spec openspec/changes/archive/2026-12-07-contacts-domain/tasks.md#4-the-contact-reference-on-a-contact-moment
  */
 class RequesterRegistrySubscription implements RequesterRegistrySubscriptionInterface {
 
@@ -92,7 +92,7 @@ class RequesterRegistrySubscription implements RequesterRegistrySubscriptionInte
 	 *
 	 * @return array{requested: bool, reason: string} Whether a request went out, and why not.
 	 *
-	 * @spec openspec/changes/contacts-domain/tasks.md#4-the-contact-reference-on-a-contact-moment
+	 * @spec openspec/changes/archive/2026-12-07-contacts-domain/tasks.md#4-the-contact-reference-on-a-contact-moment
 	 */
 	#[Override]
 	public function subscribe(string $objectUuid): array {
@@ -179,7 +179,7 @@ class RequesterRegistrySubscription implements RequesterRegistrySubscriptionInte
 	 *
 	 * @return bool True when a request is already requested or active.
 	 *
-	 * @spec openspec/changes/contacts-domain/tasks.md#4-the-contact-reference-on-a-contact-moment
+	 * @spec openspec/changes/archive/2026-12-07-contacts-domain/tasks.md#4-the-contact-reference-on-a-contact-moment
 	 */
 	private function isLive(mixed $state): bool {
 		return is_array($state) === true
