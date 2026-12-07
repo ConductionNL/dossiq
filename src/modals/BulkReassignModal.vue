@@ -20,18 +20,34 @@
 		<div class="bulk-reassign">
 			<div class="form-row">
 				<div class="form-group">
-					<NcTextField
-						v-model="fromUser"
-						:label="t('dossiq', 'Hand over from')"
+					<NcSelect
+						:modelValue="fromChoice"
+						:options="userOptions"
+						:filterable="false"
+						:loading="searchingUsers"
+						label="label"
+						:inputLabel="t('dossiq', 'Hand over from')"
 						:placeholder="t('dossiq', 'Departing handler…')"
-						:helperText="t('dossiq', 'Their closed and archived cases stay in their name.')" />
+						@search="searchUsers"
+						@update:modelValue="chooseFrom" />
+					<p class="bulk-reassign__hint">
+						{{ t('dossiq', 'Their closed and archived cases stay in their name.') }}
+					</p>
 				</div>
 				<div class="form-group">
-					<NcTextField
-						v-model="toUser"
-						:label="t('dossiq', 'Hand over to')"
+					<NcSelect
+						:modelValue="toChoice"
+						:options="userOptions"
+						:filterable="false"
+						:loading="searchingUsers"
+						label="label"
+						:inputLabel="t('dossiq', 'Hand over to')"
 						:placeholder="t('dossiq', 'Receiving handler…')"
-						:helperText="t('dossiq', 'Gets one digest message, not one per case or task.')" />
+						@search="searchUsers"
+						@update:modelValue="chooseTo" />
+					<p class="bulk-reassign__hint">
+						{{ t('dossiq', 'Gets one digest message, not one per case or task.') }}
+					</p>
 				</div>
 			</div>
 
@@ -160,13 +176,14 @@
 
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
+import axios from '@nextcloud/axios'
 import { getLanguage } from '@nextcloud/l10n'
+import { generateOcsUrl } from '@nextcloud/router'
 import {
 	NcButton,
 	NcEmptyContent,
 	NcLoadingIcon,
 	NcSelect,
-	NcTextField,
 } from '@nextcloud/vue'
 import { modalForm } from '../mixins/modalForm.js'
 import {
@@ -198,7 +215,6 @@ export default {
 		NcEmptyContent,
 		NcLoadingIcon,
 		NcSelect,
-		NcTextField,
 	},
 
 	mixins: [modalForm],
@@ -208,6 +224,10 @@ export default {
 		return {
 			fromUser: '',
 			toUser: '',
+			fromChoice: null,
+			toChoice: null,
+			userOptions: [],
+			searchingUsers: false,
 			selectedCaseType: null,
 			caseTypes: [],
 			caseTypeMap: {},
@@ -298,6 +318,56 @@ export default {
 		},
 
 		/**
+		 * The accounts whose name or id matches what the coordinator typed, by name with
+		 * their e-mail or id under it (Nextcloud's sharee autocomplete, users only).
+		 *
+		 * @param {string} query What was typed.
+		 * @spec openspec/specs/handler-vervanging-waarneming/spec.md
+		 */
+		async searchUsers(query) {
+			const search = String(query || '').trim()
+			if (search === '') {
+				return
+			}
+			this.searchingUsers = true
+			try {
+				const { data } = await axios.get(generateOcsUrl('core/autocomplete/get'), {
+					params: { search, itemType: 'users', shareTypes: [0], limit: 10 },
+				})
+				const found = Array.isArray(data?.ocs?.data) ? data.ocs.data : []
+				this.userOptions = found
+					.filter((user) => user && typeof user.id === 'string' && user.id !== '')
+					.map((user) => ({ id: user.id, label: user.label || user.id, subname: user.subline || user.id }))
+			} catch {
+				this.userOptions = []
+			} finally {
+				this.searchingUsers = false
+			}
+		},
+
+		/**
+		 * The departing handler, picked by name; the preview and the handover use the account id.
+		 *
+		 * @param {object|null} option The picked account.
+		 * @spec openspec/specs/handler-vervanging-waarneming/spec.md
+		 */
+		chooseFrom(option) {
+			this.fromChoice = option || null
+			this.fromUser = option?.id || ''
+		},
+
+		/**
+		 * The receiving handler, picked by name.
+		 *
+		 * @param {object|null} option The picked account.
+		 * @spec openspec/specs/handler-vervanging-waarneming/spec.md
+		 */
+		chooseTo(option) {
+			this.toChoice = option || null
+			this.toUser = option?.id || ''
+		},
+
+		/**
 		 * The status type names, so a case's status reads as a name and not as its id.
 		 *
 		 * @spec openspec/specs/handler-vervanging-waarneming/spec.md
@@ -372,6 +442,12 @@ export default {
 @include form.form-rows;
 
 @include form.form-group;
+
+.bulk-reassign__hint {
+	margin: 4px 0 0;
+	color: var(--color-text-maxcontrast);
+	font-size: var(--font-size-small, 13px);
+}
 
 .bulk-reassign__note {
 	margin: 0 0 8px;
