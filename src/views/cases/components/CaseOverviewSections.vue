@@ -64,6 +64,16 @@ v-if="section.pendingAction"
 				data-testid="case-overview-section-pending-action">
 				{{ section.pendingAction }}
 			</NcButton>
+			<div v-if="section.actions.length > 0" class="case-overview-sections__actions">
+				<NcButton
+v-for="action in section.actions"
+					:key="action.id"
+					:disabled="!action.enabled || busy !== ''"
+					:data-testid="`case-overview-section-action-${action.id}`"
+					@click="run(action)">
+					{{ action.label }}
+				</NcButton>
+			</div>
 			<div v-if="section.table" class="case-overview-sections__table" data-testid="case-overview-section-table">
 				<h4 v-if="section.table.title" :id="`case-section-${section.id}-table`">
 					{{ section.table.title }}
@@ -113,6 +123,8 @@ v-if="section.pendingAction"
 
 <script>
 import axios from '@nextcloud/axios'
+import { showError, showSuccess } from '@nextcloud/dialogs'
+import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import { lookupParamsOf, lookupPathOf, recordSchemasOf, resolveOverviewSections, rowSourcePathOf, rowSourcesOf } from '../../../utils/caseOverviewSections.js'
@@ -141,7 +153,7 @@ export default {
 	},
 
 	data() {
-		return { declared: [], records: {}, lookups: {}, sources: {}, caseType: null, picked: '' }
+		return { declared: [], records: {}, lookups: {}, sources: {}, caseType: null, picked: '', busy: '' }
 	},
 
 	computed: {
@@ -393,6 +405,33 @@ export default {
 			}))
 			if (key === this.lookupKey) {
 				this.lookups = Object.fromEntries(read)
+			}
+		},
+
+		/**
+		 * Press a section action: post to its case endpoint, then read the
+		 * records again so the card shows what changed. The server's refusal
+		 * is shown as it words it.
+		 *
+		 * @param {{id: string, label: string, path: string}} action The resolved action.
+		 *
+		 * @return {Promise<void>} Resolves when the post is answered.
+		 *
+		 * @spec openspec/changes/complaint-reply-letter/specs/complaint-reply-letter/spec.md
+		 */
+		async run(action) {
+			if (this.busy !== '') {
+				return
+			}
+			this.busy = action.id
+			try {
+				await axios.post(generateUrl('/apps/dossiq' + action.path))
+				showSuccess(t('dossiq', 'Done: {action}', { action: action.label }))
+				await this.loadRecords()
+			} catch (error) {
+				showError(error?.response?.data?.message || t('dossiq', 'This could not be done. Try again later.'))
+			} finally {
+				this.busy = ''
 			}
 		},
 
@@ -665,6 +704,13 @@ export default {
 
 .case-overview-sections .case-overview-sections__pending {
 	align-self: flex-start;
+}
+
+/* DqComplaints Oordeel: Oordeel goedkeuren, then Antwoordbrief maken. */
+.case-overview-sections .case-overview-sections__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
 }
 
 @media (max-width: 720px) {
