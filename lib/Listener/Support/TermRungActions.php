@@ -256,7 +256,7 @@ final class TermRungActions {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/expired-pause-resumes-the-term/tasks.md
+	 * @spec openspec/changes/archive/2026-11-16-expired-pause-resumes-the-term/tasks.md
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
@@ -327,7 +327,7 @@ final class TermRungActions {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/expired-pause-resumes-the-term/tasks.md
+	 * @spec openspec/changes/archive/2026-11-16-expired-pause-resumes-the-term/tasks.md
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
@@ -353,7 +353,7 @@ final class TermRungActions {
 	 *
 	 * @return array<string, string> `notify` and `caseTitle`, empty when the case cannot be read.
 	 *
-	 * @spec openspec/changes/expired-pause-resumes-the-term/tasks.md
+	 * @spec openspec/changes/archive/2026-11-16-expired-pause-resumes-the-term/tasks.md
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */

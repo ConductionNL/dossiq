@@ -26,7 +26,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/handing-a-case-over/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 declare(strict_types=1);
@@ -55,7 +55,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Routing\RoutingNote
  * @uses \OCA\Dossiq\Service\People\CaseSeats
  *
- * @spec openspec/changes/handing-a-case-over/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  * @uses \OCA\Dossiq\Service\Custody\DossierRegister
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  * @uses \OCA\Dossiq\Service\Transfer\HandoverSettlement
@@ -106,7 +106,7 @@ class InternalCaseHandoverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/handing-a-case-over/specs/case-management/spec.md#requirement-a-case-is-handed-to-another-team-as-a-recorded-act-req-hand-01
+	 * @spec openspec/specs/case-management/spec.md#requirement-a-case-is-handed-to-another-team-as-a-recorded-act-req-hand-01
 	 */
 	public function testAHandoverMovesTheCaseAndKeepsItsIdentity(): void {
 		$handover = $this->handover(teams: ['vergunningen' => ['jan'], 'toezicht' => ['sofie']]);
@@ -136,7 +136,7 @@ class InternalCaseHandoverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/handing-a-case-over/specs/case-management/spec.md#requirement-a-case-is-handed-to-another-team-as-a-recorded-act-req-hand-01
+	 * @spec openspec/specs/case-management/spec.md#requirement-a-case-is-handed-to-another-team-as-a-recorded-act-req-hand-01
 	 */
 	public function testTheHandoverJoinsTheOneCustodyTrail(): void {
 		$handover = $this->handover(teams: ['vergunningen' => ['jan'], 'toezicht' => ['sofie']]);
@@ -161,7 +161,7 @@ class InternalCaseHandoverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/handing-a-case-over/specs/case-management/spec.md#requirement-a-case-is-handed-to-another-team-as-a-recorded-act-req-hand-01
+	 * @spec openspec/specs/case-management/spec.md#requirement-a-case-is-handed-to-another-team-as-a-recorded-act-req-hand-01
 	 */
 	public function testAnUnresolvableTeamRefusesTheHandover(): void {
 		$handover = $this->handover(teams: ['vergunningen' => ['jan']]);
@@ -186,7 +186,7 @@ class InternalCaseHandoverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/handing-a-case-over/specs/case-management/spec.md#requirement-the-receiving-team-can-refuse-a-handover-back-req-hand-02
+	 * @spec openspec/specs/case-management/spec.md#requirement-the-receiving-team-can-refuse-a-handover-back-req-hand-02
 	 */
 	public function testTheWrongTeamSendsItBack(): void {
 		$handover = $this->handover(teams: ['vergunningen' => ['jan'], 'toezicht' => ['sofie']]);
@@ -218,7 +218,7 @@ class InternalCaseHandoverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/handing-a-case-over/specs/case-management/spec.md#requirement-the-receiving-team-can-refuse-a-handover-back-req-hand-02
+	 * @spec openspec/specs/case-management/spec.md#requirement-the-receiving-team-can-refuse-a-handover-back-req-hand-02
 	 */
 	public function testAnUnacceptedHandoverDoesNotVanish(): void {
 		$handover = $this->handover(teams: ['vergunningen' => ['jan'], 'toezicht' => ['sofie']]);
@@ -241,7 +241,7 @@ class InternalCaseHandoverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/handing-a-case-over/specs/case-management/spec.md#requirement-the-receiving-team-can-refuse-a-handover-back-req-hand-02
+	 * @spec openspec/specs/case-management/spec.md#requirement-the-receiving-team-can-refuse-a-handover-back-req-hand-02
 	 */
 	public function testASettledHandoverRefusesTheOppositeAnswer(): void {
 		$handover = $this->handover(teams: ['vergunningen' => ['jan'], 'toezicht' => ['sofie']]);
@@ -263,7 +263,7 @@ class InternalCaseHandoverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/handing-a-case-over/specs/people-on-the-case/spec.md#requirement-a-case-carries-a-handler-and-a-coordinator-req-hand-05
+	 * @spec openspec/specs/people-on-the-case/spec.md#requirement-a-case-carries-a-handler-and-a-coordinator-req-hand-05
 	 */
 	public function testAHandoverEmptiesASeatTheReceivingTeamCannotFill(): void {
 		$handover = $this->handover(teams: ['vergunningen' => ['jan'], 'toezicht' => ['sofie']]);
@@ -287,7 +287,7 @@ class InternalCaseHandoverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/handing-a-case-over/specs/people-on-the-case/spec.md#requirement-a-case-carries-a-handler-and-a-coordinator-req-hand-05
+	 * @spec openspec/specs/people-on-the-case/spec.md#requirement-a-case-carries-a-handler-and-a-coordinator-req-hand-05
 	 */
 	public function testAHandoverKeepsASeatTheReceivingTeamShares(): void {
 		$handover = $this->handover(teams: ['vergunningen' => ['jan'], 'toezicht' => ['jan', 'sofie']]);

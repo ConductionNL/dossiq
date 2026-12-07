@@ -218,7 +218,7 @@ class IntakeCaseTypesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-shipped-default-is-quiet/specs/case-intake-destination/spec.md
+	 * @spec openspec/specs/case-intake-destination/spec.md
 	 */
 	public function testAShippedReferenceNothingAnswersToIsNoWarning(): void {
 		$logger = $this->createMock(LoggerInterface::class);

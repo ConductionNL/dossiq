@@ -6,7 +6,7 @@
  * wil de verzoeker dat er verandert?" and "Doel toevoegen", the prompt from the
  * case type, the row only for a case type that sets one.
  *
- * @spec openspec/changes/case-goals/specs/case-goals/spec.md#requirement-the-case-type-words-the-empty-goals-row
+ * @spec openspec/specs/case-goals/spec.md#requirement-the-case-type-words-the-empty-goals-row
  */
 
 import fs from 'fs'

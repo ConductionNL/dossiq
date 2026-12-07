@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/package-examples/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Decides whether a package's example rows install, and fills their dates.
  *
- * @spec openspec/changes/package-examples/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 final class PackageExamples {
 
@@ -64,7 +64,7 @@ final class PackageExamples {
 	 *
 	 * @return array<int, array<string, mixed>> The files to write.
 	 *
-	 * @spec openspec/changes/package-examples/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function toWrite(string $package, array $examples): array {
 		if ($examples === []) {
@@ -101,7 +101,7 @@ final class PackageExamples {
 	 *
 	 * @return array<int, array<string, mixed>> The groups, as PackageSchemaReferences::seedGroup() returns them.
 	 *
-	 * @spec openspec/changes/package-examples/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function groups(PackageInstallRun $run, PackageDirectory $packages, PackageSchemaReferences $references): array {
 		if (in_array('examples', $run->parts, true) === false) {

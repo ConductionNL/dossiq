@@ -37,7 +37,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/lhs-matrix-is-a-decision-table/specs/lhs-decision-table/spec.md
+ * @spec openspec/specs/lhs-decision-table/spec.md
  */
 
 declare(strict_types=1);
@@ -49,7 +49,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The LHS axis vocabulary must agree across every file that declares it.
  *
- * @spec openspec/changes/lhs-matrix-is-a-decision-table/specs/lhs-decision-table/spec.md
+ * @spec openspec/specs/lhs-decision-table/spec.md
  */
 class LhsAxisVocabularyTest extends TestCase {
 	/**
@@ -105,7 +105,7 @@ class LhsAxisVocabularyTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lhs-matrix-is-a-decision-table/specs/lhs-decision-table/spec.md
+	 * @spec openspec/specs/lhs-decision-table/spec.md
 	 */
 	public function testEveryRecommendableActorTypeExistsOnTheMatrixAxis(): void {
 		$axis = $this->shippedMatrix()['actorTypeAxis'];
@@ -129,7 +129,7 @@ class LhsAxisVocabularyTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lhs-matrix-is-a-decision-table/specs/lhs-decision-table/spec.md
+	 * @spec openspec/specs/lhs-decision-table/spec.md
 	 */
 	public function testEveryMatrixAxisValueIsRecommendable(): void {
 		$axis = $this->shippedMatrix()['actorTypeAxis'];
@@ -154,7 +154,7 @@ class LhsAxisVocabularyTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lhs-matrix-is-a-decision-table/specs/lhs-decision-table/spec.md
+	 * @spec openspec/specs/lhs-decision-table/spec.md
 	 */
 	public function testEverySeededCellKeysOnItsOwnAxes(): void {
 		$matrix = $this->shippedMatrix();
@@ -188,7 +188,7 @@ class LhsAxisVocabularyTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lhs-matrix-is-a-decision-table/specs/lhs-decision-table/spec.md
+	 * @spec openspec/specs/lhs-decision-table/spec.md
 	 */
 	public function testTheRenameMapLeavesTheActorTypeAxisAlone(): void {
 		$axis = $this->shippedMatrix()['actorTypeAxis'];
@@ -217,7 +217,7 @@ class LhsAxisVocabularyTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lhs-matrix-is-a-decision-table/specs/lhs-decision-table/spec.md
+	 * @spec openspec/specs/lhs-decision-table/spec.md
 	 */
 	public function testDemoRecommendationsUseTheAxisVocabulary(): void {
 		$axis = $this->shippedMatrix()['actorTypeAxis'];

@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use OCA\Dossiq\Service\Support\ReadsLooseValues;
 /**
  * Says what is wrong with a package's settings, and reads a schema reference.
  *
- * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 class PackageSettingRules {
 
@@ -53,7 +53,7 @@ class PackageSettingRules {
 	 *
 	 * @return array<int, string> The errors; empty when every setting is valid.
 	 *
-	 * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function errors(array $settings): array {
 		$errors = [];
@@ -87,7 +87,7 @@ class PackageSettingRules {
 	 *
 	 * @return boolean True for an object whose only key is `schema`.
 	 *
-	 * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function isReference(mixed $value): bool {
 		return is_array($value) === true && array_keys($value) === [self::REFERENCE_KEY];
@@ -101,7 +101,7 @@ class PackageSettingRules {
 	 * @return array{app: string, registers: array<int, string>, slug: string}|null
 	 *         Null when it is not a complete reference.
 	 *
-	 * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function reference(mixed $value): ?array {
 		if ($this->isReference(value: $value) === false || is_array($value[self::REFERENCE_KEY]) === false) {

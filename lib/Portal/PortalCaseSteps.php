@@ -63,7 +63,7 @@ class PortalCaseSteps {
 	 * @param IFactory|null             $languages       Names the reader's language (the portal forces it for
 	 *                                                   the provider call); none reads the steps Dutch first.
 	 *
-	 * @spec openspec/changes/mandated-case-steps-read-unscoped/specs/portal-contribution/spec.md#requirement-a-case-read-under-a-mandate-shows-its-steps-and-documents-req-portal-023
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-case-read-under-a-mandate-shows-its-steps-and-documents-req-portal-023
 	 */
 	public function __construct(
 		private readonly SettingsServiceInterface $settingsService,
@@ -110,7 +110,7 @@ class PortalCaseSteps {
 	 *
 	 * @return array<int, array<string, string>> The steps.
 	 *
-	 * @spec openspec/changes/mandated-case-steps-read-unscoped/specs/portal-contribution/spec.md#requirement-a-case-read-under-a-mandate-shows-its-steps-and-documents-req-portal-023
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-case-read-under-a-mandate-shows-its-steps-and-documents-req-portal-023
 	 */
 	private function steps(PortalCaseRead $read): array {
 		$caseSchema = (string)$this->settingsService->getConfigValue('case_schema');
@@ -142,7 +142,7 @@ class PortalCaseSteps {
 	 *
 	 * @return array<string, mixed>|null The case, or null when it is not found.
 	 *
-	 * @spec openspec/changes/mandated-case-steps-read-unscoped/specs/portal-contribution/spec.md#requirement-a-case-read-under-a-mandate-shows-its-steps-and-documents-req-portal-023
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-case-read-under-a-mandate-shows-its-steps-and-documents-req-portal-023
 	 */
 	private function readCase(PortalCaseRead $read, string $caseSchema): ?array {
 		// Unscoped, as the history is: runAsSystem lifts RBAC only for a
@@ -166,7 +166,7 @@ class PortalCaseSteps {
 	 *
 	 * @return array<int, array<string, mixed>> The status types.
 	 *
-	 * @spec openspec/changes/mandated-case-steps-read-unscoped/specs/portal-contribution/spec.md#requirement-a-case-read-under-a-mandate-shows-its-steps-and-documents-req-portal-023
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-case-read-under-a-mandate-shows-its-steps-and-documents-req-portal-023
 	 */
 	private function statusTypesOf(PortalCaseRead $read, string $statusSchema, string $caseType): array {
 		return $this->searchObjectsAsArraysUnscoped(

@@ -30,8 +30,8 @@
  * above (see `vitest.config.js` — the suite default is `node` for the
  * pure-logic tests).
  *
- * @spec openspec/changes/workflow-editor-integration/specs/visual-workflow-editor/spec.md#requirement-drag-and-drop-workflow-canvas
- * @spec openspec/changes/workflow-editor-integration/specs/visual-workflow-editor/spec.md#requirement-workflow-editor-validation
+ * @spec openspec/specs/visual-workflow-editor/spec.md#requirement-drag-and-drop-workflow-canvas
+ * @spec openspec/specs/visual-workflow-editor/spec.md#requirement-workflow-editor-validation
  */
 
 import { flushPromises, mount } from '@vue/test-utils'

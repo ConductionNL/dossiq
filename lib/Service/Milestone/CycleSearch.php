@@ -15,7 +15,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/milestone-tracking/spec.md
+ * @spec openspec/specs/milestone-tracking/spec.md
  */
 
 declare(strict_types=1);
@@ -25,7 +25,7 @@ namespace OCA\Dossiq\Service\Milestone;
 /**
  * One cycle search. The node colours are written as the walk goes.
  *
- * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/milestone-tracking/spec.md
+ * @spec openspec/specs/milestone-tracking/spec.md
  */
 final class CycleSearch {
 

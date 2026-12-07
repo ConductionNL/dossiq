@@ -296,7 +296,7 @@ class TenantQuotaWritePathsTest extends TestCase {
 	 * may not change this object"), so the usage never rose and the limit
 	 * never bit. The write keeps RBAC and drops only the organisation filter.
 	 *
-	 * @spec openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas/spec.md
+	 * @spec openspec/specs/tenant-quotas/spec.md
 	 *
 	 * @return void
 	 */

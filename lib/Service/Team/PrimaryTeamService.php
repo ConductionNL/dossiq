@@ -124,7 +124,7 @@ class PrimaryTeamService implements PrimaryTeamServiceInterface {
 	 * @return array<int, array{groupId: string, name: string, groupIds?: array<int, string>}> The teams.
 	 *
 	 * @spec openspec/specs/werkvoorraad-intelligent-queue/spec.md#requirement-the-team-queue-is-the-unassigned-open-cases-of-the-readers-teams
-	 * @spec openspec/changes/team-queue-includes-sub-teams/specs/my-team/spec.md#requirement-a-team-may-include-its-sub-teams-in-its-queue
+	 * @spec openspec/specs/my-team/spec.md#requirement-a-team-may-include-its-sub-teams-in-its-queue
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public static function teams(array $roles, array $userGroupIds): array {
@@ -166,7 +166,7 @@ class PrimaryTeamService implements PrimaryTeamServiceInterface {
 	 *
 	 * @return array{groupId: string, name: string, groupIds?: array<int, string>} The team.
 	 *
-	 * @spec openspec/changes/team-queue-includes-sub-teams/specs/my-team/spec.md#requirement-a-team-may-include-its-sub-teams-in-its-queue
+	 * @spec openspec/specs/my-team/spec.md#requirement-a-team-may-include-its-sub-teams-in-its-queue
 	 */
 	private static function withoutDepth(array $team): array {
 		$answer = ['groupId' => $team['groupId'], 'name' => $team['name']];
@@ -188,7 +188,7 @@ class PrimaryTeamService implements PrimaryTeamServiceInterface {
 	 *
 	 * @return array<int, string> The group ids, the team's own first.
 	 *
-	 * @spec openspec/changes/team-queue-includes-sub-teams/specs/my-team/spec.md#requirement-a-team-may-include-its-sub-teams-in-its-queue
+	 * @spec openspec/specs/my-team/spec.md#requirement-a-team-may-include-its-sub-teams-in-its-queue
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private static function queueGroupIds(array $role, array $roles, array $byId): array {
@@ -225,7 +225,7 @@ class PrimaryTeamService implements PrimaryTeamServiceInterface {
 	 *
 	 * @return array<int, string> The group ids, primary team first.
 	 *
-	 * @spec openspec/changes/team-queue-includes-sub-teams/specs/my-team/spec.md#requirement-a-team-may-include-its-sub-teams-in-its-queue
+	 * @spec openspec/specs/my-team/spec.md#requirement-a-team-may-include-its-sub-teams-in-its-queue
 	 */
 	public static function queueGroupIdsOfTeams(array $teams): array {
 		return (new TeamQueueGroupIds())->groupIdsOf(teams: $teams);

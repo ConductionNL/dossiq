@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-intake-per-case-type/specs/case-intake-destination/spec.md#requirement-a-case-type-may-say-what-its-intake-does-to-a-received-case
+ * @spec openspec/specs/case-intake-destination/spec.md#requirement-a-case-type-may-say-what-its-intake-does-to-a-received-case
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ namespace OCA\Dossiq\Service\Intake;
 /**
  * The changes a received case gets from its case type's intake.
  *
- * @spec openspec/changes/case-intake-per-case-type/specs/case-intake-destination/spec.md#requirement-a-case-type-may-say-what-its-intake-does-to-a-received-case
+ * @spec openspec/specs/case-intake-destination/spec.md#requirement-a-case-type-may-say-what-its-intake-does-to-a-received-case
  */
 class CaseTypeIntake {
 
@@ -51,7 +51,7 @@ class CaseTypeIntake {
 	 * @return array{answersAt: string, origin: string, party: bool, properties: bool, dossierAnswer: string,
 	 *                requesterName: string, copy: array<string, string>, fieldsFrom: array<string, string>}|array{}
 	 *
-	 * @spec openspec/changes/case-intake-per-case-type/specs/case-intake-destination/spec.md#requirement-a-case-type-may-say-what-its-intake-does-to-a-received-case
+	 * @spec openspec/specs/case-intake-destination/spec.md#requirement-a-case-type-may-say-what-its-intake-does-to-a-received-case
 	 */
 	public function configOf(array $caseType): array {
 		$intake = ($caseType[self::KEY] ?? null);
@@ -80,7 +80,7 @@ class CaseTypeIntake {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/case-intake-per-case-type/specs/case-intake-destination/spec.md#requirement-a-case-type-may-say-what-its-intake-does-to-a-received-case
+	 * @spec openspec/specs/case-intake-destination/spec.md#requirement-a-case-type-may-say-what-its-intake-does-to-a-received-case
 	 */
 	public function changesFor(array $case, array $config, callable $propertiesOf): array {
 		if ($config === []) {
@@ -151,7 +151,7 @@ class CaseTypeIntake {
 	 *
 	 * @return array<string, string> `portalParty`, or nothing.
 	 *
-	 * @spec openspec/changes/case-intake-per-case-type/specs/case-intake-destination/spec.md#requirement-a-case-type-may-say-what-its-intake-does-to-a-received-case
+	 * @spec openspec/specs/case-intake-destination/spec.md#requirement-a-case-type-may-say-what-its-intake-does-to-a-received-case
 	 */
 	private function partyChange(array $case, array $config): array {
 		$subject = trim((string)($case['portalSubject'] ?? ''));
@@ -201,7 +201,7 @@ class CaseTypeIntake {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/case-intake-per-case-type/specs/case-intake-destination/spec.md#requirement-a-case-type-may-say-what-its-intake-does-to-a-received-case
+	 * @spec openspec/specs/case-intake-destination/spec.md#requirement-a-case-type-may-say-what-its-intake-does-to-a-received-case
 	 */
 	public function dossierOf(array $case, array $config): string {
 		if ($config === [] || $config['dossierAnswer'] === '') {

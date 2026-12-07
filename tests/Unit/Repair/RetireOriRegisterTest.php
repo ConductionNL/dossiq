@@ -34,7 +34,7 @@ use ReflectionClass;
  *
  * @covers \OCA\Dossiq\Repair\RetireOriRegister
  *
- * @spec openspec/changes/ori-removal/specs/ori-removal/spec.md
+ * @spec openspec/specs/ori-removal/spec.md
  */
 final class RetireOriRegisterTest extends TestCase {
 

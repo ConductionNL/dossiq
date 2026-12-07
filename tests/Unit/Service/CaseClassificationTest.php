@@ -28,7 +28,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/intake-triage-and-refusal/specs/semantic-case-intake/spec.md
+ * @spec openspec/specs/semantic-case-intake/spec.md
  */
 
 declare(strict_types=1);
@@ -78,7 +78,7 @@ class CaseClassificationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/semantic-case-intake/spec.md#requirement-a-classification-that-is-an-access-rule-is-required-before-the-case-exists-req-triage-02
+	 * @spec openspec/specs/semantic-case-intake/spec.md#requirement-a-classification-that-is-an-access-rule-is-required-before-the-case-exists-req-triage-02
 	 */
 	public function testAnUnclassifiedCaseIsNotCreated(): void {
 		$caseType = [
@@ -102,7 +102,7 @@ class CaseClassificationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/semantic-case-intake/spec.md#requirement-a-classification-that-is-an-access-rule-is-required-before-the-case-exists-req-triage-02
+	 * @spec openspec/specs/semantic-case-intake/spec.md#requirement-a-classification-that-is-an-access-rule-is-required-before-the-case-exists-req-triage-02
 	 */
 	public function testACaseTypeThatDeclaresNoAccessRuleCreatesUnclassified(): void {
 		$caseType = ['caseClassification' => ['facets' => ['sensitivity']]];
@@ -117,7 +117,7 @@ class CaseClassificationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/semantic-case-intake/spec.md#requirement-a-classification-that-is-an-access-rule-is-required-before-the-case-exists-req-triage-02
+	 * @spec openspec/specs/semantic-case-intake/spec.md#requirement-a-classification-that-is-an-access-rule-is-required-before-the-case-exists-req-triage-02
 	 */
 	public function testAnUnresolvableSchemeRefusesAndNamesTheScheme(): void {
 		$caseType = [
@@ -144,7 +144,7 @@ class CaseClassificationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/semantic-case-intake/spec.md#requirement-a-classification-that-is-an-access-rule-is-required-before-the-case-exists-req-triage-02
+	 * @spec openspec/specs/semantic-case-intake/spec.md#requirement-a-classification-that-is-an-access-rule-is-required-before-the-case-exists-req-triage-02
 	 */
 	public function testAnAdministeredSchemeResolves(): void {
 		$administered = json_encode(['tmlo-2019' => ['openbaar', 'beperkt']]);
@@ -168,7 +168,7 @@ class CaseClassificationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/semantic-case-intake/spec.md#requirement-a-classification-that-is-an-access-rule-is-required-before-the-case-exists-req-triage-02
+	 * @spec openspec/specs/semantic-case-intake/spec.md#requirement-a-classification-that-is-an-access-rule-is-required-before-the-case-exists-req-triage-02
 	 */
 	public function testAValueOutsideTheSchemeIsRefused(): void {
 		$caseType = [
@@ -196,7 +196,7 @@ class CaseClassificationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/semantic-case-intake/spec.md#requirement-a-classification-that-is-an-access-rule-is-required-before-the-case-exists-req-triage-02
+	 * @spec openspec/specs/semantic-case-intake/spec.md#requirement-a-classification-that-is-an-access-rule-is-required-before-the-case-exists-req-triage-02
 	 */
 	public function testTheFourFacetsAreRecordedWhenDeclared(): void {
 		$caseType = [
@@ -223,7 +223,7 @@ class CaseClassificationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/semantic-case-intake/spec.md
+	 * @spec openspec/specs/semantic-case-intake/spec.md
 	 */
 	public function testAnUndeclaredFacetIsNotRead(): void {
 		$values = $this->classification()->facetValues(
@@ -242,7 +242,7 @@ class CaseClassificationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/semantic-case-intake/spec.md
+	 * @spec openspec/specs/semantic-case-intake/spec.md
 	 */
 	public function testTheAccessRuleImpliesTheClassificationFacet(): void {
 		$facets = $this->classification()->facetsFor(
@@ -265,7 +265,7 @@ class CaseClassificationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/semantic-case-intake/spec.md
+	 * @spec openspec/specs/semantic-case-intake/spec.md
 	 */
 	public function testBrokenConfigurationLeavesTheShippedSchemeStanding(): void {
 		$classification = $this->classification(administered: '{not json');
@@ -300,7 +300,7 @@ class CaseClassificationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/semantic-case-intake/spec.md
+	 * @spec openspec/specs/semantic-case-intake/spec.md
 	 */
 	public function testASchemeWithNoValuesAcceptsAnything(): void {
 		$administered = (string)json_encode(['vrije-rubricering' => []]);

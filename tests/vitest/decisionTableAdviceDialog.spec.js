@@ -9,7 +9,7 @@
  * recommendation, and records acceptance or a deviation with a reason, and
  * the Decisions tab lists every stored advice of the case.
  *
- * @spec openspec/changes/enforcement-intervention-from-the-case/specs/enforcement-lhs/spec.md
+ * @spec openspec/specs/enforcement-lhs/spec.md
  */
 
 import { flushPromises, mount } from '@vue/test-utils'

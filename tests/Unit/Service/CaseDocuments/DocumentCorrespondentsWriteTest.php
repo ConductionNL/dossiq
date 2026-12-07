@@ -10,7 +10,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/document-correspondents/specs/document-zaakdossier/spec.md
+ * @spec openspec/specs/document-zaakdossier/spec.md
  */
 
 declare(strict_types=1);
@@ -222,7 +222,7 @@ class DocumentCorrespondentsWriteTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/document-correspondents/specs/document-zaakdossier/spec.md#requirement-req-zak-013-the-writers-set-the-correspondent-not-the-person
+	 * @spec openspec/specs/document-zaakdossier/spec.md#requirement-req-zak-013-the-writers-set-the-correspondent-not-the-person
 	 */
 	public function testAnUploadStoresTheAddresseeAsAPartyAndDropsATypedName(): void {
 		$stored = $this->service->uploadDocument(
@@ -250,7 +250,7 @@ class DocumentCorrespondentsWriteTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/document-correspondents/specs/document-zaakdossier/spec.md#requirement-req-zak-014-a-dispatch-record-is-written-per-correspondent
+	 * @spec openspec/specs/document-zaakdossier/spec.md#requirement-req-zak-014-a-dispatch-record-is-written-per-correspondent
 	 */
 	public function testAnUploadRecordsTheDispatchBesideTheDocument(): void {
 		$this->service->uploadDocument(
@@ -278,7 +278,7 @@ class DocumentCorrespondentsWriteTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/document-correspondents/specs/document-zaakdossier/spec.md#requirement-req-zak-011-a-document-names-its-sender-and-its-recipients-and-both-are-parties
+	 * @spec openspec/specs/document-zaakdossier/spec.md#requirement-req-zak-011-a-document-names-its-sender-and-its-recipients-and-both-are-parties
 	 */
 	public function testAnUploadOnACaseWithoutThatPartyStoresNoCorrespondent(): void {
 		$stored = $this->service->uploadDocument(
@@ -303,7 +303,7 @@ class DocumentCorrespondentsWriteTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/document-correspondents/specs/document-zaakdossier/spec.md#requirement-req-zak-011-a-document-names-its-sender-and-its-recipients-and-both-are-parties
+	 * @spec openspec/specs/document-zaakdossier/spec.md#requirement-req-zak-011-a-document-names-its-sender-and-its-recipients-and-both-are-parties
 	 */
 	public function testAnEditResolvesAgainstTheCaseTheDocumentIsJoinedTo(): void {
 		$this->givenADocumentJoinedToCaseOne();
@@ -321,7 +321,7 @@ class DocumentCorrespondentsWriteTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/document-correspondents/specs/document-zaakdossier/spec.md#requirement-req-zak-011-a-document-names-its-sender-and-its-recipients-and-both-are-parties
+	 * @spec openspec/specs/document-zaakdossier/spec.md#requirement-req-zak-011-a-document-names-its-sender-and-its-recipients-and-both-are-parties
 	 */
 	public function testATitleEditLeavesAnExistingSenderAlone(): void {
 		$this->givenADocumentJoinedToCaseOne(sender: 'party-jan');
@@ -338,7 +338,7 @@ class DocumentCorrespondentsWriteTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/document-correspondents/specs/document-zaakdossier/spec.md#requirement-req-zak-012-direction-decides-which-correspondent-a-document-may-carry
+	 * @spec openspec/specs/document-zaakdossier/spec.md#requirement-req-zak-012-direction-decides-which-correspondent-a-document-may-carry
 	 */
 	public function testSwitchingToOutgoingDropsTheSenderItCarried(): void {
 		$this->givenADocumentJoinedToCaseOne(sender: 'party-jan');

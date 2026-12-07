@@ -38,7 +38,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
  * The dossiq half of a merge: the rows move, the old case points at the
  * survivor, and the clock the applicant is owed runs on exactly one of them.
  *
- * @spec openspec/changes/case-merge/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 class CaseMergeServiceTest extends TestCase {
 	/**

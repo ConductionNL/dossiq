@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ namespace OCA\Dossiq\Service\CaseDefinition;
  * The using class holds the shipped-set ledger as `$this->ledger`
  * (a ShippedConfigurationService).
  *
- * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 trait StampsPackageRows {
 
@@ -44,7 +44,7 @@ trait StampsPackageRows {
 	 *
 	 * @return boolean True when every row was recorded.
 	 *
-	 * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	private function recordRows(PackageInstallRun $run, array $written, array $adopted): bool {
 		return $this->record(run: $run, written: $written)

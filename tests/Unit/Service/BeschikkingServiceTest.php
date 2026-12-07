@@ -842,7 +842,7 @@ class BeschikkingServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/timeline-entries-default-internal/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	public function testADeliveredBeschikkingIsOnThePublicTimeline(): void {
 		$decision = $this->composeWmo();
@@ -1059,7 +1059,7 @@ class BeschikkingServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/signing-through-filinq/specs/libresign-besluit-signing/spec.md#requirement-a-document-is-signed-through-filinq
+	 * @spec openspec/specs/libresign-besluit-signing/spec.md#requirement-a-document-is-signed-through-filinq
 	 */
 	public function testAskingForTheSignatureLeavesTheDecisionWaiting(): void {
 		$id = $this->composeWmo()['id'];
@@ -1093,7 +1093,7 @@ class BeschikkingServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/signing-through-filinq/specs/libresign-besluit-signing/spec.md#requirement-a-document-is-signed-through-filinq
+	 * @spec openspec/specs/libresign-besluit-signing/spec.md#requirement-a-document-is-signed-through-filinq
 	 */
 	public function testWithoutFilinqTheSignatureIsRefused(): void {
 		$id = $this->composeWmo()['id'];
@@ -1117,7 +1117,7 @@ class BeschikkingServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/signing-through-filinq/specs/libresign-besluit-signing/spec.md#requirement-a-signing-request-that-ends-unsigned-is-shown-as-not-concluded
+	 * @spec openspec/specs/libresign-besluit-signing/spec.md#requirement-a-signing-request-that-ends-unsigned-is-shown-as-not-concluded
 	 */
 	public function testARequestThatEndsUnsignedIsShownAsNotConcluded(): void {
 		foreach (['expired', 'declined', 'cancelled'] as $status) {
@@ -1145,7 +1145,7 @@ class BeschikkingServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/signing-through-filinq/specs/libresign-besluit-signing/spec.md#requirement-a-signing-request-that-ends-unsigned-is-shown-as-not-concluded
+	 * @spec openspec/specs/libresign-besluit-signing/spec.md#requirement-a-signing-request-that-ends-unsigned-is-shown-as-not-concluded
 	 */
 	public function testAConclusionForAnotherRequestChangesNothing(): void {
 		$id = $this->composeWmo()['id'];
@@ -1165,7 +1165,7 @@ class BeschikkingServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/signing-through-filinq/specs/libresign-besluit-signing/spec.md#requirement-the-audit-packet-says-when-no-validation-report-is-available
+	 * @spec openspec/specs/libresign-besluit-signing/spec.md#requirement-the-audit-packet-says-when-no-validation-report-is-available
 	 */
 	public function testTheAuditPacketSaysNoValidationReportIsAvailable(): void {
 		$id = $this->composeWmo()['id'];

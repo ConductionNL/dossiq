@@ -59,7 +59,7 @@ use OCA\Dossiq\Tests\Support\AuthoredText;
  * `TransitionDeclarations` and `TransitionPreconditions`; only the reads of
  * the register are doubles.
  *
- * @spec openspec/changes/woo-stages-are-guarded-by-their-flow/specs/status-transition-engine/spec.md
+ * @spec openspec/specs/status-transition-engine/spec.md
  */
 class WooFlowGuardsTest extends TestCase {
 	use MakesStatusDeclarations;

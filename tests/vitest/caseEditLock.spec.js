@@ -24,7 +24,7 @@
  * a second answer to a question this app does not own, and it would go on
  * passing after the library's behaviour changed.
  *
- * @spec openspec/changes/edit-lock-on-the-case-page/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import fs from 'fs'

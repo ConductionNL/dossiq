@@ -238,7 +238,7 @@ class CaseCaptureService implements CaseCaptureServiceInterface {
 	 *
 	 * @return string The uri, else the id.
 	 *
-	 * @spec openspec/changes/live-conversation-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	private static function documentReference(array $document): string {
 		$uri = trim((string)($document['@self']['uri'] ?? ($document['uri'] ?? '')));

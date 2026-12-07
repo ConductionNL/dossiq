@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/first-run-and-the-tour/specs/first-time-setup/spec.md
+ * @spec openspec/specs/first-time-setup/spec.md
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use RuntimeException;
 /**
  * Each item is a live read, and a read that raises is not done.
  *
- * @spec openspec/changes/first-run-and-the-tour/specs/first-time-setup/spec.md
+ * @spec openspec/specs/first-time-setup/spec.md
  */
 class SetupControllerReadinessTest extends TestCase {
 
@@ -72,7 +72,7 @@ class SetupControllerReadinessTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/first-run-and-the-tour/specs/first-time-setup/spec.md
+	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	public function testEveryDeclaredItemIsReportedWithItsScreen(): void {
 		$report = $this->readiness(register: new InMemoryRegister())->report();
@@ -91,7 +91,7 @@ class SetupControllerReadinessTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/first-run-and-the-tour/specs/first-time-setup/spec.md
+	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	public function testAnInstanceWithNoPublishedCaseTypeSaysSo(): void {
 		$register = new InMemoryRegister();
@@ -112,7 +112,7 @@ class SetupControllerReadinessTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/first-run-and-the-tour/specs/first-time-setup/spec.md
+	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	public function testSatisfyingAnItemMakesItReadDoneOnTheNextRead(): void {
 		$register = new InMemoryRegister();
@@ -130,7 +130,7 @@ class SetupControllerReadinessTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/first-run-and-the-tour/specs/first-time-setup/spec.md
+	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	public function testARoleWithNoHolderDoesNotCount(): void {
 		$register = new InMemoryRegister();
@@ -152,7 +152,7 @@ class SetupControllerReadinessTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/first-run-and-the-tour/specs/first-time-setup/spec.md
+	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	public function testTheMailAccountItemFollowsTheConfiguredAccount(): void {
 		$this->assertFalse($this->itemById(
@@ -178,7 +178,7 @@ class SetupControllerReadinessTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/first-run-and-the-tour/specs/first-time-setup/spec.md
+	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	public function testAnItemWhoseReadThrowsIsNotDoneAndNamesTheFailure(): void {
 		// No object service at all: the case-type and role reads raise.
@@ -194,7 +194,7 @@ class SetupControllerReadinessTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/first-run-and-the-tour/specs/first-time-setup/spec.md
+	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	public function testAnUnconfiguredSchemaIsNamedInTheFailure(): void {
 		$report = $this->readiness(
@@ -218,7 +218,7 @@ class SetupControllerReadinessTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/first-run-and-the-tour/specs/first-time-setup/spec.md
+	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	public function testAnItemWithNoReaderSaysSo(): void {
 		$reader = $this->readiness(register: new InMemoryRegister());

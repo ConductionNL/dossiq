@@ -255,7 +255,7 @@ class TermServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/termijnbewaking-dwangsom-engine-11-tests-admin-docs/tasks.md
+	 * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-11-tests-admin-docs/tasks.md
 	 */
 	public function testExistingTermijnInstanceRetainsOriginalDefinitieAfterVersionBump(): void {
 		// Phase 1 — case opens against v1 (56 days).

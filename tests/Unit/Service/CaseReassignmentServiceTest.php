@@ -272,7 +272,7 @@ class CaseReassignmentServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bulk-actions-report-progress/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testReleaseHandsTheCasesToTheJobWithTheReason(): void {
 		$os = $this->objectServiceMock();
@@ -330,7 +330,7 @@ class CaseReassignmentServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bulk-actions-report-progress/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAReleaseWritesNoCaseItself(): void {
 		$os = $this->objectServiceMock();
@@ -368,7 +368,7 @@ class CaseReassignmentServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bulk-actions-report-progress/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testTheTasksMoveThroughTheEngineVerb(): void {
 		$os = $this->objectServiceMock();
@@ -411,7 +411,7 @@ class CaseReassignmentServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bulk-actions-report-progress/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAReleaseWithoutAReasonIsRefused(): void {
 		$service = $this->makeService(objectService: $this->objectServiceMock());

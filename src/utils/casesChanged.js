@@ -9,7 +9,7 @@
  * case that stayed on the queue invited a second claim on a case that
  * already moved.
  *
- * @spec openspec/changes/a-handling-team-opens-its-unclaimed-cases/specs/case-management/spec.md#requirement-a-case-that-changes-hands-leaves-every-list-showing-it-at-once-req-cm-claim-02
+ * @spec openspec/specs/case-management/spec.md#requirement-a-case-that-changes-hands-leaves-every-list-showing-it-at-once-req-cm-claim-02
  */
 
 import { dispatchObjectsChanged } from '@conduction/nextcloud-vue'
@@ -23,7 +23,7 @@ export const CASES_CHANGED = 'dossiq:cases-changed'
  * @param {string} [caseId] The case that changed, when it is one.
  * @return {void}
  *
- * @spec openspec/changes/a-handling-team-opens-its-unclaimed-cases/specs/case-management/spec.md#requirement-a-case-that-changes-hands-leaves-every-list-showing-it-at-once-req-cm-claim-02
+ * @spec openspec/specs/case-management/spec.md#requirement-a-case-that-changes-hands-leaves-every-list-showing-it-at-once-req-cm-claim-02
  */
 export function announceCasesChanged(caseId) {
 	window.dispatchEvent(new CustomEvent(CASES_CHANGED))

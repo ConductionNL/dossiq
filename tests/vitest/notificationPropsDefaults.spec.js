@@ -6,7 +6,7 @@
  * passes them as undefined or passes something that is not a list: the
  * defaults apply to a missing or undefined option only.
  *
- * @spec openspec/changes/notification-settings-on-the-shared-screen/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 import { describe, expect, it } from 'vitest'
 import {

@@ -71,7 +71,7 @@ final class OnboardingRegisterReads {
 	 *
 	 * @return array<string, array<string, mixed>> The steps.
 	 *
-	 * @spec openspec/changes/case-type-rights-enforced/specs/case-types/spec.md#requirement-the-overview-reads-decisions-from-the-mandate-register
+	 * @spec openspec/specs/case-types/spec.md#requirement-the-overview-reads-decisions-from-the-mandate-register
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function withMandatesSet(string $tenantId, array $steps): array {

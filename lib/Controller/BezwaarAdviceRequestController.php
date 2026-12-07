@@ -21,7 +21,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/only-the-advice-transition-sets-the-outcome/specs/bezwaar-advisory-committee/spec.md#requirement-the-committee-moves-an-advice-request-through-its-own-endpoint
+ * @spec openspec/specs/bezwaar-advisory-committee/spec.md#requirement-the-committee-moves-an-advice-request-through-its-own-endpoint
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use RuntimeException;
 /**
  * The advisory committee's own move of an advice request.
  *
- * @spec openspec/changes/only-the-advice-transition-sets-the-outcome/specs/bezwaar-advisory-committee/spec.md#requirement-the-committee-moves-an-advice-request-through-its-own-endpoint
+ * @spec openspec/specs/bezwaar-advisory-committee/spec.md#requirement-the-committee-moves-an-advice-request-through-its-own-endpoint
  */
 class BezwaarAdviceRequestController extends Controller {
 
@@ -92,7 +92,7 @@ class BezwaarAdviceRequestController extends Controller {
 	 *
 	 * @return JSONResponse The updated advice request as OpenRegister serialises it, or the refusal.
 	 *
-	 * @spec openspec/changes/only-the-advice-transition-sets-the-outcome/specs/bezwaar-advisory-committee/spec.md#requirement-the-committee-moves-an-advice-request-through-its-own-endpoint
+	 * @spec openspec/specs/bezwaar-advisory-committee/spec.md#requirement-the-committee-moves-an-advice-request-through-its-own-endpoint
 	 */
 	#[NoAdminRequired]
 	public function transition(string $id): JSONResponse {

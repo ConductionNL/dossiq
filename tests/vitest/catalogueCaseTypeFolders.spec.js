@@ -7,7 +7,7 @@
  * own folder sidebar, on the same `category` facet, so an old catalogue
  * folder link (`?category=`) still opens the same folder.
  *
- * @spec openspec/changes/advanced-holds-the-catalogue-folders/specs/settings-navigation/spec.md
+ * @spec openspec/specs/settings-navigation/spec.md
  */
 
 import fs from 'fs'

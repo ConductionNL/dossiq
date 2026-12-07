@@ -10,7 +10,7 @@
  * owns is the WORDING: a handler reads "cases", not "items", and the Dutch
  * dossiq already had. Both bulk dialogs must hand those labels over.
  *
- * @spec openspec/changes/bulk-actions-report-progress/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import fs from 'node:fs'

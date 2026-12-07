@@ -128,7 +128,7 @@ class AdviceKindAndOutcomeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dialogs-answer-what-the-boards-draw/specs/advice-management/spec.md#requirement-an-advice-request-keeps-its-kind-subject-and-outcome
+	 * @spec openspec/specs/advice-management/spec.md#requirement-an-advice-request-keeps-its-kind-subject-and-outcome
 	 */
 	public function testAnExternalRequestKeepsItsKindAndNotifiesNobody(): void {
 		$service = $this->service();
@@ -153,7 +153,7 @@ class AdviceKindAndOutcomeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dialogs-answer-what-the-boards-draw/specs/advice-management/spec.md#requirement-an-advice-request-keeps-its-kind-subject-and-outcome
+	 * @spec openspec/specs/advice-management/spec.md#requirement-an-advice-request-keeps-its-kind-subject-and-outcome
 	 */
 	public function testAnInternalRequestNotifiesItsAdvisor(): void {
 		$service = $this->service();
@@ -169,7 +169,7 @@ class AdviceKindAndOutcomeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dialogs-answer-what-the-boards-draw/specs/advice-management/spec.md#requirement-an-advice-request-keeps-its-kind-subject-and-outcome
+	 * @spec openspec/specs/advice-management/spec.md#requirement-an-advice-request-keeps-its-kind-subject-and-outcome
 	 */
 	public function testReceivingStoresTheOutcome(): void {
 		$service = $this->service();

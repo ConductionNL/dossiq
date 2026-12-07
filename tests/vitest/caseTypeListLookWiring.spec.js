@@ -10,7 +10,7 @@
  * column a seeded case type names being one the page declares (a column the
  * page does not declare is dropped from the scope without a word).
  *
- * @spec openspec/changes/screens-round12-case-type-lists/specs/case-type-list-layout/spec.md
+ * @spec openspec/specs/case-type-list-layout/spec.md
  */
 
 import fs from 'fs'

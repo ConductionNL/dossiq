@@ -13,12 +13,12 @@
  * This file holds dossiq to its half: that the page declares them, with the
  * endpoints, words and ids its users depend on, in both structure profiles.
  *
- * @spec openspec/changes/archived-cases-leave-the-lenses/specs/case-management/spec.md
- * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md
- * @spec openspec/changes/markers-and-assessments-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  * @spec openspec/specs/status-transition-engine/spec.md
- * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md
- * @spec openspec/changes/the-social-domain-plan-and-its-grounds/specs/dossiq-sociaal-domein-jeugdwet/spec.md
+ * @spec openspec/specs/pipelinq-consumption/spec.md
+ * @spec openspec/specs/dossiq-sociaal-domein-jeugdwet/spec.md
  */
 
 import { buildManifest } from '@conduction/nextcloud-vue/src/utils/buildManifest.js'

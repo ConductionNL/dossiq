@@ -14,7 +14,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * What the case declares of pipelinq, and what it must not.
  *
- * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-the-case-declares-pipelinqs-leaves-and-none-of-pipelinqs-data-req-plq-09
+ * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-the-case-declares-pipelinqs-leaves-and-none-of-pipelinqs-data-req-plq-09
  */
 class PipelinqLeafDeclarationTest extends TestCase {
 

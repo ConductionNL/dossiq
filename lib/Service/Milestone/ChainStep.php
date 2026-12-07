@@ -15,7 +15,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/milestone-tracking/spec.md
+ * @spec openspec/specs/milestone-tracking/spec.md
  */
 
 declare(strict_types=1);
@@ -25,7 +25,7 @@ namespace OCA\Dossiq\Service\Milestone;
 /**
  * A milestone identifier at a depth of the dependency walk.
  *
- * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/milestone-tracking/spec.md
+ * @spec openspec/specs/milestone-tracking/spec.md
  */
 final class ChainStep {
 
@@ -48,7 +48,7 @@ final class ChainStep {
 	 *
 	 * @return self The deeper step.
 	 *
-	 * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/milestone-tracking/spec.md
+	 * @spec openspec/specs/milestone-tracking/spec.md
 	 */
 	public function toPredecessor(string $identifier): self {
 		return new self(identifier: $identifier, depth: ($this->depth + 1));

@@ -30,7 +30,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-type-pins-are-views/specs/case-type-navigation/spec.md
+ * @spec openspec/specs/case-type-navigation/spec.md
  */
 
 declare(strict_types=1);
@@ -54,7 +54,7 @@ use Override;
 /**
  * Adds each user's pinned case types to their menu views, once.
  *
- * @spec openspec/changes/case-type-pins-are-views/specs/case-type-navigation/spec.md
+ * @spec openspec/specs/case-type-navigation/spec.md
  */
 class PinCaseTypesAsViews implements IRepairStep {
 
@@ -99,7 +99,7 @@ class PinCaseTypesAsViews implements IRepairStep {
 	 *
 	 * @return string The name.
 	 *
-	 * @spec openspec/changes/case-type-pins-are-views/specs/case-type-navigation/spec.md
+	 * @spec openspec/specs/case-type-navigation/spec.md
 	 */
 	#[Override]
 	public function getName(): string {
@@ -113,7 +113,7 @@ class PinCaseTypesAsViews implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-type-pins-are-views/specs/case-type-navigation/spec.md
+	 * @spec openspec/specs/case-type-navigation/spec.md
 	 */
 	#[Override]
 	public function run(IOutput $output): void {
@@ -140,7 +140,7 @@ class PinCaseTypesAsViews implements IRepairStep {
 	 *
 	 * @return array<int, array{id: string, title: string}>|null The case types.
 	 *
-	 * @spec openspec/changes/case-type-pins-are-views/specs/case-type-navigation/spec.md
+	 * @spec openspec/specs/case-type-navigation/spec.md
 	 */
 	private function readCaseTypes(IOutput $output): ?array {
 		$caseTypes = [];
@@ -169,7 +169,7 @@ class PinCaseTypesAsViews implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-type-pins-are-views/specs/case-type-navigation/spec.md
+	 * @spec openspec/specs/case-type-navigation/spec.md
 	 */
 	private function reportUnreadable(IOutput $output, Throwable $error): void {
 		$this->logger->warning('Dossiq: case types unreadable; pinned case types not yet added to menu views', ['exception' => $error->getMessage()]);
@@ -183,7 +183,7 @@ class PinCaseTypesAsViews implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-type-pins-are-views/specs/case-type-navigation/spec.md
+	 * @spec openspec/specs/case-type-navigation/spec.md
 	 */
 	private function carryOverForSeenUsers(array $caseTypes): void {
 		$this->userManager->callForSeenUsers(
@@ -202,7 +202,7 @@ class PinCaseTypesAsViews implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-type-pins-are-views/specs/case-type-navigation/spec.md
+	 * @spec openspec/specs/case-type-navigation/spec.md
 	 */
 	public function carryOver(string $userId, array $caseTypes): void {
 		if ($this->config->getUserValue($userId, AppIdentity::APP_ID, self::DONE_KEY, '') !== '') {

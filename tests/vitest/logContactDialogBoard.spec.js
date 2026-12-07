@@ -7,7 +7,7 @@
  * "Wie belde" marked optional, and "Vastleggen" with a phone icon where it said
  * "Opslaan". Every field and choice stays.
  *
- * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md
+ * @spec openspec/specs/pipelinq-consumption/spec.md
  */
 
 import { mount } from '@vue/test-utils'

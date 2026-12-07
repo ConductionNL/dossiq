@@ -115,7 +115,7 @@ class DossierUploadHandler implements DossierUploadHandlerInterface {
 	 * @return array<string, mixed> The per-file result entry.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T05
-	 * @spec openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas/spec.md#requirement-the-quota-card-and-the-refusal-read-the-same-limits-req-tq-enf-02
+	 * @spec openspec/specs/tenant-quotas/spec.md#requirement-the-quota-card-and-the-refusal-read-the-same-limits-req-tq-enf-02
 	 */
 	#[Override]
 	public function uploadOne(string $caseId, array $file, array $metadata): array {
@@ -170,7 +170,7 @@ class DossierUploadHandler implements DossierUploadHandlerInterface {
 	 *
 	 * @return int Megabytes; 0 for an empty file.
 	 *
-	 * @spec openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas/spec.md#requirement-the-quota-card-and-the-refusal-read-the-same-limits-req-tq-enf-02
+	 * @spec openspec/specs/tenant-quotas/spec.md#requirement-the-quota-card-and-the-refusal-read-the-same-limits-req-tq-enf-02
 	 */
 	private function megabytesOf(string $content): int {
 		return (int)ceil(strlen($content) / OrganisationQuotaLimits::BYTES_PER_MB);

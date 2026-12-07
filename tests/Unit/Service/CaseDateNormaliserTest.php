@@ -18,7 +18,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/one-date-write-path/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 declare(strict_types=1);
@@ -84,7 +84,7 @@ class CaseDateNormaliserTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/one-date-write-path/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testNoTenantFallsBackToTheDeclaredDefault(): void {
 		self::assertSame(
@@ -112,7 +112,7 @@ class CaseDateNormaliserTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/one-date-write-path/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testTheTenantZoneIsRead(): void {
 		self::assertSame(
@@ -126,7 +126,7 @@ class CaseDateNormaliserTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/one-date-write-path/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAZoneOutsideTheAllowListIsRefused(): void {
 		self::assertSame(
@@ -140,7 +140,7 @@ class CaseDateNormaliserTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/one-date-write-path/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testTheFallbackIsLoggedOncePerRequest(): void {
 		$logger = $this->createMock(originalClassName: LoggerInterface::class);
@@ -175,7 +175,7 @@ class CaseDateNormaliserTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/one-date-write-path/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAMomentCarriesTheTenantOffset(): void {
 		self::assertSame(
@@ -193,7 +193,7 @@ class CaseDateNormaliserTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/one-date-write-path/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testABelgianTenantGetsBelgianOffsets(): void {
 		self::assertSame(
@@ -207,7 +207,7 @@ class CaseDateNormaliserTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/one-date-write-path/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAUtcTenantReadsAnOffsetValueInUtc(): void {
 		self::assertSame(
@@ -221,7 +221,7 @@ class CaseDateNormaliserTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/one-date-write-path/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnUnreadableValueIsRefusedAndNamesTheField(): void {
 		$this->expectException(exception: InvalidArgumentException::class);
@@ -234,7 +234,7 @@ class CaseDateNormaliserTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/one-date-write-path/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnEmptyValueIsRefused(): void {
 		$this->expectException(exception: InvalidArgumentException::class);
@@ -246,7 +246,7 @@ class CaseDateNormaliserTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/one-date-write-path/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnImpossibleCalendarDayIsRefused(): void {
 		$this->expectException(exception: InvalidArgumentException::class);
@@ -258,7 +258,7 @@ class CaseDateNormaliserTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/one-date-write-path/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testARefusedValueIsNeverReplacedByToday(): void {
 		$normaliser = $this->normaliser(tenantZone: 'Europe/Amsterdam');
@@ -275,7 +275,7 @@ class CaseDateNormaliserTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/one-date-write-path/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testTryParseAnswersNullForAReadPath(): void {
 		$normaliser = $this->normaliser(tenantZone: 'Europe/Amsterdam');
@@ -291,7 +291,7 @@ class CaseDateNormaliserTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/one-date-write-path/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAStoredValueReadsBackUnchanged(): void {
 		$normaliser = $this->normaliser(tenantZone: 'Europe/Amsterdam');
@@ -308,7 +308,7 @@ class CaseDateNormaliserTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/one-date-write-path/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testADateTimeInstanceIsAcceptedAndRezoned(): void {
 		$normaliser = $this->normaliser(tenantZone: 'Europe/Amsterdam');
@@ -322,7 +322,7 @@ class CaseDateNormaliserTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/one-date-write-path/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testTodayIsMidnightInTheAdministeredZone(): void {
 		$normaliser = $this->normaliser(tenantZone: 'Europe/Brussels');
@@ -336,7 +336,7 @@ class CaseDateNormaliserTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/one-date-write-path/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testFromPartsDoesNotInheritTheProcessZone(): void {
 		$normaliser = $this->normaliser(tenantZone: 'Europe/Amsterdam');

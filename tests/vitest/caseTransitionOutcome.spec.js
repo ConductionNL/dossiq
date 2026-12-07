@@ -14,7 +14,7 @@
  * what it does with the answer: warn, and still close and refresh, because
  * the move itself happened.
  *
- * @spec openspec/changes/transition-reports-failed-actions/specs/status-transition-engine/spec.md
+ * @spec openspec/specs/status-transition-engine/spec.md
  */
 
 import axios from '@nextcloud/axios'

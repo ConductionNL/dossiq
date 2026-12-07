@@ -673,7 +673,7 @@ class Notifier implements INotifier, NotifierInterface {
 	 *
 	 * @return array{0:string,1:string} The [subject, message] pair.
 	 *
-	 * @spec openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas/spec.md#requirement-a-tenant-past-its-hard-quota-cannot-create-more-req-tq-enf-01
+	 * @spec openspec/specs/tenant-quotas/spec.md#requirement-a-tenant-past-its-hard-quota-cannot-create-more-req-tq-enf-01
 	 */
 	private function quotaSoftLimitText(array $subjectRaw, \OCP\IL10N $l): array {
 		$label = $this->quotaLabels->label(

@@ -9,7 +9,7 @@
  * call that takes a user id, so no future caller can ask for somebody else's
  * stage by adding an argument.
  *
- * @spec openspec/changes/one-personal-queue/specs/my-work/spec.md
+ * @spec openspec/specs/my-work/spec.md
  */
 import { readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'

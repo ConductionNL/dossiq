@@ -13,7 +13,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/case-types-02-backend-validation/tasks.md#task-ct-12
+ * @spec openspec/changes/archive/2026-06-13-case-types-02-backend-validation/tasks.md#task-ct-12
  */
 
 declare(strict_types=1);
@@ -138,7 +138,7 @@ class ZgwZtcRulesServiceTest extends TestCase {
 	/**
 	 * A zaaktype without status types may be published over ZGW (decision on Q-dossiq-L11-6).
 	 *
-	 * @spec openspec/changes/archive/2026-11-25-zgw-publish-endpoint-guard/specs/zgw-business-rules-compliance/spec.md
+	 * @spec openspec/specs/zgw-business-rules-compliance/spec.md
 	 *
 	 * @return void
 	 */

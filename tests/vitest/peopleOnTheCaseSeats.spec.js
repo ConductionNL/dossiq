@@ -19,7 +19,7 @@
  * Both files are read from disk rather than imported, so the assertions cover
  * the on-disk config the manifest renderer actually reads.
  *
- * @spec openspec/changes/handing-a-case-over/specs/people-on-the-case/spec.md
+ * @spec openspec/specs/people-on-the-case/spec.md
  */
 
 import fs from 'fs'

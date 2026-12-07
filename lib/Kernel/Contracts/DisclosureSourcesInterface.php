@@ -48,7 +48,7 @@ interface DisclosureSourcesInterface {
 	 *
 	 * @return array<int, array<string, mixed>> Each `{id, label, kind, available, reason, search}`.
 	 *
-	 * @spec openspec/changes/woo-requests-gather-documents-from-sources/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
 	 */
 	public function list(): array;
 
@@ -63,7 +63,7 @@ interface DisclosureSourcesInterface {
 	 * @return array{rows: array<int, array<string, mixed>>, remaining: int, notices: array<int, string>, refusal: string}
 	 *         `refusal` is empty when integriq answered.
 	 *
-	 * @spec openspec/changes/woo-requests-gather-documents-from-sources/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
 	 */
 	public function searchMicrosoft365(string $terms, ?string $from, ?string $to, string $userId): array;
 }//end interface

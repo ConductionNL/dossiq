@@ -22,7 +22,7 @@
  * blank a panel in production, and the second one changing is an invitation to
  * delete code.
  *
- * @spec openspec/changes/the-case-page-finished/specs/case-dashboard-view/spec.md
+ * @spec openspec/specs/case-dashboard-view/spec.md
  */
 
 import { LIBRARY_WIDGET_KEYS } from '@conduction/nextcloud-vue/src/utils/libraryWidgetKeys.js'

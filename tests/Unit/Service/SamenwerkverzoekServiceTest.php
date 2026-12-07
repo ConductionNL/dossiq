@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/dso-omgevingsloket/tasks.md#T03
+ * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T03
  */
 
 declare(strict_types=1);
@@ -143,7 +143,7 @@ class SamenwerkverzoekServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dso-omgevingsloket/tasks.md#T03
+	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T03
 	 */
 	public function testInitiateSamenwerkingCreatesObject(): void {
 		$objectServiceMock = $this->createMock(ObjectServiceInterface::class);
@@ -224,7 +224,7 @@ class SamenwerkverzoekServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dso-omgevingsloket/tasks.md#T03
+	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T03
 	 */
 	public function testRespondToSamenwerkingAcceptUpdatesStatus(): void {
 		$objectServiceMock = $this->createMock(ObjectServiceInterface::class);
@@ -289,7 +289,7 @@ class SamenwerkverzoekServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dso-omgevingsloket/tasks.md#T03
+	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T03
 	 */
 	public function testRespondToSamenwerkingRejectUpdatesStatus(): void {
 		$objectServiceMock = $this->createMock(ObjectServiceInterface::class);

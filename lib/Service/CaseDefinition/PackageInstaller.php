@@ -28,7 +28,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 
 declare(strict_types=1);
@@ -45,7 +45,7 @@ use Override;
 /**
  * Installs shipped case definition packages.
  *
- * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 class PackageInstaller implements PackageInstallerInterface {
 	use StampsPackageRows;
@@ -102,7 +102,7 @@ class PackageInstaller implements PackageInstallerInterface {
 	 *
 	 * @return self The installer.
 	 *
-	 * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	#[Override]
 	public function fromRoot(string $root): self {
@@ -124,7 +124,7 @@ class PackageInstaller implements PackageInstallerInterface {
 	 *
 	 * @return array<int, array{id: string, title: string, version: string, summary: string, install: string, installed: string, valid: bool}>
 	 *
-	 * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	#[Override]
 	public function catalogue(): array {
@@ -159,7 +159,7 @@ class PackageInstaller implements PackageInstallerInterface {
 	 *
 	 * @return array<string, mixed> What PackageValidator::validateShipped() answered.
 	 *
-	 * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	private function shippedValidation(string $id): array {
 		if (array_key_exists($id, $this->shippedValidations) === false) {
@@ -174,7 +174,7 @@ class PackageInstaller implements PackageInstallerInterface {
 	 *
 	 * @return array<int, array<string, mixed>> One outcome per package, in id order.
 	 *
-	 * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function installAutomatic(): array {
 		return $this->installEach(wanted: static fn (array $entry): bool => $entry['install'] === 'auto');
@@ -221,7 +221,7 @@ class PackageInstaller implements PackageInstallerInterface {
 	 *         written, skipped and refreshed counts and the ids of the kept rows
 	 *         when installed.
 	 *
-	 * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	#[Override]
 	public function install(string $id): array {
@@ -241,7 +241,7 @@ class PackageInstaller implements PackageInstallerInterface {
 	 *
 	 * @return array<string, mixed> As install().
 	 *
-	 * @spec openspec/changes/archive/2026-11-25-package-reinstall-applies-changed-content/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	#[Override]
 	public function installOverLocalChanges(string $id): array {

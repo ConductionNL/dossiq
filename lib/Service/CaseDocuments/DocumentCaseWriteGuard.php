@@ -106,7 +106,7 @@ class DocumentCaseWriteGuard implements DocumentCaseWriteGuardInterface {
 	 *
 	 * @return array<string, bool> The verdict per document id.
 	 *
-	 * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-the-who-can-see-this-card-shows-the-exception-and-changes-it
+	 * @spec openspec/specs/document-access-exception/spec.md#requirement-the-who-can-see-this-card-shows-the-exception-and-changes-it
 	 */
 	public function writableDocuments(IUser $user, array $documentIds): array {
 		$cases = [];
@@ -137,7 +137,7 @@ class DocumentCaseWriteGuard implements DocumentCaseWriteGuardInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The rows.
 	 *
-	 * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-the-who-can-see-this-card-shows-the-exception-and-changes-it
+	 * @spec openspec/specs/document-access-exception/spec.md#requirement-the-who-can-see-this-card-shows-the-exception-and-changes-it
 	 */
 	public function withChangeRight(IUser $user, array $documents): array {
 		$writable = $this->writableDocuments(

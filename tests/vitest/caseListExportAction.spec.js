@@ -11,7 +11,7 @@
  * reader (ADR-022). Both flags are asserted here: without either one the
  * menu does not render and nothing says why.
  *
- * @spec openspec/changes/case-list-export-via-or-export-leaf/specs/case-list-export-via-or-export-leaf/spec.md
+ * @spec openspec/specs/case-list-export-via-or-export-leaf/spec.md
  */
 
 import { buildExportUrl } from '@conduction/nextcloud-vue/src/utils/indexExportHelpers.js'

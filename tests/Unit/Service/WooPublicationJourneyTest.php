@@ -147,7 +147,7 @@ class WooPublicationJourneyTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-pages-in-resident-groups/specs/portal-contribution/spec.md#requirement-the-decision-notice-says-what-happened
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-decision-notice-says-what-happened
 	 */
 	public function testAPublishTellsTheResident(): void {
 		$this->client->method('createPublication')->willReturn(['id' => 'pub-1']);

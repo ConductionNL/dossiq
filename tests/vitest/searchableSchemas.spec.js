@@ -8,7 +8,7 @@
  * manifest page route. Read both JSON files from disk (not imported modules)
  * so the assertions cover the actual on-disk config the OR repair step reads.
  *
- * @spec openspec/changes/case-search-via-or-unified-search/specs/case-search-via-or-unified-search/spec.md
+ * @spec openspec/specs/case-search-via-or-unified-search/spec.md
  */
 
 import fs from 'fs'

@@ -29,7 +29,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/milestone-tracking/spec.md
+ * @spec openspec/specs/milestone-tracking/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -116,7 +116,7 @@ class MilestoneScheduleTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/milestone-tracking/spec.md
+	 * @spec openspec/specs/milestone-tracking/spec.md
 	 */
 	public function testAMilestoneIsOffsetFromItsPredecessor(): void {
 		$start = new DateTimeImmutable('2026-03-02');
@@ -142,7 +142,7 @@ class MilestoneScheduleTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/milestone-tracking/spec.md
+	 * @spec openspec/specs/milestone-tracking/spec.md
 	 */
 	public function testMovingThePredecessorMovesEverythingDownstream(): void {
 		$definitions = [
@@ -192,7 +192,7 @@ class MilestoneScheduleTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/milestone-tracking/spec.md
+	 * @spec openspec/specs/milestone-tracking/spec.md
 	 */
 	public function testAnItemWithNoPredecessorIsCumulativeFromTheStart(): void {
 		$dates = $this->schedule->project(
@@ -219,7 +219,7 @@ class MilestoneScheduleTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/milestone-tracking/spec.md
+	 * @spec openspec/specs/milestone-tracking/spec.md
 	 */
 	public function testABranchDoesNotPushTheTrunk(): void {
 		$dates = $this->schedule->project(
@@ -243,7 +243,7 @@ class MilestoneScheduleTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/milestone-tracking/spec.md
+	 * @spec openspec/specs/milestone-tracking/spec.md
 	 */
 	public function testTheLatestPredecessorWins(): void {
 		$dates = $this->schedule->project(
@@ -271,7 +271,7 @@ class MilestoneScheduleTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/milestone-tracking/spec.md
+	 * @spec openspec/specs/milestone-tracking/spec.md
 	 */
 	public function testDependsOnEncodedAsJsonIsRead(): void {
 		$dates = $this->schedule->project(
@@ -298,7 +298,7 @@ class MilestoneScheduleTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/milestone-tracking/spec.md
+	 * @spec openspec/specs/milestone-tracking/spec.md
 	 */
 	public function testACycleIsFoundAndNamed(): void {
 		$cycle = $this->schedule->cycle(
@@ -318,7 +318,7 @@ class MilestoneScheduleTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/milestone-tracking/spec.md
+	 * @spec openspec/specs/milestone-tracking/spec.md
 	 */
 	public function testASelfDependencyIsACycle(): void {
 		$cycle = $this->schedule->cycle([$this->definition('a', 1, 1, ['a'])]);
@@ -334,7 +334,7 @@ class MilestoneScheduleTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/milestone-tracking/spec.md
+	 * @spec openspec/specs/milestone-tracking/spec.md
 	 */
 	public function testAChainAndADiamondAreNotCycles(): void {
 		$this->assertSame(
@@ -359,7 +359,7 @@ class MilestoneScheduleTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/milestone-tracking/spec.md
+	 * @spec openspec/specs/milestone-tracking/spec.md
 	 */
 	public function testAProjectionOverACycleTerminates(): void {
 		$dates = $this->schedule->project(
@@ -381,7 +381,7 @@ class MilestoneScheduleTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/milestone-tracking/spec.md
+	 * @spec openspec/specs/milestone-tracking/spec.md
 	 */
 	public function testAMissingPredecessorFallsBackToTheCaseStart(): void {
 		$dates = $this->schedule->project(
@@ -397,7 +397,7 @@ class MilestoneScheduleTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/milestone-tracking/spec.md
+	 * @spec openspec/specs/milestone-tracking/spec.md
 	 */
 	public function testTheOwnerIsResolvedFromTheRole(): void {
 		$definition = $this->definition('decision', 1, 4);
@@ -418,7 +418,7 @@ class MilestoneScheduleTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/milestone-tracking/spec.md
+	 * @spec openspec/specs/milestone-tracking/spec.md
 	 */
 	public function testTheOwnerFollowsAChangeOfHandler(): void {
 		$definition = $this->definition('decision', 1, 4);
@@ -443,7 +443,7 @@ class MilestoneScheduleTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/milestone-tracking/spec.md
+	 * @spec openspec/specs/milestone-tracking/spec.md
 	 */
 	public function testAMilestoneWithNoRoleHasNoOwner(): void {
 		$this->assertSame(
@@ -461,7 +461,7 @@ class MilestoneScheduleTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/milestone-tracking/spec.md
+	 * @spec openspec/specs/milestone-tracking/spec.md
 	 */
 	public function testARoleNobodyHoldsLeavesItUnowned(): void {
 		$definition = $this->definition('decision', 1, 4);

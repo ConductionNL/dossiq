@@ -33,7 +33,7 @@
  * staff/internal column. The whitelist tables, the scoping map and the
  * claim-names contract (`claims.procest.{bsn, supplierRef, inspectorRef}`, the
  * forward path for verified-claim scoping) live in
- * openspec/changes/move-portals-to-portaliq/design.md.
+ * openspec/changes/archive/2026-09-09-move-portals-to-portaliq/design.md.
  *
  * Deferred create-actions (write-IDOR, portaliq#16): a citizen bezwaar
  * (needs a `tegenZaakId` client cross-reference + AWB deadline validation) and
@@ -102,7 +102,7 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 	 *
 	 * @var string
 	 *
-	 * @spec openspec/changes/archive/2026-11-29-supplier-portal-reads-its-collections/specs/supplier-portal/spec.md
+	 * @spec openspec/specs/supplier-portal/spec.md
 	 */
 	public const SUPPLIER_REPLY_ACTION = 'replyToSupplierMessage';
 

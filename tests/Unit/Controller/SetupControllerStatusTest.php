@@ -774,7 +774,7 @@ class SetupControllerStatusTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/wizard-dataset-card-load/specs/first-time-setup/spec.md
+	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	public function testTheCardPostsItsDatasetAndTheLoadRecordsTheChoice(): void {
 		$built = $this->build(
@@ -796,7 +796,7 @@ class SetupControllerStatusTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/wizard-dataset-card-load/specs/first-time-setup/spec.md
+	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	public function testAnUnknownPostedDatasetIsRefusedAndNothingLoads(): void {
 		$built = $this->build(
@@ -818,7 +818,7 @@ class SetupControllerStatusTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/wizard-dataset-card-load/specs/first-time-setup/spec.md
+	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	public function testAFailedCardLoadStoresNothing(): void {
 		$built = $this->build(
@@ -1134,7 +1134,7 @@ class SetupControllerStatusTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/package-examples/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function testLoadingTheDemoDataWritesTheExamplesOfInstalledPackages(): void {
 		$outcome = ['status' => 'installed', 'package' => 'fixture', 'version' => '1.0.0', 'message' => 'ok', 'written' => 1];
@@ -1159,7 +1159,7 @@ class SetupControllerStatusTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/package-examples/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function testAFailureWritingThePackageExamplesIsReportedBesideTheLoad(): void {
 		$built = $this->build(
@@ -1184,7 +1184,7 @@ class SetupControllerStatusTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/package-examples/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function testAFailedLoadWritesNoPackageExamples(): void {
 		$built = $this->build(

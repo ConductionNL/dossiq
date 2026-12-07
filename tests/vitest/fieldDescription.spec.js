@@ -6,7 +6,7 @@
  * words ("Keuzelijst, 6 opties", "Ja of nee, berekend"), and how it is
  * filled in (Verplicht, Optioneel, Alleen lezen).
  *
- * @spec openspec/changes/case-type-fields-columns/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 
 import { describe, expect, it, vi } from 'vitest'

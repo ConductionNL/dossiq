@@ -15,7 +15,7 @@
  * here, and the manifest column is pinned to this formatter, because a
  * formatter nothing references is a formatter nothing renders.
  *
- * @spec openspec/changes/scan-verdict-on-the-row/specs/document-zaakdossier/spec.md
+ * @spec openspec/specs/document-zaakdossier/spec.md
  */
 import { beforeAll, describe, expect, it } from 'vitest'
 import manifest from '../../src/manifest.json'

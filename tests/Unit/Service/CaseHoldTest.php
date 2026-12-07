@@ -15,7 +15,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 declare(strict_types=1);
@@ -138,7 +138,7 @@ class CaseHoldTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testACaseIsParkedUntilADate(): void {
 		$wake = $this->day(offset: '+30 days');
@@ -156,7 +156,7 @@ class CaseHoldTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAHoldDoesNotStopTheClock(): void {
 		$this->holds->hold(caseId: 'case-1', reason: 'Wacht op de aanvrager', until: $this->day(offset: '+30 days'));
@@ -176,7 +176,7 @@ class CaseHoldTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAHoldUntilYesterdayIsOver(): void {
 		$this->assertFalse(
@@ -198,7 +198,7 @@ class CaseHoldTest extends TestCase {
 	 *
 	 * @dataProvider refusals
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnImpossibleHoldIsRefused(string $reason, string $until, string $rule): void {
 		$named = '';
@@ -220,7 +220,7 @@ class CaseHoldTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnUnreadableWakeDateIsRefused(): void {
 		try {
@@ -252,7 +252,7 @@ class CaseHoldTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testReleasingACaseThatIsNotHeldIsRefused(): void {
 		$this->expectException(exception: RefusedException::class);
@@ -266,7 +266,7 @@ class CaseHoldTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testReleasingClearsTheHold(): void {
 		$this->holds->hold(caseId: 'case-1', reason: 'Wacht', until: $this->day(offset: '+30 days'));

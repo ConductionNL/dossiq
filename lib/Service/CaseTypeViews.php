@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-type-pins-are-views/specs/case-type-navigation/spec.md
+ * @spec openspec/specs/case-type-navigation/spec.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use Override;
 /**
  * The view of the case list for one case type, and its menu entry.
  *
- * @spec openspec/changes/case-type-pins-are-views/specs/case-type-navigation/spec.md
+ * @spec openspec/specs/case-type-navigation/spec.md
  */
 final class CaseTypeViews implements CaseTypeViewsInterface {
 
@@ -62,7 +62,7 @@ final class CaseTypeViews implements CaseTypeViewsInterface {
 	 *
 	 * @return string The slug.
 	 *
-	 * @spec openspec/changes/case-type-pins-are-views/specs/case-type-navigation/spec.md
+	 * @spec openspec/specs/case-type-navigation/spec.md
 	 */
 	public function slugFor(string $caseTypeId): string {
 		if ($caseTypeId === MenuCaseTypesService::DEFAULT_CASE_TYPE) {
@@ -83,7 +83,7 @@ final class CaseTypeViews implements CaseTypeViewsInterface {
 	 *
 	 * @return array<int, array{slug: string, name: string, description: string, secondary: bool, filters: array<string, mixed>, icon?: string}>
 	 *
-	 * @spec openspec/changes/case-type-pins-are-views/specs/case-type-navigation/spec.md
+	 * @spec openspec/specs/case-type-navigation/spec.md
 	 */
 	#[Override]
 	public function views(array $caseTypes): array {
@@ -182,7 +182,7 @@ final class CaseTypeViews implements CaseTypeViewsInterface {
 	 *
 	 * @return array<int, array{id: string, page: string, name: string, icon?: string}> The entries.
 	 *
-	 * @spec openspec/changes/case-type-pins-are-views/specs/case-type-navigation/spec.md
+	 * @spec openspec/specs/case-type-navigation/spec.md
 	 */
 	#[Override]
 	public function menuEntries(array $caseTypes): array {

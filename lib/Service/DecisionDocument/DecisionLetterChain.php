@@ -22,7 +22,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/beschikking-chain-on-the-case/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/beschikking-generatie/spec.md
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use OCA\Dossiq\Service\DecisionMoves;
 /**
  * Orders a case's beschikkingen and says per beschikking what holds.
  *
- * @spec openspec/changes/beschikking-chain-on-the-case/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/beschikking-generatie/spec.md
  */
 final class DecisionLetterChain {
 
@@ -84,7 +84,7 @@ final class DecisionLetterChain {
 	 *
 	 * @return array<int, array<string, string>> The rows in issue order.
 	 *
-	 * @spec openspec/changes/beschikking-chain-on-the-case/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/beschikking-generatie/spec.md
 	 */
 	public function rowsOf(array $rows): array {
 		$references = [];
@@ -125,7 +125,7 @@ final class DecisionLetterChain {
 	 *
 	 * @return int The number of earlier links; a loop in the data stops at the case's size.
 	 *
-	 * @spec openspec/changes/beschikking-chain-on-the-case/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/beschikking-generatie/spec.md
 	 */
 	private function depthOf(string $id, array $supersedes): int {
 		$depth = 0;
@@ -147,7 +147,7 @@ final class DecisionLetterChain {
 	 *
 	 * @return array<string, string> The row, with `startedOn` (its created moment) to sort by.
 	 *
-	 * @spec openspec/changes/beschikking-chain-on-the-case/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/beschikking-generatie/spec.md
 	 */
 	private function rowOf(array $row, array $references): array {
 		$reference = (string)($row['reference'] ?? '');
@@ -172,7 +172,7 @@ final class DecisionLetterChain {
 	 *
 	 * @return array<string, string> `decisionReference`, `amendmentReference` and `withdrawalReference`.
 	 *
-	 * @spec openspec/changes/beschikking-chain-on-the-case/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/beschikking-generatie/spec.md
 	 */
 	private function kindReferences(string $kind, string $reference): array {
 		$fields = ['decisionReference' => '', 'amendmentReference' => '', 'withdrawalReference' => ''];
@@ -192,7 +192,7 @@ final class DecisionLetterChain {
 	 *
 	 * @return array<string, string> `state`, `replacedBy`, `issuedOn`, `draftOf`, `draftStartedOn`.
 	 *
-	 * @spec openspec/changes/beschikking-chain-on-the-case/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/beschikking-generatie/spec.md
 	 */
 	private function stateFields(array $row, array $references): array {
 		$state = $this->stateOf(row: $row);
@@ -222,7 +222,7 @@ final class DecisionLetterChain {
 	 *
 	 * @return string One of the state constants.
 	 *
-	 * @spec openspec/changes/beschikking-chain-on-the-case/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/beschikking-generatie/spec.md
 	 */
 	private function stateOf(array $row): string {
 		if ((string)($row['supersededBy'] ?? '') !== '') {
@@ -243,7 +243,7 @@ final class DecisionLetterChain {
 	 *
 	 * @return string The date (Y-m-d), or '' when neither is known.
 	 *
-	 * @spec openspec/changes/beschikking-chain-on-the-case/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/beschikking-generatie/spec.md
 	 */
 	private function issuedOn(array $row): string {
 		$announced = (string)($row['announcementDate'] ?? '');
@@ -261,7 +261,7 @@ final class DecisionLetterChain {
 	 *
 	 * @return string The id, or ''.
 	 *
-	 * @spec openspec/changes/beschikking-chain-on-the-case/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/beschikking-generatie/spec.md
 	 */
 	private function idOf(array $row): string {
 		return (string)($row['id'] ?? ($row['@self']['id'] ?? ''));

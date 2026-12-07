@@ -27,7 +27,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md
+ * @spec openspec/specs/pipelinq-consumption/spec.md
  */
 
 declare(strict_types=1);
@@ -66,7 +66,7 @@ use Override;
  *
  * @implements IEventListener<Event>
  *
- * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md
+ * @spec openspec/specs/pipelinq-consumption/spec.md
  */
 class CaseCompletedSatisfactionListener implements IEventListener {
 
@@ -100,7 +100,7 @@ class CaseCompletedSatisfactionListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md
+	 * @spec openspec/specs/pipelinq-consumption/spec.md
 	 */
 	#[Override]
 	public function handle(Event $event): void {
@@ -125,7 +125,7 @@ class CaseCompletedSatisfactionListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md
+	 * @spec openspec/specs/pipelinq-consumption/spec.md
 	 */
 	private function handOffIfClosed(ObjectUpdatedEvent $event): void {
 		$case = $this->payload(entity: $event->getNewObject());
@@ -149,7 +149,7 @@ class CaseCompletedSatisfactionListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md
+	 * @spec openspec/specs/pipelinq-consumption/spec.md
 	 */
 	private function handOff(array $case, string $after): void {
 		$outcome = $this->pipelinq->caseCompleted(

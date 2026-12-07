@@ -80,7 +80,7 @@ interface CasePlanGoalsInterface {
 	 *
 	 * @throws RefusedException When the goal is not this case's, the state is not a closing one, or nothing was observed.
 	 *
-	 * @spec openspec/changes/case-goals/tasks.md#2.1
+	 * @spec openspec/changes/archive/2026-11-16-case-goals/tasks.md#2.1
 	 */
 	public function closeOfCase(string $caseId, string $goalId, string $state, string $observation): array;
 
@@ -93,7 +93,7 @@ interface CasePlanGoalsInterface {
 	 *
 	 * @throws RefusedException When the store cannot be read.
 	 *
-	 * @spec openspec/changes/case-goals/specs/case-goals/spec.md#requirement-a-case-can-hold-goals-that-say-what-counts-as-met
+	 * @spec openspec/specs/case-goals/spec.md#requirement-a-case-can-hold-goals-that-say-what-counts-as-met
 	 */
 	public function ofCase(string $caseId): array;
 
@@ -120,7 +120,7 @@ interface CasePlanGoalsInterface {
 	 * @throws RefusedException When the goal is not evaluable, or the write fails.
 	 *
 	 * @spec openspec/specs/dossiq-sociaal-domein-jeugdwet/spec.md#requirement-a-case-plan-holds-interventions-with-a-goal-a-provider-and-dates-req-cpn-01
-	 * @spec openspec/changes/case-goals/specs/case-goals/spec.md#requirement-a-case-can-hold-goals-that-say-what-counts-as-met
+	 * @spec openspec/specs/case-goals/spec.md#requirement-a-case-can-hold-goals-that-say-what-counts-as-met
 	 */
 	public function save(array $goal): array;
 }//end interface

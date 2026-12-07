@@ -48,7 +48,7 @@
 // Ask whether this case already exists, before it does.
 // @spec openspec/specs/friendly-case-create-form/spec.md
 // A search openregister refused, said where the term was typed.
-// @spec openspec/changes/archive/2026-11-28-case-search-declares-its-fields/specs/case-search-via-or-unified-search/spec.md
+// @spec openspec/specs/case-search-via-or-unified-search/spec.md
 // "Besluitvorming" decision-making is owned by decidesk and surfaced here as
 // an OR integration leaf (decidesk-decisions) on the case-detail sidebar.
 // @spec openspec/changes/archive/2026-09-09-consume-decidesk-besluitvorming-leaf/tasks.md
@@ -439,7 +439,7 @@ const registry = {
 		_note: 'CaseDetail Actions menu: move this case to a DIFFERENT case type, which the version move beside it cannot do. It is a modal and not a confirm gate because the MAPPING is the act: across two case types a status name means nothing, so the landing status is asked for rather than derived, and so is every property the target requires in that status and the case does not carry. The dialog derives no verdict: canRebind, the missing names and every refusal come from the server, and the group check lives in the service rather than in this button.',
 	},
 	// @spec openspec/specs/case-management/spec.md
-	// @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-contact-moment-logged-on-a-case-is-appended-to-pipelinqs-record-req-plq-02
+	// @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-contact-moment-logged-on-a-case-is-appended-to-pipelinqs-record-req-plq-02
 	// @spec openspec/specs/deelzaak-support/spec.md#requirement-sub-case-creation-from-parent-case
 	SubCaseCreateModal: {
 		kind: 'modal',
@@ -448,7 +448,7 @@ const registry = {
 		_note: "CaseDetail `case-sub-cases` list's create action. Creates the sub-case through /api/deelzaken (validate, then derive), so it inherits what case.parentCase declares; the list's own create form would save the case directly and inherit nothing. parentCase arrives as the resolved `@objectId`; the modal reads the parent and its case type itself and says why when the parent cannot take a sub-case.",
 	},
 
-	// @spec openspec/changes/enforcement-intervention-from-the-case/specs/enforcement-lhs/spec.md
+	// @spec openspec/specs/enforcement-lhs/spec.md
 	DecisionTableAdviceDialog: {
 		kind: 'modal',
 		component: DecisionTableAdviceDialog,
@@ -548,7 +548,7 @@ const registry = {
 
 
 
-	// @spec openspec/changes/archive/2026-11-25-notice-of-default-from-the-case/specs/ingebrekestelling/spec.md#requirement-a-handler-registers-a-notice-of-default-on-the-case-req-ing-case-01
+	// @spec openspec/specs/ingebrekestelling/spec.md#requirement-a-handler-registers-a-notice-of-default-on-the-case-req-ing-case-01
 	NoticeOfDefaultDialog: {
 		kind: 'modal',
 		component: NoticeOfDefaultDialog,
@@ -579,7 +579,7 @@ const registry = {
 		_note: "CaseDetail `log-contact` header action, board DqZaakContactmomenten. Replaces the open-form that saved straight to OpenRegister's object API: that path ran no dossiq service, so the moment never reached pipelinq's customer record and a refusal could not be shown. This posts to PipelinqCaseController#logContactMoment, where ContactMomentService writes the dossiq record first and appends it to pipelinq, and the answer carries pipelinq's refusal (with the indicator) back. A refusal keeps the dialog open on a summary that says both: the moment is on the case, and pipelinq did not take it. caseId arrives as the unresolved `@objectId` token, so the route answers.",
 	},
 
-	// @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-case-type-declares-which-party-kinds-it-accepts-and-dossiq-ships-no-vocabulary-of-its-own-once-pipelinq-answers-req-plq-04
+	// @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-case-type-declares-which-party-kinds-it-accepts-and-dossiq-ships-no-vocabulary-of-its-own-once-pipelinq-answers-req-plq-04
 	CaseTypePartyKindsWidget: {
 		// @custom-widget-ratchet exclude the vocabulary is pipelinq's and the write is a declaration into pipelinq's register (`dossiq:case:<type>`, patched, never replaced), which only PipelinqCaseController reaches; a declared form over a dossiq schema has nowhere to write it
 		kind: 'widget',
@@ -613,7 +613,7 @@ const registry = {
 		_note: 'One menu holding every lifecycle act on the case (REQ-LIFE-10). The acts used to sit in three places, each gated differently, so a handler found out what they could do by trying. It merges /available-transitions, /lifecycle and /acts into one list and DERIVES NOTHING: every disabled and every reason is copied from a server answer. An act the handler may not perform is SHOWN disabled with the reason, never hidden, because the reason is what tells them who to ask. THAT IS NOW THE ONLY LIFECYCLE SURFACE. This note used to end "CaseLifecycleActionDialog stays: the stages widget opens it directly for Resume", and it did not: the stages widget is the library `stages` widget, which cannot resolve a dossiq registry name, and no manifest action named that dialog either. It is retired in retire-the-dead-dialogs. Every gesture it offered, Suspend, Resume, Extend term and Reopen, is here, with the same reason prompt, an empty reason refused, and the same /lifecycle read before the post.',
 	},
 
-	// @spec openspec/changes/woo-requests-gather-documents-from-sources/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
+	// @spec openspec/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
 	GatherDocumentsDialog: {
 		kind: 'modal',
 		component: GatherDocumentsDialog,
@@ -621,7 +621,7 @@ const registry = {
 		_note: "Gather documents on a Woo request case (woo-requests-gather-documents-from-sources). Searches files and other cases through Nextcloud unified search with the handler's own access, and integriq's Microsoft 365 source through dossiq. Which provider and filters each platform source uses is the answer of GET /woo/sources, so the dialog guesses nothing. A source that cannot answer is listed with its reason, never as an empty result. Each pick is added or refused on its own; the refused ones stay on screen with the server's sentence. The header action shows on the seeded Woo request case type only (WooRequestIntake::CASE_TYPE_ID) and not on an archived case; the manifest carries no _note because $defs/action refuses one.",
 	},
 
-	// @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002
+	// @spec openspec/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002
 	DocumentAssessDialog: {
 		kind: 'modal',
 		component: DocumentAssessDialog,
@@ -629,7 +629,7 @@ const registry = {
 		_note: "Assess documents from the case page (document-assessment REQ-DAS-002), built to the Wat nog openstaat table of board DqWooReview. Generic (decision 182): the header action that opens it carries the configuration in its props, namely where the outstanding list is read, where the assessment is posted, the classifications and which of them need a ground, the schema the grounds are read from, and the names of the posted fields. The Woo request case type configures it as `document-assess`; no code names the procedure. The selection is posted once. A refusal keeps the dialog open with the server's sentence beside the document, and the list is read again, so nothing reads as saved that the server did not store. The manifest carries no _note because $defs/action refuses one.",
 	},
 
-	// @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-is-decided-from-its-assessments-in-one-dialog-req-das-003
+	// @spec openspec/specs/document-assessment/spec.md#requirement-a-case-is-decided-from-its-assessments-in-one-dialog-req-das-003
 	AssessmentDecisionDialog: {
 		kind: 'modal',
 		component: AssessmentDecisionDialog,
@@ -645,7 +645,7 @@ const registry = {
 		_note: "The search plan of a Woo request (woo-request-corpus-collection REQ-WRC-001): whose files, which systems, the period and the terms, recorded before collection. Gather documents refuses to search or add until it is recorded. Recording again changes the same plan object, so the history under the form is that object's OpenRegister audit trail. Shown on the seeded Woo request case type only; the manifest carries no _note because $defs/action refuses one.",
 	},
 
-	// @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/remedy-lodging/spec.md#requirement-a-remedy-is-lodged-from-the-case-page-req-rml-003
+	// @spec openspec/specs/remedy-lodging/spec.md#requirement-a-remedy-is-lodged-from-the-case-page-req-rml-003
 	RemedyLodgeDialog: {
 		kind: 'modal',
 		component: RemedyLodgeDialog,
@@ -763,7 +763,7 @@ const registry = {
 	// Opened by an `open-modal` action of a library widget (record-list
 	// rowActions, facts emptyActions), which resolves `@objectId` and
 	// `@object.<field>` before it dispatches and hands a list row in as `row`.
-	// @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md
+	// @spec openspec/specs/pipelinq-consumption/spec.md
 	FileContactMomentDialog: {
 		kind: 'modal',
 		component: FileContactMomentDialog,
@@ -799,7 +799,7 @@ const registry = {
 	},
 
 	// --- Record a consent on the case (social-domain-consent-and-safeguards 2.1). ---
-	// @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md
+	// @spec openspec/specs/dossiq-sociaal-domein-avg-consent/spec.md
 	ConsentRecordDialog: {
 		kind: 'modal',
 		component: ConsentRecordDialog,
@@ -905,7 +905,7 @@ const registry = {
 		propsSchema: {},
 		_note: "Ask the applicant for missing information (board DqRequestAdditionalInfo, REQ-AVR-05). Opened by the CaseDetail header action `request-information` as `type: open-modal`, offered while the case is open, not suspended and has no open aanvullingsverzoek. It posts to `POST /api/cases/{caseId}/information-request`, which sends the letter, suspends the statutory term and writes the record as one act; a refusal is shown as the server's own sentence and the form reports no success of its own. It reads the case type's pause reasons from the lifecycle answer and its `maxSuspensionDays` to bound the term; the server enforces both again.",
 	},
-	// @spec openspec/changes/case-goals/specs/case-goals/spec.md
+	// @spec openspec/specs/case-goals/spec.md
 	RowRecordActionDialog: {
 		kind: 'modal',
 		component: RowRecordActionDialog,
@@ -940,7 +940,7 @@ const registry = {
 		propsSchema: {},
 		_note: "Ask a party of the case for a file. Opened by the Files tab's `newActions` entry as `type: open-modal`, so the registry mounts it with the action's props (the folder's path and whatever the manifest declared) and nothing else; it reads the case from `caseId` or the route and fetches the parties itself. The recipients are the people linked to the case (people-on-the-case), because Nextcloud's own file request can name nobody: it asks for an address a handler has to know by heart. A party with no address is listed and disabled with the reason.",
 	},
-	// @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-the-who-can-see-this-card-shows-the-exception-and-changes-it
+	// @spec openspec/specs/document-access-exception/spec.md#requirement-the-who-can-see-this-card-shows-the-exception-and-changes-it
 	DocumentAccessExceptionDialog: {
 		kind: 'modal',
 		component: DocumentAccessExceptionDialog,
@@ -1282,7 +1282,7 @@ const registry = {
 		handler: claimCase,
 		_note: "The Queue's and Cases' claim row action. The row dispatcher knows neither `api-call` nor a token-resolving write, so a declarative claim would either do nothing or store the literal string `@me`.",
 	},
-	// @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md
+	// @spec openspec/specs/case-management/spec.md
 	markCaseRead: {
 		kind: 'handler',
 		handler: markCaseRead,
@@ -1293,7 +1293,7 @@ const registry = {
 		handler: markCaseUnread,
 		_note: "The Queue's and Cases' mark-unread row action, for the reason markCaseRead is a function.",
 	},
-	// @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md
+	// @spec openspec/specs/case-management/spec.md
 	markMessageRead: {
 		kind: 'handler',
 		handler: markMessageRead,
@@ -1311,7 +1311,7 @@ const registry = {
 		_note: "The Queue's and Cases' follow row action, which replaced the star (one-follow-control). ONE entry rather than a follow and an unfollow, because `@self.watching` rides every row so the click knows which way to go. The gesture is PUT to follow and DELETE to stop on one path, and no declarative write takes two methods.",
 	},
 	// The anonymised export of the selected cases (social-domain-consent-and-safeguards 4.1).
-	// @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md
+	// @spec openspec/specs/dossiq-sociaal-domein-avg-consent/spec.md
 	exportAnonymisedSelection: {
 		kind: 'handler',
 		handler: exportAnonymisedSelection,
@@ -1349,13 +1349,13 @@ const registry = {
 		handler: openIntegriqConnections,
 		_note: "The Integrations page's Add integration header action. A function because a header action's `navigate` keyword only pushes a route name inside this app's router, which cannot leave the app.",
 	},
-	// @spec openspec/changes/archive/2026-11-28-public-api-access-with-keys-and-certificates/specs/public-api-access/spec.md
+	// @spec openspec/specs/public-api-access/spec.md
 	openOpenRegisterConsumers: {
 		kind: 'handler',
 		handler: openOpenRegisterConsumers,
 		_note: "The Integrations page's Manage API keys header action: OpenRegister's Consumers screen is where keys are issued, dossiq offers no second place. A function for the same reason as openIntegriqConnections.",
 	},
-	// @spec openspec/changes/archive/2026-11-25-notice-of-default-from-the-case/specs/ingebrekestelling/spec.md#requirement-a-definitive-penalty-is-prepared-for-payout-from-its-notice-req-ing-case-02
+	// @spec openspec/specs/ingebrekestelling/spec.md#requirement-a-definitive-penalty-is-prepared-for-payout-from-its-notice-req-ing-case-02
 	prepareNoticePayout: {
 		kind: 'handler',
 		handler: prepareNoticePayout,

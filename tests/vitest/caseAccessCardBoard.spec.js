@@ -10,8 +10,8 @@
  * case, read from OpenRegister's grants list ("Team Woo en informatie · via
  * het zaaktype", "Juridische zaken · gedeeld door Pieter Jansen").
  *
- * @spec openspec/changes/people-tab-access-card/specs/case-page/spec.md#requirement-the-simple-people-tab-lists-the-cases-access-links
- * @spec openspec/changes/archive/2026-12-04-case-access-card-lists-team-and-group-grants/specs/case-page/spec.md#requirement-the-toegang-card-lists-the-teams-and-groups-that-can-open-the-case
+ * @spec openspec/specs/case-page/spec.md#requirement-the-simple-people-tab-lists-the-cases-access-links
+ * @spec openspec/specs/case-page/spec.md#requirement-the-toegang-card-lists-the-teams-and-groups-that-can-open-the-case
  */
 
 import fs from 'fs'

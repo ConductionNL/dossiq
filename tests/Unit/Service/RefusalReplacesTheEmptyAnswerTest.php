@@ -22,7 +22,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/refusals-carry-a-status/specs/quality-gates/spec.md
+ * @spec openspec/specs/quality-gates/spec.md
  */
 
 declare(strict_types=1);
@@ -130,7 +130,7 @@ class RefusalReplacesTheEmptyAnswerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/refusals-carry-a-status/specs/quality-gates/spec.md
+	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function testAnUnreadableMandateSchemeRefusesInsteadOfAnsweringEmpty(): void {
 		$verifier = new MandaatVerifier(
@@ -160,7 +160,7 @@ class RefusalReplacesTheEmptyAnswerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/refusals-carry-a-status/specs/quality-gates/spec.md
+	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function testAReadableMandateSchemeStillAnswers(): void {
 		$verifier = new MandaatVerifier(
@@ -176,7 +176,7 @@ class RefusalReplacesTheEmptyAnswerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/refusals-carry-a-status/specs/quality-gates/spec.md
+	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function testAnUnreadableMandateRegisterRefusesInsteadOfAnsweringEmpty(): void {
 		$check = new MandaatCheckService(
@@ -203,7 +203,7 @@ class RefusalReplacesTheEmptyAnswerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/refusals-carry-a-status/specs/quality-gates/spec.md
+	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function testAReadableMandateRegisterStillAnswers(): void {
 		$check = new MandaatCheckService(
@@ -329,7 +329,7 @@ class RefusalReplacesTheEmptyAnswerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/refusals-carry-a-status/specs/quality-gates/spec.md
+	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function testAnUnreadableRoleRegisterRefusesInsteadOfAnsweringEmpty(): void {
 		try {
@@ -357,7 +357,7 @@ class RefusalReplacesTheEmptyAnswerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/refusals-carry-a-status/specs/quality-gates/spec.md
+	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function testAReadableRoleRegisterStillResolves(): void {
 		self::assertSame(
@@ -395,7 +395,7 @@ class RefusalReplacesTheEmptyAnswerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/refusals-carry-a-status/specs/quality-gates/spec.md
+	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function testAnUnreadableMandateMatrixRefusesInsteadOfAnsweringNull(): void {
 		try {
@@ -420,7 +420,7 @@ class RefusalReplacesTheEmptyAnswerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/refusals-carry-a-status/specs/quality-gates/spec.md
+	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function testATenantWithNoMatrixStillAnswersNull(): void {
 		self::assertNull(actual: $this->tenantAuth(throws: false)->loadActiveMatrix(tenantId: 'tenant-1'));

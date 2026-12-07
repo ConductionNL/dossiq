@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md#requirement-dossiq-fills-the-platforms-dutch-template-gaps-req-urs-07
+ * @spec openspec/specs/case-management/spec.md#requirement-dossiq-fills-the-platforms-dutch-template-gaps-req-urs-07
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -39,7 +39,7 @@ use Psr\Log\NullLogger;
 /**
  * The gap-filling step: idempotent, and never an overwrite.
  *
- * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md#requirement-dossiq-fills-the-platforms-dutch-template-gaps-req-urs-07
+ * @spec openspec/specs/case-management/spec.md#requirement-dossiq-fills-the-platforms-dutch-template-gaps-req-urs-07
  */
 class DeclareNotificationTemplatesTest extends TestCase {
 
@@ -121,7 +121,7 @@ class DeclareNotificationTemplatesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md#requirement-dossiq-fills-the-platforms-dutch-template-gaps-req-urs-07
+	 * @spec openspec/specs/case-management/spec.md#requirement-dossiq-fills-the-platforms-dutch-template-gaps-req-urs-07
 	 */
 	public function testAGapIsFilledWithDutch(): void {
 		$registry = $this->registry(gaps: ['object_created']);
@@ -139,7 +139,7 @@ class DeclareNotificationTemplatesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md#requirement-dossiq-fills-the-platforms-dutch-template-gaps-req-urs-07
+	 * @spec openspec/specs/case-management/spec.md#requirement-dossiq-fills-the-platforms-dutch-template-gaps-req-urs-07
 	 */
 	public function testATemplateThatAlreadyHasTextIsNeverTouched(): void {
 		// `object_updated` is NOT in the gap list, so it already carries text:
@@ -159,7 +159,7 @@ class DeclareNotificationTemplatesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md#requirement-dossiq-fills-the-platforms-dutch-template-gaps-req-urs-07
+	 * @spec openspec/specs/case-management/spec.md#requirement-dossiq-fills-the-platforms-dutch-template-gaps-req-urs-07
 	 */
 	public function testTheSecondRunWritesNothing(): void {
 		$registry = $this->registry(gaps: ['object_created', 'object_transitioned']);
@@ -184,7 +184,7 @@ class DeclareNotificationTemplatesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md#requirement-dossiq-fills-the-platforms-dutch-template-gaps-req-urs-07
+	 * @spec openspec/specs/case-management/spec.md#requirement-dossiq-fills-the-platforms-dutch-template-gaps-req-urs-07
 	 */
 	public function testAGapDossiqCannotAnswerIsLeftAlone(): void {
 		$registry = $this->registry(gaps: ['credential_relink_needed']);
@@ -207,7 +207,7 @@ class DeclareNotificationTemplatesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md#requirement-dossiq-fills-the-platforms-dutch-template-gaps-req-urs-07
+	 * @spec openspec/specs/case-management/spec.md#requirement-dossiq-fills-the-platforms-dutch-template-gaps-req-urs-07
 	 */
 	public function testAnAbsentRegistryDoesNotThrow(): void {
 		$output = $this->createMock(originalClassName: IOutput::class);
@@ -223,7 +223,7 @@ class DeclareNotificationTemplatesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md#requirement-dossiq-fills-the-platforms-dutch-template-gaps-req-urs-07
+	 * @spec openspec/specs/case-management/spec.md#requirement-dossiq-fills-the-platforms-dutch-template-gaps-req-urs-07
 	 */
 	public function testEveryOfferedEventCarriesBothASubjectAndABody(): void {
 		$this->assertNotSame(expected: [], actual: PlatformEventTemplates::DUTCH);

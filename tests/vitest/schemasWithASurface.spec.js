@@ -18,7 +18,7 @@
  * rather than a fallback, a page naming a schema the register does not declare
  * renders an empty list, and a credential in a column renders perfectly.
  *
- * @spec openspec/changes/no-schema-without-a-surface/specs/quality-gates/spec.md
+ * @spec openspec/specs/quality-gates/spec.md
  */
 
 import fs from 'fs'

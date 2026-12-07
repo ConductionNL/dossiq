@@ -225,7 +225,7 @@ class CaseDestructionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-recycle-window/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testOnlyTheDeclaredRoleDestroys(): void {
 		$this->groupManager->method('isAdmin')->willReturn(false);
@@ -247,7 +247,7 @@ class CaseDestructionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-recycle-window/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testTheDeclaredRoleDestroys(): void {
 		$this->groupManager->method('isAdmin')->willReturn(false);
@@ -267,7 +267,7 @@ class CaseDestructionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-recycle-window/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnUndeclaredRoleRefuses(): void {
 		$this->caseTypes = $this->createMock(originalClassName: CaseTypeResolver::class);
@@ -286,7 +286,7 @@ class CaseDestructionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-recycle-window/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testALiveCaseCannotBeDestroyed(): void {
 		$this->recycle = $this->createMock(originalClassName: CaseRecycleService::class);
@@ -305,7 +305,7 @@ class CaseDestructionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-recycle-window/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnOpenWindowRefusesUntilItIsWaived(): void {
 		$this->recycle = $this->createMock(originalClassName: CaseRecycleService::class);
@@ -331,7 +331,7 @@ class CaseDestructionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-recycle-window/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testDisagreeingClocksRefuseTheDestruction(): void {
 		$this->clocks = $this->createMock(originalClassName: RetentionClocks::class);
@@ -354,7 +354,7 @@ class CaseDestructionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-recycle-window/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testThePreviewDestroysNothing(): void {
 		$this->groupManager->method('isAdmin')->willReturn(true);
@@ -374,7 +374,7 @@ class CaseDestructionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-recycle-window/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnUndeclaredScopeIsAValidAnswer(): void {
 		$this->groupManager->method('isAdmin')->willReturn(true);
@@ -392,7 +392,7 @@ class CaseDestructionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-recycle-window/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testTheRecordNamesWhoDecided(): void {
 		$this->groupManager->method('isAdmin')->willReturn(true);
@@ -416,7 +416,7 @@ class CaseDestructionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-recycle-window/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testWithoutARecorderTheAuditTrailKeepsTheDestruction(): void {
 		$this->groupManager->method('isAdmin')->willReturn(true);
@@ -437,7 +437,7 @@ class CaseDestructionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-recycle-window/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testTheCaseTypeDeclaresItsRecoveryWindow(): void {
 		$this->caseTypes = $this->createMock(originalClassName: CaseTypeResolver::class);

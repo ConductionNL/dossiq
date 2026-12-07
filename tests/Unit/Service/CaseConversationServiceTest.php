@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/live-conversation-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use Psr\Log\NullLogger;
 /**
  * A live conversation runs from any case, and the case records it.
  *
- * @spec openspec/changes/live-conversation-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 class CaseConversationServiceTest extends TestCase {
 
@@ -102,7 +102,7 @@ class CaseConversationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/live-conversation-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAConversationStartsFromAnOrdinaryCase(): void {
 		$this->broker->method('isAvailable')->willReturn(true);
@@ -126,7 +126,7 @@ class CaseConversationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/live-conversation-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testNoTalkMeansNoAffordanceAndAStatedReason(): void {
 		$this->broker->method('isAvailable')->willReturn(false);
@@ -149,7 +149,7 @@ class CaseConversationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/live-conversation-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testTheCaseRecordsWhoWasHeardAndForHowLong(): void {
 		$this->broker->method('isAvailable')->willReturn(true);
@@ -178,7 +178,7 @@ class CaseConversationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/live-conversation-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnUnreadableCaseIsRefused(): void {
 		$this->broker->method('isAvailable')->willReturn(true);
@@ -195,7 +195,7 @@ class CaseConversationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/live-conversation-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testTheSubjectNamesTheRoom(): void {
 		$this->broker->method('isAvailable')->willReturn(true);
@@ -217,7 +217,7 @@ class CaseConversationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/live-conversation-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testARoomTalkRefusesIsARefusalNotAnAbsence(): void {
 		$this->broker->method('isAvailable')->willReturn(true);
@@ -243,7 +243,7 @@ class CaseConversationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/live-conversation-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnUnknownRoomIsNamedAsTheRoomAndNotAsTheCase(): void {
 		$result = $this->service->recordConversationEnd(

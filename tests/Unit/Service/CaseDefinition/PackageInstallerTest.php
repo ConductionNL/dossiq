@@ -12,7 +12,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 
 declare(strict_types=1);
@@ -885,7 +885,7 @@ class PackageInstallerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/package-upgrade-refreshes-untouched-rows/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function testANewerVersionRefreshesRowsNobodyEdited(): void {
 		$this->installer()->install(id: 'fixture-case-type');
@@ -907,7 +907,7 @@ class PackageInstallerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/package-upgrade-refreshes-untouched-rows/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function testAnInstallOverLocalChangesAdoptsARowTheLedgerDoesNotKnow(): void {
 		$this->installer()->install(id: 'fixture-case-type');
@@ -934,7 +934,7 @@ class PackageInstallerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/package-upgrade-refreshes-untouched-rows/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function testANewerVersionKeepsARowEditedHereAndNamesIt(): void {
 		$this->installer()->install(id: 'fixture-case-type');
@@ -1202,7 +1202,7 @@ class PackageInstallerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/repair-updates-installed-packages/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function testAReloadUpdatesAnInstalledOnRequestPackageAndKeepsAnEdit(): void {
 		$onRequest = static function (string $dir): void {
@@ -1817,7 +1817,7 @@ class PackageInstallerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/package-examples/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function testExampleRowsInstallWhenTheInstanceOptedIntoExampleData(): void {
 		$this->appConfigValues[DemoDataService::DECIDED_KEY] = DemoDataService::DECIDED_INSTALLED;
@@ -1842,7 +1842,7 @@ class PackageInstallerTest extends TestCase {
 	 *
 	 * @dataProvider decisionsThatAreNotAnOptIn
 	 *
-	 * @spec openspec/changes/package-examples/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function testExampleRowsAreSkippedWithoutTheOptIn(?string $decided): void {
 		if ($decided !== null) {
@@ -1892,7 +1892,7 @@ class PackageInstallerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/package-upgrade-refreshes-untouched-rows/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function testANewerVersionRefreshesARowTheStoreFilledIn(): void {
 		$this->register->fills['caseType'] = ['handlingModel' => null, 'tags' => []];
@@ -1912,7 +1912,7 @@ class PackageInstallerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/package-upgrade-refreshes-untouched-rows/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function testALedgerStampedWithTheShippedRowStillRefreshesAnUntouchedRow(): void {
 		$this->register->fills['caseType'] = ['handlingModel' => null, 'tags' => []];
@@ -1932,7 +1932,7 @@ class PackageInstallerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/package-upgrade-refreshes-untouched-rows/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function testARefreshKeepsWhatThisInstanceAddedAndNeverAnEdit(): void {
 		$this->register->fills['caseType'] = ['handlingModel' => null];
@@ -1971,7 +1971,7 @@ class PackageInstallerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-25-package-reinstall-applies-changed-content/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function testTheSameVersionWithChangedContentRefreshesUntouchedRows(): void {
 		$this->installer()->install(id: 'fixture-case-type');
@@ -1997,7 +1997,7 @@ class PackageInstallerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-25-package-reinstall-applies-changed-content/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function testARecordWithoutADigestInstallsOnceMore(): void {
 		$this->installer()->install(id: 'fixture-case-type');
@@ -2019,7 +2019,7 @@ class PackageInstallerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-25-package-reinstall-applies-changed-content/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function testOverLocalChangesTakesThePackagesKeysAndKeepsTheRest(): void {
 		$this->installer()->install(id: 'fixture-case-type');
@@ -2070,7 +2070,7 @@ class PackageInstallerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/package-examples/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function testTheExamplesOfAnInstalledPackageAreWrittenOnceExampleDataIsChosen(): void {
 		$root = $this->withAnExample();
@@ -2095,7 +2095,7 @@ class PackageInstallerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/package-examples/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function testWritingTheExamplesAgainAddsNothing(): void {
 		$root = $this->withAnExample();
@@ -2116,7 +2116,7 @@ class PackageInstallerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/package-examples/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function testWithoutTheOptInNoExampleRowIsWrittenLater(): void {
 		$root = $this->withAnExample();
@@ -2136,7 +2136,7 @@ class PackageInstallerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/package-examples/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function testAPackageThatIsNotInstalledGetsNoExamples(): void {
 		$this->appConfigValues[DemoDataService::DECIDED_KEY] = DemoDataService::DECIDED_INSTALLED;
@@ -2152,7 +2152,7 @@ class PackageInstallerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/package-examples/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function testAPackageInstalledAsOtherContentIsLeftToItsNextInstall(): void {
 		$this->installer()->install(id: 'fixture-case-type');
@@ -2170,7 +2170,7 @@ class PackageInstallerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/package-examples/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function testExamplesOfAnUnknownPackageAreRefused(): void {
 		$outcome = $this->examples()->forPackage(id: 'no-such-package');

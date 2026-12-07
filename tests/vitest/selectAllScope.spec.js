@@ -15,7 +15,7 @@
  * tests/components/CnSelectionScope.spec.js); dossiq owns which rows a scope
  * hands the job and the case wording.
  *
- * @spec openspec/changes/bulk-actions-report-progress/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import { describe, expect, it } from 'vitest'
@@ -134,7 +134,7 @@ describe('readListFilters', () => {
 	// search". `BulkSelectionResolver::resolveQuery()` passes the stored query
 	// into `ObjectService::searchObjects()`, so `_search` resolves there
 	// exactly as it does on the list.
-	// @spec openspec/changes/archive/2026-11-28-case-search-declares-its-fields/specs/case-search-via-or-unified-search/spec.md
+	// @spec openspec/specs/case-search-via-or-unified-search/spec.md
 	it('keeps the search term, which narrows the result', () => {
 		expect(
 			readListFilters({

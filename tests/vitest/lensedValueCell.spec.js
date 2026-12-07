@@ -10,7 +10,7 @@
  * that the marker arrives on screen as a sentence rather than as a blank or
  * as `[object Object]`, which is what every other default does with it.
  *
- * @spec openspec/changes/case-objects-hinge-on-the-object/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import { mount } from '@vue/test-utils'

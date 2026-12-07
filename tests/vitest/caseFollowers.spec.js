@@ -26,7 +26,7 @@
  * look up. `NotificationAnnotationValidator` refuses anything but boolean true,
  * so `"yes"` is how a rule quietly addresses nobody.
  *
- * @spec openspec/changes/case-followers/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  * @spec openspec/specs/case-management/spec.md#requirement-the-case-page-shows-one-follow-control-req-cm-40a
  */
 
