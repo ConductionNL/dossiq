@@ -4,7 +4,11 @@
 
 - [x] 1.1 A `DecidiqMandates` adapter (container lookup under FleetAppId, cents to euro at the seam, fail closed without decidiq) for `check`, `heldBy`, `holdersOf` and `record`, with unit tests on a fake decidiq.
 - [x] 1.2 `DelegatedAuthorityGuard` records each authorised use through `record()`; the case's mandate audit trail reads `AuthorityUseLog::usesOf(caseId)`. (The guard's confirmed verdict carries its use; `MandateUseRecorder` records it when `CaseMoveLedger::record` writes the committed move's status record, so a guard evaluated only to offer a transition records nothing. The trail reads the local rows and then decidiq's, each decidiq row marked `source: decidiq`.)
-- [ ] 1.3 `DecisionDocument/MandaatVerifier` asks `check()` with the beschikking's amount; the `mandaat-regeling` level walk goes.
+- [x] 1.3 `DecisionDocument/MandaatVerifier` asks `check()` with the beschikking's amount; the `mandaat-regeling` level walk goes.
+  (Act keys decided 7 Dec 2026, option (c): the case type declares `decisionActs`, one act per kind of decision; an
+  undeclared kind refuses 409 without asking decidiq. `feeAmount` is euro, sent as cents through `DecidiqMandates::check`.
+  `mandateGranted` records decidiq's allocation as `mandateSchemeId` and the act as `mandateLevel`. An unreachable
+  register or unreadable case type refuses 503; an act decidiq does not authorise stays `mandaat_insufficient` 403.)
 - [ ] 1.4 `CaseType/RoleMandateCeilings` and the applicable-mandates read use `heldBy()`.
 - [ ] 1.5 Escalation opens an OpenRegister user task with `holdersOf()` as candidates (design.md section 3).
 

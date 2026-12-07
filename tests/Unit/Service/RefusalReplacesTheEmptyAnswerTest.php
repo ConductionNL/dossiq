@@ -30,7 +30,6 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Exception\RefusedException;
-use OCA\Dossiq\Service\DecisionDocument\MandaatVerifier;
 use OCA\Dossiq\Service\MandaatCheckService;
 use OCA\Dossiq\Service\RoleResolverService;
 use OCA\Dossiq\Service\Routing\AreaRouting;
@@ -52,7 +51,6 @@ use RuntimeException;
 /**
  * A store that could not be read is a refusal, not an empty result.
  *
- * @covers \OCA\Dossiq\Service\DecisionDocument\MandaatVerifier
  * @covers \OCA\Dossiq\Service\MandaatCheckService
  * @uses \OCA\Dossiq\Service\Mandate\MandateConditions
  * @uses \OCA\Dossiq\Service\Mandate\MandateRows
@@ -124,52 +122,6 @@ class RefusalReplacesTheEmptyAnswerTest extends TestCase {
 
 		return $settings;
 	}//end settings()
-
-	/**
-	 * An unreadable mandate scheme refuses, and says which rule could not run.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/quality-gates/spec.md
-	 */
-	public function testAnUnreadableMandateSchemeRefusesInsteadOfAnsweringEmpty(): void {
-		$verifier = new MandaatVerifier(
-			settingsService: $this->settings(throws: true),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-		);
-
-		try {
-			$verifier->resolveMandaatRegeling(caseType: 'wmo');
-			self::fail(
-				message: 'resolveMandaatRegeling answered instead of refusing. An empty regeling reaches '
-				. 'the approver as "insufficient mandaat", which names the person for a register '
-				. 'that could not be read.'
-			);
-		} catch (RefusedException $e) {
-			self::assertSame(expected: 'mandaat-regeling-unreadable', actual: $e->getRule());
-			self::assertSame(expected: 503, actual: $e->getStatus());
-			self::assertStringContainsString(needle: 'could not be read', haystack: $e->getSentence());
-		}
-	}//end testAnUnreadableMandateSchemeRefusesInsteadOfAnsweringEmpty()
-
-	/**
-	 * A mandate scheme that reads answers an array, and refuses nothing.
-	 *
-	 * The pair: without it, a method that threw unconditionally would pass the
-	 * test above.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/quality-gates/spec.md
-	 */
-	public function testAReadableMandateSchemeStillAnswers(): void {
-		$verifier = new MandaatVerifier(
-			settingsService: $this->settings(throws: false),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-		);
-
-		self::assertSame(expected: [], actual: $verifier->resolveMandaatRegeling(caseType: 'wmo'));
-	}//end testAReadableMandateSchemeStillAnswers()
 
 	/**
 	 * An unreadable mandate register refuses rather than reporting "niet bevoegd".

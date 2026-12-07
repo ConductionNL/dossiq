@@ -1,10 +1,11 @@
 <?php
 
 /**
- * Unit tests for MandaatVerifier: a mandate group covers a decision when its
- * level, case types, decision types and amount ceiling all fit; the scheme is
- * found by case type; and an approver's level is the first covering group
- * their id starts with.
+ * Unit tests for MandaatVerifier: a beschikking approval asks decidiq's check
+ * for the act its case type declares for that kind of decision, with the levy
+ * in cents; an undeclared act, an unreadable case type and an unreachable
+ * register refuse, and an act decidiq does not authorise is an insufficient
+ * mandate.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -15,8 +16,10 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\DecisionDocument;
 
 use OCA\Dossiq\Exception\RefusedException;
+use OCA\Dossiq\Kernel\Contracts\CaseTypeResolverInterface;
 use OCA\Dossiq\Service\DecisionDocument\MandaatVerifier;
-use OCA\Dossiq\Service\SettingsService;
+use OCA\Dossiq\Service\Mandate\DecidiqMandates;
+use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -26,117 +29,130 @@ use RuntimeException;
  * @covers \OCA\Dossiq\Service\DecisionDocument\MandaatVerifier
  *
  * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class MandaatVerifierTest extends TestCase {
 
-	private SettingsService&MockObject $settings;
+	private DecidiqMandates&MockObject $mandates;
 
-	private LoggerInterface&MockObject $logger;
+	private CaseStatusStore&MockObject $cases;
+
+	private CaseTypeResolverInterface&MockObject $caseTypes;
 
 	protected function setUp(): void {
 		parent::setUp();
-		$this->settings = $this->createMock(SettingsService::class);
-		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->mandates  = $this->createMock(DecidiqMandates::class);
+		$this->cases     = $this->createMock(CaseStatusStore::class);
+		$this->caseTypes = $this->createMock(CaseTypeResolverInterface::class);
+		$this->cases->method('loadCase')->willReturnCallback(
+			static fn (string $id): ?array => ($id === 'case-1' ? ['caseType' => 'ct-1'] : null)
+		);
 	}//end setUp()
 
 	private function verifier(): MandaatVerifier {
-		return new MandaatVerifier($this->settings, $this->logger);
+		return new MandaatVerifier($this->mandates, $this->cases, $this->caseTypes, $this->createMock(LoggerInterface::class));
 	}//end verifier()
+
+	/**
+	 * @param array<string, mixed> $acts The case type's decisionActs.
+	 */
+	private function caseTypeDeclares(array $acts): void {
+		$this->caseTypes->method('effectiveCaseType')->with('ct-1')->willReturn(['title' => 'Vergunning', 'decisionActs' => $acts]);
+	}//end caseTypeDeclares()
 
 	/**
 	 * @return array<string, mixed>
 	 */
-	private function regeling(): array {
-		return [
-			'mandateGroups' => [
-				['level' => 'medewerker', 'caseTypes' => ['vergunning'], 'decisionTypes' => ['toekenning'], 'to_amount' => 1000],
-				['level' => 'teamleider', 'caseTypes' => [], 'decisionTypes' => [], 'to_amount' => '25000'],
-				['level' => 'directeur'],
-			],
-		];
-	}//end regeling()
+	private function decision(array $extra = []): array {
+		return $extra + ['caseId' => 'case-1', 'decisionType' => 'toekenning', 'feeAmount' => 12.34];
+	}//end decision()
 
-	public function testAGroupCoversADecisionWithinItsScopeAndCeiling(): void {
-		$verifier = $this->verifier();
+	public function testAnAuthorisedApprovalCarriesTheActAndAllocation(): void {
+		$this->caseTypeDeclares(['toekenning' => 'vergunning-toekennen', 'rejection' => 'vergunning-weigeren']);
+		$this->mandates->expects($this->once())->method('check')
+			->with('jan', 'vergunning-toekennen', 1234)
+			->willReturn(['authorised' => true, 'allocation' => 'deleg-7', 'reason' => '']);
 
-		$this->assertTrue($verifier->verifyMandaat($this->regeling(), 'medewerker', 1000.0, 'toekenning', 'vergunning'));
-		$this->assertFalse($verifier->verifyMandaat($this->regeling(), 'medewerker', 1000.01, 'toekenning', 'vergunning'));
-		$this->assertFalse($verifier->verifyMandaat($this->regeling(), 'medewerker', 10.0, 'afwijzing', 'vergunning'));
-		$this->assertFalse($verifier->verifyMandaat($this->regeling(), 'medewerker', 10.0, 'toekenning', 'subsidie'));
-	}//end testAGroupCoversADecisionWithinItsScopeAndCeiling()
-
-	public function testEmptyScopesCoverEverythingAndNoCeilingMeansNoLimit(): void {
-		$verifier = $this->verifier();
-
-		$this->assertTrue($verifier->verifyMandaat($this->regeling(), 'teamleider', 25000.0, 'afwijzing', 'subsidie'));
-		$this->assertFalse($verifier->verifyMandaat($this->regeling(), 'teamleider', 25000.5, 'afwijzing', 'subsidie'));
-		$this->assertTrue($verifier->verifyMandaat($this->regeling(), 'directeur', 9999999.0, 'afwijzing', 'subsidie'));
-		$this->assertFalse($verifier->verifyMandaat($this->regeling(), 'wethouder', 1.0, 'afwijzing', 'subsidie'));
-		$this->assertFalse($verifier->verifyMandaat([], 'directeur', 1.0, 'afwijzing', 'subsidie'));
-	}//end testEmptyScopesCoverEverythingAndNoCeilingMeansNoLimit()
-
-	public function testTheApproversLevelIsTheFirstCoveringGroupTheirIdStartsWith(): void {
-		$verifier = $this->verifier();
-		$decision = ['feeAmount' => '5000', 'decisionType' => 'toekenning', 'caseType' => 'vergunning'];
-
-		$this->assertSame('teamleider', $verifier->resolveNiveauForUser($this->regeling(), $decision, 'teamleider-zuid'));
-		$this->assertNull($verifier->resolveNiveauForUser($this->regeling(), $decision, 'medewerker-1'));
-		$this->assertSame('medewerker', $verifier->resolveNiveauForUser($this->regeling(), ['feeAmount' => 500] + $decision, 'medewerker-1'));
-		$this->assertNull($verifier->resolveNiveauForUser(['mandateGroups' => [['level' => '']]], $decision, 'anyone'));
-	}//end testTheApproversLevelIsTheFirstCoveringGroupTheirIdStartsWith()
-
-	/**
-	 * Wire a store answering the given schemes.
-	 *
-	 * @param list<mixed>|null $rows The schemes, or null to throw.
-	 */
-	private function store(?array $rows): void {
-		$this->settings->method('getObjectService')->willReturn(
-			new class($rows) {
-				public function __construct(private ?array $rows) {
-				}
-
-				public function searchObjectsBySlug(string $register, string $schema, array $filters): array {
-					if ($this->rows === null) {
-						throw new RuntimeException('index down');
-					}
-
-					return $this->rows;
-				}
-			}
+		$this->assertSame(
+			['act' => 'vergunning-toekennen', 'allocation' => 'deleg-7'],
+			$this->verifier()->grantFor($this->decision(), 'jan')
 		);
-		$this->settings->method('getConfigValue')->willReturnCallback(static fn (string $key): string => ['register' => 'dossiq', 'mandaat_regeling_schema' => 'mandaat'][$key] ?? '');
-	}//end store()
+	}//end testAnAuthorisedApprovalCarriesTheActAndAllocation()
 
-	public function testTheSchemeIsTheFirstNamingTheCaseType(): void {
-		$subsidie = ['title' => 'Subsidie', 'mandateGroups' => [['caseTypes' => ['subsidie']]]];
-		$vergunning = ['title' => 'Vergunning', 'mandateGroups' => [['caseTypes' => ['bezwaar']], ['caseTypes' => ['vergunning']]]];
-		$this->store([$subsidie, 'junk', $vergunning]);
+	public function testADecisionWithoutALevyAsksWithoutAnAmount(): void {
+		$this->caseTypeDeclares(['rejection' => 'vergunning-weigeren']);
+		$this->mandates->expects($this->once())->method('check')
+			->with('jan', 'vergunning-weigeren', null)
+			->willReturn(['authorised' => true, 'allocation' => 'deleg-8', 'reason' => '']);
 
-		$this->assertSame($vergunning, $this->verifier()->resolveMandaatRegeling('vergunning'));
-		$this->assertSame([], $this->verifier()->resolveMandaatRegeling('melding'));
-		$this->assertSame($subsidie, $this->verifier()->resolveMandaatRegeling(''));
-	}//end testTheSchemeIsTheFirstNamingTheCaseType()
+		$grant = $this->verifier()->grantFor($this->decision(['decisionType' => 'rejection', 'feeAmount' => null]), 'jan');
+		$this->assertSame('vergunning-weigeren', $grant['act']);
+	}//end testADecisionWithoutALevyAsksWithoutAnAmount()
 
-	public function testAnUnconfiguredStoreHasNoScheme(): void {
-		$this->settings->method('getObjectService')->willReturn(null);
+	public function testAnActDecidiqDoesNotAuthoriseIsAnInsufficientMandate(): void {
+		$this->caseTypeDeclares(['toekenning' => 'vergunning-toekennen']);
+		$this->mandates->method('check')->willReturn(['authorised' => false, 'allocation' => '', 'reason' => 'over-ceiling']);
 
-		$this->assertSame([], $this->verifier()->resolveMandaatRegeling('vergunning'));
-	}//end testAnUnconfiguredStoreHasNoScheme()
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('mandaat_insufficient');
+		$this->verifier()->grantFor($this->decision(), 'jan');
+	}//end testAnActDecidiqDoesNotAuthoriseIsAnInsufficientMandate()
 
-	public function testAnUnreadableSchemeIsRefusedAsIndeterminateNotAsNoMandate(): void {
-		$this->store(null);
-		$this->logger->expects($this->once())->method('error')->with('BeschikkingService: resolveMandaatRegeling failed', ['exception' => 'index down']);
+	public function testAnUnreachableRegisterRefusesAsUndetermined(): void {
+		$this->caseTypeDeclares(['toekenning' => 'vergunning-toekennen']);
+		$this->mandates->method('check')->willReturn(null);
 
 		try {
-			$this->verifier()->resolveMandaatRegeling('vergunning');
-			$this->fail('Expected a RefusedException.');
+			$this->verifier()->grantFor($this->decision(), 'jan');
+			$this->fail('An unreachable register answered.');
 		} catch (RefusedException $e) {
-			$this->assertSame('mandaat-regeling-unreadable', $e->getRule());
+			$this->assertSame('mandate-register-unreadable', $e->getRule());
 			$this->assertSame(RefusedException::STATUS_INDETERMINATE, $e->getStatus());
-			$this->assertSame('The mandate scheme could not be read, so this approval cannot be checked right now.', $e->getSentence());
 		}
-	}//end testAnUnreadableSchemeIsRefusedAsIndeterminateNotAsNoMandate()
+	}//end testAnUnreachableRegisterRefusesAsUndetermined()
+
+	/**
+	 * @return array<string, array{0: array<string, mixed>, 1: array<string, mixed>}>
+	 */
+	public static function undeclared(): array {
+		return [
+			'kind not in the map'    => [['rejection' => 'vergunning-weigeren'], []],
+			'empty act'              => [['toekenning' => '  '], []],
+			'act is not a string'    => [['toekenning' => ['x']], []],
+			'decision names no kind' => [['toekenning' => 'vergunning-toekennen'], ['decisionType' => '']],
+			'case without case type' => [['toekenning' => 'vergunning-toekennen'], ['caseId' => 'case-2']],
+			'decision without case'  => [['toekenning' => 'vergunning-toekennen'], ['caseId' => '']],
+		];
+	}//end undeclared()
+
+	/**
+	 * @dataProvider undeclared
+	 *
+	 * @param array<string, mixed> $acts  The case type's decisionActs.
+	 * @param array<string, mixed> $extra Overrides on the beschikking.
+	 */
+	public function testAnUndeclaredActRefusesWithoutAskingDecidiq(array $acts, array $extra): void {
+		$this->caseTypeDeclares($acts);
+		$this->mandates->expects($this->never())->method('check');
+
+		try {
+			$this->verifier()->grantFor($this->decision($extra), 'jan');
+			$this->fail('An undeclared act was checked.');
+		} catch (RefusedException $e) {
+			$this->assertSame('mandate-act-undeclared', $e->getRule());
+			$this->assertSame(RefusedException::STATUS_REFUSED, $e->getStatus());
+		}
+	}//end testAnUndeclaredActRefusesWithoutAskingDecidiq()
+
+	public function testAnUnreadableCaseTypeRefusesAsUndetermined(): void {
+		$this->caseTypes->method('effectiveCaseType')->willThrowException(new RuntimeException('index down'));
+		$this->mandates->expects($this->never())->method('check');
+
+		try {
+			$this->verifier()->grantFor($this->decision(), 'jan');
+			$this->fail('An unreadable case type answered.');
+		} catch (RefusedException $e) {
+			$this->assertSame('mandate-act-unreadable', $e->getRule());
+			$this->assertSame(RefusedException::STATUS_INDETERMINATE, $e->getStatus());
+		}
+	}//end testAnUnreadableCaseTypeRefusesAsUndetermined()
 }//end class

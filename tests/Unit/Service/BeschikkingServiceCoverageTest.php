@@ -163,27 +163,6 @@ class BeschikkingServiceCoverageTest extends TestCase {
 	}//end testAnApprovalTheLifecycleRefusesIsAnInvalidTransition()
 
 	/**
-	 * Verifying a mandate hands every argument to the verifier and returns its answer.
-	 *
-	 * @return void
-	 */
-	public function testVerifyMandaatDelegatesToTheVerifier(): void {
-		$regeling = ['levels' => ['teamleider' => 1000]];
-		$this->mandates->expects($this->exactly(2))->method('verifyMandaat')
-			->with(
-				regeling: $regeling,
-				level: 'teamleider',
-				amount: 500.0,
-				decisionType: 'toekenning',
-				caseType: 'subsidie',
-			)
-			->willReturnOnConsecutiveCalls(true, false);
-
-		$this->assertTrue($this->service->verifyMandaat(regeling: $regeling, level: 'teamleider', amount: 500.0, decisionType: 'toekenning', caseType: 'subsidie'));
-		$this->assertFalse($this->service->verifyMandaat(regeling: $regeling, level: 'teamleider', amount: 500.0, decisionType: 'toekenning', caseType: 'subsidie'));
-	}//end testVerifyMandaatDelegatesToTheVerifier()
-
-	/**
 	 * A second successor whose successor carries no number names the successor's id.
 	 *
 	 * @return void
