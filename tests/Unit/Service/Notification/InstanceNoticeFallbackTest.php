@@ -33,6 +33,7 @@ use Psr\Log\NullLogger;
  *
  * @covers \OCA\Dossiq\Service\Notification\InstanceNoticeFallback
  * @uses \OCA\Dossiq\Service\Support\ReferenceId
+ * @uses \OCA\Dossiq\Service\CaseType\CaseTypeHandling
  */
 class InstanceNoticeFallbackTest extends TestCase {
 
@@ -46,14 +47,15 @@ class InstanceNoticeFallbackTest extends TestCase {
 	/**
 	 * A fallback over a case type with these notification moments.
 	 *
-	 * @param mixed $declared The case type's notificationMoments.
-	 * @param bool  $sent     What the send answers.
+	 * @param mixed                $declared The case type's notificationMoments.
+	 * @param bool                 $sent     What the send answers.
+	 * @param array<string, mixed> $extra    More case type fields.
 	 *
 	 * @return InstanceNoticeFallback
 	 */
-	private function fallback(mixed $declared, bool $sent = true): InstanceNoticeFallback {
+	private function fallback(mixed $declared, bool $sent = true, array $extra = []): InstanceNoticeFallback {
 		$caseTypes = $this->createMock(CaseTypeResolverInterface::class);
-		$caseTypes->method('effectiveCaseType')->willReturn(['id' => 'ct-1', 'notificationMoments' => $declared]);
+		$caseTypes->method('effectiveCaseType')->willReturn(['id' => 'ct-1', 'notificationMoments' => $declared] + $extra);
 		$messages = $this->createMock(ApplicantMessage::class);
 		$messages->method('declares')->willReturnCallback(
 			static function (array $caseType, string $moment): bool {
@@ -135,6 +137,20 @@ class InstanceNoticeFallbackTest extends TestCase {
 		$this->assertFalse($this->fallback(declared: [['moment' => 'status-changed']])->send(case: ['id' => 'case-1'], moment: 'status-changed', occurrence: 'st-2'));
 		$this->assertSame([], $this->sends);
 	}//end testNoMailWhereNoneWentBefore()
+
+	/**
+	 * A case type whose automaticMessages list leaves the instance text out sends nothing; one that names it sends.
+	 *
+	 * @return void
+	 */
+	public function testAnExplicitAutomaticMessagesListDecides(): void {
+		$without = ['handling' => ['automaticMessages' => ['ontvangstbevestiging']]];
+		$with = ['handling' => ['automaticMessages' => ['ontvangstbevestiging', 'status-changed']]];
+
+		$this->assertFalse($this->fallback(declared: [['moment' => 'status-changed']], extra: $without)->send(case: self::case(), moment: 'status-changed', occurrence: 'st-2'));
+		$this->assertSame([], $this->sends);
+		$this->assertTrue($this->fallback(declared: [['moment' => 'status-changed']], extra: $with)->send(case: self::case(), moment: 'status-changed', occurrence: 'st-2'));
+	}//end testAnExplicitAutomaticMessagesListDecides()
 
 	/**
 	 * A send that did not go out (no address) is not counted.

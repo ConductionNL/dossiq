@@ -12,8 +12,9 @@
  *
  * 🔑 NO MAIL WHERE NONE WENT BEFORE (DECISION 2026-12-07T04:26:23Z, option (a)).
  * A moment the case type did not declare, or declared and switched off, sends
- * nothing; a case type with its own template keeps it, because this class is
- * only asked when there is none.
+ * nothing; so does one whose `automaticMessages` list leaves the text out. A
+ * case type with its own template keeps it, because this class is only asked
+ * when there is none.
  *
  * @category Service
  * @package  OCA\Dossiq\Service\Notification
@@ -37,6 +38,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Notification;
 
 use OCA\Dossiq\Kernel\Contracts\CaseTypeResolverInterface;
+use OCA\Dossiq\Service\CaseType\CaseTypeHandling;
 use OCA\Dossiq\Service\Support\ReferenceId;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use Psr\Log\LoggerInterface;
@@ -94,7 +96,11 @@ class InstanceNoticeFallback {
 		}
 
 		$caseType = $this->caseTypeOf(caseTypeId: $caseTypeId);
-		if ($this->messages->declares(caseType: $caseType, moment: $mapped['declared']) === false) {
+		if ($this->messages->declares(caseType: $caseType, moment: $mapped['declared']) === false
+			|| (new CaseTypeHandling())->sends(caseType: $caseType, message: $mapped['template']) === false
+		) {
+			// Not declared, switched off, or left out of an explicit
+			// `automaticMessages` list: nothing goes out.
 			return false;
 		}
 

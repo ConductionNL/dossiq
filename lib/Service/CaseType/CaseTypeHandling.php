@@ -97,6 +97,8 @@ final class CaseTypeHandling implements CaseTypeHandlingInterface {
 		'hersteltermijn-reminder',
 		'doorzending',
 		'niet-ontvankelijk',
+		'status-changed',
+		'decision-made',
 	];
 
 	/**
