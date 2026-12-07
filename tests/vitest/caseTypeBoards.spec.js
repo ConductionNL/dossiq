@@ -174,14 +174,17 @@ describe('the choice list beside Fields (DqCaseTypeFields, nextcloud-vue side-ca
 		expect(fieldsEditor.content.rowSelection).toBe(true)
 	})
 
-	it('follows the selected field that has a choice list, beside the Fields tab', () => {
+	it('follows the selected field that has a choice list or a concept scheme, beside the Fields tab', () => {
 		expect(card.tabs).toEqual(['fields'])
 		expect(card.title).toBe('Pick list: {name|fieldTitle}')
 		expect(card.follows).toEqual({
 			widget: 'case-type-fields-editor',
 			register: 'dossiq',
 			schema: 'propertyDefinition',
-			when: { field: 'enumValues', op: 'notEmpty' },
+			when: [
+				{ field: 'enumValues', op: 'notEmpty' },
+				{ field: 'conceptScheme', op: 'notEmpty' },
+			],
 		})
 	})
 
