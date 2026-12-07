@@ -125,7 +125,7 @@ test.describe('A case is never deleted, held or not, and it is still there after
 		await expectStoreRefuses(heldId, 'a case with a running term must be refused by the store')
 	})
 
-	// @e2e case-management::a-free-case-is-deleted
+	// @e2e case-management::a-free-case-is-not-deleted-either
 	//
 	// The case the old requirement called free: closed, past its disposal date,
 	// no sub-cases, no hold, no term. It leaves the register only through an

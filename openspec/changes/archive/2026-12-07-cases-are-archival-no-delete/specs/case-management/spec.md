@@ -1,6 +1,6 @@
 # case-management Delta: cases-are-archival-no-delete
 
-**Status**: draft
+**Status**: archived 2026-12-07
 
 ## ADDED Requirements
 
@@ -77,35 +77,6 @@ NOT offer a delete.
 - **WHEN** they are read
 - **THEN** no page SHALL read `/api/cases/deleted` and no menu entry SHALL lead to one
 
-## MODIFIED Requirements
-
-### Requirement: Restoring and destroying are separate, recorded acts (REQ-CRW-02)
-
-A case soft-deleted before cases became archival MAY still be restored by
-API, and restoring SHALL record who restored it and when. Destroying such a
-case SHALL be a second act, SHALL record who decided, SHALL be permitted only
-to the role the case type declares, and SHALL also destroy the process data
-behind the case. No new case enters this state.
-
-#### Scenario: a case is got back
-
-- **GIVEN** a case soft-deleted before cases became archival
-- **WHEN** a handler restores it through the API
-- **THEN** the case SHALL be live again
-- **AND** the restore SHALL record who and when
-
-#### Scenario: only the declared role destroys
-
-- **GIVEN** a case type declaring a destroying role
-- **WHEN** a handler without that role tries to destroy a soft-deleted case
-- **THEN** the act SHALL be refused
-
-#### Scenario: nothing survives a destruction
-
-- **GIVEN** a destroyed case
-- **WHEN** its task history and notes are searched for
-- **THEN** none SHALL remain
-
 ## REMOVED Requirements
 
 ### Requirement: A held case cannot be deleted, and you are told why (REQ-CM-35)
@@ -129,3 +100,16 @@ A case leaves the register only through an archival destruction list.
 cases page is removed.
 
 **Migration**: none; no new case can be deleted.
+
+### Requirement: Restoring and destroying are separate, recorded acts (REQ-CRW-02)
+
+**Reason**: no instance holds a soft-deleted case any more (measured 7 Dec 2026
+on the demo host: 0 of 94 cases), so the restore, the destruction preview and
+the destroy of a soft-deleted case have nothing left to act on. Task 4.1
+removes `CaseRecycleController` with its four routes, the deleted lens among
+them.
+
+**Migration**: none; `/api/cases/deleted`, `/api/case/{caseId}/restore`,
+`/api/case/{caseId}/destruction-preview` and `/api/case/{caseId}/destroy`
+answer 404. A case leaves the register only through an archival destruction
+list.
