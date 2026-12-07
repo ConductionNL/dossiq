@@ -89,7 +89,7 @@ class RecordValues {
 	 * @return array{propertyDefinition?: string, name: string, value: string}
 	 *
 	 * @spec openspec/specs/case-record-import/spec.md#requirement-a-declaration-reads-nested-typed-source-values-and-answers-the-case-types-fields-req-cri-005
-	 * @spec openspec/changes/complaint-patterns-read-complaint-cases/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-12-07-complaint-patterns-read-complaint-cases/tasks.md#task-2.1
 	 */
 	public function answer(array $property, mixed $value): array {
 		$text = (string)json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);

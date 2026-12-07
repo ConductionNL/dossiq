@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/complaint-patterns-read-complaint-cases/specs/complaint-management/spec.md#requirement-the-complaint-patterns-sit-on-the-process-analysis-page
+ * @spec openspec/changes/archive/2026-12-07-complaint-patterns-read-complaint-cases/specs/complaint-management/spec.md#requirement-the-complaint-patterns-sit-on-the-process-analysis-page
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ namespace OCA\Dossiq\Service\Complaint;
 /**
  * Reads complaint cases as the rows the complaint patterns count.
  *
- * @spec openspec/changes/complaint-patterns-read-complaint-cases/specs/complaint-management/spec.md#requirement-the-complaint-patterns-sit-on-the-process-analysis-page
+ * @spec openspec/changes/archive/2026-12-07-complaint-patterns-read-complaint-cases/specs/complaint-management/spec.md#requirement-the-complaint-patterns-sit-on-the-process-analysis-page
  */
 class ComplaintCaseRows {
 	/**
@@ -66,7 +66,7 @@ class ComplaintCaseRows {
 	 * @return list<array<string, mixed>> One row per case: id, receiptDate, category, involvedDepartment,
 	 *                                    receiptChannel, afhandelDeadline.
 	 *
-	 * @spec openspec/changes/complaint-patterns-read-complaint-cases/specs/complaint-management/spec.md#requirement-the-complaint-patterns-sit-on-the-process-analysis-page
+	 * @spec openspec/changes/archive/2026-12-07-complaint-patterns-read-complaint-cases/specs/complaint-management/spec.md#requirement-the-complaint-patterns-sit-on-the-process-analysis-page
 	 */
 	public function complaints(array $cases): array {
 		$rows = [];
@@ -95,7 +95,7 @@ class ComplaintCaseRows {
 	 *
 	 * @return array<string, array{closureDate: string, opinion: string}> Keyed by case id.
 	 *
-	 * @spec openspec/changes/complaint-patterns-read-complaint-cases/specs/complaint-management/spec.md#requirement-the-complaint-patterns-sit-on-the-process-analysis-page
+	 * @spec openspec/changes/archive/2026-12-07-complaint-patterns-read-complaint-cases/specs/complaint-management/spec.md#requirement-the-complaint-patterns-sit-on-the-process-analysis-page
 	 */
 	public function dispositions(array $cases, array $findings): array {
 		$verdicts = $this->latestVerdicts(findings: $findings);
