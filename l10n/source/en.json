@@ -449,6 +449,10 @@
             "{count} open case",
             "{count} open cases"
         ],
+        "_{count} sub-case_::_{count} sub-cases_": [
+            "{count} sub-case",
+            "{count} sub-cases"
+        ],
         "_{count} time_::_{count} times_": [
             "{count} time",
             "{count} times"
@@ -496,6 +500,14 @@
         "_{n} day_::_{n} days_": [
             "{n} day",
             "{n} days"
+        ],
+        "_{n} skip_::_{n} skips_": [
+            "{n} skip",
+            "{n} skips"
+        ],
+        "_{n} update_::_{n} updates_": [
+            "{n} update",
+            "{n} updates"
         ],
         "_{n} week_::_{n} weeks_": [
             "{n} week",
@@ -14368,6 +14380,7 @@
         "{count} staff": "{count} staff",
         "{count} steps": "{count} steps",
         "{count} still open": "{count} still open",
+        "{count} sub-case": "{count} sub-case",
         "{count} sub-cases": "{count} sub-cases",
         "{count} task": "{count} task",
         "{count} tasks": "{count} tasks",
@@ -14498,10 +14511,12 @@
         "{n} payments": "{n} payments",
         "{n} running and renewable contracts": "{n} running and renewable contracts",
         "{n} skip": "{n} skip",
+        "{n} skips": "{n} skips",
         "{n} steps": "{n} steps",
         "{n} tenderers, signed": "{n} tenderers, signed",
         "{n} tenders, announced on TED": "{n} tenders, announced on TED",
         "{n} update": "{n} update",
+        "{n} updates": "{n} updates",
         "{n} via customer contact": "{n} via customer contact",
         "{n} week": "{n} week",
         "{n} weeks": "{n} weeks",

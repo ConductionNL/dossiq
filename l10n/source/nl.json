@@ -449,6 +449,10 @@
             "{count} open zaak",
             "{count} open zaken"
         ],
+        "_{count} sub-case_::_{count} sub-cases_": [
+            "{count} deelzaak",
+            "{count} deelzaken"
+        ],
         "_{count} time_::_{count} times_": [
             "{count} keer",
             "{count} keer"
@@ -496,6 +500,14 @@
         "_{n} day_::_{n} days_": [
             "{n} dag",
             "{n} dagen"
+        ],
+        "_{n} skip_::_{n} skips_": [
+            "{n} overgeslagen",
+            "{n} overgeslagen"
+        ],
+        "_{n} update_::_{n} updates_": [
+            "{n} bijgewerkt",
+            "{n} bijgewerkt"
         ],
         "_{n} week_::_{n} weeks_": [
             "{n} week",
@@ -14368,6 +14380,7 @@
         "{count} staff": "{count} medewerkers",
         "{count} steps": "{count} stappen",
         "{count} still open": "nog {count} open",
+        "{count} sub-case": "{count} deelzaak",
         "{count} sub-cases": "{count} deelzaken",
         "{count} task": "{count} taak",
         "{count} tasks": "{count} taken",
@@ -14498,10 +14511,12 @@
         "{n} payments": "{n} betalingen",
         "{n} running and renewable contracts": "{n} lopende en te verlengen contracten",
         "{n} skip": "{n} overgeslagen",
+        "{n} skips": "{n} overgeslagen",
         "{n} steps": "{n} stappen",
         "{n} tenderers, signed": "{n} inschrijvers, ondertekend",
         "{n} tenders, announced on TED": "{n} aanbestedingen, aangekondigd op TED",
         "{n} update": "{n} bijgewerkt",
+        "{n} updates": "{n} bijgewerkt",
         "{n} via customer contact": "{n} via klantcontact",
         "{n} week": "{n} week",
         "{n} weeks": "{n} weken",
