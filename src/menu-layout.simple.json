@@ -12308,6 +12308,8 @@
 								"dir": "asc"
 							},
 							"limit": 50,
+							"_rowTitleNote": "Board DqCaseTypeStatuses draws a role type's name in bold text and its generic role as a plain word, not a link and a pill; the row still opens RoleTypeDetail.",
+							"rowTitle": "strong",
 							"columns": [
 								{
 									"key": "name",
@@ -12319,7 +12321,19 @@
 								},
 								{
 									"key": "genericRole",
-									"label": "Generic role"
+									"label": "Generic role",
+									"widget": "label",
+									"enumLabels": {
+										"initiator": "Initiator",
+										"co_initiator": "Co-initiator",
+										"handler": "Handler",
+										"advisor": "Advisor",
+										"decision_maker": "Decision maker",
+										"coordinator": "Coordinator",
+										"stakeholder": "Stakeholder",
+										"contact": "Contact",
+										"gemachtigde": "Authorised representative"
+									}
 								}
 							],
 							"emptyText": "This case type has no roles yet",
