@@ -27,6 +27,7 @@ use OCA\Dossiq\Service\Consultation\ConsultationAccess;
 use OCA\Dossiq\Service\Consultation\ConsultationAccessGuard;
 use OCA\Dossiq\Service\ConsultationService;
 use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
+use OCA\OpenRegister\Exception\HookStoppedException;
 use OCP\AppFramework\Http;
 use OCP\IGroupManager;
 use OCP\IRequest;
@@ -284,6 +285,25 @@ final class ConsultationControllerActionsTest extends TestCase {
 		$this->signIn(null);
 		self::assertSame(Http::STATUS_UNAUTHORIZED, $this->controller()->submitResponse(id: 'c-1')->getStatus());
 	}//end testSubmitResponse()
+
+	/**
+	 * A write the stored lifecycle refuses answers 409, not a server error.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/consultation-management/spec.md
+	 */
+	public function testALifecycleRefusalIsAConflict(): void {
+		$this->signIn('bert');
+		$this->body = (string)json_encode(['advice' => 'positive']);
+		$this->consultationService->method('submitResponse')->willThrowException(
+			new HookStoppedException('No transition allows moving "status" from "open" to "advice_uitgebracht"', ['error' => 'lifecycle'])
+		);
+
+		$refused = $this->controller()->submitResponse(id: 'c-1');
+		self::assertSame(Http::STATUS_CONFLICT, $refused->getStatus());
+		self::assertSame(['error' => 'No transition allows moving "status" from "open" to "advice_uitgebracht"'], $refused->getData());
+	}//end testALifecycleRefusalIsAConflict()
 
 	/**
 	 * A request body cannot claim the answer came in through the case link (advice-onto-task 4.5).
