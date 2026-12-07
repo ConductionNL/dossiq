@@ -47,8 +47,8 @@ Lane order, waits and file coordination: hydra `openspec/changes/procedures-are-
   - Open (5 Dec 2026): hydra R5 moves wait on `dossiq-decisions-to-decidiq` (lane dossiq-3).
   - Re-measured 7 Dec 2026 (app lane dossiq-p1, development): the wait is gone. `dossiq-decisions-to-decidiq` has one
     open task left, the `decisionTable` schema retirement, which waits on a drain and touches none of these classes.
-    So T08 is unstarted code, not blocked. Of inventory.md's C03 rows, 4 are gone (`DecisionDocumentAdapterRegistrar`,
-    `SigningAdapterInterface`, `MockSigningAdapter`, and signing as a whole, now filinq's) and 17 are left:
+    So T08 is unstarted code, not blocked. Of inventory.md's 21 C03 rows, 3 are gone (`DecisionDocumentAdapterRegistrar`,
+    `SigningAdapterInterface`, `MockSigningAdapter`: signing is filinq's now, T05) and 18 are left:
     `BeschikkingController`, `BezwaarDecisionController`, `ObjectionDecisionListener`, `BeschikkingGenerationService`,
     `BeschikkingService`, `BesluitMaterialisationService`, `BezwaarDecisionDelegationService`,
     `DisclosureDecisionService`, `Grant/GrantDecisionService`, `Objection/DecisionService`,
