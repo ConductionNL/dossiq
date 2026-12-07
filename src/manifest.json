@@ -16549,7 +16549,7 @@
 					},
 					{
 						"key": "openCases",
-						"label": "Open cases",
+						"label": "Ongoing cases",
 						"width": "132px",
 						"sortable": false,
 						"aggregate": {
@@ -18552,7 +18552,7 @@
 						{
 							"id": "side-open-case",
 							"type": "record-list",
-							"title": "Open cases",
+							"title": "Ongoing cases",
 							"content": {
 								"register": "dossiq",
 								"schema": "case",
