@@ -20,6 +20,7 @@ OC.L10N.register(
         "_%n day_::_%n days_": ["%n day","%n days"],
         "_%n document to review in the batch \"%s\"._::_%n documents to review in the batch \"%s\"._": ["%n document to review in the batch \"%s\".","%n documents to review in the batch \"%s\"."],
         "_%n draft_::_%n drafts_": ["%n draft","%n drafts"],
+        "_%n field mapped_::_%n fields mapped_": ["%n field mapped","%n fields mapped"],
         "_%n inspection_::_%n inspections_": ["%n inspection","%n inspections"],
         "_%n inspector_::_%n inspectors_": ["%n inspector","%n inspectors"],
         "_%n item_::_%n items_": ["%n item","%n items"],

@@ -63,4 +63,16 @@ interface CaseTypePhaseCardsInterface {
 	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function reusableStepsFor(string $caseTypeId): ?array;
+
+	/**
+	 * The forms of other apps that open a case of this type, each with a line and its state.
+	 *
+	 * @param string $caseTypeId The case type id.
+	 *
+	 * @return array{items: array<int, array{id: string, title: string, summary: string, fits: bool, problem: string}>, total: int}|null
+	 *         The forms, or null when the case type cannot be found.
+	 *
+	 * @spec openspec/changes/case-type-bound-forms/specs/case-types/spec.md
+	 */
+	public function boundFormsFor(string $caseTypeId): ?array;
 }//end interface

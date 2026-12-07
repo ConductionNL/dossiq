@@ -34,7 +34,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\CaseType;
 
-use OCA\Dossiq\Kernel\Contracts\CaseTypeHandlingInterface;
+use OCA\Dossiq\Kernel\Contracts\BoundFormsCheckInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseTypePhaseCardsInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseTypeResolverInterface;
 use OCA\Dossiq\Kernel\Contracts\ReusableProcessStepServiceInterface;
@@ -65,7 +65,7 @@ class CaseTypePhaseCards implements CaseTypePhaseCardsInterface {
 	 * Constructor.
 	 *
 	 * @param CaseTypeResolverInterface           $resolver The effective case type, the parent's fields where it is silent.
-	 * @param CaseTypeHandlingInterface           $handling The one reader of the handling switches.
+	 * @param BoundFormsCheckInterface            $forms    The forms of other apps that open a case of a type.
 	 * @param ReusableProcessStepServiceInterface $steps    The shared process steps.
 	 * @param IL10N                               $l10n     The reader's language.
 	 *
@@ -73,7 +73,7 @@ class CaseTypePhaseCards implements CaseTypePhaseCardsInterface {
 	 */
 	public function __construct(
 		private readonly CaseTypeResolverInterface $resolver,
-		private readonly CaseTypeHandlingInterface $handling,
+		private readonly BoundFormsCheckInterface $forms,
 		private readonly ReusableProcessStepServiceInterface $steps,
 		private readonly IL10N $l10n,
 	) {
@@ -102,7 +102,8 @@ class CaseTypePhaseCards implements CaseTypePhaseCardsInterface {
 			return null;
 		}
 
-		return $this->handling->block(caseType: $caseType);
+		// CaseTypeHandling holds no state; it is the one reader, not a collaborator.
+		return (new CaseTypeHandling())->block(caseType: $caseType);
 	}//end handlingFor()
 
 	/**
@@ -142,6 +143,61 @@ class CaseTypePhaseCards implements CaseTypePhaseCardsInterface {
 
 		return ['items' => $items, 'total' => count($items)];
 	}//end reusableStepsFor()
+
+	/**
+	 * The forms of other apps that open a case of this type, each with a line and its state.
+	 *
+	 * @param string $caseTypeId The case type id.
+	 *
+	 * @return array{items: array<int, array{id: string, title: string, summary: string, fits: bool, problem: string}>, total: int}|null
+	 *         The forms, or null when the case type cannot be found.
+	 *
+	 * @spec openspec/changes/case-type-bound-forms/specs/case-types/spec.md
+	 */
+	#[Override]
+	public function boundFormsFor(string $caseTypeId): ?array {
+		$caseType = $this->resolver->effectiveCaseType(caseTypeId: $caseTypeId);
+		if ($caseType === []) {
+			return null;
+		}
+
+		$items = array_map(fn (array $form): array => $this->formRow(form: $form), $this->forms->boundForms(caseType: $caseType));
+
+		return ['items' => $items, 'total' => count($items)];
+	}//end boundFormsFor()
+
+	/**
+	 * One bound form as a list row: its app and what is wrong first, or how many fields it maps.
+	 *
+	 * @param array{id: string, app: string, title: string, mappedFields: int, findings: array<int, array<string, mixed>>} $form The form.
+	 *
+	 * @return array{id: string, title: string, summary: string, fits: bool, problem: string} The row.
+	 */
+	private function formRow(array $form): array {
+		$row = [
+			'id'      => $form['id'],
+			'title'   => $form['title'],
+			'summary' => $form['app'].' · '.$this->l10n->n('%n field mapped', '%n fields mapped', $form['mappedFields']),
+			'fits'    => true,
+			'problem' => '',
+		];
+
+		$finding = ($form['findings'][0] ?? null);
+		if (is_array($finding) === false) {
+			return $row;
+		}
+
+		$about = trim((string) ($finding['message'] ?? ''));
+		if ($about === '') {
+			$about = trim((string) ($finding['property'] ?? '').' '.(string) ($finding['code'] ?? ''));
+		}
+
+		$row['summary'] = $form['app'].' · '.$about;
+		$row['fits']    = false;
+		$row['problem'] = (string) ($finding['code'] ?? '');
+
+		return $row;
+	}//end formRow()
 
 	/**
 	 * The line under a step's name: reusable, its lead time and who uses it.

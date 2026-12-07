@@ -148,17 +148,69 @@ class BoundFormsCheck implements BoundFormsCheckInterface {
 	 * @return array{refused: bool, schema: string, affected: list<array<string, mixed>>} The assessment.
 	 */
 	private function assessmentFor(object $schema, array $caseType): array {
-		$eventClass = self::DEPENDENTS_EVENT;
-		$event = new $eventClass(schema: $schema);
-		$this->dispatcher->dispatchTyped($event);
-
 		$assessment = ['refused' => false, 'schema' => '', 'affected' => []];
 		if (is_callable([$schema, 'getSlug']) === true) {
 			$assessment['schema'] = (string)$schema->getSlug();
 		}
 
-		return array_merge($assessment, $this->judgedForms(forms: $event->getForms(), caseType: $caseType));
+		return array_merge($assessment, $this->judgedForms(forms: $this->dependentsOf(schema: $schema), caseType: $caseType));
 	}//end assessmentFor()
+
+	/**
+	 * The published forms of every app that submit into the case schema, as their owners announce them.
+	 *
+	 * @param object $schema The case schema.
+	 *
+	 * @return iterable<object> OpenRegister's `FormDependent`s.
+	 */
+	private function dependentsOf(object $schema): iterable {
+		$eventClass = self::DEPENDENTS_EVENT;
+		$event = new $eventClass(schema: $schema);
+		$this->dispatcher->dispatchTyped($event);
+
+		return $event->getForms();
+	}//end dependentsOf()
+
+	/**
+	 * Every form of another app that opens a case of this type, judged or not.
+	 *
+	 * The case type page lists them all, the ones whose mapping fits as well as
+	 * the broken ones, so an administrator sees what a change would touch before
+	 * publishing it. A draft case type is listed too: the forms are bound to
+	 * the type, not to its version.
+	 *
+	 * @param array<string, mixed> $caseType The case type.
+	 *
+	 * @return array<int, array{id: string, app: string, title: string, mappedFields: int, findings: array<int, array<string, mixed>>}>
+	 *         The forms, without the form objects.
+	 *
+	 * @spec openspec/changes/case-type-bound-forms/specs/case-types/spec.md
+	 */
+	#[Override]
+	public function boundForms(array $caseType): array {
+		$schema = $this->check->caseSchema();
+		if ($schema === null || class_exists(self::DEPENDENTS_EVENT) === false) {
+			return [];
+		}
+
+		$names = $this->namesOf(caseType: $caseType);
+		$rows  = [];
+		foreach ($this->dependentsOf(schema: $schema) as $form) {
+			if ($this->isBoundElsewhere(form: $form, names: $names) === false) {
+				continue;
+			}
+
+			$rows[] = [
+				'id'           => (string) $form->id,
+				'app'          => (string) $form->app,
+				'title'        => (string) $form->title,
+				'mappedFields' => count(array_filter((array) ($form->mapping['fields'] ?? []), 'is_array')),
+				'findings'     => $this->check->findingsOfMapping(caseType: $caseType, mapping: $form->mapping, audience: $form->audience),
+			];
+		}
+
+		return $rows;
+	}//end boundForms()
 
 	/**
 	 * Every judged form, and whether any of them refuses the save.
