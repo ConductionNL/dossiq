@@ -257,8 +257,6 @@ class CaseFieldRoleProjectorWriteTest extends TestCase {
 		$declaration = new FieldRoleRuleDeclaration();
 
 		return new CaseFieldRoleProjector(
-			store: $store,
-			declaration: $declaration,
 			ledger: new FieldRoleLedger(declaration: $declaration),
 			records: new FieldRoleLedgerStore(appConfig: $appConfig, store: $store, declaration: $declaration),
 			slugs: $slugs,

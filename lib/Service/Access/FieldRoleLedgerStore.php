@@ -83,15 +83,15 @@ class FieldRoleLedgerStore {
 	 * @spec openspec/specs/security-hardening/spec.md
 	 */
 	public function recorded(): ?array {
-		$raw = $this->appConfig->getValueString(app: AppIdentity::APP_ID, key: self::CONFIG_KEY, default: '');
-		if ($raw === '') {
-			return null;
-		}
+		// Nothing recorded decodes to null, and so does a record that does not
+		// decode: both are rebuilt, never read as "nothing projected", which
+		// would leave every grant they named on the schema.
+		$decoded = json_decode(
+			$this->appConfig->getValueString(app: AppIdentity::APP_ID, key: self::CONFIG_KEY, default: ''),
+			true
+		);
 
-		$decoded = json_decode($raw, true);
 		if (is_array($decoded) === false) {
-			// An unreadable record is rebuilt, never read as "nothing projected":
-			// that reading would leave every grant it named on the schema.
 			return null;
 		}
 
@@ -117,6 +117,19 @@ class FieldRoleLedgerStore {
 			value: (string)json_encode((object)$ledger)
 		);
 	}//end record()
+
+	/**
+	 * What one case type declares now, in OpenRegister's shape.
+	 *
+	 * @param string $caseTypeId The case type UUID.
+	 *
+	 * @return array<string, mixed> The blocks, by field.
+	 *
+	 * @spec openspec/specs/security-hardening/spec.md
+	 */
+	public function declaredBy(string $caseTypeId): array {
+		return $this->declaration->propertyAuthorization(caseType: $this->store->readCaseType(caseTypeId: $caseTypeId));
+	}//end declaredBy()
 
 	/**
 	 * The ledger every published case type implies, read from the case types themselves.

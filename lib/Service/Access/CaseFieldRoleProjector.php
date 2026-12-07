@@ -65,7 +65,6 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Access;
 
 use OCA\Dossiq\Kernel\Contracts\CaseFieldRoleProjectorInterface;
-use OCA\Dossiq\Service\CaseTypeStore;
 use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
 use OCA\Dossiq\Service\Settings\SchemaSlugResolver;
 use OCA\Dossiq\Service\Support\ReadsLooseValues;
@@ -118,18 +117,14 @@ class CaseFieldRoleProjector implements CaseFieldRoleProjectorInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param CaseTypeStore          $store       Reads the case type row.
-	 * @param FieldRoleRuleDeclaration $declaration Turns one case type's rules into OpenRegister's shape.
 	 * @param FieldRoleLedger        $ledger      Merges the record onto the properties.
-	 * @param FieldRoleLedgerStore   $records     Keeps the record.
+	 * @param FieldRoleLedgerStore   $records     Keeps the record and reads what a case type declares.
 	 * @param SchemaSlugResolver     $slugs       Resolves the case schema inside our own register.
 	 * @param RegisterFragmentMerger $fragments   Folds the register fragments onto the base JSON.
 	 * @param ContainerInterface     $container   The DI container, for OpenRegister's SchemaMapper.
 	 * @param LoggerInterface        $logger      The logger.
 	 */
 	public function __construct(
-		private readonly CaseTypeStore $store,
-		private readonly FieldRoleRuleDeclaration $declaration,
 		private readonly FieldRoleLedger $ledger,
 		private readonly FieldRoleLedgerStore $records,
 		private readonly SchemaSlugResolver $slugs,
@@ -158,9 +153,7 @@ class CaseFieldRoleProjector implements CaseFieldRoleProjectorInterface {
 			return false;
 		}
 
-		$own = $this->declaration->propertyAuthorization(
-			caseType: $this->store->readCaseType(caseTypeId: $caseTypeId)
-		);
+		$own = $this->records->declaredBy(caseTypeId: $caseTypeId);
 
 		return $this->write(caseTypeId: $caseTypeId, own: $own);
 	}//end publish()
@@ -331,12 +324,10 @@ class CaseFieldRoleProjector implements CaseFieldRoleProjectorInterface {
 		$configuration = $this->arrayOf(value: $schema->getConfiguration());
 		$properties = $this->arrayOf(value: $schema->getProperties());
 
-		[$ledger, $previous] = $this->ledgerOnRecord(configuration: $configuration, properties: $properties);
 		[$updatedLedger, $updatedProperties] = $this->projected(
 			caseTypeId: $caseTypeId,
 			own: $own,
-			ledger: $ledger,
-			previous: $previous,
+			onRecord: $this->ledgerOnRecord(configuration: $configuration, properties: $properties),
 			properties: $properties
 		);
 
@@ -394,13 +385,13 @@ class CaseFieldRoleProjector implements CaseFieldRoleProjectorInterface {
 	 *
 	 * @param string               $caseTypeId The case type UUID, '' for a reapply.
 	 * @param array<string, mixed> $own        This case type's blocks.
-	 * @param array<string, mixed> $ledger     The ledger to project from.
-	 * @param array<string, mixed> $previous   The ledger it replaces.
+	 * @param array{0: array<string, mixed>, 1: array<string, mixed>} $onRecord   The ledger to project from, and the one it replaces.
 	 * @param array<string, mixed> $properties The case schema's properties.
 	 *
 	 * @return array{0: array<string, mixed>, 1: array<string, mixed>} The ledger and the properties.
 	 */
-	private function projected(string $caseTypeId, array $own, array $ledger, array $previous, array $properties): array {
+	private function projected(string $caseTypeId, array $own, array $onRecord, array $properties): array {
+		[$ledger, $previous] = $onRecord;
 		$updatedLedger = $this->ledger->ledgerWith(
 			ledger: $ledger,
 			caseTypeId: $caseTypeId,
