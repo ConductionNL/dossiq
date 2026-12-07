@@ -65,7 +65,7 @@
 					<span class="assessment-decision__label">{{ t('dossiq', 'Refusal grounds') }}</span>
 					<span class="assessment-decision__chips">
 						<span v-for="ground in grounds" :key="ground.code" class="assessment-decision__chip">
-							{{ n('dossiq', '{ground} · %n document', '{ground} · %n documents', ground.count, { ground: ground.code }) }}
+							{{ n('dossiq', '{ground} · %n document', '{ground} · %n documents', ground.count, { ground: ground.name }) }}
 						</span>
 					</span>
 					<span class="assessment-decision__hint">
@@ -276,6 +276,33 @@ async function readAssessedDocuments(source, caseId) {
 }
 
 /**
+ * The refusal grounds' labels by code, from the register's ground catalogue
+ * (`wooRefusalGround`), so a chip names the ground as board DqDecision draws
+ * it ("5.1.2.e Eerbiediging van de persoonlijke levenssfeer"). A failure
+ * leaves the codes bare.
+ *
+ * @param {string} register The register the catalogue lives in.
+ * @return {Promise<object>} The label per code.
+ */
+async function readGroundLabels(register) {
+	try {
+		const { data } = await axios.get(
+			generateUrl(`/apps/openregister/api/objects/${encodeURIComponent(register)}/wooRefusalGround`),
+			{ params: { _limit: 200 } },
+		)
+		const labels = {}
+		for (const row of data?.results || []) {
+			if (row?.code && row?.label) {
+				labels[String(row.code)] = String(row.label)
+			}
+		}
+		return labels
+	} catch {
+		return {}
+	}
+}
+
+/**
  * How many documents carry each assessment, and each refusal ground.
  *
  * @param {Array<object>} rows The documents.
@@ -427,6 +454,7 @@ export default {
 			outstanding: [],
 			tally: {},
 			groundTally: {},
+			groundLabels: {},
 			kase: null,
 			decisionDate: new Date().toISOString().slice(0, 10),
 			countsError: '',
@@ -511,7 +539,11 @@ export default {
 
 		/** @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-is-decided-from-its-assessments-in-one-dialog-req-das-003 */
 		grounds() {
-			return Object.entries(this.groundTally).map(([code, count]) => ({ code, count }))
+			return Object.entries(this.groundTally).map(([code, count]) => ({
+				code,
+				count,
+				name: this.groundLabels[code] ? `${code} ${this.groundLabels[code]}` : code,
+			}))
 		},
 
 		/** @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-is-decided-from-its-assessments-in-one-dialog-req-das-003 */
@@ -683,7 +715,11 @@ export default {
 			}
 
 			try {
-				const rows = await readAssessedDocuments(source, this.targetCaseId)
+				const [rows, labels] = await Promise.all([
+					readAssessedDocuments(source, this.targetCaseId),
+					readGroundLabels(source.register),
+				])
+				this.groundLabels = labels
 				const counts = assessmentCounts(rows, source.classificationField || 'classification')
 				this.tally = counts.tally
 				this.groundTally = counts.grounds

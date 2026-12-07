@@ -63,7 +63,7 @@ const stubs = {
  * @param {object} answers What each read answers.
  * @return {void}
  */
-function answer({ assessed = [], kase = null, letter = undefined } = {}) {
+function answer({ assessed = [], kase = null, letter = undefined, grounds = undefined } = {}) {
 	axios.get.mockImplementation((url, config) => {
 		const u = String(url)
 		if (u.endsWith(`/apps/dossiq/api/cases/${CASE_ID}/document-assessments/outstanding`)) {
@@ -72,6 +72,9 @@ function answer({ assessed = [], kase = null, letter = undefined } = {}) {
 		if (u.endsWith('/apps/openregister/api/objects/dossiq/assessment')) {
 			expect(config.params).toEqual({ caseRef: CASE_ID, _limit: 500 })
 			return Promise.resolve({ data: { results: assessed } })
+		}
+		if (u.endsWith('/apps/openregister/api/objects/dossiq/wooRefusalGround') && grounds !== undefined) {
+			return Promise.resolve({ data: { results: grounds } })
 		}
 		if (u.endsWith(`/apps/openregister/api/objects/dossiq/case/${CASE_ID}`)) {
 			return Promise.resolve({ data: kase })
@@ -122,6 +125,21 @@ describe('AssessmentDecisionDialog, further paths', () => {
 		])
 		expect(w.findAll('.assessment-decision__chip').map((c) => c.text())).toEqual(['5.1.2e · %n documents', '5.2 · %n document'])
 		expect([w.find('.cn-dialog').attributes('data-eyebrow'), w.vm.heading]).toEqual(['Decide request', 'Decide request'])
+	})
+
+	it('names each refusal ground from the catalogue, and keeps a code it does not know bare (DqDecision)', async () => {
+		answer({
+			assessed: [
+				{ verdict: 'open', weigeringsgronden: ['5.1.2.e', { code: '5.2' }] },
+				{ verdict: 'open', weigeringsgronden: ['5.1.2.e'] },
+			],
+			grounds: [{ code: '5.1.2.e', label: 'Eerbiediging van de persoonlijke levenssfeer' }, { code: '5.1.1.c' }],
+		})
+		const w = await build({ assessments: SOURCE, classifications: CLASSIFICATIONS })
+		expect(w.findAll('.assessment-decision__chip').map((c) => c.text())).toEqual([
+			'5.1.2.e Eerbiediging van de persoonlijke levenssfeer · %n documents',
+			'5.2 · %n document',
+		])
 	})
 
 	it('without configuration says the counts are not shown and reads no letter', async () => {
