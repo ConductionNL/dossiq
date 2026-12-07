@@ -10,12 +10,17 @@
   `mandateGranted` records decidiq's allocation as `mandateSchemeId` and the act as `mandateLevel`. An unreachable
   register or unreadable case type refuses 503; an act decidiq does not authorise stays `mandaat_insufficient` 403.)
 - [x] 1.4 `CaseType/RoleMandateCeilings` and the applicable-mandates read use `heldBy()`.
-  (`Mandate/HeldMandates` answers `GET /api/mandate/cases/{caseId}/applicable` from `heldBy()` for the session user,
+  (`Mandate/CaseMandates` answers `GET /api/mandate/cases/{caseId}/applicable` from `heldBy()` for the session user,
   narrowed to the case type's declared act when a `decisionType` is named; decidiq that cannot answer refuses 503.
   A role's Decide cell asks `heldBy()` for each current holder (`Mandate/RoleHolders`, from the role assignments, as
   decision (b) names accounts) and keeps the authorities for the case type's `decisionActs`; none declared counts every
   one. `DecidiqMandates::check` shares the adapter's one catch, so the swallowing-catch ceiling stays at 231.)
-- [ ] 1.5 Escalation opens an OpenRegister user task with `holdersOf()` as candidates (design.md section 3).
+- [x] 1.5 Escalation opens an OpenRegister user task with `holdersOf()` as candidates (design.md section 3).
+  (`POST /api/mandate/escalations` calls `Mandate/CaseMandates::escalate()`: the case type's declared act, decidiq's
+  `holdersOf(act, amount)` as `candidateUsers`/`candidateGroups`, no assignee, written through the engine's import path,
+  `kind: mandate-decision`, act and decision kind in `metadata.dossiq.mandate`. Nobody holding the act refuses 409
+  `mandate-no-holder`; decidiq or the engine unreachable refuses 503. Approve and reject of rows opened before this
+  stay on `MandaatEscalatieService` until group 3 removes it.)
 
 ## 2. Move the rows
 

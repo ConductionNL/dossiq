@@ -53,7 +53,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 use OCA\Dossiq\Controller\MandaatMatrixController;
 use OCA\Dossiq\Service\DecisionDocument\MandaatVerifier;
 use OCA\Dossiq\Service\Mandate\DecidiqMandates;
-use OCA\Dossiq\Service\Mandate\HeldMandates;
+use OCA\Dossiq\Service\Mandate\CaseMandates;
 use OCA\Dossiq\Service\MandaatCheckService;
 use OCA\Dossiq\Service\MandaatEscalatieService;
 use OCA\Dossiq\Service\MandaatGebruikService;
@@ -72,7 +72,7 @@ use RuntimeException;
  * Wire-contract tests for MandaatMatrixController.
  *
  * @covers \OCA\Dossiq\Controller\MandaatMatrixController
- * @uses \OCA\Dossiq\Service\Mandate\HeldMandates
+ * @uses \OCA\Dossiq\Service\Mandate\CaseMandates
  */
 class MandaatMatrixControllerContractTest extends TestCase {
 
@@ -432,7 +432,7 @@ class MandaatMatrixControllerContractTest extends TestCase {
 			import: $this->import,
 			settings: $this->settings,
 			logger: $this->logger,
-			held: $held === null ? null : new HeldMandates($held, $acts ?? $this->createMock(MandaatVerifier::class)),
+			held: $held === null ? null : new CaseMandates($held, $acts ?? $this->createMock(MandaatVerifier::class)),
 		);
 	}//end askingDecidiq()
 

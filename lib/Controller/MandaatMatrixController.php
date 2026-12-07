@@ -39,7 +39,7 @@ use OCA\Dossiq\Kernel\Contracts\MandaatEscalatieServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\MandaatGebruikServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\MandaatImportServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
-use OCA\Dossiq\Service\Mandate\HeldMandates;
+use OCA\Dossiq\Service\Mandate\CaseMandates;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -88,7 +88,7 @@ class MandaatMatrixController extends Controller {
 	 * @param MandaatImportServiceInterface $import Import service.
 	 * @param SettingsServiceInterface $settings Settings (OpenRegister access).
 	 * @param LoggerInterface $logger Logger.
-	 * @param HeldMandates|null $held Lists the mandates an account holds in decidiq.
+	 * @param CaseMandates|null $held A case's mandate questions for decidiq: held mandates, escalation.
 	 */
 	public function __construct(
 		string $appName,
@@ -100,7 +100,7 @@ class MandaatMatrixController extends Controller {
 		private readonly MandaatImportServiceInterface $import,
 		private readonly SettingsServiceInterface $settings,
 		private readonly LoggerInterface $logger,
-		private readonly ?HeldMandates $held = null,
+		private readonly ?CaseMandates $held = null,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 	}//end __construct()
@@ -323,6 +323,10 @@ class MandaatMatrixController extends Controller {
 	/**
 	 * Open a new escalation for a mandate-denied decision.
 	 *
+	 * The escalation is an OpenRegister user task on the case, its candidates
+	 * the holders decidiq names for the case type's act
+	 * ({@see CaseMandates::escalate()}); a refusal answers with its own status.
+	 *
 	 * The auth posture mirrors escalateReject() deliberately: authenticated
 	 * caseworker, per-object authorization delegated to the service (ADR-022).
 	 *
@@ -341,6 +345,7 @@ class MandaatMatrixController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-mandaat-matrix-03-escalation-engine/tasks.md
+	 * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#1-ask-decidiq
 	 */
 	public function escalateCreate(): JSONResponse {
 		$denied = $this->ensureAuthenticated();
@@ -356,13 +361,15 @@ class MandaatMatrixController extends Controller {
 		}
 
 		try {
-			$r = $this->escalation->createEscalatie(
-				$caseId,
-				$decisionType,
-				$this->currentUserId(),
-				$escalationReason
+			$r = ($this->held ?? throw $this->registerAbsent())->escalate(
+				caseId: $caseId,
+				decisionType: $decisionType,
+				initiatorId: $this->currentUserId(),
+				reason: $escalationReason
 			);
 			return new JSONResponse($r, Http::STATUS_CREATED);
+		} catch (RefusedException $e) {
+			return $this->refused(op: 'escalateCreate', e: $e);
 		} catch (Throwable $e) {
 			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		}
@@ -442,7 +449,7 @@ class MandaatMatrixController extends Controller {
 
 	/**
 	 * The mandates the current user holds in decidiq, narrowed to the case's act
-	 * when a `decisionType` is named ({@see HeldMandates::forCase()}).
+	 * when a `decisionType` is named ({@see CaseMandates::heldFor()}).
 	 *
 	 * @param string $caseId Case id.
 	 *
@@ -462,15 +469,7 @@ class MandaatMatrixController extends Controller {
 		$userId = $this->currentUserId();
 		$decisionType = (string)$this->request->getParam('decisionType', '');
 		try {
-			if ($this->held === null) {
-				throw new RefusedException(
-					rule: 'mandate-register-unreadable',
-					sentence: 'The mandate register could not be asked, so your mandates cannot be listed right now.',
-					status: RefusedException::STATUS_INDETERMINATE,
-				);
-			}
-
-			$rows = $this->held->forCase(userId: $userId, caseId: $caseId, decisionType: $decisionType);
+			$rows = ($this->held ?? throw $this->registerAbsent())->heldFor(userId: $userId, caseId: $caseId, decisionType: $decisionType);
 		} catch (RefusedException $e) {
 			return $this->refused(op: 'applicable', e: $e);
 		} catch (Throwable $e) {
@@ -485,16 +484,24 @@ class MandaatMatrixController extends Controller {
 	}//end applicable()
 
 	/**
+	 * The refusal for an instance where the case's mandate questions cannot be asked.
+	 *
+	 * @return RefusedException
+	 */
+	private function registerAbsent(): RefusedException {
+		return new RefusedException(
+			rule: 'mandate-register-unreadable',
+			sentence: 'The mandate register could not be asked right now.',
+			status: RefusedException::STATUS_INDETERMINATE,
+		);
+	}//end registerAbsent()
+
+	/**
 	 * Resolve the current user id, or empty string when unauthenticated.
 	 *
 	 * @return string
 	 */
 	private function currentUserId(): string {
-		$user = $this->userSession->getUser();
-		if ($user !== null) {
-			return (string)$user->getUID();
-		}
-
-		return '';
+		return (string)$this->userSession->getUser()?->getUID();
 	}//end currentUserId()
 }//end class

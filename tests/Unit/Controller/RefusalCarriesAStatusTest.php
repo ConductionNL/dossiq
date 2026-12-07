@@ -39,7 +39,7 @@ use OCA\Dossiq\Controller\BeschikkingController;
 use OCA\Dossiq\Controller\MandaatMatrixController;
 use OCA\Dossiq\Service\DecisionDocument\MandaatVerifier;
 use OCA\Dossiq\Service\Mandate\DecidiqMandates;
-use OCA\Dossiq\Service\Mandate\HeldMandates;
+use OCA\Dossiq\Service\Mandate\CaseMandates;
 use OCA\Dossiq\Controller\StatusTransitionController;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Middleware\MandateDeniedException;
@@ -75,7 +75,7 @@ use RuntimeException;
  * @covers \OCA\Dossiq\Exception\RefusedException
  * @covers \OCA\Dossiq\Controller\StatusTransitionController
  * @covers \OCA\Dossiq\Controller\MandaatMatrixController
- * @uses \OCA\Dossiq\Service\Mandate\HeldMandates
+ * @uses \OCA\Dossiq\Service\Mandate\CaseMandates
  * @covers \OCA\Dossiq\Controller\BeschikkingController
  * @covers \OCA\Dossiq\Middleware\MandateValidationMiddleware
  * @uses \OCA\Dossiq\Service\Transitions\GuardFailedException
@@ -339,7 +339,7 @@ class RefusalCarriesAStatusTest extends TestCase {
 			import: $this->createMock(originalClassName: MandaatImportService::class),
 			settings: $settings,
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			held: $held === null ? null : new HeldMandates($held, $this->createMock(originalClassName: MandaatVerifier::class)),
+			held: $held === null ? null : new CaseMandates($held, $this->createMock(originalClassName: MandaatVerifier::class)),
 		);
 	}//end mandateController()
 
