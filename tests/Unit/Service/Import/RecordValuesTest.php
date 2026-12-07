@@ -58,7 +58,7 @@ class RecordValuesTest extends TestCase {
 		$values = new RecordValues();
 
 		foreach (['42', ' 7', '7 ', '+5', '-0', '007', '1.5', '1e3', '.5', '-2.25', '123456789012345678', '12345678901234567890123'] as $text) {
-			$this->assertSame($text + 0, $values->number($text), $text);
+			$this->assertSame(expected: $text + 0, actual: $values->number(text: $text), message: $text);
 		}
 	}//end testANumberReadsAsPhpArithmeticDoes()
 
