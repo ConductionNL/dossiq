@@ -14302,6 +14302,7 @@ OC.L10N.register(
         "{n} data warnings": "{n} datawaarschuwingen",
         "{n} day": "{n} dag",
         "{n} days": "{n} dagen",
+        "{n} days inactive": "{n} dagen stil",
         "{n} days overdue": "{n} dagen te laat",
         "{n} days remaining": "Nog {n} dagen",
         "{n} due today": "{n} vandaag verlopen",
