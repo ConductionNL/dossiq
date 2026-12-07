@@ -1948,6 +1948,11 @@ period in words.
 - **THEN** Roltypen draws "Aanvrager" in bold text (not a link) and its generic role as the plain word "Initiator"
   (not a pill), and clicking the row still opens the role type
 
+#### Scenario: Role types say how often they are used
+
+- **GIVEN** a role type "Aanvrager" named by the roles of three cases, and a role type no case uses
+- **THEN** Roltypen's "In gebruik" column reads 3 for "Aanvrager" and "Geen" for the other
+
 ### Requirement: The blueprint reads as a summary card
 
 The case type blueprint SHALL render as a titled card that states the number of statuses with how many are final, the

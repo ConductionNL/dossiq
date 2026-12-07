@@ -72,6 +72,12 @@ describe('the Statuses tab against DqCaseTypeStatuses', () => {
 			.toEqual(['Initiator', 'Mede-initiator', 'Behandelaar', 'Adviseur', 'Besluitvormer', 'Coördinator', 'Belanghebbende', 'Contact', 'Gemachtigde'])
 	})
 
+	it('counts per role type how many case roles use it, as In gebruik', () => {
+		const inUse = widget('case-type-roles').content.columns.find((c) => c.key === 'inUse')
+		expect(dutch(inUse.label)).toBe('In gebruik')
+		expect(inUse.countFrom).toEqual({ register: 'dossiq', schema: 'role', filter: { roleType: '@row.id' } })
+	})
+
 	it('labels every generic role the role type schema allows', async () => {
 		const register = (await import('../../lib/Settings/dossiq_register.json')).default
 		const schemas = register.components?.schemas || register.schemas

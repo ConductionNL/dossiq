@@ -12362,6 +12362,18 @@
 										"contact": "Contact",
 										"gemachtigde": "Authorised representative"
 									}
+								},
+								{
+									"key": "inUse",
+									"label": "In use",
+									"_note": "Board DqCaseTypeStatuses 'In gebruik': how many case roles name this role type, one batch per page (nextcloud-vue object-list-row-counts).",
+									"countFrom": {
+										"register": "dossiq",
+										"schema": "role",
+										"filter": {
+											"roleType": "@row.id"
+										}
+									}
 								}
 							],
 							"emptyText": "This case type has no roles yet",
