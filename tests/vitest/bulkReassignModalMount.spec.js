@@ -62,7 +62,7 @@ describe('BulkReassignModal mounted', () => {
 
 	it('previews the work of the departing handler for the chosen case type, then reassigns it and lists the results', async () => {
 		const wrapper = await mountModal()
-		expect(wrapper.find('.nc-frame__name').text()).toBe('Bulk reassign workload')
+		expect(wrapper.find('.nc-frame__name').text()).toBe('Hand over work')
 		expect(wrapper.find('.nc-select').findAll('li').map((li) => li.text())).toEqual(['Omgevingsvergunning', 'Bezwaar'])
 		expect(button(wrapper, 'Preview affected work').attributes('disabled')).toBeDefined()
 		expect(button(wrapper, 'Reassign all').attributes('disabled')).toBeDefined()
@@ -78,9 +78,10 @@ describe('BulkReassignModal mounted', () => {
 
 		expect(substitution.previewReassignment).toHaveBeenCalledWith('ann', 'ct-omg')
 		const preview = wrapper.find('[data-testid="reassign-preview"]')
-		expect(preview.find('h4').text()).toBe('Affected open work (2)')
+		expect(preview.find('h4').text()).toBe('What moves: 1 open case and 1 open task')
+		expect(preview.find('.bulk-reassign__note').text()).toBe('See first, then execute. This preview changes nothing.')
 		expect(preview.findAll('tbody tr').map((tr) => tr.findAll('td').map((td) => td.text()))).toEqual([
-			['Case', 'Dakkapel Kerkstraat 4', 'Omgevingsvergunning', 'in behandeling', '2026-12-01'],
+			['Case', 'Dakkapel Kerkstraat 4', 'Omgevingsvergunning', 'in behandeling', 'Dec 1'],
 			['Task', 'Advies welstand', '', 'open', '—'],
 		])
 		expect(button(wrapper, 'Reassign all').attributes('disabled')).toBeDefined()

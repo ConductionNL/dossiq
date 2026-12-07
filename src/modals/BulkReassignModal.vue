@@ -12,7 +12,7 @@
 -->
 <template>
 	<CnDialog
-		:name="t('dossiq', 'Bulk reassign workload')"
+		:name="t('dossiq', 'Hand over work')"
 		:open="true"
 		size="large"
 		@update:open="onDialogClose"
@@ -22,14 +22,16 @@
 				<div class="form-group">
 					<NcTextField
 						v-model="fromUser"
-						:label="t('dossiq', 'From handler (user id)')"
-						:placeholder="t('dossiq', 'Departing handler…')" />
+						:label="t('dossiq', 'Hand over from')"
+						:placeholder="t('dossiq', 'Departing handler…')"
+						:helperText="t('dossiq', 'Their closed and archived cases stay in their name.')" />
 				</div>
 				<div class="form-group">
 					<NcTextField
 						v-model="toUser"
-						:label="t('dossiq', 'To handler (user id)')"
-						:placeholder="t('dossiq', 'Receiving handler…')" />
+						:label="t('dossiq', 'Hand over to')"
+						:placeholder="t('dossiq', 'Receiving handler…')"
+						:helperText="t('dossiq', 'Gets one digest message, not one per case or task.')" />
 				</div>
 			</div>
 
@@ -37,14 +39,15 @@
 				<NcSelect
 					v-model="selectedCaseType"
 					:options="caseTypes"
-					:inputLabel="t('dossiq', 'Limit to case type (optional)')"
+					:inputLabel="t('dossiq', 'Case type only (optional)')"
+					:placeholder="t('dossiq', 'All case types')"
 					:aria-label-combobox="t('dossiq', 'Limit to case type')"
 					label="title"
 					trackBy="id" />
 			</div>
 
 			<NcButton
-				type="secondary"
+				variant="secondary"
 				:disabled="!fromUser || loadingPreview"
 				@click="loadPreview">
 				<template v-if="loadingPreview" #icon>
@@ -58,7 +61,17 @@
 				v-if="preview"
 				class="bulk-reassign__preview"
 				data-testid="reassign-preview">
-				<h4>{{ t('dossiq', 'Affected open work') }} ({{ previewCount }})</h4>
+				<h4>
+					{{
+						t('dossiq', 'What moves: {cases} and {tasks}', {
+							cases: n('dossiq', '{count} open case', '{count} open cases', previewCaseCount, { count: previewCaseCount }),
+							tasks: n('dossiq', '{count} open task', '{count} open tasks', previewTaskCount, { count: previewTaskCount }),
+						})
+					}}
+				</h4>
+				<p class="bulk-reassign__note">
+					{{ t('dossiq', 'See first, then execute. This preview changes nothing.') }}
+				</p>
 				<NcEmptyContent
 					v-if="previewCount === 0"
 					:name="t('dossiq', 'No open work to reassign')" />
@@ -132,10 +145,10 @@
 		</div>
 
 		<template #actions>
-			<NcButton type="tertiary" @click="$emit('close')">
+			<NcButton variant="tertiary" @click="$emit('close')">
 				{{ t('dossiq', 'Close') }}
 			</NcButton>
-			<NcButton type="primary" :disabled="!canExecute" @click="execute">
+			<NcButton variant="primary" :disabled="!canExecute" @click="execute">
 				<template v-if="executing" #icon>
 					<NcLoadingIcon :size="20" />
 				</template>
@@ -147,6 +160,7 @@
 
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
+import { getLanguage } from '@nextcloud/l10n'
 import {
 	NcButton,
 	NcEmptyContent,
@@ -159,6 +173,22 @@ import {
 	executeReassignment,
 	previewReassignment,
 } from '../services/substitutionApi.js'
+import { taskStateLabel } from '../utils/taskStateLabel.js'
+
+/**
+ * A preview date as the board draws it: day and short month in the reader's language ('12 nov').
+ *
+ * @param {string} value An ISO date or date-time.
+ * @return {string} The date, or '' when there is none.
+ */
+function shortDate(value) {
+	const day = String(value || '').slice(0, 10)
+	const date = new Date(`${day}T12:00:00`)
+	if (day === '' || Number.isNaN(date.getTime())) {
+		return ''
+	}
+	return date.toLocaleDateString(String(getLanguage() || 'en').replace('_', '-'), { day: 'numeric', month: 'short' })
+}
 
 export default {
 	name: 'BulkReassignModal',
@@ -181,6 +211,7 @@ export default {
 			selectedCaseType: null,
 			caseTypes: [],
 			caseTypeMap: {},
+			statusTypeMap: {},
 			preview: null,
 			results: null,
 			loadingPreview: false,
@@ -199,6 +230,16 @@ export default {
 		},
 
 		/** @spec openspec/specs/handler-vervanging-waarneming/spec.md */
+		previewCaseCount() {
+			return this.preview ? this.preview.cases.length : 0
+		},
+
+		/** @spec openspec/specs/handler-vervanging-waarneming/spec.md */
+		previewTaskCount() {
+			return this.preview ? this.preview.tasks.length : 0
+		},
+
+		/** @spec openspec/specs/handler-vervanging-waarneming/spec.md */
 		previewRows() {
 			if (!this.preview) {
 				return []
@@ -208,16 +249,16 @@ export default {
 				id: c.id,
 				title: c.title || '—',
 				caseTypeName: this.caseTypeMap[c.caseType] || '',
-				status: c.status || '',
-				deadline: (c.deadline || '').slice(0, 10),
+				status: this.statusTypeMap[c.status] || c.status || '',
+				deadline: shortDate(c.deadline),
 			}))
 			const taskRows = this.preview.tasks.map((tk) => ({
 				type: 'task',
 				id: tk.id,
 				title: tk.title || '—',
 				caseTypeName: '',
-				status: tk.status || '',
-				deadline: (tk.dueDate || '').slice(0, 10),
+				status: taskStateLabel(tk.status),
+				deadline: shortDate(tk.dueDate),
 			}))
 			return [...caseRows, ...taskRows]
 		},
@@ -235,7 +276,7 @@ export default {
 	},
 
 	async mounted() {
-		await this.loadCaseTypes()
+		await Promise.all([this.loadCaseTypes(), this.loadStatusTypes()])
 	},
 
 	methods: {
@@ -251,8 +292,28 @@ export default {
 					map[ct.id] = ct.title
 				}
 				this.caseTypeMap = map
-			} catch (err) {
+			} catch {
 				this.caseTypes = []
+			}
+		},
+
+		/**
+		 * The status type names, so a case's status reads as a name and not as its id.
+		 *
+		 * @spec openspec/specs/handler-vervanging-waarneming/spec.md
+		 */
+		async loadStatusTypes() {
+			try {
+				const results = await this.objectStore.fetchCollection('statusType', { _limit: 500 })
+				const map = {}
+				for (const st of (Array.isArray(results) ? results : [])) {
+					if (st && st.id) {
+						map[st.id] = st.name || st.title || ''
+					}
+				}
+				this.statusTypeMap = map
+			} catch {
+				this.statusTypeMap = {}
 			}
 		},
 
@@ -311,6 +372,11 @@ export default {
 @include form.form-rows;
 
 @include form.form-group;
+
+.bulk-reassign__note {
+	margin: 0 0 8px;
+	color: var(--color-text-maxcontrast);
+}
 
 .bulk-reassign__table {
 	width: 100%;
