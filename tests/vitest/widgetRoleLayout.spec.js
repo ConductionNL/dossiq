@@ -66,7 +66,10 @@ describe('the audience is declared on the widget definition', () => {
 		// the tile's own endpoint already enforces. The set read
 		// `dossiq-teamleider` until #2947, which replaced it because nothing
 		// created that group, so every tile named an audience with no members.
-		expect(roles).toEqual(new Set(['controllers', 'beheerders', 'admin']))
+		// `dossiq-coordinators` joined on the Procesanalyse page only, whose two
+		// reports gate on ReportingAudience::PROCESS_ANALYSIS_GROUPS
+		// (procesanalyse-access, 6 Dec 2026); it is provisioned too.
+		expect(roles).toEqual(new Set(['controllers', 'beheerders', 'admin', 'dossiq-coordinators']))
 	})
 
 	it('says why, beside every declaration', () => {

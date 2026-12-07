@@ -10449,6 +10449,12 @@
 							"caseType": "@workspace.caseType?"
 						},
 						"download": true,
+						"visibleWhen": {
+							"endpoint": "/apps/dossiq/api/dashboard/widget-visibility",
+							"field": "visible.pm-phase-days",
+							"op": "eq",
+							"value": true
+						},
 						"filename": "procesanalyse.csv",
 						"successMessage": "Download started"
 					}
@@ -10514,8 +10520,24 @@
 				],
 				"widgets": [
 					{
+						"id": "pm-refused",
+						"type": "banner",
+						"title": "Not for your role",
+						"_note": "procesanalyse-access (FINISH-ORDER DECISIONS 2026-12-06T23:35:28Z): a reader outside the Procesanalyse audience (controllers, beheerders, coordinators, admin) reads who the page is for instead of an empty page. Shown when the visibility endpoint answers false for the first card; fail-safe hidden when it cannot be read.",
+						"content": {
+							"variant": "info",
+							"text": "Process analysis covers every case, so it is for the controller, beheerder and coordinator roles.",
+							"visibleWhen": {
+								"endpoint": "/apps/dossiq/api/dashboard/widget-visibility",
+								"field": "visible.pm-phase-days",
+								"op": "eq",
+								"value": false
+							}
+						}
+					},
+					{
 						"id": "pm-phase-days",
-						"roles": ["controllers", "beheerders", "admin"],
+						"roles": ["controllers", "beheerders", "admin", "dossiq-coordinators"],
 						"visibleWhen": {
 							"endpoint": "/apps/dossiq/api/dashboard/widget-visibility",
 							"field": "visible.pm-phase-days",
@@ -10549,7 +10571,7 @@
 					},
 					{
 						"id": "pm-stuck",
-						"roles": ["controllers", "beheerders", "admin"],
+						"roles": ["controllers", "beheerders", "admin", "dossiq-coordinators"],
 						"visibleWhen": {
 							"endpoint": "/apps/dossiq/api/dashboard/widget-visibility",
 							"field": "visible.pm-stuck",
@@ -10588,7 +10610,7 @@
 					},
 					{
 						"id": "pm-kpis",
-						"roles": ["controllers", "beheerders", "admin"],
+						"roles": ["controllers", "beheerders", "admin", "dossiq-coordinators"],
 						"visibleWhen": {
 							"endpoint": "/apps/dossiq/api/dashboard/widget-visibility",
 							"field": "visible.pm-kpis",
@@ -10618,7 +10640,7 @@
 					},
 					{
 						"id": "pm-kpis-case-types",
-						"roles": ["controllers", "beheerders", "admin"],
+						"roles": ["controllers", "beheerders", "admin", "dossiq-coordinators"],
 						"visibleWhen": {
 							"endpoint": "/apps/dossiq/api/dashboard/widget-visibility",
 							"field": "visible.pm-kpis-case-types",
@@ -10648,7 +10670,7 @@
 					},
 					{
 						"id": "pm-kpis-rework",
-						"roles": ["controllers", "beheerders", "admin"],
+						"roles": ["controllers", "beheerders", "admin", "dossiq-coordinators"],
 						"visibleWhen": {
 							"endpoint": "/apps/dossiq/api/dashboard/widget-visibility",
 							"field": "visible.pm-kpis-rework",
@@ -10681,7 +10703,7 @@
 					},
 					{
 						"id": "pm-kpis-bottleneck",
-						"roles": ["controllers", "beheerders", "admin"],
+						"roles": ["controllers", "beheerders", "admin", "dossiq-coordinators"],
 						"visibleWhen": {
 							"endpoint": "/apps/dossiq/api/dashboard/widget-visibility",
 							"field": "visible.pm-kpis-bottleneck",
@@ -10714,7 +10736,7 @@
 					},
 					{
 						"id": "pm-dwell",
-						"roles": ["controllers", "beheerders", "admin"],
+						"roles": ["controllers", "beheerders", "admin", "dossiq-coordinators"],
 						"visibleWhen": {
 							"endpoint": "/apps/dossiq/api/dashboard/widget-visibility",
 							"field": "visible.pm-dwell",
@@ -10754,7 +10776,7 @@
 					},
 					{
 						"id": "pm-throughput",
-						"roles": ["controllers", "beheerders", "admin"],
+						"roles": ["controllers", "beheerders", "admin", "dossiq-coordinators"],
 						"visibleWhen": {
 							"endpoint": "/apps/dossiq/api/dashboard/widget-visibility",
 							"field": "visible.pm-throughput",
@@ -10812,7 +10834,7 @@
 					},
 					{
 						"id": "pm-bottlenecks",
-						"roles": ["controllers", "beheerders", "admin"],
+						"roles": ["controllers", "beheerders", "admin", "dossiq-coordinators"],
 						"visibleWhen": {
 							"endpoint": "/apps/dossiq/api/dashboard/widget-visibility",
 							"field": "visible.pm-bottlenecks",
@@ -10875,7 +10897,7 @@
 					},
 					{
 						"id": "pm-dwell-by-assignee",
-						"roles": ["controllers", "beheerders", "admin"],
+						"roles": ["controllers", "beheerders", "admin", "dossiq-coordinators"],
 						"visibleWhen": {
 							"endpoint": "/apps/dossiq/api/dashboard/widget-visibility",
 							"field": "visible.pm-dwell-by-assignee",
@@ -10931,7 +10953,8 @@
 						"roles": [
 							"controllers",
 							"beheerders",
-							"admin"
+							"admin",
+							"dossiq-coordinators"
 						],
 						"visibleWhen": {
 							"endpoint": "/apps/dossiq/api/dashboard/widget-visibility",
@@ -10974,7 +10997,8 @@
 						"roles": [
 							"controllers",
 							"beheerders",
-							"admin"
+							"admin",
+							"dossiq-coordinators"
 						],
 						"visibleWhen": {
 							"all": [
@@ -11030,7 +11054,8 @@
 						"roles": [
 							"controllers",
 							"beheerders",
-							"admin"
+							"admin",
+							"dossiq-coordinators"
 						],
 						"visibleWhen": {
 							"all": [
@@ -11087,7 +11112,8 @@
 						"roles": [
 							"controllers",
 							"beheerders",
-							"admin"
+							"admin",
+							"dossiq-coordinators"
 						],
 						"visibleWhen": {
 							"all": [
@@ -11130,7 +11156,8 @@
 						"roles": [
 							"controllers",
 							"beheerders",
-							"admin"
+							"admin",
+							"dossiq-coordinators"
 						],
 						"visibleWhen": {
 							"all": [
@@ -11172,7 +11199,8 @@
 						"roles": [
 							"controllers",
 							"beheerders",
-							"admin"
+							"admin",
+							"dossiq-coordinators"
 						],
 						"visibleWhen": {
 							"all": [
@@ -11214,7 +11242,8 @@
 						"roles": [
 							"controllers",
 							"beheerders",
-							"admin"
+							"admin",
+							"dossiq-coordinators"
 						],
 						"visibleWhen": {
 							"all": [
@@ -11272,7 +11301,8 @@
 						"roles": [
 							"controllers",
 							"beheerders",
-							"admin"
+							"admin",
+							"dossiq-coordinators"
 						],
 						"visibleWhen": {
 							"all": [
@@ -11323,10 +11353,19 @@
 				],
 				"layout": [
 					{
+						"id": 28,
+						"widgetId": "pm-refused",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 1,
+						"sizeToContent": true
+					},
+					{
 						"id": 6,
 						"widgetId": "pm-phase-days",
 						"gridX": 0,
-						"gridY": 0,
+						"gridY": 1,
 						"gridWidth": 12,
 						"gridHeight": 5,
 						"sizeToContent": true
@@ -11335,7 +11374,7 @@
 						"id": 0,
 						"widgetId": "pm-stuck",
 						"gridX": 0,
-						"gridY": 5,
+						"gridY": 6,
 						"gridWidth": 12,
 						"gridHeight": 3,
 						"sizeToContent": true
@@ -11344,7 +11383,7 @@
 						"id": 1,
 						"widgetId": "pm-kpis",
 						"gridX": 0,
-						"gridY": 8,
+						"gridY": 9,
 						"gridWidth": 3,
 						"gridHeight": 3,
 						"sizeToContent": true,
@@ -11354,7 +11393,7 @@
 						"id": 7,
 						"widgetId": "pm-kpis-case-types",
 						"gridX": 3,
-						"gridY": 8,
+						"gridY": 9,
 						"gridWidth": 3,
 						"gridHeight": 3,
 						"sizeToContent": true,
@@ -11364,7 +11403,7 @@
 						"id": 8,
 						"widgetId": "pm-kpis-rework",
 						"gridX": 6,
-						"gridY": 8,
+						"gridY": 9,
 						"gridWidth": 3,
 						"gridHeight": 3,
 						"sizeToContent": true,
@@ -11374,7 +11413,7 @@
 						"id": 9,
 						"widgetId": "pm-kpis-bottleneck",
 						"gridX": 9,
-						"gridY": 8,
+						"gridY": 9,
 						"gridWidth": 3,
 						"gridHeight": 3,
 						"sizeToContent": true,
@@ -11384,7 +11423,7 @@
 						"id": 2,
 						"widgetId": "pm-dwell",
 						"gridX": 0,
-						"gridY": 11,
+						"gridY": 12,
 						"gridWidth": 6,
 						"gridHeight": 6,
 						"sizeToContent": true,
@@ -11394,7 +11433,7 @@
 						"id": 3,
 						"widgetId": "pm-throughput",
 						"gridX": 6,
-						"gridY": 11,
+						"gridY": 12,
 						"gridWidth": 6,
 						"gridHeight": 4,
 						"sameHeight": true
@@ -11403,7 +11442,7 @@
 						"id": 4,
 						"widgetId": "pm-bottlenecks",
 						"gridX": 0,
-						"gridY": 17,
+						"gridY": 18,
 						"gridWidth": 12,
 						"gridHeight": 6,
 						"sizeToContent": true
@@ -11412,7 +11451,7 @@
 						"id": 5,
 						"widgetId": "pm-dwell-by-assignee",
 						"gridX": 0,
-						"gridY": 23,
+						"gridY": 24,
 						"gridWidth": 12,
 						"gridHeight": 6,
 						"sizeToContent": true
@@ -11421,7 +11460,7 @@
 						"id": 27,
 						"widgetId": "pm-dwell-heatmap",
 						"gridX": 0,
-						"gridY": 29,
+						"gridY": 30,
 						"gridWidth": 12,
 						"gridHeight": 6,
 						"sizeToContent": true
@@ -11430,7 +11469,7 @@
 						"id": 20,
 						"widgetId": "pm-complaint-kpis",
 						"gridX": 0,
-						"gridY": 35,
+						"gridY": 36,
 						"gridWidth": 12,
 						"gridHeight": 3,
 						"sizeToContent": true
@@ -11439,7 +11478,7 @@
 						"id": 21,
 						"widgetId": "pm-complaint-finding",
 						"gridX": 0,
-						"gridY": 38,
+						"gridY": 39,
 						"gridWidth": 12,
 						"gridHeight": 3,
 						"sizeToContent": true
@@ -11448,7 +11487,7 @@
 						"id": 22,
 						"widgetId": "pm-complaints-by-category",
 						"gridX": 0,
-						"gridY": 41,
+						"gridY": 42,
 						"gridWidth": 6,
 						"gridHeight": 4,
 						"sizeToContent": true
@@ -11457,7 +11496,7 @@
 						"id": 23,
 						"widgetId": "pm-complaints-by-department",
 						"gridX": 6,
-						"gridY": 41,
+						"gridY": 42,
 						"gridWidth": 6,
 						"gridHeight": 4,
 						"sizeToContent": true
@@ -11466,7 +11505,7 @@
 						"id": 24,
 						"widgetId": "pm-complaints-by-channel",
 						"gridX": 0,
-						"gridY": 45,
+						"gridY": 46,
 						"gridWidth": 6,
 						"gridHeight": 4,
 						"sizeToContent": true
@@ -11475,7 +11514,7 @@
 						"id": 25,
 						"widgetId": "pm-complaints-by-month",
 						"gridX": 6,
-						"gridY": 45,
+						"gridY": 46,
 						"gridWidth": 6,
 						"gridHeight": 4,
 						"sizeToContent": true
@@ -11484,7 +11523,7 @@
 						"id": 26,
 						"widgetId": "pm-complaint-resolution",
 						"gridX": 0,
-						"gridY": 49,
+						"gridY": 50,
 						"gridWidth": 12,
 						"gridHeight": 4,
 						"sizeToContent": true

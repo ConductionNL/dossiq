@@ -168,8 +168,41 @@ class ReportingAudienceTest extends TestCase {
 		$this->assertIsArray($existing, 'ProcessMiningController must still declare its groups');
 		$this->assertSame(
 			$existing,
-			ReportingAudience::ALLOWED_GROUPS,
-			'the reporting audience drifted from the gate this app already had'
+			ReportingAudience::PROCESS_ANALYSIS_GROUPS,
+			'the process-mining gate drifted from the Procesanalyse audience'
+		);
+		$this->assertSame(
+			[...ReportingAudience::ALLOWED_GROUPS, 'dossiq-coordinators'],
+			ReportingAudience::PROCESS_ANALYSIS_GROUPS,
+			'the Procesanalyse audience is the reporting audience plus the coordinators, nothing else'
 		);
 	}//end testTheGroupsAreTheOnesTheAppAlreadyGatesOn()
+
+	/**
+	 * A coordinator reads the Procesanalyse reports and no other fleet-wide report.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/process-mining-bottlenecks/spec.md#requirement-report-endpoint-authorization
+	 */
+	public function testACoordinatorReadsProcessAnalysisOnly(): void {
+		$audience = new ReportingAudience(groupManager: $this->manager(memberOf: ['dossiq-coordinators']));
+
+		$this->assertTrue($audience->isInProcessAnalysisAudience(user: $this->caller(uid: 'pieter')));
+		$this->assertFalse($audience->isInAudience(user: $this->caller(uid: 'pieter')));
+	}//end testACoordinatorReadsProcessAnalysisOnly()
+
+	/**
+	 * The reporting audience reads the Procesanalyse reports too; a handler and no session do not.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/process-mining-bottlenecks/spec.md#requirement-report-endpoint-authorization
+	 */
+	public function testProcessAnalysisAudienceKeepsTheReportingAudience(): void {
+		$this->assertTrue((new ReportingAudience(groupManager: $this->manager(memberOf: ['controllers'])))->isInProcessAnalysisAudience(user: $this->caller()));
+		$this->assertTrue((new ReportingAudience(groupManager: $this->manager(memberOf: [], isAdmin: true)))->isInProcessAnalysisAudience(user: $this->caller()));
+		$this->assertFalse((new ReportingAudience(groupManager: $this->manager(memberOf: ['behandelaars'])))->isInProcessAnalysisAudience(user: $this->caller()));
+		$this->assertFalse((new ReportingAudience(groupManager: $this->manager(memberOf: ['dossiq-coordinators'])))->isInProcessAnalysisAudience(user: null));
+	}//end testProcessAnalysisAudienceKeepsTheReportingAudience()
 }//end class
