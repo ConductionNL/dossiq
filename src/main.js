@@ -4,8 +4,6 @@
 import * as ncVue from '@conduction/nextcloud-vue'
 import {
 	buildManifest,
-	CnDashboardPage,
-	CnIndexPage,
 	CnPageRenderer,
 	createLeanWebHistory,
 	defaultPageTypes,
@@ -51,6 +49,7 @@ import { withConfigLabels } from './utils/configLabels.js'
 import { withConfiguredLenses } from './utils/configLenses.js'
 import { DOSSIQ_FIELD_INSPECTION_CONFIG } from './utils/fieldInspectionConfig.js'
 import { followManifestPages, manifestRouteOptions, permissionGuard, routesFromManifest } from './utils/manifestRoutes.js'
+import { openingPageTypeOf } from './utils/openingPageType.js'
 import { installPageTitles } from './utils/pageTitle.js'
 import { currentPermissions } from './utils/permissions.js'
 import { routerBase } from './utils/routerBase.js'
@@ -402,13 +401,25 @@ tryLoadTranslations()
 // "Cannot add property _Ctor, object is not extensible" against a frozen
 // source map. Cloning here yields extensible objects without changing
 // the values the lib resolves at render time.
-// The list and dashboard page types render in the first pass: lazy, their
-// chunk evaluates only after core's DOMContentLoaded handlers, so the page
-// header (the first useful content) painted a frame or more later.
 // The detail page type hears the layout buildiq serves for the record where a
 // page declares `servedLayout`, and passes every other detail page through
 // unchanged (competitor-parity-2026-09 15.2).
-const pageTypesProp = { ...defaultPageTypes, index: CnIndexPage, dashboard: CnDashboardPage, detail: servedLayoutDetailPage(defaultPageTypes.detail) }
+const pageTypesProp = { ...defaultPageTypes, detail: servedLayoutDetailPage(defaultPageTypes.detail) }
+// The page type the app opens on renders in the first pass: lazy, its chunk
+// evaluated only after core's DOMContentLoaded handlers and the page header
+// painted a frame or more later. Only that one loads before the mount; both
+// used to sit in the main chunk, so a list page also evaluated the dashboard
+// grid and charts, and a dashboard the list page.
+const openingPageTypes = {
+	index: () => import('@conduction/nextcloud-vue/dist/esm/components/CnIndexPage/CnIndexPage.vue.js'),
+	dashboard: () => import('@conduction/nextcloud-vue/dist/esm/components/CnDashboardPage/CnDashboardPage.vue.js'),
+}
+const openingPageType = openingPageTypeOf(router, builtManifest, window.location)
+const openingPage = openingPageTypes[openingPageType]
+	? openingPageTypes[openingPageType]().then((module) => {
+		pageTypesProp[openingPageType] = module.default
+	}).catch((error) => logger.warn('Opening page type did not load ahead; it loads on render', { error }))
+	: Promise.resolve()
 const registryProp = { ...registry }
 const mapFormattersProp = { ...mapFormatters }
 const formattersProp = { ...formatters }
@@ -460,7 +471,7 @@ app.provide('cnAppConfig', appConfig)
 
 app.use(pinia)
 app.use(router)
-app.mount('#content')
+openingPage.then(() => app.mount('#content'))
 
 // Register the mobiel-inspectie-offline Service Worker (PWA offline shell).
 // Fire-and-forget: registration failure must never block app boot, and the
