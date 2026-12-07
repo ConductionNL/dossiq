@@ -8,7 +8,7 @@
 	},
 	"comparedOn": "2026-09-26",
 	"rowsAddedOn": "2026-11-12",
-	"reratedOn": "2026-12-03",
+	"reratedOn": "2026-12-07",
 	"dossiqRevision": "024e93d0a",
 	"_rerated": [
 		{
@@ -978,6 +978,38 @@
 			"to": "yes",
 			"cause": "built",
 			"reason": "A signed beschikking is frozen at every door, pre-persist listeners on OpenRegister's own object API as well as BeschikkingService, and a correction is issued as a numbered successor: compose numbers every beschikking (reference) and a successor carries supersedes pointing at the one it replaces (BeschikkingService::issueSuccessor, archived change frozen-beschikking-and-numbered-successor, REQ-BES-012)."
+		},
+		{
+			"id": "Q3.22",
+			"on": "2026-12-07",
+			"from": "no",
+			"to": "yes",
+			"cause": "built",
+			"reason": "A status type carries a capacity, and a transition into a full status is refused with a sentence naming the status, the limit and the count, on the single path and the bulk path alike, while the board colours a full column (archived change status-capacity-limit: statusType.capacity, Transitions/CapacityGuard appended by both guard assemblers, src/utils/statusCapacity.js)."
+		},
+		{
+			"id": "Q13.23",
+			"on": "2026-12-07",
+			"from": "no",
+			"to": "yes",
+			"cause": "built",
+			"reason": "A read right on a parent case reaches its deelzaken without a second grant: the case schema declares x-openregister-hierarchy over parentCase only, read-only, with a depth limit (archived change deelzaken-inherit-the-parent-grants), and OpenRegister resolves it inside the query since rbac-inherits-to-children (archived 2026-10-30; MagicSearchHandler reads the annotation). A write right does not travel down."
+		},
+		{
+			"id": "Q8.21",
+			"on": "2026-12-07",
+			"from": "no",
+			"to": "yes",
+			"cause": "built",
+			"reason": "At intake the case records receivedAt and termStartsAt from the engine calendar, and both the on-screen confirmation and the ontvangstbevestiging tell the requester when the term starts, naming the next working moment when the request arrived outside working hours (archived change intake-says-when-the-term-starts)."
+		},
+		{
+			"id": "Q2.33",
+			"on": "2026-12-07",
+			"from": "partial",
+			"to": "yes",
+			"cause": "built",
+			"reason": "A closed case can be archived and restored without being deleted: archiving sets OpenRegister's own archive marker (object-archive-state), every working lens, count and search leaves archived cases out, the Archived chip is the one lens that shows them, and an archived case renders read-only with a strip naming who archived it and when; Restore sits in the Lifecycle menu (archived change archived-cases-leave-the-lenses)."
 		}
 	],
 	"_competitorRerated": [
@@ -23353,8 +23385,8 @@
 			"name": "Can a stage hold a limit, and does the product refuse work past it.",
 			"status": "pending",
 			"source": "round 4 batch 7",
-			"dossiq": "no",
-			"dossiqNote": "From a grep: `wip|task_limit|column.?limit|maxCards|bucketLimit` over `lib/` returns 4 hits, every one a query limit in `StatusChecklist.php`; no stage carries a capacity. Vikunja refused the N+1th card with 412 code 10004 and a sentence, measured; Kanboard colours the column header and let two cards into a column with a limit of 1, measured.",
+			"dossiq": "yes",
+			"dossiqNote": "A status type carries a capacity, and a transition into a full status is refused with a sentence naming the status, the limit and the count, on the single path and the bulk path alike, while the board colours a full column (archived change status-capacity-limit: statusType.capacity, Transitions/CapacityGuard appended by both guard assemblers, src/utils/statusCapacity.js). Re-rated no -> yes on 2026-12-07 from the archived change (competitor-parity-2026-09 item 14, the re-read of batch 7 and 9 rows). Earlier reading: From a grep: `wip|task_limit|column.?limit|maxCards|bucketLimit` over `lib/` returns 4 hits, every one a query limit in `StatusChecklist.php`; no stage carries a capacity. Vikunja refused the N+1th card with 412 code 10004 and a sentence, measured; Kanboard colours the column header and let two cards into a column with a limit of 1, measured.",
 			"opencase": "no",
 			"gzac": "no",
 			"zaaksysteem": "no",
@@ -23370,6 +23402,12 @@
 				"zaaksysteem": "zaaksysteem@b7354824 grep -riE 'wip.?limit|kanban|column.?limit' over frontend-mono/apps/main/src returns nothing; phases carry a term, not a capacity (versioned_casetype.py:2598)",
 				"zac": "zac@1.0.316 grep -riE 'wip.?limit|kanban|column.?limit' over src/main/app/src returns nothing",
 				"openzaak": "openzaak@1.30.0 statustype has no capacity field (src/openzaak/components/catalogi/models/statustype.py:16-115)"
+			},
+			"built": {
+				"state": "built",
+				"owner": "ConductionNL/dossiq",
+				"change": "openspec/changes/archive/2026-10-07-status-capacity-limit",
+				"evidence": "CapacityGuardTest, CapacityGuardWiringTest, CapacityGuardGoldenTest; tests/e2e/status-capacity-limit.spec.ts."
 			}
 		},
 		{
@@ -23428,8 +23466,8 @@
 			"name": "Does a right granted on a parent apply to its descendants without a second grant.",
 			"status": "pending",
 			"source": "round 4 batch 7",
-			"dossiq": "no",
-			"dossiqNote": "From a grep: row 2.10 records sub-cases and 13.3 records partner shares per case, and `deelzaak|parentCase|subCase` over `lib/Service/CaseAccessGuard.php` returns 0, so nothing in the guard reads the parent. Vikunja resolves access through a recursive query over the parent chain, measured: read on the root reached the child and the grandchild, write refused on both. Kanboard's projects do not nest.",
+			"dossiq": "yes",
+			"dossiqNote": "A read right on a parent case reaches its deelzaken without a second grant: the case schema declares x-openregister-hierarchy over parentCase only, read-only, with a depth limit (archived change deelzaken-inherit-the-parent-grants), and OpenRegister resolves it inside the query since rbac-inherits-to-children (archived 2026-10-30; MagicSearchHandler reads the annotation). A write right does not travel down. Re-rated no -> yes on 2026-12-07 from the archived change (competitor-parity-2026-09 item 14, the re-read of batch 7 and 9 rows). Earlier reading: From a grep: row 2.10 records sub-cases and 13.3 records partner shares per case, and `deelzaak|parentCase|subCase` over `lib/Service/CaseAccessGuard.php` returns 0, so nothing in the guard reads the parent. Vikunja resolves access through a recursive query over the parent chain, measured: read on the root reached the child and the grandchild, write refused on both. Kanboard's projects do not nest.",
 			"opencase": "partial",
 			"gzac": "no",
 			"zaaksysteem": "partial",
@@ -23445,6 +23483,12 @@
 				"zaaksysteem": "zaaksysteem@b7354824 frontend-mono/packages/common/src/components/dialogs/CaseActionDialog/CaseActionDialog.locale.ts:241,245 Geldt ook voor Deelzaken applies a case right to sub-cases in the same action | open for the lab: Does a sub-case created after the grant inherit the parent's case rights, and does a right for a parent department reach its child departments?",
 				"zac": "settled from source by the lane on 2026-09-26, so the ZAC lab was not booted: PABC v1.1.1 (commit 519b8c9e, the pabc-api image ZAC's docker-compose.yaml pins) PABC.Server/Features/GetApplicationRolesPerEntityType/GetApplicationRolesPerEntityTypeController.cs:26-45 resolves a domain mapping over m.Domain.EntityTypes at request time and an IsAllEntityTypes mapping over every entity type, so a zaaktype added to the domain later is covered without a second grant | source: zac@1.0.316 ZAC reads a flat map of application roles per zaaktype (src/main/resources/policies/zaak-rechten.rego:52,55); PABC groups zaaktypen in domeinen but its code is not in this tree",
 				"openzaak": "openzaak@1.30.0 src/openzaak/components/autorisaties/models.py:23,29 CatalogusAutorisatie grants rights on a catalogus; models.py:72,76 sync extends it to every zaaktype, informatieobjecttype and besluittype created in that catalogus later"
+			},
+			"built": {
+				"state": "built",
+				"owner": "ConductionNL/dossiq",
+				"change": "openspec/changes/archive/2026-10-07-deelzaken-inherit-the-parent-grants",
+				"evidence": "tests/e2e/deelzaken-inherit-the-parent-grants.spec.ts, tests/vitest/caseAccessProvenance.spec.js; OpenRegister HierarchyAnnotationValidator and the hierarchy branch of MagicSearchHandler."
 			}
 		},
 		{
@@ -23653,8 +23697,8 @@
 			"name": "At intake, does the product tell the requester when the clock starts, from the calendar.",
 			"status": "pending",
 			"source": "round 4 batch 9",
-			"dossiq": "no",
-			"dossiqNote": "From a grep: `WorkingDayCalculator` computes the term and the movable holidays and nothing at intake tells the citizen when it starts; `outside.?(working|business).?hours|buiten kantoor` over `lib src` returns 0, and the nearest is the confirmation with the case number. Helpdesk stamps `raised_outside_working_hours` on create and the portal banner returned *Thanks for reaching out. This ticket was created outside our working hours. You can expect the next response by Tuesday, 15 Sep.*, which is `response_by` as a day, the deadline rather than the first working minute. RT is `partial`: the engine sets `Starts` to the first business minute and the shipped autoreply template carries no date. Numbered 8.21 because batch 8 was publishing 8.20 while this was drafted.",
+			"dossiq": "yes",
+			"dossiqNote": "At intake the case records receivedAt and termStartsAt from the engine calendar, and both the on-screen confirmation and the ontvangstbevestiging tell the requester when the term starts, naming the next working moment when the request arrived outside working hours (archived change intake-says-when-the-term-starts). Re-rated no -> yes on 2026-12-07 from the archived change (competitor-parity-2026-09 item 14, the re-read of batch 7 and 9 rows). Earlier reading: From a grep: `WorkingDayCalculator` computes the term and the movable holidays and nothing at intake tells the citizen when it starts; `outside.?(working|business).?hours|buiten kantoor` over `lib src` returns 0, and the nearest is the confirmation with the case number. Helpdesk stamps `raised_outside_working_hours` on create and the portal banner returned *Thanks for reaching out. This ticket was created outside our working hours. You can expect the next response by Tuesday, 15 Sep.*, which is `response_by` as a day, the deadline rather than the first working minute. RT is `partial`: the engine sets `Starts` to the first business minute and the shipped autoreply template carries no date. Numbered 8.21 because batch 8 was publishing 8.20 while this was drafted.",
 			"opencase": "no",
 			"gzac": "no",
 			"zaaksysteem": "no",
@@ -23670,6 +23714,12 @@
 				"zaaksysteem": "zaaksysteem@b7354824 backend/perl-api/lib/Zaaksysteem/Controller/Form.pm web form ends with a confirmation text and PDF; the target date is available as a magic string (entities/case.py:1776-1780) but nothing computes when the clock starts from the calendar | open for the lab: Can a case type's web form confirmation show the streefafhandeldatum, and does it account for a submission outside working days?",
 				"zac": "zac@1.0.316 src/main/kotlin/nl/info/zac/productaanvraag/ProductaanvraagEmailService.kt sends a receipt confirmation mail; no clock start date from a calendar (no calendar in src/main)",
 				"openzaak": "openzaak@1.30.0 no requester surface"
+			},
+			"built": {
+				"state": "built",
+				"owner": "ConductionNL/dossiq",
+				"change": "openspec/changes/archive/2026-11-24-intake-says-when-the-term-starts",
+				"evidence": "IntakeTermStartTest, Intake/IntakeTermStartReceiptTest, Intake/CaseReceiptDatesTest; tests/e2e/intake-says-when-the-term-starts.spec.ts."
 			}
 		},
 		{
@@ -23704,8 +23754,8 @@
 			"name": "Can a closed case be archived, hidden from working views and search, read-only, and restored, without being deleted.",
 			"status": "pending",
 			"source": "round 4 batch 10",
-			"dossiq": "partial",
-			"dossiqNote": "Rated from the source: `archiefstatus` is ZGW data on the zaak, defaulting to `nog_te_archiveren` (`lib/Service/ZgwZrcRulesService.php:121`) and guarded on delete (`lib/Controller/ZrcController.php:1265`, *Archived zaken cannot be deleted without the zaken.geforceerd-verwijderen scope.*). Nothing hides an archived zaak from a list or makes it read-only: the status is a fact about the archive, not a state of the working view. OTOBO and Znuny drove `ticket.archive_flag` in batch 5 and Odoo `action_archive` in batch 6; Jira DC documents \"hide it in Jira, but preserve the data it contains\", Data Center only, with archive and restore as automation triggers. Easy Redmine is `partial`: a project is archived and \"almost completely hidden\", a single ticket is closed or deleted. Not 4.20, an export in an archival format, and not 8.7, a destruction date.",
+			"dossiq": "yes",
+			"dossiqNote": "A closed case can be archived and restored without being deleted: archiving sets OpenRegister's own archive marker (object-archive-state), every working lens, count and search leaves archived cases out, the Archived chip is the one lens that shows them, and an archived case renders read-only with a strip naming who archived it and when; Restore sits in the Lifecycle menu (archived change archived-cases-leave-the-lenses). Re-rated partial -> yes on 2026-12-07 from the archived change (competitor-parity-2026-09 item 14, the re-read of batch 7 and 9 rows). Earlier reading: Rated from the source: `archiefstatus` is ZGW data on the zaak, defaulting to `nog_te_archiveren` (`lib/Service/ZgwZrcRulesService.php:121`) and guarded on delete (`lib/Controller/ZrcController.php:1265`, *Archived zaken cannot be deleted without the zaken.geforceerd-verwijderen scope.*). Nothing hides an archived zaak from a list or makes it read-only: the status is a fact about the archive, not a state of the working view. OTOBO and Znuny drove `ticket.archive_flag` in batch 5 and Odoo `action_archive` in batch 6; Jira DC documents \"hide it in Jira, but preserve the data it contains\", Data Center only, with archive and restore as automation triggers. Easy Redmine is `partial`: a project is archived and \"almost completely hidden\", a single ticket is closed or deleted. Not 4.20, an export in an archival format, and not 8.7, a destruction date.",
 			"opencase": "partial",
 			"gzac": "partial",
 			"zaaksysteem": "partial",
@@ -23721,6 +23771,12 @@
 				"zaaksysteem": "zaaksysteem@b7354824 a resolved case drops out of the open work views and is edited only after reopening (Zaken/Roles/Acties.pm:290-291 set_heropen via admin setStatus); archive states are transfer or destroy with a destruction date (actions.requests.ts:227-231), and search still returns it",
 				"zac": "zac@1.0.316 closed cases leave the werkvoorraad for zaken/afgehandeld (zaken-routing.module.ts:50), are read-only for handlers (policies/zaak-rechten.rego:80-90 wijzigen needs zaak.open unless recordmanager) and come back with heropenen; they stay in search, and archiefstatus is Open Zaak data",
 				"openzaak": "openzaak@1.30.0 src/openzaak/components/zaken/api/mixins.py:11-34 a closed zaak can only be changed with zaken.geforceerd-bijwerken (scopes.py:68-72); archiefstatus gearchiveerd needs archived documents (api/validators.py:167-201); restore is heropenen. Nothing hides it from list queries"
+			},
+			"built": {
+				"state": "built",
+				"owner": "ConductionNL/dossiq",
+				"change": "openspec/changes/archive/2026-10-07-archived-cases-leave-the-lenses",
+				"evidence": "CaseArchiveStateTest, CaseEndingActsTest; tests/vitest/caseListLenses.spec.js, caseActionsMenu.spec.js; tests/e2e/archived-cases-leave-the-lenses.spec.ts."
 			}
 		},
 		{
