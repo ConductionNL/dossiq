@@ -14003,7 +14003,7 @@
 				],
 				"evidence": "dossiq lib/Service/Cmmn (CaseModelEngine.php) removed in 96a5cc44c; openregister#3944 878de2cd; openregister#3948 de4079be; openregister lib/Service/Flow/Bpmn/FlowBpmnImporter.php:120 and appinfo/routes.php:825-826: BPMN is import and export only, run as a native flow on lib/Service/Flow/FlowEngine.php (openregister#4040)",
 				"owner": "ConductionNL/openregister",
-				"note": "OpenSpec pass 2026-09-27: specified in ConductionNL/openregister openspec/changes/flow-bpmn-interchange (openregister lane). Decision 393: BPMN processes are imported into OpenRegister and run on its flow engine; dossiq has no engine of its own. Decision 400 (12 Nov 2026): reworded to \"BPMN is imported into OpenRegister as a native flow\" (openregister flow-bpmn-interchange); the task to remove dossiq's CaseModelEngine.php is group 7 of openspec/changes/retire-cmmn-caseplanstate.",
+				"note": "OpenSpec pass 2026-09-27: specified in ConductionNL/openregister openspec/changes/flow-bpmn-interchange (openregister lane). Decision 393: BPMN processes are imported into OpenRegister and run on its flow engine; dossiq has no engine of its own. Decision 400 (12 Nov 2026): reworded to \"BPMN is imported into OpenRegister as a native flow\" (openregister flow-bpmn-interchange); the task to remove dossiq's CaseModelEngine.php is group 7 of openspec/changes/archive/2026-12-07-retire-cmmn-caseplanstate.",
 				"screen": {
 					"board": null,
 					"reason": "backend: process engine in OpenRegister"
@@ -14013,7 +14013,7 @@
 					"openregister:openspec/specs/flow-bpmn-interchange :: BPMN import accepts a documented subset and reports every loss"
 				],
 				"plan": [
-					"openspec/changes/retire-cmmn-caseplanstate"
+					"openspec/changes/archive/2026-12-07-retire-cmmn-caseplanstate"
 				]
 			},
 			"evidence": {

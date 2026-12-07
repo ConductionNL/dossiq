@@ -112,7 +112,7 @@ class WorkflowListenerRegistrar {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/retire-cmmn-caseplanstate/specs/retire-cmmn-caseplanstate/spec.md#requirement-req-rcmn-001-case-semantics-are-consumed-from-openregister
+	 * @spec openspec/specs/retire-cmmn-caseplanstate/spec.md#requirement-req-rcmn-001-case-semantics-are-consumed-from-openregister
 	 */
 	private function registerCasePlanListeners(IRegistrationContext $context): void {
 		$context->registerEventListener(
