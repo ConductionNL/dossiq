@@ -99,11 +99,9 @@ class OpenRegisterArchivalAdapterTest extends TestCase {
 	}//end testAnUnparseableCreationDateGivesNoDestructionDateAndWarns()
 
 	public function testWithoutOpenRegisterTheContainerIsNotConsulted(): void {
-		if (class_exists('OCA\OpenRegister\Service\TmloService') === true) {
-			$this->markTestSkipped('OpenRegister TmloService is loaded in this environment.');
-		}
-
-		$this->container->expects($this->never())->method('get');
+		// Where OpenRegister's TmloService is loaded the container may be asked for it.
+		$consulted = class_exists('OCA\OpenRegister\Service\TmloService') === true ? $this->any() : $this->never();
+		$this->container->expects($consulted)->method('get');
 
 		$this->adapter()->ingest('b-7', 'f-7', ['bewaartermijn' => 'P2Y', 'creatieDatum' => '2020-01-01']);
 	}//end testWithoutOpenRegisterTheContainerIsNotConsulted()
