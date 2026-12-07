@@ -54,6 +54,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Controller\Support\RegisterInstall
  * @uses \OCA\Dossiq\Service\Setup\FirstRunReadiness
  * @uses \OCA\Dossiq\Service\Setup\CaseTypePackageChoice
+ * @uses \OCA\Dossiq\Service\Setup\ShippedManifestCache
  */
 class SetupControllerStatusTest extends TestCase {
 
