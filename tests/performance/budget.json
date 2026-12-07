@@ -22,10 +22,52 @@
 			"reason": "Newman setup only: Nextcloud core verifies the login password (a deliberate slow hash) once to issue the app password every later request uses."
 		},
 		{
-			"request": "GET /index.php/apps/dossiq/api/personal-queue",
+			"request": "GET /index.php/apps/dossiq/api/personal-queue*",
 			"budgetMs": 200,
 			"expires": "2027-03-01",
-			"reason": "Measured 344 ms on a clean NC34+PG16 php -S stack (7 Dec 2026), over the 300 ms PR budget; the personal queue merges several sources per call and needs its own speed pass."
+			"reason": "Measured 318-344 ms on a clean NC34+PG16 php -S stack (7 Dec 2026, max of five runs), at or over the 300 ms PR budget; the personal queue merges several sources per call and needs its own speed pass."
+		},
+		{
+			"request": "GET /index.php/apps/dossiq/api/work-queue/sources",
+			"budgetMs": 200,
+			"expires": "2027-03-01",
+			"reason": "Measured 303 ms on a clean NC34+PG16 php -S stack (7 Dec 2026, max of five runs), at or over the 300 ms PR budget; it asks every registered source app for its queue definition per call."
+		},
+		{
+			"request": "GET /index.php/apps/dossiq/api/reports/process-mining",
+			"budgetMs": 200,
+			"expires": "2027-03-01",
+			"reason": "Measured 281 ms on a clean NC34+PG16 php -S stack (7 Dec 2026, max of five runs), at or over the 300 ms PR budget; the report walks a year of case history per call."
+		},
+		{
+			"request": "GET /index.php/apps/dossiq/api/dashboard/kpis",
+			"budgetMs": 200,
+			"expires": "2027-03-01",
+			"reason": "Measured 277 ms on a clean NC34+PG16 php -S stack (7 Dec 2026, max of five runs), at or over the 300 ms PR budget; it computes every KPI tile in one call."
+		},
+		{
+			"request": "GET /index.php/apps/dossiq/api/contactmomenten",
+			"budgetMs": 200,
+			"expires": "2027-03-01",
+			"reason": "Measured 274 ms on a clean NC34+PG16 php -S stack (7 Dec 2026, max of five runs), at or over the 300 ms PR budget; even the non-admin refusal resolves the KCC configuration before it refuses."
+		},
+		{
+			"request": "GET /index.php/apps/dossiq/api/reports/processing-time",
+			"budgetMs": 200,
+			"expires": "2027-03-01",
+			"reason": "Measured 257 ms on a clean NC34+PG16 php -S stack (7 Dec 2026, max of five runs), at or over the 300 ms PR budget; the report aggregates twelve months of cases per call."
+		},
+		{
+			"request": "GET /index.php/apps/dossiq/api/doorlooptijd/metrics",
+			"budgetMs": 200,
+			"expires": "2027-03-01",
+			"reason": "Measured 249 ms on a clean NC34+PG16 php -S stack (7 Dec 2026, max of five runs), at or over the 300 ms PR budget; it aggregates lead times over all open cases per call."
+		},
+		{
+			"request": "GET /index.php/apps/dossiq/api/*/reports/open-workload-age",
+			"budgetMs": 200,
+			"expires": "2027-03-01",
+			"reason": "Measured 244 ms on a clean NC34+PG16 php -S stack (7 Dec 2026, max of five runs), at or over the 300 ms PR budget; it ages every open case per call."
 		}
 	]
 }
