@@ -196,6 +196,7 @@ test.describe('A case opens beside the list it came from', () => {
 		await cleanupRunObjects(api, token)
 	})
 
+	// @e2e case-management::the-queue-does-not-scroll-back-to-the-top
 	test('the queue does not scroll back to the top @spec REQ-CPL-01', async ({
 		page,
 	}) => {
@@ -236,6 +237,7 @@ test.describe('A case opens beside the list it came from', () => {
 		await expect.poll(() => scrollOffset(page), PAGE_LOAD).toBe(before)
 	})
 
+	// @e2e case-management::closing-the-case-leaves-the-list-where-it-was
 	test('closing the case leaves the list where it was @spec REQ-CPL-01', async ({
 		page,
 	}) => {
@@ -312,6 +314,7 @@ test.describe('A case opens beside the list it came from', () => {
 		}
 	}
 
+	// @e2e case-management::a-related-case-is-read-without-leaving
 	test('a related case is read without leaving @spec REQ-CPL-03', async ({
 		page,
 	}) => {
@@ -323,15 +326,22 @@ test.describe('A case opens beside the list it came from', () => {
 			.filter({ hasText: SUB_CASE_TITLE })
 			.first()
 		await expect(reference).toBeVisible(PAGE_LOAD)
-		await reference.hover()
 		const card = page.getByTestId('cn-reference-preview-card').first()
-		await expect(card).toBeVisible(PAGE_LOAD)
+		// A hover that lands before the trigger has wired its listener opens
+		// nothing (measured: one run in three on a fresh stack), so the
+		// pointer leaves and comes back until the card answers.
+		await expect(async () => {
+			await page.mouse.move(0, 0)
+			await reference.hover()
+			await expect(card).toBeVisible({ timeout: 5_000 })
+		}).toPass(PAGE_LOAD)
 		await expect(card).toContainText(SUB_CASE_TITLE)
 		// The summary appears without navigating away, which is the whole
 		// point: the address must not have moved.
 		expect(page.url()).toBe(here)
 	})
 
+	// @e2e case-management::a-summary-respects-what-the-reader-may-see
 	test('a summary respects what the reader may see @spec REQ-CPL-03', async ({
 		page,
 	}) => {
@@ -407,6 +417,7 @@ test.describe('A case opens beside the list it came from', () => {
 		await fresh.close()
 	})
 
+	// @e2e case-management::a-handler-finds-dossiqs-options-where-every-other-apps-are
 	test('the personal options are in the user settings dialog @spec REQ-CPL-04', async ({
 		page,
 	}) => {
