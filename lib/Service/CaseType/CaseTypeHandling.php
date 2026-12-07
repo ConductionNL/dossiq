@@ -115,6 +115,7 @@ final class CaseTypeHandling implements CaseTypeHandlingInterface {
 	 * @spec openspec/changes/starter-content-and-templates/specs/case-type-seed-data/spec.md
 	 * @spec openspec/specs/case-types/spec.md#requirement-a-case-type-names-the-teams-that-handle-it-req-ct-44
 	 */
+	#[Override]
 	public function block(array $caseType): array {
 		return [
 			'defaultGroup' => $this->defaultGroup(caseType: $caseType),
