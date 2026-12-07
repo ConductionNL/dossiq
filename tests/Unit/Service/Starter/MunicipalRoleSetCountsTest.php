@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Starter;
 
 use OCA\Dossiq\Service\Starter\MunicipalRoleSetService;
+use OCA\Dossiq\Service\Starter\RoleSetOfferFacts;
 use OCA\Dossiq\Service\Starter\ShippedConfigurationService;
 use OCA\Dossiq\Service\Starter\ShippedFingerprint;
 use OCA\Dossiq\Service\Starter\ShippedRoleSources;
@@ -38,6 +39,7 @@ use Psr\Log\NullLogger;
  * The grant count per role and the adopter's display name on the offer.
  *
  * @covers \OCA\Dossiq\Service\Starter\MunicipalRoleSetService
+ * @covers \OCA\Dossiq\Service\Starter\RoleSetOfferFacts
  * @uses \OCA\Dossiq\Service\Starter\ShippedRoleSources
  * @uses \OCA\Dossiq\Service\Starter\StarterStore
  * @uses \OCA\Dossiq\Service\Starter\ShippedConfigurationService
@@ -78,7 +80,7 @@ class MunicipalRoleSetCountsTest extends TestCase {
 			),
 			session: $session,
 			logger: new NullLogger(),
-			users: $users,
+			offerFacts: new RoleSetOfferFacts(users: $users),
 		);
 	}//end service()
 
