@@ -132,7 +132,7 @@ class KvkAgendaAndCompanyCasesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-appointments-for-the-resident/proposal.md
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-case-hands-the-portal-the-appointments-marked-for-the-resident
 	 */
 	public function testOnlyFennasAppointmentCarriesThePortalsPublicWords(): void {
 		$public = array_filter($this->set()['appointments'], static fn (array $row): bool => isset($row['data']['public']));

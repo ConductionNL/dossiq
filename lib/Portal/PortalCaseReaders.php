@@ -128,7 +128,7 @@ final class PortalCaseReaders {
 	 *
 	 * @return array<int, array{title: string, location: string, start: string, end: string}>
 	 *
-	 * @spec openspec/changes/case-appointments-for-the-resident/specs/portal-contribution/spec.md#requirement-a-case-hands-the-portal-the-appointments-marked-for-the-resident
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-case-hands-the-portal-the-appointments-marked-for-the-resident
 	 */
 	public function caseAppointments(string $caseId): array {
 		return ($this->appointments?->forCase(caseId: $caseId) ?? []);
