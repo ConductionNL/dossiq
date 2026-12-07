@@ -40,11 +40,34 @@ import {
 	seedCase,
 	showObject,
 } from './helpers/fixtures.ts'
+import { chooseLens } from './helpers/lens.ts'
 import { dismissSupportDialog, PAGE_LOAD, trackDossiqErrors } from './helpers/nav.ts'
 
 const APP_URL = `/apps/${REGISTER}/`
 const CASES_URL = `${APP_URL}cases`
 const API_BASE = `/index.php/apps/openregister/api/objects/${REGISTER}/case`
+
+/** The Following chip on Cases, in either language. */
+const FOLLOWING_LENS = /^(Following|Volgend)$/
+
+/** The Recently opened chip on Cases, in either language. */
+const RECENT_LENS = /^(Recently opened|Recent geopend)$/
+
+/**
+ * The Cases list narrowed to this spec's own rows, so another session's cases
+ * on a shared instance never push a seeded row off the first page.
+ */
+const OWN_ROWS_URL = `${CASES_URL}?_search=${encodeURIComponent(`${RUN_PREFIX} favourite`)}`
+
+/**
+ * One row of the Cases list, by the title this spec seeded.
+ *
+ * @param page The page.
+ * @param key  The key the case was seeded under.
+ */
+function rowOf(page: any, key: string) {
+	return page.getByRole('row', { name: new RegExp(`${RUN_PREFIX} favourite ${key}\\b`) })
+}
 
 /**
  * The follow endpoint of one case, which OpenRegister owns.
@@ -240,9 +263,8 @@ test.describe('The case number and the follows that replaced the star', () => {
 		expect((await showObject(api, 'case', caseId)).identifier).toBe(issued)
 	})
 
-	/**
-	 * @e2e REQ-CM-40 a quiet follow from the case page
-	 */
+	// @e2e case-management::a-quiet-follow-from-the-case-page
+	// @e2e case-management::the-bell-belongs-to-the-one-control
 	test('the case page has no star, and the bell makes a follow quiet', async ({
 		page,
 	}) => {
@@ -299,9 +321,7 @@ test.describe('The case number and the follows that replaced the star', () => {
 		expect(versionBefore).toBeDefined()
 	})
 
-	/**
-	 * @e2e REQ-CM-40 you follow a case from a list row
-	 */
+	// @e2e case-management::you-follow-a-case-from-a-list-row
 	test('the row action follows a case from the Cases list', async ({ page }) => {
 		const errors = trackDossiqErrors(page)
 		await unstar(cases.rowStar)
@@ -327,15 +347,29 @@ test.describe('The case number and the follows that replaced the star', () => {
 			.poll(async () => (await lens('_watching')).map((c: any) => objectId(c)))
 			.toContain(cases.rowStar)
 
+		// THEN, on screen: the case is under the Following chip.
+		await page.goto(OWN_ROWS_URL, PAGE_LOAD)
+		await dismissSupportDialog(page)
+		await chooseLens(page, FOLLOWING_LENS)
+		await expect(rowOf(page, 'rowStar').first()).toBeVisible()
+
 		expect(errors).toEqual([])
 	})
 
-	/**
-	 * @e2e REQ-FAV-02 the following lens lists what you follow, quiet or not
-	 */
-	test('the Following lens holds the quiet follows, and _favourite answers the same', async () => {
+	// @e2e case-management::the-following-chip-lists-what-you-follow-quiet-follows-included
+	test('the Following lens holds the quiet follows, and _favourite answers the same', async ({
+		page,
+	}) => {
 		await star(cases.starred)
 		await unstar(cases.alsoUnstarred)
+
+		// WHEN you pick the Following chip on Cases, THEN the quiet follow is a
+		// row and the case you stopped following is not.
+		await page.goto(OWN_ROWS_URL, PAGE_LOAD)
+		await dismissSupportDialog(page)
+		await chooseLens(page, FOLLOWING_LENS)
+		await expect(rowOf(page, 'starred').first()).toBeVisible()
+		await expect(rowOf(page, 'alsoUnstarred')).toHaveCount(0)
 
 		const followed = (await lens('_watching')).map((c: any) => objectId(c))
 
@@ -348,9 +382,7 @@ test.describe('The case number and the follows that replaced the star', () => {
 		).toEqual([...followed].sort())
 	})
 
-	/**
-	 * @e2e REQ-FAV-02 the recently opened chip leads with the last case read
-	 */
+	// @e2e case-management::the-recently-opened-chip-leads-with-the-last-case-you-read
 	test('the Recently opened lens leads with the case opened last', async ({
 		page,
 	}) => {
@@ -367,17 +399,29 @@ test.describe('The case number and the follows that replaced the star', () => {
 				return ids.indexOf(cases.alsoUnstarred)
 			})
 			.toBe(0)
+
+		// THEN, on screen: under the Recently opened chip the case read last is
+		// the first of this spec's rows.
+		await page.goto(OWN_ROWS_URL, PAGE_LOAD)
+		await dismissSupportDialog(page)
+		await chooseLens(page, RECENT_LENS)
+		const firstOwnRow = page
+			.getByRole('row', { name: new RegExp(`${RUN_PREFIX} favourite`) })
+			.first()
+		await expect(firstOwnRow).toContainText(`${RUN_PREFIX} favourite alsoUnstarred`)
 	})
 
-	/**
-	 * @e2e REQ-FAV-02 the dashboard tiles show the same two lists
-	 */
+	// @e2e case-management::the-dashboard-tiles-show-the-same-two-lists
 	test('the dashboard carries the followed cases and the case just opened', async ({
 		page,
 	}) => {
 		const errors = trackDossiqErrors(page)
 
 		await star(cases.starred)
+		// Opened here, so the tile has a case to name even when this test runs
+		// alone (a retry starts from a fresh worker).
+		await page.goto(`${APP_URL}cases/${cases.alsoUnstarred}`, PAGE_LOAD)
+		await dismissSupportDialog(page)
 
 		// The Dashboard page, not the start page: the start page is My work
 		// now, which carries Cases you follow but not Recently opened.
@@ -387,6 +431,13 @@ test.describe('The case number and the follows that replaced the star', () => {
 		await expect(page.getByText('Cases you follow').first()).toBeVisible()
 		await expect(page.getByText('Your favourites')).toHaveCount(0)
 		await expect(page.getByText('Recently opened')).toBeVisible()
+
+		// Each tile names its case, not only its title: the followed case under
+		// Cases you follow, the case opened last under Recently opened.
+		const tile = (title: string) =>
+			page.locator('.grid-stack-item').filter({ hasText: title }).first()
+		await expect(tile('Cases you follow')).toContainText(`${RUN_PREFIX} favourite starred`)
+		await expect(tile('Recently opened')).toContainText(`${RUN_PREFIX} favourite alsoUnstarred`)
 
 		expect(errors).toEqual([])
 	})
