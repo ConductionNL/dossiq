@@ -90,6 +90,18 @@ let feeScheduleId = ''
 const FEE_SCHEDULES = '/index.php/apps/openregister/api/objects/shillinq/FeeSchedule'
 
 /**
+ * Bring a case-page card into view. The case grid mounts a cell's widget only
+ * once the cell comes near the viewport, and the money row sits far below the
+ * fold, so a card read straight after the page load is not in the DOM yet.
+ *
+ * @param page     The page.
+ * @param widgetId The manifest widget id the cell carries.
+ */
+async function scrollToCard(page: any, widgetId: string) {
+	await page.locator(`[data-cn-widget-id="${widgetId}"]`).scrollIntoViewIfNeeded({ timeout: 30_000 })
+}
+
+/**
  * Publish the fee of `feeCaseType` in shillinq, one amount at the desk and a
  * default for every other channel.
  *
@@ -297,6 +309,7 @@ test.describe('a case type declares its fee, per intake channel', () => {
 		// configuration says so" is not an answer a gemeente may give.
 		// DqCase draws one "Financiële documenten" card (Ruben, 23 Oct: one
 		// Financial documents card), not a "Leges en betalingen" panel.
+		await scrollToCard(page, 'case-payment-requests')
 		const panel = page.getByRole('region', {
 			name: /^(Financial documents|Financiële documenten)$/,
 		})
@@ -315,6 +328,7 @@ test.describe('the payment state is on the case and in the list', () => {
 		await dismissSupportDialog(page)
 		// In the Financial documents card: the Linked card repeats the
 		// request's line ("Payment request € 120,00 · Outstanding").
+		await scrollToCard(page, 'case-payment-requests')
 		await expect(
 			page
 				.getByRole('region', { name: /^(Financial documents|Financiële documenten)$/ })
@@ -418,6 +432,7 @@ test.describe('a case names the contract it was raised under', () => {
 		await page.goto(`${APP_URL}cases/${cases.web}`, PAGE_LOAD)
 		await dismissSupportDialog(page)
 
+		await scrollToCard(page, 'case-contract')
 		const panel = page.getByRole('region', { name: /Contract/ })
 		await expect(panel).toBeVisible()
 
