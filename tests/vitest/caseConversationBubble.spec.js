@@ -20,8 +20,10 @@ const nl = read('l10n/source/nl.json').translations
 
 describe('the conversation with the resident', () => {
 	it('names who wrote each message', () => {
-		expect(thread.usAuthorField).toBe('kccEmployeeId')
-		expect(thread.usAuthorFormat).toBe('user')
+		// The thread names its writer itself (CaseResidentThread::withAuthorName): the employee's display name, or
+		// the sender name a portal message from the organisation stores, never the sender's id.
+		expect(thread.usAuthorField).toBe('authorName')
+		expect(thread.usAuthorFormat).toBeUndefined()
 		expect(thread.themAuthorField).toBe('@object.initiatorDisplayName')
 	})
 
