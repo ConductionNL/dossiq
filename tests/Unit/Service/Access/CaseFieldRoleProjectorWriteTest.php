@@ -283,6 +283,31 @@ class CaseFieldRoleProjectorWriteTest extends TestCase {
 	}//end testWithdrawingTheLastRuleDropsTheLedgerKey()
 
 	/**
+	 * A deleted case type's rules leave the ledger and the property without
+	 * reading the (gone) case type; another type's grant on the same field stays.
+	 *
+	 * @return void
+	 */
+	public function testWithdrawingADeletedCaseTypeKeepsTheOthers(): void {
+		$gone = ['update' => [['group' => 'dossiq-quality']]];
+		$kept = ['update' => [['group' => 'dossiq-legal']]];
+		$both = ['update' => [['group' => 'dossiq-quality'], ['group' => 'dossiq-legal']]];
+		$mapper = self::mapper();
+		$schema = self::schema(
+			configuration: ['x-dossiq-field-roles' => ['ct-1' => ['confidentiality' => $gone], 'ct-2' => ['confidentiality' => $kept]]],
+			properties: ['confidentiality' => ['type' => 'string', 'authorization' => $both]]
+		);
+		$projector = $this->projector(mapper: $mapper, schema: $schema, caseType: self::hidingCaseType());
+
+		$this->assertTrue(condition: $projector->withdraw(caseTypeId: 'ct-1'));
+		$this->assertFalse(condition: $projector->withdraw(caseTypeId: ''));
+
+		$this->assertSame(expected: [], actual: $this->read);
+		$this->assertSame(expected: ['x-dossiq-field-roles' => ['ct-2' => ['confidentiality' => $kept]]], actual: $schema->configuration);
+		$this->assertSame(expected: ['type' => 'string', 'authorization' => $kept], actual: $schema->properties['confidentiality']);
+	}//end testWithdrawingADeletedCaseTypeKeepsTheOthers()
+
+	/**
 	 * A reapply republishes the stored ledger without reading a case type,
 	 * restoring a block somebody removed from the property.
 	 *
