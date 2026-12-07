@@ -301,15 +301,18 @@
 						}
 					}
 				],
+				"_columnsWidthNote": "DqContracts: the columns take the board's widths (contract 313, supplier 225, end date 150, status 175), the contract 16 px less because the live table is 1102 px against the board's 1119; value takes the rest (about 129). Split evenly, both names, the status pill and the End date head were cut.",
 				"columns": [
 					{
 						"key": "subject",
 						"label": "Contract",
-						"secondary": "{number}"
+						"secondary": "{number}",
+						"width": "297px"
 					},
 					{
 						"key": "supplierRef",
 						"label": "Supplier",
+						"width": "225px",
 						"widget": "fkResolve",
 						"widgetProps": {
 							"register": "dossiq",
@@ -326,11 +329,13 @@
 					{
 						"key": "endDate",
 						"label": "End date",
-						"formatter": "date"
+						"formatter": "date",
+						"width": "150px"
 					},
 					{
 						"key": "status",
 						"label": "Status",
+						"width": "175px",
 						"widget": "badge",
 						"widgetProps": {
 							"colorMap": {
