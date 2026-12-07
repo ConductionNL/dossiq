@@ -49,6 +49,19 @@ class RecordValuesTest extends TestCase {
 		$this->assertNull($values->number(''));
 	}//end testANumberIsReadOnlyFromNumericText()
 
+	/**
+	 * A number reads as PHP's own arithmetic reads it: whole numbers as int, the rest as float.
+	 *
+	 * @return void
+	 */
+	public function testANumberReadsAsPhpArithmeticDoes(): void {
+		$values = new RecordValues();
+
+		foreach (['42', ' 7', '7 ', '+5', '-0', '007', '1.5', '1e3', '.5', '-2.25', '123456789012345678', '12345678901234567890123'] as $text) {
+			$this->assertSame(expected: $text + 0, actual: $values->number(text: $text), message: $text);
+		}
+	}//end testANumberReadsAsPhpArithmeticDoes()
+
 	public function testAnAnswerKeepsScalarsAsTextAndEncodesTheRest(): void {
 		$values = new RecordValues();
 		$property = ['definition' => 'pd-1', 'name' => 'oppervlakte'];

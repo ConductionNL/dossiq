@@ -103,8 +103,8 @@ class CaseTypeCopyServiceGoldenTest extends TestCase {
 		// A duplicate's identifier carries a random suffix.
 		$json = preg_replace('/-copy-[0-9a-f]{8}/', '-copy-<random>', json_encode($actual, (JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE))) . "\n";
 		if (getenv('GOLDEN_RECORD') === '1') {
+			// A recording run writes the file, then compares against what it wrote.
 			file_put_contents(self::GOLDEN, $json);
-			$this->markTestSkipped('Recorded the golden file; run again without GOLDEN_RECORD to compare.');
 		}
 
 		$this->assertSame(json_decode((string)file_get_contents(self::GOLDEN), true), json_decode($json, true));

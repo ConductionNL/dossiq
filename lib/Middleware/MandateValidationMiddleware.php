@@ -113,9 +113,6 @@ class MandateValidationMiddleware extends Middleware {
 	 * @return void
 	 *
 	 * @throws MandateDeniedException When the action is denied, or the organisation is not active.
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $methodName is fixed by
-	 * OCP\AppFramework\Middleware::beforeController(); this middleware
-	 * dispatches on the controller class and the request URI instead.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-tenant-zaaksysteem-saas-06-mandate-validation/tasks.md
 	 * @spec openspec/specs/tenant-organisation-boundary/spec.md
@@ -161,10 +158,6 @@ class MandateValidationMiddleware extends Middleware {
 	 * @return \OCP\AppFramework\Http\Response
 	 *
 	 * @throws \Exception When not owned by this middleware.
-	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $controller and $methodName are
-	 * fixed by OCP\AppFramework\Middleware::afterException(); only $exception is
-	 * inspected.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-tenant-zaaksysteem-saas-06-mandate-validation/tasks.md
 	 */
