@@ -45,7 +45,7 @@ const APP_BASE = '/index.php/apps/dossiq'
  * @return The readiness items and the broken tour steps.
  */
 async function status(api: APIRequestContext): Promise<any> {
-	const res = await api.get(`${APP_BASE}/api/setup/status`, {
+	const res = await api.get(`${APP_BASE}/api/setup/status?include=firstRun`, {
 		headers: { 'OCS-APIRequest': 'true' },
 	})
 	expect(

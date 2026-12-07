@@ -125,17 +125,23 @@ class FirstRunReadiness implements FirstRunReadinessInterface {
 	}//end declared()
 
 	/**
-	 * Every declared item, with whether it is done and why not.
+	 * Every declared item, or only the named ones, with whether it is done and why not.
 	 *
-	 * @return array<int, array<string, mixed>> The reported items.
+	 * @param array<int, string>|null $only The item ids to read, or null for every declared item.
+	 *
+	 * @return array<int, array<string, mixed>> The reported items, in declared order.
 	 *
 	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	#[Override]
-	public function report(): array {
+	public function report(?array $only = null): array {
 		$reported = [];
 		foreach ($this->declared() as $item) {
 			$id = (string)($item['id'] ?? '');
+			if ($only !== null && in_array($id, $only, true) === false) {
+				continue;
+			}
+
 			$read = $this->read(id: $id);
 			$reported[] = [
 				'id' => $id,
@@ -201,7 +207,57 @@ class FirstRunReadiness implements FirstRunReadinessInterface {
 	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	private function shippedBrokenTourSteps(): array {
-		$key = $this->manifestKey();
+		return $this->fromShippedManifest(
+			name: 'tour-steps',
+			judge: fn (array $manifest): array => $this->brokenTourSteps(manifest: $manifest)
+		);
+	}//end shippedBrokenTourSteps()
+
+	/**
+	 * The readiness items the setup wizard's rows name, in the shipped manifest.
+	 *
+	 * The wizard's closing step marks a row done from the `readiness` item it
+	 * names (`readinessItem`), and it reads them from the status every admin
+	 * page boot carries. Those items, and only those, go into that boot
+	 * document; the First run tab asks for the full report.
+	 *
+	 * @return array<int, string> The item ids, each once.
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md
+	 */
+	#[Override]
+	public function wizardItems(): array {
+		return $this->fromShippedManifest(name: 'wizard-items', judge: [self::class, 'readinessItemsOf']);
+	}//end wizardItems()
+
+	/**
+	 * The readiness items the rows of a manifest's setup steps name.
+	 *
+	 * @param array<string, mixed> $manifest The app manifest.
+	 *
+	 * @return array<int, string> The item ids, each once.
+	 */
+	public static function readinessItemsOf(array $manifest): array {
+		$ids = [];
+		foreach (($manifest['setup']['steps'] ?? []) as $step) {
+			foreach (($step['rows'] ?? []) as $row) {
+				$ids[] = (string)($row['readinessItem'] ?? '');
+			}
+		}
+
+		return array_values(array_unique(array_filter($ids)));
+	}//end readinessItemsOf()
+
+	/**
+	 * What one judge makes of the shipped manifest, judged once per manifest file.
+	 *
+	 * @param string   $name  The name the result is cached under.
+	 * @param callable $judge Takes the decoded manifest, returns the result.
+	 *
+	 * @return array<int, mixed> The result.
+	 */
+	private function fromShippedManifest(string $name, callable $judge): array {
+		$key = $this->manifestKey(name: $name);
 		if ($this->cache !== null && $key !== '') {
 			$cached = $this->cache->get($key);
 			if (is_array($cached) === true) {
@@ -209,20 +265,22 @@ class FirstRunReadiness implements FirstRunReadinessInterface {
 			}
 		}
 
-		$broken = $this->brokenTourSteps(manifest: $this->manifest());
+		$result = $judge($this->manifest());
 		if ($this->cache !== null && $key !== '') {
-			$this->cache->set($key, $broken, self::TOUR_STEPS_TTL);
+			$this->cache->set($key, $result, self::TOUR_STEPS_TTL);
 		}
 
-		return $broken;
-	}//end shippedBrokenTourSteps()
+		return $result;
+	}//end fromShippedManifest()
 
 	/**
 	 * The cache key of the shipped manifest as it is on disk now, or '' when it cannot be read.
 	 *
+	 * @param string $name What is cached under the key.
+	 *
 	 * @return string The key.
 	 */
-	private function manifestKey(): string {
+	private function manifestKey(string $name): string {
 		if (is_file(self::MANIFEST) === false) {
 			return '';
 		}
@@ -233,7 +291,7 @@ class FirstRunReadiness implements FirstRunReadinessInterface {
 			return '';
 		}
 
-		return 'tour-steps-' . $modified . '-' . $size;
+		return $name . '-' . $modified . '-' . $size;
 	}//end manifestKey()
 
 	/**

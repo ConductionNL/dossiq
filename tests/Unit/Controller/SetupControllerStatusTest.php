@@ -607,6 +607,47 @@ class SetupControllerStatusTest extends TestCase {
 	}//end testStatusCarriesTheOptionListTheChoiceStepReads()
 
 	/**
+	 * The status every admin page boot reads carries only the wizard's readiness items.
+	 *
+	 * The full report searches OpenRegister three times and only the First
+	 * run tab shows it (PERF-HANDOFF perf-K1, 7 Dec 2026). The wizard's
+	 * closing step still marks its mail row from the item it names, so that
+	 * item stays in.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md
+	 */
+	public function testTheBootStatusCarriesOnlyTheWizardsReadinessItems(): void {
+		$data = $this->controller(['email_mail_account_id' => '7'] + $this->provisioned())->status()->getData();
+
+		$this->assertSame(['mail-account'], array_column($data['readiness'], 'id'));
+		$this->assertTrue($data['readiness'][0]['done']);
+		$this->assertArrayNotHasKey('tourSteps', $data);
+
+	}//end testTheBootStatusCarriesOnlyTheWizardsReadinessItems()
+
+	/**
+	 * Asked for, the status carries every readiness item and the broken tour steps.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md
+	 */
+	public function testAskedForTheFirstRunTheStatusCarriesTheFullReport(): void {
+		$data = $this->build(config: $this->provisioned(), requestParams: ['include' => 'firstRun'])['controller']
+			->status()->getData();
+
+		$this->assertSame(
+			['organisation', 'mail-account', 'published-case-type', 'role-with-holder', 'working-calendar'],
+			array_column($data['readiness'], 'id')
+		);
+		$this->assertArrayHasKey('tourSteps', $data);
+		$this->assertIsArray($data['tourSteps']);
+
+	}//end testAskedForTheFirstRunTheStatusCarriesTheFullReport()
+
+	/**
 	 * Running the load step with no dataset picked refuses rather than guessing.
 	 *
 	 * 🔴 NO SILENT DEFAULT. Importing because the operator clicked Run one step
