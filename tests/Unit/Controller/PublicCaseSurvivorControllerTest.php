@@ -339,6 +339,25 @@ class PublicCaseSurvivorControllerTest extends TestCase {
 	}//end link()
 
 	/**
+	 * A link reader that projects whatever object it is handed to its id.
+	 *
+	 * @return object
+	 */
+	private function reader(): object {
+		return new class {
+			/**
+			 * @param object $link   The link.
+			 * @param mixed  $object The object.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function read(object $link, mixed $object): array {
+				return ['subject' => ['id' => 'new-1', 'projected' => true], 'timeline' => []];
+			}
+		};
+	}//end reader()
+
+	/**
 	 * Answer the case-token service with nothing and the access-link service with the given link.
 	 *
 	 * @param object $link The link the anchor resolves to.
@@ -350,6 +369,7 @@ class PublicCaseSurvivorControllerTest extends TestCase {
 			fn (string $class) => match ($class) {
 				'OCA\\OpenRegister\\Service\\CaseTokenService' => $this->tokens(resolve: fn (string $token) => null),
 				'OCA\\OpenRegister\\Service\\Sharing\\AccessLinkService' => $this->tokens(resolve: fn (string $anchor) => $link),
+				'OCA\\OpenRegister\\Files\\Service\\Sharing\\AccessLinkReader' => $this->reader(),
 				default => null,
 			}
 		);
@@ -365,13 +385,21 @@ class PublicCaseSurvivorControllerTest extends TestCase {
 	public function testAMergedCaseAccessLinkFindsTheSurvivor(): void {
 		$this->accessLinkOnly(link: $this->link(subjectType: 'object', password: false));
 		$this->merges->method('resolveSurvivor')->with('old-1')->willReturn(value: 'new-1');
-		$store = $this->store(entity: new \stdClass(), rendered: ['id' => 'new-1']);
+		$store = $this->store(entity: new \stdClass(), rendered: ['id' => 'new-1', 'unprojected' => true]);
 		$this->settings->method('getObjectService')->willReturn(value: $store);
 
 		$response = $this->controller()->survivor(token: 'Anchor123');
 
+		// Through the link reader's projection, not the RBAC render.
 		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
-		$this->assertSame(expected: ['token' => 'Anchor123', 'mergedFrom' => 'old-1', 'object' => ['id' => 'new-1']], actual: $response->getData());
+		$this->assertSame(
+			expected: ['token' => 'Anchor123', 'mergedFrom' => 'old-1', 'object' => ['id' => 'new-1', 'projected' => true]],
+			actual: $response->getData()
+		);
+		$this->assertSame(
+			expected: [['find' => ['id' => 'new-1', 'register' => '5', 'schema' => '12', '_rbac' => false, '_multitenancy' => false]]],
+			actual: $store->calls
+		);
 	}//end testAMergedCaseAccessLinkFindsTheSurvivor()
 
 	/**
