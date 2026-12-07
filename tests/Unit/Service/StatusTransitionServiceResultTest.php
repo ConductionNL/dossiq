@@ -49,7 +49,8 @@ use OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff;
 /**
  * A final transition writes a result, or it does not happen.
  *
- * @covers \OCA\Dossiq\Service\StatusTransitionService
+ * @covers \OCA\Dossiq\Service\Transitions\GuardedMove
+ * @covers \OCA\Dossiq\Service\Transitions\MoveOutcome
  * @uses \OCA\Dossiq\Service\Transitions\TransitionAsk
  * @uses \OCA\Dossiq\Service\Transitions\TransitionStep
  * @uses \OCA\Dossiq\Service\Transitions\CaseDeclarations

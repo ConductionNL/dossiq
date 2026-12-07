@@ -45,7 +45,8 @@ use OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff;
 /**
  * Pins every collaborator call of execute(), the answer, and for which user each check runs.
  *
- * @covers \OCA\Dossiq\Service\StatusTransitionService
+ * @covers \OCA\Dossiq\Service\Transitions\GuardedMove
+ * @covers \OCA\Dossiq\Service\Transitions\MoveOutcome
  * @covers \OCA\Dossiq\Exception\RefusedException
  * @covers \OCA\Dossiq\Service\Transitions\GuardFailedException
  * @covers \OCA\Dossiq\Service\Transitions\TransitionAsk
