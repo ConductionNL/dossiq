@@ -10917,7 +10917,27 @@
 							"remove": {
 								"label": "Remove"
 							},
-							"emptyText": "This field has no options yet"
+							"emptyText": "This field has no options yet",
+							"source": {
+								"field": "conceptScheme",
+								"label": "Source of the options",
+								"ownLabel": "Own list",
+								"schemeOptionLabel": "Concept list",
+								"schemeLabel": "Concept scheme",
+								"hint": "With Concept list the options come from a concept scheme in OpenRegister; the pick list on the case form then offers its concepts.",
+								"winsText": "This field names a concept scheme and carries its own list. The scheme wins and the typed choices are ignored.",
+								"schemes": {
+									"url": "/apps/openregister/api/objects/vocabulary/conceptScheme?_limit=200",
+									"path": "results",
+									"valuePath": "uri",
+									"labelPath": "title"
+								},
+								"concepts": {
+									"url": "/apps/openregister/api/vocabulary/options?scheme={value}",
+									"path": "results",
+									"codePath": "notation"
+								}
+							}
 						}
 					},
 					{

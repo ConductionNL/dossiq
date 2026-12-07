@@ -238,6 +238,17 @@ describe('the choice list beside Fields (DqCaseTypeFields, nextcloud-vue side-ca
 		expect(card.content.add.fields).toEqual([{ key: 'value', label: 'Option', required: true }])
 	})
 
+	it('switches the source of the options between its own list and a concept scheme (Bron van de opties)', () => {
+		const source = card.content.source
+		expect(card.content.variant).toBe('options')
+		expect(source.field).toBe('conceptScheme')
+		expect([source.label, source.ownLabel, source.schemeOptionLabel]).toEqual(['Source of the options', 'Own list', 'Concept list'])
+		expect(source.schemes).toEqual(expect.objectContaining({ path: 'results', valuePath: 'uri', labelPath: 'title' }))
+		expect(source.schemes.url).toMatch(/^\/apps\/openregister\/api\/objects\/vocabulary\/conceptScheme/)
+		expect(source.concepts.url).toBe('/apps/openregister/api/vocabulary/options?scheme={value}')
+		expect(source.concepts.codePath).toBe('notation')
+	})
+
 	it('sits above the parent type card', () => {
 		const ids = detail.config.sideColumn.map((entry) => entry.id)
 		expect(ids.indexOf('side-case-type-choice-list')).toBeLessThan(ids.indexOf('side-case-type-parent'))
