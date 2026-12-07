@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-type-advice-types/specs/consultation-management/spec.md
+ * @spec openspec/specs/consultation-management/spec.md
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use Override;
  * skips what is already on the case, so the next receipt or a handler's own
  * request completes it.
  *
- * @spec openspec/changes/case-type-advice-types/specs/consultation-management/spec.md
+ * @spec openspec/specs/consultation-management/spec.md
  */
 class MandatoryAdviceJob extends QueuedJob {
 
@@ -54,7 +54,7 @@ class MandatoryAdviceJob extends QueuedJob {
 	 * @param SettingsService                  $settings Gives the object service to run as the system.
 	 * @param LoggerInterface                  $logger   Logger.
 	 *
-	 * @spec openspec/changes/case-type-advice-types/specs/consultation-management/spec.md
+	 * @spec openspec/specs/consultation-management/spec.md
 	 */
 	public function __construct(
 		ITimeFactory $time,
@@ -72,7 +72,7 @@ class MandatoryAdviceJob extends QueuedJob {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-type-advice-types/specs/consultation-management/spec.md
+	 * @spec openspec/specs/consultation-management/spec.md
 	 */
 	#[Override]
 	protected function run($argument): void {

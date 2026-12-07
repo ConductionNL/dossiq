@@ -68,7 +68,7 @@ interface AdvisoryBodyServiceInterface {
 	 *
 	 * @return array<string, mixed>|null The advisory body or null if not found
 	 *
-	 * @spec openspec/changes/case-type-advice-types/specs/consultation-management/spec.md
+	 * @spec openspec/specs/consultation-management/spec.md
 	 */
 	public function findById(string $id): ?array;
 }//end interface

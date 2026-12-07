@@ -6,7 +6,7 @@
  * advice types as a table, edited in place, each entry the shape the register
  * fragment declares.
  *
- * @spec openspec/changes/case-type-advice-types/specs/consultation-management/spec.md
+ * @spec openspec/specs/consultation-management/spec.md
  */
 
 import { describe, expect, it } from 'vitest'
