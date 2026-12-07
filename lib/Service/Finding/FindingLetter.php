@@ -25,7 +25,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/complaint-reply-letter/specs/complaint-reply-letter/spec.md
+ * @spec openspec/specs/complaint-reply-letter/spec.md
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use RuntimeException;
 /**
  * Write the letter a case type declares for an approved finding, and file it on the case.
  *
- * @spec openspec/changes/complaint-reply-letter/specs/complaint-reply-letter/spec.md
+ * @spec openspec/specs/complaint-reply-letter/spec.md
  */
 class FindingLetter {
 
@@ -73,7 +73,7 @@ class FindingLetter {
 	 *                                  approval, the letter was made already, or Filinq refused it.
 	 * @throws RuntimeException When the case cannot be read or the register refuses the write.
 	 *
-	 * @spec openspec/changes/complaint-reply-letter/specs/complaint-reply-letter/spec.md
+	 * @spec openspec/specs/complaint-reply-letter/spec.md
 	 */
 	public function write(string $caseId, string $findingId): array {
 		$read    = $this->findings->read(caseId: $caseId, findingId: $findingId);

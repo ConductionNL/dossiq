@@ -427,7 +427,7 @@ function recordIdOf(record) {
  *
  * @return {Array<{id: string, label: string, enabled: boolean, path: string}>} The actions to draw.
  *
- * @spec openspec/changes/complaint-reply-letter/specs/complaint-reply-letter/spec.md
+ * @spec openspec/specs/complaint-reply-letter/spec.md
  */
 export function actionsOf(section, record, caseId) {
 	if (!Array.isArray(section?.actions)) {

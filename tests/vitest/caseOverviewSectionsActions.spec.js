@@ -6,7 +6,7 @@
  * card offers 'Oordeel goedkeuren' while a recorded verdict waits, and
  * 'Antwoordbrief maken' once it is approved, until the letter is made.
  *
- * @spec openspec/changes/complaint-reply-letter/specs/complaint-reply-letter/spec.md
+ * @spec openspec/specs/complaint-reply-letter/spec.md
  */
 import fs from 'fs'
 import path from 'path'
