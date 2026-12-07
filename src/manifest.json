@@ -14787,12 +14787,13 @@
 			"config": {
 				"register": "dossiq",
 				"schema": "propertyDefinition",
+				"_columnsNote": "The words the case type's Fields table uses for the same records (DqCaseTypeFields): the title in the reader's language, else the name; the kind of answer ('Text', 'Choice list, 6 options') instead of the stored code ('string', 'enum'); and Required/Optional/Read only instead of a yes/no. Bare keys showed the codes, half of them untranslated (live, 7 Dec 2026).",
 				"columns": [
-					"name",
+					{ "key": "name", "label": "Name", "formatter": "fieldTitle" },
 					"category",
-					"propertyType",
+					{ "key": "propertyType", "label": "Kind", "formatter": "fieldKind" },
 					"definition",
-					"isRequired"
+					{ "key": "isRequired", "label": "Fill in", "formatter": "fieldFill" }
 				],
 				"showViewAction": false,
 				"_showViewActionNote": "There is no PropertyDefinitionDetail page and a view action with no route pushes vue-router at a name it cannot resolve, so the row opens the metadata sidebar instead. An attribute is eight fields; a page of its own would be the sidebar with a header.",
