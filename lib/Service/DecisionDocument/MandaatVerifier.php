@@ -3,17 +3,20 @@
 /**
  * Dossiq MandaatVerifier.
  *
- * Mandaat-verificatie for the akkoord step of the beschikking lifecycle:
- * which mandaatregeling applies to a zaaktype, which niveau the approver
- * holds, and whether that niveau actually covers this decision — its
- * zaaktype, its beschikkingType, and its bedrag against the level's
- * `tot_bedrag` ceiling.
+ * Mandate verification for the approval step of the beschikking lifecycle.
+ * decidiq's delegatie- en mandaatregister answers (decision 182, hydra
+ * ADR-118, capability C17); this class asks it one question: may this
+ * approver perform this act for this amount.
  *
- * Split out of BeschikkingService so that service keeps only the lifecycle
- * orchestration: the authority rules — the only thing standing between an
- * approver and a legally binding besluit — live here and nowhere else. A
- * level with no explicit ceiling is unlimited; a level whose zaaktypes or
- * beschikkingTypes list is non-empty must contain this decision's value.
+ * The act is configuration (decided 7 Dec 2026, option (c)): the case type
+ * declares, under `decisionActs`, the act key decidiq checks for each kind of
+ * decision (toekenning, rejection, amendment, withdrawal). A kind of decision
+ * the case type names no act for refuses, so a fleet-wide verb never becomes
+ * an organisation-wide mandate by accident.
+ *
+ * 🔴 EVERY UNCERTAIN ANSWER REFUSES. No decidiq, a decidiq that throws and a
+ * case type that cannot be read refuse with 503 (could not tell); an act
+ * decidiq does not authorise refuses as an insufficient mandate (403).
  *
  * @category Service
  * @package  OCA\Dossiq\Service\DecisionDocument
@@ -30,6 +33,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
  * @spec openspec/specs/beschikking-generatie/spec.md
+ * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#1-ask-decidiq
  */
 
 declare(strict_types=1);
@@ -37,267 +41,159 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\DecisionDocument;
 
 use OCA\Dossiq\Exception\RefusedException;
-use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\Support\ObjectSearch;
-use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Kernel\Contracts\CaseTypeResolverInterface;
+use OCA\Dossiq\Service\Mandate\DecidiqMandates;
+use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use Psr\Log\LoggerInterface;
+use RuntimeException;
+use Throwable;
 
 /**
- * Resolves and verifies the mandaat covering a beschikking approval.
+ * Asks decidiq whether the approver holds the mandate for a beschikking.
  *
  * @spec openspec/specs/beschikking-generatie/spec.md
+ * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#1-ask-decidiq
  */
 class MandaatVerifier {
 
-	use SearchesObjects;
+	/**
+	 * The case-type property that maps a kind of decision to its act key.
+	 *
+	 * @var string
+	 */
+	public const ACTS_PROPERTY = 'decisionActs';
 
 	/**
 	 * Constructor.
 	 *
-	 * @param SettingsService $settingsService The settings/config service.
-	 * @param LoggerInterface $logger The logger.
+	 * @param DecidiqMandates           $mandates  Asks decidiq's mandate register.
+	 * @param CaseStatusStore           $cases     Reads the beschikking's case.
+	 * @param CaseTypeResolverInterface $caseTypes The effective case type, parents included.
+	 * @param LoggerInterface           $logger    The logger.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly SettingsService $settingsService,
+		private readonly DecidiqMandates $mandates,
+		private readonly CaseStatusStore $cases,
+		private readonly CaseTypeResolverInterface $caseTypes,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 
 	/**
-	 * Verify whether a mandaat covers a decision. [T14 verifyMandaat]
+	 * The mandate that authorises this approver for this beschikking.
 	 *
-	 * @param array<string, mixed> $regeling The mandaatRegeling object.
-	 * @param string $level The proposed approver level.
-	 * @param float $amount The decision bedrag.
-	 * @param string $decisionType The decision type.
-	 * @param string $caseType The case type.
+	 * @param array<string, mixed> $decision   The beschikking.
+	 * @param string               $approvedBy The approver's Nextcloud UID.
 	 *
-	 * @return bool True when the level may sign this decision within its limit.
+	 * @return array{act: string, allocation: string} The act checked and decidiq's allocation that authorised it.
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @throws RefusedException When the case type names no act for this decision (409), or the act or the register could not be read (503).
+	 * @throws RuntimeException mandaat_insufficient when decidiq does not authorise the approver.
+	 *
+	 * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#1-ask-decidiq
 	 */
-	public function verifyMandaat(
-		array $regeling,
-		string $level,
-		float $amount,
-		string $decisionType,
-		string $caseType,
-	): bool {
-		$asked = ['level' => $level, 'decisionType' => $decisionType, 'caseType' => $caseType];
-		foreach ((array)($regeling['mandateGroups'] ?? []) as $groep) {
-			if ($this->groupMatches(groep: $groep, asked: $asked) === false) {
-				continue;
-			}
-
-			if ($this->withinLimit(groep: $groep, amount: $amount) === true) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end verifyMandaat()
-
-	/**
-	 * Whether a mandate group is for this level, case type and decision type.
-	 *
-	 * @param mixed                                                    $groep The mandate group.
-	 * @param array{level: string, decisionType: string, caseType: string} $asked The proposed approver level, the decision type and the case type.
-	 *
-	 * @return bool True when the group applies.
-	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
-	 */
-	private function groupMatches(mixed $groep, array $asked): bool {
-		if ((string)($groep['level'] ?? '') !== $asked['level']) {
-			return false;
-		}
-
-		if ($this->listAllows(list: (array)($groep['caseTypes'] ?? []), value: $asked['caseType']) === false) {
-			return false;
-		}
-
-		return $this->listAllows(list: (array)($groep['decisionTypes'] ?? []), value: $asked['decisionType']);
-	}//end groupMatches()
-
-	/**
-	 * Whether a group's list allows a value: an empty list allows every value.
-	 *
-	 * @param array<mixed> $list  The group's list.
-	 * @param string       $value The value asked about.
-	 *
-	 * @return bool True when the list is empty or holds the value.
-	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
-	 */
-	private function listAllows(array $list, string $value): bool {
-		return (empty($list) === true || in_array($value, $list, true) === true);
-	}//end listAllows()
-
-	/**
-	 * Whether an amount stays within a group's limit; a group without a limit has none.
-	 *
-	 * @param mixed $groep  The mandate group.
-	 * @param float $amount The decision bedrag.
-	 *
-	 * @return bool True when the amount is covered.
-	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
-	 */
-	private function withinLimit(mixed $groep, float $amount): bool {
-		$limit = ($groep['to_amount'] ?? null);
-		if ($limit === null) {
-			return true;
-		}
-
-		return ($amount <= (float)$limit);
-	}//end withinLimit()
-
-	/**
-	 * Resolve the mandaatRegeling applicable to a zaaktype.
-	 *
-	 * @param string $caseType The case type slug.
-	 *
-	 * @return array<string, mixed> The regeling, or an empty array when the case type has none.
-	 *
-	 * @throws RefusedException When the mandate register could not be read at all.
-	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
-	 * @spec openspec/specs/quality-gates/spec.md
-	 */
-	public function resolveMandaatRegeling(string $caseType): array {
-		$objectService = $this->settingsService->getObjectService();
-		if ($objectService === null) {
-			return [];
-		}
-
-		$register = $this->settingsService->getConfigValue(key: 'register');
-		$schema = $this->settingsService->getConfigValue(key: 'mandaat_regeling_schema');
-		if ($register === '' || $schema === '') {
-			return [];
-		}
-
-		$regelingen = $this->allRegelingen(
-			search: new ObjectSearch(objectService: $objectService, register: $register, schema: $schema, filters: [], scope: [])
-		);
-
-		return $this->regelingFor(regelingen: $regelingen, caseType: $caseType);
-	}//end resolveMandaatRegeling()
-
-	/**
-	 * Every mandaatRegeling in the register.
-	 *
-	 * @param ObjectSearch $search The OpenRegister ObjectService, the register id and the mandaatRegeling schema id.
-	 *
-	 * @return array<int, array<string, mixed>> The regelingen.
-	 *
-	 * @throws RefusedException When the mandate register could not be read at all.
-	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
-	 * @spec openspec/specs/quality-gates/spec.md
-	 */
-	private function allRegelingen(ObjectSearch $search): array {
-		try {
-			$regelingen = $this->searchObjectsAsArrays(
-				objectService: $search->objectService,
-				register: $search->register,
-				schema: $search->schema,
-				filters: $search->filters
-			);
-		} catch (\Throwable $e) {
-			$this->logger->error('BeschikkingService: resolveMandaatRegeling failed', ['exception' => $e->getMessage()]);
-			// An empty regeling here reached the approver as "insufficient
-			// mandate", which names the person. The register being unreadable
-			// is not a fact about the person.
+	public function grantFor(array $decision, string $approvedBy): array {
+		$act    = $this->actFor(decision: $decision);
+		$answer = $this->mandates->check(actor: $approvedBy, act: $act, amountCents: $this->amountCents(decision: $decision));
+		if ($answer === null) {
 			throw new RefusedException(
-				rule: 'mandaat-regeling-unreadable',
-				sentence: 'The mandate scheme could not be read, so this approval cannot be checked right now.',
+				rule: 'mandate-register-unreadable',
+				sentence: 'The mandate register could not be asked, so this approval cannot be checked right now.',
+				status: RefusedException::STATUS_INDETERMINATE,
+			);
+		}
+
+		if ($answer['authorised'] !== true) {
+			throw new RuntimeException('mandaat_insufficient');
+		}
+
+		return ['act' => $act, 'allocation' => $answer['allocation']];
+	}//end grantFor()
+
+	/**
+	 * The act key the beschikking's case type declares for its kind of decision.
+	 *
+	 * @param array<string, mixed> $decision The beschikking.
+	 *
+	 * @return string The act key, never ''.
+	 *
+	 * @throws RefusedException When no act is declared (409) or the case type could not be read (503).
+	 *
+	 * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#1-ask-decidiq
+	 */
+	public function actFor(array $decision): string {
+		$kind = trim((string)($decision['decisionType'] ?? ''));
+		$acts = (array)($this->caseTypeOf(decision: $decision)[self::ACTS_PROPERTY] ?? []);
+		$act  = '';
+		if ($kind !== '' && is_string($acts[$kind] ?? null) === true) {
+			$act = trim($acts[$kind]);
+		}
+
+		if ($act === '') {
+			throw new RefusedException(
+				rule: 'mandate-act-undeclared',
+				sentence: 'The case type names no mandate act for this kind of decision, so it cannot be approved under mandate.',
+			);
+		}
+
+		return $act;
+	}//end actFor()
+
+	/**
+	 * The effective case type of the beschikking's case, or an empty array when the case names none.
+	 *
+	 * @param array<string, mixed> $decision The beschikking.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws RefusedException When the case or its case type could not be read.
+	 */
+	private function caseTypeOf(array $decision): array {
+		$caseId = trim((string)($decision['caseId'] ?? ''));
+		if ($caseId === '') {
+			return [];
+		}
+
+		try {
+			$case       = ($this->cases->loadCase(caseId: $caseId) ?? []);
+			$caseTypeId = trim((string)($case['caseType'] ?? ''));
+			if ($caseTypeId === '') {
+				return [];
+			}
+
+			return $this->caseTypes->effectiveCaseType(caseTypeId: $caseTypeId);
+		} catch (Throwable $e) {
+			$this->logger->error(
+				'Dossiq could not read the case type to check a beschikking\'s mandate',
+				['caseId' => $caseId, 'exception' => $e->getMessage()]
+			);
+			throw new RefusedException(
+				rule: 'mandate-act-unreadable',
+				sentence: 'The case type could not be read, so this approval cannot be checked right now.',
 				status: RefusedException::STATUS_INDETERMINATE,
 				previous: $e,
 			);
 		}//end try
-
-		return $regelingen;
-	}//end allRegelingen()
+	}//end caseTypeOf()
 
 	/**
-	 * The first regeling with a mandate group for the case type; any regeling with a group when no case type is given.
+	 * The beschikking's levy in whole euro cents; null when it names none.
 	 *
-	 * @param array<int, array<string, mixed>> $regelingen The regelingen.
-	 * @param string                           $caseType   The case type slug.
+	 * `feeAmount` is euro (decided 7 Dec 2026); decidiq takes euro, and the
+	 * adapter converts back at its seam.
 	 *
-	 * @return array<string, mixed> The regeling, or an empty array when none applies.
-	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
-	 * @spec openspec/specs/quality-gates/spec.md
-	 */
-	private function regelingFor(array $regelingen, string $caseType): array {
-		foreach ((array)$regelingen as $regeling) {
-			$arr = $this->toArray(value: $regeling);
-			foreach ((array)($arr['mandateGroups'] ?? []) as $groep) {
-				$caseTypes = (array)($groep['caseTypes'] ?? []);
-				if ($caseType === '' || in_array($caseType, $caseTypes, true) === true) {
-					return $arr;
-				}
-			}
-		}
-
-		return [];
-	}//end regelingFor()
-
-	/**
-	 * Resolve the highest niveau a user is authorised for, verifying the mandaat.
-	 *
-	 * The user-to-niveau mapping is supplied out-of-band (the gemeente maps
-	 * approvers to groups). For the build we accept the niveau encoded in the
-	 * approver UID prefix (e.g. `afdelingsmanager-wmo-15`) and verify it covers
-	 * the beschikking. Returns null when no covering niveau is found.
-	 *
-	 * @param array<string, mixed> $regeling The mandaatRegeling.
 	 * @param array<string, mixed> $decision The beschikking.
-	 * @param string $approvedBy The approver UID.
 	 *
-	 * @return string|null
-	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @return int|null
 	 */
-	public function resolveNiveauForUser(array $regeling, array $decision, string $approvedBy): ?string {
-		$amount = (float)($decision['feeAmount'] ?? 0);
-		$decisionType = (string)($decision['decisionType'] ?? '');
-		$caseType = (string)($decision['caseType'] ?? '');
-
-		foreach ((array)($regeling['mandateGroups'] ?? []) as $groep) {
-			$level = (string)($groep['level'] ?? '');
-			if ($level === '' || str_starts_with($approvedBy, $level) === false) {
-				continue;
-			}
-
-			$covered = $this->verifyMandaat(
-				regeling: $regeling,
-				level: $level,
-				amount: $amount,
-				decisionType: $decisionType,
-				caseType: $caseType,
-			);
-			if ($covered === true) {
-				return $level;
-			}
+	private function amountCents(array $decision): ?int {
+		$fee = ($decision['feeAmount'] ?? null);
+		if (is_numeric($fee) === false) {
+			return null;
 		}
 
-		return null;
-	}//end resolveNiveauForUser()
-
-	/**
-	 * Normalise an ObjectService return value to an array.
-	 *
-	 * @param mixed $value The entity, array, or JsonSerializable.
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
-	 */
-	private function toArray(mixed $value): array {
-		return ($this->objectToArrayOrNull(value: $value) ?? []);
-	}//end toArray()
+		return (int)round(((float)$fee) * 100);
+	}//end amountCents()
 }//end class

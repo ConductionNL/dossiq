@@ -5,9 +5,10 @@
  *
  * The delegatie- en mandaatregister in decidiq holds the mandates (decision 182,
  * hydra ADR-118, capability C17); dossiq asks it in-process through the server
- * container, as `Transitions/DelegatedAuthorityGuard` already does for the
- * check itself. This adapter asks the other three questions: the authorities
- * an account holds, the holders of an act, and the record of a use.
+ * container, as `Transitions/DelegatedAuthorityGuard` already does for a
+ * transition. This adapter asks the same check for other callers, and the
+ * other questions: the authorities an account holds, the holders of an act,
+ * and the record of a use.
  *
  * Amounts: dossiq stores integer euro cents (ADR-031), decidiq takes euro.
  * The conversion happens here and nowhere else.
@@ -61,6 +62,49 @@ class DecidiqMandates {
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
+
+	/**
+	 * Whether the account may perform the act for the amount; null when decidiq cannot answer.
+	 *
+	 * Only an explicit `authorised: true` from decidiq authorises; any other
+	 * answer comes back with `authorised` false and decidiq's reason.
+	 *
+	 * @param string   $actor       The Nextcloud account.
+	 * @param string   $act         The act key.
+	 * @param int|null $amountCents The amount in euro cents, or null when the act has none.
+	 *
+	 * @return array{authorised: bool, allocation: string, reason: string}|null
+	 *
+	 * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#1-ask-decidiq
+	 */
+	public function check(string $actor, string $act, ?int $amountCents=null): ?array {
+		$check = $this->service(relative: 'Service\\DelegatedAuthorityCheck');
+		if ($check === null) {
+			return null;
+		}
+
+		try {
+			$answer = $check->check(actor: $actor, act: $act, amount: $this->euro(cents: $amountCents));
+		} catch (Throwable $e) {
+			$this->failed(failure: $e, question: 'check');
+			return null;
+		}
+
+		if (is_array($answer) === false) {
+			return null;
+		}
+
+		$authorised = (($answer['authorised'] ?? false) === true);
+		if ($authorised === false && (string)($answer['reason'] ?? '') === 'register-unreadable') {
+			return null;
+		}
+
+		return [
+			'authorised' => $authorised,
+			'allocation' => (string)($answer['allocation'] ?? ''),
+			'reason'     => (string)($answer['reason'] ?? ''),
+		];
+	}//end check()
 
 	/**
 	 * The authorities an account holds now, ceilings in cents; null when decidiq cannot answer.

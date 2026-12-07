@@ -1473,12 +1473,12 @@
               "mandateSchemeId": {
                 "type": "string",
                 "title": "Mandate Regulation ID",
-                "description": "Reference to the mandaatRegeling in effect at the time of approval"
+                "description": "The decidiq mandate allocation that authorised the approval"
               },
               "mandateLevel": {
                 "type": "string",
                 "title": "Mandate Level",
-                "description": "Authorization level used (e.g. consulent, afdelingsmanager)"
+                "description": "The mandate act decidiq checked, as the case type declares it for this kind of decision"
               },
               "approvedBy": {
                 "type": "string",
