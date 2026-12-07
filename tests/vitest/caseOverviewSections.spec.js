@@ -144,6 +144,7 @@ describe('a section that offers a choice while its record is empty (DqComplaints
 		const letter = oordeel.rows.find((row) => row.label.nl === 'Antwoordbrief')
 		expect(letter.muted).toBe(true)
 		expect(letter.value.nl).toContain('Antwoord op klacht (filinq)')
-		expect(oordeel.pendingAction.nl).toBe('Antwoordbrief maken')
+		expect(oordeel.actions.find((action) => action.id === 'reply-letter').label.nl).toBe('Antwoordbrief maken')
+		expect(oordeel.actions.find((action) => action.id === 'reply-letter').enabledWhen).toEqual({ set: 'approvedAt' })
 	})
 })
