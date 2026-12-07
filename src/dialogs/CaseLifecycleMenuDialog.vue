@@ -300,7 +300,7 @@ const ACT_EXPLAINERS = new Map([
  * the menu. A refused or empty read answers no transitions, or null.
  *
  * @param {string} caseId The case.
- * @return {Promise<{transitions: Array, state: object|null, acts: object|null}>} The menu's input.
+ * @return {Promise<{transitions: Array, withheld: Array, state: object|null, acts: object|null}>} The menu's input.
  */
 async function readLifecycleMenu(caseId) {
 	const id = encodeURIComponent(caseId)
@@ -314,6 +314,7 @@ async function readLifecycleMenu(caseId) {
 	const actsBody = settledData(acts)
 	return {
 		transitions: settledData(moves)?.transitions ?? [],
+		withheld: settledData(moves)?.withheld ?? [],
 		state: settledData(state),
 		acts: actsBody,
 		objectActions: namesDeclaredActions(actsBody) ? await readObjectActions(caseId) : null,
@@ -676,6 +677,10 @@ export default {
 			}
 			if (entry.reason === ACTION_UNREAD_REASON) {
 				return t('dossiq', 'Could not check whether you may do this now.')
+			}
+			// A withheld move names what it still waits for, in the server's words.
+			if (entry.withheld === true) {
+				return t('dossiq', 'Waits for {reasons}.', { reasons: entry.reason })
 			}
 
 			return entry.kind === 'gesture'
