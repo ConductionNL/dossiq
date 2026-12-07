@@ -1,6 +1,7 @@
 {
     "translations": {
         "Address": "Indirizzo",
+        "Phone": "Telefono",
         "My cases": "I miei casi",
         "Send a message": "Invia un messaggio",
         "Add": "Aggiungi",
@@ -68,6 +69,7 @@
         "Category": "Categoria",
         "Completed": "Completato",
         "Compliance by Case Type": "Conformità per tipo di caso",
+        "Counter": "Sportello",
         "Create sub-case": "Crea sotto-caso",
         "Create task": "Crea attività",
         "Decision": "Decisione",
@@ -80,11 +82,14 @@
         "high": "alta",
         "In progress": "In corso",
         "Inadmissible": "Inammissibile",
+        "Letter": "Lettera",
         "Link": "Collegamento",
         "Location": "Posizione",
         "low": "bassa",
+        "Manual": "Manuale",
         "medium": "media",
         "Monthly SLA Trend": "Andamento mensile dello SLA",
+        "Other": "Altro",
         "Outcome": "Esito",
         "pending": "in attesa",
         "Person": "Persona",
@@ -99,6 +104,7 @@
         "SLA Compliance %%": "Conformità allo SLA %%",
         "SLA Target: {days}d": "Obiettivo SLA: {days}g",
         "unknown": "sconosciuto",
+        "Website": "Sito web",
         "weeks": "settimane",
         "Withdrawn": "Ritirato",
         "_%1$s (%n complaint, from %2$s to %n)_::_%1$s (%n complaints, from %2$s to %n)_": [

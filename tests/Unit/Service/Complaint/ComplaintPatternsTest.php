@@ -126,6 +126,9 @@ class ComplaintPatternsTest extends TestCase {
 		$this->assertSame(expected: 'Target: at most 0. Above target', actual: $answer['kpis']['perMonthNote']);
 		$this->assertSame(expected: 'No complaint was handled this quarter', actual: $answer['kpis']['upheldNote']);
 		$this->assertSame(expected: array_fill(0, 12, 0), actual: $answer['byMonth']['target']);
+		// The channel breakdown names each intake channel in words, not by its stored code.
+		$this->assertNotContains(needle: 'email', haystack: $answer['byChannel']['labels']);
+		$this->assertContains(needle: 'Email', haystack: $answer['byChannel']['labels']);
 		$this->assertStringContainsString(needle: 'Wachttijd balie (3 complaints, from 1 to 3)', haystack: $answer['findings'][0]['text']);
 		$this->assertStringNotContainsString(needle: 'j.jansen', haystack: json_encode($answer));
 		$this->assertArrayNotHasKey(key: 'employeeAlerts', array: $answer);
