@@ -533,12 +533,34 @@ export async function occRunQueuedJobs(
 		throw new OccUnavailableError(unavailableMessage())
 	}
 
-	const listed = await run(invocation, ['background-job:list', `--class=${jobClass}`, '--output=json'])
-	let jobs: Array<{ id: string | number, argument?: string }>
-	try {
-		jobs = JSON.parse(listed.stdout)
-	} catch {
-		return []
+	// `background-job:list` answers 500 jobs unless told otherwise, oldest
+	// first. An instance whose cron is not draining a class (every e2e rig)
+	// holds more than that after a sweep, and the job this test just queued
+	// was then never in the listing: ontvangstbevestiging stayed 'pending'
+	// with 788 AcknowledgementDispatchJob rows queued (live, 7 Dec). Page on.
+	const PAGE = 500
+	const jobs: Array<{ id: string | number, argument?: string }> = []
+	for (let offset = 0; ; offset += PAGE) {
+		const listed = await run(invocation, [
+			'background-job:list',
+			`--class=${jobClass}`,
+			`--limit=${PAGE}`,
+			`--offset=${offset}`,
+			'--output=json',
+		])
+		let page: Array<{ id: string | number, argument?: string }>
+		try {
+			page = JSON.parse(listed.stdout)
+		} catch {
+			break
+		}
+		if (Array.isArray(page) === false) {
+			break
+		}
+		jobs.push(...page)
+		if (page.length < PAGE) {
+			break
+		}
 	}
 
 	const results: Array<{ code: number; output: string }> = []
