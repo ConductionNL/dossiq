@@ -122,7 +122,7 @@
             "%1$s (%n şikâyet, %2$s ile %n arası)"
         ],
         "_%n advice request is past the date it was asked for._::_%n advice requests are past the date they were asked for._": [
-            "%n görüş talebi istendiği tarihi geçti.",
+            "%n görüş talebi istendikleri tarihi geçti.",
             "%n görüş talebi istendikleri tarihi geçti."
         ],
         "_%n as substitute_::_%n as substitute_": [
@@ -146,11 +146,11 @@
             "ayda %n dava"
         ],
         "_%n case, day %1$s of %2$s_::_%n cases, the longest at day %1$s of %2$s_": [
-            "%n dava, %1$s. gün / %2$s",
+            "%n dava, en uzunu %1$s. günde / %2$s",
             "%n dava, en uzunu %1$s. günde / %2$s"
         ],
         "_%n case, day %s_::_%n cases, the longest at day %s_": [
-            "%n dava, %s. gün",
+            "%n dava, en uzunu %s. günde",
             "%n dava, en uzunu %s. günde"
         ],
         "_%n category rose by more than half in the %s_::_%n categories rose by more than half in the %s_": [
@@ -246,7 +246,7 @@
             "%n belgelik kontrol örneklemi"
         ],
         "_This case type names a change nobody recognises as a reason to mark a case unread: %s. Nothing watches it, so the case type behaves as if it had named nothing._::_This case type names %n changes nobody recognises as a reason to mark a case unread: %s. Nothing watches them, so the case type behaves as if it had named nothing._": [
-            "Bu dava türü, kimsenin bir davayı okunmadı olarak işaretleme nedeni olarak tanımadığı bir değişiklik belirtiyor: %s. Onu hiçbir şey izlemiyor, bu yüzden dava türü hiçbir şey belirtmemiş gibi davranır.",
+            "Bu dava türü, kimsenin bir davayı okunmadı olarak işaretleme nedeni olarak tanımadığı %n değişiklik belirtiyor: %s. Onları hiçbir şey izlemiyor, bu yüzden dava türü hiçbir şey belirtmemiş gibi davranır.",
             "Bu dava türü, kimsenin bir davayı okunmadı olarak işaretleme nedeni olarak tanımadığı %n değişiklik belirtiyor: %s. Onları hiçbir şey izlemiyor, bu yüzden dava türü hiçbir şey belirtmemiş gibi davranır."
         ]
     },
