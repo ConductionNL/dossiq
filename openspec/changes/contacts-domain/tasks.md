@@ -252,7 +252,7 @@ criteria under a task are plain bullets. Depends on `requester-on-the-case`
     new PHPUnit test: it reads two JSON files and needs no PHP, and it sits
     beside the manifest assertions that fail for the same reason
   - `@spec openspec/specs/kcc-klantcontact-integratie/spec.md`
-- [ ] 4.2 [moved: pipelinq `kcc-agent-panel`] MOVED 2026-09-11, Ruben's
+- [x] 4.2 [moved: pipelinq `kcc-agent-panel`] MOVED 2026-09-11, Ruben's
   decision: pipelinq builds the agent panel as the shared contact-centre
   surface (Tier B B20), integriq's `kcc-cti-adapter` supplies the call
   events, and dossiq links to the panel rather than hosting it. Design and
@@ -270,6 +270,13 @@ criteria under a task are plain bullets. Depends on `requester-on-the-case`
     (`authorization.reveal: explicit`) and OpenRegister refuses to filter on it, so a BSN match fails
     (measured live: `ExplicitRevealQueryException`). Whether the match may look a person up by BSN without
     a logged reveal is a privacy decision, queued for Ruben.
+  - 7 Dec 2026: the person half is done too. Ruben answered on 5 Dec: yes, but logged.
+    dossiq#8258 annotates `brpPerson.citizenServiceNumber` with `x-openregister-identifier: bsn`
+    (still `reveal: explicit` and `audit: true`, asserted in `BrpKvkRegisterSetsTest`), and
+    openregister#11942 (merged 6 Dec) runs the exact match inside `ExplicitReveal::trustedDuring`,
+    never returns the BSN and writes every match to the audit trail as a reveal. A BSN match now
+    answers `/apps/dossiq/contacts/<uuid>`, verified live in #8258. Both halves shipped, so the task
+    is done and the scenario on `kcc-klantcontact-integratie` names both annotations.
 - [x] 4.3 (2026-10-10, decision 156: B22 landed as openregister#3656
   `registry-subscriptions` plus integriq's `registry-subscription-connector`
   (BrpVolgindicatieProvider `brp`, KvkMutatieProvider `kvk`). Dossiq's side:
