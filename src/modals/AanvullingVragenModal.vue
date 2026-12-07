@@ -260,20 +260,29 @@ export function recipientOptionsOf(listing) {
 	const options = []
 	for (const row of rows) {
 		const id = partyIdentifier(row)
-		if (id === '' || options.some((option) => option.id === id)) {
-			continue
+		if (id !== '' && !options.some((option) => option.id === id)) {
+			options.push(recipientOptionOf(row, id))
 		}
-		const name = String(row.displayName || row.contactUid || id).trim()
-		const role = String(row.roleLabel || row.role || '').trim()
-		const applicant = row.primaryParty === true || APPLICANT_ROLES.includes(role.toLowerCase())
-		options.push({
-			id,
-			label: role === '' ? name : `${name}, ${role.toLowerCase()}`,
-			email: String(row.email || '').trim(),
-			applicant,
-		})
 	}
 	return options.sort((x, y) => Number(y.applicant) - Number(x.applicant))
+}
+
+/**
+ * One recipient option: the party's name with its role, its address, and whether it is the applicant.
+ *
+ * @param {object} row The party link.
+ * @param {string} id The party's identifier.
+ * @return {{id: string, label: string, email: string, applicant: boolean}} The option.
+ */
+function recipientOptionOf(row, id) {
+	const name = String(row.displayName || row.contactUid || id).trim()
+	const role = String(row.roleLabel || row.role || '').trim().toLowerCase()
+	return {
+		id,
+		label: role === '' ? name : `${name}, ${role}`,
+		email: String(row.email || '').trim(),
+		applicant: row.primaryParty === true || APPLICANT_ROLES.includes(role),
+	}
 }
 
 /**
