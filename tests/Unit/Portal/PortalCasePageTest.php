@@ -45,6 +45,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Portal\CollectionPages
  * @uses \OCA\Dossiq\Portal\InspectorPortalContribution
  * @uses \OCA\Dossiq\Portal\SupplierPortalContribution
+ * @uses \OCA\Dossiq\Portal\PageStartAction
  */
 class PortalCasePageTest extends TestCase {
 	/**

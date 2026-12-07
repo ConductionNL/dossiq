@@ -42,6 +42,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Portal\PortalThemes
  * @uses \OCA\Dossiq\Portal\ResidentDocumentsPage
  * @uses \OCA\Dossiq\Portal\ResidentPortal
+ * @uses \OCA\Dossiq\Portal\PageStartAction
  */
 class SharedCaseCollectionTest extends TestCase {
 
