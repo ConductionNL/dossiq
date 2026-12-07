@@ -3,7 +3,7 @@
 	"$id": "https://raw.githubusercontent.com/ConductionNL/nextcloud-vue/main/src/schemas/app-manifest-v2.schema.json",
 	"title": "Conduction App Manifest v2",
 	"description": "v2 schema for the JSON-driven page and navigation manifest consumed by @conduction/nextcloud-vue. Introduces a uniform widgets[] array on every page type with a per-slot grid coordinate system, a typed actions[] discriminator, and the required $schema field for version detection. v1 manifests continue to validate against app-manifest.schema.json (unchanged).",
-	"version": "2.241.0",
+	"version": "2.242.0",
 	"type": "object",
 	"required": ["$schema", "version"],
 	"allOf": [
@@ -5269,7 +5269,13 @@
 													"widget": { "type": "string", "minLength": 1 },
 													"register": { "type": "string" },
 													"schema": { "type": "string" },
-													"when": { "type": "object", "additionalProperties": true }
+													"when": {
+														"oneOf": [
+															{ "type": "object", "additionalProperties": true },
+															{ "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": true } }
+														],
+														"description": "The condition a row must meet, read like `visibleWhen`. A list holds when any of its conditions holds (nextcloud-vue#3180)."
+													}
 												}
 											}
 										}
