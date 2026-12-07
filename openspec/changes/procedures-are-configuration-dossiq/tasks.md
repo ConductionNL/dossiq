@@ -60,6 +60,20 @@ Lane order, waits and file coordination: hydra `openspec/changes/procedures-are-
     have no inventory row; the numbered successor ships (`BeschikkingService::issueSuccessor`). The work is one
     generic decision-document core that the beschikking, bezwaar, Woo and grant paths call, then the per-procedure
     classes shrink to configuration; one change per path, not one PR.
+  - Path order, read 7 Dec 2026 (b-dossiq, development eb3e5272). The core exists and has no caller:
+    `DecisionDocumentLifecycle` (REQ-DDC-001 to 005; `NoDarkCapabilityTest::DARK_TODAY` names it), and its rows
+    already share schema `beschikking` and its declared lifecycle (archived `decision-lifecycle-on-the-register`,
+    union of both edge sets). What each path waits on:
+    1. **Beschikking first** (`BeschikkingService`, same schema and statuses). Its approval is the mandate check
+       (`akkoord()` through `MandaatVerifier`); the core approves through `DecisionAuthority`, which nothing binds
+       yet. That binding is T12 (decidiq mandate registry, `DecidiqMandates` in dossiq#8879, leased). Starts when
+       T12 merges: bind the authority, then `akkoord`/`onderteken`/`verzend`/`archive` call `transition()`, and
+       `approved-mandate` and `received-confirmation` stay as the beschikking kind's extra edges.
+    2. **Grant** (`Grant/GrantDecisionService`) has no approval step and stores `status` draft/granted/withdrawn on
+       `subsidieBeschikking`, not `currentStatus`. Moving it adds an approval step the grant board DqGrant does not
+       draw and migrates stored grant decisions, so it follows the board answer of question Q1 (screens.md).
+    3. **Bezwaar** (`Objection/DecisionService`) is T10's order (R7), after this.
+    4. **Woo** (`DisclosureDecisionService`) is T11 (R8), last.
 - [ ] **T09** R6 one term capability and notice templates
   - Open (5 Dec 2026): its own change, `one-term-capability`. Measured on development 20fef421: of the `termijn` rows,
     `TermTimerRegistrar`, `WOODeadlineCheckJob` and `DisclosureDecisionNotice` are gone; left are the DSO clock (6 classes),
