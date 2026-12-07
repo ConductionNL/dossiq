@@ -124,7 +124,7 @@ class CaseTypePhaseCardsController extends Controller {
 	 * @return JSONResponse The forms, or 401/404/503 from the read guard, or 404
 	 *                      when the case type cannot be found.
 	 *
-	 * @spec openspec/changes/case-type-bound-forms/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	#[NoAdminRequired]
 	public function boundForms(string $id): JSONResponse {
