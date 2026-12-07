@@ -253,6 +253,37 @@ class CaseDocumentGenerationServiceTest extends TestCase {
 	}//end testAFilinqTemplateIsAskedByIdAndFiledAsALetter()
 
 	/**
+	 * A Filinq template named by slug and namespace is asked for with the
+	 * data the caller built, not the case, and filed on the case as a letter.
+	 *
+	 * @return void
+	 */
+	public function testAFilinqTemplateBySlugRendersTheCallersData(): void {
+		$result = $this->service(null, ['id' => 'case-1', 'title' => 'Klacht'])->generateFromFilinqSlug(
+			'case-1',
+			['slug' => 'antwoord-op-klacht', 'namespace' => 'dossiq'],
+			['complaint' => ['number' => 'KL-2026-0042']]
+		);
+
+		self::assertTrue($result->succeeded, (string)$result->error);
+		$metadata = [GeneratedDocumentFiler::TYPE => PaperLetter::DOCUMENT_TYPE, 'direction' => 'outgoing', 'addressees' => 'case', GeneratedDocumentFiler::FILED_BY_CALLER => true];
+		self::assertSame(
+			[
+				'templateSlug' => 'antwoord-op-klacht',
+				'templateNamespace' => 'dossiq',
+				'format' => 'pdf',
+				'storeFile' => true,
+				'data' => ['complaint' => ['number' => 'KL-2026-0042']],
+				'object' => ['register' => '12', 'schema' => '34', 'id' => 'case-1'],
+				'metadata' => $metadata,
+			],
+			$this->request->getRequest()
+		);
+		self::assertSame('case-1', $this->filed['caseId']);
+		self::assertSame('template_not_found', $this->service(null, ['id' => 'case-1'])->generateFromFilinqSlug('case-1', ['slug' => ' '], [])->error);
+	}//end testAFilinqTemplateBySlugRendersTheCallersData()
+
+	/**
 	 * A Filinq template without an id, or on a case that is not there, asks nothing.
 	 *
 	 * @return void
