@@ -79,6 +79,11 @@ Lane order, waits and file coordination: hydra `openspec/changes/procedures-are-
        beschikking's approval asks per kind of decision (`caseType.decisionActs`, decided 7 Dec 2026 option (c)).
        Keep `decisionActs` as the beschikking kind's act source (falling back to `authorityAct` only if the coordinator
        decides so), or the toekenning/rejection split is lost.
+       7 Dec 2026 (dossiq-p1): done on the core. `DecisionDocumentDefinition::actFor()` answers the act for a
+       document's `decisionType` from the kind's `decisionActs`, else the case type's `decisionActs`, else
+       `authorityAct`, and the lifecycle's approval asks that act (REQ-DDC-003). Left of path 1: the beschikking's
+       stored statuses (`approved-mandate`, `received-confirmation`) next to the core's generic ones, then
+       `akkoord`/`onderteken`/`verzend`/`archive` onto `transition()`.
     2. **Grant** (`Grant/GrantDecisionService`) has no approval step and stores `status` draft/granted/withdrawn on
        `subsidieBeschikking`, not `currentStatus`. Moving it adds an approval step the grant board DqGrant does not
        draw and migrates stored grant decisions, so it follows the board answer of question Q1 (design.md, Screens).

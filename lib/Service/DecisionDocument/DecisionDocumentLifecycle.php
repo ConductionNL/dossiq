@@ -196,10 +196,11 @@ class DecisionDocumentLifecycle {
 			);
 		}
 
-		if ($definition->authorityAct !== '') {
+		$act = $definition->actFor(document: $document);
+		if ($act !== '') {
 			$this->authority()->assertMayDecide(
 				caseId: (string)($document['caseId'] ?? ''),
-				act: $definition->authorityAct,
+				act: $act,
 				actor: $actor,
 				document: $document,
 			);
