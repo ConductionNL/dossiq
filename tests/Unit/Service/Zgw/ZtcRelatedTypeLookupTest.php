@@ -37,6 +37,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * @covers \OCA\Dossiq\Service\Zgw\ZtcRelatedTypeLookup
  * @uses   \OCA\Dossiq\Service\Support\LanguageMapText
  * @uses   \OCA\Dossiq\Support\NormalisesObjectRows
+ * @uses \OCA\Dossiq\Service\Zgw\MappedObjects
  */
 class ZtcRelatedTypeLookupTest extends TestCase {
 

@@ -38,6 +38,7 @@ use PHPUnit\Framework\TestCase;
  * Unit tests for RecordedReportRead.
  *
  * @covers \OCA\Dossiq\Controller\Support\RecordedReportRead
+ * @uses \OCA\Dossiq\Exception\RefusedException
  */
 final class RecordedReportReadTest extends TestCase {
 

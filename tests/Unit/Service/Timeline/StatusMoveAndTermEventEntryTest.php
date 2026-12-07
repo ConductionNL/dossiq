@@ -47,6 +47,7 @@ use RuntimeException;
  * @covers \OCA\Dossiq\Service\Timeline\StatusMoveEntry
  * @covers \OCA\Dossiq\Service\Timeline\TermEventEntry
  * @uses \OCA\Dossiq\Service\Timeline\StatusDisplayName
+ * @uses \OCA\Dossiq\Service\Timeline\TermEventLine
  */
 class StatusMoveAndTermEventEntryTest extends TestCase {
 

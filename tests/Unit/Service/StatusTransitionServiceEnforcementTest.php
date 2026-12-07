@@ -92,6 +92,18 @@ use OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff;
  * @uses \OCA\Dossiq\Service\Transitions\OfferedTransitions
  *
  * @spec openspec/specs/status-transition-engine/spec.md#requirement-transition-execution
+ * @uses \OCA\Dossiq\Lifecycle\CaseEdgeGuard
+ * @uses \OCA\Dossiq\Lifecycle\EdgeJudgement
+ * @uses \OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff
+ * @uses \OCA\Dossiq\Service\Support\LanguageMapText
+ * @uses \OCA\Dossiq\Service\Support\TranslatedText
+ * @uses \OCA\Dossiq\Service\Transitions\ActingUser
+ * @uses \OCA\Dossiq\Service\Transitions\CaseStatusPanel
+ * @uses \OCA\Dossiq\Service\Transitions\FreeFormMove
+ * @uses \OCA\Dossiq\Service\Transitions\TransitionLabel
+ * @uses \OCA\Dossiq\Lifecycle\CaseMoveAftermath
+ * @uses \OCA\Dossiq\Lifecycle\CaseMoveNotes
+ * @uses \OCA\Dossiq\Lifecycle\CaseMoveStamp
  */
 class StatusTransitionServiceEnforcementTest extends TestCase {
 

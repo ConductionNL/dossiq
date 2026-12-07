@@ -40,6 +40,8 @@ use Symfony\Component\Console\Output\BufferedOutput;
  * @uses \OCA\Dossiq\Service\TenantMigrationService
  * @uses \OCA\Dossiq\Service\Archival\ReadsConfiguredRows
  * @uses \OCA\Dossiq\Service\OrganisationLookup
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
+ * @uses \OCA\Dossiq\Service\TenantMigration\OrganisationFromLegacyTenant
  */
 class MigrateTenantsCommandTest extends TestCase {
 	use MakesTenantMigration;

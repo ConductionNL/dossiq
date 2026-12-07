@@ -34,6 +34,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 
 /**
  * @covers \OCA\Dossiq\Service\CaseDocuments\DocumentIntegrityVerifier
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
+ * @uses \OCA\Dossiq\Service\Support\OwnedFileFinder
  */
 class DocumentIntegrityVerifierTest extends TestCase {
 

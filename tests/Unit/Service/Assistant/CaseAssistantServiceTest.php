@@ -81,6 +81,7 @@ class FakeCaseObjectService {
 
 /**
  * @covers \OCA\Dossiq\Service\Assistant\CaseAssistantService
+ * @uses \OCA\Dossiq\Service\Assistant\AssistantTurn
  */
 class CaseAssistantServiceTest extends TestCase {
 	/**

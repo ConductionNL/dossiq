@@ -40,6 +40,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Dossiq\Review\RecallSampleStore
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Exception\RefusedException
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 final class RecallSampleStoreTest extends TestCase {
 

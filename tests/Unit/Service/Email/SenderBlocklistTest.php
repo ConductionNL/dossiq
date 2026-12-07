@@ -49,6 +49,7 @@ use ReflectionMethod;
  * @uses \OCA\Dossiq\Service\Email\InboundMessage
  *
  * @spec openspec/specs/inbound-mail-filters/spec.md
+ * @uses \OCA\Dossiq\Service\Email\MailAddress
  */
 final class SenderBlocklistTest extends TestCase {
 

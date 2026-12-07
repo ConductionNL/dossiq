@@ -75,6 +75,10 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Review\DisclosureAssessmentValidator
  * @uses \OCA\Dossiq\Review\DocumentRelevance
  * @uses \OCA\Dossiq\Review\PagesSeen
+ * @uses \OCA\Dossiq\Review\CaseDocumentScope
+ * @uses \OCA\Dossiq\Service\Assessment\AssessmentBatchWriter
+ * @uses \OCA\Dossiq\Service\Assessment\AssessmentRecords
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class WOOAssessmentControllerTest extends TestCase {
 

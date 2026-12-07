@@ -34,6 +34,7 @@ use RuntimeException;
  * @covers \OCA\Dossiq\Review\DocumentVerdicts
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Review\CaseAssessmentRows
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class DocumentVerdictsTest extends TestCase {
 

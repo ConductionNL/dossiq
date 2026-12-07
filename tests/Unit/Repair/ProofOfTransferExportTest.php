@@ -39,6 +39,7 @@ use RuntimeException;
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 final class ProofOfTransferExportTest extends TestCase {
 

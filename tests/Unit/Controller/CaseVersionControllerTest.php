@@ -65,6 +65,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Controller\Support\CaseCaller
  *
  * @spec openspec/changes/case-type-version-chain/specs/zaaktype-versioning/spec.md
+ * @uses \OCA\Dossiq\Controller\Support\CaseVersionMoves
  */
 class CaseVersionControllerTest extends TestCase {
 

@@ -50,6 +50,9 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Access\CaseAuthorizationEntries
  *
  * @spec openspec/specs/case-access-control/spec.md
+ * @uses \OCA\Dossiq\Service\Access\CaseTeamOnlyClassification
+ * @uses \OCA\Dossiq\Service\Access\CaseTeamOnlyScale
+ * @uses \OCA\Dossiq\Service\Settings\ShippedAnnotationBaseline
  */
 class CaseTeamAccessProjectorTest extends TestCase {
 

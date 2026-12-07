@@ -45,6 +45,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Custody\DossierRegister
  *
  * @spec openspec/changes/handing-a-case-over/specs/people-on-the-case/spec.md
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class CoordinatorRequiredBeforeSigningTest extends TestCase {
 

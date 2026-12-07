@@ -34,6 +34,7 @@ use ZipArchive;
 
 /**
  * @covers \OCA\Dossiq\Service\DecisionDocument\AuditPacketBuilder
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class AuditPacketBuilderZipTest extends TestCase {
 

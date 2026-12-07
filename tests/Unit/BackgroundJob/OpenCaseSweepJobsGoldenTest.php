@@ -47,6 +47,7 @@ use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
  * @uses \OCA\Dossiq\BackgroundJob\OpenCaseSweep
  *
  * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-status-machinery/spec.md
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class OpenCaseSweepJobsGoldenTest extends TestCase {
 	use MatchesGoldenFiles;

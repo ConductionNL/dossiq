@@ -44,6 +44,7 @@ use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
  * @uses \OCA\Dossiq\Listener\ObjectionObject
  *
  * @spec openspec/specs/bezwaar-decision/spec.md
+ * @uses \OCA\Dossiq\Listener\Support\SerialisedObject
  */
 class ObjectionGuardListenersGoldenTest extends TestCase {
 	use MatchesGoldenFiles;

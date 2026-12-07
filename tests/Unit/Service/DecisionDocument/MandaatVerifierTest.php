@@ -27,6 +27,7 @@ use RuntimeException;
  *
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class MandaatVerifierTest extends TestCase {
 

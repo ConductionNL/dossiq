@@ -113,6 +113,7 @@ interface ConsultationObjectServiceStub {
  * @uses \OCA\Dossiq\Service\Consultation\ConsultationTerms
  * @uses \OCA\Dossiq\Service\Consultation\ConsultationStatusRules
  * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class ConsultationServiceTest extends TestCase {
 	use MakesCaseDateNormaliser;

@@ -107,6 +107,8 @@ interface WooPublicationObjectServiceStub {
  * @uses \OCA\Dossiq\Service\Assessment\DocumentSearchOutcome
  * @uses \OCA\Dossiq\Service\Assessment\NothingToDisclose
  * @uses \OCA\Dossiq\Service\CaseDocuments\AccessExceptionValue
+ * @uses \OCA\Dossiq\Service\Publication\DisclosableDocumentCheck
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class WooPublicationServiceTest extends TestCase {
 

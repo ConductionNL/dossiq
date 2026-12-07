@@ -93,6 +93,11 @@ interface RedactionProposalObjectServiceStub {
  * @uses \OCA\Dossiq\Review\DocumentRelevance
  * @uses \OCA\Dossiq\Review\PagesSeen
  * @uses   \OCA\Dossiq\Service\DisclosureAssessmentLocation
+ * @uses \OCA\Dossiq\Review\CaseDocumentScope
+ * @uses \OCA\Dossiq\Service\Assessment\AssessmentBatchWriter
+ * @uses \OCA\Dossiq\Service\Assessment\AssessmentRecords
+ * @uses \OCA\Dossiq\Service\DossierCompiler
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class DisclosureDocumentAssessmentServiceTest extends TestCase {
 

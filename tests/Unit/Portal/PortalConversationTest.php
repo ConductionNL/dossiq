@@ -35,6 +35,12 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Dossiq\Portal\PortalContributionProvider
  * @uses   \OCA\Dossiq\Portal\PortalPages
  * @uses \OCA\Dossiq\Portal\DeclaredRows
+ * @uses \OCA\Dossiq\Portal\OverviewWords
+ * @uses \OCA\Dossiq\Portal\PortalStarts
+ * @uses \OCA\Dossiq\Portal\PortalThemes
+ * @uses \OCA\Dossiq\Portal\ResidentDocumentsPage
+ * @uses \OCA\Dossiq\Portal\ResidentPortal
+ * @uses \OCA\Dossiq\Portal\SharedCaseCollection
  */
 class PortalConversationTest extends TestCase {
 

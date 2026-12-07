@@ -33,6 +33,8 @@ use PHPUnit\Framework\TestCase;
  * Tests for FilingFollowUps.
  *
  * @covers \OCA\Dossiq\Service\Intake\FilingFollowUps
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
+ * @uses \OCA\Dossiq\Service\Support\ReferenceId
  */
 class FilingFollowUpsTest extends TestCase {
 

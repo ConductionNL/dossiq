@@ -43,6 +43,12 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Listener\Registrar\PersonListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\ReviewListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\DisclosureListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\CacheInvalidationListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\CaseTypeIntakeListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\DeleteGuardListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\IntakeValidationListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\SubsystemListenerRegistrars
+ * @uses \OCA\Dossiq\Listener\Registrar\TenderListenerRegistrar
  */
 class ImmutabilityListenerRegistrarTest extends TestCase {
 

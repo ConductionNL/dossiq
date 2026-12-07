@@ -46,6 +46,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentListingLabels
+ * @uses \OCA\Dossiq\Service\Kcc\KccCaller
  */
 class ContactMomentWritePathTest extends TestCase {
 	use MakesCaseDateNormaliser;

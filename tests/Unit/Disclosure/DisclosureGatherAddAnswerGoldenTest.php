@@ -49,6 +49,7 @@ use RuntimeException;
  * @covers \OCA\Dossiq\Disclosure\DisclosureGatherAdd
  * @uses \OCA\Dossiq\Disclosure\DisclosurePickRun
  * @uses \OCA\Dossiq\Disclosure\DisclosurePickedFile
+ * @uses \OCA\Dossiq\Service\Documents\CallerReadable
  */
 class DisclosureGatherAddAnswerGoldenTest extends TestCase {
 

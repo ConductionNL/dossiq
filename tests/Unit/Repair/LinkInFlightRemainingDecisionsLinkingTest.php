@@ -37,6 +37,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * @covers \OCA\Dossiq\Repair\LinkInFlightRemainingDecisionsRepair
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
+ * @uses \OCA\Dossiq\Repair\SurfaceLink
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class LinkInFlightRemainingDecisionsLinkingTest extends TestCase {
 

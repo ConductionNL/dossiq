@@ -45,6 +45,7 @@ use RuntimeException;
  * @uses   \OCA\Dossiq\Service\Flow\RetiredNodeTranslator
  * @uses   \OCA\Dossiq\Service\Flow\RetiredTemplateSyntax
  * @uses   \OCA\Dossiq\Service\Flow\RetiredWebhookSteps
+ * @uses \OCA\Dossiq\Service\Actions\ActionFlowSteps
  */
 class AutomaticActionFlowMigratorUnavailableTest extends TestCase {
 

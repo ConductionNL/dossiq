@@ -39,6 +39,7 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
  * @covers \OCA\Dossiq\Service\Zgw\ZgwStoredObject
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+ * @uses \OCA\Dossiq\Service\Zgw\ResourceRoute
  */
 final class ZgwStoredObjectTest extends TestCase {
 

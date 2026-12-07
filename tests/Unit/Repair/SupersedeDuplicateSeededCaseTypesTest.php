@@ -95,6 +95,8 @@ class FakeDuplicateCaseTypeObjectService {
  * SupersedeDuplicateSeededCaseTypes.
  *
  * @covers \OCA\Dossiq\Repair\SupersedeDuplicateSeededCaseTypes
+ * @uses \OCA\Dossiq\Repair\CaseTypeStore
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class SupersedeDuplicateSeededCaseTypesTest extends TestCase {
 

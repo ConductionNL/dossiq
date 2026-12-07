@@ -56,6 +56,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * @uses \OCA\Dossiq\Service\CaseTypeStore
  * @uses \OCA\Dossiq\Service\Support\LanguageMapText
  * @uses \OCA\Dossiq\Service\Timeline\StatusDisplayName
+ * @uses \OCA\Dossiq\Service\Support\TranslatedText
  */
 class DerivedStatusTimelineListenerTest extends TestCase {
 

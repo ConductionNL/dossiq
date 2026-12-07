@@ -32,6 +32,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Dossiq\Service\Cases\CaseSplitPolicy
  *
  * @spec openspec/specs/case-management/spec.md
+ * @uses \OCA\Dossiq\Service\Cases\SplitCases
  */
 class CaseSplitPlanTest extends TestCase {
 

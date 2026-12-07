@@ -32,6 +32,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Dossiq\Service\Term\TermLetter
  * @uses   \OCA\Dossiq\Service\Term\NoticeTemplates
  * @uses   \OCA\Dossiq\Service\Support\LetterDays
+ * @uses \OCA\Dossiq\Service\Support\ReadableDay
  */
 final class TermLettersInstanceNoticesTest extends TestCase {
 

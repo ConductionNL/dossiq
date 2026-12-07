@@ -35,6 +35,7 @@ use RuntimeException;
  * @covers \OCA\Dossiq\Service\Mandaat\MandaatRepository
  * @covers \OCA\Dossiq\Service\Mandaat\MandaatCsvParser
  * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaWriter
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class MandaatImportServiceTest extends TestCase {
 	private FakeTermijnStore $objects;

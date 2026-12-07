@@ -40,6 +40,7 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Service\Term\TermDefinitionReadings
  * @uses \OCA\Dossiq\Service\Term\TermInstanceStore
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
+ * @uses \OCA\Dossiq\Service\Term\TermStarts
  */
 class TermResumedAfterExpiryTest extends TestCase {
 

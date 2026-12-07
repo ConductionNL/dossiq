@@ -38,6 +38,7 @@ use PHPUnit\Framework\TestCase;
  * request bookkeeping never reaches the service, and a refusal keeps its message.
  *
  * @covers \OCA\Dossiq\Controller\KccContactController
+ * @uses \OCA\Dossiq\Service\Kcc\KccCaller
  */
 class KccContactMomentCrudTest extends TestCase {
 

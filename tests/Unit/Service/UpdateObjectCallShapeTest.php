@@ -39,6 +39,8 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Dossiq\BulkAction\SetCaseAttributeAction
  * @covers \OCA\Dossiq\Service\Support\CaseAssigneeWriter
  * @uses \OCA\Dossiq\Service\Support\ReassignmentBatch
+ * @uses \OCA\Dossiq\BulkAction\BulkOutcome
+ * @uses \OCA\Dossiq\Service\Support\ReassignedItem
  */
 final class UpdateObjectCallShapeTest extends TestCase {
 

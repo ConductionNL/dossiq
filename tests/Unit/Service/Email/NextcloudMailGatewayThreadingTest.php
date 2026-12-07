@@ -48,6 +48,7 @@ require_once __DIR__ . '/../../../Support/Mail/LocalMessage.php';
  * @uses \OCA\Dossiq\Service\Email\MailSenderChecks
  * @uses \OCA\Dossiq\Service\Email\MailOutboxDelivery
  * @uses \OCA\Dossiq\Service\Email\ThreadingLookup
+ * @uses \OCA\Dossiq\Service\Email\MailDraftHandoff
  */
 class NextcloudMailGatewayThreadingTest extends TestCase {
 

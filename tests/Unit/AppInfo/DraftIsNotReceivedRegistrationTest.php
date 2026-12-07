@@ -77,6 +77,15 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Dossiq\Listener\Registrar\TaskListenerRegistrar
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\Support\SerialisedResult
+ * @uses \OCA\Dossiq\Listener\CreatedCase
+ * @uses \OCA\Dossiq\Listener\IntakeObligationListener
+ * @uses \OCA\Dossiq\Listener\NewCaseIdentity
+ * @uses \OCA\Dossiq\Listener\Registrar\CaseTypeIntakeListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\IntakeObligationListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\IntakeValidationListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Support\NewCaseTermBinding
+ * @uses \OCA\Dossiq\Service\Intake\CaseTypeIntake
+ * @uses \OCA\Dossiq\Service\Support\ReferencedUuid
  */
 class DraftIsNotReceivedRegistrationTest extends TestCase {
 

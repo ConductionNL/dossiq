@@ -47,6 +47,10 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
  * @uses   \OCA\Dossiq\Support\NormalisesObjectRows
  * @uses   \OCA\Dossiq\Controller\EioDocument
  * @uses   \OCA\Dossiq\Controller\EioUpdateRun
+ * @uses \OCA\Dossiq\Service\ZgwWriteCheck
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwFieldMapping
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwInboundMapping
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwOutboundMapping
  */
 class DrcDocumentUpdateTest extends TestCase {
 

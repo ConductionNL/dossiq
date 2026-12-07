@@ -52,6 +52,8 @@ interface ZtcCrossRefObjectServiceStub {
  * @covers \OCA\Dossiq\Service\Zgw\ZtcUrlValidityFilter
  * @covers \OCA\Dossiq\Service\Zgw\ZtcStoredUuidUrls
  * @uses \OCA\Dossiq\Service\Support\LanguageMapText
+ * @uses \OCA\Dossiq\Service\Zgw\MappedObjects
+ * @uses \OCA\Dossiq\Service\Zgw\ZtcEnrichmentTarget
  */
 class ZtcCrossReferenceTest extends TestCase {
 

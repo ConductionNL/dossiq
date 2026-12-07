@@ -39,6 +39,7 @@ use RuntimeException;
  *
  * @covers \OCA\Dossiq\Service\Advice\AdviceTransitionGuards
  * @uses   \OCA\Dossiq\Service\Objection\ReadsPanelMembers
+ * @uses \OCA\Dossiq\Service\Transitions\GuardFailedException
  */
 class AdviceTransitionGuardsTest extends TestCase {
 

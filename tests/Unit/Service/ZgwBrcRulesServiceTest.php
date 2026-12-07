@@ -56,6 +56,7 @@ interface BrcObjectServiceStub {
  * @uses \OCA\Dossiq\Service\Zgw\BrcDocumentLinkRules
  * @uses \OCA\Dossiq\Service\Zgw\BrcImmutabilityRules
  * @uses \OCA\Dossiq\Service\Support\LanguageMapText
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwReferenceResolver
  */
 class ZgwBrcRulesServiceTest extends TestCase {
 

@@ -65,6 +65,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * @uses \OCA\Dossiq\Service\CaseType\WorkflowTemplateBinding
  * @uses \OCA\Dossiq\Service\Cases\CaseMergeStore
  * @uses \OCA\Dossiq\Service\Support\SerialisedResult
+ * @uses \OCA\Dossiq\Service\CaseType\VersionMoveAct
+ * @uses \OCA\Dossiq\Service\Support\CaseRecordAccess
  */
 class CaseVersionMoveTest extends TestCase {
 

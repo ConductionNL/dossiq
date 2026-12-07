@@ -40,6 +40,8 @@ use PHPUnit\Framework\TestCase;
  * Unit tests for SubmissionMadeOnce.
  *
  * @covers \OCA\Dossiq\Controller\Support\SubmissionMadeOnce
+ * @uses \OCA\Dossiq\Portal\PortalSubmissionLedger
+ * @uses \OCA\Dossiq\Disclosure\DisclosureRequestRefused
  */
 final class SubmissionMadeOnceTest extends TestCase {
 

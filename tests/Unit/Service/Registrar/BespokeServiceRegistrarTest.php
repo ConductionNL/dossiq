@@ -62,6 +62,10 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Settings\SchemaSlugResolver
  * @uses \OCA\Dossiq\Repair\InitializeSettings
  * @uses \OCA\Dossiq\Sections\SettingsSection
+ * @uses \OCA\Dossiq\Controller\Support\SurfaceLoadEvents
+ * @uses \OCA\Dossiq\Settings\AdminSettings
+ * @uses \OCA\Dossiq\Settings\AdminSettingsReads
+ * @uses \OCA\Dossiq\Settings\AdminTabState
  */
 class BespokeServiceRegistrarTest extends TestCase {
 

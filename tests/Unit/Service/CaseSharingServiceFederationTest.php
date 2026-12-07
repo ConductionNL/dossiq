@@ -161,6 +161,8 @@ final class CsfFakeFederatedShare {
  * @uses \OCA\Dossiq\Service\Sharing\FederatedCaseShareService
  * @uses \OCA\Dossiq\Service\Sharing\FederatedShareSnapshot
  * @uses \OCA\Dossiq\Service\Sharing\OpenRegisterSharingGateway
+ * @uses \OCA\Dossiq\Service\Sharing\FederatedShareRequest
+ * @uses \OCA\Dossiq\Service\Sharing\FederatedShareStore
  */
 class CaseSharingServiceFederationTest extends TestCase {
 	private CsfFakeObjectService $objects;

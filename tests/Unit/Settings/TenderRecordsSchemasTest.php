@@ -32,6 +32,8 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\Dossiq\Service\Scoring\FormulaScorer
+ * @uses \OCA\Dossiq\Service\Scoring\FormulaTokens
+ * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
  */
 class TenderRecordsSchemasTest extends TestCase {
 

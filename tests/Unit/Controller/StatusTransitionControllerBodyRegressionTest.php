@@ -44,6 +44,7 @@ use Psr\Log\LoggerInterface;
  * Regression tests for StatusTransitionController body parsing.
  *
  * @covers \OCA\Dossiq\Controller\StatusTransitionController
+ * @uses \OCA\Dossiq\Service\Transitions\CaseStatusMoves
  */
 class StatusTransitionControllerBodyRegressionTest extends TestCase {
 

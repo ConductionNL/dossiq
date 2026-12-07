@@ -41,6 +41,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Dossiq\Service\CaseDocuments\StartingDocuments
  * @uses   \OCA\Dossiq\Service\Support\LanguageMapText
  * @uses   \OCA\Dossiq\Service\CaseDocuments\StartingDocumentStyler
+ * @uses \OCA\Dossiq\Service\CaseDocuments\HouseStyleColours
  */
 class StartingDocumentsTest extends TestCase {
 

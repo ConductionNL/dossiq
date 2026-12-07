@@ -335,6 +335,8 @@ class FakeTimelineObjectService {
  *
  * @covers \OCA\Dossiq\Service\Timeline\CaseTimeline
  * @covers \OCA\Dossiq\Service\Timeline\TimelineKinds
+ * @uses \OCA\Dossiq\Service\Timeline\TimelineAudiencePayload
+ * @uses \OCA\Dossiq\Service\Timeline\TimelineCoordinates
  */
 class CaseTimelineTest extends TestCase {
 

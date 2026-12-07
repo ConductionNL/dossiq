@@ -40,6 +40,7 @@ use RuntimeException;
  */
 #[CoversClass(CaseAssigneeWriter::class)]
 #[UsesClass(ReassignmentBatch::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Dossiq\Service\Support\ReassignedItem::class)]
 class CaseAssigneeWriterTest extends TestCase {
 
 	/**

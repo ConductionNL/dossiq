@@ -79,6 +79,8 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\CaseMailSend
  * @uses \OCA\Dossiq\Service\Email\SentCaseMail
  * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
+ * @uses \OCA\Dossiq\Service\Email\SentMailRecorder
+ * @uses \OCA\Dossiq\Service\OptOutQuestion
  */
 class CaseEmailServiceTest extends TestCase {
 

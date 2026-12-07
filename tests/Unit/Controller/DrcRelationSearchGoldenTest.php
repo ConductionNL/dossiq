@@ -82,6 +82,11 @@ interface DrcRelationSearchObjectServiceStub {
  * @uses \OCA\Dossiq\Support\NormalisesObjectRows
  * @uses \OCA\Dossiq\Controller\EioRelationLookup
  * @uses \OCA\Dossiq\Service\Zgw\RelationSearch
+ * @uses \OCA\Dossiq\Controller\Support\DrcChunkedUpload
+ * @uses \OCA\Dossiq\Controller\Support\DrcDocumentActs
+ * @uses \OCA\Dossiq\Controller\Support\DrcDocumentCreate
+ * @uses \OCA\Dossiq\Controller\Support\DrcDocumentRemoval
+ * @uses \OCA\Dossiq\Service\Zgw\DocumentReferences
  */
 class DrcRelationSearchGoldenTest extends TestCase {
 

@@ -39,6 +39,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * What the store answers for each read and write, and when OpenRegister refuses one.
  *
  * @covers \OCA\Dossiq\Service\Import\RecordImportStore
+ * @uses \OCA\Dossiq\Service\Import\RecordLookups
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class RecordImportStoreBehaviourTest extends TestCase {
 

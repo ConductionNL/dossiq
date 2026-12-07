@@ -41,6 +41,7 @@ use OCP\IL10N;
  * @covers \OCA\Dossiq\Service\Transitions\StatusTypeLookup
  *
  * @uses \OCA\Dossiq\Service\Support\LanguageMapText
+ * @uses \OCA\Dossiq\Service\Support\TranslatedText
  */
 class StatusTypeLookupReadTest extends TestCase {
 

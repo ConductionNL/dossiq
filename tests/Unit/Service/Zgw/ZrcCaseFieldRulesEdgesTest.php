@@ -41,6 +41,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Service\FieldValidator
  *
  * @spec openspec/specs/status-transition-engine/spec.md
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwReferenceResolver
  */
 class ZrcCaseFieldRulesEdgesTest extends TestCase {
 	use MakesZrcRuleGroup;

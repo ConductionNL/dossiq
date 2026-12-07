@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Dossiq\Repair\CreateBackgroundServiceGroup
  * @covers \OCA\Dossiq\SetupCheck\BackgroundServiceAccountCheck
+ * @uses \OCA\Dossiq\SetupCheck\SetupOutcome
  */
 class BackgroundServiceAccountWiringTest extends TestCase {
 

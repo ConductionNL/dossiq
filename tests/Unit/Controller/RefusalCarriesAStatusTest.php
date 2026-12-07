@@ -78,6 +78,7 @@ use RuntimeException;
  * @uses   \OCA\Dossiq\Middleware\MandateDeniedException
  * @uses \OCA\Dossiq\Controller\Support\JsonRequestBody
  * @uses \OCA\Dossiq\Controller\Support\ComposeRequestBody
+ * @uses \OCA\Dossiq\Service\Transitions\CaseStatusMoves
  */
 class RefusalCarriesAStatusTest extends TestCase {
 	/**

@@ -80,6 +80,7 @@ class FakeBelplanObjectService {
  *
  * @covers \OCA\Dossiq\Service\BelplanRoutingService
  * @uses \OCA\Dossiq\Service\Support\CastArray
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class BelplanRoutingServiceTest extends TestCase {
 

@@ -32,6 +32,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Dossiq\Service\DecisionDocument\ConcludedDecisionRecord
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses   \OCA\Dossiq\Service\Objection\ObjectionEntryNotWrittenException
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class ConcludedDecisionRecordTest extends TestCase {
 

@@ -36,6 +36,7 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\Dossiq\Repair\MoveAdviceRequestsOntoTasks
  * @uses   \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class MoveAdviceRequestsOntoTasksTest extends TestCase {
 

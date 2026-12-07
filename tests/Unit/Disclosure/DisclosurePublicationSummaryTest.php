@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
  * Tests for DisclosurePublicationSummary.
  *
  * @covers \OCA\Dossiq\Disclosure\DisclosurePublicationSummary
+ * @uses \OCA\Dossiq\Service\DisclosureDecisionService
  */
 class DisclosurePublicationSummaryTest extends TestCase {
 	/**

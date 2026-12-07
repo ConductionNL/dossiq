@@ -41,6 +41,7 @@ use RuntimeException;
  * @uses   \OCA\Dossiq\Service\Access\CaseTeamAccessRules
  * @uses   \OCA\Dossiq\Service\CaseType\CaseTypeHandling
  * @uses   \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
+ * @uses \OCA\Dossiq\Service\Access\CaseTeamOnlyClassification
  */
 class CaseTeamAccessProjectorEdgeTest extends TestCase {
 

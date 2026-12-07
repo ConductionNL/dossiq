@@ -43,6 +43,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Listener\Support\PreSaveCheck
  *
  * @uses \OCA\Dossiq\Service\External\IntegrationMode
+ * @uses \OCA\Dossiq\Listener\Support\SchemaMembership
  */
 class LocationBagValidationListenerTest extends TestCase {
 

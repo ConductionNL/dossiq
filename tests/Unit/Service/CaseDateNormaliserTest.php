@@ -37,6 +37,7 @@ use Psr\Log\LoggerInterface;
 
 /**
  * @covers \OCA\Dossiq\Service\CaseDateNormaliser
+ * @uses \OCA\Dossiq\Service\Term\DayCount
  */
 class CaseDateNormaliserTest extends TestCase {
 	// The clock is a seam, so the zone assertions below do not change

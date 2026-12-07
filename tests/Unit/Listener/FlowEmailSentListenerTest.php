@@ -48,6 +48,7 @@ use OCA\OpenRegister\Event\FlowEmailOrigin;
  * @uses \OCA\Dossiq\Service\CaseEmailService
  * @uses \OCA\Dossiq\Service\Support\CaseObjectReference
  * @uses \OCA\Dossiq\Service\Email\SentCaseMail
+ * @uses \OCA\Dossiq\Service\Email\SentMailRecorder
  */
 class FlowEmailSentListenerTest extends TestCase {
 
