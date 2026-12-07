@@ -59,7 +59,7 @@ describe('resolveOverviewSections', () => {
 		const [section] = resolveOverviewSections([{ id: 'a', title: { nl: 'Gegevens', en: 'Details' }, intro: { nl: 'Uitleg', en: 'Explanation' }, rows: [{ label: { nl: 'Klager', en: 'Complainant' }, field: 'who' }] }], { who: 'R. de Boer' })
 		expect(section.title).toBe('Details')
 		expect(section.intro).toBe('Explanation')
-		expect(section.rows).toEqual([{ label: 'Complainant', value: 'R. de Boer' }])
+		expect(section.rows).toEqual([{ label: 'Complainant', value: 'R. de Boer', muted: false }])
 	})
 
 	it('shows no object as a value', () => {
@@ -115,6 +115,24 @@ describe('a section that offers a choice while its record is empty (DqComplaints
 		expect(resolveOverviewSections(declared, { title: 'K' }, { finding: {} })[0].choices).toEqual([])
 	})
 
+	it('leaves the record\'s facts out while the choice is open, keeping the fixed rows and the waiting button', () => {
+		const withLetter = [{
+			...declared[0],
+			rows: [
+				{ label: 'Oordeel', field: 'verdictLabel' },
+				{ label: 'Antwoordbrief', value: { nl: 'Wordt gemaakt uit de sjabloon', en: 'Made from the template' }, muted: true },
+			],
+			pendingAction: { nl: 'Antwoordbrief maken', en: 'Write reply letter' },
+		}]
+
+		const [open] = resolveOverviewSections(withLetter, { title: 'K' }, { finding: {} }, {}, {}, caseType)
+		expect(open.rows).toEqual([{ label: 'Antwoordbrief', value: labelIn(withLetter[0].rows[1].value), muted: true }])
+		expect(open.pendingAction).toBe(labelIn(withLetter[0].pendingAction))
+
+		const [recorded] = resolveOverviewSections(withLetter, { title: 'K' }, { finding: { verdictLabel: 'Gegrond' } }, {}, {}, caseType)
+		expect(recorded.rows.map((row) => row.value)).toEqual(['Gegrond', labelIn(withLetter[0].rows[1].value)])
+	})
+
 	it('is declared on the shipped complaint type with the four verdicts of the board', () => {
 		const register = read('lib/Settings/dossiq_register.json')
 		const complaint = register.components.objects.find((object) => object['@self']?.slug === 'klacht-behandeling')
@@ -122,5 +140,10 @@ describe('a section that offers a choice while its record is empty (DqComplaints
 		expect(oordeel.choice).toEqual({ from: 'findingVerdicts' })
 		expect(complaint.findingVerdicts.map((verdict) => verdict.label.nl)).toEqual(['Gegrond', 'Deels gegrond', 'Ongegrond', 'Niet-ontvankelijk'])
 		expect(complaint.findingVerdicts.every((verdict) => verdict.hint?.nl && verdict.hint?.en)).toBe(true)
+		// The board's Antwoordbrief line (muted) and the button that waits for the approved verdict.
+		const letter = oordeel.rows.find((row) => row.label.nl === 'Antwoordbrief')
+		expect(letter.muted).toBe(true)
+		expect(letter.value.nl).toContain('Antwoord op klacht (filinq)')
+		expect(oordeel.pendingAction.nl).toBe('Antwoordbrief maken')
 	})
 })

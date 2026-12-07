@@ -13261,7 +13261,7 @@
                 "@self": {
                     "register": "dossiq",
                     "schema": "caseType",
-                    "version": "1.14.0",
+                    "version": "1.15.0",
                     "slug": "klacht-behandeling"
                 },
                 "title": {"nl": "Klacht behandeling", "en": "Complaint handling"},
@@ -13344,8 +13344,14 @@
                       {
                         "label": {"nl": "Vastgelegd", "en": "Recorded"},
                         "field": "recordedAt"
+                      },
+                      {
+                        "label": {"nl": "Antwoordbrief", "en": "Reply letter"},
+                        "value": {"nl": "Wordt gemaakt uit de sjabloon Antwoord op klacht (filinq) zodra het oordeel is goedgekeurd: klachtnummer, onderwerp, oordeel en toelichting", "en": "Made from the template Reply to a complaint (filinq) once the verdict is approved: complaint number, subject, verdict and explanation"},
+                        "muted": true
                       }
-                    ]
+                    ],
+                    "pendingAction": {"nl": "Antwoordbrief maken", "en": "Write reply letter"}
                   }
                 ],
                 "nextStep": {

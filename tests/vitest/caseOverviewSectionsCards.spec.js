@@ -124,6 +124,27 @@ describe('CaseOverviewSections', () => {
 		expect(axios.get).toHaveBeenCalledTimes(2)
 	})
 
+	it('draws a muted fixed row and a declared waiting step as a disabled button (DqComplaints Antwoordbrief)', async () => {
+		axios.get.mockResolvedValue({
+			data: {
+				overviewSections: [{
+					id: 'oordeel',
+					title: 'Oordeel',
+					rows: [{ label: 'Antwoordbrief', value: { nl: 'Wordt gemaakt uit de sjabloon', en: 'Made from the template' }, muted: true }],
+					pendingAction: { nl: 'Antwoordbrief maken', en: 'Write reply letter' },
+				}],
+			},
+		})
+
+		const wrapper = await mountCards({ caseType: 'ct-1' })
+
+		expect(wrapper.find('dd').classes()).toContain('case-overview-sections__value--muted')
+		expect(wrapper.find('dd').text()).toBe('Made from the template')
+		const pending = wrapper.find('[data-testid="case-overview-section-pending-action"]')
+		expect(pending.text()).toBe('Write reply letter')
+		expect(pending.attributes('disabled')).toBeDefined()
+	})
+
 	describe('on a detail page that reads the case type for its @context rows', () => {
 		/**
 		 * Mount the cards under a detail page's `cnDetailVisibilityRows`.
