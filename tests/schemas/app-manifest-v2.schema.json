@@ -3,7 +3,7 @@
 	"$id": "https://raw.githubusercontent.com/ConductionNL/nextcloud-vue/main/src/schemas/app-manifest-v2.schema.json",
 	"title": "Conduction App Manifest v2",
 	"description": "v2 schema for the JSON-driven page and navigation manifest consumed by @conduction/nextcloud-vue. Introduces a uniform widgets[] array on every page type with a per-slot grid coordinate system, a typed actions[] discriminator, and the required $schema field for version detection. v1 manifests continue to validate against app-manifest.schema.json (unchanged).",
-	"version": "2.239.0",
+	"version": "2.240.0",
 	"type": "object",
 	"required": ["$schema", "version"],
 	"allOf": [
@@ -375,6 +375,11 @@
 					"type": "string",
 					"minLength": 1,
 					"description": "i18n key / text for the line on the search field in Nextcloud's header (screens-board-top-bar-search, 2.118.0), naming what the app's search finds, for example \"Search cases, documents or contacts\". Applied by CnAppRoot under `look: \"board\"` on a page with `#header`; it replaces only the text of the resting field. Omitted, the field keeps Nextcloud's own line."
+				},
+				"pageSearch": {
+					"type": "boolean",
+					"default": false,
+					"description": "Show a 'Find a page' search at the top of the navigation that finds every menu entry by its name, entries inside groups included: a second way to each page beside the menu (WCAG 2.1 SC 2.4.5). CnAppNav's pageSearch prop overrides it."
 				},
 				"featureRequestRepo": {
 					"type": "string",
