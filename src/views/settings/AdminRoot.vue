@@ -39,14 +39,6 @@
 			:fields="textsAndAccessFields">
 		</CnSettingsFieldsSection>
 
-		<CnSettingsFieldsSection
-			id="section-notification-texts"
-			appId="dossiq"
-			:name="t('dossiq', 'Notification texts')"
-			:columns="1"
-			valuesPath="config"
-			:fields="notificationTextFields" />
-
 		<CnSettingsSection
 			id="section-working-days"
 			:actionsInTitle="true"
@@ -61,6 +53,17 @@
 			</template>
 			<CnWorkingCalendarWidget ref="workingCalendar" :content="workingCalendarContent" />
 		</CnSettingsSection>
+
+		<!-- DqSettingsGeneral: the working calendar sits beside Texts and access; the long list of
+		     notification texts follows across the whole width, two fields a row. -->
+		<CnSettingsFieldsSection
+			id="section-notification-texts"
+			appId="dossiq"
+			:name="t('dossiq', 'Notification texts')"
+			:columns="2"
+			:wide="true"
+			valuesPath="config"
+			:fields="notificationTextFields" />
 
 		<template #tab-system>
 			<CnRegisterMapping
