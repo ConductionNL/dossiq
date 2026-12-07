@@ -14189,7 +14189,7 @@
 				"state": "decided-no",
 				"change": "one-case-list",
 				"evidence": "src/manifest.json#Tasks; #Dashboard/my-tasks",
-				"note": "OpenSpec pass 2026-09-27: decided no for the missing half. openspec/changes/competitor-parity-2026-09/proposal.md, Deliberate no's: the lenses shipped and what is left is one Team chip whose value nextcloud-vue cannot resolve yet.",
+				"note": "OpenSpec pass 2026-09-27: decided no for the missing half. openspec/changes/archive/2026-12-07-competitor-parity-2026-09/proposal.md, Deliberate no's: the lenses shipped and what is left is one Team chip whose value nextcloud-vue cannot resolve yet.",
 				"owner": "ConductionNL/dossiq",
 				"spec": [
 					"openspec/specs/add-work-queue",
