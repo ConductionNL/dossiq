@@ -14374,6 +14374,7 @@ OC.L10N.register(
         "{shown} of {total} open cases in your teams": "{shown} van {total} lopende zaken in uw teams",
         "{shown} of {total} open cases in your teams · board view by status": "{shown} van {total} lopende zaken in uw teams · bordweergave per status",
         "{shown} of {total} open cases in your teams · sorted by deadline": "{shown} van {total} lopende zaken in uw teams · gesorteerd op termijn",
+        "{shown} of {total} open cases in your teams · sorted by deadline, ascending": "{shown} van {total} lopende zaken in uw teams · gesorteerd op termijn, oplopend",
         "{shown} of {total} open cases in your teams, board view by status": "{shown} van {total} lopende zaken in uw teams · bordweergave per status",
         "{shown} of {total} open cases in your teams, sorted by deadline": "{shown} van {total} lopende zaken in uw teams · gesorteerd op termijn",
         "{shown} of {total} open cases without a handler · oldest first": "{shown} van {total} open zaken zonder behandelaar · oudste eerst",
