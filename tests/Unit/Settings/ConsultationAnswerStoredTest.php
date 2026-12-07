@@ -44,7 +44,12 @@ class ConsultationAnswerStoredTest extends TestCase {
 	 */
 	private function declared(): array {
 		$root = __DIR__ . '/../../../lib/Settings';
-		$files = array_merge([$root . '/dossiq_register.json'], (glob($root . '/register.d/*.json') ?: []));
+		$fragments = glob($root . '/register.d/*.json');
+		if ($fragments === false) {
+			$fragments = [];
+		}
+
+		$files = array_merge([$root . '/dossiq_register.json'], $fragments);
 		$properties = [];
 		foreach ($files as $file) {
 			$config = json_decode(json: (string)file_get_contents(filename: $file), associative: true);
