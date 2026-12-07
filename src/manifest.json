@@ -12893,7 +12893,19 @@
 					{
 						"action": "export",
 						"label": "Export for the AP",
-						"icon": "Download"
+						"icon": "Download",
+						"menu": [
+							{
+								"format": "csv",
+								"label": "CSV",
+								"description": "The rows as filtered, for the AP's notification form"
+							},
+							{
+								"format": "excel",
+								"label": "Excel",
+								"description": "The rows as filtered, as a workbook"
+							}
+						]
 					},
 					{
 						"action": "add",
@@ -12904,7 +12916,7 @@
 				],
 				"showViewAction": true,
 				"defaultSort": "-incidentDate",
-				"footerNote": "newest first · Export for the AP gives the rows as filtered, as CSV",
+				"footerNote": "newest first · Export for the AP gives the rows as filtered, as CSV or Excel",
 				"sidebar": {
 					"enabled": true,
 					"showMetadata": true
