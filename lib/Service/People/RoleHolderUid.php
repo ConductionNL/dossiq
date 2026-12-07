@@ -23,7 +23,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/case-role-binding-grants-read/tasks.md
+ * @spec openspec/changes/archive/2026-12-07-case-role-binding-grants-read/tasks.md
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use OCP\IUserManager;
 /**
  * Reads the Nextcloud uid out of a participant reference.
  *
- * @spec openspec/changes/case-role-binding-grants-read/tasks.md
+ * @spec openspec/changes/archive/2026-12-07-case-role-binding-grants-read/tasks.md
  */
 class RoleHolderUid {
 
@@ -49,7 +49,7 @@ class RoleHolderUid {
 	 *
 	 * @param IUserManager $users Tells whether a uid is a Nextcloud user.
 	 *
-	 * @spec openspec/changes/case-role-binding-grants-read/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-case-role-binding-grants-read/tasks.md
 	 */
 	public function __construct(
 		private readonly IUserManager $users,
@@ -63,9 +63,9 @@ class RoleHolderUid {
 	 *
 	 * @return string|null The uid.
 	 *
-	 * @spec openspec/changes/case-role-binding-grants-read/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-case-role-binding-grants-read/tasks.md
 	 */
-	public function of(string $participant): ?string {
+	public function forParticipant(string $participant): ?string {
 		$uid = trim($participant);
 		if (str_starts_with($uid, CaseSeats::USER_PREFIX) === true) {
 			$uid = trim(substr($uid, strlen(CaseSeats::USER_PREFIX)));
@@ -76,5 +76,5 @@ class RoleHolderUid {
 		}
 
 		return $uid;
-	}//end of()
+	}//end forParticipant()
 }//end class

@@ -164,7 +164,12 @@ class RepairSchemaWalkGoldenTest extends TestCase {
 		$step = match ($class) {
 			NormaliseCommunicationChannelValues::class => new NormaliseCommunicationChannelValues(settingsService: $settings, appConfig: $appConfig, channels: new CommunicationChannel(), logger: $logger),
 			RecolourShippedStatusTypes::class => new RecolourShippedStatusTypes(settingsService: $settings, appConfig: $appConfig, palette: new StatusTypePalette(), logger: $logger),
-			BackfillRoleHolderUid::class => new BackfillRoleHolderUid(settingsService: $settings, holderUid: $this->holderUid(), appConfig: $appConfig, logger: $logger),
+			BackfillRoleHolderUid::class => new BackfillRoleHolderUid(
+				settingsService: $settings,
+				holderUid: $this->holderUid(),
+				appConfig: $appConfig,
+				logger: $logger
+			),
 			default => new $class(settingsService: $settings, appConfig: $appConfig, logger: $logger),
 		};
 		$this->assertInstanceOf(IRepairStep::class, $step);
@@ -177,7 +182,7 @@ class RepairSchemaWalkGoldenTest extends TestCase {
 	 * @return RoleHolderUid The reader.
 	 */
 	private function holderUid(): RoleHolderUid {
-		$users = $this->createMock(IUserManager::class);
+		$users = $this->createMock(originalClassName: IUserManager::class);
 		$users->method('userExists')->willReturnCallback(
 			static fn (string $uid): bool => ($uid === 'coordinator' || preg_match('/^u-\\d+$/', $uid) === 1)
 		);
@@ -202,12 +207,12 @@ class RepairSchemaWalkGoldenTest extends TestCase {
 		$rows[] = ['@self' => ['id' => 'r-self'], 'participant' => 'coordinator'];
 		$this->runStep(class: BackfillRoleHolderUid::class, schemaKey: 'role_schema', objects: $this->objects(rows: $rows, refuse: 'r-2'));
 
-		$this->assertSame($this->twoPages(), $this->seen['pages']);
-		$this->assertCount(199, $this->seen['writes']);
-		$this->assertSame(['r-1', ['holderUid' => 'u-1'], 'dossiq', 'the-schema'], $this->seen['writes'][0]);
-		$this->assertSame(['r-self', ['holderUid' => 'coordinator'], 'dossiq', 'the-schema'], $this->seen['writes'][198]);
-		$this->assertSame(['Dossiq role holders: 199 role row(s) now name the user they bind.'], $this->seen['out']);
-		$this->assertContains(['done', 'role_holder_uid_backfilled', '1'], $this->seen['log']);
+		$this->assertSame(expected: $this->twoPages(), actual: $this->seen['pages']);
+		$this->assertCount(expectedCount: 199, haystack: $this->seen['writes']);
+		$this->assertSame(expected: ['r-1', ['holderUid' => 'u-1'], 'dossiq', 'the-schema'], actual: $this->seen['writes'][0]);
+		$this->assertSame(expected: ['r-self', ['holderUid' => 'coordinator'], 'dossiq', 'the-schema'], actual: $this->seen['writes'][198]);
+		$this->assertSame(expected: ['Dossiq role holders: 199 role row(s) now name the user they bind.'], actual: $this->seen['out']);
+		$this->assertContains(needle: ['done', 'role_holder_uid_backfilled', '1'], haystack: $this->seen['log']);
 	}//end testTheRoleHoldersWalkEveryPage()
 
 	/**

@@ -32,7 +32,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/case-role-binding-grants-read/tasks.md
+ * @spec openspec/changes/archive/2026-12-07-case-role-binding-grants-read/tasks.md
  */
 
 declare(strict_types=1);
@@ -56,7 +56,7 @@ use Psr\Log\LoggerInterface;
  *
  * @implements IEventListener<Event>
  *
- * @spec openspec/changes/case-role-binding-grants-read/tasks.md
+ * @spec openspec/changes/archive/2026-12-07-case-role-binding-grants-read/tasks.md
  */
 class RoleHolderUidStampListener implements IEventListener {
 
@@ -69,7 +69,7 @@ class RoleHolderUidStampListener implements IEventListener {
 	 * @param RoleHolderUid            $holderUid       Reads the uid behind a participant.
 	 * @param LoggerInterface          $logger          Records an unreadable payload.
 	 *
-	 * @spec openspec/changes/case-role-binding-grants-read/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-case-role-binding-grants-read/tasks.md
 	 */
 	public function __construct(
 		private readonly SettingsServiceInterface $settingsService,
@@ -85,7 +85,7 @@ class RoleHolderUidStampListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-role-binding-grants-read/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-case-role-binding-grants-read/tasks.md
 	 */
 	#[Override]
 	public function handle(Event $event): void {
@@ -113,6 +113,6 @@ class RoleHolderUidStampListener implements IEventListener {
 		$modified    = $event->getModifiedData();
 		$participant = (string)(array_merge($payload, $modified)['participant'] ?? '');
 
-		$event->setModifiedData(array_merge($modified, [RoleHolderUid::FIELD => $this->holderUid->of(participant: $participant)]));
+		$event->setModifiedData(array_merge($modified, [RoleHolderUid::FIELD => $this->holderUid->forParticipant(participant: $participant)]));
 	}//end stamp()
 }//end class

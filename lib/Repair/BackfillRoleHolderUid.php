@@ -37,7 +37,7 @@ use Override;
  * that lacks it, and leaves every other row alone. It runs once per version
  * behind a persisted key (ADR-106), as the system.
  *
- * @spec openspec/changes/case-role-binding-grants-read/tasks.md
+ * @spec openspec/changes/archive/2026-12-07-case-role-binding-grants-read/tasks.md
  */
 class BackfillRoleHolderUid implements IRepairStep {
 	use RunsUnderSystemIdentity;
@@ -61,7 +61,7 @@ class BackfillRoleHolderUid implements IRepairStep {
 	 * @param IAppConfig               $appConfig       Holds the done key.
 	 * @param LoggerInterface          $logger          Records a row that could not be written.
 	 *
-	 * @spec openspec/changes/case-role-binding-grants-read/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-case-role-binding-grants-read/tasks.md
 	 */
 	public function __construct(
 		private readonly SettingsServiceInterface $settingsService,
@@ -76,7 +76,7 @@ class BackfillRoleHolderUid implements IRepairStep {
 	 *
 	 * @return string The name.
 	 *
-	 * @spec openspec/changes/case-role-binding-grants-read/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-case-role-binding-grants-read/tasks.md
 	 */
 	#[Override]
 	public function getName(): string {
@@ -90,7 +90,7 @@ class BackfillRoleHolderUid implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-role-binding-grants-read/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-case-role-binding-grants-read/tasks.md
 	 */
 	#[Override]
 	public function run(IOutput $output): void {
@@ -113,7 +113,7 @@ class BackfillRoleHolderUid implements IRepairStep {
 				continue;
 			}
 
-			$uid = $this->holderUid->of(participant: (string)($row['participant'] ?? ''));
+			$uid = $this->holderUid->forParticipant(participant: (string)($row['participant'] ?? ''));
 			if ($uid === null) {
 				continue;
 			}

@@ -32,7 +32,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @coversNothing
  *
- * @spec openspec/changes/case-role-binding-grants-read/tasks.md
+ * @spec openspec/changes/archive/2026-12-07-case-role-binding-grants-read/tasks.md
  */
 class CaseRoleBindingReadDeclarationTest extends TestCase {
 
@@ -109,8 +109,8 @@ class CaseRoleBindingReadDeclarationTest extends TestCase {
 		$role = $this->merged()['components']['schemas']['role'];
 
 		$this->assertSame(expected: 'string', actual: ($role['properties'][RoleHolderUid::FIELD]['type'] ?? null));
-		$this->assertTrue(version_compare((string)$role['version'], '1.4.0', '>='));
-		$this->assertTrue(version_compare((string)$this->merged()['components']['schemas']['case']['version'], '1.92.0', '>='));
+		$this->assertTrue(condition: version_compare((string)$role['version'], '1.4.0', '>='));
+		$this->assertTrue(condition: version_compare((string)$this->merged()['components']['schemas']['case']['version'], '1.92.0', '>='));
 	}//end testTheRoleSchemaDeclaresTheHolderField()
 
 	/**

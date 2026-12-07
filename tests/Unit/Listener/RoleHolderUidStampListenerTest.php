@@ -40,7 +40,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Dossiq\Listener\Support\PreSaveCheck
  * @uses   \OCA\Dossiq\Listener\Support\SchemaMembership
  *
- * @spec openspec/changes/case-role-binding-grants-read/tasks.md
+ * @spec openspec/changes/archive/2026-12-07-case-role-binding-grants-read/tasks.md
  */
 class RoleHolderUidStampListenerTest extends TestCase {
 
