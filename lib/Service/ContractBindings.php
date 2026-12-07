@@ -548,6 +548,8 @@ use OCA\Dossiq\Service\Custody\CaseCustodyQuery;
 use OCA\Dossiq\Service\Custody\CaseTakeoverRequest;
 use OCA\Dossiq\Service\Dashboard\DashboardWidgetScope;
 use OCA\Dossiq\Service\DecisionAdvice\DecisionAdviceService;
+use OCA\Dossiq\Service\DecisionDocument\DecisionAuthority;
+use OCA\Dossiq\Service\Mandate\DecidiqDecisionAuthority;
 use OCA\Dossiq\Service\DecisionDocument\DecisionLetter;
 use OCA\Dossiq\Service\SubCase\CaseObjectReader;
 use OCA\Dossiq\Service\Dmn\StoredDecisionTables;
@@ -889,6 +891,7 @@ final class ContractBindings {
 		BeschikkingGenerationServiceInterface::class => BeschikkingGenerationService::class,
 		BeschikkingServiceInterface::class => BeschikkingService::class,
 		DecisionDocumentToolsInterface::class => DecisionDocumentTools::class,
+		DecisionAuthority::class => DecidiqDecisionAuthority::class,
 		BesluitMaterialisationServiceInterface::class => BesluitMaterialisationService::class,
 		BesluitMigrationServiceInterface::class => BesluitMigrationService::class,
 		BesluitvormingPublishHandlerInterface::class => BesluitvormingPublishHandler::class,

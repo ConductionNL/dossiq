@@ -71,6 +71,14 @@ Lane order, waits and file coordination: hydra `openspec/changes/procedures-are-
        yet. That binding is T12 (decidiq mandate registry, `DecidiqMandates` in dossiq#8879, leased). Starts when
        T12 merges: bind the authority, then `akkoord`/`onderteken`/`verzend`/`archive` call `transition()`, and
        `approved-mandate` and `received-confirmation` stay as the beschikking kind's extra edges.
+       7 Dec 2026 (dossiq-p1): T12's ask side is built (mandate-matrix-asks-decidiq 1.1 to 1.5, dossiq#9051), and
+       `DecisionAuthority` is now bound to decidiq (`Mandate/DecidiqDecisionAuthority`: decidiq's check on the
+       definition's `authorityAct` and the document's `feeAmount`; 403 not authorised, 503 cannot answer). What is
+       left of path 1 is moving `akkoord`/`onderteken`/`verzend`/`archive` onto `DecisionDocumentLifecycle::transition()`.
+       Note for that move: the core's `decisionDocuments[].authorityAct` is one act per document kind, while the
+       beschikking's approval asks per kind of decision (`caseType.decisionActs`, decided 7 Dec 2026 option (c)).
+       Keep `decisionActs` as the beschikking kind's act source (falling back to `authorityAct` only if the coordinator
+       decides so), or the toekenning/rejection split is lost.
     2. **Grant** (`Grant/GrantDecisionService`) has no approval step and stores `status` draft/granted/withdrawn on
        `subsidieBeschikking`, not `currentStatus`. Moving it adds an approval step the grant board DqGrant does not
        draw and migrates stored grant decisions, so it follows the board answer of question Q1 (design.md, Screens).
