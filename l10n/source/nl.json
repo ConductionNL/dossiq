@@ -402,6 +402,10 @@
             "Wat er verandert: {count} zaak",
             "Wat er verandert: {count} zaken"
         ],
+        "_Within %n day before the statutory term_::_Within %n days before the statutory term_": [
+            "Binnen %n dag voor de wettelijke termijn",
+            "Binnen %n dagen voor de wettelijke termijn"
+        ],
         "_You moved the case, but {count} automatic action did not run. Its status record shows which._::_You moved the case, but {count} automatic actions did not run. Its status record shows which._": [
             "U hebt de zaak verplaatst, maar {count} automatische actie is niet uitgevoerd. De statusregistratie laat zien welke.",
             "U hebt de zaak verplaatst, maar {count} automatische acties zijn niet uitgevoerd. De statusregistratie laat zien welke."
@@ -699,6 +703,7 @@
         "A rule on the register": "Een regel op het register",
         "A rule on this case": "Een regel op deze zaak",
         "A rule only marks unmarked documents, without opening them. What a reviewer marked, a rule leaves alone.": "Een regel markeert alleen ongemarkeerde documenten, zonder ze te openen. Wat een beoordelaar markeerde, laat een regel staan.",
+        "A rule only raises the priority, never lowers it. An extended term leaves a raised case where it is. OpenRegister runs the rule on every save and every night.": "Een regel verhoogt de prioriteit, nooit omlaag. Wordt de termijn verlengd, dan blijft de verhoging staan. OpenRegister voert de regel uit bij elk opslaan en elke nacht.",
         "A rule that refuses": "Een regel die weigert",
         "A rule that will refuse": "Een regel die gaat weigeren",
         "A series that lands on the 31st moves to the last day of a shorter month.": "Een reeks die op de 31e valt, schuift naar de laatste dag van een kortere maand.",
@@ -1554,6 +1559,7 @@
         "at %1$s %2$s": "bij %1$s %2$s",
         "at %s": "bij %s",
         "at case {subject.identifier}, deadline {dueAt|relative}": "bij zaak {subject.identifier}, deadline {dueAt|relative}",
+        "at least %s": "minstens %s",
         "At least one clock on this case has run out.": "Minstens een termijn op deze zaak is verlopen.",
         "At least one item. The applicant sees this list as written.": "Ten minste één stuk. De aanvrager ziet deze lijst letterlijk.",
         "At least one status must be marked as final": "Ten minste één status moet als definitief zijn gemarkeerd",
@@ -6869,6 +6875,7 @@
         "No role assignments": "Geen roltoewijzingen",
         "No role types configured yet.": "Nog geen roltypen geconfigureerd.",
         "No rule grants it": "Geen regel geeft dit recht",
+        "No rule raises the priority.": "Geen regel verhoogt de prioriteit.",
         "No rule yet.": "Nog geen regel.",
         "No rule, so it is open": "Geen regel, dus open",
         "No rules for cases yet": "Nog geen regels voor zaken",
@@ -7263,6 +7270,7 @@
         "On Part": "Op-deel",
         "on schedule": "op schema",
         "On target": "Op doel",
+        "On the day of the term": "Op de dag van de termijn",
         "On the roadmap": "Op de roadmap",
         "On this device: \"{value}\"": "Op dit toestel: \"{value}\"",
         "On time": "Op tijd",
@@ -8361,6 +8369,7 @@
         "racial or ethnic origin. Every view is logged with its purpose.": "ras of etnische afkomst. Elke inzage wordt gelogd met het doel.",
         "Radius in metres around lat/lng (used when source is gps or free)": "Straal in meters rond lat en lng (gebruikt wanneer de bron gps of free is)",
         "Raise a decision": "Besluit aanvragen",
+        "Raise as the term nears": "Verhogen als de termijn nadert",
         "Raised": "Gezet",
         "Raised at": "Gezet op",
         "Raised by": "Gezet door",

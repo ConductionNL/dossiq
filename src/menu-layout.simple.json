@@ -11141,7 +11141,8 @@
 									"label": "Priority",
 									"widgetIds": [
 										"case-type-priority-matrix",
-										"case-type-priority-defaults"
+										"case-type-priority-defaults",
+										"case-type-priority-raise"
 									]
 								},
 								{
@@ -11324,6 +11325,22 @@
 								"defaultUrgency"
 							],
 							"hideEmpty": false
+						}
+					},
+					{
+						"id": "case-type-priority-raise",
+						"type": "facts",
+						"title": "Raise as the term nears",
+						"_note": "DqCaseTypePriority Verhogen als de termijn nadert: the declared term-raise rule (lib/Settings/priority_raise_rule.json, run by OpenRegister) in words from GET /api/priority/raise-rule. Instance-wide and read only: the rule is a declaration, not per case type.",
+						"content": {
+							"source": {
+								"url": "/apps/dossiq/api/priority/raise-rule"
+							},
+							"fields": [],
+							"rowsPath": "rows",
+							"emptyWhen": "empty",
+							"footnote": "A rule only raises the priority, never lowers it. An extended term leaves a raised case where it is. OpenRegister runs the rule on every save and every night.",
+							"emptyText": "No rule raises the priority."
 						}
 					},
 					{

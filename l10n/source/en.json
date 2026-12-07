@@ -402,6 +402,10 @@
             "What changes: {count} case",
             "What changes: {count} cases"
         ],
+        "_Within %n day before the statutory term_::_Within %n days before the statutory term_": [
+            "Within %n day before the statutory term",
+            "Within %n days before the statutory term"
+        ],
         "_You moved the case, but {count} automatic action did not run. Its status record shows which._::_You moved the case, but {count} automatic actions did not run. Its status record shows which._": [
             "You moved the case, but {count} automatic action did not run. Its status record shows which.",
             "You moved the case, but {count} automatic actions did not run. Its status record shows which."
@@ -699,6 +703,7 @@
         "A rule on the register": "A rule on the register",
         "A rule on this case": "A rule on this case",
         "A rule only marks unmarked documents, without opening them. What a reviewer marked, a rule leaves alone.": "A rule only marks unmarked documents, without opening them. What a reviewer marked, a rule leaves alone.",
+        "A rule only raises the priority, never lowers it. An extended term leaves a raised case where it is. OpenRegister runs the rule on every save and every night.": "A rule only raises the priority, never lowers it. An extended term leaves a raised case where it is. OpenRegister runs the rule on every save and every night.",
         "A rule that refuses": "A rule that refuses",
         "A rule that will refuse": "A rule that will refuse",
         "A series that lands on the 31st moves to the last day of a shorter month.": "A series that lands on the 31st moves to the last day of a shorter month.",
@@ -1554,6 +1559,7 @@
         "at %1$s %2$s": "at %1$s %2$s",
         "at %s": "at %s",
         "at case {subject.identifier}, deadline {dueAt|relative}": "at case {subject.identifier}, deadline {dueAt|relative}",
+        "at least %s": "at least %s",
         "At least one clock on this case has run out.": "At least one clock on this case has run out.",
         "At least one item. The applicant sees this list as written.": "At least one item. The applicant sees this list as written.",
         "At least one status must be marked as final": "At least one status must be marked as final",
@@ -6869,6 +6875,7 @@
         "No role assignments": "No role assignments",
         "No role types configured yet.": "No role types configured yet.",
         "No rule grants it": "No rule grants it",
+        "No rule raises the priority.": "No rule raises the priority.",
         "No rule yet.": "No rule yet.",
         "No rule, so it is open": "No rule, so it is open",
         "No rules for cases yet": "No rules for cases yet",
@@ -7263,6 +7270,7 @@
         "On Part": "On Part",
         "on schedule": "on schedule",
         "On target": "On target",
+        "On the day of the term": "On the day of the term",
         "On the roadmap": "On the roadmap",
         "On this device: \"{value}\"": "On this device: \"{value}\"",
         "On time": "On time",
@@ -8361,6 +8369,7 @@
         "racial or ethnic origin. Every view is logged with its purpose.": "racial or ethnic origin. Every view is logged with its purpose.",
         "Radius in metres around lat/lng (used when source is gps or free)": "Radius in metres around lat/lng (used when source is gps or free)",
         "Raise a decision": "Raise a decision",
+        "Raise as the term nears": "Raise as the term nears",
         "Raised": "Raised",
         "Raised at": "Raised at",
         "Raised by": "Raised by",
