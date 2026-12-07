@@ -24,6 +24,7 @@
 import type { APIRequestContext, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
+import { openCaseTab } from './helpers/case-panels.ts'
 import {
 	adoptableCaseTypes,
 	createObject,
@@ -193,15 +194,10 @@ test.describe('a case type picks the tabs of its cases', () => {
 		const labels = await stripLabels(page)
 		expect(labels.length).toBeGreaterThan(PICKED_LABELS.length)
 		expect(labels.some((label) => /^(Contact)/.test(label))).toBe(true)
-		// Email is an overflow panel: the strip's Actions menu lists it (board
-		// DqCaseMore), as case-header.spec.ts reads Notes there.
-		await page
-			.locator('.cn-tabs-widget')
-			.first()
-			.getByRole('button', { name: /^(Actions|Acties)$/ })
-			.click()
-		await expect(
-			page.getByRole('menuitem', { name: /^(Email|E-mail)\b/ }),
-		).toBeVisible({ timeout: 10_000 })
+		// Email is an overflow panel (board DqCaseMore). Where it is listed
+		// depends on the width: the strip's Actions menu, or, once the strip
+		// folds its own tabs under a "More" tab, that tab's menu. openCaseTab
+		// looks in each and opens it, which is what "keeps the tab" means.
+		await openCaseTab(page, /^(Email|E-mail)\b/)
 	})
 })
