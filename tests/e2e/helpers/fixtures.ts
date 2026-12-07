@@ -1067,6 +1067,8 @@ export interface StateMachine {
 	statusReceived: string
 	statusInProgress: string
 	statusDone: string
+	/** The workflowTemplate the machine's transitions hang off. */
+	workflowTemplateId: string
 	/** ids of every object created, child-first, for ordered cleanup. */
 	created: Array<[string, string]>
 }
