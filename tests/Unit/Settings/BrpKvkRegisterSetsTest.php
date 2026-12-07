@@ -213,7 +213,7 @@ class BrpKvkRegisterSetsTest extends TestCase {
 	 * numbers and OpenRegister freezes a slug once set, so a reslug would
 	 * duplicate rows on existing installs. The schema description says so.
 	 *
-	 * @spec openspec/changes/contacts-domain/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-contacts-domain/tasks.md
 	 *
 	 * @return void
 	 */
@@ -314,7 +314,7 @@ class BrpKvkRegisterSetsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/contacts-domain/specs/kcc-klantcontact-integratie/spec.md
+	 * @spec openspec/changes/archive/2026-12-07-contacts-domain/specs/kcc-klantcontact-integratie/spec.md
 	 */
 	public function testTheKvkNumberAndTheBsnAreFindableByIdentifier(): void {
 		$schemas = $this->fragment['components']['schemas'];

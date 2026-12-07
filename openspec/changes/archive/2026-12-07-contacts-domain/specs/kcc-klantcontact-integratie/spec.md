@@ -38,7 +38,7 @@ keep its current meaning for the KCC bridge.
 - **THEN** both SHALL carry the uuid string with the requester semantic type and version 1.2.0
 
 #### Scenario: The KCC panel shows the caller's contact page
-@e2e exclude the panel is pipelinq's (kcc-agent-panel, "A caller known only to another app links there", its e2e); dossiq's half is its deep links (tests/vitest/contactsYouCanFind.spec.js) and the KvK number's identifier annotation (BrpKvkRegisterSetsTest), and OpenRegister answering the page beside a match is IdentifierMatchServiceTest
+@e2e exclude the panel is pipelinq's (kcc-agent-panel, "A caller known only to another app links there", its e2e); dossiq's half is its deep links (tests/vitest/contactsYouCanFind.spec.js) and the identifier annotations on the KvK number and the BSN (BrpKvkRegisterSetsTest), and OpenRegister answering the page beside a match is IdentifierMatchServiceTest
 
 - **GIVEN** an inbound call identified to a seeded person
 - **WHEN** the KCC panel opens

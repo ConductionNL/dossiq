@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/complaint-reply-letter/specs/complaint-reply-letter/spec.md
+ * @spec openspec/specs/complaint-reply-letter/spec.md
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ use RuntimeException;
  * Thrown when the person does not hold the role the act asks for; the
  * controller answers 403 with its message.
  *
- * @spec openspec/changes/complaint-reply-letter/specs/complaint-reply-letter/spec.md
+ * @spec openspec/specs/complaint-reply-letter/spec.md
  */
 class FindingRefused extends RuntimeException {
 }//end class
