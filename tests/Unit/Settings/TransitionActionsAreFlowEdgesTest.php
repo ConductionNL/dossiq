@@ -23,7 +23,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/transition-actions-are-flow-edges/specs/case-type-header-actions/spec.md
+ * @spec openspec/specs/case-type-header-actions/spec.md
  */
 
 declare(strict_types=1);
