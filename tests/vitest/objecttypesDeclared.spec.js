@@ -49,4 +49,20 @@ describe('the objecttypes dossiq declares for integriq', () => {
 		expect(permit.uuid).toBe('4a574bbd-521d-5c9c-92db-d19b52f3cfff')
 		expect(declaration.objecttypes.map((entry) => entry.schema)).not.toContain('caseObject')
 	})
+
+	it('declares a classification from the Objecttypen API list and a plural name for every entry', () => {
+		// integriq serves an entry that names no classification as `open` and
+		// refuses one outside this list (objecten-api-facade REQ-OAF-006).
+		const classifications = ['open', 'intern', 'confidential', 'strictly_confidential']
+		for (const entry of declaration.objecttypes) {
+			expect(classifications, entry.schema).toContain(entry.dataClassification)
+			expect(entry.namePlural.trim(), entry.schema).not.toBe('')
+		}
+	})
+
+	it('does not publish the permit as open data: it carries a plate, an address and its holder', () => {
+		const permit = declaration.objecttypes.find((entry) => entry.schema === 'permit')
+		expect(permit.dataClassification).toBe('confidential')
+		expect(permit.namePlural).toBe('Vergunningen')
+	})
 })
