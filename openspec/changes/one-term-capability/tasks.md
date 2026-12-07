@@ -136,3 +136,4 @@ otherwise; `--base development`, `[skip ci]`, merge development in, never rebase
       green. `npm run test:l10n` green after #8389 sorted the catalogues (other PRs' keys, no key changed).
 - [ ] 6.2 Sync the delta into `openspec/specs/termijn-binding/spec.md`; tick T09 in the parent change; archive.
       Waits on 4.4 (the drain after the demo hosts run the 4.3 repair step).
+  - 7 Dec 2026, laptop lane localhost-1: the drains and repair counts this row waits on are measured zero on the laptop demo host (dossiq#8889: portaalVerzoek, soft-deleted cases, embedded objection audit, tenancy unmigrated, inspection carry-over, one-term unbound rows, CMMN case plans). What is left is build work for a cloud lane, handed back in COORDINATOR-QUEUE.md.

@@ -418,6 +418,7 @@ programme and the reason wave 1 goes first.
       Note this supersedes the archived `inspection-forms-via-forms-leaf`
       decision, which routed the same surfaces through the NC Forms leaf; say
       so explicitly in that change rather than leaving two live answers.
+  - 7 Dec 2026, laptop lane localhost-1: the drains and repair counts this row waits on are measured zero on the laptop demo host (dossiq#8889: portaalVerzoek, soft-deleted cases, embedded objection audit, tenancy unmigrated, inspection carry-over, one-term unbound rows, CMMN case plans). What is left is build work for a cloud lane, handed back in COORDINATOR-QUEUE.md.
 
       **State 2026-10-10.** Mapped field by field in its own change,
       `inspection-checklists-onto-task`. The grade moves from `mechanics only`
@@ -465,6 +466,7 @@ continued, not replaced.
       Existing change `retire-cmmn-caseplanstate` at 0/16. The largest of the
       wave-3 items.
       > Open (5 Dec 2026): tracked by `retire-cmmn-caseplanstate` (lane dossiq-3).
+  - 7 Dec 2026, laptop lane localhost-1: the drains and repair counts this row waits on are measured zero on the laptop demo host (dossiq#8889: portaalVerzoek, soft-deleted cases, embedded objection audit, tenancy unmigrated, inspection carry-over, one-term unbound rows, CMMN case plans). What is left is build work for a cloud lane, handed back in COORDINATOR-QUEUE.md.
 - [x] 4.4 **Federation onto `FederatedShare`: REJECTED at field level.**
       One of `caseFederatedShare`'s eleven properties and one of
       `casetransfer`'s thirteen find a column. `fieldSnapshot`,
