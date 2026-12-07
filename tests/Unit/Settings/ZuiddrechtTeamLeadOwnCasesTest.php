@@ -14,7 +14,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/zuiddrecht-team-lead-cases/specs/zuiddrecht-example-set/spec.md
+ * @spec openspec/specs/zuiddrecht-example-set/spec.md
  */
 
 declare(strict_types=1);
