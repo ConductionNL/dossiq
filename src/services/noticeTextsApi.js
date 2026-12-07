@@ -9,7 +9,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/instance-notice-texts/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-resident-notice-req-ntx-001
+ * @spec openspec/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-resident-notice-req-ntx-001
  */
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
@@ -30,7 +30,7 @@ function url(key = '', act = '') {
  * The four notices with their current and standard wording.
  *
  * @return {Promise<Array<object>>} The notices.
- * @spec openspec/changes/instance-notice-texts/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-resident-notice-req-ntx-001
+ * @spec openspec/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-resident-notice-req-ntx-001
  */
 export async function listNoticeTexts() {
 	const { data } = await axios.get(url())
@@ -43,7 +43,7 @@ export async function listNoticeTexts() {
  * @param {string} key The notice.
  * @param {{subject: string, body: string}} text The wording.
  * @return {Promise<object>} The notice after the save.
- * @spec openspec/changes/instance-notice-texts/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-resident-notice-req-ntx-001
+ * @spec openspec/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-resident-notice-req-ntx-001
  */
 export async function saveNoticeText(key, text) {
 	const { data } = await axios.put(url(key), { subject: text.subject, body: text.body })
@@ -55,7 +55,7 @@ export async function saveNoticeText(key, text) {
  *
  * @param {string} key The notice.
  * @return {Promise<object>} The notice after the restore.
- * @spec openspec/changes/instance-notice-texts/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-resident-notice-req-ntx-001
+ * @spec openspec/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-resident-notice-req-ntx-001
  */
 export async function restoreNoticeText(key) {
 	const { data } = await axios.post(url(key, 'restore'))
@@ -69,7 +69,7 @@ export async function restoreNoticeText(key) {
  * @param {{subject: string, body: string}} text The wording.
  * @param {string} caseNumber The case number.
  * @return {Promise<{subject: string, body: string}>} The preview.
- * @spec openspec/changes/instance-notice-texts/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-resident-notice-req-ntx-001
+ * @spec openspec/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-resident-notice-req-ntx-001
  */
 export async function previewNoticeText(key, text, caseNumber) {
 	const { data } = await axios.post(url(key, 'preview'), { subject: text.subject, body: text.body, caseNumber })

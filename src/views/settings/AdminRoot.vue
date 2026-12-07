@@ -1660,7 +1660,7 @@ export default {
 		 * The in-app data breach register (board DqAdminAdvanced 'Privacy: datalekken').
 		 *
 		 * @return {string} The address.
-		 * @spec openspec/changes/admin-privacy-breaches/specs/admin-data-access/spec.md#requirement-the-data-breach-register-shows-the-boards-columns-req-dlk-001
+		 * @spec openspec/specs/admin-data-access/spec.md#requirement-the-data-breach-register-shows-the-boards-columns-req-dlk-001
 		 */
 		breachRegisterUrl() {
 			return generateUrl('/apps/dossiq/settings/avg-incidents')

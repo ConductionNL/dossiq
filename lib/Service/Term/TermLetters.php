@@ -475,7 +475,7 @@ class TermLetters {
 	 *
 	 * @return array{subject:string, body:string} The rendered message.
 	 *
-	 * @spec openspec/changes/instance-notice-texts/specs/burger-notifications/spec.md#requirement-a-declared-moment-without-a-case-type-template-gets-the-instance-text-req-ntx-002
+	 * @spec openspec/specs/burger-notifications/spec.md#requirement-a-declared-moment-without-a-case-type-template-gets-the-instance-text-req-ntx-002
 	 */
 	private function statusChanged(TermLetter $letter): array {
 		$status = $letter->text(key: 'status');
@@ -502,7 +502,7 @@ class TermLetters {
 	 *
 	 * @return array{subject:string, body:string} The rendered message.
 	 *
-	 * @spec openspec/changes/instance-notice-texts/specs/burger-notifications/spec.md#requirement-a-declared-moment-without-a-case-type-template-gets-the-instance-text-req-ntx-002
+	 * @spec openspec/specs/burger-notifications/spec.md#requirement-a-declared-moment-without-a-case-type-template-gets-the-instance-text-req-ntx-002
 	 */
 	private function decisionMade(TermLetter $letter): array {
 		return $this->letter(

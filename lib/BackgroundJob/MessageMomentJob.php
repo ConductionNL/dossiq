@@ -122,7 +122,7 @@ class MessageMomentJob extends QueuedJob {
 	 * @return array<int, string> The ids of the templates sent (or already sent before).
 	 *
 	 * @spec openspec/specs/case-types/spec.md#requirement-a-message-template-goes-out-on-its-moment
-	 * @spec openspec/changes/instance-notice-texts/specs/burger-notifications/spec.md#requirement-a-declared-moment-without-a-case-type-template-gets-the-instance-text-req-ntx-002
+	 * @spec openspec/specs/burger-notifications/spec.md#requirement-a-declared-moment-without-a-case-type-template-gets-the-instance-text-req-ntx-002
 	 */
 	public function send(mixed $argument): array {
 		$job = $this->jobOf(argument: $argument);
@@ -188,7 +188,7 @@ class MessageMomentJob extends QueuedJob {
 	 *
 	 * @return array<int, string> ['instance:<moment>'] when it was sent, else [].
 	 *
-	 * @spec openspec/changes/instance-notice-texts/specs/burger-notifications/spec.md#requirement-a-declared-moment-without-a-case-type-template-gets-the-instance-text-req-ntx-002
+	 * @spec openspec/specs/burger-notifications/spec.md#requirement-a-declared-moment-without-a-case-type-template-gets-the-instance-text-req-ntx-002
 	 */
 	private function sendInstanceText(array $case, string $moment, string $occurrence): array {
 		try {
