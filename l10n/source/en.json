@@ -5307,6 +5307,7 @@
         "Inherited from": "Inherited from",
         "Inherited from {caseType}": "Inherited from {caseType}",
         "Inherits from": "Inherits from",
+        "inherits from {parentCaseType|caseTypeName} (parent type)": "inherits from {parentCaseType|caseTypeName} (parent type)",
         "Inhoud": "Content",
         "Initial": "Initial",
         "Initial status": "Initial status",

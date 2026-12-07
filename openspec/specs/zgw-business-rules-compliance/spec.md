@@ -334,3 +334,19 @@ The writes the Besluiten API makes in another register (the zaakbesluit of brc-0
 - **GIVEN** an id the store does not hold
 - **WHEN** it is deleted
 - **THEN** the delete answers 404 "Not found"
+
+### Requirement: An update may echo a derived field unchanged (REQ-ZBR-024)
+
+A ZRC update (PUT or PATCH) of a zaak SHALL accept `uiterlijkeEinddatumAfdoening` when it carries the date the case holds, in any date or date-time spelling of that day: the case's `deadline` is derived from its term and readOnly, and an unchanged echo is not a change. A different date SHALL reach OpenRegister as sent and SHALL be refused there as a change to a readOnly property; the client's value SHALL NOT be dropped silently. (Coordinator decision 7 Dec 2026 04:26Z on the VNG 'ZGW OAS tests' cluster 1.)
+
+#### Scenario: A PUT echoes the deadline it read
+<!-- @e2e exclude Proven by ZgwReadOnlyEchoTest; the VNG ZGW OAS collection covers the wire. -->
+- **GIVEN** a zaak whose deadline is 2026-12-31
+- **WHEN** a client PUTs the zaak with uiterlijkeEinddatumAfdoening "2026-12-31"
+- **THEN** the deadline is written as the stored value and the update is not refused for it
+
+#### Scenario: A PUT tries to move the deadline
+<!-- @e2e exclude Proven by ZgwReadOnlyEchoTest; OpenRegister's readOnly check answers the refusal. -->
+- **GIVEN** a zaak whose deadline is 2026-12-31
+- **WHEN** a client PUTs the zaak with uiterlijkeEinddatumAfdoening "2027-01-15"
+- **THEN** the value reaches OpenRegister unchanged and the update is refused as a change to a readOnly property

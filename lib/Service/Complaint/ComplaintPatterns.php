@@ -93,7 +93,7 @@ class ComplaintPatterns implements ComplaintPatternsInterface {
 	 * @throws Throwable When the cases cannot be read; an empty answer would read "no complaints".
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-lists-and-dashboards-as-drawn/specs/complaint-management/spec.md#requirement-the-complaint-patterns-sit-on-the-process-analysis-page
-	 * @spec openspec/changes/complaint-patterns-read-complaint-cases/specs/complaint-management/spec.md#requirement-the-complaint-patterns-sit-on-the-process-analysis-page
+	 * @spec openspec/changes/archive/2026-12-07-complaint-patterns-read-complaint-cases/specs/complaint-management/spec.md#requirement-the-complaint-patterns-sit-on-the-process-analysis-page
 	 */
 	#[Override]
 	public function forQuarter(QuarterPeriod $period): array {
@@ -126,7 +126,7 @@ class ComplaintPatterns implements ComplaintPatternsInterface {
 	 * @return array<string, mixed> The filters.
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-lists-and-dashboards-as-drawn/specs/complaint-management/spec.md#requirement-the-complaint-patterns-sit-on-the-process-analysis-page
-	 * @spec openspec/changes/complaint-patterns-read-complaint-cases/specs/complaint-management/spec.md#requirement-the-complaint-patterns-sit-on-the-process-analysis-page
+	 * @spec openspec/changes/archive/2026-12-07-complaint-patterns-read-complaint-cases/specs/complaint-management/spec.md#requirement-the-complaint-patterns-sit-on-the-process-analysis-page
 	 */
 	private function receiptFilters(QuarterPeriod $period, array $months): array {
 		return [
@@ -203,7 +203,7 @@ class ComplaintPatterns implements ComplaintPatternsInterface {
 	 *
 	 * @return list<array<string, mixed>> The findings of those cases.
 	 *
-	 * @spec openspec/changes/complaint-patterns-read-complaint-cases/specs/complaint-management/spec.md#requirement-the-complaint-patterns-sit-on-the-process-analysis-page
+	 * @spec openspec/changes/archive/2026-12-07-complaint-patterns-read-complaint-cases/specs/complaint-management/spec.md#requirement-the-complaint-patterns-sit-on-the-process-analysis-page
 	 */
 	private function recordedFindings(object $objectService, array $cases): array {
 		$closed = array_filter($cases, static fn (array $case): bool => trim((string)($case['endDate'] ?? '')) !== '');

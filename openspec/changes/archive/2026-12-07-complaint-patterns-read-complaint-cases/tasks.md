@@ -14,4 +14,5 @@
 
 ## 3. Verification
 
-- [ ] 3.1 Live: on an instance with the Zuiddrecht set, the process analysis page's complaint cards show the seeded quarter (live pass).
+- [x] 3.1 Live: on an instance with the Zuiddrecht set, the process analysis page's complaint cards show the seeded quarter (live pass).
+  > Done 7 Dec 2026 (live-dossiq-4): own NC 34.0.6 + PostgreSQL 16, OpenRegister main bd2df127, dossiq development d6a621ee, OpenCatalogi development, Zuiddrecht set installed (`openregister:example-set:install zuiddrecht`; Collectives absent, so its werkinstructie page was not written). As admin, Procesanalyse draws "Complaints: recurring patterns" for the third quarter 2026: 5 per month, 100 % within the Awb term, 73 % well-founded, 19 days on average; system report "1 category rose by more than half in the third quarter 2026: Wachttijd balie (5 complaints, from 2 to 5)"; per category 5/3/3/2/2, per department Publiekszaken 7, Vergunningen 3, Beheer openbare ruimte 3, Sociaal domein 2; per channel 5/4/3/2/1; handling time per category. `GET /api/complaints/patterns` answers the same quarter (15 cases against 8 the quarter before).
