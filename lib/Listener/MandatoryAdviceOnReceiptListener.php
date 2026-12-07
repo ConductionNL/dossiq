@@ -32,10 +32,10 @@ namespace OCA\Dossiq\Listener;
 use OCA\Dossiq\BackgroundJob\MandatoryAdviceJob;
 use OCA\Dossiq\Kernel\Contracts\ObjectSchemaSlugResolverInterface;
 use OCA\Dossiq\Service\Intake\ReceiptMoment;
+use Override;
 use OCP\BackgroundJob\IJobList;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
-use Override;
 
 /**
  * Queues the mandatory advice requests of a freshly received case.
