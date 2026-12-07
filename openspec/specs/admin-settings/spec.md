@@ -701,7 +701,7 @@ block as open and fails an unnamed action closed once the block exists.
 
 - **GIVEN** the Integrations page
 - **WHEN** the admin chooses Open settings on the StUF card
-- **THEN** the browser SHALL be at `/settings/admin/dossiq#section-stuf`
+- **THEN** the browser SHALL be at `/settings/admin/dossiq?tab=advanced#section-stuf`
 - **AND** the StUF-ZKN Endpoints section SHALL be in view
 
 #### Scenario: A regular user does not reach the page
@@ -778,11 +778,12 @@ making.
 #### Scenario: A mock adapter reads Simulated, and says the word
 @e2e tests/e2e/integrations-page.spec.ts
 
-- **GIVEN** an instance with no `berichtenbox_adapter` and no `beschikking_template_adapter` configured
+- **GIVEN** an instance with no `berichtenbox_adapter` and no `beschikking_template_adapter` configured, and Filinq not installed
 - **WHEN** the admin opens the Integrations page
-- **THEN** the Berichtenbox and Document templates cards SHALL read Simulated
-- **AND** each message SHALL name the mock, on the row itself, without the reader opening a settings page
-- **AND** neither SHALL read Configured or Not available
+- **THEN** the Document templates card SHALL read Simulated
+- **AND** its message SHALL name the mock, on the row itself, without the reader opening a settings page
+- **AND** it SHALL NOT read Configured or Not available
+- **AND** the Berichtenbox card SHALL read Not configured rather than Simulated: with no adapter named, integriq sends the letters and refuses until a source is set
 
 #### Scenario: Naming a real adapter class flips the card
 @e2e exclude Substituting an adapter means installing a class this repo does not ship, which no browser flow can do; AdapterHonestyTest asserts the resolution and IntegrationProbesRecordTest the save-to-card seam.
@@ -945,7 +946,7 @@ Add integration action SHALL open integriq's Connections overview with
 
 - **GIVEN** dossiq and integriq are installed and integriq has synced dossiq's declaration
 - **WHEN** an admin opens the gear and chooses Integrations
-- **THEN** the page SHALL list the twelve declared connections in declared order
+- **THEN** the page SHALL list every connection dossiq declares in `lib/Settings/connections.json`, in declared order
 - **AND** every listed row SHALL have `app` equal to `dossiq`
 
 #### Scenario: A connection that works in part reads Limited
@@ -997,17 +998,18 @@ promise holds on the registry.
 
 - **GIVEN** the declaration integriq synced
 - **WHEN** the admin reads the Integrations page
-- **THEN** the twelve rows SHALL carry the titles and order the seed carried
-- **AND** the StUF row's settings link SHALL open `/settings/admin/dossiq#section-stuf`
+- **THEN** the declared rows SHALL carry the titles and order the seed carried
+- **AND** the StUF row's settings link SHALL open `/settings/admin/dossiq?tab=advanced#section-stuf`
 - **AND** BRP, KvK, PDOK, Berichtenbox and Document templates SHALL offer no settings link
 
 #### Scenario: A mock adapter still reads Simulated
 @e2e tests/e2e/integrations-page.spec.ts
 
-- **GIVEN** no `berichtenbox_adapter` and no `beschikking_template_adapter` configured
+- **GIVEN** no `berichtenbox_adapter` and no `beschikking_template_adapter` configured, and Filinq not installed
 - **WHEN** the admin opens the Integrations page
-- **THEN** the Berichtenbox and Document templates rows SHALL read Simulated
-- **AND** each message SHALL say a mock adapter answers
+- **THEN** the Document templates row SHALL read Simulated
+- **AND** its message SHALL say a mock adapter answers
+- **AND** the Berichtenbox row SHALL NOT read Simulated, because its default adapter is integriq's
 
 #### Scenario: Naming the mock class still reads Simulated
 @e2e exclude Rule 3 runs in integriq, and the CI instance cannot set berichtenbox_adapter without occ; tests/Unit/Settings/ConnectionsDeclarationTest.php::testMockBackedSeamsNameTheirMockAsSimulated asserts both lists and that each class implements its seam.
