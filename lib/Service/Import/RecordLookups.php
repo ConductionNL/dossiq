@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/complaint-patterns-read-complaint-cases/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-12-07-complaint-patterns-read-complaint-cases/tasks.md#task-2.1
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -31,7 +31,7 @@ namespace OCA\Dossiq\Service\Import;
 /**
  * Resolves the declared lookups of a record import.
  *
- * @spec openspec/changes/complaint-patterns-read-complaint-cases/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-12-07-complaint-patterns-read-complaint-cases/tasks.md#task-2.1
  */
 class RecordLookups {
 
@@ -51,7 +51,7 @@ class RecordLookups {
 	 *
 	 * @return array<int, array<string, mixed>> The records, resolved.
 	 *
-	 * @spec openspec/changes/complaint-patterns-read-complaint-cases/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-12-07-complaint-patterns-read-complaint-cases/tasks.md#task-2.1
 	 */
 	public function resolved(array $import, array $records, callable $list): array {
 		foreach ((array)($import['fields'] ?? []) as $field) {
