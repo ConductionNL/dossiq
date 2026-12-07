@@ -10025,6 +10025,10 @@
 				"end": "{{datetime:0 11:30}}",
 				"location": "balie 2",
 				"description": "Fenna Roelofs komt met haar identiteitsbewijs. Daarna wordt Bakkerij De Gouden Korst ingeschreven.",
+				"public": {
+					"summary": "Identiteitscontrole en KVK-nummer",
+					"location": "KVK-kantoor Utrecht, balie 2"
+				},
 				"attendees": [
 					{
 						"name": "{{cast:fenna.displayName}}",
