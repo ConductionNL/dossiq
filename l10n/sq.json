@@ -113,6 +113,138 @@
         "weeks": "javë",
         "Withdrawn": "Tërhequr",
         "Workflow": "Rrjedha e punës",
-        "Zaak": "Çështje"
+        "Zaak": "Çështje",
+        "_%1$s (%n complaint, from %2$s to %n)_::_%1$s (%n complaints, from %2$s to %n)_": [
+            "%1$s (%n ankesë, nga %2$s deri më %n)",
+            "%1$s (%n ankesa, nga %2$s deri më %n)"
+        ],
+        "_%n advice request is past the date it was asked for._::_%n advice requests are past the date they were asked for._": [
+            "%n kërkesë për mendim ka kaluar datën për të cilën u kërkua.",
+            "%n kërkesa për mendim kanë kaluar datën për të cilën u kërkuan."
+        ],
+        "_%n as substitute_::_%n as substitute_": [
+            "%n si zëvendës",
+            "%n si zëvendës"
+        ],
+        "_%n at %s_::_%n at %s_": [
+            "%n në %s",
+            "%n në %s"
+        ],
+        "_%n case %s_::_%n cases %s_": [
+            "%n çështje %s",
+            "%n çështje %s"
+        ],
+        "_%n case closed %s_::_%n cases closed %s_": [
+            "%n çështje e mbyllur %s",
+            "%n çështje të mbyllura %s"
+        ],
+        "_%n case per month_::_%n cases per month_": [
+            "%n çështje në muaj",
+            "%n çështje në muaj"
+        ],
+        "_%n case, day %1$s of %2$s_::_%n cases, the longest at day %1$s of %2$s_": [
+            "%n çështje, dita %1$s nga %2$s",
+            "%n çështje, më e gjata në ditën %1$s nga %2$s"
+        ],
+        "_%n case, day %s_::_%n cases, the longest at day %s_": [
+            "%n çështje, dita %s",
+            "%n çështje, më e gjata në ditën %s"
+        ],
+        "_%n category rose by more than half in the %s_::_%n categories rose by more than half in the %s_": [
+            "%n kategori u rrit me më shumë se gjysmën në %s",
+            "%n kategori u rritën me më shumë se gjysmën në %s"
+        ],
+        "_%n day late_::_%n days late_": [
+            "%n ditë vonesë",
+            "%n ditë vonesë"
+        ],
+        "_%n day left_::_%n days left_": [
+            "%n ditë e mbetur",
+            "%n ditë të mbetura"
+        ],
+        "_%n day remaining_::_%n days remaining_": [
+            "%n ditë e mbetur",
+            "%n ditë të mbetura"
+        ],
+        "_%n day_::_%n days_": [
+            "%n ditë",
+            "%n ditë"
+        ],
+        "_%n document to review in the batch \"%s\"._::_%n documents to review in the batch \"%s\"._": [
+            "%n dokument për t'u shqyrtuar në grupin „%s”.",
+            "%n dokumente për t'u shqyrtuar në grupin „%s”."
+        ],
+        "_%n inspection_::_%n inspections_": [
+            "%n inspektim",
+            "%n inspektime"
+        ],
+        "_%n inspector_::_%n inspectors_": [
+            "%n inspektor",
+            "%n inspektorë"
+        ],
+        "_%n month_::_%n months_": [
+            "%n muaj",
+            "%n muaj"
+        ],
+        "_%n object_::_%n objects_": [
+            "%n objekt",
+            "%n objekte"
+        ],
+        "_%n open case on your name_::_%n open cases on your name_": [
+            "%n çështje e hapur në emrin tuaj",
+            "%n çështje të hapura në emrin tuaj"
+        ],
+        "_%n open task_::_%n open tasks_": [
+            "%n detyrë e hapur",
+            "%n detyra të hapura"
+        ],
+        "_%n property_::_%n properties_": [
+            "%n veti",
+            "%n veti"
+        ],
+        "_%n report in this group_::_%n reports in this group_": [
+            "%n raport në këtë grup",
+            "%n raporte në këtë grup"
+        ],
+        "_%n user %s_::_%n users %s_": [
+            "%n përdorues %s",
+            "%n përdorues %s"
+        ],
+        "_%n user_::_%n users_": [
+            "%n përdorues",
+            "%n përdorues"
+        ],
+        "_%n week_::_%n weeks_": [
+            "%n javë",
+            "%n javë"
+        ],
+        "_%n year_::_%n years_": [
+            "%n vit",
+            "%n vjet"
+        ],
+        "_%s, %n day overdue_::_%s, %n days overdue_": [
+            "%s, %n ditë vonesë",
+            "%s, %n ditë vonesë"
+        ],
+        "_%s, deadline in %n day_::_%s, deadline in %n days_": [
+            "%s, afati pas %n dite",
+            "%s, afati pas %n ditësh"
+        ],
+        "_Annual supervision plan: %n inspection across %s_::_Annual supervision plan: %n inspections across %s_": [
+            "Plani vjetor i mbikëqyrjes: %n inspektim në %s",
+            "Plani vjetor i mbikëqyrjes: %n inspektime në %s"
+        ],
+        "_Link to %n document_::_Link to %n documents_": [
+            "Lidhje me %n dokument",
+            "Lidhje me %n dokumente"
+        ],
+        "_Recall sample of %n document_::_Recall sample of %n documents_": [
+            "Mostër kontrolli e %n dokumenti",
+            "Mostër kontrolli e %n dokumenteve"
+        ],
+        "_This case type names a change nobody recognises as a reason to mark a case unread: %s. Nothing watches it, so the case type behaves as if it had named nothing._::_This case type names %n changes nobody recognises as a reason to mark a case unread: %s. Nothing watches them, so the case type behaves as if it had named nothing._": [
+            "Ky lloj çështjeje përmend një ndryshim që askush nuk e njeh si arsye për ta shënuar një çështje si të palexuar: %s. Asgjë nuk e ndjek, prandaj lloji i çështjes sillet sikur të mos kishte përmendur asgjë.",
+            "Ky lloj çështjeje përmend %n ndryshime që askush nuk i njeh si arsye për ta shënuar një çështje si të palexuar: %s. Asgjë nuk i ndjek, prandaj lloji i çështjes sillet sikur të mos kishte përmendur asgjë."
+        ]
     }
 }
