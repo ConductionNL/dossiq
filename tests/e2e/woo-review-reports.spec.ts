@@ -313,6 +313,7 @@ test.describe('Review reports', () => {
 		expect(errors).toEqual([])
 	})
 
+	// @e2e woo-review-reports::by-sender-recipient-and-domain
 	test('the parties report lists the collected mail by sender, recipient and domain (REQ-WRR-003, REQ-WRR-004)', async ({
 		page,
 	}) => {
