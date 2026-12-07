@@ -295,6 +295,40 @@ export function objectId(obj: any): string {
 	return String(obj?.['@self']?.id ?? obj?.uuid ?? obj?.id ?? '')
 }
 
+/** Dossiq's app config, through the provisioning API. */
+const APP_CONFIG = '/ocs/v2.php/apps/provisioning_api/api/v1/config/apps/dossiq'
+
+/**
+ * The sender address mail to an applicant leaves from (OutboundCaseMail).
+ * Without it every letter through Nextcloud's mailer is refused.
+ */
+export const SENDER_KEY = 'email_from_address'
+
+/**
+ * Set one of dossiq's app config keys, and answer what it was, so it can be put back.
+ *
+ * @param api   Authenticated (admin) request context.
+ * @param token The request token.
+ * @param key   The config key.
+ * @param value The value to write, or null to delete the key.
+ * @return The value before, or null when the key was not set.
+ */
+export async function pinAppConfig(
+	api: APIRequestContext,
+	token: string,
+	key: string,
+	value: string | null,
+): Promise<string | null> {
+	const headers = { 'OCS-APIRequest': 'true', requesttoken: token }
+	const read = await api.get(`${APP_CONFIG}/${key}?format=json`, { headers })
+	const before = String((await read.json().catch(() => ({})))?.ocs?.data?.data ?? '')
+	const written = value === null
+		? await api.delete(`${APP_CONFIG}/${key}?format=json`, { headers })
+		: await api.post(`${APP_CONFIG}/${key}?format=json`, { headers, form: { value } })
+	expect(written.ok(), `setting dossiq ${key}: ${await written.text()}`).toBeTruthy()
+	return before === '' ? null : before
+}
+
 /**
  * Create one object of `schema` in the dossiq register.
  *
