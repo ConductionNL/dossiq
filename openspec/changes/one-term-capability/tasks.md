@@ -90,6 +90,7 @@ otherwise; `--base development`, `[skip ci]`, merge development in, never rebase
       `ObjectionPeriodArchiveTrigger`, `ObjectionTermScheduler`, both listeners, `ArmObjectionPeriodArchiveTimers`, their
       interfaces, bindings, slug map entries and tests (drain; its own PR).
       Waits: the sandbox instance reports zero; the demo hosts have not run the 4.3 step yet (needs a release there).
+  - Laptop demo host, 7 Dec 2026 (localhost-1; Ruben's 7 Dec decision: the laptop counts as the demo host; NC 34.0.0 + PostgreSQL 16, dossiq development 1ced3477, OpenRegister main 9b45fde8, zuiddrecht example set, 94 cases): the 4.3 repair step reports 0 bound, 0 already bound, 0 triggers left on their own timer (0 unbound rows; bezwaarTrigger holds 0 rows). The removal is handed back to a cloud lane.
 - [x] 4.5 Live: a decision sent without objection is archived the day after its remedy term; one lodged in time is not.
       Done 5 Dec on NC 34 + PG 16 (OpenRegister main 20cf70f8). Found first: a remedy term bound through
       `bindLeadTime` got no engine timer, so it never ran out; `CaseRemedy::bindTerm` now arms one

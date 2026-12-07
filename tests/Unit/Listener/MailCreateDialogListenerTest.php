@@ -64,7 +64,7 @@ class MailCreateDialogListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dashboard-widgets-translations-on-demand/specs/dashboard-widgets-on-demand/spec.md
+	 * @spec openspec/specs/dashboard-widgets-on-demand/spec.md
 	 */
 	public function testMailsPageCarriesTheTranslatedCaseTitle(): void {
 		$state = $this->createMock(originalClassName: IInitialState::class);
@@ -91,7 +91,7 @@ class MailCreateDialogListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dashboard-widgets-translations-on-demand/specs/dashboard-widgets-on-demand/spec.md
+	 * @spec openspec/specs/dashboard-widgets-on-demand/spec.md
 	 */
 	public function testTheScriptIsAddedWithoutTheCatalogue(): void {
 		$php = (string)file_get_contents(dirname(__DIR__, 3).'/lib/Listener/MailCreateDialogListener.php');

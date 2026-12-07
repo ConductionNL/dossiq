@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-a-document-with-an-exception-is-readable-only-by-its-listed-people-the-cases-handler-and-administrators
+ * @spec openspec/specs/document-access-exception/spec.md#requirement-a-document-with-an-exception-is-readable-only-by-its-listed-people-the-cases-handler-and-administrators
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -32,7 +32,7 @@ use Override;
  * The exception rule's parts dossiq still answers: the exception a record carries, and whether a user handles a case
  * the document is on. Who may read such a document is declared on the schema and answered by OpenRegister.
  *
- * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-a-document-with-an-exception-is-readable-only-by-its-listed-people-the-cases-handler-and-administrators
+ * @spec openspec/specs/document-access-exception/spec.md#requirement-a-document-with-an-exception-is-readable-only-by-its-listed-people-the-cases-handler-and-administrators
  */
 class DocumentAccessExceptionRule implements DocumentAccessExceptionRuleInterface {
 
@@ -82,7 +82,7 @@ class DocumentAccessExceptionRule implements DocumentAccessExceptionRuleInterfac
 	 *
 	 * @return array{users: list<string>, groups: list<string>, reason: string, setBy: string, setAt: string}|null The exception.
 	 *
-	 * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-a-document-can-carry-an-access-exception-with-a-reason
+	 * @spec openspec/specs/document-access-exception/spec.md#requirement-a-document-can-carry-an-access-exception-with-a-reason
 	 */
 	public function exceptionOf(array $record): ?array {
 		return $this->value->exceptionOf(record: $record);
@@ -102,7 +102,7 @@ class DocumentAccessExceptionRule implements DocumentAccessExceptionRuleInterfac
 	 *
 	 * @return bool True for the handler of one of its cases and for administrators.
 	 *
-	 * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-a-document-with-an-exception-is-readable-only-by-its-listed-people-the-cases-handler-and-administrators
+	 * @spec openspec/specs/document-access-exception/spec.md#requirement-a-document-with-an-exception-is-readable-only-by-its-listed-people-the-cases-handler-and-administrators
 	 */
 	#[Override]
 	public function handlesACaseOf(IUser $user, string $documentId): bool {
@@ -135,7 +135,7 @@ class DocumentAccessExceptionRule implements DocumentAccessExceptionRuleInterfac
 	 *
 	 * @return list<string> The clean list.
 	 *
-	 * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-a-document-can-carry-an-access-exception-with-a-reason
+	 * @spec openspec/specs/document-access-exception/spec.md#requirement-a-document-can-carry-an-access-exception-with-a-reason
 	 */
 	public function cleanList(array $values): array {
 		return $this->value->cleanList(values: $values);

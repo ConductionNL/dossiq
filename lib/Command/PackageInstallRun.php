@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use Symfony\Component\Console\Output\OutputInterface;
  *
  * Built by {@see InstallPackageCommand} only; it never leaves it.
  *
- * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 final class PackageInstallRun {
 

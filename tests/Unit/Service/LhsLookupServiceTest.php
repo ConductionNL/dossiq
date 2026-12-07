@@ -174,7 +174,7 @@ class LhsLookupServiceTest extends TestCase {
 	 * cover falls through to the embedded table.
 	 *
 	 * @return void
-	 * @spec openspec/changes/decision-tables-live-in-openregister/specs/decision-tables/spec.md
+	 * @spec openspec/specs/decision-tables/spec.md
 	 */
 	public function testTheStoredDecisionTableAnswersFirst(): void {
 		$store = new InMemoryDecisionTableStore(

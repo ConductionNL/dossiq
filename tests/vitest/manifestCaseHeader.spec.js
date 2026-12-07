@@ -10,7 +10,7 @@
  * never declared. The manifest validator checks SHAPES; it cannot check that
  * the shapes refer to each other.
  *
- * @spec openspec/changes/case-header/specs/case-dashboard-view/spec.md
+ * @spec openspec/specs/case-dashboard-view/spec.md
  * @spec openspec/specs/deelzaak-support/spec.md#requirement-parent-case-breadcrumb-navigation
  */
 

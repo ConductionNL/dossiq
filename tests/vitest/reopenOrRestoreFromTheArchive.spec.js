@@ -10,7 +10,7 @@
  * an archived case refuses every write until it is back; Reopen otherwise.
  * Refused, it says what the board says.
  *
- * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import { describe, expect, it, vi } from 'vitest'

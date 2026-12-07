@@ -13,7 +13,7 @@
  * being linked while nothing was. So the assertions that carry this spec are the
  * ones on the status line.
  *
- * @spec openspec/changes/email-case-matching/specs/email-case-matching/spec.md
+ * @spec openspec/specs/email-case-matching/spec.md
  */
 
 import axios from '@nextcloud/axios'

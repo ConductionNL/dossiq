@@ -322,7 +322,7 @@ class CitizenManifest implements CitizenManifestInterface {
 	 * @return array<string, mixed> The collection.
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-resident-sees-what-the-organisation-still-needs-from-them-req-srpd-001
-	 * @spec openspec/changes/portal-case-page-next-step/tasks.md#t01
+	 * @spec openspec/changes/archive/2026-11-30-portal-case-page-next-step/tasks.md#t01
 	 */
 	private function questionsCollection(): array {
 		return [

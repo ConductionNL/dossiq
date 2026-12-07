@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/live-conversation-on-the-case/specs/case-assistant-via-hermiq/spec.md
+ * @spec openspec/specs/case-assistant-via-hermiq/spec.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use RecursiveIteratorIterator;
  * affordance or a typed format has quietly assumed the second, and this test
  * fails naming it.
  *
- * @spec openspec/changes/live-conversation-on-the-case/specs/case-assistant-via-hermiq/spec.md
+ * @spec openspec/specs/case-assistant-via-hermiq/spec.md
  */
 class DeclaredToolAssumesNoTypingTest extends TestCase {
 
@@ -85,7 +85,7 @@ class DeclaredToolAssumesNoTypingTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/live-conversation-on-the-case/specs/case-assistant-via-hermiq/spec.md
+	 * @spec openspec/specs/case-assistant-via-hermiq/spec.md
 	 */
 	public function testNoDeclaredToolAssumesItWasTyped(): void {
 		// Since dossiq-mcp-adoption the tools are declared on the schemas
@@ -127,7 +127,7 @@ class DeclaredToolAssumesNoTypingTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/live-conversation-on-the-case/specs/case-assistant-via-hermiq/spec.md
+	 * @spec openspec/specs/case-assistant-via-hermiq/spec.md
 	 */
 	public function testAToolThatAssumesTypingIsCaught(): void {
 		$offending = [
@@ -153,7 +153,7 @@ class DeclaredToolAssumesNoTypingTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/live-conversation-on-the-case/specs/case-assistant-via-hermiq/spec.md
+	 * @spec openspec/specs/case-assistant-via-hermiq/spec.md
 	 */
 	public function testDossiqShipsNoRecogniser(): void {
 		$root = dirname(__DIR__, 3);

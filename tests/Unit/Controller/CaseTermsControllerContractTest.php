@@ -30,7 +30,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/phase-terms-and-the-internal-target/specs/termijn-binding/spec.md
+ * @spec openspec/specs/termijn-binding/spec.md
  */
 
 declare(strict_types=1);
@@ -355,7 +355,7 @@ class CaseTermsControllerContractTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/aanvullingsverzoek-as-a-record/specs/termijn-pause-extension/spec.md
+	 * @spec openspec/specs/termijn-pause-extension/spec.md
 	 */
 	public function testTheRequestsReadAnswersWhatIsWaiting(): void {
 		$this->aanvullingen->method('forCase')->willReturn(
@@ -394,7 +394,7 @@ class CaseTermsControllerContractTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/aanvullingsverzoek-as-a-record/specs/termijn-pause-extension/spec.md
+	 * @spec openspec/specs/termijn-pause-extension/spec.md
 	 */
 	public function testTheRequestsReadRefusesAnAnonymousCaller(): void {
 		$session = $this->createMock(originalClassName: IUserSession::class);

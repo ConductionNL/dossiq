@@ -23,6 +23,7 @@ Two deviations from design.md section 3, both OpenRegister's shape: (a) the audi
 
 - [x] 3.1 Delete `lib/Service/Cmmn/` (all nine classes), `lib/Controller/CmmnCaseController.php` and the five `/api/case/{caseId}/cmmn-plan*` entries in `appinfo/routes.php`; drop the R1 rollback command.
 - [ ] 3.2 Remove `casePlanState` from `dossiq_register.json` and `dossiq_mock_register.json` and rewrite the `handlingModel` `cmmn` description to name the openregister case layer. Gated on the group 2 exit report: openregister strips undeclared properties on save, so this lands last.
+  - Laptop demo host, 7 Dec 2026 (localhost-1; Ruben's 7 Dec decision: the laptop counts as the demo host; NC 34.0.0 + PostgreSQL 16, dossiq development 1ced3477, OpenRegister main 9b45fde8, zuiddrecht example set, 94 cases): group 2 exit report: `occ dossiq:cmmn:migrate-case-plans --dry-run` reports 0 cases, 0 unmappable. The schema edit is handed back to a cloud lane.
 - [x] 3.3 Retire the engine's unit tests (`tests/Unit/Service/Cmmn/`, `CmmnCaseControllerTest`) and `CmmnBpmnCoexistenceRegressionTest`; its BPMN-untouched invariant moves to the structural test and the e2e journey (5.3).
 
 Built 12 Oct 2026 (lane L7), on merge train 2 (which carries the drain of group 2).

@@ -5,7 +5,7 @@
  * The Object types page (DqCatalogue without its folder level): what only the
  * catalogue page offered, the object types table and its actions, admin-only.
  *
- * @spec openspec/changes/advanced-holds-the-catalogue-folders/specs/settings-navigation/spec.md
+ * @spec openspec/specs/settings-navigation/spec.md
  */
 
 import fs from 'fs'

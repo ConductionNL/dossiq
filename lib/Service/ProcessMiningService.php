@@ -22,7 +22,7 @@
  * assembly: resolving the reporting period, grouping the loaded cases per
  * case type, and handing each group to the calculators.
  *
- * See openspec/changes/process-mining-bottlenecks/design.md for why the
+ * See openspec/changes/archive/2026-07-14-process-mining-bottlenecks/design.md for why the
  * `statusRecord` register (rather than a new event log) is the source of
  * truth.
  *

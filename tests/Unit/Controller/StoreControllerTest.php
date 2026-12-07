@@ -32,7 +32,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/dossiq-store-surface/specs/dossiq-store-surface/spec.md
+ * @spec openspec/specs/dossiq-store-surface/spec.md
  */
 
 declare(strict_types=1);
@@ -60,7 +60,7 @@ use RuntimeException;
 /**
  * Wire-contract tests for the store surface.
  *
- * @spec openspec/changes/dossiq-store-surface/specs/dossiq-store-surface/spec.md
+ * @spec openspec/specs/dossiq-store-surface/spec.md
  */
 class StoreControllerTest extends TestCase {
 	/**
@@ -261,7 +261,7 @@ class StoreControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dossiq-store-surface/specs/dossiq-store-surface/spec.md#requirement-req-dss-005-browsing-is-authenticated-installing-is-administrative
+	 * @spec openspec/specs/dossiq-store-surface/spec.md#requirement-req-dss-005-browsing-is-authenticated-installing-is-administrative
 	 */
 	public function testAnAnonymousCallerCannotSearch(): void {
 		$this->userSession->method('getUser')->willReturn(null);
@@ -279,7 +279,7 @@ class StoreControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dossiq-store-surface/specs/dossiq-store-surface/spec.md#requirement-req-dss-002-no-registry-means-no-network-call
+	 * @spec openspec/specs/dossiq-store-surface/spec.md#requirement-req-dss-002-no-registry-means-no-network-call
 	 */
 	public function testAnUnconfiguredInstanceReportsNotConfigured(): void {
 		$this->signIn();
@@ -303,7 +303,7 @@ class StoreControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dossiq-store-surface/specs/dossiq-store-surface/spec.md#requirement-req-dss-001-discovery-goes-through-the-engine
+	 * @spec openspec/specs/dossiq-store-surface/spec.md#requirement-req-dss-001-discovery-goes-through-the-engine
 	 */
 	public function testSearchAsksTheEngineForDossiqsOwnSchema(): void {
 		$this->signIn();
@@ -333,7 +333,7 @@ class StoreControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dossiq-store-surface/specs/dossiq-store-surface/spec.md#requirement-req-dss-003-install-accepts-configuration-and-refuses-records
+	 * @spec openspec/specs/dossiq-store-surface/spec.md#requirement-req-dss-003-install-accepts-configuration-and-refuses-records
 	 */
 	public function testAMalformedSlugIsRefusedBeforeResolving(): void {
 		$this->storeService->expects($this->never())->method('resolve');
@@ -349,7 +349,7 @@ class StoreControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dossiq-store-surface/specs/dossiq-store-surface/spec.md#requirement-req-dss-003-install-accepts-configuration-and-refuses-records
+	 * @spec openspec/specs/dossiq-store-surface/spec.md#requirement-req-dss-003-install-accepts-configuration-and-refuses-records
 	 */
 	public function testAnUnresolvedItemIsNotFound(): void {
 		$this->storeService->method('resolve')->willReturn(null);
@@ -367,7 +367,7 @@ class StoreControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dossiq-store-surface/specs/dossiq-store-surface/spec.md#requirement-req-dss-003-install-accepts-configuration-and-refuses-records
+	 * @spec openspec/specs/dossiq-store-surface/spec.md#requirement-req-dss-003-install-accepts-configuration-and-refuses-records
 	 */
 	public function testAConfigurationComponentInstalls(): void {
 		$this->storeService->method('resolve')->willReturn(
@@ -400,7 +400,7 @@ class StoreControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dossiq-store-surface/specs/dossiq-store-surface/spec.md#requirement-req-dss-003-install-accepts-configuration-and-refuses-records
+	 * @spec openspec/specs/dossiq-store-surface/spec.md#requirement-req-dss-003-install-accepts-configuration-and-refuses-records
 	 */
 	public function testARecordComponentIsRefusedAndNothingIsWritten(): void {
 		$this->storeService->method('resolve')->willReturn(
@@ -432,7 +432,7 @@ class StoreControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dossiq-store-surface/specs/dossiq-store-surface/spec.md#requirement-req-dss-003-install-accepts-configuration-and-refuses-records
+	 * @spec openspec/specs/dossiq-store-surface/spec.md#requirement-req-dss-003-install-accepts-configuration-and-refuses-records
 	 */
 	public function testAMixedItemInstallsOnlyTheConfigurationHalf(): void {
 		$this->storeService->method('resolve')->willReturn(
@@ -465,7 +465,7 @@ class StoreControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dossiq-store-surface/specs/dossiq-store-surface/spec.md#requirement-req-dss-003-install-accepts-configuration-and-refuses-records
+	 * @spec openspec/specs/dossiq-store-surface/spec.md#requirement-req-dss-003-install-accepts-configuration-and-refuses-records
 	 */
 	public function testComponentsMayArriveAsAJsonString(): void {
 		$this->storeService->method('resolve')->willReturn(
@@ -493,7 +493,7 @@ class StoreControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dossiq-store-surface/specs/dossiq-store-surface/spec.md#requirement-req-dss-003-install-accepts-configuration-and-refuses-records
+	 * @spec openspec/specs/dossiq-store-surface/spec.md#requirement-req-dss-003-install-accepts-configuration-and-refuses-records
 	 */
 	public function testAFailedWriteIsReportedWithoutLeakingTheReason(): void {
 		$this->storeService->method('resolve')->willReturn(
@@ -530,7 +530,7 @@ class StoreControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dossiq-store-surface/specs/dossiq-store-surface/spec.md#requirement-req-dss-003-install-accepts-configuration-and-refuses-records
+	 * @spec openspec/specs/dossiq-store-surface/spec.md#requirement-req-dss-003-install-accepts-configuration-and-refuses-records
 	 */
 	public function testAnInstalledComponentCannotOverwriteAnExistingObject(): void {
 		$this->storeService->method('resolve')->willReturn(
@@ -576,7 +576,7 @@ class StoreControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dossiq-store-surface/specs/dossiq-store-surface/spec.md#requirement-req-dss-004-the-registry-token-is-write-only
+	 * @spec openspec/specs/dossiq-store-surface/spec.md#requirement-req-dss-004-the-registry-token-is-write-only
 	 */
 	public function testReadingTheSettingsNeverReturnsTheToken(): void {
 		$this->appConfig->method('getValueString')->willReturnMap(
@@ -604,7 +604,7 @@ class StoreControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dossiq-store-surface/specs/dossiq-store-surface/spec.md#requirement-req-dss-004-the-registry-token-is-write-only
+	 * @spec openspec/specs/dossiq-store-surface/spec.md#requirement-req-dss-004-the-registry-token-is-write-only
 	 */
 	public function testAnUnsetTokenReportsFalse(): void {
 		$this->appConfig->method('getValueString')->willReturn('');
@@ -622,7 +622,7 @@ class StoreControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dossiq-store-surface/specs/dossiq-store-surface/spec.md#requirement-req-dss-004-the-registry-token-is-write-only
+	 * @spec openspec/specs/dossiq-store-surface/spec.md#requirement-req-dss-004-the-registry-token-is-write-only
 	 */
 	public function testSavingAnEmptyTokenPreservesTheStoredOne(): void {
 		$this->request->method('getParam')->willReturnMap(
@@ -661,7 +661,7 @@ class StoreControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dossiq-store-surface/specs/dossiq-store-surface/spec.md#requirement-req-dss-004-the-registry-token-is-write-only
+	 * @spec openspec/specs/dossiq-store-surface/spec.md#requirement-req-dss-004-the-registry-token-is-write-only
 	 */
 	public function testASuppliedTokenIsWritten(): void {
 		$this->request->method('getParam')->willReturnMap(

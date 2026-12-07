@@ -106,7 +106,7 @@ class AssignedCasesSource extends RegisterBackedSource {
 	 * @return array<int, string> The mechanism ids.
 	 *
 	 * @spec openspec/specs/add-work-queue/spec.md
-	 * @spec openspec/changes/expired-pause-resumes-the-term/tasks.md
+	 * @spec openspec/changes/archive/2026-11-16-expired-pause-resumes-the-term/tasks.md
 	 */
 	#[Override]
 	public function mechanisms(): array {

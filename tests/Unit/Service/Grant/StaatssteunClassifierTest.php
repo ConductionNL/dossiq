@@ -32,7 +32,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\Dossiq\Service\Grant\StaatssteunClassifier
  *
- * @spec openspec/changes/subsidieverlening-keten/tasks.md#TASK-SUB-25
+ * @spec openspec/changes/archive/2026-06-13-subsidieverlening-keten/tasks.md#TASK-SUB-25
  */
 class StaatssteunClassifierTest extends TestCase {
 

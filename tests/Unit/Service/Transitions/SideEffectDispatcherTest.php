@@ -295,7 +295,7 @@ class SideEffectDispatcherTest extends TestCase {
      *
      * @return void
      *
-     * @spec openspec/changes/flow-nodes-to-their-owners/specs/flow-nodes-to-their-owners/spec.md
+     * @spec openspec/specs/flow-nodes-to-their-owners/spec.md
      */
     public function testARetiredDeclarationRunsAsItsReplacement(): void {
         $seen     = [];
@@ -333,7 +333,7 @@ class SideEffectDispatcherTest extends TestCase {
      *
      * @return void
      *
-     * @spec openspec/changes/flow-nodes-to-their-owners/specs/flow-nodes-to-their-owners/spec.md
+     * @spec openspec/specs/flow-nodes-to-their-owners/spec.md
      */
     public function testATwoStepReplacementRunsInOrder(): void {
         $order    = [];
@@ -375,7 +375,7 @@ class SideEffectDispatcherTest extends TestCase {
      *
      * @return void
      *
-     * @spec openspec/changes/webhook-steps-through-integriq/specs/webhook-steps-through-integriq/spec.md
+     * @spec openspec/specs/webhook-steps-through-integriq/spec.md
      */
     public function testARetiredWebhookRunsAsASourceCall(): void {
         $requested = [];
@@ -429,7 +429,7 @@ class SideEffectDispatcherTest extends TestCase {
      *
      * @return void
      *
-     * @spec openspec/changes/webhook-steps-through-integriq/specs/webhook-steps-through-integriq/spec.md
+     * @spec openspec/specs/webhook-steps-through-integriq/spec.md
      */
     public function testARetiredWebhookReportsWhyItCannotRun(): void {
         $registry = $this->registry();
@@ -452,7 +452,7 @@ class SideEffectDispatcherTest extends TestCase {
      *
      * @return void
      *
-     * @spec openspec/changes/flow-nodes-to-their-owners/specs/flow-nodes-to-their-owners/spec.md
+     * @spec openspec/specs/flow-nodes-to-their-owners/spec.md
      */
     public function testAKeptTypeStillRunsItsOwnNode(): void {
         $registry = $this->registry();

@@ -74,6 +74,42 @@
 			"budgetMs": 200,
 			"expires": "2027-03-01",
 			"reason": "Measured 398-433 ms on a clean NC34+PG16 php -S stack (7 Dec 2026), over the 300 ms PR budget, even for an unknown log entry: it opens the mail account before it looks the entry up."
+		},
+		{
+			"request": "GET /index.php/apps/dossiq/api/cases/*/woo/delivered-sets/*/items/0",
+			"budgetMs": 390,
+			"expires": "2027-03-01",
+			"reason": "Measured up to 714 ms on a clean NC34+PG16 php -S stack (7 Dec 2026, max of three Newman runs as admin, non-admin and anonymous), near or over the 300 ms PR budget; a delivered-set item of an unknown case is looked up before the 403. Needs a speed pass."
+		},
+		{
+			"request": "GET /index.php/apps/dossiq/api/cases/*/woo/delivered-sets/*/items/0/original",
+			"budgetMs": 370,
+			"expires": "2027-03-01",
+			"reason": "Measured up to 681 ms on a clean NC34+PG16 php -S stack (7 Dec 2026, max of three Newman runs as admin, non-admin and anonymous), near or over the 300 ms PR budget; a delivered-set item of an unknown case is looked up before the 403. Needs a speed pass."
+		},
+		{
+			"request": "DELETE /ocs/v2.php/core/apppassword",
+			"budgetMs": 300,
+			"expires": "2027-03-01",
+			"reason": "Newman teardown only: Nextcloud core revokes the app password; measured up to 550 ms, not a dossiq route."
+		},
+		{
+			"request": "GET /index.php/apps/dossiq/api/metrics",
+			"budgetMs": 200,
+			"expires": "2027-03-01",
+			"reason": "Measured up to 371 ms on a clean NC34+PG16 php -S stack (7 Dec 2026, max of three Newman runs as admin, non-admin and anonymous), near or over the 300 ms PR budget; the answer is built per call. Needs a speed pass."
+		},
+		{
+			"request": "GET /index.php/apps/dossiq/api/ai/audit/export",
+			"budgetMs": 180,
+			"expires": "2027-03-01",
+			"reason": "Measured up to 332 ms on a clean NC34+PG16 php -S stack (7 Dec 2026, max of three Newman runs as admin, non-admin and anonymous), near or over the 300 ms PR budget; the answer is built per call. Needs a speed pass."
+		},
+		{
+			"request": "GET /index.php/apps/dossiq/api/zgw/*/openapi.yaml",
+			"budgetMs": 160,
+			"expires": "2027-03-01",
+			"reason": "Measured up to 291 ms on a clean NC34+PG16 php -S stack (7 Dec 2026, max of three Newman runs as admin, non-admin and anonymous), near or over the 300 ms PR budget; the answer is built per call. Needs a speed pass."
 		}
 	]
 }

@@ -20,7 +20,7 @@
 	who called, visible to the applicant. The KCC fields the form never asked
 	(identification method, nature, employee) are filled by the service.
 
-	@spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-contact-moment-logged-on-a-case-is-appended-to-pipelinqs-record-req-plq-02
+	@spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-contact-moment-logged-on-a-case-is-appended-to-pipelinqs-record-req-plq-02
 -->
 <template>
 	<CnDialog
@@ -191,7 +191,7 @@ export default {
 	},
 
 	computed: {
-		/** @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-contact-moment-logged-on-a-case-is-appended-to-pipelinqs-record-req-plq-02 */
+		/** @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-contact-moment-logged-on-a-case-is-appended-to-pipelinqs-record-req-plq-02 */
 		channels() {
 			return [
 				{ value: 'phone', label: t('dossiq', 'Phone') },
@@ -212,7 +212,7 @@ export default {
 			]
 		},
 
-		/** @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-contact-moment-logged-on-a-case-is-appended-to-pipelinqs-record-req-plq-02 */
+		/** @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-contact-moment-logged-on-a-case-is-appended-to-pipelinqs-record-req-plq-02 */
 		channelLabel() {
 			return (
 				this.channels.find((option) => option.value === this.channel)?.label
@@ -220,7 +220,7 @@ export default {
 			)
 		},
 
-		/** @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-contact-moment-logged-on-a-case-is-appended-to-pipelinqs-record-req-plq-02 */
+		/** @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-contact-moment-logged-on-a-case-is-appended-to-pipelinqs-record-req-plq-02 */
 		canSave() {
 			return (
 				this.busy === false
@@ -237,7 +237,7 @@ export default {
 		 * Save the moment on this case and show what pipelinq said.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-contact-moment-logged-on-a-case-is-appended-to-pipelinqs-record-req-plq-02
+		 * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-contact-moment-logged-on-a-case-is-appended-to-pipelinqs-record-req-plq-02
 		 */
 		async save() {
 			this.busy = true

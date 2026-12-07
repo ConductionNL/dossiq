@@ -7,7 +7,7 @@
  * (src/views/public/PublicStatusPage.vue): the reads it makes, the survivor
  * of a merged case, and the status fields it fills.
  *
- * @spec openspec/changes/migrate-public-share-to-shares-leaf/tasks.md#P2.1
+ * @spec openspec/changes/archive/2026-06-15-migrate-public-share-to-shares-leaf/tasks.md#P2.1
  */
 
 import { afterEach, describe, expect, it, vi } from 'vitest'

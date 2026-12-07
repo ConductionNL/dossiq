@@ -22,7 +22,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import axios from '@nextcloud/axios'
@@ -62,7 +62,7 @@ function readStateUrl(id, register = CASE_REGISTER, schema = CASE_SCHEMA) {
  * @param {string} schema   The schema slug.
  * @return {Promise<{unread: boolean, lastSeenAt: (string|null), subSeen: object, unreadCounts: object}>} The state.
  *
- * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 export async function fetchReadState(
 	id,
@@ -88,7 +88,7 @@ export async function fetchReadState(
  * @param {string}      schema      The schema slug.
  * @return {Promise<{unread: boolean, notificationsCleared: number}>} What the write answered.
  *
- * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 export async function markRead(
 	id,
@@ -118,7 +118,7 @@ export async function markRead(
  * @param {string} schema   The schema slug.
  * @return {Promise<{unread: boolean}>} What the write answered.
  *
- * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 export async function markUnread(
 	id,
@@ -141,7 +141,7 @@ export async function markUnread(
  * @param {object} row The object as the store holds it.
  * @return {object|null} The counts, or null when the row does not carry them.
  *
- * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 export function unreadCountsOf(row) {
 	const counts = row?.['@self']?.unreadCounts ?? null
@@ -160,7 +160,7 @@ export function unreadCountsOf(row) {
  * @param {object} row The object as the store holds it.
  * @return {boolean} TRUE when the row is unread for this reader.
  *
- * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 export function isUnread(row) {
 	return row?.['@self']?.unread === true

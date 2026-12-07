@@ -26,7 +26,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/task-management/spec.md
+ * @spec openspec/specs/task-management/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -211,7 +211,7 @@ class PlannedActionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/task-management/spec.md
+	 * @spec openspec/specs/task-management/spec.md
 	 */
 	public function testTheNextActionIsTheEarliestPlannedOne(): void {
 		$this->givenRegister(
@@ -233,7 +233,7 @@ class PlannedActionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/task-management/spec.md
+	 * @spec openspec/specs/task-management/spec.md
 	 */
 	public function testACompletedActionIsNotPlanned(): void {
 		$this->givenRegister(
@@ -255,7 +255,7 @@ class PlannedActionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/task-management/spec.md
+	 * @spec openspec/specs/task-management/spec.md
 	 */
 	public function testACaseWithNothingPlannedAnswersNull(): void {
 		$this->givenRegister(['plannedAction' => []]);
@@ -268,7 +268,7 @@ class PlannedActionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/task-management/spec.md
+	 * @spec openspec/specs/task-management/spec.md
 	 */
 	public function testAnotherCasesActionsStayOut(): void {
 		$this->givenRegister(
@@ -291,7 +291,7 @@ class PlannedActionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/task-management/spec.md
+	 * @spec openspec/specs/task-management/spec.md
 	 */
 	public function testCompletingWritesTheCompletionAndTheSuccessor(): void {
 		$this->givenRegister(['plannedActionType' => $this->typeRows()]);
@@ -329,7 +329,7 @@ class PlannedActionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/task-management/spec.md
+	 * @spec openspec/specs/task-management/spec.md
 	 */
 	public function testEndingTheChainStillRecordsTheCompletion(): void {
 		$this->givenRegister(['plannedActionType' => $this->typeRows()]);
@@ -359,7 +359,7 @@ class PlannedActionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/task-management/spec.md
+	 * @spec openspec/specs/task-management/spec.md
 	 */
 	public function testAnOrganisationWideTypeIsOfferedEverywhere(): void {
 		$this->givenRegister(['plannedActionType' => $this->typeRows()]);
@@ -379,7 +379,7 @@ class PlannedActionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/task-management/spec.md
+	 * @spec openspec/specs/task-management/spec.md
 	 */
 	public function testAnUnreadableRegisterAnswersNothing(): void {
 		$this->settingsService->method('getObjectService')->willReturn(null);

@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/ai-oversight-log/tasks.md#2.3
+ * @spec openspec/changes/archive/2026-07-12-ai-oversight-log/tasks.md#2.3
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2

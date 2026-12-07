@@ -241,7 +241,7 @@ class MandaatCheckServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/brp-client-retired/specs/mandaat-matrix/spec.md#requirement-conflict-of-interest-detection
+	 * @spec openspec/specs/mandaat-matrix/spec.md#requirement-conflict-of-interest-detection
 	 */
 	public function testARelationStepThatCouldNotRunTravelsWithTheVerdict(): void {
 		$settings = $this->createMock(SettingsService::class);

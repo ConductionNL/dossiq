@@ -14,7 +14,7 @@
  * The public `WOZ-waardeloket` (wozwaardeloket.nl) is deliberately NOT the
  * binding target — it is a web-only individual-consultation viewer with no
  * programmatic API (confirmed during research; see
- * `openspec/changes/brk-woz-register-adapters/design.md` Decision 2). The
+ * `openspec/changes/archive/2026-07-14-brk-woz-register-adapters/design.md` Decision 2). The
  * Kadaster WOZ Bevragen API is the only structured, programmatic WOZ
  * channel and is restricted to WOZ data holders (municipalities) — which
  * matches Dossiq's actual customer base.

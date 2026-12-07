@@ -21,7 +21,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 declare(strict_types=1);
@@ -274,7 +274,7 @@ class CaseActsControllerContractTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testTheActsReadListsRefusedActsWithTheirReason(): void {
 		$this->holds->method('isHeld')->willReturn(false);
@@ -331,7 +331,7 @@ class CaseActsControllerContractTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-handling-team-opens-its-unclaimed-cases/specs/case-access-control/spec.md#requirement-a-handling-team-member-opens-a-case-of-its-case-type-before-it-is-claimed-req-acc-11
+	 * @spec openspec/specs/case-access-control/spec.md#requirement-a-handling-team-member-opens-a-case-of-its-case-type-before-it-is-claimed-req-acc-11
 	 */
 	public function testAReaderWhoIsNotTheHandlerSeesEveryActRefused(): void {
 		$this->holds->method('isHeld')->willReturn(false);
@@ -357,7 +357,7 @@ class CaseActsControllerContractTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-handling-team-opens-its-unclaimed-cases/specs/case-access-control/spec.md#requirement-a-handling-team-member-opens-a-case-of-its-case-type-before-it-is-claimed-req-acc-11
+	 * @spec openspec/specs/case-access-control/spec.md#requirement-a-handling-team-member-opens-a-case-of-its-case-type-before-it-is-claimed-req-acc-11
 	 */
 	public function testANonReaderGetsNoActs(): void {
 		$this->store = $this->createMock(originalClassName: CaseStatusStore::class);
@@ -374,7 +374,7 @@ class CaseActsControllerContractTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testTheDraftActAnswersTheDraftState(): void {
 		$this->drafts->expects($this->once())
@@ -393,7 +393,7 @@ class CaseActsControllerContractTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testReleaseHoldReachesTheService(): void {
 		$this->holds->expects($this->once())
@@ -412,7 +412,7 @@ class CaseActsControllerContractTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testIncompletenessPassesTheNamedFields(): void {
 		$this->incompleteness->expects($this->once())
@@ -436,7 +436,7 @@ class CaseActsControllerContractTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testARefusalCarriesItsStatusAndItsRule(): void {
 		$this->endings->method('archive')->willThrowException(
@@ -467,7 +467,7 @@ class CaseActsControllerContractTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testARefusedCallerNeverReachesTheAct(): void {
 		$guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
@@ -507,7 +507,7 @@ class CaseActsControllerContractTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testNoSessionAnswers401(): void {
 		$session = $this->createMock(originalClassName: IUserSession::class);
@@ -543,7 +543,7 @@ class CaseActsControllerContractTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnUnexpectedFailureNeverLeaksItsMessage(): void {
 		$this->drafts->method('promote')->willThrowException(
@@ -561,7 +561,7 @@ class CaseActsControllerContractTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAReaderReadsTheArchiveChecklist(): void {
 		$response = $this->controllerFor(reads: true, acts: false)->archiveReadiness(caseId: 'case-1');
@@ -575,7 +575,7 @@ class CaseActsControllerContractTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testANonReaderGetsNoArchiveChecklist(): void {
 		$this->store = $this->createMock(originalClassName: CaseStatusStore::class);
@@ -592,7 +592,7 @@ class CaseActsControllerContractTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testNoSessionGetsNoArchiveChecklist(): void {
 		$session = $this->createMock(originalClassName: IUserSession::class);

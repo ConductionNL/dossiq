@@ -10,7 +10,7 @@
  * an empty control. Without an answer the dialog is as it was; the Document
  * properties dialog on an existing file never asks.
  *
- * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+ * @spec openspec/changes/archive/2026-12-07-competitor-parity-2026-09/tasks.md#15
  */
 
 

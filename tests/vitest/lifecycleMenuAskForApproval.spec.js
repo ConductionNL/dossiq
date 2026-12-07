@@ -7,7 +7,7 @@
  * (src/dialogs/CaseLifecycleMenuDialog.vue): the post, the re-read, and a
  * refusal.
  *
- * @spec openspec/changes/decision-outcomes-on-the-case/specs/besluitvorming-leaf/spec.md
+ * @spec openspec/specs/besluitvorming-leaf/spec.md
  */
 
 import axios from '@nextcloud/axios'

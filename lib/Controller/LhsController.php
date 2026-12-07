@@ -101,7 +101,7 @@ class LhsController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-enforcement-lhs/tasks.md#T03
-	 * @spec openspec/changes/enforcement-intervention-from-the-case/tasks.md#2-backend
+	 * @spec openspec/changes/archive/2026-11-29-enforcement-intervention-from-the-case/tasks.md#2-backend
 	 */
 	public function recommend(): JSONResponse {
 		$user = $this->userSession->getUser();
@@ -330,7 +330,7 @@ class LhsController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-enforcement-lhs/tasks.md#T03
-	 * @spec openspec/changes/enforcement-intervention-from-the-case/tasks.md#2-backend
+	 * @spec openspec/changes/archive/2026-11-29-enforcement-intervention-from-the-case/tasks.md#2-backend
 	 */
 	public function override(): JSONResponse {
 		$user = $this->userSession->getUser();

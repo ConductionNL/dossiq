@@ -40,7 +40,7 @@ use Throwable;
  * assessed and every assessment is `niet_openbaar`, each with its refusal
  * ground. A register that cannot be read records nothing.
  *
- * @spec openspec/changes/woo-stages-are-guarded-by-their-flow/specs/woo-publication-via-opencatalogi/spec.md
+ * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md
  */
 class NothingToDisclose {
 	/**
@@ -64,7 +64,7 @@ class NothingToDisclose {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/woo-stages-are-guarded-by-their-flow/specs/woo-publication-via-opencatalogi/spec.md
+	 * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md
 	 */
 	public function recorded(array $case, string $caseId, array $assessments): bool {
 		if ($this->searchOutcome->recordsNothingFound(case: $case) === true) {

@@ -13,7 +13,7 @@
  * What keeps the fix is that the attention child reads both off the case it
  * is handed, which this asserts on the declaration.
  *
- * @spec openspec/changes/markers-and-assessments-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 import fs from 'fs'
 import path from 'path'

@@ -20,7 +20,7 @@
  * pulls in CnAppRoot, the router and the whole store layer to check two
  * bindings, and the binding is the thing that was missing.
  *
- * @spec openspec/changes/case-identity/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import fs from 'fs'

@@ -17,7 +17,7 @@
  * removed. The vocabulary is asserted as a set so a new spelling has to be a
  * deliberate addition here too.
  *
- * @spec openspec/changes/widget-roles-declared/specs/dashboard/spec.md
+ * @spec openspec/specs/dashboard/spec.md
  */
 
 import fs from 'fs'

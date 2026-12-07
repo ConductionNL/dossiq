@@ -37,7 +37,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/case-grants-name-their-source/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 declare(strict_types=1);
@@ -49,7 +49,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Reads the shipped register definitions and asserts the matrix has three axes.
  *
- * @spec openspec/changes/case-grants-name-their-source/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 class CaseTypeRightsMatrixTest extends TestCase {
 
@@ -95,7 +95,7 @@ class CaseTypeRightsMatrixTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-grants-name-their-source/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testARightsRowIsDepartmentByRoleByConfidentiality(): void {
 		$row = $this->caseType()['properties']['rightsMatrix']['items'];
@@ -113,7 +113,7 @@ class CaseTypeRightsMatrixTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-grants-name-their-source/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testConfidentialityUsesTheVocabularyTheCaseUses(): void {
 		$schemas = $this->definition(path: self::REGISTER)['components']['schemas'];
@@ -133,7 +133,7 @@ class CaseTypeRightsMatrixTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-grants-name-their-source/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testNoRoleNameEncodesAConfidentialityLevel(): void {
 		$levels = $this->caseType()['properties']['confidentiality']['enum'];
@@ -177,7 +177,7 @@ class CaseTypeRightsMatrixTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-grants-name-their-source/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testACaseTypeCanBelongToAGroupThatIsGrantedOnce(): void {
 		$caseType = $this->caseType();
@@ -214,7 +214,7 @@ class CaseTypeRightsMatrixTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-grants-name-their-source/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testARightsRowMaySayWhenItsGrantEnds(): void {
 		$row = $this->caseType()['properties']['rightsMatrix']['items'];
@@ -240,7 +240,7 @@ class CaseTypeRightsMatrixTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-grants-name-their-source/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnEndIsOptionalOnARightsRow(): void {
 		$row = $this->caseType()['properties']['rightsMatrix']['items'];

@@ -28,7 +28,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+ * @spec openspec/changes/archive/2026-12-07-competitor-parity-2026-09/tasks.md#15
  */
 
 import axios from '@nextcloud/axios'
@@ -62,7 +62,7 @@ export const DESK_ASK = Object.freeze({ audience: 'internal', channel: 'balie' }
  * @param {{audience?: string, channel?: string}} [ask] Who asks, on which channel.
  * @return {Promise<object|null>} The served form (`items[0]`), or null when nothing answers.
  *
- * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+ * @spec openspec/changes/archive/2026-12-07-competitor-parity-2026-09/tasks.md#15
  */
 export async function fetchServedRegistrationForm(caseTypeId, ask = DESK_ASK) {
 	return firstForm(await fetchServedAnswer(caseTypeId, ask))
@@ -157,7 +157,7 @@ function isAnswered(value) {
  * @param {object|null} form The served form, or null.
  * @return {object} The case to save.
  *
- * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+ * @spec openspec/changes/archive/2026-12-07-competitor-parity-2026-09/tasks.md#15
  */
 export function withServedForm(candidate, form) {
 	if (!form || typeof form !== 'object') {
@@ -230,7 +230,7 @@ export const SERVED_ORDER_FROM = -10000
  * @param {object|null} form The served form, or null.
  * @return {object|null} The overrides by field key, or null when the form serves no fields.
  *
- * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+ * @spec openspec/changes/archive/2026-12-07-competitor-parity-2026-09/tasks.md#15
  */
 export function servedFormLayout(form) {
 	const fields = Array.isArray(form?.fields) ? form.fields : []
@@ -264,7 +264,7 @@ export function servedFormLayout(form) {
  * @param {string} caseTypeId The picked case type's id.
  * @return {Promise<object|null>} The overrides by field key, or null.
  *
- * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+ * @spec openspec/changes/archive/2026-12-07-competitor-parity-2026-09/tasks.md#15
  */
 export async function caseTypeServedLayout(caseTypeId) {
 	return servedFormLayout(await fetchServedRegistrationForm(caseTypeId))
@@ -282,7 +282,7 @@ export async function caseTypeServedLayout(caseTypeId) {
  * @param {object|null} answer The leaf's `{items, drafts}` answer.
  * @return {{values: object, updated: string}|null} The draft to offer, or null.
  *
- * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+ * @spec openspec/changes/archive/2026-12-07-competitor-parity-2026-09/tasks.md#15
  */
 export function servedDraft(answer) {
 	const form = firstForm(answer)
@@ -304,7 +304,7 @@ export function servedDraft(answer) {
  * @param {string} formId The served form's id.
  * @return {boolean} True when the draft can be offered.
  *
- * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+ * @spec openspec/changes/archive/2026-12-07-competitor-parity-2026-09/tasks.md#15
  */
 function isDraftOfForm(draft, formId) {
 	if (!draft || typeof draft !== 'object' || String(draft.registrationFormId ?? '') !== formId) {
@@ -320,7 +320,7 @@ function isDraftOfForm(draft, formId) {
  * @param {string} formId The served form's id.
  * @return {{values: object, updated: string}|null} The newest draft, or null.
  *
- * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+ * @spec openspec/changes/archive/2026-12-07-competitor-parity-2026-09/tasks.md#15
  */
 function newestDraftOf(drafts, formId) {
 	let newest = null
@@ -342,7 +342,7 @@ function newestDraftOf(drafts, formId) {
  * @param {object} draftValues The draft's values.
  * @return {object} The values the create dialog may restore.
  *
- * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+ * @spec openspec/changes/archive/2026-12-07-competitor-parity-2026-09/tasks.md#15
  */
 function offeredDraftValues(draftValues) {
 	const values = {}
@@ -361,7 +361,7 @@ function offeredDraftValues(draftValues) {
  * @param {string} caseTypeId The picked case type's id.
  * @return {Promise<{values: object, updated: string}|null>} The draft, or null.
  *
- * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+ * @spec openspec/changes/archive/2026-12-07-competitor-parity-2026-09/tasks.md#15
  */
 export async function caseTypeServedDraft(caseTypeId) {
 	return servedDraft(await fetchServedAnswer(caseTypeId, DESK_ASK))

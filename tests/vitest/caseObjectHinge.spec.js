@@ -12,7 +12,7 @@
  * renders an empty column for ever and nothing in CI says a word. These
  * assertions are the reader those declarations would otherwise lack.
  *
- * @spec openspec/changes/case-objects-hinge-on-the-object/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import fs from 'fs'

@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-goals/specs/case-goals/spec.md
+ * @spec openspec/specs/case-goals/spec.md
  */
 
 declare(strict_types=1);
@@ -47,7 +47,7 @@ use Throwable;
 /**
  * Read and add the goals of one case.
  *
- * @spec openspec/changes/case-goals/specs/case-goals/spec.md
+ * @spec openspec/specs/case-goals/spec.md
  */
 class CaseGoalController extends Controller {
 
@@ -83,7 +83,7 @@ class CaseGoalController extends Controller {
 	 *
 	 * @return JSONResponse `{ results, prompt }`, or the refusal.
 	 *
-	 * @spec openspec/changes/case-goals/specs/case-goals/spec.md#requirement-goals-are-read-and-written-through-the-cases-own-access
+	 * @spec openspec/specs/case-goals/spec.md#requirement-goals-are-read-and-written-through-the-cases-own-access
 	 */
 	#[NoAdminRequired]
 	public function index(string $caseId): JSONResponse {
@@ -121,7 +121,7 @@ class CaseGoalController extends Controller {
 	 *
 	 * @return JSONResponse The stored goal, or the refusal.
 	 *
-	 * @spec openspec/changes/case-goals/specs/case-goals/spec.md#requirement-goals-are-read-and-written-through-the-cases-own-access
+	 * @spec openspec/specs/case-goals/spec.md#requirement-goals-are-read-and-written-through-the-cases-own-access
 	 */
 	#[NoAdminRequired]
 	public function create(string $caseId): JSONResponse {
@@ -159,7 +159,7 @@ class CaseGoalController extends Controller {
 	 *
 	 * @return JSONResponse The closed goal, or the refusal.
 	 *
-	 * @spec openspec/changes/case-goals/tasks.md#2.1
+	 * @spec openspec/changes/archive/2026-11-16-case-goals/tasks.md#2.1
 	 */
 	#[NoAdminRequired]
 	public function close(string $caseId, string $goalId): JSONResponse {
@@ -192,7 +192,7 @@ class CaseGoalController extends Controller {
 	 *
 	 * @return JSONResponse The answer.
 	 *
-	 * @spec openspec/changes/case-goals/specs/case-goals/spec.md
+	 * @spec openspec/specs/case-goals/spec.md
 	 */
 	private function broke(string $op, Throwable $e): JSONResponse {
 		$this->logger->error('CaseGoalController: ' . $op . ' failed', ['exception' => $e->getMessage()]);

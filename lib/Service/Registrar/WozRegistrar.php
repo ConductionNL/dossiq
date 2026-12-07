@@ -55,7 +55,7 @@ class WozRegistrar {
 	 * `test`/`live` binds the WozApiAdapter (Kadaster Haal Centraal WOZ Bevragen
 	 * API). Deliberately NOT bound to the public WOZ-waardeloket, which has no
 	 * programmatic API — see
-	 * openspec/changes/brk-woz-register-adapters/design.md Decision 2.
+	 * openspec/changes/archive/2026-07-14-brk-woz-register-adapters/design.md Decision 2.
 	 *
 	 * @param IRegistrationContext $context The registration context.
 	 *

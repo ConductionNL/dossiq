@@ -184,7 +184,7 @@ class CaseRecycleControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-recycle-window/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testTheLensAnswersTheDeletedCases(): void {
 		$this->recycle->method('deletedCases')->willReturn(
@@ -206,7 +206,7 @@ class CaseRecycleControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-recycle-window/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testEachRowSaysWhatIsLeftOfItsWindow(): void {
 		$this->recycle->method('deletedCases')->willReturn(
@@ -234,7 +234,7 @@ class CaseRecycleControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-recycle-window/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testTheLensIsScopedToTheCaller(): void {
 		$seen = [];
@@ -256,7 +256,7 @@ class CaseRecycleControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-recycle-window/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testRestoreAnswersTheWindowItWasInside(): void {
 		$this->recycle->method('restore')->willReturn(
@@ -275,7 +275,7 @@ class CaseRecycleControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-recycle-window/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testARefusedDestructionAnswersItsRule(): void {
 		$this->destruction->method('destroy')
@@ -294,7 +294,7 @@ class CaseRecycleControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-recycle-window/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnOpenWindowAndDisagreeingClocksAnswer409(): void {
 		$statuses = [];
@@ -318,7 +318,7 @@ class CaseRecycleControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-recycle-window/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testThePreviewNeverDestroys(): void {
 		$this->destruction->method('preview')->willReturn(
@@ -338,7 +338,7 @@ class CaseRecycleControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-recycle-window/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testTheClocksReadIsGuarded(): void {
 		$this->guard->method('allowsRead')->willReturn(false);
@@ -355,7 +355,7 @@ class CaseRecycleControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-recycle-window/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testTheClocksReadAnswersBothDates(): void {
 		$this->guard->method('allowsRead')->willReturn(true);
@@ -380,7 +380,7 @@ class CaseRecycleControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-recycle-window/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnAnonymousCallerReachesNothing(): void {
 		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
@@ -408,7 +408,7 @@ class CaseRecycleControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-recycle-window/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnUnexpectedFailureWithholdsItsDetail(): void {
 		$this->recycle->method('restore')

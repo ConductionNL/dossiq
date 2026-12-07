@@ -34,7 +34,7 @@ const translate = typeof window.t === 'function' ? window.t : (app, text) => tex
  * The case section's title the page carries, translated on the server.
  *
  * @return {string|null} The title, or null when the page carries none.
- * @spec openspec/changes/dashboard-widgets-translations-on-demand/specs/dashboard-widgets-on-demand/spec.md
+ * @spec openspec/specs/dashboard-widgets-on-demand/spec.md
  */
 function carriedTitle() {
 	try {

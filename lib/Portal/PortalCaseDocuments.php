@@ -93,7 +93,7 @@ class PortalCaseDocuments {
 	 * @param LoggerInterface           $logger          Logger.
 	 * @param UnscopedObjectReader|null $reader          Reads unscoped; a fresh one when null.
 	 *
-	 * @spec openspec/changes/mandated-case-steps-read-unscoped/specs/portal-contribution/spec.md#requirement-a-case-read-under-a-mandate-shows-its-steps-and-documents-req-portal-023
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-case-read-under-a-mandate-shows-its-steps-and-documents-req-portal-023
 	 */
 	public function __construct(
 		private readonly SettingsServiceInterface $settingsService,
@@ -138,7 +138,7 @@ class PortalCaseDocuments {
 	 * @return bool
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
-	 * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-every-path-that-returns-the-document-or-its-file-honours-the-exception
+	 * @spec openspec/specs/document-access-exception/spec.md#requirement-every-path-that-returns-the-document-or-its-file-honours-the-exception
 	 */
 	public function isPublished(array $document, bool $isDecision): bool {
 		if (in_array(($document['status'] ?? ''), self::PUBLISHED_STATUSES, true) === false) {
@@ -164,7 +164,7 @@ class PortalCaseDocuments {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/mandated-case-steps-read-unscoped/specs/portal-contribution/spec.md#requirement-a-case-read-under-a-mandate-shows-its-steps-and-documents-req-portal-023
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-case-read-under-a-mandate-shows-its-steps-and-documents-req-portal-023
 	 */
 	private function entries(PortalCaseRead $read): array {
 		$caseSchema = $this->settingsService->getConfigValue('case_schema');

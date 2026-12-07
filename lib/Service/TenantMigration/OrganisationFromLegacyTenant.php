@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/migrate-tenant-to-or-tenant/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-migrate-tenant-to-or-tenant/tasks.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use Throwable;
 /**
  * Builds the unsaved Organisation for one legacy tenant row.
  *
- * @spec openspec/changes/migrate-tenant-to-or-tenant/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-migrate-tenant-to-or-tenant/tasks.md
  */
 final class OrganisationFromLegacyTenant {
 
@@ -109,7 +109,7 @@ final class OrganisationFromLegacyTenant {
 	 *
 	 * @param LoggerInterface $logger Says when a termination date could not be read.
 	 *
-	 * @spec openspec/changes/migrate-tenant-to-or-tenant/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-migrate-tenant-to-or-tenant/tasks.md
 	 */
 	public function __construct(
 		private readonly LoggerInterface $logger,
@@ -123,7 +123,7 @@ final class OrganisationFromLegacyTenant {
 	 *
 	 * @return object The unsaved Organisation entity.
 	 *
-	 * @spec openspec/changes/migrate-tenant-to-or-tenant/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-migrate-tenant-to-or-tenant/tasks.md
 	 */
 	public function build(LegacyTenant $tenant): object {
 		$organisation = new Organisation();

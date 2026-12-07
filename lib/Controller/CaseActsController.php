@@ -101,7 +101,7 @@ class CaseActsController extends Controller {
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/specs/case-management/spec.md
-	 * @spec openspec/changes/a-handling-team-opens-its-unclaimed-cases/specs/case-access-control/spec.md#requirement-a-handling-team-member-opens-a-case-of-its-case-type-before-it-is-claimed-req-acc-11
+	 * @spec openspec/specs/case-access-control/spec.md#requirement-a-handling-team-member-opens-a-case-of-its-case-type-before-it-is-claimed-req-acc-11
 	 */
 	#[NoAdminRequired]
 	public function acts(string $caseId): JSONResponse {
@@ -154,7 +154,7 @@ class CaseActsController extends Controller {
 	 *
 	 * @return array<string, mixed> The overview the caller is answered.
 	 *
-	 * @spec openspec/changes/a-handling-team-opens-its-unclaimed-cases/specs/case-access-control/spec.md#requirement-a-handling-team-member-opens-a-case-of-its-case-type-before-it-is-claimed-req-acc-11
+	 * @spec openspec/specs/case-access-control/spec.md#requirement-a-handling-team-member-opens-a-case-of-its-case-type-before-it-is-claimed-req-acc-11
 	 */
 	private function refusedUnlessHandler(array $overview, bool $mayAct): array {
 		if ($mayAct === true) {

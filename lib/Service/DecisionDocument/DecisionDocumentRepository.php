@@ -118,7 +118,7 @@ class DecisionDocumentRepository {
 	 *
 	 * @throws \Throwable When the read itself fails; the caller answers it, so a failure is never read as a case without beschikkingen.
 	 *
-	 * @spec openspec/changes/beschikking-chain-on-the-case/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/beschikking-generatie/spec.md
 	 */
 	public function findByCase(string $caseId): array {
 		$store = $this->settingsService->getObjectService();

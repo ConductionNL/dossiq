@@ -27,14 +27,39 @@ Lane order, waits and file coordination: hydra `openspec/changes/procedures-are-
     for T02-style cleanup when 30-beschikking becomes a package.
 - [ ] **T04** R2 StUF, DigiD, eHerkenning and external ZGW and ZTC clients out to integriq
   - Open (5 Dec 2026): a move into integriq per adapter (StufZkn, DigiD, eHerkenning, ZGW/ZTC clients); hydra R2 puts it after L4 `adopt-connection-registry`. Its own change per adapter, not one PR.
-- [ ] **T05** R2 BRP, KvK and BAG through integriq property sources; LibreSign to filinq
+- [x] **T05** R2 BRP, KvK and BAG through integriq property sources; LibreSign to filinq
   - Open (5 Dec 2026): hydra R2 'after': waits on integriq property sources and filinq's LibreSign surface.
+  - Done, measured 7 Dec 2026 (app lane dossiq-p1) on development: of the 20 `brp-kvk-bag` classes inventory.md
+    lists, 19 are gone, retired by `bag-client-retired`, `bag-routes-retired`, `kvk-client-retired` (archived 30 Oct)
+    and `brp-client-retired` (archived 28 Nov). integriq serves all three as property sources
+    (`lib/PropertySource/Provider/BrpPropertySource.php`, `KvkPropertySource.php`, `BagPropertySource.php`,
+    integriq development 0642ab3), and dossiq declares the field's source with `x-openregister-property-source`
+    and ships no resolver. The one left, `Listener/LocationBagValidationListener.php`, is not a client: it guards a
+    `location` save that claims `source = bag` and asks integriq's `BagObjectReader` whether the BAG holds the
+    nummeraanduiding, so it stays as the consumer side. LibreSign: the four `Libresign*` classes are gone;
+    `Service/Signing/DocumentSigningRequester` raises filinq's `DocumentSigningRequestedEvent` and
+    `SigningConcludedListener` hears the outcome (`signing-through-filinq`, archived 16 Nov).
 - [ ] **T06** R3 LHS onto OpenRegister DMN; dwangsom and notice of default onto C16; inspection checklist onto C18
   - Open (5 Dec 2026): carried by `inspection-checklists-onto-task` (C18, lane dossiq-3) and OpenRegister DMN; dwangsom onto C16 has no change yet.
 - [ ] **T07** R4 subsidie package
   - Open (5 Dec 2026): hydra R4 runs after R3 ships C16 (T06). The `subsidie` package itself ships (T02); left is the grant code onto configuration.
 - [ ] **T08** R5 decision document, frozen record, numbered series, reference guard
   - Open (5 Dec 2026): hydra R5 moves wait on `dossiq-decisions-to-decidiq` (lane dossiq-3).
+  - Re-measured 7 Dec 2026 (app lane dossiq-p1, development): the wait is gone. `dossiq-decisions-to-decidiq` has one
+    open task left, the `decisionTable` schema retirement, which waits on a drain and touches none of these classes.
+    So T08 is unstarted code, not blocked. Of inventory.md's 21 C03 rows, 3 are gone (`DecisionDocumentAdapterRegistrar`,
+    `SigningAdapterInterface`, `MockSigningAdapter`: signing is filinq's now, T05) and 18 are left:
+    `BeschikkingController`, `BezwaarDecisionController`, `ObjectionDecisionListener`, `BeschikkingGenerationService`,
+    `BeschikkingService`, `BesluitMaterialisationService`, `BezwaarDecisionDelegationService`,
+    `DisclosureDecisionService`, `Grant/GrantDecisionService`, `Objection/DecisionService`,
+    `Objection/DecisionValidator`, and under `Service/DecisionDocument/` `CaseRemedy`,
+    `DecisionDocumentRepository`, `FilinqTemplateEngineAdapter`, `MockTemplateEngineAdapter`,
+    `RemedyClauseDeclaration`, `TemplateAdapterChoice`, `TemplateEngineAdapterInterface`. Of C04, `DecisionDocumentImmutabilityListener` is gone
+    (frozen beschikking is guarded at OpenRegister's own pre-persist listeners, frozen-beschikking-and-numbered-successor);
+    `DecisionDocument/AuditPacketBuilder` and `Grant/BewijsstukService` are left. Numbered series and the reference guard
+    have no inventory row; the numbered successor ships (`BeschikkingService::issueSuccessor`). The work is one
+    generic decision-document core that the beschikking, bezwaar, Woo and grant paths call, then the per-procedure
+    classes shrink to configuration; one change per path, not one PR.
 - [ ] **T09** R6 one term capability and notice templates
   - Open (5 Dec 2026): its own change, `one-term-capability`. Measured on development 20fef421: of the `termijn` rows,
     `TermTimerRegistrar`, `WOODeadlineCheckJob` and `DisclosureDecisionNotice` are gone; left are the DSO clock (6 classes),

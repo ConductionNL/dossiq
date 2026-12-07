@@ -19,7 +19,7 @@ use RuntimeException;
 /**
  * A contact moment logged on a case, and what reaches pipelinq's record.
  *
- * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-contact-moment-logged-on-a-case-is-appended-to-pipelinqs-record-req-plq-02
+ * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-contact-moment-logged-on-a-case-is-appended-to-pipelinqs-record-req-plq-02
  */
 class ContactMomentBridgeTest extends TestCase {
 
@@ -185,7 +185,7 @@ class ContactMomentBridgeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-case-shows-every-contact-moment-it-is-a-member-of-and-says-when-one-is-shared-req-plq-03
+	 * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-case-shows-every-contact-moment-it-is-a-member-of-and-says-when-one-is-shared-req-plq-03
 	 */
 	public function testAnAbsentPipelinqIsNotAnEmptyCase(): void {
 		$panel = $this->bridge(withPipelinq: false)->onCase(caseId: 'case-1');
@@ -202,7 +202,7 @@ class ContactMomentBridgeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-case-shows-every-contact-moment-it-is-a-member-of-and-says-when-one-is-shared-req-plq-03
+	 * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-case-shows-every-contact-moment-it-is-a-member-of-and-says-when-one-is-shared-req-plq-03
 	 */
 	public function testASharedMomentSaysSo(): void {
 		$this->listAnswer = [
@@ -250,7 +250,7 @@ class ContactMomentBridgeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-case-shows-every-contact-moment-it-is-a-member-of-and-says-when-one-is-shared-req-plq-03
+	 * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-case-shows-every-contact-moment-it-is-a-member-of-and-says-when-one-is-shared-req-plq-03
 	 */
 	public function testFilingGoesThroughPipelinqsActs(): void {
 		$root = dirname(__DIR__, 4) . '/lib';

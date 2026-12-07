@@ -5,7 +5,7 @@
  *
  * Herinneren: when the reminder may be set, what is sent, and what a refusal shows.
  *
- * @spec openspec/changes/case-reminder-as-task/specs/task-management/spec.md
+ * @spec openspec/specs/task-management/spec.md
  */
 
 import { mount } from '@vue/test-utils'

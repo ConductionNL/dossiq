@@ -31,7 +31,7 @@ use PHPUnit\Framework\TestCase;
  * One case type, several agreed norms, and one declared order that decides
  * between them.
  *
- * @spec openspec/changes/term-configuration-beyond-the-case-type/specs/termijnbewaking-schemas/spec.md
+ * @spec openspec/specs/termijnbewaking-schemas/spec.md
  */
 class TermResolutionTest extends TestCase {
 	/**

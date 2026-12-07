@@ -403,7 +403,7 @@ class BeschikkingService implements BeschikkingServiceInterface {
 	 * @throws RuntimeException invalid_transition; signing_in_progress while a request is open;
 	 *                          signing_unavailable when filinq is absent or did not take the request.
 	 *
-	 * @spec openspec/changes/signing-through-filinq/specs/libresign-besluit-signing/spec.md#requirement-a-document-is-signed-through-filinq
+	 * @spec openspec/specs/libresign-besluit-signing/spec.md#requirement-a-document-is-signed-through-filinq
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function onderteken(string $decisionId, string $tspProvider, string $signatory): array {

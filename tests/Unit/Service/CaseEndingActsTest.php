@@ -14,7 +14,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 declare(strict_types=1);
@@ -252,7 +252,7 @@ class CaseEndingActsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnAbortIsNotABesluit(): void {
 		$this->acts->abort(caseId: 'case-1', reason: 'Ingetrokken door aanvrager', resultTypeId: 'rt-withdrawn');
@@ -277,7 +277,7 @@ class CaseEndingActsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testFinishingWritesTheArchivalNominationAndAbortingDoesNot(): void {
 		$this->acts->finish(caseId: 'case-1', reason: 'Vergunning verleend', resultTypeId: 'rt-granted');
@@ -293,7 +293,7 @@ class CaseEndingActsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnEarlyCloseRecordsTheSkippedPhases(): void {
 		$answer = $this->acts->abort(
@@ -318,7 +318,7 @@ class CaseEndingActsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnOrdinaryCloseRecordsNoSkippedPhases(): void {
 		$this->case['status'] = 'st-4';
@@ -336,7 +336,7 @@ class CaseEndingActsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testTheResultGuardStillRunsOnAnEarlyClose(): void {
 		$results = $this->createMock(originalClassName: CaseResultWriter::class);
@@ -372,7 +372,7 @@ class CaseEndingActsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnActTheRoleForbidsNamesTheRole(): void {
 		$gate = $this->createMock(originalClassName: LifecycleActorGate::class);
@@ -413,7 +413,7 @@ class CaseEndingActsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnOpenCaseCannotBeArchived(): void {
 		$this->expectException(exception: RefusedException::class);
@@ -427,7 +427,7 @@ class CaseEndingActsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testArchivingWritesTheRetentionRule(): void {
 		$this->acts->finish(caseId: 'case-1', reason: 'Verleend', resultTypeId: 'rt-granted');
@@ -448,7 +448,7 @@ class CaseEndingActsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archived-cases-leave-the-lenses/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testArchivingMarksTheCaseOnThePlatform(): void {
 		$this->acts->finish(caseId: 'case-1', reason: 'Verleend', resultTypeId: 'rt-granted');
@@ -466,7 +466,7 @@ class CaseEndingActsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archived-cases-leave-the-lenses/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testRestoringClearsTheMarkerAndTheZgwField(): void {
 		$this->acts->finish(caseId: 'case-1', reason: 'Verleend', resultTypeId: 'rt-granted');
@@ -490,7 +490,7 @@ class CaseEndingActsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archived-cases-leave-the-lenses/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testRestoringKeepsTheNomination(): void {
 		$this->acts->finish(caseId: 'case-1', reason: 'Verleend', resultTypeId: 'rt-granted');
@@ -507,7 +507,7 @@ class CaseEndingActsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archived-cases-leave-the-lenses/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testRestoringACaseThatIsNotArchivedIsRefused(): void {
 		$this->expectException(exception: RefusedException::class);
@@ -521,7 +521,7 @@ class CaseEndingActsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archived-cases-leave-the-lenses/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testRestoringWithoutAReasonIsRefused(): void {
 		$this->acts->finish(caseId: 'case-1', reason: 'Verleend', resultTypeId: 'rt-granted');
@@ -540,7 +540,7 @@ class CaseEndingActsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnUnderivableRetentionDateIsSaidOutLoud(): void {
 		$results = $this->createMock(originalClassName: CaseResultWriter::class);
@@ -569,7 +569,7 @@ class CaseEndingActsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testTheEndingNamesWhoEndedItAndWhen(): void {
 		$this->acts->finish(caseId: 'case-1', reason: 'Verleend', resultTypeId: 'rt-granted');
@@ -591,7 +591,7 @@ class CaseEndingActsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testFinishingAnIncompleteCaseIsRefusedByName(): void {
 		$this->case['isIncomplete'] = true;
@@ -615,7 +615,7 @@ class CaseEndingActsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAbortingAnIncompleteCaseStillWorks(): void {
 		$this->case['isIncomplete'] = true;
@@ -631,7 +631,7 @@ class CaseEndingActsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnEndingWithoutAReasonIsRefused(): void {
 		$this->store->expects($this->never())->method('saveCase');
@@ -650,7 +650,7 @@ class CaseEndingActsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-status-on-the-openregister-edges-lifecycle/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testUnderTheEdgesTheEndingMovesOffTheEdges(): void {
 		$savedStatuses = [];

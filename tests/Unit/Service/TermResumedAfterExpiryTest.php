@@ -15,7 +15,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/expired-pause-resumes-the-term/tasks.md
+ * @spec openspec/changes/archive/2026-11-16-expired-pause-resumes-the-term/tasks.md
  */
 
 declare(strict_types=1);

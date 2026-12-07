@@ -5,7 +5,7 @@
  * The example set's access link on the Lindelaan case, the row the Toegang
  * card on the simple People tab draws (people-tab-access-card task 2.1).
  *
- * @spec openspec/changes/people-tab-access-card/specs/case-page/spec.md
+ * @spec openspec/specs/case-page/spec.md
  * OpenRegister mints the link itself (openregister example-set-access-links-and-grants 5.1).
  */
 

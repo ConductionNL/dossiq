@@ -84,7 +84,7 @@ final class UpdateObjectCallShapeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bulk-actions-report-progress/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testACommittedAttributeChangeIsWritten(): void {
 		$l10n = $this->createMock(originalClassName: IL10N::class);
@@ -112,7 +112,7 @@ final class UpdateObjectCallShapeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/reassignment-is-a-bulk-action/specs/reassignment-bulk-action/spec.md
+	 * @spec openspec/specs/reassignment-bulk-action/spec.md
 	 */
 	public function testAReassignedCaseIsWritten(): void {
 		$writer = new CaseAssigneeWriter(

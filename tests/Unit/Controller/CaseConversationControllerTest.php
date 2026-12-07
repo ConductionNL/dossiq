@@ -26,7 +26,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/live-conversation-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 declare(strict_types=1);
@@ -53,7 +53,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Dossiq\Service\Conversation\CaseCaptureService
  * @uses   \OCA\Dossiq\Service\Conversation\CaseConversationService
  *
- * @spec openspec/changes/live-conversation-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 class CaseConversationControllerTest extends TestCase {
 
@@ -113,7 +113,7 @@ class CaseConversationControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/live-conversation-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testACallerWithoutCaseAccessCannotEndTheConversation(): void {
 		$this->guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
@@ -131,7 +131,7 @@ class CaseConversationControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/live-conversation-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnAnonymousCallerCannotEndTheConversation(): void {
 		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
@@ -148,7 +148,7 @@ class CaseConversationControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/live-conversation-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testTheEndedConversationIsRecordedAsPosted(): void {
 		$this->conversations->expects(self::once())
@@ -175,7 +175,7 @@ class CaseConversationControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/live-conversation-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnUnknownRoomIsNotFoundRatherThanABadRequest(): void {
 		$this->conversations->method('recordConversationEnd')->willReturn(
@@ -192,7 +192,7 @@ class CaseConversationControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/live-conversation-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testACallerWithoutCaseAccessCannotAttachACapture(): void {
 		$this->guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
@@ -215,7 +215,7 @@ class CaseConversationControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/live-conversation-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnAnonymousCallerCannotAttachACapture(): void {
 		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
@@ -235,7 +235,7 @@ class CaseConversationControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/live-conversation-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testTheCaptureCarriesTheSignedInCallerAsItsAuthor(): void {
 		$this->captures->expects(self::once())
@@ -260,7 +260,7 @@ class CaseConversationControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/live-conversation-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAFileThatIsNotACaptureIsRefusedAsABadRequest(): void {
 		$this->captures->method('attachCapture')->willReturn(

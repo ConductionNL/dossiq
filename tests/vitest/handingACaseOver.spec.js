@@ -15,7 +15,7 @@
  * property the case does not declare returns every row on the instance rather
  * than an error.
  *
- * @spec openspec/changes/handing-a-case-over/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import fs from 'fs'

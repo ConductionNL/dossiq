@@ -7,7 +7,7 @@
  * (src/dialogs/CaseSplitDialog.vue): the rule read first, the children read
  * only for what the rule allows, and the state after a failure.
  *
- * @spec openspec/changes/splitting-a-case-and-its-incidents/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import axios from '@nextcloud/axios'

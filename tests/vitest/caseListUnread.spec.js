@@ -27,7 +27,7 @@
  *    send an `_order` the mapper answers by ignoring, which reads as a broken
  *    sort rather than as an absent one.
  *
- * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import axios from '@nextcloud/axios'

@@ -17,7 +17,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/the-social-domain-plan-and-its-grounds/specs/dossiq-sociaal-domein-jeugdwet/spec.md
+ * @spec openspec/specs/dossiq-sociaal-domein-jeugdwet/spec.md
  */
 
 declare(strict_types=1);
@@ -140,7 +140,7 @@ class CasePlanGoalTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-goals/specs/case-goals/spec.md#requirement-a-case-can-hold-goals-that-say-what-counts-as-met
+	 * @spec openspec/specs/case-goals/spec.md#requirement-a-case-can-hold-goals-that-say-what-counts-as-met
 	 */
 	public function testAGoalCanBelongToACase(): void {
 		$saved = $this->goals->save(
@@ -256,7 +256,7 @@ class CasePlanGoalTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-goals/tasks.md#2.1
+	 * @spec openspec/changes/archive/2026-11-16-case-goals/tasks.md#2.1
 	 */
 	public function testAGoalOfTheCaseIsClosedThroughTheCase(): void {
 		$saved = $this->goals->save(goal: ['case' => 'case-1', 'title' => 'De verzoeker weet waarom', 'metWhen' => 'Het besluit noemt de reden']);
@@ -274,7 +274,7 @@ class CasePlanGoalTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-goals/tasks.md#2.1
+	 * @spec openspec/changes/archive/2026-11-16-case-goals/tasks.md#2.1
 	 */
 	public function testAGoalOfAnotherOwnerIsNotFoundThroughTheCase(): void {
 		$other = $this->goals->save(goal: ['case' => 'case-2', 'title' => 'Iets', 'metWhen' => 'Iets anders']);
@@ -299,7 +299,7 @@ class CasePlanGoalTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-goals/tasks.md#2.1
+	 * @spec openspec/changes/archive/2026-11-16-case-goals/tasks.md#2.1
 	 */
 	public function testClosingThroughTheCaseKeepsTheCloseRules(): void {
 		$saved = $this->goals->save(goal: ['case' => 'case-1', 'title' => 'Iets', 'metWhen' => 'Het besluit noemt de reden']);

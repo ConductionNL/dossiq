@@ -6,7 +6,7 @@
  * chart and task work items, with the clock frozen.
  *
  * @spec openspec/specs/dashboard/spec.md
- * @spec openspec/changes/retrofit-2026-05-24-dashboard/tasks.md
+ * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-dashboard/tasks.md
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'

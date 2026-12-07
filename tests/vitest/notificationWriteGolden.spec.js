@@ -6,7 +6,7 @@
  * (src/services/notificationPreferenceProps.js): the write one switch sends,
  * for one column and for one channel of several, with and without a scope.
  *
- * @spec openspec/changes/notification-settings-on-the-shared-screen/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import { describe, expect, it } from 'vitest'

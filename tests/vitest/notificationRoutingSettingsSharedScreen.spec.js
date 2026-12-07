@@ -14,7 +14,7 @@
  * decided. These assert that the forced row and its reason reach the screen,
  * and that a change goes back to the platform as the right notification.
  *
- * @spec openspec/changes/notification-settings-on-the-shared-screen/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'

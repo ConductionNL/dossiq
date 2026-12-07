@@ -24,7 +24,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/what-a-transition-declares/specs/consultation-management/spec.md
+ * @spec openspec/specs/consultation-management/spec.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\Dossiq\Service\Obligations\ObligationDeclaration
  *
- * @spec openspec/changes/what-a-transition-declares/specs/consultation-management/spec.md
+ * @spec openspec/specs/consultation-management/spec.md
  */
 class ObligationServiceTest extends TestCase {
 
@@ -62,7 +62,7 @@ class ObligationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/what-a-transition-declares/specs/consultation-management/spec.md
+	 * @spec openspec/specs/consultation-management/spec.md
 	 */
 	public function testACaseTypeDeclaresWhatItsObligationsAre(): void {
 		$kinds = $this->declaration->kindsFor(
@@ -93,7 +93,7 @@ class ObligationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/what-a-transition-declares/specs/consultation-management/spec.md
+	 * @spec openspec/specs/consultation-management/spec.md
 	 */
 	public function testAKindThatNamesNothingBlocksClosing(): void {
 		$kinds = $this->declaration->kindsFor(
@@ -115,7 +115,7 @@ class ObligationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/what-a-transition-declares/specs/status-transition-engine/spec.md
+	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
 	public function testTheClosingTokenCoversEveryClosingStatus(): void {
 		$obligation = ['state' => 'open', 'blocks' => ['closing']];
@@ -146,7 +146,7 @@ class ObligationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/what-a-transition-declares/specs/status-transition-engine/spec.md
+	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
 	public function testANamedStatusIsBlockedAndItsNeighboursAreNot(): void {
 		$obligation = ['state' => 'open', 'blocks' => ['decision']];
@@ -174,7 +174,7 @@ class ObligationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/what-a-transition-declares/specs/consultation-management/spec.md
+	 * @spec openspec/specs/consultation-management/spec.md
 	 */
 	public function testMetAndWithdrawnReleaseAndOpenDoesNot(): void {
 		self::assertTrue(condition: $this->declaration->isBlocking(obligation: ['state' => 'open']));
@@ -191,7 +191,7 @@ class ObligationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/what-a-transition-declares/specs/consultation-management/spec.md
+	 * @spec openspec/specs/consultation-management/spec.md
 	 */
 	public function testAnUnknownStateStillBlocks(): void {
 		self::assertTrue(condition: $this->declaration->isBlocking(obligation: ['state' => 'escalated']));
@@ -203,7 +203,7 @@ class ObligationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/what-a-transition-declares/specs/consultation-management/spec.md
+	 * @spec openspec/specs/consultation-management/spec.md
 	 */
 	public function testATermIsPositiveOrAbsent(): void {
 		$kinds = $this->declaration->kindsFor(
@@ -224,7 +224,7 @@ class ObligationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/what-a-transition-declares/specs/consultation-management/spec.md
+	 * @spec openspec/specs/consultation-management/spec.md
 	 */
 	public function testARowWithNoKindIsDropped(): void {
 		$kinds = $this->declaration->kindsFor(

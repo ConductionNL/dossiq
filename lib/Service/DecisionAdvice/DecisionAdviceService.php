@@ -11,7 +11,7 @@
  * @license   EUPL-1.2
  * @link      https://github.com/ConductionNL/dossiq
  *
- * @spec openspec/changes/enforcement-intervention-from-the-case/specs/enforcement-lhs/spec.md#requirement-a-handler-asks-the-case-types-decision-table-for-advice-on-the-case-req-lhs-case-01
+ * @spec openspec/specs/enforcement-lhs/spec.md#requirement-a-handler-asks-the-case-types-decision-table-for-advice-on-the-case-req-lhs-case-01
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use Override;
  * recommendation is the table's first declared output. Which procedure uses it
  * is configuration on the case type (`adviceDecisionTable`), never code here.
  *
- * @spec openspec/changes/enforcement-intervention-from-the-case/specs/enforcement-lhs/spec.md#requirement-a-handler-asks-the-case-types-decision-table-for-advice-on-the-case-req-lhs-case-01
+ * @spec openspec/specs/enforcement-lhs/spec.md#requirement-a-handler-asks-the-case-types-decision-table-for-advice-on-the-case-req-lhs-case-01
  */
 class DecisionAdviceService implements DecisionAdviceServiceInterface {
 
@@ -71,7 +71,7 @@ class DecisionAdviceService implements DecisionAdviceServiceInterface {
 	 *
 	 * @throws DecisionAdviceRefusal When the case, its table or an input is missing, or the table gives no answer.
 	 *
-	 * @spec openspec/changes/enforcement-intervention-from-the-case/specs/enforcement-lhs/spec.md#requirement-a-handler-asks-the-case-types-decision-table-for-advice-on-the-case-req-lhs-case-01
+	 * @spec openspec/specs/enforcement-lhs/spec.md#requirement-a-handler-asks-the-case-types-decision-table-for-advice-on-the-case-req-lhs-case-01
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	#[Override]
@@ -121,7 +121,7 @@ class DecisionAdviceService implements DecisionAdviceServiceInterface {
 	 *
 	 * @throws DecisionAdviceRefusal When it cannot be found.
 	 *
-	 * @spec openspec/changes/enforcement-intervention-from-the-case/specs/enforcement-lhs/spec.md#requirement-a-handler-asks-the-case-types-decision-table-for-advice-on-the-case-req-lhs-case-01
+	 * @spec openspec/specs/enforcement-lhs/spec.md#requirement-a-handler-asks-the-case-types-decision-table-for-advice-on-the-case-req-lhs-case-01
 	 */
 	#[Override]
 	public function find(string $adviceId): array {
@@ -141,7 +141,7 @@ class DecisionAdviceService implements DecisionAdviceServiceInterface {
 	 *
 	 * @throws DecisionAdviceRefusal When the case is unknown or the table cannot be read.
 	 *
-	 * @spec openspec/changes/enforcement-intervention-from-the-case/specs/enforcement-lhs/spec.md
+	 * @spec openspec/specs/enforcement-lhs/spec.md
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	#[Override]
@@ -175,7 +175,7 @@ class DecisionAdviceService implements DecisionAdviceServiceInterface {
 	 *
 	 * @throws DecisionAdviceRefusal When the outcome is missing, a deviation has no reason, or the choice was already made.
 	 *
-	 * @spec openspec/changes/enforcement-intervention-from-the-case/specs/enforcement-lhs/spec.md#requirement-a-handler-asks-the-case-types-decision-table-for-advice-on-the-case-req-lhs-case-01
+	 * @spec openspec/specs/enforcement-lhs/spec.md#requirement-a-handler-asks-the-case-types-decision-table-for-advice-on-the-case-req-lhs-case-01
 	 */
 	#[Override]
 	public function decide(array $advice, string $outcome, string $reason, string $userId): array {

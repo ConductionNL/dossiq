@@ -310,7 +310,7 @@ class SettingsService implements SettingsServiceInterface {
 	 * `FileService::addFile()`, and `FileService` is not a published contract,
 	 * so an app that must attach bytes to an OpenRegister object in process has
 	 * exactly this one route. Recorded as a contract gap in
-	 * `openspec/changes/woo-publication-in-process-object-writes/proposal.md`
+	 * `openspec/changes/archive/2026-09-09-woo-publication-in-process-object-writes/proposal.md`
 	 * rather than worked around with a self-addressed HTTP call, which is what
 	 * ADR-080 D2/D3 forbids.
 	 *
@@ -597,7 +597,7 @@ class SettingsService implements SettingsServiceInterface {
 	 * @return string The schema id, or '' when decidiq or its schema is absent.
 	 *
 	 * @spec openspec/specs/zgw-brc/spec.md#requirement-the-besluit-resolves-to-decidiqs-decision-req-brc-020
-	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-new-besluiten-are-written-to-decidiq-req-brc-022
+	 * @spec openspec/specs/zgw-brc/spec.md#requirement-new-besluiten-are-written-to-decidiq-req-brc-022
 	 */
 	public function decidiqDecisionSchemaId(): string {
 		if ($this->appManager->isInstalled(self::DECIDIQ_APP_ID) === false) {

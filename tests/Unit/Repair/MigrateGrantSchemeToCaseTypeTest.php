@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/subsidieregeling-is-a-casetype/proposal.md
+ * @spec openspec/changes/archive/2026-09-09-subsidieregeling-is-a-casetype/proposal.md
  */
 
 declare(strict_types=1);

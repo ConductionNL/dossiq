@@ -9,7 +9,7 @@
  * extension, a pause, or a closure added to the organisation calendar. The
  * absence of a record is what turns it into a dispute.
  *
- * @spec openspec/changes/terms-on-the-engine-calendar/specs/termijnbewaking-schemas/spec.md
+ * @spec openspec/specs/termijnbewaking-schemas/spec.md
  */
 
 import { describe, expect, it } from 'vitest'

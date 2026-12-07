@@ -6,7 +6,7 @@
  * lacked: the document's Direction and Keywords as row columns, both starting
  * hidden in the Columns chooser, and a Keywords facet.
  *
- * @spec openspec/changes/documents-on-the-case/specs/document-zaakdossier/spec.md
+ * @spec openspec/specs/document-zaakdossier/spec.md
  */
 
 import fs from 'fs'

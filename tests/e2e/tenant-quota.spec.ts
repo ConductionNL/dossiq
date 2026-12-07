@@ -241,7 +241,7 @@ test.describe('A tenant quota is enforced and its billing is run', () => {
 		await admin?.dispose()
 	})
 
-	// @e2e openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas/spec.md#scenario-the-quota-card-shows-this-months-cases-on-its-own-row
+	// @e2e openspec/specs/tenant-quotas/spec.md#scenario-the-quota-card-shows-this-months-cases-on-its-own-row
 	test('the quota card shows this month\'s cases on their own row', async ({ page }) => {
 		trackDossiqErrors(page)
 		await page.goto(`/apps/${REGISTER}/settings/organisations/${organisation}`, PAGE_LOAD)
@@ -255,7 +255,7 @@ test.describe('A tenant quota is enforced and its billing is run', () => {
 		await expect(meter).toHaveAttribute('aria-valuemax', '100')
 	})
 
-	// @e2e openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas/spec.md#scenario-the-501st-case-is-refused
+	// @e2e openspec/specs/tenant-quotas/spec.md#scenario-the-501st-case-is-refused
 	test('the 501st case of the month is refused, naming the limit', async () => {
 		await setCaseQuota(500, 499)
 
@@ -270,7 +270,7 @@ test.describe('A tenant quota is enforced and its billing is run', () => {
 		expect(Number((await quota.json())?.currentUsage), 'the refused case is not counted').toBe(500)
 	})
 
-	// @e2e openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas/spec.md#scenario-running-billing-twice-makes-one-invoice
+	// @e2e openspec/specs/tenant-quotas/spec.md#scenario-running-billing-twice-makes-one-invoice
 	test('the tenant page offers Invoice last month under More', async ({ page }) => {
 		trackDossiqErrors(page)
 		await page.goto(`/apps/${REGISTER}/settings/organisations/${organisation}`, PAGE_LOAD)
@@ -279,7 +279,7 @@ test.describe('A tenant quota is enforced and its billing is run', () => {
 		await expect(page.getByTestId('cn-action-tenant-billing-run')).toContainText(/(Invoice last month|Vorige maand factureren)/)
 	})
 
-	// @e2e openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas/spec.md#scenario-running-billing-twice-makes-one-invoice
+	// @e2e openspec/specs/tenant-quotas/spec.md#scenario-running-billing-twice-makes-one-invoice
 	test('running last month\'s billing twice hands one invoice to the finance app', async () => {
 		test.skip(!shillinq, 'Shillinq is not enabled on this instance; there is no finance app to hand an invoice to.')
 

@@ -20,7 +20,7 @@
  * what ADR-080 D2/D3 forbids and hydra gate-62 names; it also cost a full
  * request cycle per object and needed a stored service account with a real app
  * password. See
- * `openspec/changes/woo-publication-in-process-object-writes/proposal.md`,
+ * `openspec/changes/archive/2026-09-09-woo-publication-in-process-object-writes/proposal.md`,
  * including the two things measured while writing it:
  *
  *   - `ObjectServiceInterface::updateObject()` is documented as a partial
