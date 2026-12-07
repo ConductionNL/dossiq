@@ -14776,6 +14776,8 @@
         "{weeks} weeks": "{weeks} weeks",
         "{who} changed them afterwards, on {date}.": "{who} changed them afterwards, on {date}.",
         "{who} set these rights.": "{who} set these rights.",
-        "{years} years": "{years} years"
+        "{years} years": "{years} years",
+        "Done: {action}": "Done: {action}",
+        "This could not be done. Try again later.": "This could not be done. Try again later."
     }
 }

@@ -10542,6 +10542,120 @@
                 }
             }
         },
+        "/cases/{caseId}/findings/{findingId}/approve": {
+            "post": {
+                "operationId": "case-finding-follow-up-approve",
+                "summary": "Approve a finding",
+                "description": "Approve a finding whose case type asks for approval (`caseType.findingApproval.genericRole`): only a person who holds that generic role on the case approves, once. Stores who approved and when on the finding. A case the user may not read, or a person without the role, answers 403; a case type that asks for no approval, or a finding approved already, answers 400. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "case-finding"
+                ],
+                "parameters": [
+                    {
+                        "name": "caseId",
+                        "in": "path",
+                        "required": true,
+                        "description": "The case UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "findingId",
+                        "in": "path",
+                        "required": true,
+                        "description": "The finding UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The finding was approved.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
+        "/cases/{caseId}/findings/{findingId}/letter": {
+            "post": {
+                "operationId": "case-finding-follow-up-letter",
+                "summary": "Write the letter that answers a finding",
+                "description": "Render the letter the case type declares for its verdict (`caseType.findingLetter`: a Filinq template by slug and namespace, the block it reads and the case fields that fill it), with the finding's verdict, label and motivation, today's date and the approver as signatory, and file it on the case as an outgoing letter. The finding stores the letter and when it was made. A case the user may not change answers 403; a case type that declares no letter, a verdict still waiting for approval, a letter made already, or a letter Filinq could not make answers 400. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "case-finding"
+                ],
+                "parameters": [
+                    {
+                        "name": "caseId",
+                        "in": "path",
+                        "required": true,
+                        "description": "The case UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "findingId",
+                        "in": "path",
+                        "required": true,
+                        "description": "The finding UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "The letter was made and filed on the case.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
         "/cases/{caseId}/settlements": {
             "get": {
                 "operationId": "settlement-for-case",

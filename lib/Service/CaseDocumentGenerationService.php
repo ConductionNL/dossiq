@@ -165,6 +165,46 @@ class CaseDocumentGenerationService implements CaseDocumentGenerationServiceInte
 	}//end generateFromFilinq()
 
 	/**
+	 * Render a Filinq template, named by its slug in a namespace, over data
+	 * the caller builds, and file the result in the case dossier as an
+	 * outgoing letter.
+	 *
+	 * A letter that answers one record of the case (a finding, say) reads
+	 * that record and the case together, which the case alone does not hold;
+	 * the caller passes that render context.
+	 *
+	 * @param string               $caseId    The case UUID.
+	 * @param array<string, string> $template The template: `slug` and `namespace`.
+	 * @param array<string, mixed> $data      The render context.
+	 *
+	 * @return ActionResult Succeeded with the new informatieobject id, or a
+	 *                      named failure having created nothing.
+	 *
+	 * @spec openspec/changes/complaint-reply-letter/specs/complaint-reply-letter/spec.md
+	 */
+	#[\Override]
+	public function generateFromFilinqSlug(string $caseId, array $template, array $data): ActionResult {
+		$slug      = trim((string)($template['slug'] ?? ''));
+		$namespace = trim((string)($template['namespace'] ?? ''));
+		if ($slug === '') {
+			return new ActionResult(succeeded: false, error: 'template_not_found');
+		}
+
+		$case = $this->cases->loadCase(caseId: $caseId);
+		if ($case === null) {
+			return new ActionResult(succeeded: false, error: 'case_not_found');
+		}
+
+		$run = new GeneratedDocumentRun(caseId: $caseId, case: $case);
+		$run->templateId         = self::FILINQ_TEMPLATE . $namespace . '/' . $slug;
+		$run->filinqTemplateSlug = ['slug' => $slug, 'namespace' => $namespace];
+		$run->renderData         = $data;
+		$run->documentType       = PaperLetter::DOCUMENT_TYPE;
+
+		return $this->requestAndFile(run: $run);
+	}//end generateFromFilinqSlug()
+
+	/**
 	 * Why a template cannot be generated from, or null when it can.
 	 *
 	 * @param array<string, mixed>|null $template The library template, or null when unknown.
@@ -308,11 +348,18 @@ class CaseDocumentGenerationService implements CaseDocumentGenerationServiceInte
 			$template = ['templateId' => $run->filinqTemplateId];
 		}
 
+		if ($run->filinqTemplateSlug !== []) {
+			$template = [
+				'templateSlug' => $run->filinqTemplateSlug['slug'],
+				'templateNamespace' => $run->filinqTemplateSlug['namespace'],
+			];
+		}
+
 		return new DocumentGenerationRequestedEvent(
 			request: $template + [
 				'format' => 'pdf',
 				'storeFile' => true,
-				'data' => $run->case,
+				'data' => ($run->renderData ?? $run->case),
 				'object' => [
 					'register' => $this->settingsService->getConfigValue(key: 'register'),
 					'schema' => $this->settingsService->getConfigValue(key: 'case_schema'),

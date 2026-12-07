@@ -165,6 +165,9 @@ $extra = [
     // Record a finding on a case: a verdict its case type declares and the motivation (case-type-declares-its-header-actions 2, record-finding).
     ['name' => 'caseFinding#index', 'url' => '/api/cases/{caseId}/findings', 'verb' => 'GET'],
     ['name' => 'caseFinding#create', 'url' => '/api/cases/{caseId}/findings', 'verb' => 'POST'],
+    // What follows a finding when its case type declares it: approval by the named role, then the letter (complaint-reply-letter).
+    ['name' => 'caseFindingFollowUp#approve', 'url' => '/api/cases/{caseId}/findings/{findingId}/approve', 'verb' => 'POST'],
+    ['name' => 'caseFindingFollowUp#letter', 'url' => '/api/cases/{caseId}/findings/{findingId}/letter', 'verb' => 'POST'],
     // The settlements of a case, reached through its applications and their executions (overview-cards-per-case-type).
     ['name' => 'settlement#forCase', 'url' => '/api/cases/{caseId}/settlements', 'verb' => 'GET'],
     // The executions of a case's grants with what the grant header actions need (grant-cases-from-application-to-settlement 1.2).

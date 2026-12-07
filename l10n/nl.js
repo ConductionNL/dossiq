@@ -14492,7 +14492,9 @@ OC.L10N.register(
         "{weeks} weeks": "{weeks} weken",
         "{who} changed them afterwards, on {date}.": "{who} heeft ze daarna gewijzigd, op {date}.",
         "{who} set these rights.": "{who} heeft deze rechten ingesteld.",
-        "{years} years": "{years} jaar"
+        "{years} years": "{years} jaar",
+        "Done: {action}": "Klaar: {action}",
+        "This could not be done. Try again later.": "Dit is niet gelukt. Probeer het later opnieuw."
     },
     "nplurals=2; plural=(n != 1);"
 )
