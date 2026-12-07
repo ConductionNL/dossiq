@@ -217,4 +217,60 @@ class DecidiqMandatesTest extends TestCase {
 		self::assertSame([['subject' => 'case-1', 'actor' => 'pieter']], $mandates->usesOf(caseId: 'case-1'));
 	}//end testAUseIsRecordedThroughDecidiq()
 
+	/**
+	 * A fake DelegatedAuthorityCheck answering with the given answer, or throwing on null.
+	 *
+	 * @param mixed                   $answer The answer.
+	 * @param array<int, mixed>       $asked  Filled with each question's arguments.
+	 *
+	 * @return object
+	 */
+	private function checker(mixed $answer, array &$asked): object {
+		return new class ($answer, $asked) {
+			public function __construct(private mixed $answer, private array &$asked) {
+			}
+
+			public function check(string $actor, string $act, ?float $amount=null): mixed {
+				$this->asked[] = [$actor, $act, $amount];
+				if ($this->answer === null) {
+					throw new RuntimeException('decidiq down');
+				}
+
+				return $this->answer;
+			}
+		};
+	}//end checker()
+
+	/**
+	 * The check is asked in euro; only an explicit authorised true authorises.
+	 *
+	 * @return void
+	 */
+	public function testTheCheckIsAskedInEuroAndOnlyTrueAuthorises(): void {
+		$asked = [];
+		$yes = $this->mandates(['DelegatedAuthorityCheck' => $this->checker(['authorised' => true, 'allocation' => 'd-1'], $asked)]);
+		self::assertSame(['authorised' => true, 'allocation' => 'd-1', 'reason' => ''], $yes->check(actor: 'pieter', act: 'wmo-toekennen', amountCents: 1234));
+		self::assertSame([['pieter', 'wmo-toekennen', 12.34]], $asked);
+
+		$no = $this->mandates(['DelegatedAuthorityCheck' => $this->checker(['authorised' => 'yes', 'reason' => 'over-ceiling'], $asked)]);
+		self::assertSame(['authorised' => false, 'allocation' => '', 'reason' => 'over-ceiling'], $no->check(actor: 'pieter', act: 'wmo-toekennen'));
+		self::assertNull($asked[1][2]);
+	}//end testTheCheckIsAskedInEuroAndOnlyTrueAuthorises()
+
+	/**
+	 * No decidiq, a throwing check, a non-array answer and an unreadable register give null.
+	 *
+	 * @return void
+	 */
+	public function testAnUncertainCheckFailsClosed(): void {
+		$asked = [];
+		self::assertNull($this->mandates([])->check(actor: 'pieter', act: 'a'));
+		self::assertNull($this->mandates(['DelegatedAuthorityCheck' => $this->checker(null, $asked)])->check(actor: 'pieter', act: 'a'));
+		self::assertNull($this->mandates(['DelegatedAuthorityCheck' => $this->checker('ok', $asked)])->check(actor: 'pieter', act: 'a'));
+		self::assertNull(
+			$this->mandates(['DelegatedAuthorityCheck' => $this->checker(['authorised' => false, 'reason' => 'register-unreadable'], $asked)])
+				->check(actor: 'pieter', act: 'a')
+		);
+	}//end testAnUncertainCheckFailsClosed()
+
 }//end class

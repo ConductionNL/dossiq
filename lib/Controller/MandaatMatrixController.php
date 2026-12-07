@@ -39,6 +39,7 @@ use OCA\Dossiq\Kernel\Contracts\MandaatEscalatieServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\MandaatGebruikServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\MandaatImportServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
+use OCA\Dossiq\Service\Mandate\HeldMandates;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -87,6 +88,7 @@ class MandaatMatrixController extends Controller {
 	 * @param MandaatImportServiceInterface $import Import service.
 	 * @param SettingsServiceInterface $settings Settings (OpenRegister access).
 	 * @param LoggerInterface $logger Logger.
+	 * @param HeldMandates|null $held Lists the mandates an account holds in decidiq.
 	 */
 	public function __construct(
 		string $appName,
@@ -98,6 +100,7 @@ class MandaatMatrixController extends Controller {
 		private readonly MandaatImportServiceInterface $import,
 		private readonly SettingsServiceInterface $settings,
 		private readonly LoggerInterface $logger,
+		private readonly ?HeldMandates $held = null,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 	}//end __construct()
@@ -438,7 +441,8 @@ class MandaatMatrixController extends Controller {
 	}//end auditTrail()
 
 	/**
-	 * Applicable mandates for the case, filtered to the current user's roles.
+	 * The mandates the current user holds in decidiq, narrowed to the case's act
+	 * when a `decisionType` is named ({@see HeldMandates::forCase()}).
 	 *
 	 * @param string $caseId Case id.
 	 *
@@ -447,6 +451,7 @@ class MandaatMatrixController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-mandaat-matrix-08-user-ui/tasks.md
+	 * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#1-ask-decidiq
 	 */
 	public function applicable(string $caseId): JSONResponse {
 		$denied = $this->ensureAuthenticated();
@@ -455,10 +460,17 @@ class MandaatMatrixController extends Controller {
 		}
 
 		$userId = $this->currentUserId();
-		$caseType = (string)$this->request->getParam('caseType', '');
 		$decisionType = (string)$this->request->getParam('decisionType', '');
 		try {
-			$rows = $this->check->getApplicableForUser($userId, $caseType, $decisionType);
+			if ($this->held === null) {
+				throw new RefusedException(
+					rule: 'mandate-register-unreadable',
+					sentence: 'The mandate register could not be asked, so your mandates cannot be listed right now.',
+					status: RefusedException::STATUS_INDETERMINATE,
+				);
+			}
+
+			$rows = $this->held->forCase(userId: $userId, caseId: $caseId, decisionType: $decisionType);
 		} catch (RefusedException $e) {
 			return $this->refused(op: 'applicable', e: $e);
 		} catch (Throwable $e) {
