@@ -3,7 +3,7 @@
 	"$id": "https://raw.githubusercontent.com/ConductionNL/nextcloud-vue/main/src/schemas/app-manifest-v2.schema.json",
 	"title": "Conduction App Manifest v2",
 	"description": "v2 schema for the JSON-driven page and navigation manifest consumed by @conduction/nextcloud-vue. Introduces a uniform widgets[] array on every page type with a per-slot grid coordinate system, a typed actions[] discriminator, and the required $schema field for version detection. v1 manifests continue to validate against app-manifest.schema.json (unchanged).",
-	"version": "2.240.0",
+	"version": "2.241.0",
 	"type": "object",
 	"required": ["$schema", "version"],
 	"allOf": [
@@ -1684,6 +1684,11 @@
 					"type": "string",
 					"minLength": 1,
 					"description": "Dot-path to the value on the record."
+				},
+				"fallbackField": {
+					"type": "string",
+					"minLength": 1,
+					"description": "With `field`: the dot-path read while `field` is empty, through the same `labels`, `colorMap` and `values` (an organisation shows its legal form, a resident its type)."
 				},
 				"values": {
 					"type": "array",
@@ -4039,6 +4044,7 @@
 				"$ref": "#/$defs/actionFields",
 				"properties": {
 					"children": { "items": { "$ref": "#/$defs/headerAction" } },
+					"placement": { "type": "string", "enum": ["menu"], "description": "Dashboard pages: `menu` makes this action an item of the page's Actions menu at every width instead of a header button (board PqMyWork: New ticket and New contact under Acties). A link (`href`) takes `placement` too." },
 					"tabs": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "As a `primaryActionByStage` entry: the body tabs beside which its header button shows (2.155.0)." },
 					"notTabs": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "As a `primaryActionByStage` entry: the body tabs beside which its header button stands aside; it stays in the Actions menu (2.155.0)." },
 					"labelFrom": { "type": "string", "minLength": 1, "description": "On a detail page: a path in the record's context (`@context.caseType.sessions.0.actionLabel`, `@object.kind`) whose value, a string or a language map read in the user's language, the action shows as its label; `label` stays the fallback when the path answers nothing (header-action-label-from)." }
@@ -4068,7 +4074,7 @@
 				"visibleWhen": { "$ref": "#/$defs/visibleWhen", "description": "An optional predicate gating whether the link renders, as on any action." },
 				"children": { "type": "array", "description": "Sub-actions in the link's own chevron dropdown, as on any action.", "items": { "$ref": "#/$defs/headerAction" } },
 				"childrenLabel": { "type": "string", "description": "Name of the sub-action chevron, as on any action." },
-				"placement": { "type": "string", "enum": ["description"], "description": "Dashboard pages: `description` ends the page's description line with this link instead of putting it among the header actions (supervision-plan-board-gaps, board DqSupervisionPlan \"Categorieën en capaciteit instellen\")." }
+				"placement": { "type": "string", "enum": ["description", "menu"], "description": "Dashboard pages: `description` ends the page's description line with this link instead of putting it among the header actions (supervision-plan-board-gaps, board DqSupervisionPlan \"Categorieën en capaciteit instellen\"). `menu` makes it an item of the page's Actions menu at every width instead of a header button (board PqMyWork: New ticket and New contact under Acties)." }
 			}
 		},
 		"fieldValidation": {
@@ -6217,6 +6223,12 @@
 							"type": "boolean",
 							"default": false,
 							"description": "type='dashboard': an \"Arrange page\" header button that opens a side panel where the user shows, hides and reorders the page's sections, with \"Back to default\" and \"Save layout\" (dashboard-layout-panel, 2.189.0). Stored per user in the app's preferences, as `userLayout`, which this turns on. Maps to CnDashboardPage `layoutPanel`."
+						},
+						"layoutPanelPlacement": {
+							"type": "string",
+							"enum": ["header", "menu"],
+							"default": "header",
+							"description": "type='dashboard': where Arrange page sits, a header button (`header`) or an item of the page's Actions menu at every width (`menu`, board PqMyWork). Maps to CnDashboardPage `layoutPanelPlacement`."
 						},
 						"notificationsBadge": {
 							"oneOf": [

@@ -5023,6 +5023,7 @@ OC.L10N.register(
         "Inherited from": "Geerfd van",
         "Inherited from {caseType}": "Geërfd van {caseType}",
         "Inherits from": "Erft van",
+        "inherits from {parentCaseType|caseTypeName} (parent type)": "erft van {parentCaseType|caseTypeName} (moedertype)",
         "Inhoud": "Inhoud",
         "Initial": "Paraaf zetten",
         "Initial status": "Beginstatus",
