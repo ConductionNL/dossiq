@@ -186,12 +186,7 @@ class CaseMergeService implements CaseMergeServiceInterface {
 	 * @return string
 	 */
 	private function mergedInto(string $current): string {
-		$case = $this->store->readCase(caseId: $current);
-		if ($case === null) {
-			return '';
-		}
-
-		$next = $this->store->referencedId(value: ($case['mergedInto'] ?? null));
+		$next = $this->store->mergedIntoOf(caseId: $current);
 		if ($next === '' || $next === $current) {
 			return '';
 		}
