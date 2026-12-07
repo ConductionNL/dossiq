@@ -119,6 +119,58 @@ class RecordImportStoreBehaviourTest extends TestCase {
 	}//end testUnreadableSourcesAreNullAndLogged()
 
 	/**
+	 * A field declaring a lookup carries the referenced object's field in place of its reference.
+	 *
+	 * @spec openspec/changes/complaint-patterns-read-complaint-cases/tasks.md#task-2.1
+	 *
+	 * @return void
+	 */
+	public function testADeclaredLookupReplacesTheReferenceByTheNamedField(): void {
+		$register = new InMemoryRegister();
+		$register->seed(schema: 'complaintCategory', uuid: 'cat-1', row: ['name' => 'Bejegening']);
+		$register->seed(schema: 'complaint', uuid: 'c-1', row: ['category' => 'cat-1', 'subject' => 'A']);
+		$register->seed(schema: 'complaint', uuid: 'c-2', row: ['category' => 'cat-gone', 'subject' => 'B']);
+		$register->seed(schema: 'complaint', uuid: 'c-3', row: ['subject' => 'C']);
+
+		$import = [
+			'sourceRegister' => 'dossiq',
+			'sourceSchema' => 'complaint',
+			'fields' => [
+				['to' => 'properties', 'from' => 'category', 'lookup' => ['schema' => 'complaintCategory', 'field' => 'name'], 'property' => ['name' => 'klachtCategorie']],
+				['to' => 'title', 'from' => 'subject'],
+			],
+		];
+
+		$records = $this->store()->sources(objectService: $register, import: $import);
+
+		self::assertSame('Bejegening', $records[0]['category']);
+		self::assertNull($records[1]['category'], 'a reference to nothing leaves no value, not a bare uuid');
+		self::assertArrayNotHasKey('category', $records[2]);
+		self::assertSame('A', $records[0]['subject']);
+	}//end testADeclaredLookupReplacesTheReferenceByTheNamedField()
+
+	/**
+	 * An unreadable lookup schema makes the sources unreadable, so nothing is moved half-resolved.
+	 *
+	 * @spec openspec/changes/complaint-patterns-read-complaint-cases/tasks.md#task-2.1
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableLookupMakesTheSourcesUnreadable(): void {
+		$register = new InMemoryRegister();
+		$register->seed(schema: 'complaint', uuid: 'c-1', row: ['category' => 'cat-1']);
+		$register->missingSchemas = ['complaintCategory'];
+
+		$import = [
+			'key' => 'klachten',
+			'sourceSchema' => 'complaint',
+			'fields' => [['to' => 'properties', 'from' => 'category', 'lookup' => ['schema' => 'complaintCategory']]],
+		];
+
+		self::assertNull($this->store()->sources(objectService: $register, import: $import));
+	}//end testAnUnreadableLookupMakesTheSourcesUnreadable()
+
+	/**
 	 * An announcer that is told about a written case and answers that the event went out.
 	 *
 	 * @return CaseCreationAnnouncer&MockObject

@@ -59,6 +59,16 @@ class RecordValuesTest extends TestCase {
 		$this->assertSame('Café', $values->answer($property, 'Café')['value']);
 		$this->assertSame('["a","b/c"]', $values->answer($property, ['a', 'b/c'])['value']);
 		$this->assertSame('null', $values->answer($property, null)['value']);
-		$this->assertSame(['propertyDefinition' => '', 'name' => '', 'value' => 'x'], $values->answer([], 'x'));
+		$this->assertSame(['name' => '', 'value' => 'x'], $values->answer([], 'x'));
 	}//end testAnAnswerKeepsScalarsAsTextAndEncodesTheRest()
+
+	/**
+	 * @spec openspec/changes/complaint-patterns-read-complaint-cases/tasks.md#task-2.1
+	 */
+	public function testAnAnswerWithoutADefinitionAnswersByNameAlone(): void {
+		$values = new RecordValues();
+
+		$this->assertSame(['name' => 'afdeling', 'value' => 'Burgerzaken'], $values->answer(['name' => 'afdeling'], 'Burgerzaken'));
+		$this->assertSame(['name' => 'afdeling', 'value' => 'Burgerzaken'], $values->answer(['definition' => ' ', 'name' => 'afdeling'], 'Burgerzaken'));
+	}//end testAnAnswerWithoutADefinitionAnswersByNameAlone()
 }//end class

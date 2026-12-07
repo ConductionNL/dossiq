@@ -7,7 +7,8 @@
 
 ## 2. Data that feeds the patterns
 
-- [ ] 2.1 The carry-over (`recordImports` `klachten`) writes the legacy `involvedDepartment` as the case property `afdeling` and the category's name as `klachtCategorie`. Needs property definitions on `klacht-behandeling` (or a confirmed live check that an answer without a definition validates) and a name lookup for the `complaintCategory` reference.
+- [x] 2.1 The carry-over (`recordImports` `klachten`) writes the legacy `involvedDepartment` as the case property `afdeling` and the category's name as `klachtCategorie`. Needs property definitions on `klacht-behandeling` (or a confirmed live check that an answer without a definition validates) and a name lookup for the `complaintCategory` reference.
+  > Done 7 Dec 2026 (help-dossiq-2): no property definitions are added; the answers are kept by name alone, as the Zuiddrecht set's board case already stores them (`RecordValues::answer` leaves `propertyDefinition` out when the field names none, since the case schema holds it as a uuid). A field may declare `lookup: {schema, field, register?}`: `RecordImportStore::sources()` resolves the reference to that object's field before mapping, each schema read once per run, an unreadable one leaving the run unread (spec delta case-record-import REQ-CRI-005). The `klachten` declaration now maps `involvedDepartment` to `afdeling` and `category` (name looked up) to `klachtCategorie`; klacht-behandeling 1.13.0. Complaints already carried over keep their cases as they are (the import skips stamped records). Tests: `RecordValuesTest`, `RecordImportStoreBehaviourTest`.
 - [ ] 2.2 The Zuiddrecht set seeds the quarter board DqProcessAnalysis draws (about 15 complaint cases in the last full quarter, about 8 in the one before, Wachttijd balie +150 %), each with `klachtCategorie`, `afdeling`, `intakeChannel` and, for the closed ones, `endDate` and a finding.
 
 ## 3. Verification
