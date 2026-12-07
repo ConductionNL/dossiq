@@ -52,6 +52,19 @@ async function mountTab() {
 }
 
 describe('VTH checklists as library rows', () => {
+	it('lists the active checklists first and the inactive ones last, each by name', async () => {
+		axios.get.mockResolvedValue({ data: [
+			{ id: 'x', name: 'Asbest', active: false, version: 1, items: [] },
+			{ id: 'y', name: 'Brandveiligheid', active: true, version: 3, items: [] },
+			{ id: 'z', name: 'Bouwtoezicht fase 2 - Ruwbouw', active: true, version: 1, items: [] },
+			{ id: 'w', name: 'Bouwtoezicht fase 1 - Fundering', active: true, version: 1, items: [] },
+		] })
+		const wrapper = mount(ChecklistTemplatesTab)
+		await flushPromises()
+		const names = wrapper.findAllComponents({ name: 'CnObjectRow' }).map((row) => row.props('object').name)
+		expect(names).toEqual(['Bouwtoezicht fase 1 - Fundering', 'Bouwtoezicht fase 2 - Ruwbouw', 'Brandveiligheid', 'Asbest'])
+	})
+
 	it('draws one row per checklist with its name, version and size, and its state as a pill', async () => {
 		const rows = (await mountTab()).findAllComponents({ name: 'CnObjectRow' })
 		expect(rows).toHaveLength(2)
