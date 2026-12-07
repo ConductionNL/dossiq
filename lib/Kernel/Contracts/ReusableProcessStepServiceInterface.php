@@ -36,6 +36,29 @@ namespace OCA\Dossiq\Kernel\Contracts;
 interface ReusableProcessStepServiceInterface {
 
 	/**
+	 * The reusable steps one case type uses.
+	 *
+	 * @param string $caseTypeId The case type's id.
+	 *
+	 * @return array<int, array<string, mixed>>|null The steps, or null when unreachable.
+	 *
+	 * @spec openspec/changes/starter-content-and-templates/specs/template-library/spec.md
+	 */
+	public function stepsOf(string $caseTypeId): ?array;
+
+	/**
+	 * The case types using each of several reusable steps, read in one pass.
+	 *
+	 * @param array<int, string> $stepIds The steps' ids.
+	 *
+	 * @return array<string, array<int, string>>|null The titles of the case
+	 *         types using each step, by step id, or null when unreachable.
+	 *
+	 * @spec openspec/changes/case-type-phases-tab-cards/specs/case-types/spec.md
+	 */
+	public function usersOfSteps(array $stepIds): ?array;
+
+	/**
 	 * Remove a reusable step, unless a case type still uses it.
 	 *
 	 * @param string $stepId The step's id.
