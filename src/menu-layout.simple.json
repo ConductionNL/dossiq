@@ -9746,10 +9746,11 @@
 						}
 					}
 				},
+				"_columnWidthsNote": "DqCases at 1440px (pixel pass 7 Dec 2026): the board's widths, with two shifts measured on live. Status is 145 so 'In behandeling' reads whole (at 133 the pill was cut to 'In behandeling' minus 24px) and Case handler is 161 so the header and 'Pieter Jansen' are not cut (4px short at 157). Case gives the 16px (248 -> 232): its title wraps anyway. Type keeps 172 so 'Omgevingsvergunning' does not break. The six still add up to the board's 992px.",
 				"columns": [
 					{
 						"key": "title",
-						"width": "248px",
+						"width": "232px",
 						"label": "Case",
 						"cellClass": "cn-cell--strong cn-cell--wrap",
 						"secondary": "{identifier} · {initiatorDisplayName}"
@@ -9763,7 +9764,7 @@
 					},
 					{
 						"key": "status",
-						"width": "133px",
+						"width": "145px",
 						"label": "Status",
 						"formatter": "statusTypeName",
 						"widget": "badge",
@@ -9777,7 +9778,7 @@
 					},
 					{
 						"key": "assignee",
-						"width": "157px",
+						"width": "161px",
 						"label": "Case handler",
 						"widget": "avatar",
 						"widgetProps": {
