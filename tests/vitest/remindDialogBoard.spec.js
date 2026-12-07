@@ -6,7 +6,7 @@
  * Herinneren against board DqCaseDialogs: what to remind about first, then the
  * date, then the colleague, who is optional and means you when left empty.
  *
- * @spec openspec/changes/case-reminder-as-task/specs/task-management/spec.md
+ * @spec openspec/specs/task-management/spec.md
  */
 
 import { mount } from '@vue/test-utils'

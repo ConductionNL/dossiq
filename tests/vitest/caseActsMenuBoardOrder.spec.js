@@ -4,7 +4,7 @@
  *
  * The lifecycle menu lists its acts in the order of board DqNextStep, each with its icon.
  *
- * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import { describe, expect, it } from 'vitest'

@@ -8,7 +8,7 @@
  * laten weten dat de zaak is afgehandeld", ticked), posts the choice as
  * `notifyRequester`, and says afterwards whether the requester was told.
  *
- * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import axios from '@nextcloud/axios'

@@ -44,7 +44,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/specs/lhs-decision-table/spec.md
- * @spec openspec/changes/decision-tables-live-in-openregister/specs/decision-tables/spec.md
+ * @spec openspec/specs/decision-tables/spec.md
  */
 
 declare(strict_types=1);
@@ -58,7 +58,7 @@ use Throwable;
 /**
  * Evaluates the projected LHS decision table in OpenRegister.
  *
- * @spec openspec/changes/decision-tables-live-in-openregister/specs/decision-tables/spec.md
+ * @spec openspec/specs/decision-tables/spec.md
  */
 class LhsDecisionTableLookup {
 
@@ -88,7 +88,7 @@ class LhsDecisionTableLookup {
 	 *
 	 * @return string The stored key, for example `dossiq.lhs-matrix-2`.
 	 *
-	 * @spec openspec/changes/decision-tables-live-in-openregister/specs/decision-tables/spec.md
+	 * @spec openspec/specs/decision-tables/spec.md
 	 */
 	public function referenceFor(string $matrixVersion): string {
 		$version = trim($matrixVersion);
@@ -114,7 +114,7 @@ class LhsDecisionTableLookup {
 	 *
 	 * @return string|null The intervention, or null to fall back.
 	 *
-	 * @spec openspec/changes/decision-tables-live-in-openregister/specs/decision-tables/spec.md
+	 * @spec openspec/specs/decision-tables/spec.md
 	 */
 	public function intervention(
 		string $matrixVersion,

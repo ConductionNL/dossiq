@@ -46,7 +46,7 @@ use OCA\Dossiq\Service\StepConfig\EscalationRuleValidator;
  * Pure-function validator for WorkflowStep.config.
  *
  * Implements the seven validation rules from
- * openspec/changes/process-step-configuration/design.md.
+ * openspec/changes/archive/2026-05-11-process-step-configuration/design.md.
  *
  * @category Service
  * @package  OCA\Dossiq\Service

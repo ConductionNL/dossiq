@@ -107,7 +107,7 @@ class DocumentCaseIds {
 	 *
 	 * @return list<string> The document ids.
 	 *
-	 * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-openregisters-own-api-applies-the-same-rule-to-the-record
+	 * @spec openspec/specs/document-access-exception/spec.md#requirement-openregisters-own-api-applies-the-same-rule-to-the-record
 	 */
 	public function documentIdsOf(string $caseId): array {
 		[$objectService, $register] = $this->requireRegister();

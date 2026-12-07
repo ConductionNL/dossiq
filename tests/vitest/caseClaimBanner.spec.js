@@ -12,7 +12,7 @@
  * banner, only while `@self.can` grants that action, so a reader who may not
  * claim the case sees nothing.
  *
- * @spec openspec/changes/claim-to-edit-banner/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 import fs from 'fs'
 import path from 'path'

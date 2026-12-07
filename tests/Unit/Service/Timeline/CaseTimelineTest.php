@@ -508,7 +508,7 @@ class CaseTimelineTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-30-portal-conversation-live-pass/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	public function testAPortalWriteWithoutAUserReadsTheCaseUnscoped(): void {
 		$this->objects->noUser = true;
@@ -528,7 +528,7 @@ class CaseTimelineTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-30-portal-conversation-live-pass/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	public function testASignedInWriteReadsTheCaseScoped(): void {
 		$this->timeline(userSession: $this->session(signedIn: true))->record(
@@ -972,7 +972,7 @@ class CaseTimelineTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/timeline-entries-default-internal/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	public function testPublicEntriesAsksForThePublicOnes(): void {
 		$this->reader->entries = [
@@ -1000,7 +1000,7 @@ class CaseTimelineTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/timeline-entries-default-internal/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	public function testAResidentWithoutANextcloudUserReadsThePublicEntries(): void {
 		$this->objects->noUser = true;
@@ -1023,7 +1023,7 @@ class CaseTimelineTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/timeline-entries-default-internal/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	public function testTheUnscopedReadStaysInsideThePublicReader(): void {
 		$this->objects->noUser = true;
@@ -1047,7 +1047,7 @@ class CaseTimelineTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/timeline-entries-default-internal/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	public function testThePublicProjectionDropsTheAuthorAndKeepsTheMoment(): void {
 		$this->reader->entries = [
@@ -1076,7 +1076,7 @@ class CaseTimelineTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/timeline-entries-default-internal/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	public function testAnEntityIsProjectedLikeARow(): void {
 		$this->reader->entries = [new FakeTimelineRow(['uuid' => 'e9', 'message' => 'Verzonden'])];
@@ -1097,7 +1097,7 @@ class CaseTimelineTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/timeline-entries-default-internal/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	public function testAnEstablishedAbsenceAnswersNothing(): void {
 		$this->assertSame([], $this->timeline()->publicEntries(caseId: ''));
@@ -1121,7 +1121,7 @@ class CaseTimelineTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/timeline-entries-default-internal/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	public function testAReadThatThrowsIsLoggedAndTravelsOn(): void {
 		$this->reader->throws = true;

@@ -20,7 +20,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/beschikking-chain-on-the-case/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/beschikking-generatie/spec.md
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use OCP\IUserSession;
 /**
  * The case page's chain of beschikkingen, refused to whoever may not read the case.
  *
- * @spec openspec/changes/beschikking-chain-on-the-case/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/beschikking-generatie/spec.md
  */
 class DecisionLetterChainReader {
 
@@ -65,7 +65,7 @@ class DecisionLetterChainReader {
 	 * @throws RefusedException 401 without a signed-in user, 403 when they may not read the case.
 	 * @throws \Throwable When the beschikkingen cannot be read; that is not a case without any.
 	 *
-	 * @spec openspec/changes/beschikking-chain-on-the-case/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/beschikking-generatie/spec.md
 	 */
 	public function forCase(string $caseId): array {
 		$reader = $this->session->getUser();

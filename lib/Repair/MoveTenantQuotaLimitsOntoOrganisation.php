@@ -24,7 +24,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas/spec.md#requirement-the-quota-card-and-the-refusal-read-the-same-limits-req-tq-enf-02
+ * @spec openspec/specs/tenant-quotas/spec.md#requirement-the-quota-card-and-the-refusal-read-the-same-limits-req-tq-enf-02
  */
 
 declare(strict_types=1);
@@ -49,7 +49,7 @@ use Override;
 /**
  * Rename storage rows to megabytes and move user limits onto the Organisation.
  *
- * @spec openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas/spec.md#requirement-the-quota-card-and-the-refusal-read-the-same-limits-req-tq-enf-02
+ * @spec openspec/specs/tenant-quotas/spec.md#requirement-the-quota-card-and-the-refusal-read-the-same-limits-req-tq-enf-02
  */
 class MoveTenantQuotaLimitsOntoOrganisation implements IRepairStep {
 
@@ -99,7 +99,7 @@ class MoveTenantQuotaLimitsOntoOrganisation implements IRepairStep {
 	 *
 	 * @return string The name.
 	 *
-	 * @spec openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas/spec.md#requirement-the-quota-card-and-the-refusal-read-the-same-limits-req-tq-enf-02
+	 * @spec openspec/specs/tenant-quotas/spec.md#requirement-the-quota-card-and-the-refusal-read-the-same-limits-req-tq-enf-02
 	 */
 	#[Override]
 	public function getName(): string {
@@ -113,7 +113,7 @@ class MoveTenantQuotaLimitsOntoOrganisation implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas/spec.md#requirement-the-quota-card-and-the-refusal-read-the-same-limits-req-tq-enf-02
+	 * @spec openspec/specs/tenant-quotas/spec.md#requirement-the-quota-card-and-the-refusal-read-the-same-limits-req-tq-enf-02
 	 */
 	#[Override]
 	public function run(IOutput $output): void {
@@ -156,7 +156,7 @@ class MoveTenantQuotaLimitsOntoOrganisation implements IRepairStep {
 	 *
 	 * @return array<string, mixed>|null The rewritten row.
 	 *
-	 * @spec openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas/spec.md#requirement-the-quota-card-and-the-refusal-read-the-same-limits-req-tq-enf-02
+	 * @spec openspec/specs/tenant-quotas/spec.md#requirement-the-quota-card-and-the-refusal-read-the-same-limits-req-tq-enf-02
 	 */
 	public function rewritten(array $row): ?array {
 		$type = (string)($row['quotaType'] ?? '');

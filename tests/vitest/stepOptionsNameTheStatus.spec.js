@@ -8,7 +8,7 @@
  * reads "To {status}"; a move an administrator gave a label of its own keeps
  * that label. Nothing here names a procedure: the status name is data.
  *
- * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import { describe, expect, it, vi } from 'vitest'

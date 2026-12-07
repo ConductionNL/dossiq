@@ -34,7 +34,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-08-burger-notifications/tasks.md
- * @spec openspec/changes/one-term-capability/tasks.md#5-term-notices-as-templates-d5
+ * @spec openspec/changes/archive/2026-12-07-one-term-capability/tasks.md#5-term-notices-as-templates-d5
  */
 
 declare(strict_types=1);
@@ -49,7 +49,7 @@ use OCA\Dossiq\Service\Term\TermLetter;
  * Writes every term notification from its notice templates.
  *
  * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-08-burger-notifications/tasks.md
- * @spec openspec/changes/one-term-capability/tasks.md#5-term-notices-as-templates-d5
+ * @spec openspec/changes/archive/2026-12-07-one-term-capability/tasks.md#5-term-notices-as-templates-d5
  */
 class TermLetters {
 

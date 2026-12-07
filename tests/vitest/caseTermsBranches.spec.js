@@ -5,9 +5,9 @@
  * Every branch of the case-terms sentences: the tone, the days-left count,
  * the pause sentence and the move lines.
  *
- * @spec openspec/changes/phase-terms-and-the-internal-target/specs/termijn-reporting/spec.md
- * @spec openspec/changes/pause-reason-with-chasing/specs/termijn-pause-extension/spec.md
- * @spec openspec/changes/terms-on-the-engine-calendar/specs/termijnbewaking-schemas/spec.md
+ * @spec openspec/specs/termijn-reporting/spec.md
+ * @spec openspec/specs/termijn-pause-extension/spec.md
+ * @spec openspec/specs/termijnbewaking-schemas/spec.md
  */
 
 import { describe, expect, it } from 'vitest'

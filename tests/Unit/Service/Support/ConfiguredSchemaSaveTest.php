@@ -46,7 +46,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @covers \OCA\Dossiq\Service\Money\AccrualNoticeService
  * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaWriter
  *
- * @spec openspec/changes/mandaat-matrix-04-decidesk-import/tasks.md
+ * @spec openspec/changes/archive/2026-06-13-mandaat-matrix-04-decidesk-import/tasks.md
  */
 final class ConfiguredSchemaSaveTest extends TestCase {
 	/**

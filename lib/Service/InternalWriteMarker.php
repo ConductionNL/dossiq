@@ -30,7 +30,7 @@ namespace OCA\Dossiq\Service;
  * another object is not marked by it. It is set only by code in this process,
  * never from request input.
  *
- * @spec openspec/changes/only-the-advice-transition-sets-the-outcome/specs/bezwaar-advisory-committee/spec.md#requirement-only-the-advice-transition-writes-an-advice-request-into-advice-issued-or-inadmissible
+ * @spec openspec/specs/bezwaar-advisory-committee/spec.md#requirement-only-the-advice-transition-writes-an-advice-request-into-advice-issued-or-inadmissible
  */
 class InternalWriteMarker {
 
@@ -48,7 +48,7 @@ class InternalWriteMarker {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/only-the-advice-transition-sets-the-outcome/specs/bezwaar-advisory-committee/spec.md#requirement-only-the-advice-transition-writes-an-advice-request-into-advice-issued-or-inadmissible
+	 * @spec openspec/specs/bezwaar-advisory-committee/spec.md#requirement-only-the-advice-transition-writes-an-advice-request-into-advice-issued-or-inadmissible
 	 */
 	public function isInternal(string $objectId): bool {
 		return ($this->depth[$objectId] ?? 0) > 0;
@@ -62,7 +62,7 @@ class InternalWriteMarker {
 	 *
 	 * @return mixed What the write returns.
 	 *
-	 * @spec openspec/changes/only-the-advice-transition-sets-the-outcome/specs/bezwaar-advisory-committee/spec.md#requirement-only-the-advice-transition-writes-an-advice-request-into-advice-issued-or-inadmissible
+	 * @spec openspec/specs/bezwaar-advisory-committee/spec.md#requirement-only-the-advice-transition-writes-an-advice-request-into-advice-issued-or-inadmissible
 	 */
 	public function runInternal(string $objectId, callable $write): mixed {
 		$this->depth[$objectId] = (($this->depth[$objectId] ?? 0) + 1);

@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-type-rights-enforced/specs/case-types/spec.md#requirement-the-overview-reads-decisions-from-the-mandate-register
+ * @spec openspec/specs/case-types/spec.md#requirement-the-overview-reads-decisions-from-the-mandate-register
  */
 
 declare(strict_types=1);

@@ -190,6 +190,7 @@ test.describe('handing a case over', () => {
 	/**
 	 * @spec openspec/specs/case-management/spec.md#requirement-the-receiving-team-can-refuse-a-handover-back-req-hand-02
 	 */
+	// @e2e case-management::an-unaccepted-handover-does-not-vanish
 	test('an unaccepted handover is listed as outstanding for the sending team', async ({
 		page,
 	}) => {

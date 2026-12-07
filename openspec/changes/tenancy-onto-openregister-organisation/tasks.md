@@ -503,6 +503,7 @@ and seen red; note the failure line in the PR body.
   and remove the ADR-004 entry of 6.11 (decision Q1, REQ-TOO-001).
   - **fails before**: `tests/Unit/Architecture/NoRetiredTenantStoreTest.php`
     `testNoClassUnderLibNamesTenantMigrationService`.
+  - Laptop demo host, 7 Dec 2026 (localhost-1; Ruben's 7 Dec decision: the laptop counts as the demo host; NC 34.0.0 + PostgreSQL 16, dossiq development 1ced3477, OpenRegister main 9b45fde8, zuiddrecht example set, 94 cases): recorded: the repair step reports `unmigrated = 0` (1 tenant, already present; refused 0, failed 0) and `occ dossiq:migrate-tenants --dry-run` reports total 1, skipped 1, unmigrated 0, satellite orphans 0. The deletion is handed back to a cloud lane.
 
 ### The schema, the resolver and the store
 

@@ -153,7 +153,8 @@ The system SHALL automatically start a 6-week bezwaar term (per Awb art. 6:7) on
 - **WHEN** the state transitions to `verzonden`
 - **THEN** `bezwaarTermijnEindDatum` SHALL be calculated as `2026-05-14` (6 weeks later)
 - **AND** `herinneringDatum` SHALL be set to `2026-05-07` (1 week before end)
-- **AND** a `BezwaarTrigger` object SHALL be created with `archiefTriggerActief: true` and `archiefDatum: 2026-05-15`
+- **AND** the decision's remedy term SHALL be bound and run on the case, its breach archiving the decision
+- **AND** no `bezwaarTrigger` object SHALL be created; that record and its own timer are retired
 
 #### Scenario: Received bezwaarschrift is linked to the decision
 
@@ -161,7 +162,7 @@ The system SHALL automatically start a 6-week bezwaar term (per Awb art. 6:7) on
 - **WHEN** the bezwaar-system processes the input
 - **THEN** the original beschikking's `bezwaarOntvangen` flag SHALL be set to `true`
 - **AND** the `bezwaarZaakId` SHALL be recorded
-- **AND** the archival trigger SHALL be disabled (to prevent archival while bezwaar is pending)
+- **AND** the remedy term SHALL be completed, so the decision is not archived while the bezwaar is pending
 
 ### Requirement: Archiefoverdracht met TMLO/MDTO-metadata (REQ-BES-007)
 
@@ -295,7 +296,7 @@ Beschikking templates in Docudesk SHALL be versioned with an effective date (`in
 
 ### Requirement: Data Model for Beschikking (REQ-BES-011)
 
-The Dossiq register SHALL define the `beschikking`, `stateMachineLog`, `bezwaarTrigger`, and
+The Dossiq register SHALL define the `beschikking`, `stateMachineLog` and
 `mandateArrangement` entities with all required properties, constraints, and relations per the
 data model in design.md.
 

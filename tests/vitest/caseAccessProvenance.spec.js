@@ -28,7 +28,7 @@
  *    configuration key is dropped on import in silence, so the schema block
  *    and `SchemaSlugMap::SCHEMA_ANNOTATION_KEYS` are asserted together.
  *
- * @spec openspec/changes/deelzaken-inherit-the-parent-grants/specs/deelzaak-support/spec.md
+ * @spec openspec/specs/deelzaak-support/spec.md
  */
 
 import fs from 'fs'

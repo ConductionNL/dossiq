@@ -677,7 +677,7 @@ class DecisionConcludedListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-nodes-to-their-owners/specs/flow-nodes-to-their-owners/spec.md
+	 * @spec openspec/specs/flow-nodes-to-their-owners/spec.md
 	 */
 	public function testAFlowDecisionOnADossiqCaseIsMaterialisedOnItsSubject(): void {
 		$objectService = $this->createMock(ConcludedObjectServiceStub::class);
@@ -713,7 +713,7 @@ class DecisionConcludedListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-nodes-to-their-owners/specs/flow-nodes-to-their-owners/spec.md
+	 * @spec openspec/specs/flow-nodes-to-their-owners/spec.md
 	 */
 	public function testAFlowDecisionOnAnotherAppsObjectIsIgnored(): void {
 		$materialiser = $this->createMock(BesluitMaterialisationService::class);

@@ -44,7 +44,7 @@ interface IntakeFormBindingsInterface {
 	 *
 	 * @throws RuntimeException When the case types cannot be read: a failed read is not "no forms".
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-publishing-a-case-type-must-re-check-the-forms-bound-to-it
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-publishing-a-case-type-must-re-check-the-forms-bound-to-it
 	 */
 	public function boundCaseTypes(): array;
 
@@ -59,7 +59,7 @@ interface IntakeFormBindingsInterface {
 	 *
 	 * @throws RuntimeException When the case type cannot be written, so OpenRegister reports the failure.
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-publishing-a-case-type-must-re-check-the-forms-bound-to-it
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-publishing-a-case-type-must-re-check-the-forms-bound-to-it
 	 */
 	public function unbind(string $caseTypeId): void;
 }//end interface

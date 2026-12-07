@@ -25,7 +25,7 @@
  * assertions here would be a second answer to a question the panel does not
  * own, and it would go on passing after the server's answer changed.
  *
- * @spec openspec/changes/the-social-domain-plan-and-its-grounds/specs/dossiq-sociaal-domein-jeugdwet/spec.md
+ * @spec openspec/specs/dossiq-sociaal-domein-jeugdwet/spec.md
  */
 
 import fs from 'fs'

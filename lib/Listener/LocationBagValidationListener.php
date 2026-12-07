@@ -16,7 +16,7 @@
  * `ObjectUpdatingEvent` (`StoppableEventInterface`) — the same generic
  * object-save event pipeline every dossiq schema save goes through (no
  * dedicated `LocationService` write path exists at HEAD — see
- * `openspec/changes/bag-location-save-validation/design.md` §2). Unlike the
+ * `openspec/changes/archive/2026-07-14-bag-location-save-validation/design.md` §2). Unlike the
  * post-persist `ObjectCreatedEvent`/`ObjectUpdatedEvent` pair
  * `ChecklistRunImmutabilityListener` uses, stopping propagation here
  * prevents the invalid row from ever reaching the database.

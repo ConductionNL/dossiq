@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/performance-hardening-audit-log-and-boot/specs/performance-hardening/spec.md
+ * @spec openspec/specs/performance-hardening/spec.md
  */
 
 declare(strict_types=1);

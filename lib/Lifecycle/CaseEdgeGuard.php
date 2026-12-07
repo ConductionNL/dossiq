@@ -167,7 +167,7 @@ class CaseEdgeGuard implements LifecycleTransitionGuardInterface, LifecycleInput
 	 *
 	 * @return GuardResult
 	 *
-	 * @spec openspec/changes/case-status-on-the-openregister-edges-lifecycle/specs/case-status-machinery/spec.md
+	 * @spec openspec/changes/archive/2026-12-07-case-status-on-the-openregister-edges-lifecycle/specs/case-status-machinery/spec.md
 	 */
 	#[Override]
 	public function checkTransition(LifecycleGuardContext $context): GuardResult {

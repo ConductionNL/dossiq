@@ -8,7 +8,7 @@
  * listing's `reviewGrounds`, so a verdict without a cited ground draws the
  * pill alone.
  *
- * @spec openspec/changes/verdict-row-cites-its-ground/specs/verdict-row-cites-its-ground/spec.md
+ * @spec openspec/specs/verdict-row-cites-its-ground/spec.md
  */
 
 import fs from 'fs'

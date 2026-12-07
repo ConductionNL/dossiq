@@ -64,7 +64,7 @@ class TemplateLibraryFillsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dialogs-answer-what-the-boards-draw/specs/generate-fills-per-template/spec.md#requirement-a-template-carries-notes-for-the-generate-dialog
+	 * @spec openspec/specs/generate-fills-per-template/spec.md#requirement-a-template-carries-notes-for-the-generate-dialog
 	 */
 	public function testTheWooDecisionTemplatesCarryTheirNotes(): void {
 		$service = new TemplateLibraryService(settingsService: $this->createMock(originalClassName: SettingsService::class), logger: new NullLogger());

@@ -6,7 +6,7 @@
  * (src/services/notificationPreferenceProps.js): the group, personal, forced
  * and refused values for one column and for several, from every kind of row.
  *
- * @spec openspec/changes/notification-settings-on-the-shared-screen/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import { describe, expect, it } from 'vitest'

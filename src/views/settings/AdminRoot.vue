@@ -1898,13 +1898,27 @@ export default {
 		},
 
 		/**
-		 * Remember which tab is open, for the title and the path.
+		 * Remember which tab is open, for the title and the path, and show the
+		 * new tab from its top. A link inside the page (the First run card's
+		 * items, Back) switches the tab while the reader is scrolled far down
+		 * the previous one; the new tab would open at that offset, mid-page,
+		 * with neither its tab strip nor its first card in view.
 		 *
 		 * @param {string} id The open tab's id.
 		 * @spec openspec/specs/admin-settings/spec.md
+		 * @spec openspec/specs/first-time-setup/spec.md
 		 */
 		onTabChange(id) {
 			this.activeTab = id
+			this.$nextTick(() => {
+				const shell = this.$el
+				if (typeof shell?.getBoundingClientRect !== 'function') {
+					return
+				}
+				if (shell.getBoundingClientRect().top < 0) {
+					shell.scrollIntoView({ block: 'start' })
+				}
+			})
 		},
 
 		/**

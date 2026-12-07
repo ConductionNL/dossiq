@@ -6,7 +6,7 @@
  * every row the access panel renders, granted and refused, from each read,
  * with and without the object's own permission set.
  *
- * @spec openspec/changes/case-grants-name-their-source/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import { describe, expect, it } from 'vitest'

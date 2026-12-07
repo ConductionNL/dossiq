@@ -37,7 +37,7 @@ use Psr\Log\NullLogger;
  *
  * @coversNothing
  *
- * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 class ShippedPackagesAreValidTest extends TestCase {
 

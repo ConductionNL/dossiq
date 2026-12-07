@@ -92,7 +92,6 @@ class BackgroundServiceAccountWiringTest extends TestCase {
 			'adviesAanvraag',
 			'aanvullingsverzoek',
 			'beschikking',
-			'bezwaarTrigger',
 			'caseBerichtenboxMessage',
 			'caseDocument',
 			'klantSentiment',

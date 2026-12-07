@@ -136,3 +136,4 @@ delta specs and validates strictly.
     must have run on every instance first. The first published release that carries step 4 on the beta channel is
     v0.4.77-beta.20261203125619 (3 Dec; the previous beta is v0.4.53, 15 Oct, before step 4), and the stable channel
     is still v0.4.0. Step 5 becomes due once a beta after v0.4.77 has shipped.
+  - Laptop demo host, 7 Dec 2026 (localhost-1; Ruben's 7 Dec decision: the laptop counts as the demo host; NC 34.0.0 + PostgreSQL 16, dossiq development 1ced3477, OpenRegister main 9b45fde8, zuiddrecht example set, 94 cases): the carry-over ran: `CarryInspectionRunsOntoTasks` 3 carried, 0 failed; `FoldInspectionChecklistTemplates` 0 left for a person; `RepointFieldInspectionTemplates` 3 already on a template, 0 left. The six inspection schemas and checklistResult hold 0 rows. The removal is handed back to a cloud lane.

@@ -34,7 +34,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-portal-filing-must-not-be-held-in-an-intermediate-object
+ * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-portal-filing-must-not-be-held-in-an-intermediate-object
  */
 
 declare(strict_types=1);
@@ -53,7 +53,7 @@ use Override;
 /**
  * Resolves a configured case type reference to its uuid.
  *
- * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-portal-filing-must-not-be-held-in-an-intermediate-object
+ * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-portal-filing-must-not-be-held-in-an-intermediate-object
  */
 class IntakeCaseTypes implements IntakeCaseTypesInterface {
 
@@ -118,7 +118,7 @@ class IntakeCaseTypes implements IntakeCaseTypesInterface {
 	 *
 	 * @return string The case type uuid, or the empty string when none answers.
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-portal-filing-must-not-be-held-in-an-intermediate-object
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-portal-filing-must-not-be-held-in-an-intermediate-object
 	 */
 	public function caseTypeFor(string $path): string {
 		$reference = ($this->configured()[$path] ?? '');
@@ -150,7 +150,7 @@ class IntakeCaseTypes implements IntakeCaseTypesInterface {
 	 *
 	 * @return array<string, string> Path key to case type uuid; a path whose case type is unknown is left out.
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-portal-filing-must-not-be-held-in-an-intermediate-object
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-portal-filing-must-not-be-held-in-an-intermediate-object
 	 */
 	#[Override]
 	public function caseTypes(): array {
@@ -257,7 +257,7 @@ class IntakeCaseTypes implements IntakeCaseTypesInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/intake-shipped-default-is-quiet/specs/case-intake-destination/spec.md
+	 * @spec openspec/specs/case-intake-destination/spec.md
 	 */
 	private function usesShippedDefault(): bool {
 		$raw = $this->rawSetting();

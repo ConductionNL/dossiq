@@ -133,7 +133,7 @@ class MyTeamControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/team-queue-includes-sub-teams/specs/my-team/spec.md#requirement-a-team-may-include-its-sub-teams-in-its-queue
+	 * @spec openspec/specs/my-team/spec.md#requirement-a-team-may-include-its-sub-teams-in-its-queue
 	 */
 	public function testATeamWithSubTeamsAnswersTheirGroups(): void {
 		$teams = $this->createMock(originalClassName: PrimaryTeamService::class);

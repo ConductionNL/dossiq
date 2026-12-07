@@ -432,7 +432,7 @@ class SubstitutionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/substituted-work-reaches-my-work/specs/handler-vervanging-waarneming/spec.md
+	 * @spec openspec/specs/handler-vervanging-waarneming/spec.md
 	 */
 	public function testLeaveOverridesTypedPeriod(): void {
 		$row = [
@@ -485,7 +485,7 @@ class SubstitutionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/substituted-work-reaches-my-work/specs/handler-vervanging-waarneming/spec.md
+	 * @spec openspec/specs/handler-vervanging-waarneming/spec.md
 	 */
 	public function testLeaveOutsideTheDayDoesNotExtend(): void {
 		$row = [
@@ -533,7 +533,7 @@ class SubstitutionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/substituted-work-reaches-my-work/specs/handler-vervanging-waarneming/spec.md
+	 * @spec openspec/specs/handler-vervanging-waarneming/spec.md
 	 */
 	public function testUnapprovedLeaveDoesNotExtend(): void {
 		$row = [
@@ -580,7 +580,7 @@ class SubstitutionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/substituted-work-reaches-my-work/specs/handler-vervanging-waarneming/spec.md
+	 * @spec openspec/specs/handler-vervanging-waarneming/spec.md
 	 */
 	public function testWithoutHumaniqTypedDatesRule(): void {
 		$row = [

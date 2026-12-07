@@ -31,7 +31,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/markers-and-assessments-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 declare(strict_types=1);
@@ -145,7 +145,7 @@ class CaseAttentionControllerContractTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/markers-and-assessments-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testStateRefusesAnAnonymousReader(): void {
 		$anonymous = $this->createMock(originalClassName: IUserSession::class);
@@ -164,7 +164,7 @@ class CaseAttentionControllerContractTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/markers-and-assessments-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testStateAnswersTheFlagAndItsHistory(): void {
 		$this->flags->expects($this->once())
@@ -186,7 +186,7 @@ class CaseAttentionControllerContractTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/markers-and-assessments-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testRaiseRefusesAnAnonymousCaller(): void {
 		$anonymous = $this->createMock(originalClassName: IUserSession::class);
@@ -207,7 +207,7 @@ class CaseAttentionControllerContractTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/markers-and-assessments-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testRaiseRefusesAUserWithoutMutationAccess(): void {
 		$this->guard->method('allowsHandle')->willReturn(false);
@@ -227,7 +227,7 @@ class CaseAttentionControllerContractTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/markers-and-assessments-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testClearIsGuardedTheSameWay(): void {
 		$this->guard->method('allowsHandle')->willReturn(false);
@@ -244,7 +244,7 @@ class CaseAttentionControllerContractTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/markers-and-assessments-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testRaiseStampsTheSignedInUser(): void {
 		$this->guard->method('allowsHandle')->willReturn(true);
@@ -263,7 +263,7 @@ class CaseAttentionControllerContractTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/markers-and-assessments-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testEachRefusalKeepsItsSlugAndItsStatus(): void {
 		$expected = [
@@ -296,7 +296,7 @@ class CaseAttentionControllerContractTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/markers-and-assessments-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testClearWithoutAReasonAnswersReasonRequired(): void {
 		$this->guard->method('allowsHandle')->willReturn(true);
@@ -314,7 +314,7 @@ class CaseAttentionControllerContractTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/markers-and-assessments-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnUnexpectedFailureIsNotDressedAsARefusal(): void {
 		$this->guard->method('allowsHandle')->willReturn(true);

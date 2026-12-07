@@ -157,7 +157,7 @@ class DocumentIntegrityVerifierTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-document-without-a-checksum-gets-one/specs/document-integrity-check/spec.md#requirement-a-document-without-a-stored-checksum-gets-one-on-its-first-check
+	 * @spec openspec/specs/document-integrity-check/spec.md#requirement-a-document-without-a-stored-checksum-gets-one-on-its-first-check
 	 */
 	public function testADocumentWithoutAHashGetsOneOnItsFirstCheck(): void {
 		$register = $this->register();

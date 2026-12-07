@@ -24,7 +24,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/one-term-capability/specs/termijn-binding/spec.md#requirement-every-clock-on-a-case-is-a-term-instance-req-term-one-01
+ * @spec openspec/changes/archive/2026-12-07-one-term-capability/specs/termijn-binding/spec.md#requirement-every-clock-on-a-case-is-a-term-instance-req-term-one-01
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ namespace OCA\Dossiq\Service\Term;
 /**
  * Reads and checks a term definition's case condition.
  *
- * @spec openspec/changes/one-term-capability/specs/termijn-binding/spec.md#requirement-every-clock-on-a-case-is-a-term-instance-req-term-one-01
+ * @spec openspec/changes/archive/2026-12-07-one-term-capability/specs/termijn-binding/spec.md#requirement-every-clock-on-a-case-is-a-term-instance-req-term-one-01
  */
 final class TermCaseCondition {
 	/**
@@ -44,7 +44,7 @@ final class TermCaseCondition {
 	 *
 	 * @return array<string, string> The condition, or [] when the definition declares none.
 	 *
-	 * @spec openspec/changes/one-term-capability/specs/termijn-binding/spec.md#requirement-every-clock-on-a-case-is-a-term-instance-req-term-one-01
+	 * @spec openspec/changes/archive/2026-12-07-one-term-capability/specs/termijn-binding/spec.md#requirement-every-clock-on-a-case-is-a-term-instance-req-term-one-01
 	 */
 	public function declaredOn(array $definition): array {
 		return $this->pairs(declared: ($definition['whenCase'] ?? null));
@@ -57,7 +57,7 @@ final class TermCaseCondition {
 	 *
 	 * @return array<string, string> The condition, or [] when none chose the definition.
 	 *
-	 * @spec openspec/changes/one-term-capability/specs/termijn-binding/spec.md#requirement-every-clock-on-a-case-is-a-term-instance-req-term-one-01
+	 * @spec openspec/changes/archive/2026-12-07-one-term-capability/specs/termijn-binding/spec.md#requirement-every-clock-on-a-case-is-a-term-instance-req-term-one-01
 	 */
 	public function recordedOn(array $instance): array {
 		$snapshot = ($instance['resolutionSnapshot'] ?? null);
@@ -78,7 +78,7 @@ final class TermCaseCondition {
 	 *
 	 * @return array<int, array<string, mixed>> The candidates that remain, in order.
 	 *
-	 * @spec openspec/changes/one-term-capability/specs/termijn-binding/spec.md#requirement-every-clock-on-a-case-is-a-term-instance-req-term-one-01
+	 * @spec openspec/changes/archive/2026-12-07-one-term-capability/specs/termijn-binding/spec.md#requirement-every-clock-on-a-case-is-a-term-instance-req-term-one-01
 	 */
 	public function holdingFor(array $candidates, array $context): array {
 		$values = $context;
@@ -101,7 +101,7 @@ final class TermCaseCondition {
 	 *
 	 * @return array<int, array<string, mixed>> Those with a non-empty `whenCase`, in order.
 	 *
-	 * @spec openspec/changes/one-term-capability/specs/termijn-binding/spec.md#requirement-every-clock-on-a-case-is-a-term-instance-req-term-one-01
+	 * @spec openspec/changes/archive/2026-12-07-one-term-capability/specs/termijn-binding/spec.md#requirement-every-clock-on-a-case-is-a-term-instance-req-term-one-01
 	 */
 	public function conditioned(array $candidates): array {
 		return array_values(

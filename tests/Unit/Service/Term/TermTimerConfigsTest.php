@@ -99,7 +99,7 @@ class TermTimerConfigsTest extends TestCase {
 	/**
 	 * A remedy timer only runs out: one silent breach rung, anchored the day after the decision went out.
 	 *
-	 * @spec openspec/changes/one-term-capability/specs/termijn-binding/spec.md#requirement-what-happens-when-a-remedy-term-expires-is-declared-req-term-one-02
+	 * @spec openspec/changes/archive/2026-12-07-one-term-capability/specs/termijn-binding/spec.md#requirement-what-happens-when-a-remedy-term-expires-is-declared-req-term-one-02
 	 *
 	 * @return void
 	 */

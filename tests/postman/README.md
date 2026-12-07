@@ -28,15 +28,14 @@ user; `99 teardown` revokes them. Basic auth with the login password costs a slo
 password hash per request, an app password does not, which keeps the requests
 inside the request budget (`tests/performance/budget.json`).
 
-Left out, and why (measured on a clean NC34 + PG16, 7 Dec 2026):
+Every API route is called. `GET /api/appointments/timeslots` answered 500 without a JCC/Qmatic backend until 7 Dec 2026; it now answers a JSON 503, which the collection asserts.
 
-| Route | Why |
-|---|---|
-| `GET /api/appointments/timeslots` | answers 500: `AppointmentService::getBackend()` throws a RuntimeException when no JCC/Qmatic backend is configured; it should answer a JSON 4xx/503. Add it once fixed. |
-| `GET /api/ai/audit/export` | CSV download, not JSON |
-| `GET /api/metrics` | Prometheus text, not JSON |
-| `GET /api/zgw/{api}/openapi.yaml` | YAML; the JSON index `/api/zgw/openapi` is covered |
-| `GET /api/cases/{id}/woo/delivered-sets/{setId}/items/{index}[/{side}]` | needs a real delivered Woo set; an unknown one answers an empty 404 |
+The folder `downloads and Woo set items` covers the routes that do not answer
+JSON: the AI audit CSV export and the Prometheus metrics (admin 200 with the
+expected columns or gauge, non-admin 403, anonymous refused), the ZGW OpenAPI YAML
+(public: the ZRC document anonymously, 404 for an unknown api), and a delivered
+Woo set's item and item file (403 for a made-up case, as admin and non-admin;
+anonymous refused).
 
 POST, PUT, PATCH and DELETE routes: see the next section.
 

@@ -364,7 +364,7 @@ $extra = [
         // ── BRK (Basisregistratie Kadaster) lookup (brk-woz-register-adapters) ──
         // Authoritative parcel/ownership-reference lookup, dormant by default
         // (integration.brk.mode) — see
-        // openspec/changes/brk-woz-register-adapters/design.md.
+        // openspec/changes/archive/2026-07-14-brk-woz-register-adapters/design.md.
     ['name' => 'brk#parcel', 'url' => '/api/external/brk/parcel', 'verb' => 'GET'],
     ['name' => 'brk#object', 'url' => '/api/external/brk/parcel/{id}', 'verb' => 'GET'],
 
@@ -372,7 +372,7 @@ $extra = [
         // Authoritative property-valuation lookup, dormant by default
         // (integration.woz.mode). Deliberately NOT bound to the public
         // WOZ-waardeloket, which has no programmatic API — see
-        // openspec/changes/brk-woz-register-adapters/design.md Decision 2.
+        // openspec/changes/archive/2026-07-14-brk-woz-register-adapters/design.md Decision 2.
     ['name' => 'woz#value', 'url' => '/api/external/woz/value', 'verb' => 'GET'],
     ['name' => 'woz#object', 'url' => '/api/external/woz/value/{wozobjectnummer}', 'verb' => 'GET'],
 
@@ -743,7 +743,7 @@ $extra = [
     ['name' => 'lhs#override',  'url' => '/api/lhs/override',  'verb' => 'POST'],
 
         // Advice from the decision table a case type names (REQ-LHS-CASE-01): ask on a case, then accept or deviate with a reason.
-        // @spec openspec/changes/enforcement-intervention-from-the-case/specs/enforcement-lhs/spec.md
+        // @spec openspec/specs/enforcement-lhs/spec.md
     ['name' => 'decisionAdvice#form',      'url' => '/api/decision-advice/case/{caseId}/form', 'verb' => 'GET'],
     ['name' => 'decisionAdvice#recommend', 'url' => '/api/decision-advice/recommend', 'verb' => 'POST'],
     ['name' => 'decisionAdvice#override',  'url' => '/api/decision-advice/override',  'verb' => 'POST'],

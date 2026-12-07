@@ -509,7 +509,7 @@ class WorkflowTemplateFlowMigratorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/workflow-definitions-to-flow/specs/workflow-definitions-to-flow/spec.md
+	 * @spec openspec/specs/workflow-definitions-to-flow/spec.md
 	 */
 	public function testStoredStatusUuidsProjectAsNames(): void {
 		$this->statusTypes = [
@@ -552,7 +552,7 @@ class WorkflowTemplateFlowMigratorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/workflow-definitions-to-flow/specs/workflow-definitions-to-flow/spec.md
+	 * @spec openspec/specs/workflow-definitions-to-flow/spec.md
 	 */
 	public function testASeedShapedTemplateStillProjectsItsNames(): void {
 		$this->statusTypes = [['id' => 'uuid-ontvangen', 'name' => 'Ontvangen']];
@@ -586,7 +586,7 @@ class WorkflowTemplateFlowMigratorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/workflow-definitions-to-flow/specs/workflow-definitions-to-flow/spec.md
+	 * @spec openspec/specs/workflow-definitions-to-flow/spec.md
 	 */
 	public function testAnEmptyStatusIndexPassesReferencesThrough(): void {
 		$this->statusTypes = [];
@@ -620,7 +620,7 @@ class WorkflowTemplateFlowMigratorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/workflow-definitions-to-flow/specs/workflow-definitions-to-flow/spec.md
+	 * @spec openspec/specs/workflow-definitions-to-flow/spec.md
 	 */
 	public function testAStatusTypeWithoutANameIsNotIndexed(): void {
 		$this->statusTypes = [
@@ -657,7 +657,7 @@ class WorkflowTemplateFlowMigratorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/workflow-definitions-to-flow/specs/workflow-definitions-to-flow/spec.md
+	 * @spec openspec/specs/workflow-definitions-to-flow/spec.md
 	 */
 	public function testAnUnconfiguredStatusSchemaStillProjects(): void {
 		$this->statusSchemaConfigured = false;
@@ -691,7 +691,7 @@ class WorkflowTemplateFlowMigratorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/workflow-definitions-to-flow/specs/workflow-definitions-to-flow/spec.md
+	 * @spec openspec/specs/workflow-definitions-to-flow/spec.md
 	 */
 	public function testAFailedStatusTypeReadStillProjects(): void {
 		$this->statusTypesThrow = true;

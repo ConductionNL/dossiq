@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/dso-omgevingsloket/tasks.md#T04
+ * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T04
  */
 
 declare(strict_types=1);
@@ -108,7 +108,7 @@ class VergunningaanvraagCreatedListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dso-omgevingsloket/tasks.md#T04
+	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T04
 	 */
 	public function testHandleIgnoresNonObjectCreatedEvents(): void {
 		$this->dsoCaseService->expects($this->never())->method('createZaakFromVergunningaanvraag');
@@ -125,7 +125,7 @@ class VergunningaanvraagCreatedListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dso-omgevingsloket/tasks.md#T04
+	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T04
 	 */
 	public function testHandleIgnoresNonMatchingSchema(): void {
 		// ObjectCreatedEvent::getObject() is type-hinted to return an
@@ -155,7 +155,7 @@ class VergunningaanvraagCreatedListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dso-omgevingsloket/tasks.md#T04
+	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T04
 	 */
 	public function testHandleCallsDsoCaseServiceOnMatch(): void {
 		$configuredSchemaId = 'vergunning-schema-123';

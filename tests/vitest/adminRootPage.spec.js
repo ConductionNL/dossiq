@@ -58,7 +58,9 @@ const t = (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (m, k) => (k in v
  * @return {object} The context.
  */
 function page() {
-	const ctx = { ...AdminRoot.data.call({}), t }
+	// onTabChange scrolls the new tab into view on the next tick (#8897);
+	// without a mounted element it does nothing, so the tick runs at once.
+	const ctx = { ...AdminRoot.data.call({}), t, $nextTick: (fn) => fn() }
 	// The VTH package is installed and declares its tab.
 	ctx.packageTabs = [{ id: 'vth', title: 'VTH', version: '1.4.0', lists: {} }]
 	for (const [name, def] of Object.entries(AdminRoot.computed)) {

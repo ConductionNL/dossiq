@@ -31,7 +31,7 @@ use PHPUnit\Framework\TestCase;
  * One case type, several agreed norms, and one declared order that decides
  * between them.
  *
- * @spec openspec/changes/term-configuration-beyond-the-case-type/specs/termijnbewaking-schemas/spec.md
+ * @spec openspec/specs/termijnbewaking-schemas/spec.md
  */
 class TermResolutionTest extends TestCase {
 	/**
@@ -418,7 +418,7 @@ class TermResolutionTest extends TestCase {
 	/**
 	 * Scenario: two definitions on one case type, the case's procedure type picks.
 	 *
-	 * @spec openspec/changes/one-term-capability/specs/termijn-binding/spec.md#requirement-every-clock-on-a-case-is-a-term-instance-req-term-one-01
+	 * @spec openspec/changes/archive/2026-12-07-one-term-capability/specs/termijn-binding/spec.md#requirement-every-clock-on-a-case-is-a-term-instance-req-term-one-01
 	 *
 	 * @return void
 	 */

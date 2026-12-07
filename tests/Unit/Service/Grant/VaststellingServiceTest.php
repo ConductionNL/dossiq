@@ -114,7 +114,7 @@ class VaststellingFakeObjectService {
  * @uses \OCA\Dossiq\Service\Grant\TerugvorderingService
  * @uses \OCA\Dossiq\Service\Grant\GrantSchemaLookup
  *
- * @spec openspec/changes/subsidieverlening-keten/tasks.md#TASK-SUB-20
+ * @spec openspec/changes/archive/2026-06-13-subsidieverlening-keten/tasks.md#TASK-SUB-20
  * @spec openspec/specs/subsidie-settlement-case-costs/spec.md#requirement-settling-a-grant-records-the-settled-amount-on-the-vaststelling-and-writes-nothing-to-the-linked-case-req-ssc-005
  */
 class VaststellingServiceTest extends TestCase {

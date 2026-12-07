@@ -33,7 +33,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/one-personal-queue/specs/add-work-queue/spec.md
+ * @spec openspec/specs/add-work-queue/spec.md
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ namespace OCA\Dossiq\Tests\Unit\Architecture;
 /**
  * Reads the mechanisms a tree ships, and what the queue sources declare.
  *
- * @spec openspec/changes/one-personal-queue/specs/add-work-queue/spec.md
+ * @spec openspec/specs/add-work-queue/spec.md
  */
 class QueueSourceScanner {
 	/**
@@ -53,7 +53,7 @@ class QueueSourceScanner {
 	 *
 	 * @return array<int, string> Mechanism ids, deduplicated and sorted.
 	 *
-	 * @spec openspec/changes/one-personal-queue/specs/add-work-queue/spec.md
+	 * @spec openspec/specs/add-work-queue/spec.md
 	 */
 	public static function notificationMechanisms(string $settingsRoot): array {
 		$found = [];
@@ -81,7 +81,7 @@ class QueueSourceScanner {
 	 *
 	 * @return array<int, string> Mechanism ids, sorted.
 	 *
-	 * @spec openspec/changes/one-personal-queue/specs/add-work-queue/spec.md
+	 * @spec openspec/specs/add-work-queue/spec.md
 	 */
 	public static function flowMechanisms(string $flowRoot): array {
 		$ids = [];
@@ -111,7 +111,7 @@ class QueueSourceScanner {
 	 *
 	 * @return array<int, string> The declared mechanism ids, sorted.
 	 *
-	 * @spec openspec/changes/one-personal-queue/specs/add-work-queue/spec.md
+	 * @spec openspec/specs/add-work-queue/spec.md
 	 */
 	public static function declaredMechanisms(array $sourceFiles): array {
 		$declared = [];
@@ -145,7 +145,7 @@ class QueueSourceScanner {
 	 *
 	 * @return array<int, string> One finding per unexplained mechanism.
 	 *
-	 * @spec openspec/changes/one-personal-queue/specs/add-work-queue/spec.md
+	 * @spec openspec/specs/add-work-queue/spec.md
 	 */
 	public static function offenders(array $inventory, array $declared, array $allowed): array {
 		$offenders = [];
@@ -171,7 +171,7 @@ class QueueSourceScanner {
 	 *
 	 * @return array<int, string> The paths.
 	 *
-	 * @spec openspec/changes/one-personal-queue/specs/add-work-queue/spec.md
+	 * @spec openspec/specs/add-work-queue/spec.md
 	 */
 	private static function jsonFiles(string $root): array {
 		$root = rtrim($root, '/');
@@ -196,7 +196,7 @@ class QueueSourceScanner {
 	 *
 	 * @return array<int, string> The keys.
 	 *
-	 * @spec openspec/changes/one-personal-queue/specs/add-work-queue/spec.md
+	 * @spec openspec/specs/add-work-queue/spec.md
 	 */
 	private static function notificationKeys(mixed $node): array {
 		if (is_array($node) === false) {

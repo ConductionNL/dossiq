@@ -7,7 +7,7 @@
  * formatters. "In de lijst" has no filter, as drawn: its funnel took the
  * width the field names need.
  *
- * @spec openspec/changes/case-type-fields-columns/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  * @spec openspec/specs/case-types/spec.md
  */
 

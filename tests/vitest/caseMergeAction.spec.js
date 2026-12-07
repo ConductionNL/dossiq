@@ -21,7 +21,7 @@
  *    that must equally have a route, or a merged case's link stays on the
  *    case nobody works on.
  *
- * @spec openspec/changes/case-merge/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import fs from 'fs'

@@ -350,7 +350,7 @@ class DocumentRelevance implements DocumentRelevanceInterface {
 	 *
 	 * @throws RefusedException When a review cannot be written.
 	 *
-	 * @spec openspec/changes/a-verdict-marks-its-document-in-scope/specs/document-review/spec.md#requirement-a-verdict-on-an-unmarked-document-marks-it-in-scope-req-wrt-006
+	 * @spec openspec/specs/document-review/spec.md#requirement-a-verdict-on-an-unmarked-document-marks-it-in-scope-req-wrt-006
 	 */
 	#[Override]
 	public function markInScopeWhereUnmarked(string $caseId, array $documentRefs, string $userId): int {

@@ -36,7 +36,7 @@ use Psr\Log\LoggerInterface;
 /**
  * @covers \OCA\Dossiq\Service\Grant\GrantService
  *
- * @spec openspec/changes/subsidieverlening-keten/tasks.md#TASK-SUB-04
+ * @spec openspec/changes/archive/2026-06-13-subsidieverlening-keten/tasks.md#TASK-SUB-04
  */
 class GrantServiceTest extends TestCase {
 

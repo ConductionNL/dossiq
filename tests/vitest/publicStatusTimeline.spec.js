@@ -24,7 +24,7 @@
  *    timeline at all, and that instance must show the status page, not a blank
  *    screen.
  *
- * @spec openspec/changes/timeline-entries-default-internal/specs/portal-contribution/spec.md
+ * @spec openspec/specs/portal-contribution/spec.md
  */
 
 import { flushPromises, mount } from '@vue/test-utils'

@@ -42,7 +42,7 @@ use RuntimeException;
  * caller, and looks identical to one that works right up until somebody selects
  * four hundred cases and finds nothing on offer.
  *
- * @spec openspec/changes/bulk-actions-report-progress/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 class BulkActionRegistrationListenerTest extends TestCase {
 
@@ -98,7 +98,7 @@ class BulkActionRegistrationListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bulk-actions-report-progress/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAllFiveCaseActionsAreRegistered(): void {
 		$event = new RecordingBulkActionRegistrationEvent();
@@ -131,7 +131,7 @@ class BulkActionRegistrationListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bulk-actions-report-progress/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testOneUnbuildableActionDoesNotTakeTheOthersWithIt(): void {
 		$logger = $this->createMock(originalClassName: LoggerInterface::class);
@@ -167,7 +167,7 @@ class BulkActionRegistrationListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bulk-actions-report-progress/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testTheCatalogueSaysWhichActsNeedAReasonAndWhichIsGuarded(): void {
 		$event = new RecordingBulkActionRegistrationEvent();

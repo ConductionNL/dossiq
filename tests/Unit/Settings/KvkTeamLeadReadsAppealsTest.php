@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/kvk-team-lead-reads-appeals/specs/example-set/spec.md
+ * @spec openspec/specs/example-set/spec.md
  */
 
 declare(strict_types=1);

@@ -6,7 +6,7 @@
  * verzoeker", "Geen geheimhouding" on the primary person only, and the indicator
  * as "Indicator: meerdere meldingen".
  *
- * @spec openspec/changes/case-roles-board-rows-r40/specs/case-roles-board-rows-r40/spec.md#requirement-the-roles-rows-read-as-the-board-draws-them
+ * @spec openspec/specs/case-roles-board-rows-r40/spec.md#requirement-the-roles-rows-read-as-the-board-draws-them
  */
 import fs from 'node:fs'
 import path from 'node:path'
