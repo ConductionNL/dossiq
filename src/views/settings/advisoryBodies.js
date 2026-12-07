@@ -7,7 +7,7 @@
  * Every body is an `advisoryBody` object in OpenRegister; nothing here keeps
  * its own copy.
  *
- * @spec openspec/changes/advisory-bodies-in-the-admin-settings/specs/admin-settings/spec.md#requirement-an-administrator-keeps-the-advisory-bodies-on-the-advanced-tab
+ * @spec openspec/changes/archive/2026-12-07-advisory-bodies-in-the-admin-settings/specs/admin-settings/spec.md#requirement-an-administrator-keeps-the-advisory-bodies-on-the-advanced-tab
  */
 
 /** How many bodies the card shows at once; a search brings the rest up. */
@@ -51,7 +51,7 @@ function rankOf(body, query) {
  * @param {Array<object>} bodies The bodies.
  * @param {string} search What the administrator typed.
  * @return {Array<object>} The bodies, reordered; none left out.
- * @spec openspec/changes/advisory-bodies-in-the-admin-settings/specs/admin-settings/spec.md#requirement-an-administrator-keeps-the-advisory-bodies-on-the-advanced-tab
+ * @spec openspec/changes/archive/2026-12-07-advisory-bodies-in-the-admin-settings/specs/admin-settings/spec.md#requirement-an-administrator-keeps-the-advisory-bodies-on-the-advanced-tab
  */
 export function orderAdvisoryBodies(bodies, search) {
 	const query = String(search ?? '').trim().toLowerCase()
@@ -83,7 +83,7 @@ export function specialisationMatches(bodies, search) {
  * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
  * @param {object} body The body.
  * @return {{id: string, name: string, kind: string, group: string, email: string, specialisations: string, active: boolean}} The row.
- * @spec openspec/changes/advisory-bodies-in-the-admin-settings/specs/admin-settings/spec.md#requirement-an-administrator-keeps-the-advisory-bodies-on-the-advanced-tab
+ * @spec openspec/changes/archive/2026-12-07-advisory-bodies-in-the-admin-settings/specs/admin-settings/spec.md#requirement-an-administrator-keeps-the-advisory-bodies-on-the-advanced-tab
  */
 export function advisoryBodyRow(t, body) {
 	const kinds = {
@@ -127,7 +127,7 @@ export function advisoryBodyForm(body) {
  * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
  * @param {object} form The form's values.
  * @return {string} The problem, or ''.
- * @spec openspec/changes/advisory-bodies-in-the-admin-settings/specs/admin-settings/spec.md#requirement-an-administrator-keeps-the-advisory-bodies-on-the-advanced-tab
+ * @spec openspec/changes/archive/2026-12-07-advisory-bodies-in-the-admin-settings/specs/admin-settings/spec.md#requirement-an-administrator-keeps-the-advisory-bodies-on-the-advanced-tab
  */
 export function advisoryBodyProblem(t, form) {
 	if (String(form?.name ?? '').trim() === '') {
@@ -148,7 +148,7 @@ export function advisoryBodyProblem(t, form) {
  *
  * @param {object} form The form's values.
  * @return {object} The `advisoryBody` fields.
- * @spec openspec/changes/advisory-bodies-in-the-admin-settings/specs/admin-settings/spec.md#requirement-an-administrator-keeps-the-advisory-bodies-on-the-advanced-tab
+ * @spec openspec/changes/archive/2026-12-07-advisory-bodies-in-the-admin-settings/specs/admin-settings/spec.md#requirement-an-administrator-keeps-the-advisory-bodies-on-the-advanced-tab
  */
 export function advisoryBodyPayload(form) {
 	const payload = {

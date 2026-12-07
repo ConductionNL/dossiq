@@ -8,7 +8,7 @@
   puts the matching bodies on top and leaves the rest to choose; Add and Edit
   open one form that saves the object itself.
 
-  @spec openspec/changes/advisory-bodies-in-the-admin-settings/specs/admin-settings/spec.md#requirement-an-administrator-keeps-the-advisory-bodies-on-the-advanced-tab
+  @spec openspec/changes/archive/2026-12-07-advisory-bodies-in-the-admin-settings/specs/admin-settings/spec.md#requirement-an-administrator-keeps-the-advisory-bodies-on-the-advanced-tab
 -->
 <template>
 	<div class="advisory-bodies" data-testid="advisory-bodies">
@@ -175,7 +175,7 @@ export default {
 		 * The rows the card shows: the first few in search order.
 		 *
 		 * @return {Array<object>} The rows, each with its body.
-		 * @spec openspec/changes/advisory-bodies-in-the-admin-settings/specs/admin-settings/spec.md#requirement-an-administrator-keeps-the-advisory-bodies-on-the-advanced-tab
+		 * @spec openspec/changes/archive/2026-12-07-advisory-bodies-in-the-admin-settings/specs/admin-settings/spec.md#requirement-an-administrator-keeps-the-advisory-bodies-on-the-advanced-tab
 		 */
 		shownRows() {
 			return orderAdvisoryBodies(this.bodies, this.search)
@@ -242,7 +242,7 @@ export default {
 		 * Read every advisory body, active or not.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/advisory-bodies-in-the-admin-settings/specs/admin-settings/spec.md#requirement-an-administrator-keeps-the-advisory-bodies-on-the-advanced-tab
+		 * @spec openspec/changes/archive/2026-12-07-advisory-bodies-in-the-admin-settings/specs/admin-settings/spec.md#requirement-an-administrator-keeps-the-advisory-bodies-on-the-advanced-tab
 		 */
 		async load() {
 			this.loading = true
@@ -285,7 +285,7 @@ export default {
 		 * Save the form as the body's object in OpenRegister, then read the list again.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/advisory-bodies-in-the-admin-settings/specs/admin-settings/spec.md#requirement-an-administrator-keeps-the-advisory-bodies-on-the-advanced-tab
+		 * @spec openspec/changes/archive/2026-12-07-advisory-bodies-in-the-admin-settings/specs/admin-settings/spec.md#requirement-an-administrator-keeps-the-advisory-bodies-on-the-advanced-tab
 		 */
 		async save() {
 			if (this.form === null || this.problem !== '') {

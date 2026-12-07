@@ -7,7 +7,7 @@
  * search order, the words of a row, the saved object, and the card reading,
  * adding and editing `advisoryBody` objects in OpenRegister.
  *
- * @spec openspec/changes/advisory-bodies-in-the-admin-settings/specs/admin-settings/spec.md#requirement-an-administrator-keeps-the-advisory-bodies-on-the-advanced-tab
+ * @spec openspec/changes/archive/2026-12-07-advisory-bodies-in-the-admin-settings/specs/admin-settings/spec.md#requirement-an-administrator-keeps-the-advisory-bodies-on-the-advanced-tab
  */
 
 import { flushPromises, mount } from '@vue/test-utils'
