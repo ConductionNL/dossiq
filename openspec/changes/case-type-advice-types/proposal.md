@@ -10,7 +10,7 @@ Board DqCaseType (Fasen en taken, version 4) draws "Adviezen bij dit zaaktype": 
 
 ## What changes
 
-1. `caseType.adviceTypes` (register fragment `93-case-type-advice-types.json`, caseType 1.71.0): each entry has `name`, `mandatory`, `advisoryBody` (a reference into the advisory body registry) and `defaultTerm` (an ISO 8601 period in weeks or days). The list sits on the case type, like `variants`, so it is copied and versioned with the type.
+1. `caseType.adviceTypes` (register fragment `93-case-type-advice-types.json`, caseType 1.72.0): each entry has `name`, `mandatory`, `advisoryBody` (a reference into the advisory body registry) and `defaultTerm` (an ISO 8601 period in weeks or days). The list sits on the case type, like `variants`, so it is copied and versioned with the type.
 2. `MandatoryAdviceOnReceiptListener` queues `MandatoryAdviceJob` when a case is received: created as anything but a draft, or a draft sent (`ReceiptMoment`, decision 180). The job runs as the system and asks `MandatoryAdviceRequests` to place one consultation per mandatory advice type that is not on the case yet. The consultation goes to the default advisor, is due after the default term (or the instance's default term), and is marked `mandatory`. It is queued rather than placed in the save because placing a consultation raises its decidesk decision, which fails closed. Receiving a case must not fail with it.
 3. The card on the Phases and tasks tab (`case-type-advice-types`): a table edited in place, the advisor picked from the registry, the term from a list of weeks.
 4. Dutch and English strings.
