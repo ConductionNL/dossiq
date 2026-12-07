@@ -43,8 +43,8 @@ class GrantedAmountsCoverageTest extends TestCase {
 		$amounts = new GrantedAmounts();
 
 		$this->assertSame(
-			250.0,
-			$amounts->ofExecution(execution: ['subsidyDecision' => 'd2'], granted: ['d1' => 100.0, 'd2' => 250.0])
+			expected: 250.0,
+			actual: $amounts->ofExecution(execution: ['subsidyDecision' => 'd2'], granted: ['d1' => 100.0, 'd2' => 250.0])
 		);
 	}//end testOfExecutionReadsItsOwnDecision()
 
@@ -56,7 +56,7 @@ class GrantedAmountsCoverageTest extends TestCase {
 	public function testOfExecutionFallsBackToTheOnlyDecision(): void {
 		$amounts = new GrantedAmounts();
 
-		$this->assertSame(75.5, $amounts->ofExecution(execution: [], granted: ['d1' => 75.5]));
+		$this->assertSame(expected: 75.5, actual: $amounts->ofExecution(execution: [], granted: ['d1' => 75.5]));
 	}//end testOfExecutionFallsBackToTheOnlyDecision()
 
 	/**
@@ -67,8 +67,8 @@ class GrantedAmountsCoverageTest extends TestCase {
 	public function testOfExecutionIsNullWhenAmbiguous(): void {
 		$amounts = new GrantedAmounts();
 
-		$this->assertNull($amounts->ofExecution(execution: ['subsidyDecision' => 'x'], granted: ['d1' => 1.0, 'd2' => 2.0]));
-		$this->assertNull($amounts->ofExecution(execution: [], granted: []));
+		$this->assertNull(actual: $amounts->ofExecution(execution: ['subsidyDecision' => 'x'], granted: ['d1' => 1.0, 'd2' => 2.0]));
+		$this->assertNull(actual: $amounts->ofExecution(execution: [], granted: []));
 	}//end testOfExecutionIsNullWhenAmbiguous()
 
 	/**
@@ -86,8 +86,11 @@ class GrantedAmountsCoverageTest extends TestCase {
 			granted: $granted
 		);
 
-		$this->assertSame(150.0, $sum);
-		$this->assertSame(160.0, $amounts->add(sum: 10.0, executions: [['subsidyDecision' => 'd1'], ['subsidyDecision' => 'd2']], granted: $granted));
+		$this->assertSame(expected: 150.0, actual: $sum);
+		$this->assertSame(
+			expected: 160.0,
+			actual: $amounts->add(sum: 10.0, executions: [['subsidyDecision' => 'd1'], ['subsidyDecision' => 'd2']], granted: $granted)
+		);
 	}//end testAddSumsOnlyGrantedExecutions()
 
 	/**
@@ -98,7 +101,7 @@ class GrantedAmountsCoverageTest extends TestCase {
 	public function testAddKeepsTheSumWhenNothingIsGranted(): void {
 		$amounts = new GrantedAmounts();
 
-		$this->assertNull($amounts->add(sum: null, executions: [['subsidyDecision' => 'x']], granted: []));
-		$this->assertSame(5.0, $amounts->add(sum: 5.0, executions: [], granted: ['d1' => 1.0]));
+		$this->assertNull(actual: $amounts->add(sum: null, executions: [['subsidyDecision' => 'x']], granted: []));
+		$this->assertSame(expected: 5.0, actual: $amounts->add(sum: 5.0, executions: [], granted: ['d1' => 1.0]));
 	}//end testAddKeepsTheSumWhenNothingIsGranted()
 }//end class

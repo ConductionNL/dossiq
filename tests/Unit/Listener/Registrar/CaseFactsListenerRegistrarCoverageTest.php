@@ -53,7 +53,7 @@ class CaseFactsListenerRegistrarCoverageTest extends TestCase {
 		(new CaseFactsListenerRegistrar())->register(context: $this->recordingContext());
 
 		$this->assertSame(
-			[
+			expected: [
 				[ObjectCreatingEvent::class, CaseOpeningDefaultsListener::class, 0],
 				[ObjectCreatingEvent::class, RequestCaseFactsListener::class, 0],
 				[ObjectCreatingEvent::class, HandlerPublicNameListener::class, -130],
@@ -61,7 +61,7 @@ class CaseFactsListenerRegistrarCoverageTest extends TestCase {
 				[ObjectCreatedEvent::class, CaseTeamAccessListener::class, 0],
 				[ObjectUpdatedEvent::class, CaseTeamAccessListener::class, 0],
 			],
-			$this->listeners
+			actual: $this->listeners
 		);
 	}//end testRegistersEveryCaseFactsListenerInOrder()
 }//end class

@@ -77,10 +77,10 @@ class DossierExportControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->fileExport = $this->createMock(BeroepDossierExportInterface::class);
-		$this->guard      = $this->createMock(CaseAccessQuestionInterface::class);
-		$this->session    = $this->createMock(IUserSession::class);
-		$this->logger     = $this->createMock(LoggerInterface::class);
+		$this->fileExport = $this->createMock(originalClassName: BeroepDossierExportInterface::class);
+		$this->guard      = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
+		$this->session    = $this->createMock(originalClassName: IUserSession::class);
+		$this->logger     = $this->createMock(originalClassName: LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -90,12 +90,12 @@ class DossierExportControllerCoverageTest extends TestCase {
 	 */
 	private function controller(): DossierExportController {
 		return new DossierExportController(
-			'dossiq',
-			$this->createMock(IRequest::class),
-			$this->fileExport,
-			$this->session,
-			$this->logger,
-			$this->guard
+			appName: 'dossiq',
+			request: $this->createMock(originalClassName: IRequest::class),
+			fileExport: $this->fileExport,
+			userSession: $this->session,
+			logger: $this->logger,
+			caseAccessGuard: $this->guard
 		);
 	}//end controller()
 
@@ -111,8 +111,8 @@ class DossierExportControllerCoverageTest extends TestCase {
 
 		$response = $this->controller()->export('case-1');
 
-		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
-		$this->assertSame(['error' => 'Not authenticated'], $response->getData());
+		$this->assertSame(expected: Http::STATUS_UNAUTHORIZED, actual: $response->getStatus());
+		$this->assertSame(expected: ['error' => 'Not authenticated'], actual: $response->getData());
 	}//end testUnauthenticatedCallerGets401()
 
 	/**
@@ -121,13 +121,13 @@ class DossierExportControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testBlankCaseIdGets400(): void {
-		$this->session->method('getUser')->willReturn($this->createMock(IUser::class));
+		$this->session->method('getUser')->willReturn($this->createMock(originalClassName: IUser::class));
 		$this->guard->expects($this->never())->method('allowsRead');
 
 		$response = $this->controller()->export('   ');
 
-		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
-		$this->assertSame(['error' => 'A case id is required'], $response->getData());
+		$this->assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $response->getStatus());
+		$this->assertSame(expected: ['error' => 'A case id is required'], actual: $response->getData());
 	}//end testBlankCaseIdGets400()
 
 	/**
@@ -136,7 +136,7 @@ class DossierExportControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testFailingPlanIsLoggedAndAnswered500(): void {
-		$this->session->method('getUser')->willReturn($this->createMock(IUser::class));
+		$this->session->method('getUser')->willReturn($this->createMock(originalClassName: IUser::class));
 		$this->guard->method('allowsRead')->willReturn(true);
 		$this->fileExport->method('buildPlan')->with('case-9')->willThrowException(new RuntimeException('db gone'));
 		$this->logger->expects($this->once())->method('error')->with(
@@ -146,7 +146,7 @@ class DossierExportControllerCoverageTest extends TestCase {
 
 		$response = $this->controller()->export('case-9');
 
-		$this->assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
-		$this->assertSame(['error' => 'Could not build dossier export'], $response->getData());
+		$this->assertSame(expected: Http::STATUS_INTERNAL_SERVER_ERROR, actual: $response->getStatus());
+		$this->assertSame(expected: ['error' => 'Could not build dossier export'], actual: $response->getData());
 	}//end testFailingPlanIsLoggedAndAnswered500()
 }//end class
