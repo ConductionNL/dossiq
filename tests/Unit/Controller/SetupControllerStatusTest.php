@@ -619,11 +619,11 @@ class SetupControllerStatusTest extends TestCase {
 	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	public function testTheBootStatusCarriesOnlyTheWizardsReadinessItems(): void {
-		$data = $this->controller(['email_mail_account_id' => '7'] + $this->provisioned())->status()->getData();
+		$data = $this->controller(config: ['email_mail_account_id' => '7'] + $this->provisioned())->status()->getData();
 
-		$this->assertSame(['mail-account'], array_column($data['readiness'], 'id'));
-		$this->assertTrue($data['readiness'][0]['done']);
-		$this->assertArrayNotHasKey('tourSteps', $data);
+		$this->assertSame(expected: ['mail-account'], actual: array_column($data['readiness'], 'id'));
+		$this->assertTrue(condition: $data['readiness'][0]['done']);
+		$this->assertArrayNotHasKey(key: 'tourSteps', array: $data);
 
 	}//end testTheBootStatusCarriesOnlyTheWizardsReadinessItems()
 
@@ -639,11 +639,11 @@ class SetupControllerStatusTest extends TestCase {
 			->status()->getData();
 
 		$this->assertSame(
-			['organisation', 'mail-account', 'published-case-type', 'role-with-holder', 'working-calendar'],
-			array_column($data['readiness'], 'id')
+			expected: ['organisation', 'mail-account', 'published-case-type', 'role-with-holder', 'working-calendar'],
+			actual: array_column($data['readiness'], 'id')
 		);
-		$this->assertArrayHasKey('tourSteps', $data);
-		$this->assertIsArray($data['tourSteps']);
+		$this->assertArrayHasKey(key: 'tourSteps', array: $data);
+		$this->assertIsArray(actual: $data['tourSteps']);
 
 	}//end testAskedForTheFirstRunTheStatusCarriesTheFullReport()
 

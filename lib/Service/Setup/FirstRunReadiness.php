@@ -40,7 +40,6 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCP\IAppConfig;
-use OCP\ICache;
 use OCP\ICacheFactory;
 use RuntimeException;
 use Throwable;
@@ -78,19 +77,11 @@ class FirstRunReadiness implements FirstRunReadinessInterface {
 	private const MANIFEST = __DIR__ . '/../../../src/manifest.json';
 
 	/**
-	 * How long the judged tour steps of the shipped manifest are kept, in seconds.
+	 * The judged tour steps and wizard items of the shipped manifest, kept per manifest file.
 	 *
-	 * The key already changes with the manifest file, so this only bounds how
-	 * long an entry nobody asks for again stays in the cache.
+	 * @var ShippedManifestCache
 	 */
-	private const TOUR_STEPS_TTL = 86400;
-
-	/**
-	 * Where the judged tour steps of the shipped manifest are kept, or null without a cache.
-	 *
-	 * @var ICache|null
-	 */
-	private readonly ?ICache $cache;
+	private readonly ShippedManifestCache $shipped;
 
 	/**
 	 * Constructor.
@@ -104,7 +95,10 @@ class FirstRunReadiness implements FirstRunReadinessInterface {
 		private readonly IAppConfig $appConfig,
 		?ICacheFactory $cacheFactory = null,
 	) {
-		$this->cache = $cacheFactory?->createLocal(AppIdentity::APP_ID . '_setup');
+		$this->shipped = new ShippedManifestCache(
+			path: self::MANIFEST,
+			cache: $cacheFactory?->createLocal(AppIdentity::APP_ID . '_setup')
+		);
 	}//end __construct()
 
 	/**
@@ -115,7 +109,7 @@ class FirstRunReadiness implements FirstRunReadinessInterface {
 	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	public function declared(): array {
-		$parsed = self::readJsonFile(path: __DIR__ . '/../../Settings/first_run_readiness.json');
+		$parsed = ShippedManifestCache::decode(path: __DIR__ . '/../../Settings/first_run_readiness.json');
 		$items = ($parsed['items'] ?? []);
 		if (is_array($items) === false) {
 			return [];
@@ -207,9 +201,9 @@ class FirstRunReadiness implements FirstRunReadinessInterface {
 	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	private function shippedBrokenTourSteps(): array {
-		return $this->fromShippedManifest(
+		return $this->shipped->derive(
 			name: 'tour-steps',
-			judge: fn (array $manifest): array => $this->brokenTourSteps(manifest: $manifest)
+			reader: fn (array $manifest): array => $this->brokenTourSteps(manifest: $manifest)
 		);
 	}//end shippedBrokenTourSteps()
 
@@ -227,7 +221,7 @@ class FirstRunReadiness implements FirstRunReadinessInterface {
 	 */
 	#[Override]
 	public function wizardItems(): array {
-		return $this->fromShippedManifest(name: 'wizard-items', judge: [self::class, 'readinessItemsOf']);
+		return $this->shipped->derive(name: 'wizard-items', reader: [self::class, 'readinessItemsOf']);
 	}//end wizardItems()
 
 	/**
@@ -247,52 +241,6 @@ class FirstRunReadiness implements FirstRunReadinessInterface {
 
 		return array_values(array_unique(array_filter($ids)));
 	}//end readinessItemsOf()
-
-	/**
-	 * What one judge makes of the shipped manifest, judged once per manifest file.
-	 *
-	 * @param string   $name  The name the result is cached under.
-	 * @param callable $judge Takes the decoded manifest, returns the result.
-	 *
-	 * @return array<int, mixed> The result.
-	 */
-	private function fromShippedManifest(string $name, callable $judge): array {
-		$key = $this->manifestKey(name: $name);
-		if ($this->cache !== null && $key !== '') {
-			$cached = $this->cache->get($key);
-			if (is_array($cached) === true) {
-				return $cached;
-			}
-		}
-
-		$result = $judge($this->manifest());
-		if ($this->cache !== null && $key !== '') {
-			$this->cache->set($key, $result, self::TOUR_STEPS_TTL);
-		}
-
-		return $result;
-	}//end fromShippedManifest()
-
-	/**
-	 * The cache key of the shipped manifest as it is on disk now, or '' when it cannot be read.
-	 *
-	 * @param string $name What is cached under the key.
-	 *
-	 * @return string The key.
-	 */
-	private function manifestKey(string $name): string {
-		if (is_file(self::MANIFEST) === false) {
-			return '';
-		}
-
-		$modified = filemtime(self::MANIFEST);
-		$size = filesize(self::MANIFEST);
-		if ($modified === false || $size === false) {
-			return '';
-		}
-
-		return $name . '-' . $modified . '-' . $size;
-	}//end manifestKey()
 
 	/**
 	 * The steps of one tour that name a missing surface, or one that cannot be judged here.
@@ -381,42 +329,6 @@ class FirstRunReadiness implements FirstRunReadinessInterface {
 
 		return array_values(array_unique(array_filter($ids)));
 	}//end declaredSurfaces()
-
-	/**
-	 * The app manifest, as shipped.
-	 *
-	 * @return array<string, mixed> The manifest, empty when it cannot be read.
-	 *
-	 * @spec openspec/specs/first-time-setup/spec.md
-	 */
-	private function manifest(): array {
-		return self::readJsonFile(path: self::MANIFEST);
-	}//end manifest()
-
-	/**
-	 * A shipped JSON file, decoded.
-	 *
-	 * @param string $path The file.
-	 *
-	 * @return array<string, mixed> Its content, empty when it is missing, unreadable or not an object.
-	 */
-	private static function readJsonFile(string $path): array {
-		if (is_file($path) === false) {
-			return [];
-		}
-
-		$raw = file_get_contents($path);
-		if ($raw === false) {
-			return [];
-		}
-
-		$parsed = json_decode($raw, true);
-		if (is_array($parsed) === false) {
-			return [];
-		}
-
-		return $parsed;
-	}//end readJsonFile()
 
 	/**
 	 * Read one item, turning any failure into "not done" and a sentence.

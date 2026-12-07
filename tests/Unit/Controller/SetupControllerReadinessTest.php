@@ -262,7 +262,7 @@ class SetupControllerReadinessTest extends TestCase {
 		$report = $this->readiness(register: new InMemoryRegister())
 			->report(only: ['working-calendar', 'mail-account']);
 
-		$this->assertSame(['mail-account', 'working-calendar'], array_column($report, 'id'));
+		$this->assertSame(expected: ['mail-account', 'working-calendar'], actual: array_column($report, 'id'));
 
 	}//end testOnlyTheNamedItemsAreReported()
 
@@ -284,8 +284,11 @@ class SetupControllerReadinessTest extends TestCase {
 			],
 		];
 
-		$this->assertSame(['mail-account', 'organisation'], FirstRunReadiness::readinessItemsOf(manifest: $manifest));
-		$this->assertSame(['mail-account'], $this->readiness(register: null)->wizardItems());
+		$this->assertSame(
+			expected: ['mail-account', 'organisation'],
+			actual: FirstRunReadiness::readinessItemsOf(manifest: $manifest)
+		);
+		$this->assertSame(expected: ['mail-account'], actual: $this->readiness(register: null)->wizardItems());
 
 	}//end testTheWizardsItemsAreTheOnesItsRowsName()
 }//end class
