@@ -47,7 +47,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Dossiq\Controller\Support\LiveCaseRetentionClocks
  * @uses \OCA\Dossiq\Controller\Support\CaseAccessRefusal
  *
- * @spec openspec/changes/cases-are-archival-no-delete/tasks.md#task-4-1
+ * @spec openspec/changes/archive/2026-12-07-cases-are-archival-no-delete/tasks.md#task-4-1
  */
 class RetentionClocksControllerTest extends TestCase {
 
@@ -174,7 +174,7 @@ class RetentionClocksControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/cases-are-archival-no-delete/tasks.md#task-4-1
+	 * @spec openspec/changes/archive/2026-12-07-cases-are-archival-no-delete/tasks.md#task-4-1
 	 */
 	public function testTheRecycleRoutesAreGone(): void {
 		$routes = require __DIR__ . '/../../../appinfo/routes.php';

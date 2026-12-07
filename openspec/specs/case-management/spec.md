@@ -1460,36 +1460,78 @@ keep the input.
 - **WHEN** you reload the case
 - **THEN** Edit SHALL be enabled
 
-### Requirement: A held case cannot be deleted, and you are told why (REQ-CM-35)
+### Requirement: No case delete succeeds, and a refusal says why (REQ-CM-35)
 
-A delete of a `case` SHALL be refused while any of these hold: an open
-statutory term (`deadlineInstance` in `lopend`, `verlengd` or `paused`), a
-case naming it as `parentCase`, an active legal hold, or a closed case still
-inside its retention period. The refusal SHALL name every rule that holds in
-one message and SHALL carry a 4xx status.
+No user-driven delete of a `case` SHALL succeed (REQ-CM-90): the `case`
+schema declares `x-openregister-archival`, so OpenRegister's object API SHALL
+refuse every such delete with **403** `SCHEMA_ARCHIVAL_IMMUTABLE`, held or
+not, and the case SHALL be unchanged. On the path that still removes a case
+(the archival destruction list), a delete SHALL be refused while any of these
+hold: an open statutory term (`deadlineInstance` in `lopend`, `verlengd` or
+`paused`), a case naming it as `parentCase`, an active legal hold, or a closed
+case still inside its retention period; that refusal SHALL name every rule
+that holds in one message.
 
 #### Scenario: An open term blocks the delete
 @e2e tests/e2e/case-delete-guard.spec.ts
 
 - **GIVEN** an open case with a running beslistermijn
-- **WHEN** you delete the case
-- **THEN** the delete SHALL be refused with status 409
-- **AND** the message SHALL name the open term
+- **WHEN** you delete the case through the object API
+- **THEN** the delete SHALL be refused with status 403
+- **AND** the case SHALL still be there
 
 #### Scenario: Two rules are named together
-@e2e exclude covered by CaseDeleteGuardListenerTest over the store stub; the two-rule fixture needs a sub-case and a term on one case
+@e2e exclude covered by CaseDeleteGuardListenerTest over the store stub; no user door reaches the listener since the case schema is archival
 
 - **GIVEN** a case with a sub-case and a running term
 - **WHEN** the delete event fires
 - **THEN** the event SHALL be stopped
 - **AND** the message SHALL name both the sub-case and the term
 
-#### Scenario: A free case is deleted
+#### Scenario: A free case is not deleted either
 @e2e tests/e2e/case-delete-guard.spec.ts
 
 - **GIVEN** a closed case past its retention with no sub-cases and no hold
-- **WHEN** you delete it
-- **THEN** the delete SHALL succeed
+- **WHEN** you delete it through the object API
+- **THEN** the delete SHALL be refused with status 403
+- **AND** the case SHALL still be there; it leaves only through a destruction list
+
+### Requirement: A case is never deleted; it is withdrawn or closed (REQ-CM-90)
+
+A case SHALL NOT be deleted by any role. `POST /api/case/{caseId}/delete`
+SHALL answer **403** with the code `cases_are_archival` and SHALL NOT ask
+OpenRegister to delete, soft-delete or move the case. A case SHALL end through
+the lifecycle's ending acts, withdraw (`abort`) or close (`finish`), and SHALL
+leave the register only through an archival destruction list once its
+retention has run out. The case pages SHALL offer withdraw and close and SHALL
+NOT offer a delete.
+
+#### Scenario: A handler tries to delete a case
+@e2e tests/e2e/case-delete-guard.spec.ts
+
+- **GIVEN** a handler who may change the case
+- **WHEN** they send a delete for the case
+- **THEN** the answer SHALL be 403 with code `cases_are_archival`
+- **AND** the case SHALL be unchanged
+
+#### Scenario: An administrator tries to delete a case
+
+- **GIVEN** an administrator
+- **WHEN** they send a delete for any case
+- **THEN** the answer SHALL be 403 with code `cases_are_archival`
+
+#### Scenario: A case started by mistake is withdrawn
+
+- **GIVEN** an open case the requester no longer wants
+- **WHEN** the handler opens the case's lifecycle menu
+- **THEN** the menu SHALL offer to withdraw and to close the case
+- **AND** SHALL NOT offer to delete it
+
+#### Scenario: There is no deleted cases page
+
+- **GIVEN** the app's manifest and menu layouts
+- **WHEN** they are read
+- **THEN** no page SHALL read `/api/cases/deleted` and no menu entry SHALL lead to one
 
 ### Requirement: You follow a case you do not own (REQ-CM-40)
 
@@ -2041,83 +2083,6 @@ without an end.
 - **GIVEN** a rights row that declares no end
 - **WHEN** the case type is saved
 - **THEN** the row SHALL remain valid
-
-### Requirement: A deleted case is recoverable for a stated period (REQ-CRW-01)
-
-Deleting a case SHALL pass `case-delete-guard` first, and a permitted
-delete SHALL put the case in openregister's recycle state rather than
-destroying it. The case SHALL read as deleted, SHALL show the date its
-recovery window ends, and SHALL be findable in a deleted lens on the case
-list. dossiq SHALL NOT implement a soft delete of its own.
-
-#### Scenario: a bezwaar deleted by mistake is still there
-@e2e exclude {retired 25 Nov 2026 (cases-are-archival-no-delete 4.2): cases are archival, a delete answers 403 and the deleted lens is gone; this requirement leaves with that change}
-
-- **GIVEN** a deleted bezwaar inside its recovery window
-- **WHEN** a handler opens the deleted lens
-- **THEN** the case SHALL be listed with the date its window ends
-
-#### Scenario: the guard still refuses what it refused before
-@e2e exclude {retired 25 Nov 2026 (cases-are-archival-no-delete 4.2): cases are archival, a delete answers 403 and the deleted lens is gone; this requirement leaves with that change}
-
-- **GIVEN** a case the delete guard refuses
-- **WHEN** a handler deletes it
-- **THEN** the delete SHALL be refused
-- **AND** the case SHALL NOT enter the recycle state
-
-#### Scenario: dossiq ships no soft delete
-
-- **GIVEN** the dossiq tree
-- **WHEN** it is read for a soft-delete implementation
-- **THEN** none SHALL exist
-
-### Requirement: The deleted lens MUST list every deleted case the caller may see
-
-The deleted lens SHALL read the soft-deleted rows of the case schema only, keep the rows the caller may see, and page after that, so a deleted case is listed however many other objects were deleted on the instance, and the total equals the number of rows the pages hold.
-
-Synced from `deleted-cases-read-the-case-table` (archived 2026-11-20). `cases-are-archival-no-delete` retires the deleted lens; this requirement goes with REQ-CRW-01 when that change is archived.
-
-#### Scenario: Other apps deleted more objects than one page holds
-
-- **GIVEN** 60 soft-deleted objects of other schemas and 1 soft-deleted case
-- **WHEN** an administrator opens Deleted cases
-- **THEN** the case is listed
-- **AND** the total is 1
-
-#### Scenario: A handler searches the deleted cases
-
-- **GIVEN** two deleted cases, ZAAK-2026-0009 and ZAAK-2026-0010
-- **WHEN** the handler searches for "0010"
-- **THEN** only ZAAK-2026-0010 is listed
-
-### Requirement: Restoring and destroying are separate, recorded acts (REQ-CRW-02)
-
-Restoring a deleted case SHALL record who restored it and when.
-Destroying one SHALL be a second act, distinct from deleting, SHALL record
-who decided, and SHALL be permitted only to the role the case type
-declares. Destroying SHALL also destroy the process data behind the case.
-
-#### Scenario: a case is got back
-@e2e exclude {retired 25 Nov 2026 (cases-are-archival-no-delete 4.2): cases are archival, a delete answers 403 and the deleted lens is gone; this requirement leaves with that change}
-
-- **GIVEN** a deleted case inside its window
-- **WHEN** a handler restores it
-- **THEN** the case SHALL be live again
-- **AND** the restore SHALL record who and when
-
-#### Scenario: only the declared role destroys
-@e2e exclude {retired 25 Nov 2026 (cases-are-archival-no-delete 4.2): cases are archival, a delete answers 403 and the deleted lens is gone; this requirement leaves with that change}
-
-- **GIVEN** a case type declaring a destroying role
-- **WHEN** a handler without that role tries to destroy a deleted case
-- **THEN** the act SHALL be refused
-
-#### Scenario: nothing survives a destruction
-@e2e exclude {retired 25 Nov 2026 (cases-are-archival-no-delete 4.2): cases are archival, a delete answers 403 and the deleted lens is gone; this requirement leaves with that change}
-
-- **GIVEN** a destroyed case
-- **WHEN** its task history and notes are searched for
-- **THEN** none SHALL remain
 
 ### Requirement: The lawful-purpose clock and the archive clock are kept apart (REQ-CRW-03)
 

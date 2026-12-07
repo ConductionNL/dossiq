@@ -1,6 +1,6 @@
 # case-management Delta: cases-are-archival-no-delete
 
-**Status**: draft
+**Status**: archived 2026-12-07
 
 ## ADDED Requirements
 

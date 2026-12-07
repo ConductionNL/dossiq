@@ -317,7 +317,7 @@ class CaseLifecycleControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/cases-are-archival-no-delete/specs/case-management/spec.md
+	 * @spec openspec/changes/archive/2026-12-07-cases-are-archival-no-delete/specs/case-management/spec.md
 	 */
 	public function testDeleteIsRefusedBecauseCasesAreArchival(): void {
 		$this->guard->method('allowsHandle')->willReturn(true);
@@ -334,7 +334,7 @@ class CaseLifecycleControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/cases-are-archival-no-delete/specs/case-management/spec.md
+	 * @spec openspec/changes/archive/2026-12-07-cases-are-archival-no-delete/specs/case-management/spec.md
 	 */
 	public function testAnAdministratorCannotDeleteACaseEither(): void {
 		$this->guard->method('allowsHandle')->willReturn(true);
@@ -352,7 +352,7 @@ class CaseLifecycleControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/cases-are-archival-no-delete/specs/case-management/spec.md
+	 * @spec openspec/changes/archive/2026-12-07-cases-are-archival-no-delete/specs/case-management/spec.md
 	 */
 	public function testDeleteIsRefusedWithoutCaseAccess(): void {
 		$this->guard->method('allowsHandle')->willReturn(false);
@@ -374,7 +374,7 @@ class CaseLifecycleControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/cases-are-archival-no-delete/specs/case-management/spec.md
+	 * @spec openspec/changes/archive/2026-12-07-cases-are-archival-no-delete/specs/case-management/spec.md
 	 */
 	public function testDossiqShipsNoSoftDeleteOfItsOwn(): void {
 		$root = dirname(__DIR__, 3) . '/lib';
