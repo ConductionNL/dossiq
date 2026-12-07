@@ -12861,6 +12861,23 @@
 					"affectedCount",
 					"status"
 				],
+				"_headerNote": "Board DqDataBreaches: the title with its two buttons, a count line naming who sees the register, and one plain line saying why; no view toggle.",
+				"showTitle": true,
+				"headerMeta": "{total} in the register · only visible to whoever holds the privacy role permission",
+				"selectable": false,
+				"columnOverrides": {
+					"incidentDate": {
+						"label": "Reported on"
+					},
+					"cause": {
+						"label": "What"
+					},
+					"affectedCount": {
+						"width": "180px"
+					}
+				},
+				"description": "You see this register because you are in dossiq-privacy. A member of dossiq-medewerkers only does not see it, and OpenRegister refuses their read of avgIncident. Any member of staff can report a data breach.",
+				"showViewToggle": false,
 				"addLabel": "Report a data breach",
 				"allowExport": true,
 				"headerButtons": [
@@ -12878,6 +12895,7 @@
 				],
 				"showViewAction": true,
 				"defaultSort": "-incidentDate",
+				"footerNote": "newest first · Export for the AP gives the rows as filtered, as CSV",
 				"sidebar": {
 					"enabled": true,
 					"showMetadata": true

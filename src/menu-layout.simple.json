@@ -11119,6 +11119,9 @@
 										"case-type-variants",
 										"case-type-terms-written",
 										"case-type-messages",
+										"case-type-handling",
+										"case-type-portal-reach",
+										"case-type-reusable-steps",
 										"case-type-milestones"
 									],
 									"countFrom": {
@@ -11955,6 +11958,159 @@
 						}
 					},
 					{
+						"id": "case-type-handling",
+						"type": "facts",
+						"title": "How a case is handled",
+						"subtitle": "The case type carries its own switches. Whoever acts on them reads them here; nobody keeps a copy of their own.",
+						"_note": "DqCaseType Fasen en taken, Afhandeling (case-type-phases-tab-cards): the handling block from GET /api/case-types/{id}/handling, read through CaseTypeHandling, the one reader, so a case type that still keeps the legacy defaultAssignee shows that handler, not an empty row.",
+						"headerActions": [
+							{
+								"label": "Edit",
+								"icon": "Pencil",
+								"action": {
+									"type": "navigate",
+									"target": "/settings/case-types/@objectId#properties"
+								}
+							}
+						],
+						"content": {
+							"endpointSource": {
+								"url": "/apps/dossiq/api/case-types/@objectId/handling"
+							},
+							"fields": [
+								{
+									"label": "Handling group",
+									"path": "defaultGroup",
+									"format": "group",
+									"emptyValue": "No group named"
+								},
+								{
+									"label": "Falls to",
+									"path": "defaultHandler",
+									"format": "user",
+									"emptyValue": "Nobody: the group picks it up from the queue"
+								},
+								{
+									"label": "Automatic messages",
+									"path": "automaticMessages",
+									"format": "list",
+									"map": {
+										"ontvangstbevestiging": "Case received",
+										"extension": "Term extended",
+										"ingebrekestelling-receipt": "Notice of default received",
+										"dwangsom-payment": "Penalty payment",
+										"hersteltermijn-request": "Additional information needed",
+										"hersteltermijn-reminder": "Reminder of additional information",
+										"doorzending": "Forwarded",
+										"niet-ontvankelijk": "Not admissible"
+									},
+									"emptyValue": "None"
+								},
+								{
+									"label": "Intake screen",
+									"path": "intakeScreen",
+									"emptyValue": "The standard intake screen",
+									"note": {
+										"parts": [
+											{
+												"text": "A new case of this type opens this screen"
+											}
+										]
+									}
+								}
+							],
+							"emptyText": "This case type names no handling yet"
+						}
+					},
+					{
+						"id": "case-type-portal-reach",
+						"type": "facts",
+						"title": "Reachable in the portal",
+						"subtitle": "Who sees cases of this type in the portal; the portal reads this from the case type",
+						"_note": "DqCaseType Fasen en taken, Bereikbaar in het portaal (case-type-phases-tab-cards): read from the case type's portalIdentityKind (75-portal-case-declarations). An account (DigiD for a resident, eHerkenning for an organisation) always reaches the case; a case number with an e-mail address only once the type allows reference, which no shipped type does because portaliq does not check the address yet. The three when-rows say 'reference allowed', 'not set' and 'account only': visibleWhen has no negation.",
+						"content": {
+							"fields": [
+								{
+									"label": "With DigiD",
+									"parts": [
+										{
+											"text": "The applicant with the BSN on the case"
+										}
+									]
+								},
+								{
+									"label": "With eHerkenning",
+									"parts": [
+										{
+											"text": "The organisation with the KvK number on the case"
+										}
+									]
+								},
+								{
+									"label": "With a case number and an e-mail address",
+									"when": {
+										"field": "portalIdentityKind",
+										"op": "contains",
+										"value": "reference"
+									},
+									"parts": [
+										{
+											"text": "Allowed"
+										}
+									]
+								},
+								{
+									"label": "With a case number and an e-mail address",
+									"when": {
+										"field": "portalIdentityKind",
+										"op": "empty"
+									},
+									"parts": [
+										{
+											"text": "Available once the portal checks the address against the case."
+										}
+									]
+								},
+								{
+									"label": "With a case number and an e-mail address",
+									"when": {
+										"field": "portalIdentityKind",
+										"op": "eq",
+										"value": "account"
+									},
+									"parts": [
+										{
+											"text": "Available once the portal checks the address against the case."
+										}
+									]
+								}
+							]
+						}
+					},
+					{
+						"id": "case-type-reusable-steps",
+						"type": "record-list",
+						"title": "Reusable steps",
+						"subtitle": "A step that runs in several case types; a change reaches all of them",
+						"_note": "DqCaseType Fasen en taken, Herbruikbare stappen (case-type-phases-tab-cards): the steps the case type references (caseType.reusableSteps) from GET /api/case-types/{id}/reusable-steps, each with a line naming who else uses it and the count as a pill. The users are read from every case type, which no declared list can join.",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/dossiq/api/case-types/@objectId/reusable-steps",
+								"responsePath": "items"
+							},
+							"presentation": "rows",
+							"strongTitle": true,
+							"title": "{name}",
+							"meta": "{summary}",
+							"pill": {
+								"label": "{usage}",
+								"variant": "default"
+							},
+							"limit": 50,
+							"emptyText": "This case type uses no reusable steps"
+						}
+					},
+					{
 						"id": "case-type-results",
 						"type": "object-list",
 						"title": "Results",
@@ -12030,6 +12186,8 @@
 								"dir": "asc"
 							},
 							"limit": 50,
+							"_rowTitleNote": "Board DqCaseTypeStatuses draws a role type's name in bold text and its generic role as a plain word, not a link and a pill; the row still opens RoleTypeDetail.",
+							"rowTitle": "strong",
 							"columns": [
 								{
 									"key": "name",
@@ -12041,7 +12199,19 @@
 								},
 								{
 									"key": "genericRole",
-									"label": "Generic role"
+									"label": "Generic role",
+									"widget": "label",
+									"enumLabels": {
+										"initiator": "Initiator",
+										"co_initiator": "Co-initiator",
+										"handler": "Handler",
+										"advisor": "Advisor",
+										"decision_maker": "Decision maker",
+										"coordinator": "Coordinator",
+										"stakeholder": "Stakeholder",
+										"contact": "Contact",
+										"gemachtigde": "Authorised representative"
+									}
 								}
 							],
 							"emptyText": "This case type has no roles yet",
@@ -12254,7 +12424,7 @@
 							"tableLook": "data",
 							"sortable": true,
 							"filterable": true,
-							"footnote": "Anyone who opted out of messages only receives what the law requires. Every e-mail carries an unsubscribe link.",
+							"footnote": "Anyone who opted out of messages only receives what the law requires. Every e-mail carries an unsubscribe link. If sending fails, the case is still created and the message goes again. Until it succeeds, or until someone records on the case that it happened another way (by letter, for example), the obligation stands on the case as not met, not only in the log.",
 							"footnoteVariant": "info",
 							"emptyText": "This case type sends no messages yet"
 						}
