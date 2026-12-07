@@ -191,6 +191,7 @@ use OCA\Dossiq\Kernel\Contracts\ConnectionTestServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ConsultationAccessGuardInterface;
 use OCA\Dossiq\Kernel\Contracts\ConsultationReportsInterface;
 use OCA\Dossiq\Kernel\Contracts\ConsultationServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\MandatoryAdviceRequestsInterface;
 use OCA\Dossiq\Kernel\Contracts\ContactMomentBridgeInterface;
 use OCA\Dossiq\Kernel\Contracts\ContactMomentServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ContentTemplateServiceInterface;
@@ -507,6 +508,7 @@ use OCA\Dossiq\Service\Assessment\OutstandingDocuments;
 use OCA\Dossiq\Service\Assistant\CaseAssistantService;
 use OCA\Dossiq\Service\Assistant\HermiqAiFeatureClient;
 use OCA\Dossiq\Service\Assistant\HermiqAssistantClient;
+use OCA\Dossiq\Service\Consultation\MandatoryAdviceRequests;
 use OCA\Dossiq\Service\DecisionDocument\ObjectionPeriodArchiveTimer;
 use OCA\Dossiq\Service\DecisionDocument\ObjectionPeriodArchiveTrigger;
 use OCA\Dossiq\Service\Objection\AdvisoryCommitteeService;
@@ -1031,6 +1033,7 @@ final class ContractBindings {
 		ConsultationAccessGuardInterface::class => ConsultationAccessGuard::class,
 		ConsultationReportsInterface::class => ConsultationReports::class,
 		ConsultationServiceInterface::class => ConsultationService::class,
+		MandatoryAdviceRequestsInterface::class => MandatoryAdviceRequests::class,
 		ContactMomentBridgeInterface::class => ContactMomentBridge::class,
 		ContactMomentServiceInterface::class => ContactMomentService::class,
 		ContentTemplateServiceInterface::class => ContentTemplateService::class,
