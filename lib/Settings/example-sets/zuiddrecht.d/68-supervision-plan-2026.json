@@ -1,14 +1,14 @@
 {
-	"$comment": "DqSupervisionPlan: Zuiddrecht's supervision plan 2026, 150 inspections across hospitality, construction and environment, with 1,600 capacity hours. Each category's frequency by risk adds up to what it plans, so the demand the page shows equals the plan. Completed and cancelled are not seeded on the plan: they are counted from field inspections naming a category (supervision-plan-page).",
+	"$comment": "DqSupervisionPlan: Zuiddrecht's supervision plan 2026, 150 inspections across horeca, bouw and milieu (the board's Dutch category names, as the rest of the set is Dutch), with 1,600 capacity hours. Each category's frequency by risk adds up to what it plans, so the demand the page shows equals the plan. Completed and cancelled are not seeded on the plan: they are counted from field inspections naming a category (supervision-plan-page).",
 	"objects": [
 		{
 			"key": "toezichtplan-2026",
 			"register": "dossiq",
 			"schema": "supervisionPlan",
 			"data": {
-				"title": "Supervision plan 2026",
+				"title": "Toezichtplan 2026",
 				"year": 2026,
-				"description": "Annual supervision plan: 150 inspections across hospitality, construction and environment.",
+				"description": "Jaarplan voor toezicht: 150 inspecties over horeca, bouw en milieu.",
 				"capacityHours": 1600
 			}
 		},
@@ -18,7 +18,7 @@
 			"schema": "supervisionPlanCategory",
 			"data": {
 				"plan": "{{object:toezichtplan-2026.id}}",
-				"name": "Hospitality",
+				"name": "Horeca",
 				"order": 1,
 				"planned": 40,
 				"hoursPerInspection": 8,
@@ -34,7 +34,7 @@
 			"schema": "supervisionPlanCategory",
 			"data": {
 				"plan": "{{object:toezichtplan-2026.id}}",
-				"name": "Construction",
+				"name": "Bouw",
 				"order": 2,
 				"planned": 60,
 				"hoursPerInspection": 12,
@@ -50,7 +50,7 @@
 			"schema": "supervisionPlanCategory",
 			"data": {
 				"plan": "{{object:toezichtplan-2026.id}}",
-				"name": "Environment",
+				"name": "Milieu",
 				"order": 3,
 				"planned": 50,
 				"hoursPerInspection": 10,
