@@ -174,7 +174,7 @@ class InstanceNoticeFallback {
 		try {
 			return $this->caseTypes->effectiveCaseType(caseTypeId: $caseTypeId);
 		} catch (Throwable $e) {
-			$this->logger->warning('Dossiq message moment: the case type could not be read', ['error' => $e->getMessage()]);
+			$this->logger->warning('Dossiq message moment: the case type could not be read', ['caseType' => $caseTypeId, 'error' => $e->getMessage()]);
 			return [];
 		}
 	}//end caseTypeOf()
