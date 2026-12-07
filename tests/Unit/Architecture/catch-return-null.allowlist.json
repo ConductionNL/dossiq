@@ -1,8 +1,9 @@
 {
-  "ceiling": 227,
+  "ceiling": 229,
   "measured": "2026-09-19",
   "window": 3,
   "about": [
+    "2026-12-07, development red after #8755 and the old-number survivor (REQ-CM-38): four sites had arrived unlisted. `Cases/PublicSurvivorView`'s three identical read misses (the link, the survivor through its link, the survivor as the public group sees it) now go through one private `attempt()`, one site; `Notification/InstanceNoticeFallback::caseTypeOf` is a degradation that logs at warning. The ceiling went 227 to 229 for those two sites and nothing else.",
     "2026-12-04, case-session-with-parties-and-minutes 2.3: the bezwaar HearingService is retired onto the case's sessions, and `seedDefaultHearing()` with it. The ceiling went 229 to 228.",
     "2026-11-25, method-decomposition slice 8n: NextcloudMailGateway's work moved into five collaborators that name no Nextcloud Mail symbol, and its three degradations with it: `findAccount()` and `service()` to `Email/MailServices`, `attachments()` to `Email/MailMessageCalls`. Same sites, same answers and log lines; the ceiling stays.",
     "2026-11-24, method-decomposition slice 8cc: carrying the legacy onboarding rows moved from `TenantOnboardingService` into `Onboarding/LegacyStepRows`, and `legacyRows()` with it as `read()`. Same site, same answer; the ceiling stays.",
@@ -1647,6 +1648,20 @@
       "occurrence": 1,
       "class": "read-miss",
       "reason": "`createShare()` answers `return null` when the read fails; the catch logs at error (\"CaseTransferService: OR createOutgoingShare failed\"), so a failed read and an absent record are the same answer."
+    },
+    {
+      "file": "lib/Service/Cases/PublicSurvivorView.php",
+      "method": "attempt",
+      "occurrence": 1,
+      "class": "read-miss",
+      "reason": "`attempt()` answers `return null` when one of the survivor reads throws: an access-link anchor that does not resolve, a surviving case that is gone, or one the link holder or the public group may not see. All three are misses to the caller, which answers the old number as not found; it logs at debug naming the read, except for an anchor that does not resolve, because every case token is tried there."
+    },
+    {
+      "file": "lib/Service/Notification/InstanceNoticeFallback.php",
+      "method": "caseTypeOf",
+      "occurrence": 1,
+      "class": "degradation",
+      "reason": "`caseTypeOf()` answers `return []` when the effective case type cannot be read for a message moment; the catch logs at warning (\"the case type could not be read\") and the empty row declares no message, so the instance notice fallback sends nothing rather than failing the case save."
     }
   ]
 }

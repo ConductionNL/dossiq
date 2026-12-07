@@ -90,11 +90,7 @@ class PublicSurvivorView {
 			return null;
 		}
 
-		try {
-			$link = $links->resolve($anchor);
-		} catch (Throwable) {
-			return null;
-		}
+		$link = $this->attempt(read: static fn () => $links->resolve($anchor), what: null);
 
 		if ($this->isFollowable(link: $link) === false) {
 			return null;
@@ -148,14 +144,18 @@ class PublicSurvivorView {
 			return null;
 		}
 
-		try {
-			$entity = $this->find(store: $store, caseId: $caseId, asSystem: true);
-			$body = $reader->read($link, $entity);
-		} catch (Throwable $e) {
-			$this->logger->debug('Dossiq: a surviving case could not be read through its link: ' . $e->getMessage());
+		$read = $this->attempt(
+			read: function () use ($reader, $link, $store, $caseId): array {
+				$entity = $this->find(store: $store, caseId: $caseId, asSystem: true);
+				return [$entity, $reader->read($link, $entity)];
+			},
+			what: 'a surviving case could not be read through its link'
+		);
+		if ($read === null) {
 			return null;
 		}
 
+		[$entity, $body] = $read;
 		if ($entity === null || is_array($body) === false || is_array($body['subject'] ?? null) === false) {
 			return null;
 		}
@@ -181,21 +181,52 @@ class PublicSurvivorView {
 			return null;
 		}
 
-		try {
-			$entity = $this->find(store: $store, caseId: $caseId, asSystem: false);
-			if ($entity === null) {
-				return null;
-			}
+		// RBAC-denied, not found, or any read failure: one answer.
+		$rendered = $this->attempt(
+			read: function () use ($store, $caseId): mixed {
+				$entity = $this->find(store: $store, caseId: $caseId, asSystem: false);
+				if ($entity === null) {
+					return null;
+				}
 
-			$rendered = $store[0]->renderEntity(entity: $entity, _rbac: true, _multitenancy: true);
-		} catch (Throwable $e) {
-			// RBAC-denied, not found, or any read failure: one answer.
-			$this->logger->debug('Dossiq: a surviving case could not be read publicly: ' . $e->getMessage());
+				return $store[0]->renderEntity(entity: $entity, _rbac: true, _multitenancy: true);
+			},
+			what: 'a surviving case could not be read publicly'
+		);
+		if ($rendered === null) {
 			return null;
 		}
 
 		return (new SerialisedResult())->rowOf(value: $rendered);
 	}//end survivorSeenPublicly()
+
+	/**
+	 * Run one read; a read that throws answers null, the same as a miss.
+	 *
+	 * The link, the survivor through its link and the survivor as the public
+	 * group sees it are all read misses to their caller: a token that does not
+	 * resolve, a case gone or one the reader may not see. A token that does not
+	 * resolve is not logged (every case token is tried here), so `what` is null
+	 * for it.
+	 *
+	 * @param callable    $read The read.
+	 * @param string|null $what What failed, for the debug log; null logs nothing.
+	 *
+	 * @return mixed What the read answered, or null.
+	 *
+	 * @spec openspec/specs/case-management/spec.md#requirement-the-old-number-still-finds-the-case-req-cm-38
+	 */
+	private function attempt(callable $read, ?string $what): mixed {
+		try {
+			return $read();
+		} catch (Throwable $e) {
+			if ($what !== null) {
+				$this->logger->debug('Dossiq: ' . $what . ': ' . $e->getMessage());
+			}
+
+			return null;
+		}
+	}//end attempt()
 
 	/**
 	 * The object service, register and case schema, or null when one is missing.
