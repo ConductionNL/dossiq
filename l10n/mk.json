@@ -103,7 +103,139 @@
         "weeks": "недели",
         "yesterday": "вчера",
         "zaaktype is required when a scope related to zaken is specified.": "zaaktype е задолжително кога е наведен опсег поврзан со zaken.",
-        "Vergadering": "Седница"
+        "Vergadering": "Седница",
+        "_%1$s (%n complaint, from %2$s to %n)_::_%1$s (%n complaints, from %2$s to %n)_": [
+            "%1$s (%n поплака, од %2$s до %n)",
+            "%1$s (%n поплаки, од %2$s до %n)"
+        ],
+        "_%n advice request is past the date it was asked for._::_%n advice requests are past the date they were asked for._": [
+            "%n барање за мислење го помина датумот за кој беше побарано.",
+            "%n барања за мислење го поминаа датумот за кој беа побарани."
+        ],
+        "_%n as substitute_::_%n as substitute_": [
+            "%n како замена",
+            "%n како замени"
+        ],
+        "_%n at %s_::_%n at %s_": [
+            "%n во %s",
+            "%n во %s"
+        ],
+        "_%n case %s_::_%n cases %s_": [
+            "%n предмет %s",
+            "%n предмети %s"
+        ],
+        "_%n case closed %s_::_%n cases closed %s_": [
+            "%n предмет затворен %s",
+            "%n предмети затворени %s"
+        ],
+        "_%n case per month_::_%n cases per month_": [
+            "%n предмет месечно",
+            "%n предмети месечно"
+        ],
+        "_%n case, day %1$s of %2$s_::_%n cases, the longest at day %1$s of %2$s_": [
+            "%n предмет, ден %1$s од %2$s",
+            "%n предмети, најдолгиот на ден %1$s од %2$s"
+        ],
+        "_%n case, day %s_::_%n cases, the longest at day %s_": [
+            "%n предмет, ден %s",
+            "%n предмети, најдолгиот на ден %s"
+        ],
+        "_%n category rose by more than half in the %s_::_%n categories rose by more than half in the %s_": [
+            "%n категорија порасна за повеќе од половина во %s",
+            "%n категории пораснаа за повеќе од половина во %s"
+        ],
+        "_%n day late_::_%n days late_": [
+            "%n ден доцнење",
+            "%n дена доцнење"
+        ],
+        "_%n day left_::_%n days left_": [
+            "%n ден преостанува",
+            "%n дена преостануваат"
+        ],
+        "_%n day remaining_::_%n days remaining_": [
+            "%n ден преостанат",
+            "%n дена преостанати"
+        ],
+        "_%n day_::_%n days_": [
+            "%n ден",
+            "%n дена"
+        ],
+        "_%n document to review in the batch \"%s\"._::_%n documents to review in the batch \"%s\"._": [
+            "%n документ за преглед во серијата „%s“.",
+            "%n документи за преглед во серијата „%s“."
+        ],
+        "_%n inspection_::_%n inspections_": [
+            "%n инспекција",
+            "%n инспекции"
+        ],
+        "_%n inspector_::_%n inspectors_": [
+            "%n инспектор",
+            "%n инспектори"
+        ],
+        "_%n month_::_%n months_": [
+            "%n месец",
+            "%n месеци"
+        ],
+        "_%n object_::_%n objects_": [
+            "%n објект",
+            "%n објекти"
+        ],
+        "_%n open case on your name_::_%n open cases on your name_": [
+            "%n отворен предмет на ваше име",
+            "%n отворени предмети на ваше име"
+        ],
+        "_%n open task_::_%n open tasks_": [
+            "%n отворена задача",
+            "%n отворени задачи"
+        ],
+        "_%n property_::_%n properties_": [
+            "%n својство",
+            "%n својства"
+        ],
+        "_%n report in this group_::_%n reports in this group_": [
+            "%n извештај во оваа група",
+            "%n извештаи во оваа група"
+        ],
+        "_%n user %s_::_%n users %s_": [
+            "%n корисник %s",
+            "%n корисници %s"
+        ],
+        "_%n user_::_%n users_": [
+            "%n корисник",
+            "%n корисници"
+        ],
+        "_%n week_::_%n weeks_": [
+            "%n недела",
+            "%n недели"
+        ],
+        "_%n year_::_%n years_": [
+            "%n година",
+            "%n години"
+        ],
+        "_%s, %n day overdue_::_%s, %n days overdue_": [
+            "%s, %n ден задоцнето",
+            "%s, %n дена задоцнето"
+        ],
+        "_%s, deadline in %n day_::_%s, deadline in %n days_": [
+            "%s, рок за %n ден",
+            "%s, рок за %n дена"
+        ],
+        "_Annual supervision plan: %n inspection across %s_::_Annual supervision plan: %n inspections across %s_": [
+            "Годишен план за надзор: %n инспекција во %s",
+            "Годишен план за надзор: %n инспекции во %s"
+        ],
+        "_Link to %n document_::_Link to %n documents_": [
+            "Врска до %n документ",
+            "Врска до %n документи"
+        ],
+        "_Recall sample of %n document_::_Recall sample of %n documents_": [
+            "Контролен примерок од %n документ",
+            "Контролен примерок од %n документи"
+        ],
+        "_This case type names a change nobody recognises as a reason to mark a case unread: %s. Nothing watches it, so the case type behaves as if it had named nothing._::_This case type names %n changes nobody recognises as a reason to mark a case unread: %s. Nothing watches them, so the case type behaves as if it had named nothing._": [
+            "Овој тип на предмет наведува промена што никој не ја препознава како причина да означи предмет како непрочитан: %s. Ништо не ја следи, па типот на предмет се однесува како да не навел ништо.",
+            "Овој тип на предмет наведува %n промени што никој не ги препознава како причина да означи предмет како непрочитан: %s. Ништо не ги следи, па типот на предмет се однесува како да не навел ништо."
+        ]
     },
     "plurals": ""
 }
