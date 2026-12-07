@@ -86,6 +86,7 @@
 - **acceptance_criteria**:
   - Deferred until the fallback is provably unreachable on supported installs. Retiring it while any install still reads it removes a working feature.
 - [ ] Implement
+  - Laptop demo host, 7 Dec 2026 (localhost-1; Ruben's 7 Dec decision: the laptop counts as the demo host; NC 34.0.0 + PostgreSQL 16, dossiq development 1ced3477, OpenRegister main 9b45fde8, zuiddrecht example set, 94 cases): not provable here: without decidiq the repair step says 'the decision app is not installed; committees stay local', so the local fallback is the path in use. It is unreachable only on installs that require decidiq, which is a support-policy call, not a measurement.
 - [ ] Test
 
 

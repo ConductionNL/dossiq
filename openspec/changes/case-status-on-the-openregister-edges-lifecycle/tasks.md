@@ -4,8 +4,9 @@
 
 - [x] 1.1 Inventory every caller of `StatusTransitionService` and `StatusTransitionServiceInterface` and the D-4 target per caller; list the `lib/Service/Transitions/` classes only the engine uses (they go in 5.1).
   - Done 6 Dec 2026 (dossiq-1): design.md "Inventory"; it adds D-8 (moves a flow or a `setStatus` action makes) and task 4.6.
-- [ ] 1.2 Measure on the live instances: every open case resolves to exactly one template (its pin when set, else one active definition on its case type and route), and no case pins a template that cannot be read.
+- [x] 1.2 Measure on the live instances: every open case resolves to exactly one template (its pin when set, else one active definition on its case type and route), and no case pins a template that cannot be read.
   - Measured 6 Dec 2026 (dossiq-1) on the seeded demo stack (NC 34.0.6, PostgreSQL 16, dossiq development 60a4f900, `occ dossiq:demo:seed`): 19 cases (15 open), none pins a template. Every template stores `variant: "standaard"` and no case carries a variant, so D-1's `match` alone resolves 0 of 19; reading an empty variant as `standaard` resolves all 19 to exactly one active template. Fixed by OpenRegister `edges.matchIfEmpty` (openregister#13112, live-checked and archived #13113) and D-1 now declares it. Still open: the same count on the real instances (demo hosts, customer instances), which this sandbox cannot reach; the check is the template lookup above per case.
+  - Laptop demo host, 7 Dec 2026 (localhost-1; Ruben's 7 Dec decision: the laptop counts as the demo host; NC 34.0.0 + PostgreSQL 16, dossiq development 1ced3477, OpenRegister main 9b45fde8, zuiddrecht example set, 94 cases): 49 of 94 cases are open. 48 carry no pin and each matches exactly one active `workflowTemplate` on its case type and variant (empty read as `standaard`); 0 match none, 0 match two or more. 1 case pins a template and that template reads. So every open case resolves to exactly one template and no case pins an unreadable one (SQL over oc_openregister_table_29_61 and _29_79).
 
 ## 2. Guard and action behind the provider (D-2, D-3)
 

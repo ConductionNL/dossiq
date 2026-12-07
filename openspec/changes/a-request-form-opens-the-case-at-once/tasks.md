@@ -40,6 +40,7 @@
   - Open: attachments become `caseDocument` rows (portaliq's submit), and the klacht `category` has no case property yet
 - [x] 3.2 `occ dossiq:intake:drain-portaalverzoek`, report delivered and refused; old id to `externalReference`
 - [ ] 3.3 Remove `portaalVerzoek` from register.d/50-zaakportaal.json, SchemaSlugMap and ConfigKeys when the drain reports zero
+  - Laptop demo host, 7 Dec 2026 (localhost-1; Ruben's 7 Dec decision: the laptop counts as the demo host; NC 34.0.0 + PostgreSQL 16, dossiq development 1ced3477, OpenRegister main 9b45fde8, zuiddrecht example set, 94 cases): `occ dossiq:intake:drain-portaalverzoek` reports delivered 0, already a case 0, refused 0, pending 0. The drain is at zero; the removal is handed back to a cloud lane (HANDBACK in COORDINATOR-QUEUE.md).
 
 ## 4. Other intake paths
 
