@@ -65,6 +65,10 @@ class TermNotificationService implements TermNotificationServiceInterface {
 		// is a template beside the others rather than a message a service
 		// writes for itself.
 		'niet-ontvankelijk',
+		// The instance texts for a declared status change or decision whose
+		// case type has no template of its own (instance-notice-texts).
+		'status-changed',
+		'decision-made',
 	];
 
 	/**

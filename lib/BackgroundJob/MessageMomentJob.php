@@ -41,6 +41,7 @@ namespace OCA\Dossiq\BackgroundJob;
 
 use OCA\Dossiq\Kernel\Contracts\EmailTemplateServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\SendTemplateMessageHandlerInterface;
+use OCA\Dossiq\Service\Notification\InstanceNoticeFallback;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\ReferenceId;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
@@ -75,6 +76,7 @@ class MessageMomentJob extends QueuedJob {
 	 * @param SettingsService            $settings    Gives OpenRegister's object service, for the system scope.
 	 * @param IUserSession               $userSession Cleared for the run, so the system scope holds.
 	 * @param LoggerInterface            $logger      The logger.
+	 * @param InstanceNoticeFallback|null $fallback   The instance text for a declared moment without a template.
 	 */
 	public function __construct(
 		ITimeFactory $time,
@@ -84,6 +86,7 @@ class MessageMomentJob extends QueuedJob {
 		private readonly SettingsService $settings,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
+		private readonly ?InstanceNoticeFallback $fallback = null,
 	) {
 		parent::__construct(time: $time);
 	}//end __construct()
@@ -122,6 +125,7 @@ class MessageMomentJob extends QueuedJob {
 	 * @return array<int, string> The ids of the templates sent (or already sent before).
 	 *
 	 * @spec openspec/specs/case-types/spec.md#requirement-a-message-template-goes-out-on-its-moment
+	 * @spec openspec/changes/instance-notice-texts/specs/burger-notifications/spec.md#requirement-a-declared-moment-without-a-case-type-template-gets-the-instance-text-req-ntx-002
 	 */
 	public function send(mixed $argument): array {
 		if (is_array($argument) === false) {
@@ -141,8 +145,15 @@ class MessageMomentJob extends QueuedJob {
 			return [];
 		}
 
+		$templateIds = $this->templatesFor(caseTypeId: $caseTypeId, moment: $moment);
+		if ($templateIds === []) {
+			// No template of its own on this moment: the instance text, when
+			// the case type declares the moment (instance-notice-texts).
+			return $this->sendInstanceText(case: $case, moment: $moment, occurrence: $occurrence);
+		}
+
 		$sent = [];
-		foreach ($this->templatesFor(caseTypeId: $caseTypeId, moment: $moment) as $templateId) {
+		foreach ($templateIds as $templateId) {
 			if ($this->sendOne(case: $case, templateId: $templateId, once: $moment . ':' . $templateId . ':' . $occurrence) === true) {
 				$sent[] = $templateId;
 			}
@@ -150,6 +161,36 @@ class MessageMomentJob extends QueuedJob {
 
 		return $sent;
 	}//end send()
+
+	/**
+	 * Send the instance text for a moment the case type has no template on.
+	 *
+	 * @param array<string, mixed> $case       The case.
+	 * @param string               $moment     The moment.
+	 * @param string               $occurrence The occurrence.
+	 *
+	 * @return array<int, string> ['instance:<moment>'] when it was sent, else [].
+	 *
+	 * @spec openspec/changes/instance-notice-texts/specs/burger-notifications/spec.md#requirement-a-declared-moment-without-a-case-type-template-gets-the-instance-text-req-ntx-002
+	 */
+	private function sendInstanceText(array $case, string $moment, string $occurrence): array {
+		if ($this->fallback === null) {
+			return [];
+		}
+
+		try {
+			$sent = $this->fallback->send(case: $case, moment: $moment, occurrence: $occurrence);
+		} catch (Throwable $e) {
+			$this->logger->warning('Dossiq message moment: the instance text was not sent', ['moment' => $moment, 'error' => $e->getMessage()]);
+			return [];
+		}
+
+		if ($sent === true) {
+			return ['instance:' . $moment];
+		}
+
+		return [];
+	}//end sendInstanceText()
 
 	/**
 	 * The ids of the case type's active templates on this moment that go by e-mail.
