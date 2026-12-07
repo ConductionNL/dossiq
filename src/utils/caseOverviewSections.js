@@ -42,7 +42,8 @@ function propertyOf(caseObject, name) {
  * @spec openspec/specs/case-page/spec.md#requirement-a-case-type-declares-its-overview-cards
  */
 function rowValue(row, caseObject, sources = {}) {
-	const read = row.field ? (propertyOf(caseObject, row.field) ?? caseObject[row.field]) : row.value
+	// A fixed value may be written per language, as a title is.
+	const read = row.field ? (propertyOf(caseObject, row.field) ?? caseObject[row.field]) : (row.value && typeof row.value === 'object' ? labelIn(row.value) : row.value)
 	const scalar = typeof read === 'string' || typeof read === 'number'
 	if (sourceOf(row) && (!scalar || read === '')) {
 		// What the case itself holds for the row wins; the endpoint fills in otherwise.
@@ -373,10 +374,31 @@ export function resolveOverviewSections(declared, caseObject, records = {}, look
 				table: tableOf(section.table, caseObject, sources),
 				notes: (Array.isArray(section.notes) ? section.notes : []).map((note) => labelIn(note)).filter((note) => note !== ''),
 				pill: section.pillField ? (propertyOf(recordOf(section), section.pillField) ?? '') : '',
-				rows: (section.rows || []).map((row) => ({ label: labelIn(row.label), value: rowValue(row, recordOf(section), sources) })),
+				rows: (section.rows || []).map((row) => ({ label: labelIn(row.label), value: rowValue(row, recordOf(section), sources), muted: row.muted === true })),
+				choice: choiceOf(section),
+				pendingAction: labelIn(section.pendingAction),
 			}
 			return section.lookup ? { ...resolved, ...lookupOutcome(section, caseObject, lookups?.[section.id]) } : resolved
 		})
+}
+
+/** The records a section may let the reader choose inline (`choice`). */
+const CHOICES = ['finding']
+
+/**
+ * The record a section lets the reader choose inline, or ''. A `finding`
+ * choice draws the verdicts the case type declares (`findingVerdicts`) as a
+ * radio group and records the chosen one with its motivation (DqComplaints
+ * Oordeel).
+ *
+ * @param {object} section The declared section.
+ *
+ * @return {string} `finding`, or ''.
+ *
+ * @spec openspec/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
+ */
+export function choiceOf(section) {
+	return CHOICES.includes(section?.choice) ? section.choice : ''
 }
 
 /**

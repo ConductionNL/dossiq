@@ -115,8 +115,8 @@ class FindingRecorderTest extends TestCase {
 			'type-1' => [
 				'id' => 'type-1',
 				'findingVerdicts' => [
-					['key' => 'upheld', 'label' => ['nl' => 'Gegrond', 'en' => 'Upheld']],
-					['key' => 'dismissed', 'label' => ['nl' => 'Ongegrond']],
+					['key' => 'upheld', 'label' => ['nl' => 'Gegrond', 'en' => 'Upheld'], 'hint' => ['nl' => 'De klacht klopt.', 'en' => 'The complaint is right.']],
+					['key' => 'dismissed', 'label' => ['nl' => 'Ongegrond'], 'hint' => 'Leg uit waarom.'],
 					['key' => 'withdrawn'],
 					'not a verdict',
 				],
@@ -232,7 +232,7 @@ class FindingRecorderTest extends TestCase {
 	}
 
 	/**
-	 * The read names the type's verdicts as the reader reads them and the case's findings, newest first.
+	 * The read names the type's verdicts with their hints as the reader reads them and the case's findings, newest first.
 	 *
 	 * @return void
 	 */
@@ -247,9 +247,9 @@ class FindingRecorderTest extends TestCase {
 
 		$this->assertSame(
 			expected: [
-				['key' => 'upheld', 'label' => 'Gegrond'],
-				['key' => 'dismissed', 'label' => 'Ongegrond'],
-				['key' => 'withdrawn', 'label' => 'withdrawn'],
+				['key' => 'upheld', 'label' => 'Gegrond', 'hint' => 'De klacht klopt.'],
+				['key' => 'dismissed', 'label' => 'Ongegrond', 'hint' => 'Leg uit waarom.'],
+				['key' => 'withdrawn', 'label' => 'withdrawn', 'hint' => ''],
 			],
 			actual: $read['verdicts']
 		);

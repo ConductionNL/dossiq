@@ -57,7 +57,7 @@ interface FindingRecorderInterface {
 	 *
 	 * @param string $caseId The case uuid.
 	 *
-	 * @return array{verdicts: list<array{key: string, label: string}>, findings: list<array<string, mixed>>}
+	 * @return array{verdicts: list<array{key: string, label: string, hint: string}>, findings: list<array<string, mixed>>}
 	 *
 	 * @throws \RuntimeException When the case cannot be read.
 	 *

@@ -13261,7 +13261,7 @@
                 "@self": {
                     "register": "dossiq",
                     "schema": "caseType",
-                    "version": "1.13.0",
+                    "version": "1.14.0",
                     "slug": "klacht-behandeling"
                 },
                 "title": {"nl": "Klacht behandeling", "en": "Complaint handling"},
@@ -13329,22 +13329,16 @@
                   {
                     "id": "oordeel",
                     "title": {"nl": "Oordeel", "en": "Verdict"},
-                    "record": "finding",
+                    "choice": "finding",
                     "intro": {"nl": "Na het hoorgesprek kies je een oordeel. Het gaat eerst ter goedkeuring naar de klachtencoördinator, de termijn loopt intussen door. Daarna maak je de antwoordbrief voor de klager.", "en": "After the hearing you choose a verdict. It first goes to the complaints coordinator for approval; the deadline keeps running meanwhile. Then you write the reply letter to the complainant."},
                     "rows": [
                       {
-                        "label": {"nl": "Oordeel", "en": "Verdict"},
-                        "field": "verdictLabel"
-                      },
-                      {
-                        "label": {"nl": "Motivering", "en": "Motivation"},
-                        "field": "motivation"
-                      },
-                      {
-                        "label": {"nl": "Vastgelegd", "en": "Recorded"},
-                        "field": "recordedAt"
+                        "label": {"nl": "Antwoordbrief", "en": "Reply letter"},
+                        "value": {"nl": "Wordt gemaakt uit de sjabloon Antwoord op klacht (filinq) zodra het oordeel is goedgekeurd: klachtnummer, onderwerp, oordeel en toelichting", "en": "Made from the template Reply to a complaint (filinq) once the verdict is approved: complaint number, subject, verdict and explanation"},
+                        "muted": true
                       }
-                    ]
+                    ],
+                    "pendingAction": {"nl": "Antwoordbrief maken", "en": "Write reply letter"}
                   }
                 ],
                 "nextStep": {
@@ -13449,9 +13443,10 @@
                 "headerActions": ["session-schedule", "record-finding"],
                 "primaryAction": "record-finding",
                 "findingVerdicts": [
-                  {"key": "upheld", "label": {"nl": "Gegrond", "en": "Upheld"}},
-                  {"key": "partly-upheld", "label": {"nl": "Deels gegrond", "en": "Partly upheld"}},
-                  {"key": "dismissed", "label": {"nl": "Ongegrond", "en": "Dismissed"}}
+                  {"key": "upheld", "label": {"nl": "Gegrond", "en": "Upheld"}, "hint": {"nl": "De klacht klopt. De afdeling krijgt een verbeterpunt.", "en": "The complaint is right. The department gets a point to improve."}},
+                  {"key": "partly-upheld", "label": {"nl": "Deels gegrond", "en": "Partly upheld"}, "hint": {"nl": "Een deel van de klacht klopt.", "en": "Part of the complaint is right."}},
+                  {"key": "dismissed", "label": {"nl": "Ongegrond", "en": "Dismissed"}, "hint": {"nl": "De klacht klopt niet. Leg uit waarom.", "en": "The complaint is not right. Explain why."}},
+                  {"key": "inadmissible", "label": {"nl": "Niet-ontvankelijk", "en": "Inadmissible"}, "hint": {"nl": "De klacht valt niet onder hoofdstuk 9 van de Awb.", "en": "The complaint does not fall under chapter 9 of the Awb."}}
                 ],
                 "colour": "orange",
                 "icon": "MessageAlertOutline",

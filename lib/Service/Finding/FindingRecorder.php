@@ -118,7 +118,7 @@ class FindingRecorder implements FindingRecorderInterface {
 	 *
 	 * @param string $caseId The case uuid.
 	 *
-	 * @return array{verdicts: list<array{key: string, label: string}>, findings: list<array<string, mixed>>}
+	 * @return array{verdicts: list<array{key: string, label: string, hint: string}>, findings: list<array<string, mixed>>}
 	 *
 	 * @throws RuntimeException When the case cannot be read.
 	 *
@@ -135,7 +135,11 @@ class FindingRecorder implements FindingRecorderInterface {
 			$declared = (array)$declared;
 			$key      = trim((string)($declared['key'] ?? ''));
 			if ($key !== '') {
-				$verdicts[] = ['key' => $key, 'label' => $this->labelOf(label: $declared['label'] ?? null, fallback: $key)];
+				$verdicts[] = [
+					'key'   => $key,
+					'label' => $this->labelOf(label: $declared['label'] ?? null, fallback: $key),
+					'hint'  => $this->labelOf(label: $declared['hint'] ?? null, fallback: ''),
+				];
 			}
 		}
 

@@ -27,13 +27,70 @@ v-for="section in sections"
 			<p v-if="section.intro" class="case-overview-sections__note">
 				{{ section.intro }}
 			</p>
+			<div v-if="section.choice === 'finding'" class="case-overview-sections__choice" data-testid="case-overview-section-choice">
+				<p v-if="finding.state === 'error'" class="case-overview-sections__note">
+					{{ t('dossiq', 'The verdicts could not be read.') }}
+				</p>
+				<div
+v-else-if="finding.verdicts.length > 0"
+					role="radiogroup"
+					class="case-overview-sections__options"
+					:aria-labelledby="`case-section-${section.id}`">
+					<label
+v-for="verdict in finding.verdicts"
+						:key="verdict.key"
+						class="case-overview-sections__option"
+						:class="{ 'case-overview-sections__option--chosen': chosenVerdict === verdict.key }"
+						data-testid="case-overview-section-option">
+						<input
+type="radio"
+							:name="`case-section-${section.id}-choice`"
+							:value="verdict.key"
+							:checked="chosenVerdict === verdict.key"
+							:disabled="finding.saving"
+							@change="pickVerdict(verdict.key)">
+						<span>
+							<strong>{{ verdict.label }}</strong>
+							<span v-if="verdict.hint" class="case-overview-sections__option-hint">{{ verdict.hint }}</span>
+						</span>
+					</label>
+				</div>
+				<p v-if="recordedFinding && !verdictPending" class="case-overview-sections__note" data-testid="case-overview-section-recorded">
+					{{ t('dossiq', 'Recorded on {date}: {motivation}', { date: recordedDate, motivation: recordedFinding.motivation || '—' }) }}
+				</p>
+				<template v-if="verdictPending">
+					<NcTextArea
+						:model-value="finding.motivation"
+						data-testid="case-overview-section-motivation"
+						:label="t('dossiq', 'Motivation')"
+						resize="vertical"
+						@update:model-value="finding.motivation = $event" />
+					<div class="case-overview-sections__actions">
+						<NcButton
+							data-testid="case-overview-section-record"
+							variant="primary"
+							:disabled="finding.saving || finding.motivation.trim() === ''"
+							@click="recordVerdict">
+							{{ finding.saving ? t('dossiq', 'Saving…') : t('dossiq', 'Record finding') }}
+						</NcButton>
+						<NcButton data-testid="case-overview-section-cancel" :disabled="finding.saving" @click="cancelVerdict">
+							{{ t('dossiq', 'Cancel') }}
+						</NcButton>
+					</div>
+				</template>
+				<p v-if="finding.error" class="case-overview-sections__error" role="alert">
+					{{ finding.error }}
+				</p>
+			</div>
 			<dl
 v-if="section.rows.length > 0"
 				class="case-overview-sections__rows"
 				:class="{ 'case-overview-sections__rows--two': section.columns === 2 }">
 				<div v-for="row in section.rows" :key="row.label">
 					<dt>{{ row.label }}</dt>
-					<dd>{{ row.value }}</dd>
+					<dd :class="{ 'case-overview-sections__value--muted': row.muted }">
+						{{ row.value }}
+					</dd>
 				</div>
 			</dl>
 			<div v-if="section.table" class="case-overview-sections__table" data-testid="case-overview-section-table">
@@ -67,6 +124,13 @@ v-if="section.rows.length > 0"
 					</tbody>
 				</table>
 			</div>
+			<NcButton
+v-if="section.pendingAction"
+				class="case-overview-sections__pending"
+				disabled
+				data-testid="case-overview-section-pending-action">
+				{{ section.pendingAction }}
+			</NcButton>
 			<p v-if="section.note" class="case-overview-sections__note">
 				{{ section.note }}
 			</p>
@@ -79,11 +143,18 @@ v-if="section.rows.length > 0"
 
 <script>
 import axios from '@nextcloud/axios'
+import { showSuccess } from '@nextcloud/dialogs'
+import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
-import { lookupParamsOf, lookupPathOf, recordSchemasOf, resolveOverviewSections, rowSourcePathOf, rowSourcesOf } from '../../../utils/caseOverviewSections.js'
+import NcButton from '@nextcloud/vue/components/NcButton'
+import NcTextArea from '@nextcloud/vue/components/NcTextArea'
+import { formatDate } from '../../../utils/caseHelpers.js'
+import { choiceOf, lookupParamsOf, lookupPathOf, recordSchemasOf, resolveOverviewSections, rowSourcePathOf, rowSourcesOf } from '../../../utils/caseOverviewSections.js'
 
 export default {
 	name: 'CaseOverviewSections',
+
+	components: { NcButton, NcTextArea },
 
 	inject: {
 		// The records the detail page's `visibilityContext` read beside the case
@@ -101,10 +172,65 @@ export default {
 	},
 
 	data() {
-		return { declared: [], records: {}, lookups: {}, sources: {} }
+		return {
+			declared: [],
+			records: {},
+			lookups: {},
+			sources: {},
+			// The verdict choice (`choice: finding`): what the case type offers, the case's findings, the reader's pick.
+			finding: { state: 'idle', verdicts: [], findings: [], picked: null, motivation: '', saving: false, error: '' },
+		}
 	},
 
 	computed: {
+		/**
+		 * The case and whether a section lets the reader choose a verdict, as one key to watch.
+		 *
+		 * @return {string}
+		 *
+		 * @spec openspec/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
+		 */
+		findingKey() {
+			const id = this.objectData?.id ?? this.objectData?.uuid ?? ''
+			const chooses = (this.contextSections ?? this.declared).some((section) => choiceOf(section) === 'finding')
+			return chooses && id ? String(id) : ''
+		},
+
+		/**
+		 * @return {object|null} The case's newest finding, or null.
+		 *
+		 * @spec openspec/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
+		 */
+		recordedFinding() {
+			return this.finding.findings[0] ?? null
+		},
+
+		/**
+		 * @return {string|null} The verdict the radio group shows: the reader's pick, else the newest finding's.
+		 *
+		 * @spec openspec/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
+		 */
+		chosenVerdict() {
+			return this.finding.picked ?? this.recordedFinding?.verdict ?? null
+		},
+
+		/**
+		 * @return {boolean} Whether the reader picked a verdict that is not recorded yet.
+		 *
+		 * @spec openspec/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
+		 */
+		verdictPending() {
+			return this.finding.picked !== null && this.finding.picked !== (this.recordedFinding?.verdict ?? null)
+		},
+
+		/**
+		 * @return {string} The day the newest finding was recorded, in words.
+		 */
+		recordedDate() {
+			const at = this.recordedFinding?.recordedAt
+			return typeof at === 'string' && at !== '' ? formatDate(at) : '—'
+		},
+
 		/**
 		 * @return {Array<object>} The sections with their rows filled from the case.
 		 *
@@ -176,6 +302,20 @@ export default {
 	},
 
 	watch: {
+		findingKey: {
+			immediate: true,
+			/**
+			 * Read the verdicts and findings again for the new case.
+			 *
+			 * @return {void}
+			 *
+			 * @spec openspec/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
+			 */
+			handler() {
+				this.loadFindings()
+			},
+		},
+
 		sourceKey: {
 			immediate: true,
 			/**
@@ -254,6 +394,99 @@ export default {
 	},
 
 	methods: {
+		t,
+
+		/**
+		 * The case's findings route.
+		 *
+		 * @return {string}
+		 */
+		findingsUrl() {
+			return generateUrl('/apps/dossiq/api/cases/' + encodeURIComponent(this.findingKey) + '/findings')
+		},
+
+		/**
+		 * Read the verdicts the case type offers and the findings the case
+		 * holds; a failed read says so in the card.
+		 *
+		 * @return {Promise<void>} Resolves when read.
+		 *
+		 * @spec openspec/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
+		 */
+		async loadFindings() {
+			const key = this.findingKey
+			this.finding = { state: 'idle', verdicts: [], findings: [], picked: null, motivation: '', saving: false, error: '' }
+			if (!key) {
+				return
+			}
+			this.finding.state = 'loading'
+			try {
+				const { data } = await axios.get(this.findingsUrl())
+				if (key !== this.findingKey) {
+					return
+				}
+				this.finding.verdicts = Array.isArray(data?.verdicts) ? data.verdicts : []
+				this.finding.findings = Array.isArray(data?.findings) ? data.findings : []
+				this.finding.state = 'ready'
+			} catch {
+				if (key === this.findingKey) {
+					this.finding.state = 'error'
+				}
+			}
+		},
+
+		/**
+		 * The reader picks a verdict; it is recorded once they wrote why.
+		 *
+		 * @param {string} key The verdict's key.
+		 * @return {void}
+		 *
+		 * @spec openspec/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
+		 */
+		pickVerdict(key) {
+			this.finding.picked = key
+			this.finding.error = ''
+		},
+
+		/**
+		 * Drop the pick; the group shows the recorded verdict again.
+		 *
+		 * @return {void}
+		 */
+		cancelVerdict() {
+			this.finding.picked = null
+			this.finding.motivation = ''
+			this.finding.error = ''
+		},
+
+		/**
+		 * Record the picked verdict with its motivation as a finding on the
+		 * case; a refusal (no right to change the case, an undeclared verdict)
+		 * stays in the card with the server's reason.
+		 *
+		 * @return {Promise<void>} Resolves when recorded or refused.
+		 *
+		 * @spec openspec/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
+		 */
+		async recordVerdict() {
+			if (!this.verdictPending || this.finding.motivation.trim() === '') {
+				return
+			}
+			this.finding.saving = true
+			this.finding.error = ''
+			try {
+				const { data } = await axios.post(this.findingsUrl(), { verdict: this.finding.picked, motivation: this.finding.motivation.trim() })
+				this.finding.findings = [data, ...this.finding.findings]
+				this.finding.picked = null
+				this.finding.motivation = ''
+				showSuccess(t('dossiq', 'Finding recorded.'))
+			} catch (e) {
+				this.finding.error = e?.response?.data?.message || t('dossiq', 'The finding could not be recorded.')
+			} finally {
+				this.finding.saving = false
+			}
+		},
+
 		/**
 		 * A table cell's muted second line, or ''.
 		 *
@@ -550,7 +783,72 @@ export default {
 	font-size: 13px;
 }
 
+/* DqComplaints Oordeel: the verdicts as a radio group, two a line, each its
+   label in bold over a muted hint. */
+.case-overview-sections .case-overview-sections__choice {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.case-overview-sections .case-overview-sections__options {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 10px;
+}
+
+.case-overview-sections .case-overview-sections__option {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+	padding: 12px 14px;
+	border: 1px solid var(--color-border);
+	border-radius: 10px;
+	font-size: 14px;
+	cursor: pointer;
+}
+
+.case-overview-sections .case-overview-sections__option--chosen {
+	border-color: var(--color-primary-element);
+}
+
+.case-overview-sections .case-overview-sections__option input {
+	margin: 3px 0 0;
+	accent-color: var(--color-primary-element);
+}
+
+.case-overview-sections .case-overview-sections__option strong {
+	display: block;
+}
+
+.case-overview-sections .case-overview-sections__option-hint {
+	color: var(--color-text-maxcontrast);
+}
+
+.case-overview-sections .case-overview-sections__actions {
+	display: flex;
+	gap: 8px;
+}
+
+.case-overview-sections .case-overview-sections__rows dd.case-overview-sections__value--muted {
+	color: var(--color-text-maxcontrast);
+}
+
+.case-overview-sections .case-overview-sections__pending {
+	align-self: flex-start;
+}
+
+.case-overview-sections .case-overview-sections__error {
+	margin: 0;
+	color: var(--color-error-text);
+	font-size: 14px;
+}
+
 @media (max-width: 720px) {
+	.case-overview-sections .case-overview-sections__options {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
 	.case-overview-sections .case-overview-sections__rows--two {
 		grid-template-columns: max-content 1fr;
 	}
