@@ -11169,6 +11169,12 @@
 						"content": {
 							"chartKind": "bar-list",
 							"barValueAtEnd": true,
+							"barNorm": {
+								"value": 50,
+								"comparePath": "byCategory.risePercent",
+								"tone": "error",
+								"mark": false
+							},
 							"endpointSource": {
 								"url": "/apps/dossiq/api/complaints/patterns",
 								"labelsPath": "byCategory.labels",
