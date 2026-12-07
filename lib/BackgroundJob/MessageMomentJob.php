@@ -145,15 +145,17 @@ class MessageMomentJob extends QueuedJob {
 			return [];
 		}
 
-		$templateIds = $this->templatesFor(caseTypeId: $caseTypeId, moment: $moment);
-		if ($templateIds === []) {
-			// No template of its own on this moment: the instance text, when
-			// the case type declares the moment (instance-notice-texts).
+		$onMoment = $this->templatesOnMoment(caseTypeId: $caseTypeId, moment: $moment);
+		if ($onMoment === []) {
+			// No template of its own on this moment, on any channel: the
+			// instance text, when the case type declares the moment
+			// (instance-notice-texts). A template on another channel still
+			// wins, so nothing goes out beside it.
 			return $this->sendInstanceText(case: $case, moment: $moment, occurrence: $occurrence);
 		}
 
 		$sent = [];
-		foreach ($templateIds as $templateId) {
+		foreach ($this->byEmail(templates: $onMoment) as $templateId) {
 			if ($this->sendOne(case: $case, templateId: $templateId, once: $moment . ':' . $templateId . ':' . $occurrence) === true) {
 				$sent[] = $templateId;
 			}
@@ -193,22 +195,40 @@ class MessageMomentJob extends QueuedJob {
 	}//end sendInstanceText()
 
 	/**
-	 * The ids of the case type's active templates on this moment that go by e-mail.
+	 * The case type's active templates on this moment, on any channel.
 	 *
 	 * @param string $caseTypeId The case type.
 	 * @param string $moment     The moment.
 	 *
-	 * @return array<int, string> The template ids.
+	 * @return array<int, array<string, mixed>> The templates.
 	 */
-	private function templatesFor(string $caseTypeId, string $moment): array {
-		$ids = [];
+	private function templatesOnMoment(string $caseTypeId, string $moment): array {
+		$onMoment = [];
 		foreach ($this->templates->listTemplates(caseTypeId: $caseTypeId) as $template) {
 			$id = (string)($template['id'] ?? ($template['@self']['id'] ?? ''));
-			$channel = (string)($template['channel'] ?? '');
 			if ($id === '' || (string)($template['moment'] ?? '') !== $moment) {
 				continue;
 			}
 
+			$template['id'] = $id;
+			$onMoment[]     = $template;
+		}
+
+		return $onMoment;
+	}//end templatesOnMoment()
+
+	/**
+	 * The ids of the templates that go by e-mail; the others are logged and skipped.
+	 *
+	 * @param array<int, array<string, mixed>> $templates The templates on the moment.
+	 *
+	 * @return array<int, string> The template ids.
+	 */
+	private function byEmail(array $templates): array {
+		$ids = [];
+		foreach ($templates as $template) {
+			$id = (string)$template['id'];
+			$channel = (string)($template['channel'] ?? '');
 			if (in_array($channel, self::EMAIL_CHANNELS, true) === false) {
 				$this->logger->info(
 					'Dossiq message moment: template {template} goes out through {channel}, which has no transport on this path; not sent',
@@ -221,7 +241,7 @@ class MessageMomentJob extends QueuedJob {
 		}
 
 		return $ids;
-	}//end templatesFor()
+	}//end byEmail()
 
 	/**
 	 * Send one template to the applicant, once for this claim.

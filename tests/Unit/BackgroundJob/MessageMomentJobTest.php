@@ -24,6 +24,7 @@ namespace OCA\Dossiq\Tests\Unit\BackgroundJob;
 use OCA\Dossiq\BackgroundJob\MessageMomentJob;
 use OCA\Dossiq\Kernel\Contracts\EmailTemplateServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\SendTemplateMessageHandlerInterface;
+use OCA\Dossiq\Service\Notification\InstanceNoticeFallback;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Transitions\ActionResult;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
@@ -53,10 +54,11 @@ class MessageMomentJobTest extends TestCase {
 	 *
 	 * @param array<int, array<string, mixed>> $templates The case type's active templates.
 	 * @param bool                             $succeeds  Whether the handler succeeds.
+	 * @param InstanceNoticeFallback|null      $fallback  The instance text sender.
 	 *
 	 * @return MessageMomentJob
 	 */
-	private function job(array $templates, bool $succeeds = true): MessageMomentJob {
+	private function job(array $templates, bool $succeeds = true, ?InstanceNoticeFallback $fallback = null): MessageMomentJob {
 		$cases = $this->createMock(CaseStatusStore::class);
 		$cases->method('loadCase')->willReturn(['id' => 'case-1', 'caseType' => ['id' => 'ct-1'], 'status' => 'st-2']);
 		$service = $this->createMock(EmailTemplateServiceInterface::class);
@@ -77,6 +79,7 @@ class MessageMomentJobTest extends TestCase {
 			settings: $this->createMock(SettingsService::class),
 			userSession: $this->createMock(IUserSession::class),
 			logger: new NullLogger(),
+			fallback: $fallback,
 		);
 	}//end job()
 
@@ -133,4 +136,62 @@ class MessageMomentJobTest extends TestCase {
 		$this->assertSame([], $job->send(argument: 'case-1'));
 		$this->assertSame([], $this->sent);
 	}//end testNothingWithoutACaseOrAMoment()
+
+	/**
+	 * Without a template on the moment, on any channel, the instance text is asked for.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/instance-notice-texts/specs/burger-notifications/spec.md#requirement-a-declared-moment-without-a-case-type-template-gets-the-instance-text-req-ntx-002
+	 */
+	public function testNoTemplateOnTheMomentAsksForTheInstanceText(): void {
+		$fallback = $this->createMock(InstanceNoticeFallback::class);
+		$fallback->expects($this->once())->method('send')
+			->with($this->callback(static fn (array $case): bool => $case['id'] === 'case-1'), 'status-changed', 'st-2')
+			->willReturn(true);
+		$job = $this->job(templates: [['id' => 't-decision', 'moment' => 'decision-made', 'channel' => 'email']], fallback: $fallback);
+
+		$this->assertSame(['instance:status-changed'], $job->send(argument: ['caseId' => 'case-1', 'moment' => 'status-changed', 'occurrence' => 'st-2']));
+		$this->assertSame([], $this->sent);
+	}//end testNoTemplateOnTheMomentAsksForTheInstanceText()
+
+	/**
+	 * A template of the case type on the moment wins, even on a channel this path does not send.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/instance-notice-texts/specs/burger-notifications/spec.md#requirement-a-declared-moment-without-a-case-type-template-gets-the-instance-text-req-ntx-002
+	 */
+	public function testATemplateOnTheMomentWinsOverTheInstanceText(): void {
+		$fallback = $this->createMock(InstanceNoticeFallback::class);
+		$fallback->expects($this->never())->method('send');
+
+		$this->assertSame(
+			[],
+			$this->job(templates: [['id' => 't-portal', 'moment' => 'status-changed', 'channel' => 'portal']], fallback: $fallback)
+				->send(argument: ['caseId' => 'case-1', 'moment' => 'status-changed', 'occurrence' => 'st-2'])
+		);
+		$this->assertSame(
+			['t-status'],
+			$this->job(templates: [['id' => 't-status', 'moment' => 'status-changed', 'channel' => 'email']], fallback: $fallback)
+				->send(argument: ['caseId' => 'case-1', 'moment' => 'status-changed', 'occurrence' => 'st-2'])
+		);
+	}//end testATemplateOnTheMomentWinsOverTheInstanceText()
+
+	/**
+	 * An instance text that was not sent, or a failing one, counts as nothing sent.
+	 *
+	 * @return void
+	 */
+	public function testAnInstanceTextNotSentCountsAsNothing(): void {
+		$declined = $this->createMock(InstanceNoticeFallback::class);
+		$declined->method('send')->willReturn(false);
+		$failing = $this->createMock(InstanceNoticeFallback::class);
+		$failing->method('send')->willThrowException(new \RuntimeException('down'));
+		$argument = ['caseId' => 'case-1', 'moment' => 'decision-made', 'occurrence' => 'd-1'];
+
+		$this->assertSame([], $this->job(templates: [], fallback: $declined)->send(argument: $argument));
+		$this->assertSame([], $this->job(templates: [], fallback: $failing)->send(argument: $argument));
+		$this->assertSame([], $this->job(templates: [])->send(argument: $argument));
+	}//end testAnInstanceTextNotSentCountsAsNothing()
 }//end class
