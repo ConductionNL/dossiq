@@ -61,6 +61,7 @@ test.describe('a restricted tile is absent, and so is its figure', () => {
 		})
 	})
 
+	// @e2e dashboard::a-case-handler-does-not-receive-the-financial-tile
 	test('a case handler receives no SLA compliance figure at all', async ({
 		page,
 	}) => {
@@ -85,6 +86,8 @@ test.describe('a restricted tile is absent, and so is its figure', () => {
 		await expect(page.getByText(/SLA Compliance/i)).toHaveCount(0)
 	})
 
+	// @e2e dashboard::the-rest-of-the-page-still-works
+	// @e2e dashboard::no-empty-box
 	test('the rest of the dashboard is intact, and nothing stands in the gap', async ({
 		page,
 	}) => {
