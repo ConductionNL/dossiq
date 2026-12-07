@@ -22,6 +22,7 @@ use OCA\Dossiq\Listener\CaseDecisionAccessListener;
 use OCA\Dossiq\Listener\CaseReassignGuardListener;
 use OCA\Dossiq\Listener\CaseHandleVerbListener;
 use OCA\Dossiq\Listener\CaseTypeRightsRowsListener;
+use OCA\Dossiq\Listener\CaseTypeFieldRolesWithdrawListener;
 use OCA\Dossiq\Listener\CaseTypeRightsSourcesListener;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use PHPUnit\Framework\TestCase;
@@ -58,6 +59,7 @@ class CaseAccessListenerRegistrarTest extends TestCase {
 				['OCA\OpenRegister\Event\ObjectCreatedEvent', CaseTypeRightsSourcesListener::class],
 				['OCA\OpenRegister\Event\ObjectUpdatedEvent', CaseTypeRightsSourcesListener::class],
 				['OCA\OpenRegister\Event\ObjectDeletedEvent', CaseTypeRightsSourcesListener::class],
+				['OCA\OpenRegister\Event\ObjectDeletedEvent', CaseTypeFieldRolesWithdrawListener::class],
 			],
 			actual: $registered
 		);
