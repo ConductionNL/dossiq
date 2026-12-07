@@ -339,4 +339,43 @@ class BoundFormsCheckAssessTest extends TestCase {
 		self::assertSame(['7'], $this->forms()->namesOf(caseType: ['id' => 7, '@self' => 'not-an-array']));
 		self::assertSame([], $this->forms()->namesOf(caseType: []));
 	}//end testACaseTypeIsNamedByEveryIdItCarries()
+
+	/**
+	 * The Forms card lists every form bound to the case type, a fitting one with no findings, also on a draft.
+	 *
+	 * @return void
+	 */
+	public function testBoundFormsListsFittingAndBrokenFormsOfThisCaseType(): void {
+		$this->check->method('caseSchema')->willReturn($this->caseSchema());
+		$this->check->method('findingsOfMapping')->willReturnCallback(
+			static fn (array $caseType, array $mapping): array => ($mapping['fields'][0]['key'] === 'broken')
+				? [['property' => 'title', 'code' => 'unmapped', 'message' => 'Title is not mapped.']]
+				: []
+		);
+		$this->dependents = [
+			$this->form('fits', 'portaliq', 'ct-1'),
+			$this->form('broken', 'portaliq', 'ct-1'),
+			$this->form('other', 'portaliq', 'ct-2'),
+			$this->form('own', 'dossiq', 'ct-1'),
+		];
+
+		$bound = $this->forms()->boundForms(caseType: ['id' => 'ct-1', 'isDraft' => true]);
+
+		self::assertSame(['fits', 'broken'], array_column($bound, 'id'));
+		self::assertSame([], $bound[0]['findings']);
+		self::assertSame('unmapped', $bound[1]['findings'][0]['code']);
+		self::assertSame('Form broken', $bound[1]['title']);
+	}//end testBoundFormsListsFittingAndBrokenFormsOfThisCaseType()
+
+	/**
+	 * Without a case schema there is nothing to ask OpenRegister for.
+	 *
+	 * @return void
+	 */
+	public function testBoundFormsIsEmptyWithoutACaseSchema(): void {
+		$this->check->method('caseSchema')->willReturn(null);
+		$this->dispatcher->expects(self::never())->method('dispatchTyped');
+
+		self::assertSame([], $this->forms()->boundForms(caseType: ['id' => 'ct-1']));
+	}//end testBoundFormsIsEmptyWithoutACaseSchema()
 }//end class

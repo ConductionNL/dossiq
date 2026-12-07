@@ -140,6 +140,49 @@ class BoundFormsCheck implements BoundFormsCheckInterface {
 	}//end assess()
 
 	/**
+	 * Every published form of another app that opens a case of this type, with what its mapping misses.
+	 *
+	 * Unlike `assess()` this lists a form whose mapping fits too (findings
+	 * empty), and a draft case type is read like any other: the case type's
+	 * Forms card shows what is bound to it, not only what would break.
+	 *
+	 * @param array<string, mixed> $caseType The case type as stored.
+	 *
+	 * @return list<array{id: string, app: string, title: string, findings: list<array<string, mixed>>}> The bound forms.
+	 *
+	 * @spec openspec/specs/case-types/spec.md
+	 */
+	#[Override]
+	public function boundForms(array $caseType): array {
+		$schema = $this->check->caseSchema();
+		if ($schema === null || class_exists(self::DEPENDENTS_EVENT) === false) {
+			// An OpenRegister without the form destination check has no forms to ask for.
+			return [];
+		}
+
+		$eventClass = self::DEPENDENTS_EVENT;
+		$event = new $eventClass(schema: $schema);
+		$this->dispatcher->dispatchTyped($event);
+
+		$names = $this->namesOf(caseType: $caseType);
+		$bound = [];
+		foreach ($event->getForms() as $form) {
+			if ($this->isBoundElsewhere(form: $form, names: $names) === false) {
+				continue;
+			}
+
+			$bound[] = [
+				'id'       => (string)$form->id,
+				'app'      => (string)$form->app,
+				'title'    => (string)$form->title,
+				'findings' => array_values($this->check->findingsOfMapping(caseType: $caseType, mapping: $form->mapping, audience: $form->audience)),
+			];
+		}
+
+		return $bound;
+	}//end boundForms()
+
+	/**
 	 * Ask OpenRegister for the forms bound to the case schema and judge each one.
 	 *
 	 * @param object               $schema   The case schema.

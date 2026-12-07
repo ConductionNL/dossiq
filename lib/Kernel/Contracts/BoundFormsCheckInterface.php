@@ -93,6 +93,17 @@ interface BoundFormsCheckInterface {
 	public function isCaseType(array $object): bool;
 
 	/**
+	 * Every published form of another app that opens a case of this type, with what its mapping misses.
+	 *
+	 * @param array<string, mixed> $caseType The case type as stored.
+	 *
+	 * @return list<array{id: string, app: string, title: string, findings: list<array<string, mixed>>}> The bound forms; findings empty when the mapping fits.
+	 *
+	 * @spec openspec/specs/case-types/spec.md
+	 */
+	public function boundForms(array $caseType): array;
+
+	/**
 	 * The affected forms without the form objects, for a response or a log line.
 	 *
 	 * @param array<string, mixed> $assessment What `assess()` answered.
