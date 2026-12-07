@@ -3365,6 +3365,7 @@
         "Depends On": "Hangt af van",
         "Deployed Trajectories": "Ingezette trajecten",
         "Deprecate": "Uitfaseren",
+        "Deprecated": "Uitgefaseerd",
         "DEPRECATED, and never written by dossiq. Kept so a record imported from a ZGW source keeps its field. Read `involvedParty` instead: the party carries the name, and it stays right when the party is corrected.": "VERVALLEN, en dossiq schrijft er nooit in. Behouden zodat een regel die uit een ZGW-bron is geïmporteerd zijn veld houdt. Lees in plaats hiervan `involvedParty`: de partij draagt de naam, en die blijft kloppen wanneer de partij wordt gecorrigeerd.",
         "Deputy": "Plaatsvervanger",
         "Deregistered on": "Datum uitschrijving",

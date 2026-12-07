@@ -27,8 +27,8 @@ describe('the Templates page folders', () => {
 	})
 
 	it('shows the category beside the title', () => {
-		const columns = page.config.columns
-		expect(columns.indexOf('category')).toBe(columns.indexOf('title') + 1)
+		const keys = page.config.columns.map((column) => (typeof column === 'string' ? column : column.key))
+		expect(keys.indexOf('category')).toBe(keys.indexOf('title') + 1)
 	})
 
 	it('lists the same schema the folders group on', () => {
