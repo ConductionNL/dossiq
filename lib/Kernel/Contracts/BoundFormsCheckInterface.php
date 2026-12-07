@@ -133,7 +133,7 @@ interface BoundFormsCheckInterface {
 	 * @return array<int, array{id: string, app: string, title: string, mappedFields: int, findings: array<int, array<string, mixed>>}>
 	 *         The forms, without the form objects.
 	 *
-	 * @spec openspec/changes/case-type-bound-forms/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function boundForms(array $caseType): array;
 }//end interface
