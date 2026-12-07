@@ -73,6 +73,32 @@ function item(body: any, id: string): any {
 	return found
 }
 
+/** A readiness item's state as the First run card words it, in either catalogue. */
+const ITEM_STATE = { done: /^(Done|Klaar)$/, open: /^(Still open|Nog open)$/ }
+
+/**
+ * Open the First run card on the Advanced tab of dossiq's admin page.
+ *
+ * @param page The page.
+ */
+async function openFirstRunCard(page: any) {
+	await page.goto('/index.php/settings/admin/dossiq#advanced')
+	await page.locator('#section-first-run, [data-section="section-first-run"]').first().scrollIntoViewIfNeeded({ timeout: 30_000 })
+	const card = page.getByTestId('first-run-readiness')
+	await expect(card).toBeVisible({ timeout: 30_000 })
+	return card
+}
+
+/**
+ * One item's row on the card, found by its title.
+ *
+ * @param card  The readiness list.
+ * @param title The item's title.
+ */
+function itemRow(card: any, title: string) {
+	return card.locator('li').filter({ has: card.page().getByRole('link', { name: title, exact: true }) })
+}
+
 test.describe('the first run names the minimum', () => {
 	let token = ''
 
@@ -87,8 +113,10 @@ test.describe('the first run names the minimum', () => {
 	/**
 	 * @e2e Scenario: an administrator sees what is still missing
 	 */
+	// @e2e first-time-setup::an-administrator-sees-what-is-still-missing
 	test('every declared item is reported, with done and a screen', async ({
 		request,
+		page,
 	}) => {
 		const body = await status(request)
 
@@ -107,6 +135,19 @@ test.describe('the first run names the minimum', () => {
 			).toBe('boolean')
 			expect(entry.screen, `${entry.id} leads nowhere`).toBeTruthy()
 			expect(entry.title, `${entry.id} has no title`).toBeTruthy()
+		}
+
+		// The administrator reads it on the First run card: every item, and
+		// for each whether it is done or still missing, as the tree says.
+		const card = await openFirstRunCard(page)
+		await expect(card.locator('li')).toHaveCount(body.readiness.length)
+		const missing = body.readiness.filter((entry: any) => entry.done === false)
+		expect(missing.length, 'a seeded instance still misses something (a role holder, a mail account)').toBeGreaterThan(0)
+		for (const entry of body.readiness) {
+			const row = itemRow(card, entry.title)
+			await expect(row, `${entry.id} is on the card`).toHaveCount(1)
+			await expect(row.locator('.first-run-tab__state'), `${entry.id} reads ${entry.done ? 'done' : 'still open'}`)
+				.toHaveText(entry.done ? ITEM_STATE.done : ITEM_STATE.open)
 		}
 	})
 
