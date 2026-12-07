@@ -10,7 +10,7 @@
 
 ## 2. Move the rows
 
-- [ ] 2.1 `occ dossiq:mandates:copy-to-decidiq [--dry-run]`, idempotent on `migratedFromObject` (design.md section 2; waits on the holder question).
+- [x] 2.1 `occ dossiq:mandates:copy-to-decidiq [--dry-run]`, idempotent on `migratedFromObject` (design.md section 2; holder question decided 7 Dec 2026, option (b): one delegation per assignment and mandate naming the account, windows intersected). Mandates narrowed by case type, case-type group or confidentiality are skipped with that reason, never copied wider.
 
 ## 3. Retire the local matrix (after 2.1 reports zero on the reference instances)
 
