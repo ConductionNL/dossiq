@@ -162,13 +162,13 @@ use OCA\Dossiq\Kernel\Contracts\CaseTypePackageChoiceInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseTypePhasesInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseTypePublishServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseTypeReaderInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseTypePhaseCardsInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseTypeResolverInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseTypeRetirementServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseTypeRightsByRoleInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseTypeRuleSentencesInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseTypeSlugResolverInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseTypeStoreInterface;
-use OCA\Dossiq\Kernel\Contracts\CaseTypeReusableStepsInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseTypeTermsInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseTypeVersionChainInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseTypeVersionWindowInterface;
@@ -530,7 +530,7 @@ use OCA\Dossiq\Service\CaseType\CaseTypeHandling;
 use OCA\Dossiq\Service\CaseType\CaseTypePhases;
 use OCA\Dossiq\Service\CaseType\CaseTypeRightsByRole;
 use OCA\Dossiq\Service\CaseType\CaseTypeRuleSentences;
-use OCA\Dossiq\Service\CaseType\CaseTypeReusableSteps;
+use OCA\Dossiq\Service\CaseType\CaseTypePhaseCards;
 use OCA\Dossiq\Service\CaseType\CaseTypeTerms;
 use OCA\Dossiq\Service\CaseType\CaseTypeVersionChain;
 use OCA\Dossiq\Service\CaseType\CaseTypeVersionWindow;
@@ -1008,7 +1008,7 @@ final class ContractBindings {
 		CaseTypeRuleSentencesInterface::class => CaseTypeRuleSentences::class,
 		CaseTypeSlugResolverInterface::class => CaseTypeSlugResolver::class,
 		CaseTypeStoreInterface::class => CaseTypeStore::class,
-		CaseTypeReusableStepsInterface::class => CaseTypeReusableSteps::class,
+		CaseTypePhaseCardsInterface::class => CaseTypePhaseCards::class,
 		CaseTypeTermsInterface::class => CaseTypeTerms::class,
 		CaseTypeVersionChainInterface::class => CaseTypeVersionChain::class,
 		CaseTypeVersionWindowInterface::class => CaseTypeVersionWindow::class,

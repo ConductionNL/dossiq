@@ -1,10 +1,13 @@
 <?php
 
 /**
- * Dossiq case type reusable steps.
+ * Dossiq case type phase cards.
  *
- * The reusable steps a case type uses, as board DqCaseType lists them on the
- * Phases and tasks tab: the step's name, a line in words ("Reusable · lead
+ * Two cards of board DqCaseType's Phases and tasks tab that no declarative
+ * card can fill on its own. Afhandeling shows the handling block through
+ * CaseTypeHandling, the one reader, so the legacy handler an un-migrated type
+ * keeps is shown rather than an empty row. Herbruikbare stappen lists the
+ * reusable steps a case type uses: the step's name, a line in words ("Reusable · lead
  * time 10 working days · used by Omgevingsvergunning regulier and
  * Omgevingsvergunning uitgebreid") and how many case types use it. The steps
  * are references on the case type (`reusableSteps`) and the users are read
@@ -31,18 +34,20 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\CaseType;
 
-use OCA\Dossiq\Kernel\Contracts\CaseTypeReusableStepsInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseTypeHandlingInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseTypePhaseCardsInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseTypeResolverInterface;
 use OCA\Dossiq\Kernel\Contracts\ReusableProcessStepServiceInterface;
 use OCA\Dossiq\Service\Support\LanguageMapText;
 use OCP\IL10N;
 use Override;
 
 /**
- * Writes the reusable steps of a case type as list rows.
+ * Reads the handling block and the reusable steps of a case type for its cards.
  *
  * @spec openspec/changes/case-type-phases-tab-cards/specs/case-types/spec.md
  */
-class CaseTypeReusableSteps implements CaseTypeReusableStepsInterface {
+class CaseTypePhaseCards implements CaseTypePhaseCardsInterface {
 
 	/**
 	 * Up to this many users are named; more are counted.
@@ -50,20 +55,55 @@ class CaseTypeReusableSteps implements CaseTypeReusableStepsInterface {
 	private const NAMED_USERS = 2;
 
 	/**
+	 * A translatable name as one string.
+	 *
+	 * @var LanguageMapText
+	 */
+	private readonly LanguageMapText $text;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param ReusableProcessStepServiceInterface $steps The shared process steps.
-	 * @param IL10N                               $l10n  The reader's language.
-	 * @param LanguageMapText                     $text  A translatable name as one string.
+	 * @param CaseTypeResolverInterface           $resolver The effective case type, the parent's fields where it is silent.
+	 * @param CaseTypeHandlingInterface           $handling The one reader of the handling switches.
+	 * @param ReusableProcessStepServiceInterface $steps    The shared process steps.
+	 * @param IL10N                               $l10n     The reader's language.
 	 *
 	 * @spec openspec/changes/case-type-phases-tab-cards/specs/case-types/spec.md
 	 */
 	public function __construct(
+		private readonly CaseTypeResolverInterface $resolver,
+		private readonly CaseTypeHandlingInterface $handling,
 		private readonly ReusableProcessStepServiceInterface $steps,
 		private readonly IL10N $l10n,
-		private readonly LanguageMapText $text = new LanguageMapText(),
 	) {
+		$this->text = new LanguageMapText();
 	}//end __construct()
+
+	/**
+	 * How a case of this type is handled: the handling block of the effective case type.
+	 *
+	 * @param string $caseTypeId The case type id.
+	 *
+	 * @return array{
+	 *     defaultGroup: string,
+	 *     teams: array<int, string>,
+	 *     defaultHandler: string,
+	 *     automaticMessages: array<int, string>,
+	 *     intakeScreen: string
+	 * }|null The block, or null when the case type cannot be found.
+	 *
+	 * @spec openspec/changes/case-type-phases-tab-cards/specs/case-types/spec.md
+	 */
+	#[Override]
+	public function handlingFor(string $caseTypeId): ?array {
+		$caseType = $this->resolver->effectiveCaseType(caseTypeId: $caseTypeId);
+		if ($caseType === []) {
+			return null;
+		}
+
+		return $this->handling->block(caseType: $caseType);
+	}//end handlingFor()
 
 	/**
 	 * The reusable steps a case type uses, each with a line saying who uses it.
@@ -76,7 +116,7 @@ class CaseTypeReusableSteps implements CaseTypeReusableStepsInterface {
 	 * @spec openspec/changes/case-type-phases-tab-cards/specs/case-types/spec.md
 	 */
 	#[Override]
-	public function stepsFor(string $caseTypeId): ?array {
+	public function reusableStepsFor(string $caseTypeId): ?array {
 		$steps = $this->steps->stepsOf(caseTypeId: $caseTypeId);
 		if ($steps === null) {
 			return null;
@@ -101,7 +141,7 @@ class CaseTypeReusableSteps implements CaseTypeReusableStepsInterface {
 		}
 
 		return ['items' => $items, 'total' => count($items)];
-	}//end stepsFor()
+	}//end reusableStepsFor()
 
 	/**
 	 * The line under a step's name: reusable, its lead time and who uses it.

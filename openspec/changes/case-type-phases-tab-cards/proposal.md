@@ -15,7 +15,7 @@ The fourth card, **Adviezen bij dit zaaktype** (advice types per case type: mand
 
 ## What changes
 
-1. `GET /api/case-types/{id}/handling` answers `CaseTypeHandling::block()` for the effective case type.
+1. `GET /api/case-types/{id}/handling` answers `CaseTypeHandling::block()` for the effective case type (`CaseTypePhaseCardsController`, `CaseTypePhaseCards`).
 2. `GET /api/case-types/{id}/reusable-steps` answers the steps the type references, each with a line in the reader's language and how many case types use it; the users of all steps are read in one pass (`ReusableProcessStepService::usersOfSteps`).
 3. Three cards on the Phases and tasks tab of the simple profile (`case-type-handling`, `case-type-portal-reach`, `case-type-reusable-steps`) and the second sentence in the Messages footnote (one toned note: a record list draws one).
 4. Dutch and English strings.

@@ -1,9 +1,9 @@
 <?php
 
 /**
- * Contract of CaseTypeReusableSteps
+ * Contract of CaseTypePhaseCards
  *
- * The public surface of CaseTypeReusableSteps that other components call, so they depend
+ * The public surface of CaseTypePhaseCards that other components call, so they depend
  * on this contract instead of the implementation.
  *
  * @category  Kernel
@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Kernel\Contracts;
 
 /**
- * Contract of CaseTypeReusableSteps.
+ * Contract of CaseTypePhaseCards.
  *
  * @category Kernel
  * @package  OCA\Dossiq\Kernel\Contracts
@@ -33,7 +33,24 @@ namespace OCA\Dossiq\Kernel\Contracts;
  *
  * @spec exclude Structural contract, no functional requirement.
  */
-interface CaseTypeReusableStepsInterface {
+interface CaseTypePhaseCardsInterface {
+
+	/**
+	 * How a case of this type is handled: the handling block of the effective case type.
+	 *
+	 * @param string $caseTypeId The case type id.
+	 *
+	 * @return array{
+	 *     defaultGroup: string,
+	 *     teams: array<int, string>,
+	 *     defaultHandler: string,
+	 *     automaticMessages: array<int, string>,
+	 *     intakeScreen: string
+	 * }|null The block, or null when the case type cannot be found.
+	 *
+	 * @spec openspec/changes/case-type-phases-tab-cards/specs/case-types/spec.md
+	 */
+	public function handlingFor(string $caseTypeId): ?array;
 
 	/**
 	 * The reusable steps a case type uses, each with a line saying who uses it.
@@ -45,5 +62,5 @@ interface CaseTypeReusableStepsInterface {
 	 *
 	 * @spec openspec/changes/case-type-phases-tab-cards/specs/case-types/spec.md
 	 */
-	public function stepsFor(string $caseTypeId): ?array;
+	public function reusableStepsFor(string $caseTypeId): ?array;
 }//end interface

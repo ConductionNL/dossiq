@@ -1,0 +1,60 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * Board DqCaseType, Fasen en taken: the Handling, Reachable in the portal and
+ * Reusable steps cards read the case type's handling block, its portal ways in
+ * and its reusable steps, each from where dossiq keeps them.
+ *
+ * @spec openspec/changes/case-type-phases-tab-cards/specs/case-types/spec.md
+ */
+
+import { describe, expect, it } from 'vitest'
+import layout from '../../src/menu-layout.simple.json'
+import nl from '../../l10n/source/nl.json'
+
+const page = layout.pages.find((p) => p.id === 'CaseTypeDetail')
+const widget = (id) => page.configAppend.widgets.find((w) => w.id === id)
+const dutch = nl.translations
+
+describe('the cards under the messages on Phases and tasks', () => {
+	it('reads the handling block from the handling endpoint, with a sentence for an empty handler', () => {
+		const card = widget('case-type-handling')
+		expect(card.type).toBe('facts')
+		expect(card.content.endpointSource.url).toBe('/apps/dossiq/api/case-types/@objectId/handling')
+		const byLabel = Object.fromEntries(card.content.fields.map((f) => [f.label, f]))
+		expect(byLabel['Handling group']).toMatchObject({ path: 'defaultGroup', format: 'group' })
+		expect(byLabel['Falls to']).toMatchObject({ path: 'defaultHandler', format: 'user' })
+		expect(dutch[byLabel['Falls to'].emptyValue]).toBe('Niemand: de groep pakt op uit de wachtrij')
+		expect(dutch[card.title]).toBe('Afhandeling')
+	})
+
+	it('labels every automatic message the handling block may name', () => {
+		const messages = widget('case-type-handling').content.fields.find((f) => f.path === 'automaticMessages')
+		// CaseTypeHandling::MESSAGES, the vocabulary the block's enum allows.
+		expect(Object.keys(messages.map).sort()).toEqual([
+			'doorzending', 'dwangsom-payment', 'extension', 'hersteltermijn-reminder', 'hersteltermijn-request',
+			'ingebrekestelling-receipt', 'niet-ontvankelijk', 'ontvangstbevestiging',
+		])
+		Object.values(messages.map).forEach((label) => expect(dutch[label]).toBeTruthy())
+	})
+
+	it('offers the case number way in only when the case type allows reference', () => {
+		const rows = widget('case-type-portal-reach').content.fields.filter((f) => f.label === 'With a case number and an e-mail address')
+		expect(rows.map((row) => row.when)).toEqual([
+			{ field: 'portalIdentityKind', op: 'contains', value: 'reference' },
+			{ field: 'portalIdentityKind', op: 'empty' },
+			{ field: 'portalIdentityKind', op: 'eq', value: 'account' },
+		])
+		expect(dutch[rows[1].parts[0].text]).toMatch(/^Beschikbaar zodra het portaal/)
+	})
+
+	it('lists the reusable steps from their endpoint, the users as a line and a pill', () => {
+		const card = widget('case-type-reusable-steps')
+		expect(card.type).toBe('record-list')
+		expect(card.content.endpointSource).toEqual({ url: '/apps/dossiq/api/case-types/@objectId/reusable-steps', responsePath: 'items' })
+		expect(card.content.title).toBe('{name}')
+		expect(card.content.meta).toBe('{summary}')
+		expect(card.content.pill.label).toBe('{usage}')
+	})
+})
