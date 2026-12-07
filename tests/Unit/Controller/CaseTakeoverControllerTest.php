@@ -43,6 +43,7 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\Dossiq\Controller\CaseTakeoverController
  * @covers \OCA\Dossiq\Controller\Support\CaseCaller
+ * @uses   \OCA\Dossiq\Service\Custody\CustodyNames
  */
 class CaseTakeoverControllerTest extends TestCase {
 
