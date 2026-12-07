@@ -60,12 +60,12 @@
 										size="small"
 										:title="keyLabel(key)"
 										@click="insertKey(key)">
-										{{ `{${key}}` }}
+										{{ braced(key) }}
 									</NcButton>
 								</div>
 								<ul class="resident-notice-texts__key-list">
 									<li v-for="key in notice.placeholders" :key="`${key}-meaning`">
-										<code>{{ `{${key}}` }}</code> {{ keyLabel(key) }}
+										<code>{{ braced(key) }}</code> {{ keyLabel(key) }}
 									</li>
 								</ul>
 								<div class="resident-notice-texts__actions">
@@ -164,6 +164,16 @@ export default {
 		},
 
 		/**
+		 * A key as the text writes it, in braces.
+		 *
+		 * @param {string} key The key.
+		 * @return {string} The key in braces.
+		 */
+		braced(key) {
+			return '{' + key + '}'
+		},
+
+		/**
 		 * What a key in braces is filled with, in words.
 		 *
 		 * @param {string} key The key.
@@ -238,7 +248,7 @@ export default {
 		 */
 		insertKey(key) {
 			const area = Array.isArray(this.$refs.body) ? this.$refs.body[0] : this.$refs.body
-			const token = `{${key}}`
+			const token = this.braced(key)
 			const at = area && typeof area.selectionStart === 'number' ? area.selectionStart : this.draft.body.length
 			this.draft.body = this.draft.body.slice(0, at) + token + this.draft.body.slice(at)
 		},
