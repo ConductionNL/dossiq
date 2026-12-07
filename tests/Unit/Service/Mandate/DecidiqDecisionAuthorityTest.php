@@ -1,0 +1,62 @@
+<?php
+
+/**
+ * Unit tests for DecidiqDecisionAuthority: decidiq authorises, refuses or cannot answer.
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Dossiq\Tests\Unit\Service\Mandate;
+
+use OCA\Dossiq\Exception\RefusedException;
+use OCA\Dossiq\Service\Mandate\DecidiqDecisionAuthority;
+use OCA\Dossiq\Service\Mandate\DecidiqMandates;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * @covers \OCA\Dossiq\Service\Mandate\DecidiqDecisionAuthority
+ *
+ * @uses \OCA\Dossiq\Exception\RefusedException
+ */
+class DecidiqDecisionAuthorityTest extends TestCase {
+
+	/**
+	 * @param array{authorised: bool, allocation: string, reason: string}|null $answer
+	 */
+	private function authority(?array $answer, ?int $expectedCents = null): DecidiqDecisionAuthority {
+		$mandates = $this->createMock(DecidiqMandates::class);
+		$mandates->expects($this->once())->method('check')->with('jan', 'vergunning-toekennen', $expectedCents)->willReturn($answer);
+
+		return new DecidiqDecisionAuthority($mandates);
+	}//end authority()
+
+	public function testAnAuthorisedActorPassesWithTheLevyInCents(): void {
+		$this->authority(['authorised' => true, 'allocation' => 'd-1', 'reason' => ''], 1250)
+			->assertMayDecide('case-1', 'vergunning-toekennen', 'jan', ['feeAmount' => 12.5]);
+		$this->addToAssertionCount(1);
+	}//end testAnAuthorisedActorPassesWithTheLevyInCents()
+
+	public function testARefusedActIsForbidden(): void {
+		try {
+			$this->authority(['authorised' => false, 'allocation' => '', 'reason' => 'over-ceiling'])
+				->assertMayDecide('case-1', 'vergunning-toekennen', 'jan', ['feeAmount' => 'not a number']);
+			$this->fail('A refused act passed.');
+		} catch (RefusedException $e) {
+			$this->assertSame('decision-authority-refused', $e->getRule());
+			$this->assertSame(RefusedException::STATUS_FORBIDDEN, $e->getStatus());
+		}
+	}//end testARefusedActIsForbidden()
+
+	public function testADecidiqThatCannotAnswerIsUndetermined(): void {
+		try {
+			$this->authority(null)->assertMayDecide('case-1', 'vergunning-toekennen', 'jan', []);
+			$this->fail('An unanswered check passed.');
+		} catch (RefusedException $e) {
+			$this->assertSame('decision-authority-unreadable', $e->getRule());
+			$this->assertSame(RefusedException::STATUS_INDETERMINATE, $e->getStatus());
+		}
+	}//end testADecidiqThatCannotAnswerIsUndetermined()
+}//end class
