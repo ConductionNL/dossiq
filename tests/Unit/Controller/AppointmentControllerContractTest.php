@@ -341,4 +341,23 @@ class AppointmentControllerContractTest extends TestCase {
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 		$this->assertSame(['success' => true, 'timeslots' => []], $response->getData());
 	}//end testTimeslotsDefaultsTheDateToTodayWhenTheQueryOmitsIt()
+
+	/**
+	 * Without a JCC/Qmatic backend the service throws; the probe answers a JSON
+	 * 503 instead of an uncaught 500.
+	 *
+	 * @return void
+	 */
+	public function testTimeslotsAnswers503WhenNoBackendIsConfigured(): void {
+		$this->signIn();
+		$this->withRequestParams([]);
+
+		$this->appointmentService->method('getTimeslots')
+			->willThrowException(new \RuntimeException('No external appointment backend configured.'));
+
+		$response = $this->controller->timeslots();
+
+		$this->assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $response->getStatus());
+		$this->assertSame(['success' => false, 'error' => 'No appointment backend is available'], $response->getData());
+	}//end testTimeslotsAnswers503WhenNoBackendIsConfigured()
 }//end class
