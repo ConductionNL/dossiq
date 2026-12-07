@@ -27,7 +27,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/case-type-phases-tab-cards/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 
 declare(strict_types=1);
@@ -45,7 +45,7 @@ use Override;
 /**
  * Reads the handling block and the reusable steps of a case type for its cards.
  *
- * @spec openspec/changes/case-type-phases-tab-cards/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 class CaseTypePhaseCards implements CaseTypePhaseCardsInterface {
 
@@ -69,7 +69,7 @@ class CaseTypePhaseCards implements CaseTypePhaseCardsInterface {
 	 * @param ReusableProcessStepServiceInterface $steps    The shared process steps.
 	 * @param IL10N                               $l10n     The reader's language.
 	 *
-	 * @spec openspec/changes/case-type-phases-tab-cards/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function __construct(
 		private readonly CaseTypeResolverInterface $resolver,
@@ -93,7 +93,7 @@ class CaseTypePhaseCards implements CaseTypePhaseCardsInterface {
 	 *     intakeScreen: string
 	 * }|null The block, or null when the case type cannot be found.
 	 *
-	 * @spec openspec/changes/case-type-phases-tab-cards/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	#[Override]
 	public function handlingFor(string $caseTypeId): ?array {
@@ -113,7 +113,7 @@ class CaseTypePhaseCards implements CaseTypePhaseCardsInterface {
 	 * @return array{items: array<int, array{id: string, name: string, summary: string, usage: string, usedByCount: int}>, total: int}|null
 	 *         The steps, or null when the register cannot be read.
 	 *
-	 * @spec openspec/changes/case-type-phases-tab-cards/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	#[Override]
 	public function reusableStepsFor(string $caseTypeId): ?array {

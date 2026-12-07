@@ -54,7 +54,7 @@ interface ReusableProcessStepServiceInterface {
 	 * @return array<string, array<int, string>>|null The titles of the case
 	 *         types using each step, by step id, or null when unreachable.
 	 *
-	 * @spec openspec/changes/case-type-phases-tab-cards/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function usersOfSteps(array $stepIds): ?array;
 
