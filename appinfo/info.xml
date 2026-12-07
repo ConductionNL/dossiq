@@ -529,15 +529,6 @@ Vrij en open source onder de EUPL-1.2-licentie.
                 partner's own uuid, so re-running an upgrade adds nothing.
             -->
             <step>OCA\Dossiq\Repair\MigratePartnersToOrganisations</step>
-            <!--
-                Decision Q1 (2026-10-08): the tenant migration that
-                occ dossiq:migrate-tenants runs also runs here, for one
-                release, and reports how many stored tenants are left with no
-                Organisation of the same uuid. A refused collision stays
-                refused and is counted. The release after deletes the
-                migration once a person records that the count is zero.
-            -->
-            <step>OCA\Dossiq\Repair\MigrateTenantsToOrganisations</step>
             <step>OCA\Dossiq\Repair\SeedKccWerkplekData</step>
             <step>OCA\Dossiq\Repair\BackfillInformatieobjectMetadata</step>
             <step>OCA\Dossiq\Repair\LinkInFlightContractDecisionsRepair</step>
@@ -790,12 +781,6 @@ Vrij en open source onder de EUPL-1.2-licentie.
                  existed gets the Nextcloud uid its participant names, once, so
                  the person it binds reads the case. -->
             <step>OCA\Dossiq\Repair\BackfillRoleHolderUid</step>
-            <!-- retire-cmmn-caseplanstate group 2: every CMMN case's casePlanState
-                 blob moves into OpenRegister plan-item rows (ensureItems), is
-                 verified, and only then cleared. Convergent; an unmappable case
-                 keeps its blob and is logged. Post-migration only: a fresh
-                 install has no blobs. -->
-            <step>OCA\Dossiq\Repair\MigrateCmmnCasePlans</step>
             <!-- inspection-checklists-onto-task 4.1: every inspectieChecklist and
                  inspectionChecklist (with its checklistItem rows) becomes one
                  inspectionChecklistTemplate carrying legacyRef. Skips what is
@@ -988,7 +973,6 @@ Vrij en open source onder de EUPL-1.2-licentie.
               RealignLhsActorTypeVocabulary     repairs rows an earlier rename touched
               MigrateArchivalToOpenRegister     one-way migration
               MigratePartnersToOrganisations    moves existing ketenpartner rows
-              MigrateTenantsToOrganisations     moves existing legacy tenant rows
               MigrateGrantSchemeToCaseType      moves existing subsidieRegeling rows
               MigrateAiOversightToHermiq        replays existing audit history
               MigrateCommitteesToDecidiq        raises existing committees; none are seeded
@@ -1250,12 +1234,10 @@ Vrij en open source onder de EUPL-1.2-licentie.
         <command>OCA\Dossiq\Command\MigrateAutomaticActionsToFlowsCommand</command>
         <command>OCA\Dossiq\Command\MigrateWorkflowDefinitionsToFlowsCommand</command>
         <command>OCA\Dossiq\Command\MigrateLhsToDecisionTablesCommand</command>
-        <command>OCA\Dossiq\Command\MigrateTenantsCommand</command>
         <command>OCA\Dossiq\Command\ImportCaseRecordsCommand</command>
         <command>OCA\Dossiq\Command\MigratePartnersCommand</command>
         <command>OCA\Dossiq\Command\MigrateDecisionsToDecidiqCommand</command>
         <command>OCA\Dossiq\Command\CopyMandatesToDecidiqCommand</command>
-        <command>OCA\Dossiq\Command\MigrateCasePlansCommand</command>
         <command>OCA\Dossiq\Command\SeedDemoCaseloadCommand</command>
         <command>OCA\Dossiq\Command\DrainIntakeObjectsCommand</command>
     </commands>

@@ -528,14 +528,10 @@ $extra = [
     ['name' => 'caseActs#promote',        'url' => '/api/case/{caseId}/promote',        'verb' => 'POST'],
     ['name' => 'caseActs#incompleteness', 'url' => '/api/case/{caseId}/incompleteness', 'verb' => 'POST'],
 
-    // The deleted side of a case (case-recycle-window). Deleting puts the case
-    // in OpenRegister's recycle state; restoring and destroying are two
-    // separate acts, and destroying needs the role the case type declares.
-    ['name' => 'caseRecycle#deleted',            'url' => '/api/cases/deleted',                     'verb' => 'GET'],
+    // Cases are archival (REQ-CM-90): the deleted lens, the restore and the
+    // destroy left with cases-are-archival-no-delete task 4.1, once no instance
+    // held a soft-deleted case. The two retention clocks read a live case.
     ['name' => 'caseChanges#index',              'url' => '/api/cases/changes',                     'verb' => 'GET'],
-    ['name' => 'caseRecycle#restore',            'url' => '/api/case/{caseId}/restore',             'verb' => 'POST'],
-    ['name' => 'caseRecycle#destructionPreview', 'url' => '/api/case/{caseId}/destruction-preview', 'verb' => 'GET'],
-    ['name' => 'caseRecycle#destroy',            'url' => '/api/case/{caseId}/destroy',             'verb' => 'POST'],
     ['name' => 'retentionClocks#clocks',         'url' => '/api/case/{caseId}/retention-clocks',    'verb' => 'GET'],
 
         // Claim and release (case-claim-action, row 2.4). Who holds a case is

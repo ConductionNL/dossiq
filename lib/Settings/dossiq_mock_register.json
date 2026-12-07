@@ -2,7 +2,7 @@
   "openapi": "3.0.0",
   "info": {
     "title": "dossiq demo data",
-    "version": "1.3.7",
+    "version": "1.3.8",
     "description": "Demo data covering every schema this app supplies, offered as the first step of the app's setup walkthrough. Generated from the schemas themselves, so every object satisfies the schema that will validate it."
   },
   "x-openregister": {
@@ -2466,7 +2466,7 @@
           }
         },
         "icon": "FolderAccountOutline",
-        "version": "1.13.2",
+        "version": "1.13.3",
         "x-schema-org": "schema:Project",
         "x-zgw-equivalent": "Zaak",
         "x-openregister-archival": {
@@ -3070,12 +3070,6 @@
             "visible": false,
             "title": "Status History"
           },
-          "casePlanState": {
-            "type": "string",
-            "description": "CMMN runtime plan-item state, holding planItemStates, milestones, caseFile and eventLog. Only the case model engine writes it. It is present when the case type's handlingModel is 'cmmn', and empty for cases handled by BPMN.",
-            "visible": false,
-            "title": "Case Plan State"
-          },
           "activity": {
             "type": "string",
             "description": "Activity log entries (JSON-encoded array)",
@@ -3668,7 +3662,7 @@
           "planItems": {
             "type": "array",
             "title": "Plan Items",
-            "description": "The case-plan tree: stages (nestable via parentId), human tasks, and milestones. Each item's lifecycle is tracked at runtime in case.casePlanState: the definition here is immutable data.",
+            "description": "The case-plan tree: stages (nestable via parentId), human tasks, and milestones. Each item's lifecycle is tracked at runtime as a plan-item row in OpenRegister's case layer: the definition here is immutable data.",
             "items": {
               "type": "object",
               "required": [
@@ -4061,7 +4055,7 @@
       "caseType": {
         "slug": "caseType",
         "icon": "FolderCogOutline",
-        "version": "1.2.0",
+        "version": "1.2.1",
         "x-schema-org": "schema:Project",
         "x-zgw-equivalent": "ZaakType",
         "title": "Case Type",
@@ -4132,7 +4126,7 @@
             ],
             "default": "bpmn",
             "title": "Handling Model",
-            "description": "Which process-handling engine drives cases of this type. 'bpmn' (default) uses the structured workflow template. 'cmmn' uses the adaptive case model. A case type is driven by exactly one of the two."
+            "description": "Which process-handling engine drives cases of this type. 'bpmn' (default) uses the structured workflow template. 'cmmn' runs the case on OpenRegister's case layer: the published case model is projected onto plan-item rows when a case starts. A case type is driven by exactly one of the two."
           },
           "confidentiality": {
             "type": "string",
@@ -16837,7 +16831,6 @@
         "relatedCases": "Voorbeeld Relatedcases 1",
         "geometry": "Voorbeeld Geometry 1",
         "statusHistory": "Voorbeeld Statushistory 1",
-        "casePlanState": "Voorbeeld Caseplanstate 1",
         "activity": "Voorbeeld Activity 1",
         "extensionCount": 0,
         "sourceOrganisation": "Voorbeeld",
@@ -16869,7 +16862,6 @@
         "relatedCases": "Voorbeeld Relatedcases 2",
         "geometry": "Voorbeeld Geometry 2",
         "statusHistory": "Voorbeeld Statushistory 2",
-        "casePlanState": "Voorbeeld Caseplanstate 2",
         "activity": "Voorbeeld Activity 2",
         "extensionCount": 0,
         "sourceOrganisation": "Voorbeeld",
@@ -16901,7 +16893,6 @@
         "relatedCases": "Voorbeeld Relatedcases 3",
         "geometry": "Voorbeeld Geometry 3",
         "statusHistory": "Voorbeeld Statushistory 3",
-        "casePlanState": "Voorbeeld Caseplanstate 3",
         "activity": "Voorbeeld Activity 3",
         "extensionCount": 0,
         "sourceOrganisation": "Voorbeeld",

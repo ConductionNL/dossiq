@@ -10,7 +10,7 @@
  * `case-recycle-window` added is therefore gone, and nothing on the case
  * list pretends to show deleted cases either.
  *
- * @spec openspec/changes/cases-are-archival-no-delete/specs/case-management/spec.md
+ * @spec openspec/changes/archive/2026-12-07-cases-are-archival-no-delete/specs/case-management/spec.md
  */
 
 import fs from 'fs'

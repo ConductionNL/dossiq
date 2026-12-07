@@ -233,7 +233,7 @@
         },
         {
             "name": "case-recycle",
-            "description": "Lists deleted cases, restores one, and destroys one as a second act."
+            "description": "The two retention clocks of a live case. The deleted lens, the restore and the destroy are retired: cases are archival."
         },
         {
             "name": "case-relation",
@@ -5182,100 +5182,6 @@
                 }
             }
         },
-        "/case/{caseId}/destroy": {
-            "post": {
-                "operationId": "case-recycle-destroy",
-                "summary": "Destroy a deleted case. A second act, recorded, with a role behind it",
-                "description": "Destroy a deleted case. A second act, recorded, with a role behind it. Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "case-recycle"
-                ],
-                "parameters": [
-                    {
-                        "name": "caseId",
-                        "in": "path",
-                        "required": true,
-                        "description": "The case UUID.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "requestBody": {
-                    "required": false,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "type": "object",
-                                "properties": {
-                                    "waiveWindow": {
-                                        "description": "The waive window."
-                                    }
-                                },
-                                "additionalProperties": false
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    }
-                }
-            }
-        },
-        "/case/{caseId}/destruction-preview": {
-            "get": {
-                "operationId": "case-recycle-destruction-preview",
-                "summary": "What a destruction of this case would take with it",
-                "description": "What a destruction of this case would take with it. Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "case-recycle"
-                ],
-                "parameters": [
-                    {
-                        "name": "caseId",
-                        "in": "path",
-                        "required": true,
-                        "description": "The case UUID.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    }
-                }
-            }
-        },
         "/case/{caseId}/draft": {
             "post": {
                 "operationId": "case-acts-draft",
@@ -6504,45 +6410,6 @@
                         }
                     }
                 },
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    }
-                }
-            }
-        },
-        "/case/{caseId}/restore": {
-            "post": {
-                "operationId": "case-recycle-restore",
-                "summary": "Get a deleted case back, inside its window",
-                "description": "Get a deleted case back, inside its window. Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "case-recycle"
-                ],
-                "parameters": [
-                    {
-                        "name": "caseId",
-                        "in": "path",
-                        "required": true,
-                        "description": "The case UUID.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
                 "responses": {
                     "200": {
                         "description": "The request succeeded.",
@@ -7853,37 +7720,6 @@
                     },
                     "400": {
                         "$ref": "#/components/responses/Problem400"
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    },
-                    "500": {
-                        "$ref": "#/components/responses/Problem500"
-                    }
-                }
-            }
-        },
-        "/cases/deleted": {
-            "get": {
-                "operationId": "case-recycle-deleted",
-                "summary": "The cases this caller deleted, or handled, and can still recover",
-                "description": "The cases this caller deleted, or handled, and can still recover. THE LENS IS SCOPED TO THE CALLER. The trash holds every deleted case on the instance, so an unscoped lens would hand any signed-in user the number and title of every bezwaar anybody ever deleted. There is no per-object guard to run here because there is no object in the request, so the authority is resolved once and handed to the read: an administrator sees everything, and everybody else sees the cases they were assigned or deleted themselves. Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "case-recycle"
-                ],
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
                     },
                     "401": {
                         "$ref": "#/components/responses/Problem401"

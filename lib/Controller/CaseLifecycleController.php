@@ -223,7 +223,7 @@ class CaseLifecycleController extends Controller {
 	 *
 	 * @return JSONResponse Always a refusal: 401 without a session, 403 otherwise.
 	 *
-	 * @spec openspec/changes/cases-are-archival-no-delete/specs/case-management/spec.md
+	 * @spec openspec/changes/archive/2026-12-07-cases-are-archival-no-delete/specs/case-management/spec.md
 	 */
 	#[NoAdminRequired]
 	public function delete(string $caseId): JSONResponse {
