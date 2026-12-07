@@ -31,7 +31,7 @@ namespace OCA\Dossiq\Kernel\Contracts;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://github.com/ConductionNL/dossiq
  *
- * @spec openspec/changes/case-status-on-the-openregister-edges-lifecycle/design.md
+ * @spec openspec/changes/archive/2026-12-07-case-status-on-the-openregister-edges-lifecycle/design.md
  */
 interface OpenRegisterCaseMovesInterface {
 
@@ -47,7 +47,7 @@ interface OpenRegisterCaseMovesInterface {
 	 *
 	 * @throws \RuntimeException When OpenRegister cannot move cases, or refuses the move.
 	 *
-	 * @spec openspec/changes/case-status-on-the-openregister-edges-lifecycle/design.md
+	 * @spec openspec/changes/archive/2026-12-07-case-status-on-the-openregister-edges-lifecycle/design.md
 	 */
 	public function move(string $caseId, string $edgeId, array $inputs = [], ?string $userId = null): array;
 
@@ -62,7 +62,7 @@ interface OpenRegisterCaseMovesInterface {
 	 *
 	 * @throws \RuntimeException When OpenRegister cannot move cases, or refuses the move.
 	 *
-	 * @spec openspec/changes/case-status-on-the-openregister-edges-lifecycle/design.md
+	 * @spec openspec/changes/archive/2026-12-07-case-status-on-the-openregister-edges-lifecycle/design.md
 	 */
 	public function moveAsSystem(string $caseId, string $edgeId, array $inputs = []): array;
 
@@ -77,7 +77,7 @@ interface OpenRegisterCaseMovesInterface {
 	 *
 	 * @throws \RuntimeException When OpenRegister cannot move cases, or refuses the move.
 	 *
-	 * @spec openspec/changes/case-status-on-the-openregister-edges-lifecycle/design.md
+	 * @spec openspec/changes/archive/2026-12-07-case-status-on-the-openregister-edges-lifecycle/design.md
 	 */
 	public function moveOffTheEdges(string $caseId, string $toStatus, string $reason): array;
 
@@ -88,7 +88,7 @@ interface OpenRegisterCaseMovesInterface {
 	 *
 	 * @return array<int|string, mixed>|null OpenRegister's answer, verbatim.
 	 *
-	 * @spec openspec/changes/case-status-on-the-openregister-edges-lifecycle/design.md
+	 * @spec openspec/changes/archive/2026-12-07-case-status-on-the-openregister-edges-lifecycle/design.md
 	 */
 	public function offeredMoves(string $caseId): ?array;
 }//end interface

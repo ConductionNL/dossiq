@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-status-on-the-openregister-edges-lifecycle/design.md
+ * @spec openspec/changes/archive/2026-12-07-case-status-on-the-openregister-edges-lifecycle/design.md
  */
 
 declare(strict_types=1);

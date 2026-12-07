@@ -650,7 +650,7 @@ class CaseEndingActsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-status-on-the-openregister-edges-lifecycle/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testUnderTheEdgesTheEndingMovesOffTheEdges(): void {
 		$savedStatuses = [];
