@@ -567,17 +567,19 @@ describe('attributes are in folders', () => {
 	})
 
 	it('shows the category as a column too', () => {
-		expect(attributes().config.columns).toContain('category')
-		expect(attributes().config.columns).toContain('name')
+		const keys = attributes().config.columns.map((column) => (typeof column === 'string' ? column : column.key))
+		expect(keys).toContain('category')
+		expect(keys).toContain('name')
 	})
 
 	it('binds every column to a property the schema declares', () => {
 		const properties = Object.keys(schema('propertyDefinition').properties)
 		for (const column of attributes().config.columns) {
+			const key = typeof column === 'string' ? column : column.key
 			expect(
 				properties,
-				`${column} is a propertyDefinition property`,
-			).toContain(column)
+				`${key} is a propertyDefinition property`,
+			).toContain(key)
 		}
 	})
 
