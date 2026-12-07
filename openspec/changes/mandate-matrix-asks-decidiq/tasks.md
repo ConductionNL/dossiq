@@ -9,7 +9,12 @@
   undeclared kind refuses 409 without asking decidiq. `feeAmount` is euro, sent as cents through `DecidiqMandates::check`.
   `mandateGranted` records decidiq's allocation as `mandateSchemeId` and the act as `mandateLevel`. An unreachable
   register or unreadable case type refuses 503; an act decidiq does not authorise stays `mandaat_insufficient` 403.)
-- [ ] 1.4 `CaseType/RoleMandateCeilings` and the applicable-mandates read use `heldBy()`.
+- [x] 1.4 `CaseType/RoleMandateCeilings` and the applicable-mandates read use `heldBy()`.
+  (`Mandate/HeldMandates` answers `GET /api/mandate/cases/{caseId}/applicable` from `heldBy()` for the session user,
+  narrowed to the case type's declared act when a `decisionType` is named; decidiq that cannot answer refuses 503.
+  A role's Decide cell asks `heldBy()` for each current holder (`Mandate/RoleHolders`, from the role assignments, as
+  decision (b) names accounts) and keeps the authorities for the case type's `decisionActs`; none declared counts every
+  one. `DecidiqMandates::check` shares the adapter's one catch, so the swallowing-catch ceiling stays at 231.)
 - [ ] 1.5 Escalation opens an OpenRegister user task with `holdersOf()` as candidates (design.md section 3).
 
 ## 2. Move the rows

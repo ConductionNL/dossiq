@@ -31,6 +31,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Mandate;
 
 use DateTimeImmutable;
+use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use Psr\Log\LoggerInterface;
@@ -58,16 +59,18 @@ class RoleHolders {
 	}//end __construct()
 
 	/**
-	 * The accounts assigned the role on the day; null when the assignments could not be read.
+	 * The accounts assigned the role on the day.
 	 *
 	 * @param array<int, string>     $roleKeys The role's id and name, as assignments may name it.
 	 * @param DateTimeImmutable|null $day      The day; today when null.
 	 *
-	 * @return array<int, string>|null The accounts, each once.
+	 * @return array<int, string> The accounts, each once.
+	 *
+	 * @throws RefusedException When the assignments could not be read (503): not knowing is not "nobody".
 	 *
 	 * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#1-ask-decidiq
 	 */
-	public function holdersOf(array $roleKeys, ?DateTimeImmutable $day=null): ?array {
+	public function holdersOf(array $roleKeys, ?DateTimeImmutable $day=null): array {
 		$objectService = $this->settings->getObjectService();
 		$register      = (string)$this->settings->getConfigValue(key: 'register');
 		$schema        = (string)$this->settings->getConfigValue(key: 'medewerker_rol_toewijzing_schema');
@@ -82,7 +85,12 @@ class RoleHolders {
 				$rows = $this->searchObjectsAsArrays(objectService: $objectService, register: $register, schema: $schema, filters: ['roleId' => $key]);
 			} catch (Throwable $e) {
 				$this->logger->warning('Dossiq could not read the role assignments: ' . $e->getMessage(), ['app' => 'dossiq', 'role' => $key]);
-				return null;
+				throw new RefusedException(
+					rule: 'role-assignments-unreadable',
+					sentence: 'The role assignments could not be read right now.',
+					status: RefusedException::STATUS_INDETERMINATE,
+					previous: $e,
+				);
 			}
 
 			foreach ($rows as $row) {

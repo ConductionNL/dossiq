@@ -63,11 +63,11 @@ class RoleMandateCeilingsTest extends TestCase {
 
 		$store = $this->createMock(RoleHolders::class);
 		$store->method('holdersOf')->willReturnCallback(
-			static function (array $keys) use ($holders): ?array {
+			static function (array $keys) use ($holders): array {
 				$found = [];
 				foreach ($keys as $key) {
 					if (array_key_exists($key, $holders) === true && $holders[$key] === null) {
-						return null;
+						throw new RefusedException(rule: 'role-assignments-unreadable', sentence: 'x', status: RefusedException::STATUS_INDETERMINATE);
 					}
 
 					$found = array_merge($found, ($holders[$key] ?? []));

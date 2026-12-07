@@ -78,19 +78,12 @@ class DecidiqMandates {
 	 * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#1-ask-decidiq
 	 */
 	public function check(string $actor, string $act, ?int $amountCents=null): ?array {
-		$check = $this->service(relative: 'Service\\DelegatedAuthorityCheck');
-		if ($check === null) {
-			return null;
-		}
-
-		try {
-			$answer = $check->check(actor: $actor, act: $act, amount: $this->euro(cents: $amountCents));
-		} catch (Throwable $e) {
-			$this->failed(failure: $e, question: 'check');
-			return null;
-		}
-
-		if (is_array($answer) === false) {
+		$answer = $this->call(
+			relative: 'Service\\DelegatedAuthorityCheck',
+			question: 'check',
+			arguments: ['actor' => $actor, 'act' => $act, 'amount' => $this->euro(cents: $amountCents)]
+		);
+		if ($answer === null) {
 			return null;
 		}
 
@@ -240,24 +233,42 @@ class DecidiqMandates {
 	 * @return array<string, mixed>|null
 	 */
 	private function ask(string $question, array $arguments): ?array {
-		$holders = $this->service(relative: 'Service\\AuthorityHolders');
-		if ($holders === null) {
-			return null;
-		}
-
-		try {
-			$answer = $holders->{$question}(...$arguments);
-		} catch (Throwable $e) {
-			$this->failed(failure: $e, question: $question);
-			return null;
-		}
-
+		$answer = $this->call(relative: 'Service\\AuthorityHolders', question: $question, arguments: $arguments);
 		if (is_array($answer) === false || ($answer['readable'] ?? false) !== true) {
 			return null;
 		}
 
 		return $answer;
 	}//end ask()
+
+	/**
+	 * Call a decidiq service; null when it is absent, throws, or answers no array.
+	 *
+	 * @param string               $relative  The service below decidiq's namespace.
+	 * @param string               $question  The method.
+	 * @param array<string, mixed> $arguments Its named arguments.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function call(string $relative, string $question, array $arguments): ?array {
+		$service = $this->service(relative: $relative);
+		if ($service === null) {
+			return null;
+		}
+
+		try {
+			$answer = $service->{$question}(...$arguments);
+		} catch (Throwable $e) {
+			$this->failed(failure: $e, question: $question);
+			return null;
+		}
+
+		if (is_array($answer) === false) {
+			return null;
+		}
+
+		return $answer;
+	}//end call()
 
 	/**
 	 * A decidiq service, or null when decidiq is not installed.

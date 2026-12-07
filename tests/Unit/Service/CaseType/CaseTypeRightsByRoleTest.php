@@ -325,7 +325,7 @@ class CaseTypeRightsByRoleTest extends TestCase {
 		$holders = $this->createMock(RoleHolders::class);
 		$holders->expects($this->exactly(2))->method('holdersOf')
 			->with($this->callback(static fn (array $keys): bool => in_array('r-vv', $keys, true) && in_array('Vergunningverlener', $keys, true)))
-			->willReturnOnConsecutiveCalls(['pieter'], null);
+			->willReturnOnConsecutiveCalls(['pieter'], $this->throwException(new RefusedException(rule: 'role-assignments-unreadable', sentence: 'x', status: RefusedException::STATUS_INDETERMINATE)));
 		$decidiq = $this->createMock(DecidiqMandates::class);
 		$decidiq->expects($this->once())->method('heldBy')->with('pieter')->willReturn([['acts' => ['x'], 'ceilingCents' => 250000]]);
 

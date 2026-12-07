@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Mandate;
 
 use DateTimeImmutable;
+use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\Mandate\RoleHolders;
 use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\TestCase;
@@ -20,6 +21,8 @@ use RuntimeException;
 
 /**
  * @covers \OCA\Dossiq\Service\Mandate\RoleHolders
+ *
+ * @uses \OCA\Dossiq\Exception\RefusedException
  */
 class RoleHoldersTest extends TestCase {
 
@@ -71,6 +74,12 @@ class RoleHoldersTest extends TestCase {
 
 	public function testAnUnconfiguredStoreHasNoHoldersAndAFailingOneIsUnknown(): void {
 		$this->assertSame([], $this->holders([['userId' => 'pieter', 'roleId' => 'r-vv']], ['register' => 'dossiq'])->holdersOf(['r-vv']));
-		$this->assertNull($this->holders(null)->holdersOf(['r-vv']));
+		try {
+			$this->holders(null)->holdersOf(['r-vv']);
+			$this->fail('An unreadable store answered.');
+		} catch (RefusedException $e) {
+			$this->assertSame('role-assignments-unreadable', $e->getRule());
+			$this->assertSame(RefusedException::STATUS_INDETERMINATE, $e->getStatus());
+		}
 	}//end testAnUnconfiguredStoreHasNoHoldersAndAFailingOneIsUnknown()
 }//end class

@@ -104,12 +104,13 @@ class RoleMandateCeilings {
 	 * @return string
 	 */
 	private function cellOf(string $role, ?array $known, array $acts): string {
-		$accounts = null;
-		if ($known !== null) {
-			$accounts = $this->holders->holdersOf(roleKeys: $this->roles->keysOf(role: $role, roles: $known));
+		if ($known === null) {
+			return $this->l10n->t('Unknown');
 		}
 
-		if ($accounts === null) {
+		try {
+			$accounts = $this->holders->holdersOf(roleKeys: $this->roles->keysOf(role: $role, roles: $known));
+		} catch (RefusedException $e) {
 			return $this->l10n->t('Unknown');
 		}
 
