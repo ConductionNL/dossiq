@@ -29,6 +29,8 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Dossiq\Service\Money\PaymentScheduleOverview
  * @uses \OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser
  * @uses \OCA\Dossiq\Service\Money\SettlementOverview
+ * @uses \OCA\Dossiq\Service\Money\GrantedAmounts
+ * @uses \OCA\Dossiq\Service\Money\GrantingSummary
  */
 class PaymentScheduleOverviewTest extends TestCase {
 

@@ -48,6 +48,8 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Dossiq\Service\CaseDocuments\DocumentCorrespondents
  * @uses \OCA\Dossiq\Service\CaseDocuments\CasePartyIndex
  * @uses \OCA\Dossiq\Service\Custody\DossierRegister
+ * @uses \OCA\Dossiq\Service\CaseDocuments\DossierRecords
+ * @uses \OCA\Dossiq\Service\CaseDocuments\UploadedDocumentWriter
  */
 class InformatieobjectMetadataWriteTest extends TestCase {
 

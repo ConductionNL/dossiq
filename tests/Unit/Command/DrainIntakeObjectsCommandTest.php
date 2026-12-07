@@ -41,6 +41,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\Dossiq\Service\Intake\IntakeObjectDrain
  *
  * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-portal-filing-must-not-be-held-in-an-intermediate-object
+ * @uses \OCA\Dossiq\Command\PortalDrainCalls
+ * @uses \OCA\Dossiq\Command\PortalDrainSetup
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class DrainIntakeObjectsCommandTest extends TestCase {
 

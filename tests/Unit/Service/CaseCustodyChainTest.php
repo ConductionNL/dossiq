@@ -64,6 +64,7 @@ use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
  * @uses \OCA\Dossiq\Exception\RefusedException
  *
  * @spec openspec/specs/case-management/spec.md
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class CaseCustodyChainTest extends TestCase {
 	use MakesCaseDateNormaliser;

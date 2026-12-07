@@ -40,6 +40,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleResults
  *
  * @spec openspec/specs/zgw-business-rules-compliance/spec.md
+ * @uses \OCA\Dossiq\Service\ZgwWriteCheck
  */
 class ZgwBusinessRulesServiceDestroyGuardTest extends TestCase {
 	/**

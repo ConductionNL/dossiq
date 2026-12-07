@@ -36,6 +36,7 @@ use Psr\Log\NullLogger;
 #[CoversClass(ReusableProcessStepService::class)]
 #[UsesClass(StarterStore::class)]
 #[UsesClass(LanguageMapText::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 final class ReusableProcessStepEdgesTest extends TestCase {
 
 	/**

@@ -29,6 +29,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\Dossiq\Controller\Support\FindsCaseChangers
+ * @uses \OCA\Dossiq\Controller\Support\AnswersSignedOutCallers
  */
 class FindsCaseChangersTest extends TestCase {
 

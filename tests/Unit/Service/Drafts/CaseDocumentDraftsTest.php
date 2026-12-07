@@ -45,6 +45,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentTypeResolver
  * @uses   \OCA\Dossiq\Service\Access\CaseRecordLookup
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class CaseDocumentDraftsTest extends TestCase {
 

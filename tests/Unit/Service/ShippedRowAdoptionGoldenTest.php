@@ -45,6 +45,8 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Support\JsonEncodedStringProperties
  *
  * @spec openspec/changes/package-upgrade-refreshes-untouched-rows/specs/case-types/spec.md
+ * @uses \OCA\Dossiq\Service\Starter\InstalledSetVersions
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class ShippedRowAdoptionGoldenTest extends TestCase {
 	use MatchesGoldenFiles;

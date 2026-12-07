@@ -39,6 +39,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * @uses   \OCA\Dossiq\Service\Transitions\StatusPublicLabels
  * @uses \OCA\Dossiq\Service\Support\LanguageMapText
  * @uses \OCA\Dossiq\Portal\PortalCaseReads
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class PortalCaseStepsTest extends TestCase {
 	private const CASE_ID = '22222222-2222-4222-8222-222222222222';

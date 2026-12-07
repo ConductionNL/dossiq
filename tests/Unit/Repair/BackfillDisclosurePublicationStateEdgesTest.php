@@ -40,6 +40,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\Publication\PublicationResultLink
  * @uses \OCA\Dossiq\Repair\DisclosureBackfillStore
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class BackfillDisclosurePublicationStateEdgesTest extends TestCase {
 

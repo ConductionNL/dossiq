@@ -23,6 +23,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Service\Flow\EdgeEndpoints
  * @uses \OCA\Dossiq\Service\External\RegisterValues
  * @covers \OCA\Dossiq\Service\Flow\RetiredNodeMap
+ * @uses \OCA\Dossiq\Service\Flow\RemovedStep
  */
 class RetiredNodeRewriterTest extends TestCase {
 

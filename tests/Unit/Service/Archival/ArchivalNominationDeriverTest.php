@@ -105,6 +105,7 @@ class FakeObjectService {
  * @uses \OCA\Dossiq\Service\Archival\ArchivalBaseDateResolver
  * @uses \OCA\Dossiq\Service\Archival\ReadsConfiguredRows
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class ArchivalNominationDeriverTest extends TestCase {
 

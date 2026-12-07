@@ -45,6 +45,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Dossiq\Portal\PortalSubmissionLedger
  * @uses   \OCA\Dossiq\Portal\PortalAssertionVerifier
  * @uses   \OCA\Dossiq\Disclosure\DisclosureRequestRefused
+ * @uses \OCA\Dossiq\Controller\Support\SubmissionMadeOnce
  */
 class PortalWooRequestSubmissionKeyTest extends TestCase {
 

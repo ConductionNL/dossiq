@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Dossiq\Portal\OverviewWords
  *
  * @spec openspec/specs/portal-contribution/spec.md#requirement-the-case-timeline-reads-in-the-portals-language
+ * @uses \OCA\Dossiq\Portal\PortalPages
  */
 class CaseTimelineLanguageTest extends TestCase {
 	/**

@@ -110,6 +110,14 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\Term\ThresholdShares
  * @uses \OCA\Dossiq\Service\Term\TermEndAsk
  * @uses \OCA\Dossiq\Service\ExtensionRun
+ * @uses \OCA\Dossiq\Service\ExtensionLimits
+ * @uses \OCA\Dossiq\Service\Notification\EmailNoticeChannel
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
+ * @uses \OCA\Dossiq\Service\Term\DayCount
+ * @uses \OCA\Dossiq\Service\Term\EngineTimerCalls
+ * @uses \OCA\Dossiq\Service\Term\NoticeTemplates
+ * @uses \OCA\Dossiq\Service\Term\TermStarts
+ * @uses \OCA\Dossiq\Service\Term\TermTimerConfigs
  */
 class WOOAssessmentControllerExtensionNoticeTest extends TestCase {
 	use MakesCaseDateNormaliser;

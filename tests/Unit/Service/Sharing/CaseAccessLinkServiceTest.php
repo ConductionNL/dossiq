@@ -237,6 +237,8 @@ final class CalFakeObjectService {
  * @uses \OCA\Dossiq\Service\Sharing\FederatedShareSnapshot
  * @uses \OCA\Dossiq\Service\Sharing\OpenRegisterSharingGateway
  * @uses \OCA\Dossiq\Service\CaseShare\ShareStore
+ * @uses \OCA\Dossiq\Service\Sharing\AccessLinkRequest
+ * @uses \OCA\Dossiq\Service\Sharing\MintedShare
  */
 class CaseAccessLinkServiceTest extends TestCase {
 	private CalFakeAccessLinkService $links;

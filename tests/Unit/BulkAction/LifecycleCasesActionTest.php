@@ -32,6 +32,7 @@ use RuntimeException;
  * the failures of the lifecycle service.
  *
  * @covers \OCA\Dossiq\BulkAction\LifecycleCasesAction
+ * @uses \OCA\Dossiq\BulkAction\BulkOutcome
  */
 class LifecycleCasesActionTest extends TestCase {
 

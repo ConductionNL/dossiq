@@ -55,6 +55,11 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Term\ThresholdShares
  * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaWriter
  * @uses \OCA\Dossiq\Service\Term\TermEndAsk
+ * @uses \OCA\Dossiq\Service\Term\CalendarDay
+ * @uses \OCA\Dossiq\Service\Term\EngineTimerCalls
+ * @uses \OCA\Dossiq\Service\Term\TermStarts
+ * @uses \OCA\Dossiq\Service\Term\TermTimerConfigs
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class AccrualNoticeServiceTest extends TestCase {
 	use MakesCaseDateNormaliser;

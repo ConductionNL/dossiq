@@ -40,6 +40,7 @@ use Psr\Log\NullLogger;
  * @covers \OCA\Dossiq\Portal\PortalReportRevealRecorder
  * @covers \OCA\Dossiq\Portal\PortalReportReveal
  * @covers \OCA\Dossiq\Listener\PortalReportRevealedListener
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class PortalReportRevealRecorderTest extends TestCase {
 	private const REPORT = 'report-1';

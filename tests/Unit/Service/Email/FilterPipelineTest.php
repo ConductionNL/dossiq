@@ -65,6 +65,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\Email\InboundMessage
  * @uses \OCA\Dossiq\Service\Email\JunkRules
  * @uses \OCA\Dossiq\Service\Email\SenderBlocklist
+ * @uses \OCA\Dossiq\Service\Email\MailAddress
  */
 class FilterPipelineTest extends TestCase {
 

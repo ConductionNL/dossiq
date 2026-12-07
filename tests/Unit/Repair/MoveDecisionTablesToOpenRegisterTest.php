@@ -35,6 +35,9 @@ use RuntimeException;
 /**
  * @covers \OCA\Dossiq\Repair\MoveDecisionTablesToOpenRegister
  * @uses \OCA\Dossiq\Service\Dmn\StoredDecisionTables
+ * @uses \OCA\Dossiq\Repair\Support\RepairSchema
+ * @uses \OCA\Dossiq\Repair\Support\RepairSchemas
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class MoveDecisionTablesToOpenRegisterTest extends TestCase {
 

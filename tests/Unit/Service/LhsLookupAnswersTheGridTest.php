@@ -44,6 +44,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Dossiq\Service\LhsLookupService
  * @uses \OCA\Dossiq\Service\Dmn\StoredDecisionTables
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class LhsLookupAnswersTheGridTest extends TestCase {
 

@@ -70,6 +70,16 @@ use OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff;
  * @uses \OCA\Dossiq\Service\Transitions\TransitionSpecReader
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+ * @uses \OCA\Dossiq\Lifecycle\CaseEdgeGuard
+ * @uses \OCA\Dossiq\Lifecycle\CaseMoveAftermath
+ * @uses \OCA\Dossiq\Lifecycle\CaseMoveNotes
+ * @uses \OCA\Dossiq\Lifecycle\CaseMoveStamp
+ * @uses \OCA\Dossiq\Lifecycle\EdgeJudgement
+ * @uses \OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff
+ * @uses \OCA\Dossiq\Service\Support\LanguageMapText
+ * @uses \OCA\Dossiq\Service\Support\TranslatedText
+ * @uses \OCA\Dossiq\Service\Transitions\ActingUser
+ * @uses \OCA\Dossiq\Service\Transitions\TransitionLabel
  */
 class StatusTransitionServiceOrderTest extends TestCase {
 

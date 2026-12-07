@@ -317,6 +317,8 @@ class AdviceControllerRequestStub implements IRequest {
  * @covers \OCA\Dossiq\Controller\AdviceController
  * @uses \OCA\Dossiq\Controller\Support\AdviceWrites
  * @uses \OCA\Dossiq\Controller\Support\JsonRequestBody
+ * @uses \OCA\Dossiq\Middleware\Support\ApiPathAliases
+ * @uses \OCA\Dossiq\Middleware\Support\StandardProtocolPaths
  */
 class AdviceControllerContractTest extends TestCase {
 

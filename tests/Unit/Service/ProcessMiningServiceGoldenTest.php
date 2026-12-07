@@ -56,6 +56,8 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Service\Status\StatusDwellService
  * @uses \OCA\Dossiq\Service\ProcessMining\StatusLabels
  * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
+ * @uses \OCA\Dossiq\Service\ProcessMining\DwellHeatmap
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class ProcessMiningServiceGoldenTest extends TestCase {
 	use MakesCaseDateNormaliser;

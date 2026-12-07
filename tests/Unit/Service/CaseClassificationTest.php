@@ -47,6 +47,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Dossiq\Service\Intake\CaseClassification
  * @covers \OCA\Dossiq\Service\Intake\ClassificationSchemes
  * @uses \OCA\Dossiq\Exception\RefusedException
+ * @uses \OCA\Dossiq\Service\CaseDocuments\DeclaredClassificationLevels
  */
 class CaseClassificationTest extends TestCase {
 

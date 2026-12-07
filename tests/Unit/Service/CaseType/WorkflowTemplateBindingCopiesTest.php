@@ -35,6 +35,7 @@ use ReflectionNamedType;
  *
  * @spec openspec/changes/case-type-version-chain/specs/zaaktype-versioning/spec.md
  * @uses \OCA\Dossiq\Service\CaseType\WorkflowTemplateBinding
+ * @uses \OCA\Dossiq\Service\CaseType\CaseTypeChangeRecords
  */
 class WorkflowTemplateBindingCopiesTest extends TestCase {
 	/**

@@ -38,6 +38,7 @@ use RuntimeException;
  *
  * @covers \OCA\Dossiq\Service\Money\PayoutStore
  * @uses \OCA\Dossiq\Service\Money\MoneyStore
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 final class PayoutStoreTest extends TestCase {
 

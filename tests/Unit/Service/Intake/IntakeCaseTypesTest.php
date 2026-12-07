@@ -33,6 +33,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
  *
  * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-portal-filing-must-not-be-held-in-an-intermediate-object
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class IntakeCaseTypesTest extends TestCase {
 

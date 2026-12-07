@@ -63,6 +63,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  *
  * @spec openspec/specs/werkvoorraad-intelligent-queue/spec.md
  * @uses \OCA\Dossiq\Service\Support\RowList
+ * @uses \OCA\Dossiq\Service\Queue\QueueCaseTypeRows
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class WorkQueueServiceTest extends TestCase {
 	use MakesCaseDateNormaliser;

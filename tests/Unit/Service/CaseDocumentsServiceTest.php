@@ -135,6 +135,11 @@ interface DossierObjectServiceStub {
  * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentStatusMove
  * @uses \OCA\Dossiq\Service\CaseDocuments\StoredDocument
  * @uses \OCA\Dossiq\Service\Custody\DossierRegister
+ * @uses \OCA\Dossiq\Service\CaseDocuments\DossierRecords
+ * @uses \OCA\Dossiq\Service\CaseDocuments\UploadedDocumentWriter
+ * @uses \OCA\Dossiq\Service\InformatieobjectStore
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
+ * @uses \OCA\Dossiq\Service\UploadedDocumentProfile
  */
 class CaseDocumentsServiceTest extends TestCase {
 

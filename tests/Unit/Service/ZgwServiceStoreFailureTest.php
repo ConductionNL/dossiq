@@ -52,6 +52,17 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * @uses \OCA\Dossiq\Service\Zgw\RuleFlags
  *
  * @spec openspec/changes/archive/2026-11-25-guards-refuse-when-unsure/specs/zgw-business-rules-compliance/spec.md
+ * @uses \OCA\Dossiq\Service\ZgwWriteCheck
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwErrorAnswers
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwNotifications
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwRequestParts
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwResourceDestroy
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwResourceOperations
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwResourceOperationsFactory
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwResourceParts
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwResourceShow
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwStoredObject
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwWriteRules
  */
 final class ZgwServiceStoreFailureTest extends TestCase {
 	/**

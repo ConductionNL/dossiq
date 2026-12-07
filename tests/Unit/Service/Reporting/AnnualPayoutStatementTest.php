@@ -24,6 +24,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\Dossiq\Service\Reporting\AnnualPayoutStatement
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class AnnualPayoutStatementTest extends TestCase {
 

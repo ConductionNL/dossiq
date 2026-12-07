@@ -48,6 +48,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\RequestWrite
  * @uses \OCA\Dossiq\Service\AanvullingAnswerRun
  * @uses \OCA\Dossiq\Service\ItemArrivalMarker
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class WooClarificationTest extends TestCase {
 

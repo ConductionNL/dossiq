@@ -32,6 +32,10 @@ use RuntimeException;
  * @uses   \OCA\Dossiq\Service\Flow\FlowMigrationSummary
  * @uses   \OCA\Dossiq\Service\Support\LanguageMapText
  * @uses   \OCA\Dossiq\Service\Support\RowList
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
+ * @uses \OCA\Dossiq\Service\Support\TranslatedText
+ * @uses \OCA\Dossiq\Service\Transitions\TransitionLabel
+ * @uses \OCA\Dossiq\Service\Workflow\FlowMigrationPass
  */
 class WorkflowTemplateFlowMigratorEdgesTest extends TestCase {
 

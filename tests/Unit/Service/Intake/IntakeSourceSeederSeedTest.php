@@ -46,6 +46,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @covers \OCA\Dossiq\Service\Intake\IntakeSourceSeeder
  *
  * @spec openspec/changes/case-objects-hinge-on-the-object/specs/case-management/spec.md
+ * @uses \OCA\Dossiq\Service\Intake\IntakeSourceRegister
  */
 class IntakeSourceSeederSeedTest extends TestCase {
 

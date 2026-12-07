@@ -42,6 +42,8 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\Dossiq\Service\TenantOnboardingService
  * @uses   \OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser
+ * @uses \OCA\Dossiq\Service\Onboarding\LegacyStepRows
+ * @uses \OCA\Dossiq\Service\Onboarding\OnboardingRegisterReads
  */
 class TenantOnboardingMandatesSetTest extends TestCase {
 	private OnboardingSteps&MockObject $steps;

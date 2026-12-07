@@ -41,6 +41,12 @@ use RuntimeException;
  * @covers \OCA\Dossiq\Service\CaseTypeStore
  * @covers \OCA\Dossiq\Listener\RequestReadsForgetListener
  * @covers \OCA\Dossiq\Service\Transitions\StatusTypeLookup
+ * @uses \OCA\Dossiq\Service\CaseType\AlwaysAvailableActs
+ * @uses \OCA\Dossiq\Service\Support\SerialisedResult
+ * @uses \OCA\Dossiq\Service\Support\TranslatedText
+ * @uses \OCA\Dossiq\Service\CaseTypeResolver
+ * @uses \OCA\Dossiq\Service\CaseType\RowOrigins
+ * @uses \OCA\Dossiq\Service\Support\LanguageMapText
  */
 class CaseTypeStoreRequestReadsTest extends TestCase {
 

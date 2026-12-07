@@ -19,6 +19,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\Dossiq\Service\Complaint\ComplaintPatternNotes
+ * @uses \OCA\Dossiq\Service\Complaint\TargetNote
  */
 class ComplaintPatternNotesTest extends TestCase {
 

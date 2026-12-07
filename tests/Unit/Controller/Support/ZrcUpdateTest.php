@@ -43,6 +43,9 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
  * @covers \OCA\Dossiq\Controller\Support\ZrcUpdate
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+ * @uses \OCA\Dossiq\Controller\Support\ZrcClosedCaseState
+ * @uses \OCA\Dossiq\Controller\Support\ZrcJoinAnswer
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwParentStateResolver
  */
 final class ZrcUpdateTest extends TestCase {
 

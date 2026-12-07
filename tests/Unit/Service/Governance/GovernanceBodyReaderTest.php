@@ -39,6 +39,9 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Service\Objection\AdvisoryCommitteeService
  * @uses \OCA\Dossiq\Service\Objection\ObjectionAuditTrail
  * @uses \OCA\Dossiq\Service\Support\ObjectAuditEvents
+ * @uses \OCA\Dossiq\Service\Advice\AdviceTransitionGuards
+ * @uses \OCA\Dossiq\Service\Advice\AdviceTransitionWriter
+ * @uses \OCA\Dossiq\Service\Objection\ObjectionEntryCommand
  */
 class GovernanceBodyReaderTest extends TestCase {
 	use MakesBezwaarAuditTrail;

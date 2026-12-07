@@ -39,6 +39,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @covers \OCA\Dossiq\Service\Product\CaseOutcomeProductIssuer
  * @covers \OCA\Dossiq\Service\Product\ProductOutcome
  * @covers \OCA\Dossiq\Service\Product\ProductDecision
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class CaseOutcomeProductGoldenTest extends TestCase {
 	use MatchesGoldenFiles;

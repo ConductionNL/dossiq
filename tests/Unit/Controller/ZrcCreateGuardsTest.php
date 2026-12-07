@@ -37,6 +37,12 @@ use OCA\Dossiq\Tests\Support\ZrcControllerOver;
 
 /**
  * @covers \OCA\Dossiq\Controller\ZrcController
+ * @uses \OCA\Dossiq\Controller\Support\ZrcCaseBodyChecks
+ * @uses \OCA\Dossiq\Controller\Support\ZrcCaseParts
+ * @uses \OCA\Dossiq\Controller\Support\ZrcCreateChecks
+ * @uses \OCA\Dossiq\Controller\Support\ZrcPermissionDenied
+ * @uses \OCA\Dossiq\Controller\Support\ZrcWriteParts
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwParentStateResolver
  */
 class ZrcCreateGuardsTest extends TestCase {
 

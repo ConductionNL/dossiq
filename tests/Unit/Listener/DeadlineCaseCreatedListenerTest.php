@@ -41,6 +41,9 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Dossiq\Listener\ObjectionDecisionListener
  * @uses   \OCA\Dossiq\Service\Support\ReferencedUuid
  * @uses   \OCA\Dossiq\Service\Support\SerialisedResult
+ * @uses \OCA\Dossiq\Listener\CreatedCase
+ * @uses \OCA\Dossiq\Listener\NewCaseIdentity
+ * @uses \OCA\Dossiq\Listener\Support\NewCaseTermBinding
  */
 class DeadlineCaseCreatedListenerTest extends TestCase {
 

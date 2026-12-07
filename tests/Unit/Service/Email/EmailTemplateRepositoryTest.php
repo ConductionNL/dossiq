@@ -34,6 +34,8 @@ use RuntimeException;
  * Templates by case type, saving, and single reads of templates and cases.
  *
  * @covers \OCA\Dossiq\Service\Email\EmailTemplateRepository
+ * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class EmailTemplateRepositoryTest extends TestCase {
 

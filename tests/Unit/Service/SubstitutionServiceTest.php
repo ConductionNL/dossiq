@@ -79,6 +79,7 @@ if (interface_exists(SubstitutionObjectServiceStub::class) === false) {
  * @uses \OCA\Dossiq\Service\Substitution\SubstitutedWorkResolver
  * @uses \OCA\Dossiq\Service\Substitution\SubstitutionValidator
  * @uses \OCA\Dossiq\Service\Substitution\HumaniqLeaveReader
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class SubstitutionServiceTest extends TestCase {
 

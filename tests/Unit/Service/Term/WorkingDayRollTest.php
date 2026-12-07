@@ -40,6 +40,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Dossiq\Service\Term\WorkingDayRoll
  * @uses \OCA\Dossiq\Service\SettingsService
  * @uses \OCA\Dossiq\Service\Term\DayCount
+ * @uses \OCA\Dossiq\Service\Term\CalendarDay
  */
 class WorkingDayRollTest extends TestCase {
 	/**

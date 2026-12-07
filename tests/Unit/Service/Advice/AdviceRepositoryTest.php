@@ -33,6 +33,8 @@ use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
 /**
  * @covers \OCA\Dossiq\Service\Advice\AdviceRepository
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
+ * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class AdviceRepositoryTest extends TestCase {
 	/**

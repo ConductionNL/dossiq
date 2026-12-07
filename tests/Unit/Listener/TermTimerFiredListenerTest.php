@@ -64,6 +64,8 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Listener\Support\TermPauseFollowUp
  * @uses \OCA\Dossiq\Service\DeadlinePauseService
  * @uses \OCA\Dossiq\Service\Term\DayCount
+ * @uses \OCA\Dossiq\Listener\TermRungFire
+ * @uses \OCA\Dossiq\Service\Term\TermStarts
  */
 class TermTimerFiredListenerTest extends TestCase {
 	use MakesCaseDateNormaliser;

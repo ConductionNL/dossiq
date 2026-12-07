@@ -46,6 +46,9 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Support\UnscopedObjectReader
  *
  * @spec openspec/specs/woo-request-intake/spec.md
+ * @uses \OCA\Dossiq\Disclosure\IntakeRegister
+ * @uses \OCA\Dossiq\Service\Intake\CaseTypeProperties
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class WooRequestIntakeWriteGoldenTest extends TestCase {
 	use MatchesGoldenFiles;

@@ -38,6 +38,7 @@ use RuntimeException;
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
  *
  * @spec openspec/specs/zgw-business-rules-compliance/spec.md
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class ArchivalBaseDateResolverTest extends TestCase {
 

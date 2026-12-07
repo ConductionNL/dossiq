@@ -32,6 +32,10 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\Dossiq\Portal\PortalPages
  * @uses \OCA\Dossiq\Portal\DeclaredRows
+ * @uses \OCA\Dossiq\Portal\CollectionPages
+ * @uses \OCA\Dossiq\Portal\OverviewWords
+ * @uses \OCA\Dossiq\Portal\ResidentDocumentsPage
+ * @uses \OCA\Dossiq\Portal\ResidentPortal
  */
 class PortalPagesTest extends TestCase {
 

@@ -25,6 +25,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Dossiq\Portal\PortalConversation
  * @uses   \OCA\Dossiq\Portal\PortalThemes
  * @uses   \OCA\Dossiq\Portal\SharedCaseCollection
+ * @uses \OCA\Dossiq\Portal\CaseTypeTheme
  */
 class PortalStartsTest extends TestCase {
 

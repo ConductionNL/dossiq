@@ -45,6 +45,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\SettingsService
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Service\Support\StoredArray
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class CasePlanStringMigrationTest extends TestCase {
 

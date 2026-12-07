@@ -100,6 +100,8 @@ interface AdvisoryObjectServiceStub {
  * Unit tests for AdvisoryBodyService.
  *
  * @covers \OCA\Dossiq\Service\AdvisoryBodyService
+ * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class AdvisoryBodyServiceTest extends TestCase {
 

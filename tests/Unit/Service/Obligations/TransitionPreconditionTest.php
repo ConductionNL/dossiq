@@ -46,6 +46,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Service\Support\FilledValue
  *
  * @spec openspec/changes/what-a-transition-declares/specs/status-transition-engine/spec.md
+ * @uses \OCA\Dossiq\Service\Transitions\TransitionDestination
  */
 class TransitionPreconditionTest extends TestCase {
 

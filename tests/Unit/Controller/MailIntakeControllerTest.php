@@ -75,6 +75,10 @@ use PHPUnit\Framework\TestCase;
  *
  * @spec openspec/specs/inbound-mail-filters/spec.md
  * @uses \OCA\Dossiq\Controller\Support\IntakeRoleGate
+ * @uses \OCA\Dossiq\Service\Email\InboundMessageRow
+ * @uses \OCA\Dossiq\Service\Email\MailAddress
+ * @uses \OCA\Dossiq\Service\Intake\MessagePreview
+ * @uses \OCA\Dossiq\Service\Support\SessionUid
  */
 final class MailIntakeControllerTest extends TestCase {
 

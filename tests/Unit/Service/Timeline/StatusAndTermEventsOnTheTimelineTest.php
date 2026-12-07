@@ -104,6 +104,8 @@ interface StatusStoreObjectServiceStub {
  * @uses \OCA\Dossiq\Service\Support\LanguageMapText
  * @uses \OCA\Dossiq\Service\Support\TranslatedText
  * @uses \OCA\Dossiq\Service\Timeline\StatusDisplayName
+ * @uses \OCA\Dossiq\Service\Term\TermStarts
+ * @uses \OCA\Dossiq\Service\Timeline\TermEventLine
  */
 class StatusAndTermEventsOnTheTimelineTest extends TestCase {
 

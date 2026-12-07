@@ -21,6 +21,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\Dossiq\Service\Zgw\ZgwNotifications
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwRequestParts
  */
 class ZgwNotificationsTest extends TestCase {
 

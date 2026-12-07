@@ -38,6 +38,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Dossiq\Service\Term\FirstResponseOnSend
  *
  * @spec openspec/specs/termijnbewaking-schemas/spec.md#requirement-a-case-type-declares-a-first-response-term-and-the-overrun-is-stored-req-tcf-01
+ * @uses \OCA\Dossiq\Service\Email\CaseContactDirectory
  */
 final class FirstResponseOnSendTest extends TestCase {
 

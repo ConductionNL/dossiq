@@ -36,6 +36,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * @covers \OCA\Dossiq\Service\DeadlineMonitoringSeedDataService
  * @uses \OCA\Dossiq\Service\DefinitionSeedRun
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class DeadlineMonitoringSeedDataServiceTest extends TestCase {
 	private FakeTermijnObjectService $objects;

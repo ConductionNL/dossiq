@@ -21,6 +21,7 @@ use RuntimeException;
  * The trait, through a minimal host class.
  *
  * @covers \OCA\Dossiq\Service\CaseDocuments\ReadsDossierRegister
+ * @uses \OCA\Dossiq\Service\Custody\DossierRegister
  */
 final class ReadsDossierRegisterTest extends TestCase {
 

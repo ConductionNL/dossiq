@@ -64,6 +64,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\Dossiq\Service\Term\DayCount
  * @uses \OCA\Dossiq\Service\Import\RecordMappingRun
  * @uses \OCA\Dossiq\Service\Term\CarriedTerm
+ * @uses \OCA\Dossiq\Service\Import\RecordImportRequest
+ * @uses \OCA\Dossiq\Service\Import\RecordLookups
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class CaseRecordImportTest extends TestCase {
 

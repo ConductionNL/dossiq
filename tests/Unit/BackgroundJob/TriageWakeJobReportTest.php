@@ -43,6 +43,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
  * @uses \OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount
  * @uses \OCA\Dossiq\Service\ServiceAccount\ServiceAccount
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class TriageWakeJobReportTest extends TestCase {
 	use MakesBackgroundServiceAccount;

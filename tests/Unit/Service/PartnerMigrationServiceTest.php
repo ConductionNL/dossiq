@@ -45,6 +45,8 @@ interface PartnerMigrationObjectServiceStub {
  *
  * @covers \OCA\Dossiq\Service\PartnerMigrationService
  * @uses \OCA\Dossiq\Service\OrganisationLookup
+ * @uses \OCA\Dossiq\Service\PartnerRow
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class PartnerMigrationServiceTest extends TestCase {
 

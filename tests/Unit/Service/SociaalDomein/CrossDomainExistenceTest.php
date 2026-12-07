@@ -45,6 +45,8 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\SociaalDomein\SociaalDomeinStore
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Service\SettingsService
+ * @uses \OCA\Dossiq\Service\SociaalDomein\DomainLookup
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class CrossDomainExistenceTest extends TestCase {
 

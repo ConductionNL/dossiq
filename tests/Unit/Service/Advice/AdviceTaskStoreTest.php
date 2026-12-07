@@ -36,6 +36,8 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Dossiq\Service\Advice\AdviceTaskStore
  *
  * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-an-advice-request-runs-as-an-openregister-task-req-adv-task-01
+ * @uses \OCA\Dossiq\Service\Advice\AdviceTaskRow
+ * @uses \OCA\Dossiq\Service\Advice\ConsultationTaskFollower
  */
 class AdviceTaskStoreTest extends TestCase {
 

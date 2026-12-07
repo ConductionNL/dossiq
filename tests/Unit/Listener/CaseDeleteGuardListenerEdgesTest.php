@@ -42,6 +42,7 @@ use RuntimeException;
  * @covers \OCA\Dossiq\Listener\CaseDeleteGuardListener
  *
  * @uses \OCA\Dossiq\Exception\CaseHeldException
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class CaseDeleteGuardListenerEdgesTest extends TestCase {
 

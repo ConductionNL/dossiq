@@ -43,6 +43,8 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Service\InternalWriteMarker
  *
  * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-objections-awb-record-stays-on-dossiq-req-adv-task-02
+ * @uses \OCA\Dossiq\Service\Advice\AdviceTransitionGuards
+ * @uses \OCA\Dossiq\Service\Advice\AdviceTransitionWriter
  */
 class AdvisoryCommitteeReferralTaskTest extends TestCase {
 

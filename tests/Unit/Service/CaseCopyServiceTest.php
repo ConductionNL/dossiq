@@ -40,6 +40,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * Unit tests for CaseCopyService.
  *
  * @covers \OCA\Dossiq\Service\CaseCopyService
+ * @uses \OCA\Dossiq\Service\DocumentLinkStore
  */
 class CaseCopyServiceTest extends TestCase {
 

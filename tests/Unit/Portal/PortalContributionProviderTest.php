@@ -44,6 +44,16 @@ use RuntimeException;
  * @uses   \OCA\Dossiq\Portal\PortalConversation
  * @uses   \OCA\Dossiq\Disclosure\DisclosureRequestForm
  * @uses   \OCA\Dossiq\Disclosure\DisclosureRequestRefused
+ * @uses \OCA\Dossiq\Portal\CitizenCaseCollection
+ * @uses \OCA\Dossiq\Portal\CollectionPages
+ * @uses \OCA\Dossiq\Portal\InspectorPortalContribution
+ * @uses \OCA\Dossiq\Portal\OverviewWords
+ * @uses \OCA\Dossiq\Portal\PortalStarts
+ * @uses \OCA\Dossiq\Portal\PortalThemes
+ * @uses \OCA\Dossiq\Portal\ResidentDocumentsPage
+ * @uses \OCA\Dossiq\Portal\ResidentPortal
+ * @uses \OCA\Dossiq\Portal\SharedCaseCollection
+ * @uses \OCA\Dossiq\Portal\SupplierPortalContribution
  */
 class PortalContributionProviderTest extends TestCase {
 	/**

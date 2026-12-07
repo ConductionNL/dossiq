@@ -43,6 +43,7 @@ use Psr\Log\LoggerInterface;
  *
  * @uses \OCA\Dossiq\Service\Support\ReassignmentBatch
  * @uses \OCA\Dossiq\Service\CaseloadReleaseRun
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class CaseReassignmentServiceTest extends TestCase {
 

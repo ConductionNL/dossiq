@@ -28,6 +28,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\Dossiq\Service\ShillinqIntegrationService
+ * @uses \OCA\Dossiq\Service\InvoiceMonth
  */
 class ShillinqIntegrationServiceTest extends TestCase {
 	/** @var IEventDispatcher&MockObject */

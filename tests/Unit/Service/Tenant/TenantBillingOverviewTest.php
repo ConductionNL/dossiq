@@ -38,6 +38,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Dossiq\Service\Tenant\TenantBillingOverview
  * @covers \OCA\Dossiq\Service\Tenant\BillingWords
  * @covers \OCA\Dossiq\Service\Tenant\TenantPackageStanding
+ * @uses \OCA\Dossiq\Service\TenantBillingService
  */
 class TenantBillingOverviewTest extends TestCase {
 	/**

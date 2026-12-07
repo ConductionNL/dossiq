@@ -48,6 +48,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Dossiq\Service\Email\InboundMailFiling
  * @uses   \OCA\Dossiq\Service\Email\InboundMessage
  * @uses   \OCA\Dossiq\Service\Email\Filters\FilterVerdict
+ * @uses \OCA\Dossiq\Service\Email\ScreenedMessage
  */
 class InboundMailIntakeFilterQuarantineTest extends TestCase {
 

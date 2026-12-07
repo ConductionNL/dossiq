@@ -30,6 +30,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Intake\CaseTypeIntake
  * @uses \OCA\Dossiq\Service\Intake\CaseTypeProperties
  * @uses \OCA\Dossiq\Service\Intake\ReceiptMoment
+ * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  */
 class CaseTypeIntakeListenerTest extends TestCase {
 

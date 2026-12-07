@@ -43,6 +43,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\Dossiq\Repair\Support\DefaultMappingTables
  *
  * @spec openspec/specs/zgw-api-mapping/spec.md
+ * @uses \OCA\Dossiq\Repair\Support\StoredZgwWireNames
+ * @uses \OCA\Dossiq\Repair\Support\ZgwWireNames
  */
 class LoadDefaultZgwMappingsRunTest extends TestCase {
 

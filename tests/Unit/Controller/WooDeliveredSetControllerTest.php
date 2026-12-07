@@ -51,6 +51,7 @@ use Symfony\Component\Console\Tester\CommandTester;
  * @uses \OCA\Dossiq\Disclosure\DisclosureCaseDocuments
  * @uses \OCA\Dossiq\Service\FileSet\FileSetItemFiles
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class WooDeliveredSetControllerTest extends TestCase {
 

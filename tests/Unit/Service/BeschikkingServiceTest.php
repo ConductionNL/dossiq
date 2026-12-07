@@ -238,6 +238,10 @@ class FakeObjectService {
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionObjectionTerm
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionSignatureRequest
  * @uses \OCA\Dossiq\Service\Support\SerialisedResult
+ * @uses \OCA\Dossiq\Service\Notification\EmailNoticeChannel
+ * @uses \OCA\Dossiq\Service\Support\DeclaredLifecycleMoves
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
+ * @uses \OCA\Dossiq\Service\DecisionDocument\FrozenDecisionRefusal
  */
 class BeschikkingServiceTest extends TestCase {
 
