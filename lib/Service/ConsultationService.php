@@ -568,7 +568,7 @@ class ConsultationService implements ConsultationServiceInterface {
 
 		// What it withholds is the case type's to declare, as for an intake
 		// obligation; without a declaration it blocks the closing statuses.
-		$blocks = ($this->records->declaredBlocks?->forCase(caseId: $obligation['case'], kind: $obligation['kind']) ?? []);
+		$blocks = $this->records->repository->declaredObligationBlocks(caseId: $obligation['case'], kind: $obligation['kind']);
 		if ($blocks !== []) {
 			$obligation['blocks'] = $blocks;
 		}

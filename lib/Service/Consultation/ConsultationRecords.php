@@ -25,7 +25,6 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Consultation;
 
 use OCA\Dossiq\Service\Advice\AdviceTaskStore;
-use OCA\Dossiq\Service\Obligations\DeclaredObligationBlocks;
 use OCA\Dossiq\Service\Obligations\ObligationService;
 
 /**
@@ -41,14 +40,12 @@ final class ConsultationRecords {
 	 * @param ConsultationDependencyGraph $dependencyGraph `dependsOn` cycle detection
 	 * @param ObligationService           $obligations     The one mechanism a case waits on.
 	 * @param AdviceTaskStore|null        $taskStore       The advice_store gateway (advice-onto-task 4.1).
-	 * @param DeclaredObligationBlocks|null $declaredBlocks What the case type declares an advice obligation blocks (case-type-advice-types 4.1).
 	 */
 	public function __construct(
 		public readonly ConsultationRepository $repository,
 		public readonly ConsultationDependencyGraph $dependencyGraph,
 		public readonly ObligationService $obligations,
 		public readonly ?AdviceTaskStore $taskStore = null,
-		public readonly ?DeclaredObligationBlocks $declaredBlocks = null,
 	) {
 	}//end __construct()
 }//end class

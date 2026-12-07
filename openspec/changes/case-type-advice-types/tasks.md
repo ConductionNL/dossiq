@@ -11,7 +11,7 @@
   - `tests/vitest/caseTypeAdviceTypesCard.spec.js`
 - [x] 3.2 Dutch and English strings.
 - [x] 2.3 A mandatory advice obligation withholds what the case type declares for kind `advice` in `obligationKinds` (`blocks`), as an intake obligation does; without a declaration it keeps blocking the closing statuses. Found by 4.1: the obligation was placed without `blocks`, so it could never withhold the step to the decision.
-  - `lib/Service/Obligations/DeclaredObligationBlocks.php`, `lib/Service/Consultation/ConsultationRecords.php`, `lib/Service/ConsultationService.php`
+  - `lib/Service/Obligations/DeclaredObligationBlocks.php`, `lib/Service/Consultation/ConsultationRepository.php`, `lib/Service/ConsultationService.php`
   - `tests/Unit/Service/Obligations/DeclaredObligationBlocksTest.php`
 - [x] 2.4 Answering the advice (`submitResponse`) settles its obligation, as a status move already did. Found by 4.1: an answered mandatory advice left its obligation open and withheld the step to the decision for ever.
   - `lib/Service/ConsultationService.php`

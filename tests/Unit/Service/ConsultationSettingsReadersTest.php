@@ -355,7 +355,7 @@ class ConsultationSettingsReadersTest extends TestCase {
 		$logger = $this->createMock(originalClassName: LoggerInterface::class);
 		$obligations = $this->createMock(originalClassName: ObligationService::class);
 		$obligations->method('idForSource')->willReturnMap([['cn-1', 'obligation-1']]);
-		$obligations->expects($this->once())->method('meet')->with('obligation-1', $this->stringContains('advice_uitgebracht'))->willReturn(true);
+		$obligations->expects($this->once())->method('meet')->with('obligation-1', $this->stringContains(string: 'advice_uitgebracht'))->willReturn(true);
 		$obligations->expects($this->never())->method('withdraw');
 		$repository = new ConsultationRepository(settingsService: $settings, logger: $logger);
 		$service = new ConsultationService(

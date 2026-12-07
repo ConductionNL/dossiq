@@ -158,7 +158,7 @@ class DeclaredObligationBlocksTest extends TestCase {
 	private function placedFor(?DeclaredObligationBlocks $declared): array {
 		$settings = $this->createMock(originalClassName: SettingsService::class);
 		$logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$repository = new ConsultationRepository(settingsService: $settings, logger: $logger);
+		$repository = new ConsultationRepository(settingsService: $settings, logger: $logger, declaredBlocks: $declared);
 		$placed = [];
 		$obligations = $this->createMock(originalClassName: ObligationService::class);
 		$obligations->method('place')->willReturnCallback(
@@ -176,7 +176,6 @@ class DeclaredObligationBlocksTest extends TestCase {
 				repository: $repository,
 				dependencyGraph: new ConsultationDependencyGraph(repository: $repository),
 				obligations: $obligations,
-				declaredBlocks: $declared,
 			),
 			dates: $this->caseDates(),
 		);
@@ -185,7 +184,13 @@ class DeclaredObligationBlocksTest extends TestCase {
 		$method->invoke(
 			$service,
 			'consultation-1',
-			['parentCase' => 'case-1', 'subject' => 'Brandveiligheid', 'adviceAuthority' => 'Brandweer', 'mandatory' => true, 'latestResponseDate' => '2027-01-04'],
+			[
+				'parentCase' => 'case-1',
+				'subject' => 'Brandveiligheid',
+				'adviceAuthority' => 'Brandweer',
+				'mandatory' => true,
+				'latestResponseDate' => '2027-01-04',
+			],
 		);
 
 		return $placed;
