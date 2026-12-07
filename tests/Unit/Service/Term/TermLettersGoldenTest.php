@@ -35,7 +35,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Dossiq\Service\Term\TermLetter
  * @uses   \OCA\Dossiq\Service\Support\LetterDays
  *
- * @spec openspec/changes/one-term-capability/tasks.md
+ * @spec openspec/changes/archive/2026-12-07-one-term-capability/tasks.md
  * @uses \OCA\Dossiq\Service\Support\ReadableDay
  * @uses \OCA\Dossiq\Service\Term\NoticeTemplates
  */

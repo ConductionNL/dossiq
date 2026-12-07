@@ -3,10 +3,11 @@
 /**
  * Dossiq deadline timer registrar.
  *
- * Registers the listeners of the four deadline clocks that moved off daily
- * jobs onto OpenRegister engine timers (termijnbewaking-op-engine-timers):
- * the advice term, the bezwaartermijn, the DSO decision term and the
- * milestone stall. Each has a fired-listener on `FlowTimerFiredEvent` and a
+ * Registers the listeners of the deadline clocks that moved off daily jobs
+ * onto OpenRegister engine timers (termijnbewaking-op-engine-timers): the
+ * advice term and the milestone stall. The bezwaartermijn clock went: it is
+ * the decision's remedy term now (one-term-capability 4.4); the DSO decision
+ * term is a statutory term of the term engine. Each has a fired-listener on `FlowTimerFiredEvent` and a
  * saved-object listener that re-syncs its timer when a save moves its
  * deadline. It also attaches the routing take-back window: its fired-listener,
  * and the listener that cancels it when the assignee accepts the case
@@ -40,8 +41,6 @@ namespace OCA\Dossiq\Listener\Registrar;
 
 use OCA\Dossiq\Listener\AdviceTimerFiredListener;
 use OCA\Dossiq\Listener\AdviceTimerListener;
-use OCA\Dossiq\Listener\ObjectionPeriodArchiveTimerFiredListener;
-use OCA\Dossiq\Listener\ObjectionPeriodArchiveTimerListener;
 use OCA\Dossiq\Listener\MilestoneStallTimerFiredListener;
 use OCA\Dossiq\Listener\MilestoneStallTimerListener;
 use OCA\Dossiq\Listener\RoutedCaseAcceptanceListener;
@@ -54,7 +53,7 @@ use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 
 /**
- * Registers the four deadline clocks' timer listeners.
+ * Registers the deadline clocks' timer listeners.
  *
  * @psalm-suppress UnusedClass
  *
@@ -69,7 +68,6 @@ class DeadlineTimerRegistrar {
 	 */
 	private const FIRED = [
 		AdviceTimerFiredListener::class,
-		ObjectionPeriodArchiveTimerFiredListener::class,
 		MilestoneStallTimerFiredListener::class,
 		TakeBackTimerFiredListener::class,
 	];
@@ -81,7 +79,6 @@ class DeadlineTimerRegistrar {
 	 */
 	private const SAVED = [
 		AdviceTimerListener::class,
-		ObjectionPeriodArchiveTimerListener::class,
 		MilestoneStallTimerListener::class,
 		// A statutory term saved outside the term engine (an example set, an import) moves its case's deadline too.
 		TermInstanceMovesCaseDeadlineListener::class,

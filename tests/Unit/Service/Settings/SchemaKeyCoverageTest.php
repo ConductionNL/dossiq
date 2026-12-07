@@ -135,7 +135,8 @@ class SchemaKeyCoverageTest extends TestCase {
 
 		self::assertSame('beschikking_schema', $mapped['beschikking'] ?? null);
 		self::assertSame('state_machine_log_schema', $mapped['stateMachineLog'] ?? null);
-		self::assertSame('bezwaar_trigger_schema', $mapped['bezwaarTrigger'] ?? null);
+		// Drained and removed (one-term-capability 4.4): the remedy term is the clock.
+		self::assertArrayNotHasKey('bezwaarTrigger', $mapped);
 		self::assertSame('mandaat_regeling_schema', $mapped['mandateArrangement'] ?? null);
 	}//end testTheBeschikkingLifecycleSchemasAreMapped()
 

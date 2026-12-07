@@ -2036,70 +2036,6 @@
           }
         }
       },
-      "bezwaarTrigger": {
-        "slug": "bezwaarTrigger",
-        "icon": "Alarm",
-        "version": "1.0.0",
-        "x-schema-org": "schema:Schedule",
-        "title": "Bezwaar Trigger",
-        "description": "Scheduling record created when a beschikking is verzonden. Drives the daily BezwaarTermijnJob: when the bezwaartermijn lapses without a bezwaarschrift, archival is triggered.",
-        "type": "object",
-        "required": [
-          "decisionId",
-          "objectionTermEndDate"
-        ],
-        "properties": {
-          "decisionId": {
-            "type": "string",
-            "title": "Decision ID",
-            "description": "The beschikking this trigger belongs to",
-            "facetable": true
-          },
-          "announcementDate": {
-            "type": "string",
-            "title": "Announcement Date",
-            "description": "Date the beschikking was publicly announced",
-            "format": "date"
-          },
-          "objectionTermEndDate": {
-            "type": "string",
-            "title": "Objection Period End Date",
-            "description": "End date of the 6-week bezwaartermijn",
-            "format": "date"
-          },
-          "reminderDate": {
-            "type": "string",
-            "title": "Reminder Date",
-            "description": "Reminder date, one week before the bezwaarTermijnEindDatum",
-            "format": "date"
-          },
-          "objectionReceived": {
-            "type": "boolean",
-            "title": "Objection Received",
-            "default": false,
-            "description": "Whether a bezwaarschrift has been received",
-            "facetable": true
-          },
-          "objectionCaseId": {
-            "type": "string",
-            "title": "Objection Case ID",
-            "description": "Linked bezwaar case, if any"
-          },
-          "archiveTriggerActive": {
-            "type": "boolean",
-            "title": "Archive Trigger Active",
-            "default": true,
-            "description": "Whether the archival trigger is still active",
-            "facetable": true
-          },
-          "archiveDate": {
-            "type": "string",
-            "title": "Archive Date",
-            "format": "date",
-            "description": "Date on which archival becomes due"
-          }
-        }
-      },
       "bezwaaradviescommissie": {
         "slug": "bezwaaradviescommissie",
         "icon": "AccountGroupOutline",
@@ -16670,54 +16606,6 @@
           "Voorbeeld Notifiedrecipients 3"
         ],
         "status": "draft"
-      },
-      {
-        "@self": {
-          "register": "dossiq",
-          "schema": "bezwaarTrigger",
-          "slug": "bezwaartrigger-bezwaartrigger-1-1",
-          "id": "b33726be-b57d-4017-8211-97a42ca313cd"
-        },
-        "decisionId": "Voorbeeld Decisionid 1",
-        "objectionTermEndDate": "2026-03-01",
-        "announcementDate": "2026-03-01",
-        "reminderDate": "2026-03-01",
-        "objectionReceived": false,
-        "objectionCaseId": "Voorbeeld Objectioncaseid 1",
-        "archiveTriggerActive": true,
-        "archiveDate": "2026-03-01"
-      },
-      {
-        "@self": {
-          "register": "dossiq",
-          "schema": "bezwaarTrigger",
-          "slug": "bezwaartrigger-bezwaartrigger-2-2",
-          "id": "e7498200-14b4-4d98-b56f-51e840956f92"
-        },
-        "decisionId": "Voorbeeld Decisionid 2",
-        "objectionTermEndDate": "2026-03-02",
-        "announcementDate": "2026-03-02",
-        "reminderDate": "2026-03-02",
-        "objectionReceived": false,
-        "objectionCaseId": "Voorbeeld Objectioncaseid 2",
-        "archiveTriggerActive": true,
-        "archiveDate": "2026-03-02"
-      },
-      {
-        "@self": {
-          "register": "dossiq",
-          "schema": "bezwaarTrigger",
-          "slug": "bezwaartrigger-bezwaartrigger-3-3",
-          "id": "f16779e0-9cd2-4fb4-83d7-d95391213edf"
-        },
-        "decisionId": "Voorbeeld Decisionid 3",
-        "objectionTermEndDate": "2026-03-03",
-        "announcementDate": "2026-03-03",
-        "reminderDate": "2026-03-03",
-        "objectionReceived": false,
-        "objectionCaseId": "Voorbeeld Objectioncaseid 3",
-        "archiveTriggerActive": true,
-        "archiveDate": "2026-03-03"
       },
       {
         "@self": {

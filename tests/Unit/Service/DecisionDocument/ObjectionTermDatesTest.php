@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Unit tests for ObjectionTermScheduler.
+ * Unit tests for ObjectionTermDates.
  *
  * The six weeks of Awb 6:7 were never in doubt. What this file pins is where
  * they LAND: a fixture pair per case, the same bekendmaking with the roll on
@@ -28,7 +28,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\DecisionDocument;
 
-use OCA\Dossiq\Service\DecisionDocument\ObjectionTermScheduler;
+use OCA\Dossiq\Service\DecisionDocument\ObjectionTermDates;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Service\WorkingDayCalculator;
@@ -40,7 +40,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\Dossiq\Service\DecisionDocument\ObjectionTermScheduler
+ * @covers \OCA\Dossiq\Service\DecisionDocument\ObjectionTermDates
  *
  * @uses \OCA\Dossiq\Service\TermTimerService
  * @uses \OCA\Dossiq\Service\WorkingDayCalculator
@@ -52,7 +52,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Term\EngineTimerCalls
  * @uses \OCA\Dossiq\Service\Term\TermTimerConfigs
  */
-class ObjectionTermSchedulerTest extends TestCase {
+class ObjectionTermDatesTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
 	/**
@@ -60,9 +60,9 @@ class ObjectionTermSchedulerTest extends TestCase {
 	 *
 	 * @param array<int, string> $closed Non-working dates as `Y-m-d`.
 	 *
-	 * @return ObjectionTermScheduler The scheduler under test.
+	 * @return ObjectionTermDates The scheduler under test.
 	 */
-	private function scheduler(array $closed): ObjectionTermScheduler {
+	private function scheduler(array $closed): ObjectionTermDates {
 		$calendars = new WorkingCalendarServiceFake(new WorkingCalendarFake('nl-national', $closed));
 		$calculator = new SlaCalculatorFake();
 
@@ -85,11 +85,7 @@ class ObjectionTermSchedulerTest extends TestCase {
 			fallbackCalendar: new WorkingDayCalculator(),
 		);
 
-		return new ObjectionTermScheduler(
-			settingsService: $this->createMock(originalClassName: SettingsService::class),
-			logger: $logger,
-			timerService: $timers
-		);
+		return new ObjectionTermDates(timerService: $timers);
 	}
 
 	/**
@@ -162,4 +158,37 @@ class ObjectionTermSchedulerTest extends TestCase {
 		self::assertSame('2026-03-16', $term['endDate']);
 		self::assertSame('2026-03-09', $term['herinnering']);
 	}
+
+	/**
+	 * Without a calendar the term is six weeks and the reminder one week before it.
+	 *
+	 * @return void
+	 */
+	public function testWithoutACalendarTheTermIsSixWeeksAndTheReminderOneWeekEarlier(): void {
+		$term = (new ObjectionTermDates())->computeTermijn(bekendmaking: '2026-03-16');
+
+		$this->assertSame(expected: ['endDate' => '2026-04-27', 'herinnering' => '2026-04-20'], actual: $term);
+	}//end testWithoutACalendarTheTermIsSixWeeksAndTheReminderOneWeekEarlier()
+
+	/**
+	 * A case type's own term length replaces the six weeks.
+	 *
+	 * @return void
+	 */
+	public function testACaseTypesOwnTermLengthReplacesTheSixWeeks(): void {
+		$term = (new ObjectionTermDates())->computeTermijn(bekendmaking: '2026-03-16', termDays: 28);
+
+		$this->assertSame(expected: ['endDate' => '2026-04-13', 'herinnering' => '2026-04-06'], actual: $term);
+	}//end testACaseTypesOwnTermLengthReplacesTheSixWeeks()
+
+	/**
+	 * A term length of zero keeps the six weeks.
+	 *
+	 * @return void
+	 */
+	public function testAZeroTermLengthKeepsTheSixWeeks(): void {
+		$term = (new ObjectionTermDates())->computeTermijn(bekendmaking: '2026-03-16', termDays: 0);
+
+		$this->assertSame(expected: '2026-04-27', actual: $term['endDate']);
+	}//end testAZeroTermLengthKeepsTheSixWeeks()
 }

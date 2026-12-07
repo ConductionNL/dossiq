@@ -147,7 +147,6 @@ class SchemaSlugMap {
 		// resolved one threw `..._not_configured` on the first call.
 		'beschikking' => 'beschikking_schema',
 		'stateMachineLog' => 'state_machine_log_schema',
-		'bezwaarTrigger' => 'bezwaar_trigger_schema',
 		'mandateArrangement' => 'mandaat_regeling_schema',
 		'routingRule' => 'routing_rule_schema',
 		'kccAgent' => 'kcc_agent_schema',

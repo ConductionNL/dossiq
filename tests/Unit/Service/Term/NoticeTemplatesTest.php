@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/one-term-capability/tasks.md#5-term-notices-as-templates-d5
+ * @spec openspec/changes/archive/2026-12-07-one-term-capability/tasks.md#5-term-notices-as-templates-d5
  */
 
 declare(strict_types=1);

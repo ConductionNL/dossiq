@@ -138,7 +138,6 @@ class ConfigKeys {
 		// Beschikking lifecycle (beschikking-generatie spec) — Awb besluit.
 		'beschikking_schema',
 		'state_machine_log_schema',
-		'bezwaar_trigger_schema',
 		'mandaat_regeling_schema',
 		// KCC klantcontact-integratie (kcc-klantcontact-integratie spec).
 		// contactMoment reuses the existing customer_contact_schema; only the
