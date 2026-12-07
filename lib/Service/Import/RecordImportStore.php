@@ -86,7 +86,16 @@ class RecordImportStore {
 				filters: []
 			);
 
-			return $this->withLookups(objectService: $objectService, import: $import, records: $records);
+			return (new RecordLookups())->resolved(
+				import: $import,
+				records: $records,
+				list: fn (string $register, string $schema): array => $this->listAll(
+					objectService: $objectService,
+					register: $register,
+					schema: $schema,
+					filters: []
+				)
+			);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'RecordImportStore: the source records could not be read',
@@ -95,80 +104,6 @@ class RecordImportStore {
 			return null;
 		}
 	}//end sources()
-
-	/**
-	 * The records with every declared lookup resolved: a field declaring
-	 * `lookup: {schema, field, register?}` reads a reference, and the record
-	 * then carries the referenced object's `field` at that path in its place.
-	 *
-	 * Each looked-up schema is read once per run. A reference that names no
-	 * object, or an object without the field, leaves nothing at the path, so
-	 * the case gets no value rather than a bare uuid. An unreadable schema
-	 * throws, so the whole run reads as unreadable and nothing is stamped.
-	 *
-	 * @param object                           $objectService The OpenRegister ObjectService.
-	 * @param array<string, mixed>             $import        The declaration.
-	 * @param array<int, array<string, mixed>> $records       The source records.
-	 *
-	 * @return array<int, array<string, mixed>> The records, resolved.
-	 *
-	 * @spec openspec/changes/complaint-patterns-read-complaint-cases/tasks.md#task-2.1
-	 */
-	private function withLookups(object $objectService, array $import, array $records): array {
-		foreach ((array)($import['fields'] ?? []) as $field) {
-			$lookup = (array)($field['lookup'] ?? []);
-			$from = (string)($field['from'] ?? '');
-			if ($lookup === [] || $from === '' || str_contains($from, '.') === true) {
-				continue;
-			}
-
-			$names = $this->lookupTable(objectService: $objectService, import: $import, lookup: $lookup);
-			foreach ($records as $index => $record) {
-				$reference = $record[$from] ?? null;
-				if (is_scalar($reference) === false) {
-					continue;
-				}
-
-				$records[$index][$from] = ($names[trim((string)$reference)] ?? null);
-			}
-		}
-
-		return $records;
-	}//end withLookups()
-
-	/**
-	 * One looked-up field of every object of a schema, keyed by the object's uuid and by its slug.
-	 *
-	 * @param object               $objectService The OpenRegister ObjectService.
-	 * @param array<string, mixed> $import        The declaration, whose source register is the default.
-	 * @param array<string, mixed> $lookup        `{schema, field, register?}`.
-	 *
-	 * @return array<string, mixed> The field's value per uuid and slug.
-	 */
-	private function lookupTable(object $objectService, array $import, array $lookup): array {
-		$rows = $this->listAll(
-			objectService: $objectService,
-			register: (string)($lookup['register'] ?? ($import['sourceRegister'] ?? '')),
-			schema: (string)($lookup['schema'] ?? ''),
-			filters: []
-		);
-		$wanted = (string)($lookup['field'] ?? 'name');
-		$table = [];
-		foreach ($rows as $row) {
-			$value = $row[$wanted] ?? null;
-			if (is_scalar($value) === false || trim((string)$value) === '') {
-				continue;
-			}
-
-			foreach ([$this->idOf(row: $row), (string)($row['@self']['slug'] ?? '')] as $key) {
-				if ($key !== '') {
-					$table[$key] = $value;
-				}
-			}
-		}
-
-		return $table;
-	}//end lookupTable()
 
 	/**
 	 * Write the case, and the result a closed record ended with.
