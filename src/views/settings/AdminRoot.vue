@@ -65,6 +65,18 @@
 			valuesPath="config"
 			:fields="notificationTextFields" />
 
+		<!-- DqSettingsGeneral 'Tekst per melding': the instance-wide text of each resident notice
+		     (instance-notice-texts), full width under the notification texts. -->
+		<CnSettingsSection
+			id="section-resident-notice-texts"
+			:wide="true"
+			:name="t('dossiq', 'Resident notice texts')"
+			:description="t('dossiq', 'The text residents receive for each notice. A case type with its own message template on a moment keeps its template.')">
+			<WhenNearView data-section="section-resident-notice-texts" placeholderHeight="360px">
+				<ResidentNoticeTexts />
+			</WhenNearView>
+		</CnSettingsSection>
+
 		<template #tab-system>
 			<CnRegisterMapping
 				id="section-configuration"
@@ -889,6 +901,7 @@ import AdviceSettingsFacts from './components/AdviceSettingsFacts.vue'
 import DependencyAppsList from './components/DependencyAppsList.vue'
 import PackageAdminTab from './components/PackageAdminTab.vue'
 import PackageWorkflowsBand from './components/PackageWorkflowsBand.vue'
+import ResidentNoticeTexts from './components/ResidentNoticeTexts.vue'
 import SearchIndexFacts from './components/SearchIndexFacts.vue'
 import SettingsFactsList from './components/SettingsFactsList.vue'
 import WhenNearView from './components/WhenNearView.vue'
@@ -973,6 +986,7 @@ export default {
 		DependencyAppsList,
 		PackageAdminTab,
 		PackageWorkflowsBand,
+		ResidentNoticeTexts,
 		SearchIndexFacts,
 		SettingsFactsList,
 		WhenNearView,
