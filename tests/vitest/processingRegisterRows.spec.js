@@ -6,7 +6,7 @@
  * counts only dossiq's activities, the unclassified row counts the case types that
  * name no activity.
  *
- * @spec openspec/changes/admin-processing-register/specs/admin-data-access/spec.md
+ * @spec openspec/specs/admin-data-access/spec.md
  */
 
 import fs from 'fs'
