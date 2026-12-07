@@ -43,8 +43,6 @@ use Throwable;
 /**
  * Hands a case move to OpenRegister and answers the saved case.
  *
- * @psalm-suppress UnusedClass
- *
  * @spec openspec/changes/case-status-on-the-openregister-edges-lifecycle/design.md
  */
 final class OpenRegisterCaseMoves implements OpenRegisterCaseMovesInterface {

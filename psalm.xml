@@ -186,85 +186,20 @@
         <UndefinedDocblockClass errorLevel="suppress"/>
         <UndefinedClass>
             <errorLevel type="suppress">
-                <!-- Nextcloud's legacy bootstrap class. There is no OCP
-                     interface for registering another app's autoloader, so the
-                     ADR-040 load-order prelude in AppInfo\OpenRegisterAutoloader
-                     has to call OC_App::registerAutoloading() directly. It is
-                     server-private and therefore absent from nextcloud/ocp. -->
-                <referencedClass name="OC_App"/>
-                <!-- Nextcloud OCP Classes -->
-                <referencedClass name="OCP\AppFramework\App"/>
-                <referencedClass name="OCP\AppFramework\Bootstrap\IBootstrap"/>
-                <referencedClass name="OCP\AppFramework\Controller"/>
-                <referencedClass name="OCP\AppFramework\IAppContainer"/>
-                <referencedClass name="OCP\App\IAppManager"/>
-                <referencedClass name="OCP\BackgroundJob\IJobList"/>
-                <referencedClass name="OCP\BackgroundJob\QueuedJob"/>
-                <referencedClass name="OCP\BackgroundJob\TimedJob"/>
-                <referencedClass name="OCP\EventDispatcher\Event"/>
-                <referencedClass name="OCP\EventDispatcher\IEventListener"/>
-                <referencedClass name="OCP\IAppConfig"/>
-                <referencedClass name="OCP\ICacheFactory"/>
-                <referencedClass name="OCP\IConfig"/>
-                <referencedClass name="OCP\IDBConnection"/>
-                <referencedClass name="OCP\IGroupManager"/>
-                <referencedClass name="OCP\IUserManager"/>
-                <referencedClass name="OCP\IUserSession"/>
-                <referencedClass name="OCP\IMemcache"/>
-                <referencedClass name="OCP\IRequest"/>
-                <referencedClass name="OCP\EventDispatcher\IEventDispatcher"/>
-                <referencedClass name="OCP\DB\QueryBuilder\IQueryBuilder"/>
-                <referencedClass name="OCP\AppFramework\Db\QBMapper"/>
-                <referencedClass name="OCP\AppFramework\Db\Entity"/>
-                <referencedClass name="OCP\Files\IRootFolder"/>
-                <referencedClass name="OCP\Files\Node"/>
-                <referencedClass name="OCP\Files\File"/>
-                <referencedClass name="OCP\Files\Folder"/>
-                <referencedClass name="OCP\Files\NotFoundException"/>
-                <referencedClass name="OCP\AppFramework\Http\JSONResponse"/>
-                <referencedClass name="OCP\AppFramework\Http\TemplateResponse"/>
-                <referencedClass name="OCP\AppFramework\Http\DataResponse"/>
-                <referencedClass name="OCP\IL10N"/>
-                <referencedClass name="OCP\IURLGenerator"/>
-                <referencedClass name="OCP\Http\Client\IClient"/>
-                <referencedClass name="OCP\Http\Client\IClientService"/>
-                <referencedClass name="OCP\Notification\IManager"/>
-                <referencedClass name="OCP\Share\IManager"/>
                 <!-- OpenRegister cross-app classes (loaded dynamically) -->
-                <referencedClass name="OCA\OpenRegister\Db\ObjectEntity"/>
-                <referencedClass name="OCA\OpenRegister\Db\Mapping"/>
-                <referencedClass name="OCA\OpenRegister\Db\RegisterMapper"/>
-                <referencedClass name="OCA\OpenRegister\Db\SchemaMapper"/>
-                <referencedClass name="OCA\OpenRegister\Event\DeepLinkRegistrationEvent"/>
                 <referencedClass name="OCA\OpenRegister\Event\ObjectCreatingEvent"/>
                 <referencedClass name="OCA\OpenRegister\Event\ObjectCreatedEvent"/>
                 <referencedClass name="OCA\OpenRegister\Event\ObjectUpdatingEvent"/>
                 <referencedClass name="OCA\OpenRegister\Event\ObjectUpdatedEvent"/>
                 <referencedClass name="OCA\OpenRegister\Event\ObjectDeletedEvent"/>
                 <referencedClass name="OCA\OpenRegister\Event\ObjectDeletingEvent"/>
-                <!-- remove-casetask: nothing writes a caseTask object any
-                     more, so the flow reads the engine's own task entity.
-                     Its terminal event is listed with the human-step seam
-                     below. -->
-                <referencedClass name="OCA\OpenRegister\Db\Task"/>
                 <!-- flow-business-timers (termijnbewaking-op-engine-timers) -->
                 <referencedClass name="OCA\OpenRegister\Event\FlowTimerFiredEvent"/>
-                <referencedClass name="OCA\OpenRegister\Db\FlowTimer"/>
-                <referencedClass name="OCA\OpenRegister\Exception\LockedException"/>
-                <!-- OpenRegister's two validation exceptions. Caught BY TYPE in
-                     TaskChecklistController, ChecklistTemplateController and BelplanController so a payload
-                     the schema refuses answers 400 instead of falling through to the
-                     500 arm. Same runtime-resolved, optional-app situation as
-                     LockedException above: PHP matches a catch type without
-                     autoloading, so an absent OpenRegister makes the arm inert rather
-                     than fatal. -->
-                <referencedClass name="OCA\OpenRegister\Exception\ValidationException"/>
-                <referencedClass name="OCA\OpenRegister\Exception\CustomValidationException"/>
-                <referencedClass name="OCA\OpenRegister\Service\ObjectService"/>
+                <!-- OpenRegister's configuration import service, resolved at
+                     runtime. The OpenRegister classes that have a stub under
+                     tests/Stubs (autoload-dev) are not listed: psalm reads
+                     those stubs, so a wrong name there turns red. -->
                 <referencedClass name="OCA\OpenRegister\Service\ConfigurationService"/>
-                <referencedClass name="OCA\OpenRegister\Service\RegisterService"/>
-                <referencedClass name="OCA\OpenRegister\Service\FileService"/>
-                <referencedClass name="OCA\OpenRegister\Service\CalendarEventService"/>
                 <!-- Contracts that came with OpenRegister main after this
                      list was last kept: the leaving-object event the delete
                      guards and immutability listeners hear, the handle verb,
@@ -306,6 +241,9 @@
                      class it references legitimately is still undefined to
                      psalm. Adding the code without adding these three is what
                      turned this list red on `development`.
+                     FlowRunSignalService and FlowSignalRefused now have a stub
+                     under tests/Stubs, so psalm reads them and only the event
+                     is listed.
 
                      Do NOT add an entry here without checking the class
                      against ConductionNL/openregister first. A name that is
@@ -314,25 +252,8 @@
                      broken — which is precisely what this suppression would
                      then hide. -->
                 <referencedClass name="OCA\OpenRegister\Event\TaskTerminalEvent"/>
-                <referencedClass name="OCA\OpenRegister\Service\Flow\FlowRunSignalService"/>
-                <referencedClass name="OCA\OpenRegister\Exception\FlowSignalRefused"/>
-                <!-- Nextcloud internals loaded at runtime (not in OCP stubs) -->
-                <referencedClass name="OC_Util"/>
-                <!-- Dossiq ZGW controller referenced in middleware (not yet implemented) -->
-                <referencedClass name="OCA\Dossiq\Controller\ZgwController"/>
-                <!-- Additional OCP infrastructure types used across the fleet -->
-                <referencedClass name="OCP\AppFramework\Bootstrap\IBootContext"/>
-                <referencedClass name="OCP\AppFramework\Bootstrap\IRegistrationContext"/>
-                <referencedClass name="OCP\AppFramework\Db\DoesNotExistException"/>
-                <referencedClass name="OCP\DB\Exception"/>
-                <referencedClass name="OCP\IGroup"/>
-                <referencedClass name="OCP\IUser"/>
-                <referencedClass name="OCP\Migration\IRepairStep"/>
                 <!-- Nextcloud server internals -->
                 <referencedClass name="OC"/>
-                <!-- GuzzleHttp (loaded via composer at runtime) -->
-                <referencedClass name="GuzzleHttp\Client"/>
-                <referencedClass name="GuzzleHttp\Exception\GuzzleException"/>
             </errorLevel>
         </UndefinedClass>
         <UnusedClass errorLevel="suppress"/>

@@ -257,8 +257,6 @@ class EmailTemplateService implements EmailTemplateServiceInterface {
 	 * @return array<string, array<int, string>>
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-case-email-integration/tasks.md#T04
-	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 */
 	#[Override]
 	public function getAvailableVariables(string $caseTypeId): array {

@@ -137,8 +137,6 @@ class CaseEdgeGuard implements LifecycleTransitionGuardInterface, LifecycleInput
 	 *
 	 * @return list<array{field: string, required?: bool, label?: string, options?: list<array{value: string, label: string}>}>|null
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) the reader does not change what a move asks for
-	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
 	#[Override]
