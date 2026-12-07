@@ -146,6 +146,7 @@ describe('what the sections read', () => {
 	it('points the links at their pages', () => {
 		const p = page()
 		expect(p.mailIntakeLogUrl).toBe('/index.php/apps/dossiq/mail-intake-log')
+		expect(p.breachRegisterUrl).toBe('/index.php/apps/dossiq/settings/avg-incidents')
 		expect(p.integriqAdminUrl).toBe('/index.php/settings/admin/integriq')
 		expect(p.allTermDefinitionsUrl).toBe('/index.php/settings/admin/dossiq?tab=advanced#section-term-definitions-all')
 		expect([p.feeSchedulesUrl, p.mapLayersUrl, p.caseTypesUrl]).toEqual(['/index.php/apps/shillinq/overheid/fee-schedules', '/index.php/apps/dossiq/settings/wms-layers', '/index.php/apps/dossiq/settings/case-types'])

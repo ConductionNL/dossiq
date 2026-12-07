@@ -874,6 +874,17 @@
 				valuesPath="config"
 				:fields="reviewReportFields" />
 
+			<!-- DqAdminAdvanced 'Privacy: datalekken' (admin-privacy-breaches, DECISIONS 2026-12-07T05:35:51Z (a)):
+			     the register itself lives on the in-app page the privacy role reads; the admin tab links to it. -->
+			<CnSettingsSection
+				id="section-privacy-breaches"
+				:name="t('dossiq', 'Privacy: data breaches')"
+				:description="t('dossiq', 'The data breach register is kept in Dossiq itself, where people with the privacy permission record, follow and export breaches.')">
+				<NcButton :href="breachRegisterUrl" variant="secondary" data-testid="dossiq-breach-register-link">
+					{{ t('dossiq', 'Open the data breach register') }}
+				</NcButton>
+			</CnSettingsSection>
+
 			<!-- Board DqAdminAdvanced, last card: 'Rolset van de gemeente'. -->
 			<CnSettingsSection
 				id="section-role-set"
@@ -1632,6 +1643,16 @@ export default {
 		 */
 		mailIntakeLogUrl() {
 			return generateUrl('/apps/dossiq/mail-intake-log')
+		},
+
+		/**
+		 * The in-app data breach register (board DqAdminAdvanced 'Privacy: datalekken').
+		 *
+		 * @return {string} The address.
+		 * @spec openspec/changes/admin-privacy-breaches/specs/admin-data-access/spec.md#requirement-the-data-breach-register-shows-the-boards-columns-req-dlk-001
+		 */
+		breachRegisterUrl() {
+			return generateUrl('/apps/dossiq/settings/avg-incidents')
 		},
 
 		/**
