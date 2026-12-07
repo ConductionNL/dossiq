@@ -34,8 +34,10 @@ import {
 	createObject,
 	getRequestToken,
 	objectId,
+	pinAppConfig,
 	RUN_PREFIX,
 	seedCase,
+	SENDER_KEY,
 	showObject,
 	updateObject,
 } from './helpers/fixtures.ts'
@@ -190,36 +192,6 @@ function isoInDays(days: number): string {
 /** The hint a clock the applicant never sees carries, in either locale. */
 const NOT_FOR_THE_APPLICANT = /Not shown to the applicant|Niet zichtbaar voor de aanvrager/
 
-/** Dossiq's app config, through the provisioning API. */
-const APP_CONFIG = '/ocs/v2.php/apps/provisioning_api/api/v1/config/apps/dossiq'
-
-/**
- * Set one of dossiq's app config keys, and answer what it was, so it can be put back.
- *
- * @param api   Authenticated (admin) request context.
- * @param token The request token.
- * @param key   The config key.
- * @param value The value to write, or null to delete the key.
- */
-async function pinAppConfig(
-	api: any,
-	token: string,
-	key: string,
-	value: string | null,
-): Promise<string | null> {
-	const headers = { 'OCS-APIRequest': 'true', requesttoken: token }
-	const read = await api.get(`${APP_CONFIG}/${key}?format=json`, { headers })
-	const before = String((await read.json().catch(() => ({})))?.ocs?.data?.data ?? '')
-	const written = value === null
-		? await api.delete(`${APP_CONFIG}/${key}?format=json`, { headers })
-		: await api.post(`${APP_CONFIG}/${key}?format=json`, { headers, form: { value } })
-	expect(written.ok(), `setting dossiq ${key}: ${await written.text()}`).toBeTruthy()
-	return before === '' ? null : before
-}
-
-/** The sender address dossiq's mail to an applicant leaves from (OutboundCaseMail). */
-const SENDER_KEY = 'email_from_address'
-
 /**
  * Fill the ask form on the case page and send it; answer the server's response.
  *
@@ -231,9 +203,15 @@ async function askFromTheCasePage(page: Page, caseId: string) {
 	await clickHeaderAction(page, 'cn-action-request-information')
 	const form = page.getByTestId('aanvulling-vragen-modal')
 	await expect(form).toBeVisible({ timeout: 20_000 })
-	await form.getByTestId('aanvulling-vragen-items').fill('Bankafschrift\nBouwtekening')
+	// Each missing item is added to the list one at a time.
+	for (const item of ['Bankafschrift', 'Bouwtekening']) {
+		await form.getByTestId('aanvulling-vragen-item-new').fill(item)
+		await form.getByTestId('aanvulling-vragen-item-add').click()
+	}
+	await expect(form.getByTestId('aanvulling-vragen-item')).toHaveCount(2)
+	// A seeded case has no parties, so the recipient is typed; the term keeps
+	// the form's default.
 	await form.getByTestId('aanvulling-vragen-recipient').fill('aanvrager@example.org')
-	await form.getByTestId('aanvulling-vragen-days').fill('14')
 	await form.getByTestId('aanvulling-vragen-rationale').fill(`${RUN_PREFIX} Aanvraag is onvolledig`)
 
 	const asked = page.waitForResponse(
