@@ -62,7 +62,7 @@ interface CaseDocumentGenerationServiceInterface {
 	 * @return ActionResult Succeeded with the new informatieobject id, or a
 	 *                      named failure having created nothing.
 	 *
-	 * @spec openspec/changes/complaint-reply-letter/specs/complaint-reply-letter/spec.md
+	 * @spec openspec/specs/complaint-reply-letter/spec.md
 	 */
 	public function generateFromFilinqSlug(string $caseId, array $template, array $data): ActionResult;
 }//end interface

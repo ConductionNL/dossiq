@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/complaint-reply-letter/specs/complaint-reply-letter/spec.md
+ * @spec openspec/specs/complaint-reply-letter/spec.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use RuntimeException;
 /**
  * Approve a finding, by the role its case type names.
  *
- * @spec openspec/changes/complaint-reply-letter/specs/complaint-reply-letter/spec.md
+ * @spec openspec/specs/complaint-reply-letter/spec.md
  */
 class FindingApproval {
 
@@ -68,7 +68,7 @@ class FindingApproval {
 	 * @throws FindingRefused When the person does not hold the approving role on this case.
 	 * @throws RuntimeException When the case cannot be read or the register refuses the write.
 	 *
-	 * @spec openspec/changes/complaint-reply-letter/specs/complaint-reply-letter/spec.md
+	 * @spec openspec/specs/complaint-reply-letter/spec.md
 	 */
 	public function approve(string $caseId, string $findingId, array $approver): array {
 		$read = $this->findings->read(caseId: $caseId, findingId: $findingId);

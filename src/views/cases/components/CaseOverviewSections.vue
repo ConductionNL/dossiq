@@ -417,7 +417,7 @@ export default {
 		 *
 		 * @return {Promise<void>} Resolves when the post is answered.
 		 *
-		 * @spec openspec/changes/complaint-reply-letter/specs/complaint-reply-letter/spec.md
+		 * @spec openspec/specs/complaint-reply-letter/spec.md
 		 */
 		async run(action) {
 			if (this.busy !== '') {
