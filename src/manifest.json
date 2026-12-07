@@ -10994,7 +10994,7 @@
 							"value": true
 						},
 						"_rolesNote": "widget-roles-declared REQ-WRD-01. The same dwell figures as Dwell time by status, laid out by week, so declared for the same audience.",
-						"_note": "REQ-CRS-36 (row 10.4): statuses against weeks, each cell the median dwell of the visits entered that week, the darkest cell the longest. Each cell prints its median, so a cell names its value when read. A week a status had no visit in is blank, not 0.",
+						"_note": "REQ-CRS-36 (row 10.4): statuses against weeks, each cell the median dwell of the visits entered that week, the darkest cell the longest. Each cell prints its median in whole hours (the subtitle names the unit), so a cell names its value when read and fits a column of a few dozen pixels; the columns read the short week labels (`W12`, the year only where it starts), not the `2026-W12` keys, which broke letter by letter at 28 weeks (live-dossiq-4, 7 Dec 2026). A week a status had no visit in is blank, not 0.",
 						"type": "chart",
 						"title": "Dwell time heatmap",
 						"subtitle": "Median hours per status, by the week the case entered it",
@@ -11003,8 +11003,7 @@
 							"matrixLabelWidth": 200,
 							"valueFormat": {
 								"name": "number",
-								"decimals": 1,
-								"suffix": " h"
+								"decimals": 0
 							},
 							"footnote": "The darker, the longer cases waited in that status that week. A blank cell means no case entered the status that week.",
 							"endpointSource": {
@@ -11015,7 +11014,7 @@
 									"view": "heatmap"
 								},
 								"responsePath": "heatmap",
-								"labelsPath": "columns",
+								"labelsPath": "labels",
 								"rowsPath": "rows",
 								"rowLabelPath": "label",
 								"rowValuesPath": "values"
