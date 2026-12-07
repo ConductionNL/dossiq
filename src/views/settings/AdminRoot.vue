@@ -71,7 +71,7 @@
 			id="section-resident-notice-texts"
 			:wide="true"
 			:name="t('dossiq', 'Resident notice texts')"
-			:description="t('dossiq', 'The text residents receive for each notice. A case type with its own message template on a moment keeps its template.')">
+			:description="t('dossiq', 'The text a resident receives for each notice from the case. Keys in braces are filled in from the case; an unknown key is refused on save, with its name. A case type with its own message template on a moment keeps its template.')">
 			<WhenNearView data-section="section-resident-notice-texts" placeholderHeight="360px">
 				<ResidentNoticeTexts />
 			</WhenNearView>

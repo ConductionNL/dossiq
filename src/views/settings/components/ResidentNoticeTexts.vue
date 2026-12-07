@@ -37,7 +37,10 @@
 						</td>
 						<td>{{ channelLabels(notice.channels) }}</td>
 						<td>
-							<NcButton variant="tertiary" :disabled="editing === notice.key" @click="edit(notice)">
+							<NcButton variant="secondary" size="small" :disabled="editing === notice.key" @click="edit(notice)">
+								<template #icon>
+									<PencilIcon :size="16" />
+								</template>
 								{{ t('dossiq', 'Edit') }}
 							</NcButton>
 						</td>
@@ -104,13 +107,14 @@ v-for="key in notice.placeholders"
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { translate as t } from '@nextcloud/l10n'
 import { NcButton, NcLoadingIcon, NcNoteCard, NcTextField } from '@nextcloud/vue'
+import PencilIcon from 'vue-material-design-icons/Pencil.vue'
 import { loadOnMount } from '../../../mixins/loadOnMount.js'
 import { listNoticeTexts, previewNoticeText, restoreNoticeText, saveNoticeText } from '../../../services/noticeTextsApi.js'
 
 export default {
 	name: 'ResidentNoticeTexts',
 
-	components: { NcButton, NcLoadingIcon, NcNoteCard, NcTextField },
+	components: { NcButton, NcLoadingIcon, NcNoteCard, NcTextField, PencilIcon },
 
 	mixins: [loadOnMount],
 
@@ -167,7 +171,7 @@ export default {
 			return {
 				ontvangstbevestiging: t('dossiq', 'Acknowledgement of receipt'),
 				'status-changed': t('dossiq', 'Status change'),
-				'hersteltermijn-reminder': t('dossiq', 'Reminder'),
+				'hersteltermijn-reminder': t('dossiq', 'Term reminder'),
 				'decision-made': t('dossiq', 'Decision sent'),
 			}[key] || key
 		},
@@ -359,10 +363,16 @@ export default {
 .resident-notice-texts__table th {
 	color: var(--color-text-maxcontrast);
 	font-weight: normal;
+	white-space: nowrap;
+}
+
+/* The board look sets tables to nowrap; the cells wrap so Channels and Edit stay inside the card. */
+.resident-notice-texts__table td {
+	white-space: normal;
 }
 
 .resident-notice-texts__name {
-	font-weight: bold;
+	font-weight: normal;
 }
 
 .resident-notice-texts__own {
