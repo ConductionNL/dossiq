@@ -7097,7 +7097,7 @@ OC.L10N.register(
         "Open All cases: the open cases in your teams, sorted by term.": "Open Alle zaken: de open zaken in uw teams, op termijn gesorteerd.",
         "Open case": "Zaak openen",
         "Open Cases": "Open zaken",
-        "Open cases": "Lopende zaken",
+        "Open cases": "Open zaken",
         "Open cases of this case type within a week of their term, and the ones past it": "Lopende zaken van dit zaaktype die binnen een week hun termijn bereiken, en de zaken die erover zijn",
         "Open cases of your company": "Lopende zaken van uw bedrijf",
         "Open cases per colleague in your teams. Choose a name to see their work.": "Open zaken per collega in uw teams. Kies een naam om diens werk te zien.",
