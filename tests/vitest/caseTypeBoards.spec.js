@@ -54,7 +54,7 @@ describe('Phases and tasks (REQ-CTB-2)', () => {
 	it('holds the board\'s cards, in order', () => {
 		expect(idsOf(tab('phases'))).toEqual([
 			'case-type-phase-board', 'case-type-variants', 'case-type-terms-written', 'case-type-messages',
-			'case-type-handling', 'case-type-portal-reach', 'case-type-reusable-steps', 'case-type-milestones',
+			'case-type-advice-types', 'case-type-handling', 'case-type-portal-reach', 'case-type-reusable-steps', 'case-type-milestones',
 		])
 	})
 
@@ -88,7 +88,7 @@ describe('Phases and tasks (REQ-CTB-2)', () => {
 
 describe('Priority (DqCaseTypePriority)', () => {
 	it('holds the case type matrix cells and the defaults at creation', () => {
-		expect(idsOf(tab('priority'))).toEqual(['case-type-priority-matrix', 'case-type-priority-defaults'])
+		expect(idsOf(tab('priority'))).toEqual(['case-type-priority-matrix', 'case-type-priority-defaults', 'case-type-priority-raise', 'case-type-priority-levels'])
 	})
 
 	it('edits priorityMatrix as cells of impact, urgency and priority', () => {
@@ -101,6 +101,14 @@ describe('Priority (DqCaseTypePriority)', () => {
 		for (const field of matrix.content.add.fields) {
 			expect(field.options.map((option) => option.value)).toEqual(schema[field.key].enum)
 		}
+	})
+
+	it('words the instance term-raise rule from its endpoint', () => {
+		const raise = widget('case-type-priority-raise')
+		expect(raise.type).toBe('facts')
+		expect(raise.content.source.url).toBe('/apps/dossiq/api/priority/raise-rule')
+		expect(raise.content.rowsPath).toBe('rows')
+		expect(widget('case-type-priority-levels').content.rowsPath).toBe('levels')
 	})
 
 	it('shows the defaults a case starts with', () => {
@@ -197,17 +205,14 @@ describe('the choice list beside Fields (DqCaseTypeFields, nextcloud-vue side-ca
 		expect(fieldsEditor.content.rowSelection).toBe(true)
 	})
 
-	it('follows the selected field that has a choice list or a concept scheme, beside the Fields tab', () => {
+	it('follows the selected field that has a choice list, beside the Fields tab', () => {
 		expect(card.tabs).toEqual(['fields'])
 		expect(card.title).toBe('Pick list: {name|fieldTitle}')
 		expect(card.follows).toEqual({
 			widget: 'case-type-fields-editor',
 			register: 'dossiq',
 			schema: 'propertyDefinition',
-			when: [
-				{ field: 'enumValues', op: 'notEmpty' },
-				{ field: 'conceptScheme', op: 'notEmpty' },
-			],
+			when: { field: 'enumValues', op: 'notEmpty' },
 		})
 	})
 

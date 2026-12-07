@@ -24,7 +24,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/instance-notice-texts/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-resident-notice-req-ntx-001
+ * @spec openspec/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-resident-notice-req-ntx-001
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use RuntimeException;
 /**
  * Lists, saves, restores and previews the resident notice texts.
  *
- * @spec openspec/changes/instance-notice-texts/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-resident-notice-req-ntx-001
+ * @spec openspec/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-resident-notice-req-ntx-001
  */
 class ResidentNoticeTexts {
 
@@ -96,7 +96,7 @@ class ResidentNoticeTexts {
 	 * @return array<int, array<string, mixed>> One entry per notice: key, subject, body, standardSubject,
 	 *                                          standardBody, customised, placeholders, channels.
 	 *
-	 * @spec openspec/changes/instance-notice-texts/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-resident-notice-req-ntx-001
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-resident-notice-req-ntx-001
 	 */
 	public function list(): array {
 		$shipped = $this->shippedRows();
@@ -131,7 +131,7 @@ class ResidentNoticeTexts {
 	 * @throws InvalidArgumentException When the notice is unknown, the text is empty, or it uses a key the notice does not fill.
 	 * @throws RuntimeException         When the register is not configured.
 	 *
-	 * @spec openspec/changes/instance-notice-texts/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-resident-notice-req-ntx-001
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-resident-notice-req-ntx-001
 	 */
 	public function save(string $key, string $subject, string $body): array {
 		$standard = $this->standardOf(key: $key);
@@ -159,7 +159,7 @@ class ResidentNoticeTexts {
 	 * @throws InvalidArgumentException When the notice is unknown.
 	 * @throws RuntimeException         When the register is not configured.
 	 *
-	 * @spec openspec/changes/instance-notice-texts/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-resident-notice-req-ntx-001
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-resident-notice-req-ntx-001
 	 */
 	public function restore(string $key): array {
 		$standard = $this->standardOf(key: $key);
@@ -180,7 +180,7 @@ class ResidentNoticeTexts {
 	 *
 	 * @throws InvalidArgumentException When the notice is unknown.
 	 *
-	 * @spec openspec/changes/instance-notice-texts/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-resident-notice-req-ntx-001
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-resident-notice-req-ntx-001
 	 */
 	public function preview(string $key, string $subject, string $body, string $caseNumber): array {
 		$this->standardOf(key: $key);

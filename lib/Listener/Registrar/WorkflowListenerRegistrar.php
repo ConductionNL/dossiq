@@ -36,6 +36,7 @@ use OCA\Dossiq\Listener\CustodyCaseCreatedListener;
 use OCA\Dossiq\Listener\DeadlineCaseCreatedListener;
 use OCA\Dossiq\Listener\IntakeTermStartListener;
 use OCA\Dossiq\Listener\DecisionConcludedListener;
+use OCA\Dossiq\Listener\MandatoryAdviceOnReceiptListener;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
@@ -259,6 +260,16 @@ class WorkflowListenerRegistrar {
 		$context->registerEventListener(
 			event: self::DRAFT_SENT_EVENT,
 			listener: AcknowledgementOnCreateListener::class
+		);
+		// The mandatory advice requests of the case type are placed at the
+		// same moment, queued for the same reason (case-type-advice-types).
+		$context->registerEventListener(
+			event: ObjectCreatedEvent::class,
+			listener: MandatoryAdviceOnReceiptListener::class
+		);
+		$context->registerEventListener(
+			event: self::DRAFT_SENT_EVENT,
+			listener: MandatoryAdviceOnReceiptListener::class
 		);
 	}//end registerAcknowledgementListeners()
 

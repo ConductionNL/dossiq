@@ -34,8 +34,10 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Lifecycle;
 
+use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\Transitions\CaseDeclarations;
 use OCA\Dossiq\Service\Transitions\CaseMoveLedger;
+use OCA\OpenRegister\Exception\HookStoppedException;
 use OCA\OpenRegister\Lifecycle\ContextLifecycleActionInterface;
 use OCA\OpenRegister\Lifecycle\LifecycleActionContext;
 use Override;
@@ -109,12 +111,22 @@ class CaseMoveStamp implements ContextLifecycleActionInterface {
 		$caseId = $this->caseIdOf(case: $case, previous: $context->previousData);
 		$this->notes->keep(caseId: $caseId, comment: ($comment ?? ''));
 
-		return $this->stamp(
-			case: $case,
-			caseId: $caseId,
-			toStatus: $toStatus,
-			resultTypeId: $resultTypeId
-		);
+		try {
+			return $this->stamp(
+				case: $case,
+				caseId: $caseId,
+				toStatus: $toStatus,
+				resultTypeId: $resultTypeId
+			);
+		} catch (RefusedException $refusal) {
+			// OpenRegister answers a stopped hook with its status and reason; any other
+			// exception out of a lifecycle action reaches the caller as a 500 (live 7 Dec 2026:
+			// a PATCH closing a case without its result answered 'Internal server error').
+			throw new HookStoppedException(
+				message: $refusal->getSentence(),
+				errors: ['code' => $refusal->getRule(), 'status' => $refusal->getStatus()]
+			);
+		}
 	}//end execute()
 
 	/**

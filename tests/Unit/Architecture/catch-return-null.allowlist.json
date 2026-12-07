@@ -1,8 +1,9 @@
 {
-  "ceiling": 227,
+  "ceiling": 231,
   "measured": "2026-09-19",
   "window": 3,
   "about": [
+    "2026-12-07, dossiq#8755 (instance-notice-texts) and the public survivor view (REQ-CM-38): four sites arrived. `Notification/InstanceNoticeFallback::caseTypeOf` is a degradation of a case type read that fails, logged at warning naming the case type; an empty case type declares no moments, so no notice goes where none went before. `Cases/PublicSurvivorView::linkTo`, `::survivorSeenPublicly` and `::survivorSeenThrough` are read misses on the anonymous public survivor page, where a case the holder may not see answers exactly like one that does not exist. The ceiling went 227 to 231.",
     "2026-12-04, case-session-with-parties-and-minutes 2.3: the bezwaar HearingService is retired onto the case's sessions, and `seedDefaultHearing()` with it. The ceiling went 229 to 228.",
     "2026-11-25, method-decomposition slice 8n: NextcloudMailGateway's work moved into five collaborators that name no Nextcloud Mail symbol, and its three degradations with it: `findAccount()` and `service()` to `Email/MailServices`, `attachments()` to `Email/MailMessageCalls`. Same sites, same answers and log lines; the ceiling stays.",
     "2026-11-24, method-decomposition slice 8cc: carrying the legacy onboarding rows moved from `TenantOnboardingService` into `Onboarding/LegacyStepRows`, and `legacyRows()` with it as `read()`. Same site, same answer; the ceiling stays.",
@@ -151,6 +152,27 @@
       "reason": "`loadBelplannen()` answers `return []` when the read fails; the catch logs at error (\"Dossiq: failed to load belplannen\"), so a failed read and an absent record are the same answer."
     },
     {
+      "file": "lib/Service/Cases/PublicSurvivorView.php",
+      "method": "linkTo",
+      "occurrence": 1,
+      "class": "read-miss",
+      "reason": "`linkTo()` answers `return null` when OpenRegister's AccessLinkService cannot resolve the anchor. The public survivor endpoint tries every token that is not a case token as a link anchor, so an anchor that is not a link is the ordinary miss, not a failure; it is deliberately not logged, and the controller answers not found."
+    },
+    {
+      "file": "lib/Service/Cases/PublicSurvivorView.php",
+      "method": "survivorSeenPublicly",
+      "occurrence": 1,
+      "class": "read-miss",
+      "reason": "`survivorSeenPublicly()` answers `return null` when the survivor of a merged case cannot be read through the RBAC-respecting render for the public group; the catch logs at debug naming the read. A case the public group may not read answers exactly like one that does not exist, so the anonymous holder of a case token learns nothing about its existence (REQ-CM-38), and the controller answers not found."
+    },
+    {
+      "file": "lib/Service/Cases/PublicSurvivorView.php",
+      "method": "survivorSeenThrough",
+      "occurrence": 1,
+      "class": "read-miss",
+      "reason": "`survivorSeenThrough()` answers `return null` when the survivor cannot be read through OpenRegister's AccessLinkReader for the link's anonymous holder; the catch logs at debug naming the read. As for the case-token read, a survivor the link holder may not see answers like one that does not exist, and the controller answers not found (REQ-CM-38)."
+    },
+    {
       "file": "lib/Service/DecisionDocument/AuditPacketBuilder.php",
       "method": "findStateMachineLogs",
       "occurrence": 1,
@@ -177,6 +199,13 @@
       "occurrence": 1,
       "class": "degradation",
       "reason": "`resolveTmloService()` answers `return null` when its collaborator is absent or unresolvable; the catch logs nothing and the caller carries on without it."
+    },
+    {
+      "file": "lib/Service/Notification/InstanceNoticeFallback.php",
+      "method": "caseTypeOf",
+      "occurrence": 1,
+      "class": "degradation",
+      "reason": "`caseTypeOf()` answers `return []` when the effective case type cannot be read; the catch logs at warning naming the case type. An empty case type declares no message moments, so the instance-wide notice text (the fallback for a moment the case type declares without its own template, DECISIONS 2026-12-07 04:26Z) sends nothing where nothing went before."
     },
     {
       "file": "lib/Service/Objection/AdvisoryCommitteeService.php",

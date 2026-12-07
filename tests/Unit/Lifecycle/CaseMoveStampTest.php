@@ -11,10 +11,12 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Lifecycle;
 
+use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Lifecycle\CaseMoveNotes;
 use OCA\Dossiq\Lifecycle\CaseMoveStamp;
 use OCA\Dossiq\Service\Transitions\CaseDeclarations;
 use OCA\Dossiq\Service\Transitions\CaseMoveLedger;
+use OCA\OpenRegister\Exception\HookStoppedException;
 use OCA\OpenRegister\Lifecycle\LifecycleActionContext;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -125,5 +127,25 @@ class CaseMoveStampTest extends TestCase {
 
 		$this->assertSame(['id' => 'case-1', 'status' => 'st-ontvangen'], $saved);
 		$this->assertNull($notes->take(caseId: 'case-1'));
+	}
+
+	/**
+	 * A closing move the ledger refuses stops the save as a hook, so OpenRegister answers its status and reason.
+	 */
+	public function testARefusedCloseStopsTheSaveWithItsStatus(): void {
+		$this->ledger->method('close')->willThrowException(new RefusedException(
+			rule: 'result-type-required',
+			sentence: 'Pick a result before closing this case.',
+			status: RefusedException::STATUS_UNPROCESSABLE,
+		));
+
+		try {
+			(new CaseMoveStamp(ledger: $this->ledger, declarations: $this->declarations))
+				->execute(context: $this->context(after: ['id' => 'case-1', 'status' => 'st-afgehandeld'], before: ['id' => 'case-1', 'status' => 'st-behandeling']));
+			$this->fail('The refused close was not stopped');
+		} catch (HookStoppedException $stopped) {
+			$this->assertSame('Pick a result before closing this case.', $stopped->getMessage());
+			$this->assertSame(['code' => 'result-type-required', 'status' => 422], $stopped->getErrors());
+		}
 	}
 }

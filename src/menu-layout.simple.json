@@ -10876,22 +10876,16 @@
 						"id": "side-case-type-choice-list",
 						"type": "field-list",
 						"title": "Pick list: {name|fieldTitle}",
-						"_note": "DqCaseTypeFields Keuzelijst: the options of the field selected in the Fields table, or of its first field with a choice list or a concept scheme (nextcloud-vue side-card-follows-row; a list `when` is any of, nextcloud-vue#3180). The options live on that field's own propertyDefinition record, so the card follows the table's selected row and saves to it.",
+						"_note": "DqCaseTypeFields Keuzelijst: the options of the field selected in the Fields table, or of its first field with a choice list (nextcloud-vue side-card-follows-row). The options live on that field's own propertyDefinition record, so the card follows the table's selected row and saves to it.",
 						"tabs": ["fields"],
 						"follows": {
 							"widget": "case-type-fields-editor",
 							"register": "dossiq",
 							"schema": "propertyDefinition",
-							"when": [
-								{
-									"field": "enumValues",
-									"op": "notEmpty"
-								},
-								{
-									"field": "conceptScheme",
-									"op": "notEmpty"
-								}
-							]
+							"when": {
+								"field": "enumValues",
+								"op": "notEmpty"
+							}
 						},
 						"content": {
 							"field": "enumValues",
@@ -11119,6 +11113,7 @@
 										"case-type-variants",
 										"case-type-terms-written",
 										"case-type-messages",
+										"case-type-advice-types",
 										"case-type-handling",
 										"case-type-portal-reach",
 										"case-type-reusable-steps",
@@ -11150,7 +11145,9 @@
 									"label": "Priority",
 									"widgetIds": [
 										"case-type-priority-matrix",
-										"case-type-priority-defaults"
+										"case-type-priority-defaults",
+										"case-type-priority-raise",
+										"case-type-priority-levels"
 									]
 								},
 								{
@@ -11333,6 +11330,36 @@
 								"defaultUrgency"
 							],
 							"hideEmpty": false
+						}
+					},
+					{
+						"id": "case-type-priority-raise",
+						"type": "facts",
+						"title": "Raise as the term nears",
+						"_note": "DqCaseTypePriority Verhogen als de termijn nadert: the declared term-raise rule (lib/Settings/priority_raise_rule.json, run by OpenRegister) in words from GET /api/priority/raise-rule. Instance-wide and read only: the rule is a declaration, not per case type.",
+						"content": {
+							"source": {
+								"url": "/apps/dossiq/api/priority/raise-rule"
+							},
+							"fields": [],
+							"rowsPath": "rows",
+							"emptyWhen": "empty",
+							"footnote": "A rule only raises the priority, never lowers it. An extended term leaves a raised case where it is. OpenRegister runs the rule on every save and every night.",
+							"emptyText": "No rule raises the priority."
+						}
+					},
+					{
+						"id": "case-type-priority-levels",
+						"type": "facts",
+						"title": "Priorities, order and colour",
+						"_note": "DqCaseTypePriority Prioriteiten, volgorde en kleur: the instance's priorities in queue order with their palette colour (CasePriorityService::PRIORITY_ORDER / PRIORITY_COLOURS), from the same GET /api/priority/raise-rule. Read only: it holds for the whole instance.",
+						"content": {
+							"source": {
+								"url": "/apps/dossiq/api/priority/raise-rule"
+							},
+							"fields": [],
+							"rowsPath": "levels",
+							"footnote": "Holds for the whole instance. The order sorts the work queue; the colour is a theme token, never a hex value."
 						}
 					},
 					{
@@ -11955,6 +11982,127 @@
 							],
 							"emptyText": "This case type has no phases yet",
 							"groupEmptyText": "No tasks in this phase"
+						}
+					},
+					{
+						"id": "case-type-advice-types",
+						"type": "field-list",
+						"title": "Advice on this case type",
+						"subtitle": "Which advice requests a case of this type knows. A mandatory advice is requested by dossiq as soon as the case is received.",
+						"_note": "DqCaseType Fasen en taken, Adviezen bij dit zaaktype (case-type-advice-types): caseType.adviceTypes, declared in lib/Settings/register.d/93-case-type-advice-types.json. A mandatory entry is placed on every received case of the type by MandatoryAdviceOnReceiptListener and MandatoryAdviceJob, and as a mandatory consultation it holds the step to the decision until its advice is in (consultation-management).",
+						"content": {
+							"field": "adviceTypes",
+							"key": "name",
+							"variant": "table",
+							"columns": [
+								{
+									"header": "Advice type",
+									"path": "name",
+									"strong": true
+								},
+								{
+									"header": "Mandatory",
+									"path": "mandatory",
+									"pill": true,
+									"map": {
+										"true": "Mandatory",
+										"false": "Optional"
+									},
+									"variantMap": {
+										"true": "warning",
+										"false": "default"
+									}
+								},
+								{
+									"header": "Default advisor",
+									"path": "advisoryBody",
+									"labelsFrom": "advisoryBody"
+								},
+								{
+									"header": "Default term",
+									"path": "defaultTerm",
+									"labelsFrom": "defaultTerm"
+								}
+							],
+							"add": {
+								"label": "Add an advice type",
+								"trigger": "button",
+								"placement": "title",
+								"unique": true,
+								"fields": [
+									{
+										"key": "name",
+										"label": "Advice type",
+										"required": true
+									},
+									{
+										"key": "mandatory",
+										"label": "Mandatory",
+										"type": "checkbox"
+									},
+									{
+										"key": "advisoryBody",
+										"label": "Default advisor",
+										"type": "select",
+										"optionsSource": {
+											"url": "/apps/openregister/api/objects/dossiq/advisoryBody?_limit=500",
+											"path": "results"
+										}
+									},
+									{
+										"key": "defaultTerm",
+										"label": "Default term",
+										"type": "select",
+										"options": [
+											{
+												"value": "P1W",
+												"label": "1 week"
+											},
+											{
+												"value": "P2W",
+												"label": "2 weeks"
+											},
+											{
+												"value": "P3W",
+												"label": "3 weeks"
+											},
+											{
+												"value": "P4W",
+												"label": "4 weeks"
+											},
+											{
+												"value": "P5W",
+												"label": "5 weeks"
+											},
+											{
+												"value": "P6W",
+												"label": "6 weeks"
+											},
+											{
+												"value": "P8W",
+												"label": "8 weeks"
+											},
+											{
+												"value": "P10W",
+												"label": "10 weeks"
+											},
+											{
+												"value": "P12W",
+												"label": "12 weeks"
+											}
+										]
+									}
+								],
+								"defaults": {
+									"mandatory": false
+								}
+							},
+							"edit": true,
+							"remove": {
+								"label": "Remove"
+							},
+							"hint": "While a mandatory advice is open, the step to the decision is refused. An optional advice that was never requested holds nothing up.",
+							"emptyText": "This case type knows no advice requests yet"
 						}
 					},
 					{
