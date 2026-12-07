@@ -104,6 +104,8 @@ class RequesterNoticeSender {
 		'niet-ontvankelijk' => 'decision',
 		'dwangsom-payment' => 'decision',
 		'doorzending' => 'transfer',
+		'status-changed' => 'stage',
+		'decision-made' => 'decision',
 	];
 
 	/**

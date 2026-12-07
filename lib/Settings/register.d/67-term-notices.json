@@ -499,6 +499,68 @@
         "language": "en",
         "body": "Your application does not meet the conditions for us to consider it.",
         "placeholders": []
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "noticeTemplate",
+          "slug": "notice-template-status-changed-nl"
+        },
+        "key": "status-changed",
+        "language": "nl",
+        "subject": "Uw zaak {reference} heeft een nieuwe status",
+        "body": "Beste aanvrager,\n\nUw zaak {reference}{subjectPhrase} heeft een nieuwe status: {status}.\nU volgt deze zaak via het burgerportaal.\n\nMet vriendelijke groet",
+        "placeholders": [
+          "reference",
+          "status",
+          "subjectPhrase"
+        ]
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "noticeTemplate",
+          "slug": "notice-template-status-changed-en"
+        },
+        "key": "status-changed",
+        "language": "en",
+        "subject": "Your case {reference} has a new status",
+        "body": "Dear applicant,\n\nYour case {reference}{subjectPhrase} has a new status: {status}.\nYou can follow this case in the citizen portal.\n\nKind regards",
+        "placeholders": [
+          "reference",
+          "status",
+          "subjectPhrase"
+        ]
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "noticeTemplate",
+          "slug": "notice-template-decision-made-nl"
+        },
+        "key": "decision-made",
+        "language": "nl",
+        "subject": "Er is een besluit genomen over zaak {reference}",
+        "body": "Beste aanvrager,\n\nEr is een besluit genomen over uw zaak {reference}{subjectPhrase}.\nU vindt het besluit in het burgerportaal. Daar staat ook of en hoe u bezwaar kunt maken.\n\nMet vriendelijke groet",
+        "placeholders": [
+          "reference",
+          "subjectPhrase"
+        ]
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "noticeTemplate",
+          "slug": "notice-template-decision-made-en"
+        },
+        "key": "decision-made",
+        "language": "en",
+        "subject": "A decision was made on case {reference}",
+        "body": "Dear applicant,\n\nA decision was made on your case {reference}{subjectPhrase}.\nYou find the decision in the citizen portal, with whether and how you can object to it.\n\nKind regards",
+        "placeholders": [
+          "reference",
+          "subjectPhrase"
+        ]
       }
     ]
   }
