@@ -609,6 +609,76 @@ class ConsultationServiceTest extends TestCase {
 	}//end testAStoredStatusOutsideTheGraphDoesNotConstrainTheMove()
 
 	/**
+	 * Answering a request still open first writes receipt and work, then the answer,
+	 * so the declared lifecycle (answer from in_handling only) never refuses it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/consultation-management/spec.md
+	 */
+	public function testAnAnswerOnAnOpenRequestWalksTheDeclaredSteps(): void {
+		$objectService = new class {
+
+			/**
+			 * The patches written, in order.
+			 *
+			 * @var array<int, ObjectPatch>
+			 */
+			public array $patches = [];
+
+			/**
+			 * The stored consultation, still open.
+			 *
+			 * @param string                 $id      The object id.
+			 * @param ObjectFindOptions|null $options Ignored.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function find(string $id, ?ObjectFindOptions $options = null): array {
+				return ['id' => $id, 'status' => 'open'];
+			}
+
+			/**
+			 * Record a partial write.
+			 *
+			 * @param ObjectPatch $patch The patch.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function patchObject(ObjectPatch $patch): array {
+				$this->patches[] = $patch;
+				return ['id' => $patch->objectId] + $patch->data;
+			}
+
+			/**
+			 * No rows.
+			 *
+			 * @param array<string, mixed> $query    The query.
+			 * @param mixed                ...$scope Ignored.
+			 *
+			 * @return array<int, mixed>
+			 */
+			public function searchObjects(array $query, mixed ...$scope): array {
+				return [];
+			}
+		};
+		$this->settings->method('getObjectService')->willReturn($objectService);
+		$this->settings->method('getConfigValue')->willReturn('some-id');
+
+		$result = $this->service->submitResponse(consultationId: 'con-uuid', response: ['advice' => 'positive', 'notes' => 'No objection']);
+
+		$this->assertSame(expected: 'advice_uitgebracht', actual: $result['status']);
+		$this->assertSame(
+			expected: ['received', 'in_handling', 'advice_uitgebracht'],
+			actual: array_map(static fn (ObjectPatch $patch): string => (string)$patch->data['status'], $objectService->patches)
+		);
+		$this->assertSame(expected: ['status' => 'received'], actual: $objectService->patches[0]->data);
+		$this->assertSame(expected: 'positive', actual: $objectService->patches[2]->data['advice']);
+		$this->assertSame(expected: 'No objection', actual: $objectService->patches[2]->data['notes']);
+
+	}//end testAnAnswerOnAnOpenRequestWalksTheDeclaredSteps()
+
+	/**
 	 * Only a request flagged mandatory with the boolean true, and not answered, closed or withdrawn, blocks.
 	 *
 	 * @return void
