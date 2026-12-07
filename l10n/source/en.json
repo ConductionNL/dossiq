@@ -13099,6 +13099,7 @@
         "Waiting to be picked up": "Waiting to be picked up",
         "Waits": "Waits",
         "Waits for the steps before this one": "Waits for the steps before this one",
+        "Waits for {reasons}.": "Waits for {reasons}.",
         "Waits on": "Waits on",
         "waits on": "waits on",
         "Waived": "Waived",
