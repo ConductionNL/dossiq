@@ -1132,8 +1132,8 @@
         "digest": "627661d9b4b5c4fbc698f1d46eb729205dd419ca88f3c2b65b4b04a1540eda5b"
     },
     "lib/Settings/register.d/50-sociaal-domein.json::avgIncident": {
-        "version": "1.1.1",
-        "digest": "6ae7a0456477b79b22c360e803b77c1ad76401a9832f01bdec39a81546f5e958"
+        "version": "1.2.0",
+        "digest": "c376207ab227d0c4cec7d07cf4f3eba4ed0dfcd74ca8b3501826e65fe5d9f312"
     },
     "lib/Settings/register.d/50-sociaal-domein.json::casePlanGoal": {
         "version": "1.2.0",
@@ -1591,6 +1591,14 @@
         "version": "1.1.1",
         "digest": "0c37e60f4dd4e501ad65d1de0313f3cfa5decfbefce590c3dc43001beb863de3"
     },
+    "lib/Settings/register.d/87-case-type-governance-body.json::case": {
+        "version": "",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/87-case-type-governance-body.json::caseType": {
+        "version": "",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
     "lib/Settings/register.d/87-case-type-sessions.json::caseType": {
         "version": "1.65.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
@@ -1771,9 +1779,17 @@
         "version": "1.68.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
+    "lib/Settings/register.d/93-case-type-advice-types.json::caseType": {
+        "version": "1.72.0",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
     "lib/Settings/register.d/93-tenant-subscription.json::tenantSubscription": {
         "version": "1.0.0",
         "digest": "c80f0ab5414808ddb708c434d5d64dfec32c6b6d247c999e09254d2b1ac21a0b"
+    },
+    "lib/Settings/register.d/94-consultation-answer.json::consultation": {
+        "version": "1.1.0",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
     "lib/Settings/register.d/95-dmn-decision-tables.json::decisionTable": {
         "version": "1.0.1",
@@ -2189,6 +2205,14 @@
     },
     "lib/Settings/register.d/99-field-portal-level.json::propertyDefinition": {
         "version": "1.12.0",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-finding-approval-and-letter.json::caseType": {
+        "version": "1.71.0",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-finding-approval-and-letter.json::finding": {
+        "version": "1.1.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
     "lib/Settings/register.d/99-intake-obligation-claim.json::case": {

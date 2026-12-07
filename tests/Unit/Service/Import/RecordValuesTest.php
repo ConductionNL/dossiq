@@ -78,7 +78,7 @@ class RecordValuesTest extends TestCase {
 	/**
 	 * A field that names no definition answers by name alone.
 	 *
-	 * @spec openspec/changes/complaint-patterns-read-complaint-cases/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-12-07-complaint-patterns-read-complaint-cases/tasks.md#task-2.1
 	 *
 	 * @return void
 	 */

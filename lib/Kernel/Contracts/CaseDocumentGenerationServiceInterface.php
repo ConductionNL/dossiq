@@ -50,4 +50,19 @@ interface CaseDocumentGenerationServiceInterface {
 	 * @spec openspec/specs/flow-nodes-to-their-owners/spec.md
 	 */
 	public function generate(string $caseId, string $templateId): ActionResult;
+
+	/**
+	 * Render a Filinq template, named by slug and namespace, over the data
+	 * the caller builds, and file it in the case dossier as an outgoing letter.
+	 *
+	 * @param string                $caseId   The case UUID.
+	 * @param array<string, string> $template The template: `slug` and `namespace`.
+	 * @param array<string, mixed>  $data     The render context.
+	 *
+	 * @return ActionResult Succeeded with the new informatieobject id, or a
+	 *                      named failure having created nothing.
+	 *
+	 * @spec openspec/specs/complaint-reply-letter/spec.md
+	 */
+	public function generateFromFilinqSlug(string $caseId, array $template, array $data): ActionResult;
 }//end interface

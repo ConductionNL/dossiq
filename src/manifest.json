@@ -1977,7 +1977,8 @@
 			"manualOrder": true,
 			"_note": "`excludeFields: [status]` keeps the status picker OFF this page's form dialog, and the reason is not cosmetic. On CREATE the picker listed every case type's statuses. CnFormDialog loads a reference field's options once, at open time, and `status` carries `x-relation-filter: { caseType: \"@object.caseType\" }`: a token that resolves to nothing while the form is still empty, so the fetch goes out unfiltered and never goes out again. Half those options are named `Received` or `In progress`, belong to a different case type, and are therefore both indistinguishable and wrong. A case is born with its own case type's `initialStatus` through `x-openregister-prefill`, so there is no status a person should be picking here at all. On EDIT the token does resolve and the picker is correctly scoped, but a raw dropdown writes the field straight through: no statusRecord, no guard evaluation, none of the transition's `automaticActions`. A status is the OUTPUT of a transition, not a field. CaseDetail's `lifecycleActions.field: status` is where one changes.",
 			"config": {
-				"quickFilterPlacementByView": { "board": "toolbar", "map": "toolbar" },
+				"quickFilterPlacementByView": { "board": "toolbar", "map": "toolbar", "cards": "toolbar" },
+				"_quickFilterPlacementByViewNote": "Board DqCasesSort (cards view, Filter side panel open) draws the chips, the 'Nog 18 filters' overflow chip, Weergave opslaan, Filter and the view switch in ONE row, the search on the row under it. The page placement wrapped them onto three rows in the column the panel leaves (live-dossiq-3, 7 Dec); `toolbar` folds the chips that do not fit into the overflow chip instead. The table view (DqCases) keeps its chips on their own row.",
 				"allowExport": true,
 				"addLabel": "New case",
 				"_addLabelNote": "Decision of 30 Nov 2026 (coordinator, option a): the add button says 'New case', the words the dashboard and queue header action and REQ-FCF-001 use for the same act, instead of the library's generic 'Add Case'. One act, one label.",
@@ -9501,6 +9502,8 @@
 						"title": "Task history",
 						"content": {
 							"layout": "stacked",
+							"_orderNote": "DqTask Historie: newest first, 'Taak opgepakt' above 'Taak aangemaakt' (nextcloud-vue CnAuditTrailWidget content.order).",
+							"order": "newest",
 							"source": {
 								"kind": "flow-task"
 							},
@@ -10994,17 +10997,17 @@
 							"value": true
 						},
 						"_rolesNote": "widget-roles-declared REQ-WRD-01. The same dwell figures as Dwell time by status, laid out by week, so declared for the same audience.",
-						"_note": "REQ-CRS-36 (row 10.4): statuses against weeks, each cell the median dwell of the visits entered that week, the darkest cell the longest. Each cell prints its median, so a cell names its value when read. A week a status had no visit in is blank, not 0.",
+						"_note": "REQ-CRS-36 (row 10.4): statuses against weeks, each cell the median dwell of the visits entered that week, the darkest cell the longest. Each cell prints its median in whole hours (the subtitle names the unit), so a cell names its value when read and fits a column of a few dozen pixels; the columns read the short week labels (`W12`, the year only where it starts), not the `2026-W12` keys, which broke letter by letter at 28 weeks (live-dossiq-4, 7 Dec 2026). A week a status had no visit in is blank, not 0.",
 						"type": "chart",
 						"title": "Dwell time heatmap",
 						"subtitle": "Median hours per status, by the week the case entered it",
 						"content": {
 							"chartKind": "matrix",
 							"matrixLabelWidth": 200,
+							"matrixColumnMinWidth": 48,
 							"valueFormat": {
 								"name": "number",
-								"decimals": 1,
-								"suffix": " h"
+								"decimals": 0
 							},
 							"footnote": "The darker, the longer cases waited in that status that week. A blank cell means no case entered the status that week.",
 							"endpointSource": {
@@ -11015,7 +11018,7 @@
 									"view": "heatmap"
 								},
 								"responsePath": "heatmap",
-								"labelsPath": "columns",
+								"labelsPath": "labels",
 								"rowsPath": "rows",
 								"rowLabelPath": "label",
 								"rowValuesPath": "values"
@@ -11050,9 +11053,12 @@
 						"_rolesNote": "widget-roles-declared REQ-WRD-01, as the other cards on this page: complaint figures per category, department and channel judge how the gemeente serves people.",
 						"_complaintPatternsNote": "Board DqProcessAnalysis \"Klachten: terugkerende patronen\" (complaint-management, frequency analysis): the last full quarter against the one before. GET /api/complaints/patterns is SIG's (R20/DQB-C/FOR-SIG.md) and answers `available: true`; until it does none of these cards is drawn. It never carries the per-employee threshold alert, which goes only to the hr coordinator and the department head.",
 						"type": "stat-grid",
+						"borderless": true,
 						"title": "Complaints: recurring patterns",
+						"subtitle": "The last full quarter against the one before. Recurring complaints about the same subject, the same department or the same employee point to a structural problem.",
 						"content": {
 							"columns": 4,
+							"tiles": "card",
 							"endpointSource": {
 								"url": "/apps/dossiq/api/complaints/patterns"
 							},
@@ -11060,22 +11066,45 @@
 								{
 									"label": "Complaints per month",
 									"valueField": "kpis.perMonth",
-									"caption": "{kpis.perMonthNote}"
+									"caption": "{kpis.perMonthNote}",
+									"variantWhen": [{ "op": "gt", "value": 10, "variant": "error" }],
+									"captionVariantWhen": [
+										{ "op": "gt", "value": 10, "variant": "error" },
+										{ "op": "lte", "value": 10, "variant": "success" }
+									]
 								},
 								{
 									"label": "Handled within the Awb term",
 									"valueField": "kpis.withinAwbPercent",
-									"caption": "{kpis.withinAwbNote}"
+									"caption": "{kpis.withinAwbNote}",
+									"format": { "style": "decimal", "decimals": 0, "suffix": " %" },
+									"variantWhen": [{ "op": "lte", "value": 90, "variant": "error" }],
+									"captionVariantWhen": [
+										{ "op": "lte", "value": 90, "variant": "error" },
+										{ "op": "gt", "value": 90, "variant": "success" }
+									]
 								},
 								{
 									"label": "Declared well-founded",
 									"valueField": "kpis.upheldPercent",
-									"caption": "{kpis.upheldNote}"
+									"caption": "{kpis.upheldNote}",
+									"format": { "style": "decimal", "decimals": 0, "suffix": " %" },
+									"variantWhen": [{ "op": "gte", "value": 15, "variant": "error" }],
+									"captionVariantWhen": [
+										{ "op": "gte", "value": 15, "variant": "error" },
+										{ "op": "lt", "value": 15, "variant": "success" }
+									]
 								},
 								{
 									"label": "Average handling time",
 									"valueField": "kpis.averageDays",
-									"caption": "{kpis.averageDaysNote}"
+									"caption": "{kpis.averageDaysNote}",
+									"format": { "style": "decimal", "decimals": 0, "suffix": " d" },
+									"variantWhen": [{ "op": "gt", "value": 42, "variant": "error" }],
+									"captionVariantWhen": [
+										{ "op": "gt", "value": 42, "variant": "error" },
+										{ "op": "lte", "value": 42, "variant": "success" }
+									]
 								}
 							]
 						}
@@ -11169,6 +11198,12 @@
 						"content": {
 							"chartKind": "bar-list",
 							"barValueAtEnd": true,
+							"barNorm": {
+								"value": 50,
+								"comparePath": "byCategory.risePercent",
+								"tone": "error",
+								"mark": false
+							},
 							"endpointSource": {
 								"url": "/apps/dossiq/api/complaints/patterns",
 								"labelsPath": "byCategory.labels",
@@ -11372,11 +11407,13 @@
 								},
 								{
 									"key": "averageDays",
-									"label": "Average"
+									"label": "Average",
+									"format": { "style": "decimal", "decimals": 0, "suffix": " d" }
 								},
 								{
 									"key": "upheldPercent",
-									"label": "Well-founded"
+									"label": "Well-founded",
+									"format": { "style": "decimal", "decimals": 0, "suffix": " %" }
 								}
 							],
 							"emptyText": "No complaint was handled this quarter"
@@ -11520,32 +11557,35 @@
 						"widgetId": "pm-complaints-by-category",
 						"gridX": 0,
 						"gridY": 42,
-						"gridWidth": 6,
+						"gridWidth": 4,
 						"gridHeight": 4,
-						"sizeToContent": true
+						"sizeToContent": true,
+						"sameHeight": true
 					},
 					{
 						"id": 23,
 						"widgetId": "pm-complaints-by-department",
-						"gridX": 6,
+						"gridX": 4,
 						"gridY": 42,
-						"gridWidth": 6,
+						"gridWidth": 4,
 						"gridHeight": 4,
-						"sizeToContent": true
+						"sizeToContent": true,
+						"sameHeight": true
 					},
 					{
 						"id": 24,
 						"widgetId": "pm-complaints-by-channel",
-						"gridX": 0,
-						"gridY": 46,
-						"gridWidth": 6,
+						"gridX": 8,
+						"gridY": 42,
+						"gridWidth": 4,
 						"gridHeight": 4,
-						"sizeToContent": true
+						"sizeToContent": true,
+						"sameHeight": true
 					},
 					{
 						"id": 25,
 						"widgetId": "pm-complaints-by-month",
-						"gridX": 6,
+						"gridX": 0,
 						"gridY": 46,
 						"gridWidth": 6,
 						"gridHeight": 4,
@@ -11554,11 +11594,12 @@
 					{
 						"id": 26,
 						"widgetId": "pm-complaint-resolution",
-						"gridX": 0,
-						"gridY": 50,
-						"gridWidth": 12,
+						"gridX": 6,
+						"gridY": 46,
+						"gridWidth": 6,
 						"gridHeight": 4,
-						"sizeToContent": true
+						"sizeToContent": true,
+						"sameHeight": true
 					}
 				],
 				"documentationUrl": "https://dossiq.conduction.nl"
@@ -12817,19 +12858,65 @@
 			"type": "index",
 			"title": "Data breach register",
 			"permission": "privacy",
-			"_note": "The datalek register, AVG art. 33. The schema shipped with sociaal-domein-zaaktypes and nothing ever showed it, so an incident could be recorded by an import and read by nobody, and the 72-hour notification clock the schema exists to evidence had no surface at all. The columns are the three facts a supervisor asks for in that hour: when it happened, whether the AP has to be told, and whether it has been. `cause` leads because a register nobody can scan is a register nobody uses. Only for the privacy officers, admin and beheerders (`permission: privacy`, schema block in register.d/92): a breach record names how personal data escaped, which is itself a disclosure.",
+			"_note": "The datalek register, AVG art. 33. The schema shipped with sociaal-domein-zaaktypes and nothing ever showed it, so an incident could be recorded by an import and read by nobody, and the 72-hour notification clock the schema exists to evidence had no surface at all. The columns follow the board (see _boardNote): the number, when it happened, what happened, how many people it concerns and where it stands; whether and when the AP was told stays on the record. Only for the privacy officers, admin and beheerders (`permission: privacy`, schema block in register.d/92): a breach record names how personal data escaped, which is itself a disclosure.",
 			"config": {
 				"register": "dossiq",
 				"schema": "avgIncident",
+				"_boardNote": "admin-privacy-breaches (DECISIONS 2026-12-07T05:35:51Z, option (a)): the card the board DqAdminAdvanced draws as 'Privacy: datalekken' lives here, on the in-app register the privacy role already reads, not on the admin settings page (admins only). Its columns: Nummer (identifier, DL-<year>-<seq>), the date, Wat (cause), Betrokkenen (affectedCount), Status, and Openen (the view action); its buttons: Datalek melden (add) and Exporteren voor de AP (the export menu, CSV or Excel, of the rows as filtered). The admin Advanced tab carries a one-line link here.",
 				"columns": [
+					"identifier",
 					"incidentDate",
 					"cause",
-					"reportAp",
-					"reportDate",
-					"reportReference"
+					"affectedCount",
+					"status"
+				],
+				"_headerNote": "Board DqDataBreaches: the title with its two buttons, a count line naming who sees the register, and one plain line saying why; no view toggle.",
+				"showTitle": true,
+				"headerMeta": "{total} in the register · only visible to whoever holds the privacy role permission",
+				"selectable": false,
+				"columnOverrides": {
+					"incidentDate": {
+						"label": "Reported on"
+					},
+					"cause": {
+						"label": "What"
+					},
+					"affectedCount": {
+						"width": "180px"
+					}
+				},
+				"description": "You see this register because you are in dossiq-privacy. A member of dossiq-medewerkers only does not see it, and OpenRegister refuses their read of avgIncident. Any member of staff can report a data breach.",
+				"showViewToggle": false,
+				"addLabel": "Report a data breach",
+				"allowExport": true,
+				"headerButtons": [
+					{
+						"action": "export",
+						"label": "Export for the AP",
+						"icon": "Download",
+						"menu": [
+							{
+								"format": "csv",
+								"label": "CSV",
+								"description": "The rows as filtered, for the AP's notification form"
+							},
+							{
+								"format": "excel",
+								"label": "Excel",
+								"description": "The rows as filtered, as a workbook"
+							}
+						]
+					},
+					{
+						"action": "add",
+						"label": "Report a data breach",
+						"variant": "primary",
+						"icon": "Plus"
+					}
 				],
 				"showViewAction": true,
 				"defaultSort": "-incidentDate",
+				"footerNote": "newest first · Export for the AP gives the rows as filtered, as CSV or Excel",
 				"sidebar": {
 					"enabled": true,
 					"showMetadata": true

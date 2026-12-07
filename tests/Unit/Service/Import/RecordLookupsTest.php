@@ -13,7 +13,7 @@
  * @license   EUPL-1.2
  * @link      https://github.com/ConductionNL/dossiq
  *
- * @spec openspec/changes/complaint-patterns-read-complaint-cases/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-12-07-complaint-patterns-read-complaint-cases/tasks.md#task-2.1
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ class RecordLookupsTest extends TestCase {
 	/**
 	 * A reference by uuid or slug takes the looked-up field; a missing one takes nothing; each schema is read once.
 	 *
-	 * @spec openspec/changes/complaint-patterns-read-complaint-cases/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-12-07-complaint-patterns-read-complaint-cases/tasks.md#task-2.1
 	 *
 	 * @return void
 	 */
@@ -74,7 +74,7 @@ class RecordLookupsTest extends TestCase {
 	/**
 	 * A lookup names its own register and field; a nested from is left alone; no lookup reads nothing.
 	 *
-	 * @spec openspec/changes/complaint-patterns-read-complaint-cases/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-12-07-complaint-patterns-read-complaint-cases/tasks.md#task-2.1
 	 *
 	 * @return void
 	 */

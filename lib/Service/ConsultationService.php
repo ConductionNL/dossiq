@@ -362,6 +362,7 @@ class ConsultationService implements ConsultationServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-consultation-management/tasks.md#TASK-CN-02
 	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 * @spec openspec/specs/consultation-management/spec.md
 	 */
 	public function submitResponse(string $consultationId, array $response): array {
 		$advies = $this->rules->adviceOf(response: $response);
@@ -373,7 +374,25 @@ class ConsultationService implements ConsultationServiceInterface {
 
 		$updateData = $this->adviceChanges(advies: $advies, response: $response);
 
+		// The lifecycle takes an answer from in_handling only: a request still
+		// open or received first walks the declared steps, one write each, so
+		// OpenRegister's lifecycle check passes and the trail shows them.
+		$stored = $this->getConsultation(consultationId: $consultationId);
+		foreach ($this->rules->stepsBeforeAnswer(current: (string)($stored['status'] ?? '')) as $step) {
+			$this->patchObjectAsArray(
+				objectService: $objectService,
+				register: $register,
+				schema: $schema,
+				id: (string)$consultationId,
+				changes: ['status' => $step]
+			);
+		}
+
 		$this->patchObjectAsArray(objectService: $objectService, register: $register, schema: $schema, id: (string)$consultationId, changes: $updateData);
+		// The answer is what the obligation waits on, as for a status move: an
+		// answered mandatory advice that left its obligation open withheld the
+		// step to the decision for ever (case-type-advice-types 4.1, live).
+		$this->settleAdviceObligation(consultationId: (string)$consultationId, newStatus: (string)$updateData['status']);
 		// Advice-onto-task 4.3: the answer completes the consultation's task while both stores are written;
 		// 4.5: an answer collected from the case link is completed by dossiq.
 		$this->records->taskStore?->consultationFollower()->follow(
@@ -553,11 +572,19 @@ class ConsultationService implements ConsultationServiceInterface {
 	 * @return void
 	 *
 	 * @spec openspec/specs/consultation-management/spec.md
+	 * @spec openspec/specs/consultation-management/spec.md
 	 */
 	private function placeAdviceObligation(string $consultationId, array $data): void {
 		$obligation = $this->rules->mirroringObligation(consultationId: $consultationId, data: $data);
 		if ($obligation === null) {
 			return;
+		}
+
+		// What it withholds is the case type's to declare, as for an intake
+		// obligation; without a declaration it blocks the closing statuses.
+		$blocks = $this->records->repository->declaredObligationBlocks(caseId: $obligation['case'], kind: $obligation['kind']);
+		if ($blocks !== []) {
+			$obligation['blocks'] = $blocks;
 		}
 
 		$this->records->obligations->place(obligation: $obligation);

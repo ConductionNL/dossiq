@@ -25,15 +25,20 @@ describe('the dwell time heatmap', () => {
 			url: '/apps/dossiq/api/reports/process-mining',
 			params: { view: 'heatmap', period: '@workspace.period?', caseType: '@workspace.caseType?' },
 			responsePath: 'heatmap',
-			labelsPath: 'columns',
+			labelsPath: 'labels',
 			rowsPath: 'rows',
 			rowLabelPath: 'label',
 			rowValuesPath: 'values',
 		})
 	})
 
-	it('prints each cell as hours, so a cell names its value', () => {
-		expect(widget.content.valueFormat).toEqual({ name: 'number', decimals: 1, suffix: ' h' })
+	it('prints each cell as whole hours under a subtitle that names the unit, so a cell names its value in a narrow column', () => {
+		expect(widget.content.valueFormat).toEqual({ name: 'number', decimals: 0 })
+		expect(widget.subtitle).toMatch(/hours/)
+	})
+
+	it('keeps every week column at least 48px wide, so half a year of weeks scrolls instead of clipping its cells', () => {
+		expect(widget.content.matrixColumnMinWidth).toBe(48)
 	})
 
 	it('is a view the report endpoint accepts', () => {

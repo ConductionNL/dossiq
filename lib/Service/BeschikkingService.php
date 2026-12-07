@@ -152,7 +152,7 @@ class BeschikkingService implements BeschikkingServiceInterface {
 
 		$effectiveDate = (new DateTimeImmutable())->format('Y-m-d');
 		$resolvedTemplate = ($templateId ?? 'tpl-default');
-		$version = $this->templateAdapter->resolveVersion($resolvedTemplate, $effectiveDate);
+		$version = $this->versionOf(templateId: $resolvedTemplate, effectiveDate: $effectiveDate);
 
 		$decision = $this->newDecision(caseId: $caseId, version: $version, overrides: $overrides);
 		$decision = $this->withOverrideFields(decision: $decision, overrides: $overrides);
@@ -160,6 +160,44 @@ class BeschikkingService implements BeschikkingServiceInterface {
 		$saved = $this->repository->save(decision: $decision);
 		return $this->markRequiredFields(decision: $saved);
 	}//end compose()
+
+	/**
+	 * The template version in force, or a refusal naming a template the renderer does not hold.
+	 *
+	 * Filinq renders when it is installed, and a fresh filinq holds no
+	 * `tpl-default`: every beschikking that names no template asked for it and
+	 * came back as a bare 500. A template the renderer does not know is the
+	 * caller's choice to correct, so it is refused with a sentence instead;
+	 * every other renderer failure stays what it was.
+	 *
+	 * @param string $templateId    The template asked for.
+	 * @param string $effectiveDate The ISO date the beschikking is effective.
+	 *
+	 * @return array<string, mixed> The resolved version.
+	 *
+	 * @throws RefusedException 422 when the renderer does not know the template.
+	 *
+	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 */
+	private function versionOf(string $templateId, string $effectiveDate): array {
+		try {
+			return $this->templateAdapter->resolveVersion($templateId, $effectiveDate);
+		} catch (RuntimeException $e) {
+			if (str_starts_with($e->getMessage(), 'filinq_template_unknown') === false) {
+				throw $e;
+			}
+
+			throw new RefusedException(
+				rule: 'decision-template-unknown',
+				sentence: sprintf(
+					'Filinq has no decision template "%s". Choose a decision template that exists in Filinq, or add one there.',
+					$templateId
+				),
+				status: RefusedException::STATUS_UNPROCESSABLE,
+				previous: $e
+			);
+		}//end try
+	}//end versionOf()
 
 	/**
 	 * Render the chosen template version and build the beschikking draft around it.

@@ -31,6 +31,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Listener\Registrar;
 
 use OCA\Dossiq\Listener\CaseInheritedDeadlineListener;
+use OCA\Dossiq\Listener\CaseGovernanceBodyListener;
 use OCA\Dossiq\Listener\CasePortalThemeListener;
 use OCA\Dossiq\Listener\CaseTypeParentCycleListener;
 use OCA\Dossiq\Listener\CaseTypeStatusActionKeysListener;
@@ -144,6 +145,9 @@ class CaseTypeListenerRegistrar {
 			// A case carries its case type's portal theme, the field the
 			// portal's theme page reads it by.
 			$context->registerEventListener(event: $event, listener: CasePortalThemeListener::class);
+			// A case carries its case type's governance body, the body a
+			// decision a flow raises about it in decidiq is decided under.
+			$context->registerEventListener(event: $event, listener: CaseGovernanceBodyListener::class);
 			$context->registerEventListener(
 				event: $event,
 				listener: CaseInheritedDeadlineListener::class,

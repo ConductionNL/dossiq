@@ -1689,7 +1689,8 @@
 								"field": "principal.id",
 								"op": "in",
 								"value": [
-									"dossiq-background-service"
+									"dossiq-background-service",
+									"__system__"
 								]
 							},
 							"emptyText": "Nobody else has access to this case",
@@ -3238,7 +3239,7 @@
 								},
 								{
 									"id": "case-parties-card",
-									"label": "Parties",
+									"label": "Parties involved",
 									"icon": "AccountMultipleOutline",
 									"overflow": true,
 									"widgetIds": [
@@ -6804,7 +6805,7 @@
 						"content": {
 							"manage": {
 								"add": {
-									"label": "Add party",
+									"label": "Add party involved",
 									"dialogTitle": "Add party",
 									"confirmLabel": "Add",
 									"placement": "title",
@@ -7306,7 +7307,8 @@
 										"field": "principal.id",
 										"op": "in",
 										"value": [
-											"dossiq-background-service"
+											"dossiq-background-service",
+											"__system__"
 										]
 									},
 									"emptyText": "Nobody else has access to this case",
@@ -9834,7 +9836,8 @@
 				"_countTextByViewNote": "DqWorkBoard, DqCasesMap: the line under the title says what the open view shows. The board view is not sorted by deadline but grouped by status; the map gives only the count, and nextcloud-vue adds how many of them have an address on the map. Other views keep countText (nextcloud-vue countTextByView).",
 				"countTextByView": {
 					"board": "{shown} of {total} open cases in your teams · board view by status",
-					"map": "{shown} of {total} open cases in your teams"
+					"map": "{shown} of {total} open cases in your teams",
+					"cards": "{shown} of {total} open cases in your teams · sorted by deadline, ascending"
 				},
 				"footerNote": "click a column header to sort · 20 per page",
 				"footerNoteByView": {
@@ -10604,6 +10607,16 @@
 					}
 				},
 				"headerMeta": "last changed {_lastChange.created|date} by {_lastChange.userName}",
+				"_headerMetaWhenNote": "DqCaseTypeOverview, DqCaseTypeFields, DqCaseTypeStatuses, DqCaseTypeRules and DqCaseTypePriority: a case type derived from a parent says so where the others say who changed them last ('erft van Omgevingsvergunning (moedertype)'). caseTypeName is this app's reactive formatter (src/services/formatters.js), handed to the header line by nextcloud-vue's cnFormatters; the line is empty until the parent's name has loaded.",
+				"headerMetaWhen": [
+					{
+						"when": {
+							"field": "parentCaseType",
+							"op": "notEmpty"
+						},
+						"text": "inherits from {parentCaseType|caseTypeName} (parent type)"
+					}
+				],
 				"headerMetaLastChange": true,
 				"quickActions": [
 					"case-type-export"
@@ -10619,7 +10632,7 @@
 						"id": "side-case-type-versions",
 						"type": "record-list",
 						"title": "Versions",
-						"tabs": ["overview", "statuses", "phases", "rules", "rights", "privacy", "translations", "versions", "portal", "properties", "history"],
+						"tabs": ["overview", "statuses", "phases", "rules", "priority", "rights", "privacy", "translations", "versions", "portal", "properties", "history"],
 						"content": {
 							"register": "dossiq",
 							"schema": "caseType",
@@ -10720,7 +10733,7 @@
 						"type": "facts",
 						"title": "Data",
 						"titleTone": "side",
-						"tabs": ["overview", "statuses", "phases", "rules", "rights", "privacy", "translations", "versions", "portal", "properties", "history"],
+						"tabs": ["overview", "statuses", "phases", "rules", "priority", "rights", "privacy", "translations", "versions", "portal", "properties", "history"],
 						"content": {
 							"fields": [
 								{
@@ -11065,6 +11078,7 @@
 										"case-type-fields-editor",
 										"case-type-field-rules",
 										"case-type-forms-receipt",
+										"case-type-bound-forms",
 										"case-type-package"
 									],
 									"countFrom": {
@@ -11102,6 +11116,10 @@
 										"case-type-variants",
 										"case-type-terms-written",
 										"case-type-messages",
+										"case-type-advice-types",
+										"case-type-handling",
+										"case-type-portal-reach",
+										"case-type-reusable-steps",
 										"case-type-milestones"
 									],
 									"countFrom": {
@@ -11124,6 +11142,16 @@
 										"case-type-rules"
 									],
 									"countField": "rules"
+								},
+								{
+									"id": "priority",
+									"label": "Priority",
+									"widgetIds": [
+										"case-type-priority-matrix",
+										"case-type-priority-defaults",
+										"case-type-priority-raise",
+										"case-type-priority-levels"
+									]
 								},
 								{
 									"id": "rights",
@@ -11197,6 +11225,147 @@
 						}
 					},
 					{
+						"id": "case-type-priority-matrix",
+						"type": "field-list",
+						"title": "Priority from impact and urgency",
+						"subtitle": "A handler records how much a case matters and how soon. The priority follows from this matrix; nobody types it in.",
+						"_note": "DqCaseTypePriority Eigen matrix: caseType.priorityMatrix, the cells this case type declares on top of the instance matrix (CasePriorityService::matrixFor). A cell not listed answers from the instance default. Urgency keeps the model's three levels (low/medium/high); the board's fourth column 'Direct' is not in the model (DECISION dossiq-5 7 Dec).",
+						"content": {
+							"field": "priorityMatrix",
+							"variant": "table",
+							"lead": "Declare only the cells that differ from the instance matrix. A cell you leave out takes the instance value.",
+							"columns": [
+								{
+									"header": "Impact",
+									"path": "impact",
+									"map": {
+										"low": "Low",
+										"medium": "Medium",
+										"high": "High"
+									}
+								},
+								{
+									"header": "Urgency",
+									"path": "urgency",
+									"map": {
+										"low": "Low",
+										"medium": "Medium",
+										"high": "High"
+									}
+								},
+								{
+									"header": "Priority",
+									"path": "priority",
+									"pill": true,
+									"map": {
+										"low": "Low",
+										"normal": "Normal",
+										"high": "High",
+										"urgent": "Urgent"
+									},
+									"variantMap": {
+										"low": "default",
+										"normal": "info",
+										"high": "warning",
+										"urgent": "error"
+									}
+								}
+							],
+							"add": {
+								"label": "Add a cell",
+								"trigger": "button",
+								"placement": "title",
+								"fields": [
+									{
+										"key": "impact",
+										"label": "Impact",
+										"type": "select",
+										"required": true,
+										"options": [
+											{ "value": "low", "label": "Low" },
+											{ "value": "medium", "label": "Medium" },
+											{ "value": "high", "label": "High" }
+										]
+									},
+									{
+										"key": "urgency",
+										"label": "Urgency",
+										"type": "select",
+										"required": true,
+										"options": [
+											{ "value": "low", "label": "Low" },
+											{ "value": "medium", "label": "Medium" },
+											{ "value": "high", "label": "High" }
+										]
+									},
+									{
+										"key": "priority",
+										"label": "Priority",
+										"type": "select",
+										"required": true,
+										"options": [
+											{ "value": "low", "label": "Low" },
+											{ "value": "normal", "label": "Normal" },
+											{ "value": "high", "label": "High" },
+											{ "value": "urgent", "label": "Urgent" }
+										]
+									}
+								]
+							},
+							"edit": true,
+							"remove": {
+								"label": "Remove"
+							},
+							"emptyText": "This case type uses the instance matrix."
+						}
+					},
+					{
+						"id": "case-type-priority-defaults",
+						"type": "data",
+						"title": "Default at creation",
+						"subtitle": "A case without impact and urgency, for example from an intake channel, gets these values.",
+						"_note": "DqCaseTypePriority Standaard bij aanmaken: caseType.defaultImpact and defaultUrgency (CasePriorityService::defaultsFor; empty means medium).",
+						"content": {
+							"title": "Default at creation",
+							"columns": 2,
+							"include": [
+								"defaultImpact",
+								"defaultUrgency"
+							],
+							"hideEmpty": false
+						}
+					},
+					{
+						"id": "case-type-priority-raise",
+						"type": "facts",
+						"title": "Raise as the term nears",
+						"_note": "DqCaseTypePriority Verhogen als de termijn nadert: the declared term-raise rule (lib/Settings/priority_raise_rule.json, run by OpenRegister) in words from GET /api/priority/raise-rule. Instance-wide and read only: the rule is a declaration, not per case type.",
+						"content": {
+							"source": {
+								"url": "/apps/dossiq/api/priority/raise-rule"
+							},
+							"fields": [],
+							"rowsPath": "rows",
+							"emptyWhen": "empty",
+							"footnote": "A rule only raises the priority, never lowers it. An extended term leaves a raised case where it is. OpenRegister runs the rule on every save and every night.",
+							"emptyText": "No rule raises the priority."
+						}
+					},
+					{
+						"id": "case-type-priority-levels",
+						"type": "facts",
+						"title": "Priorities, order and colour",
+						"_note": "DqCaseTypePriority Prioriteiten, volgorde en kleur: the instance's priorities in queue order with their palette colour (CasePriorityService::PRIORITY_ORDER / PRIORITY_COLOURS), from the same GET /api/priority/raise-rule. Read only: it holds for the whole instance.",
+						"content": {
+							"source": {
+								"url": "/apps/dossiq/api/priority/raise-rule"
+							},
+							"fields": [],
+							"rowsPath": "levels",
+							"footnote": "Holds for the whole instance. The order sorts the work queue; the colour is a theme token, never a hex value."
+						}
+					},
+					{
 						"id": "case-type-milestones",
 						"type": "record-list",
 						"title": "Milestones of this case type",
@@ -11239,10 +11408,45 @@
 						}
 					},
 					{
+						"id": "case-type-bound-forms",
+						"type": "record-list",
+						"title": "Forms that open this case type",
+						"subtitle": "Forms of other apps that make a case of this type, and whether their mapping still fits",
+						"_note": "DqCaseTypeFields Formulieren en ontvangst (case-type-bound-forms): the bound forms with their mapping state, from GET /api/case-types/{id}/bound-forms over BoundFormsCheck::boundForms, the same forms publishing re-checks. A form whose mapping fits reads how many fields it maps; a broken one reads its first finding and carries the finding's code as its pill, as the board draws required-unmapped.",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/dossiq/api/case-types/@objectId/bound-forms",
+								"responsePath": "items"
+							},
+							"presentation": "rows",
+							"strongTitle": true,
+							"title": "{title}",
+							"meta": "{summary}",
+							"pill": {
+								"cases": [
+									{
+										"when": {
+											"field": "fits",
+											"op": "eq",
+											"value": true
+										},
+										"label": "Mapping fits",
+										"variant": "success"
+									}
+								],
+								"label": "{problem}",
+								"variant": "error"
+							},
+							"limit": 50,
+							"footnote": "Publishing is refused for a form whose owning app says refuse; otherwise the case type is saved, the form is unpublished and its author is told.",
+							"emptyText": "No form of another app opens this case type"
+						}
+					},
+					{
 						"id": "case-type-forms-receipt",
 						"type": "facts",
 						"title": "Forms and receipt",
-						"_note": "DqCaseTypeFields Formulieren en ontvangst: what the case type already declares (intakeFormRef, acknowledgement). The list of bound forms with their mapping state waits for an endpoint over IntakeFormBindingCheck.",
+						"_note": "DqCaseTypeFields Formulieren en ontvangst: what the case type already declares (intakeFormRef, acknowledgement). The bound forms with their mapping state are the next card, case-type-bound-forms.",
 						"content": {
 							"headerPill": { "text": "Checked on publishing", "variant": "info" },
 							"hideEmpty": false,
@@ -11819,6 +12023,282 @@
 						}
 					},
 					{
+						"id": "case-type-advice-types",
+						"type": "field-list",
+						"title": "Advice on this case type",
+						"subtitle": "Which advice requests a case of this type knows. A mandatory advice is requested by dossiq as soon as the case is received.",
+						"_note": "DqCaseType Fasen en taken, Adviezen bij dit zaaktype (case-type-advice-types): caseType.adviceTypes, declared in lib/Settings/register.d/93-case-type-advice-types.json. A mandatory entry is placed on every received case of the type by MandatoryAdviceOnReceiptListener and MandatoryAdviceJob, and as a mandatory consultation it holds the step to the decision until its advice is in (consultation-management).",
+						"content": {
+							"field": "adviceTypes",
+							"key": "name",
+							"variant": "table",
+							"columns": [
+								{
+									"header": "Advice type",
+									"path": "name",
+									"strong": true
+								},
+								{
+									"header": "Mandatory",
+									"path": "mandatory",
+									"pill": true,
+									"map": {
+										"true": "Mandatory",
+										"false": "Optional"
+									},
+									"variantMap": {
+										"true": "warning",
+										"false": "default"
+									}
+								},
+								{
+									"header": "Default advisor",
+									"path": "advisoryBody",
+									"labelsFrom": "advisoryBody"
+								},
+								{
+									"header": "Default term",
+									"path": "defaultTerm",
+									"labelsFrom": "defaultTerm"
+								}
+							],
+							"add": {
+								"label": "Add an advice type",
+								"trigger": "button",
+								"placement": "title",
+								"unique": true,
+								"fields": [
+									{
+										"key": "name",
+										"label": "Advice type",
+										"required": true
+									},
+									{
+										"key": "mandatory",
+										"label": "Mandatory",
+										"type": "checkbox"
+									},
+									{
+										"key": "advisoryBody",
+										"label": "Default advisor",
+										"type": "select",
+										"optionsSource": {
+											"url": "/apps/openregister/api/objects/dossiq/advisoryBody?_limit=500",
+											"path": "results"
+										}
+									},
+									{
+										"key": "defaultTerm",
+										"label": "Default term",
+										"type": "select",
+										"options": [
+											{
+												"value": "P1W",
+												"label": "1 week"
+											},
+											{
+												"value": "P2W",
+												"label": "2 weeks"
+											},
+											{
+												"value": "P3W",
+												"label": "3 weeks"
+											},
+											{
+												"value": "P4W",
+												"label": "4 weeks"
+											},
+											{
+												"value": "P5W",
+												"label": "5 weeks"
+											},
+											{
+												"value": "P6W",
+												"label": "6 weeks"
+											},
+											{
+												"value": "P8W",
+												"label": "8 weeks"
+											},
+											{
+												"value": "P10W",
+												"label": "10 weeks"
+											},
+											{
+												"value": "P12W",
+												"label": "12 weeks"
+											}
+										]
+									}
+								],
+								"defaults": {
+									"mandatory": false
+								}
+							},
+							"edit": true,
+							"remove": {
+								"label": "Remove"
+							},
+							"hint": "While a mandatory advice is open, the step to the decision is refused. An optional advice that was never requested holds nothing up.",
+							"emptyText": "This case type knows no advice requests yet"
+						}
+					},
+					{
+						"id": "case-type-handling",
+						"type": "facts",
+						"title": "How a case is handled",
+						"subtitle": "The case type carries its own switches. Whoever acts on them reads them here; nobody keeps a copy of their own.",
+						"_note": "DqCaseType Fasen en taken, Afhandeling (case-type-phases-tab-cards): the handling block from GET /api/case-types/{id}/handling, read through CaseTypeHandling, the one reader, so a case type that still keeps the legacy defaultAssignee shows that handler, not an empty row.",
+						"headerActions": [
+							{
+								"label": "Edit",
+								"icon": "Pencil",
+								"action": {
+									"type": "navigate",
+									"target": "/settings/case-types/@objectId#properties"
+								}
+							}
+						],
+						"content": {
+							"endpointSource": {
+								"url": "/apps/dossiq/api/case-types/@objectId/handling"
+							},
+							"fields": [
+								{
+									"label": "Handling group",
+									"path": "defaultGroup",
+									"format": "group",
+									"emptyValue": "No group named"
+								},
+								{
+									"label": "Falls to",
+									"path": "defaultHandler",
+									"format": "user",
+									"emptyValue": "Nobody: the group picks it up from the queue"
+								},
+								{
+									"label": "Automatic messages",
+									"path": "automaticMessages",
+									"format": "list",
+									"map": {
+										"ontvangstbevestiging": "Case received",
+										"extension": "Term extended",
+										"ingebrekestelling-receipt": "Notice of default received",
+										"dwangsom-payment": "Penalty payment",
+										"hersteltermijn-request": "Additional information needed",
+										"hersteltermijn-reminder": "Reminder of additional information",
+										"doorzending": "Forwarded",
+										"niet-ontvankelijk": "Not admissible",
+										"status-changed": "Status changed",
+										"decision-made": "Decision made"
+									},
+									"emptyValue": "None"
+								},
+								{
+									"label": "Intake screen",
+									"path": "intakeScreen",
+									"emptyValue": "The standard intake screen",
+									"note": {
+										"parts": [
+											{
+												"text": "A new case of this type opens this screen"
+											}
+										]
+									}
+								}
+							],
+							"emptyText": "This case type names no handling yet"
+						}
+					},
+					{
+						"id": "case-type-portal-reach",
+						"type": "facts",
+						"title": "Reachable in the portal",
+						"subtitle": "Who sees cases of this type in the portal; the portal reads this from the case type",
+						"_note": "DqCaseType Fasen en taken, Bereikbaar in het portaal (case-type-phases-tab-cards): read from the case type's portalIdentityKind (75-portal-case-declarations). An account (DigiD for a resident, eHerkenning for an organisation) always reaches the case; a case number with an e-mail address only once the type allows reference, which no shipped type does because portaliq does not check the address yet. The three when-rows say 'reference allowed', 'not set' and 'account only': visibleWhen has no negation.",
+						"content": {
+							"fields": [
+								{
+									"label": "With DigiD",
+									"parts": [
+										{
+											"text": "The applicant with the BSN on the case"
+										}
+									]
+								},
+								{
+									"label": "With eHerkenning",
+									"parts": [
+										{
+											"text": "The organisation with the KvK number on the case"
+										}
+									]
+								},
+								{
+									"label": "With a case number and an e-mail address",
+									"when": {
+										"field": "portalIdentityKind",
+										"op": "contains",
+										"value": "reference"
+									},
+									"parts": [
+										{
+											"text": "Allowed"
+										}
+									]
+								},
+								{
+									"label": "With a case number and an e-mail address",
+									"when": {
+										"field": "portalIdentityKind",
+										"op": "empty"
+									},
+									"parts": [
+										{
+											"text": "Available once the portal checks the address against the case."
+										}
+									]
+								},
+								{
+									"label": "With a case number and an e-mail address",
+									"when": {
+										"field": "portalIdentityKind",
+										"op": "eq",
+										"value": "account"
+									},
+									"parts": [
+										{
+											"text": "Available once the portal checks the address against the case."
+										}
+									]
+								}
+							]
+						}
+					},
+					{
+						"id": "case-type-reusable-steps",
+						"type": "record-list",
+						"title": "Reusable steps",
+						"subtitle": "A step that runs in several case types; a change reaches all of them",
+						"_note": "DqCaseType Fasen en taken, Herbruikbare stappen (case-type-phases-tab-cards): the steps the case type references (caseType.reusableSteps) from GET /api/case-types/{id}/reusable-steps, each with a line naming who else uses it and the count as a pill. The users are read from every case type, which no declared list can join.",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/dossiq/api/case-types/@objectId/reusable-steps",
+								"responsePath": "items"
+							},
+							"presentation": "rows",
+							"strongTitle": true,
+							"title": "{name}",
+							"meta": "{summary}",
+							"pill": {
+								"label": "{usage}",
+								"variant": "default"
+							},
+							"limit": 50,
+							"emptyText": "This case type uses no reusable steps"
+						}
+					},
+					{
 						"id": "case-type-results",
 						"type": "object-list",
 						"title": "Results",
@@ -11894,6 +12374,8 @@
 								"dir": "asc"
 							},
 							"limit": 50,
+							"_rowTitleNote": "Board DqCaseTypeStatuses draws a role type's name in bold text and its generic role as a plain word, not a link and a pill; the row still opens RoleTypeDetail.",
+							"rowTitle": "strong",
 							"columns": [
 								{
 									"key": "name",
@@ -11905,7 +12387,19 @@
 								},
 								{
 									"key": "genericRole",
-									"label": "Generic role"
+									"label": "Generic role",
+									"widget": "label",
+									"enumLabels": {
+										"initiator": "Initiator",
+										"co_initiator": "Co-initiator",
+										"handler": "Handler",
+										"advisor": "Advisor",
+										"decision_maker": "Decision maker",
+										"coordinator": "Coordinator",
+										"stakeholder": "Stakeholder",
+										"contact": "Contact",
+										"gemachtigde": "Authorised representative"
+									}
 								}
 							],
 							"emptyText": "This case type has no roles yet",
@@ -12118,7 +12612,7 @@
 							"tableLook": "data",
 							"sortable": true,
 							"filterable": true,
-							"footnote": "Anyone who opted out of messages only receives what the law requires. Every e-mail carries an unsubscribe link.",
+							"footnote": "Anyone who opted out of messages only receives what the law requires. Every e-mail carries an unsubscribe link. If sending fails, the case is still created and the message goes again. Until it succeeds, or until someone records on the case that it happened another way (by letter, for example), the obligation stands on the case as not met, not only in the log.",
 							"footnoteVariant": "info",
 							"emptyText": "This case type sends no messages yet"
 						}

@@ -28,6 +28,8 @@
         "%1$s, extendable once by %2$s": "%1$s, eenmaal te verlengen met %2$s",
         "%1$s: %2$s complaints, %3$s days on average, %4$s %% well-founded": "%1$s: %2$s klachten, gemiddeld %3$s dagen, %4$s %% gegrond",
         "%1$s: consent present, valid until %2$s.": "%1$s: toestemming aanwezig, geldig tot %2$s.",
+        "%n case type": "%n zaaktype",
+        "%n case types": "%n zaaktypen",
         "%n day late": "%n dag te laat",
         "%n day left": "nog %n dag",
         "%n days late": "%n dagen te laat",
@@ -78,6 +80,10 @@
             "%n zaak per maand",
             "%n zaken per maand"
         ],
+        "_%n case type_::_%n case types_": [
+            "%n zaaktype",
+            "%n zaaktypen"
+        ],
         "_%n case, day %1$s of %2$s_::_%n cases, the longest at day %1$s of %2$s_": [
             "%n zaak, dag %1$s van %2$s",
             "%n zaken, de langste op dag %1$s van %2$s"
@@ -109,6 +115,10 @@
         "_%n document to review in the batch \"%s\"._::_%n documents to review in the batch \"%s\"._": [
             "%n document te beoordelen in de partij \"%s\".",
             "%n documenten te beoordelen in de partij \"%s\"."
+        ],
+        "_%n field mapped_::_%n fields mapped_": [
+            "%n veld gekoppeld",
+            "%n velden gekoppeld"
         ],
         "_%n inspection_::_%n inspections_": [
             "%n inspectie",
@@ -170,6 +180,10 @@
             "Jaarplan voor toezicht: %n inspectie over %s",
             "Jaarplan voor toezicht: %n inspecties over %s"
         ],
+        "_lead time %n working day_::_lead time %n working days_": [
+            "doorlooptijd %n werkdag",
+            "doorlooptijd %n werkdagen"
+        ],
         "_Link to %n document_::_Link to %n documents_": [
             "Link naar %n document",
             "Link naar %n documenten"
@@ -181,6 +195,14 @@
         "_This case type names a change nobody recognises as a reason to mark a case unread: %s. Nothing watches it, so the case type behaves as if it had named nothing._::_This case type names %n changes nobody recognises as a reason to mark a case unread: %s. Nothing watches them, so the case type behaves as if it had named nothing._": [
             "Dit zaaktype noemt een wijziging die niemand herkent als reden om een zaak ongelezen te maken: %s. Niets let erop, dus het zaaktype gedraagt zich alsof het niets noemde.",
             "Dit zaaktype noemt %n wijzigingen die niemand herkent als reden om een zaak ongelezen te maken: %s. Niets let erop, dus het zaaktype gedraagt zich alsof het niets noemde."
+        ],
+        "_used by %n case type_::_used by %n case types_": [
+            "gebruikt door %n zaaktype",
+            "gebruikt door %n zaaktypen"
+        ],
+        "_Within %n day before the statutory term_::_Within %n days before the statutory term_": [
+            "Binnen %n dag voor de wettelijke termijn",
+            "Binnen %n dagen voor de wettelijke termijn"
         ],
         "A BAG nummeraanduiding ID is required when the location source is \"bag\".": "Een BAG-nummeraanduiding-ID is verplicht wanneer de locatiebron \"bag\" is.",
         "A batch can be taken by custodian, source system, the rule that marked its documents, or a list of documents.": "Kies de documenten van een partij op persoon, bronsysteem, de regel die ze markeerde, of uit een lijst.",
@@ -275,6 +297,7 @@
         "assignee": "behandelaar",
         "at %1$s %2$s": "bij %1$s %2$s",
         "at %s": "bij %s",
+        "at least %s": "minstens %s",
         "At least one status type must be marked as final": "Ten minste één statustype moet als definitief worden gemarkeerd",
         "At risk": "Risico",
         "Attachments": "Bijlagen",
@@ -291,7 +314,9 @@
         "Below target": "Onder het doel",
         "beschikking_template_adapter names the mock, so every beschikking is rendered by a mock although filinq is installed. Clear beschikking_template_adapter to render through filinq.": "beschikking_template_adapter noemt de testadapter, dus elke beschikking wordt door een testadapter opgemaakt, hoewel filinq geïnstalleerd is. Maak beschikking_template_adapter leeg om via filinq op te maken.",
         "besluittype is required when a scope related to besluiten is specified.": "besluittype is verplicht wanneer een scope m.b.t. besluiten is opgegeven.",
+        "blue": "blauw",
         "Books the hours a handler writes on a case.": "Boekt de uren die een behandelaar op een zaak schrijft.",
+        "Bottom of the queue": "Onderaan",
         "burst of API use %s": "piek in API-gebruik %s",
         "by": "van",
         "by %s": "door %s",
@@ -463,6 +488,7 @@
         "health": "gezondheid",
         "Hearing completed": "Hoorzitting afgerond",
         "Hearing planned": "Hoorzitting gepland",
+        "High": "Hoog",
         "high": "hoog",
         "Hold the case until a date, or take it off hold, with a reason in its journal.": "Houd de zaak aan tot een datum, of haal de aanhouding eraf, met de reden in het journaal.",
         "Hoort at omgekeerd": "Hoort bij, omgekeerd",
@@ -507,6 +533,7 @@
         "Load example data": "Voorbeeldgegevens laden",
         "Location": "Locatie",
         "Locked": "Op slot",
+        "Low": "Laag",
         "low": "laag",
         "make %1$s required": "%1$s verplicht maken",
         "Make sure the objection advisory committee is held as a governance body, and note its id on the objection.": "Zorg dat de bezwaaradviescommissie als bestuursorgaan bestaat, en noteer haar id op het bezwaar.",
@@ -545,6 +572,7 @@
         "no": "nee",
         "No account is chosen.": "Er is geen account gekozen.",
         "No archive action date has been derived for this case.": "Voor deze zaak is geen archiefactiedatum afgeleid.",
+        "no colour": "zonder kleur",
         "No company registry is connected, so only companies already known here are found.": "Er is geen bedrijvenregister gekoppeld, dus je vindt alleen bedrijven die hier al bekend zijn.",
         "No complaint was handled this quarter": "Dit kwartaal is geen klacht afgehandeld",
         "No documents have been collected yet. Found nothing? Record that with an explanation": "Er zijn nog geen documenten verzameld. Niets gevonden? Leg dat vast met een toelichting",
@@ -559,6 +587,7 @@
         "Nobody is handling this case.": "Niemand behandelt deze zaak.",
         "none": "geen",
         "None for now": "Nu nog niet",
+        "Normal": "Normaal",
         "Not allowed": "Niet toegestaan",
         "Not available": "Niet beschikbaar",
         "Not checked yet": "Nog niet gecontroleerd",
@@ -583,6 +612,7 @@
         "Off": "Uit",
         "On": "Aan",
         "On target": "Op doel",
+        "On the day of the term": "Op de dag van de termijn",
         "On track": "Op schema",
         "Only a document assessed as disclosed in part is redacted.": "Alleen een document dat als deels openbaar is beoordeeld, wordt gelakt.",
         "Only a sampled document can be judged in the sample.": "Alleen een document uit de steekproef kan in de steekproef worden beoordeeld.",
@@ -699,6 +729,7 @@
         "Resolve this first, then delete the case.": "Los dat eerst op en verwijder de zaak daarna.",
         "Result": "Resultaat",
         "retain": "bewaren",
+        "Reusable": "Herbruikbaar",
         "Review the batch \"%s\"": "Beoordeel de partij \"%s\"",
         "Revoking refused by OpenRegister:": "Intrekken geweigerd door OpenRegister:",
         "Risk profile": "Risicoprofiel",
@@ -871,6 +902,7 @@
         "The Woo assessments cannot be read, so the report cannot be made.": "De Woo-beoordelingen kunnen niet worden gelezen, dus de rapportage kan niet worden gemaakt.",
         "Their ZGW calls read OpenRegister without a signed-in user, and see nothing once OpenRegister lets only signed-in callers read by default. Link an enabled user to each one on the OpenRegister API keys screen.": "Hun ZGW-aanroepen lezen OpenRegister zonder ingelogde gebruiker, en zien niets meer zodra OpenRegister standaard alleen ingelogde aanroepers laat lezen. Koppel aan elk een actieve gebruiker op het scherm API-sleutels van OpenRegister.",
         "Themes the app to the government design system.": "Geeft de app de huisstijl van het overheidsontwerpsysteem.",
+        "Then": "Dan",
         "then %1$s": "dan %1$s",
         "then nothing happens": "dan gebeurt er niets",
         "There is no admissible bid to score on this case.": "Deze zaak heeft geen ontvankelijke inschrijving om te scoren.",
@@ -937,6 +969,7 @@
         "to": "tot",
         "today": "vandaag",
         "Too many failures in a row. Check the endpoint settings.": "Te veel fouten achter elkaar. Controleer de instellingen van het endpoint.",
+        "Top of the queue": "Bovenaan",
         "Total": "Totaal",
         "UID": "Uid",
         "Unknown": "Onbekend",
@@ -950,6 +983,8 @@
         "Up to %s": "Tot %s",
         "Updated by %s": "Bijgewerkt door %s",
         "us": "ons",
+        "used by %1$s": "gebruikt door %1$s",
+        "used by %1$s and %2$s": "gebruikt door %1$s en %2$s",
         "Used this period: %1$s of %2$s.": "Gebruikt in deze periode: %1$s van %2$s.",
         "Waiting for you": "Wacht op u",
         "Waiting for your signature": "Wacht op jouw akkoord",

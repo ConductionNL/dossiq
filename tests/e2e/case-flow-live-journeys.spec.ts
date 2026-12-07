@@ -123,6 +123,8 @@ const WORKER_CMD = process.env.FLOW_WORKER_CMD ?? ''
 const ADMIN_USER = process.env.ADMIN_USER ?? process.env.NC_ADMIN_USER ?? 'admin'
 const ADMIN_PASS = process.env.ADMIN_PASSWORD ?? process.env.NC_ADMIN_PASS ?? 'admin'
 const OR = '/index.php/apps/openregister/api'
+/** The group the shipped flow hands the preparation step to. */
+const HANDLER_GROUP = 'behandelaars'
 
 /**
  * The case header's status badge, the one place the CURRENT status is shown.
@@ -489,6 +491,15 @@ test.describe('Case flow, live: the shipped flow walked on cases this spec files
 	/** Whether decidiq is enabled, which the three decision journeys need. */
 	let decidiqInstalled = false
 	/**
+	 * The operations-domain governance body this spec seeds in decidiq and
+	 * declares on the flow's case type, and the body the type declared before.
+	 * See `declareDecidingBody`.
+	 */
+	let decidingBody = ''
+	let priorDecidingBody: string | null = null
+	/** Whether beforeAll seated the admin in the handlers' group, so teardown unseats them. */
+	let seatedHandler = false
+	/**
 	 * CSRF request-token for the engine's verbs.
 	 *
 	 * The OpenRegister object writes in this spec need none — `OCS-APIRequest`
@@ -521,6 +532,10 @@ test.describe('Case flow, live: the shipped flow walked on cases this spec files
 		flowUuid = String(flow?.uuid ?? '')
 		adopted = flow !== null && flow.enabled === true
 		decidiqInstalled = await appEnabled(api, 'decidiq')
+		if (decidiqInstalled) {
+			await declareDecidingBody()
+		}
+		await seatHandler()
 
 		// A run asked for by hand needs an owner as well: openregister's
 		// FlowRunAuthorization refuses an ownerless flow with 403 'no-owner'
@@ -574,6 +589,31 @@ test.describe('Case flow, live: the shipped flow walked on cases this spec files
 					leaks.push(`case ${caseId}`)
 				}
 			}
+			if (seatedHandler) {
+				const res = await api
+					.delete(`/ocs/v2.php/cloud/users/${encodeURIComponent(ADMIN_USER)}/groups?format=json`, {
+						headers: { 'OCS-APIRequest': 'true' },
+						form: { groupid: HANDLER_GROUP },
+					})
+					.catch(() => null)
+				if (res === null || !res.ok()) {
+					leaks.push(`${ADMIN_USER} in group ${HANDLER_GROUP}`)
+				}
+			}
+
+			// The case type gets back the body it declared before, and the
+			// body this spec seeded goes.
+			if (decidingBody !== '') {
+				await updateObject(api, 'caseType', caseType, {
+					governanceBody: priorDecidingBody,
+				}).catch(() => leaks.push(`caseType ${caseType} governanceBody`))
+				const res = await api
+					.delete(`${OR}/objects/decidiq/governance-body/${decidingBody}`)
+					.catch(() => null)
+				if (res === null || !res.ok()) {
+					leaks.push(`governance-body ${decidingBody}`)
+				}
+			}
 		} finally {
 			await api.dispose()
 		}
@@ -585,6 +625,71 @@ test.describe('Case flow, live: the shipped flow walked on cases this spec files
 			)
 		}
 	})
+
+	/**
+	 * Seat the admin in the group the flow's preparation task asks.
+	 *
+	 * The shipped flow hands the preparation step to `group:behandelaars`,
+	 * and openregister's user-task step refuses to raise a task for a group
+	 * nobody holds ("nobody currently holds any of them"). Dossiq provisions
+	 * the group (a repair step) but puts nobody in it: who handles cases is
+	 * the instance's to decide. On a fresh instance it is empty, so the admin,
+	 * who completes that task in the journey below, is seated here and
+	 * unseated in teardown. Already a member: nothing changes either way.
+	 */
+	async function seatHandler(): Promise<void> {
+		const groups = await api.get(
+			`/ocs/v2.php/cloud/users/${encodeURIComponent(ADMIN_USER)}/groups?format=json`,
+			{ headers: { 'OCS-APIRequest': 'true' } },
+		)
+		const held = ((await groups.json())?.ocs?.data?.groups ?? []) as string[]
+		if (held.includes(HANDLER_GROUP)) {
+			return
+		}
+		const res = await api.post(
+			`/ocs/v2.php/cloud/users/${encodeURIComponent(ADMIN_USER)}/groups?format=json`,
+			{ headers: { 'OCS-APIRequest': 'true' }, form: { groupid: HANDLER_GROUP } },
+		)
+		const status = Number((await res.json().catch(() => ({})))?.ocs?.meta?.statuscode ?? -1)
+		expect(
+			status,
+			`Seating ${ADMIN_USER} in "${HANDLER_GROUP}" answered OCS status ${status}; `
+				+ 'the group is provisioned by dossiq\'s repair step, run `occ maintenance:repair`.',
+		).toBe(200)
+		seatedHandler = true
+	}
+
+	/**
+	 * Seed the body that decides, and declare it on the flow's case type.
+	 *
+	 * A decision a flow raises in decidiq is decided under a governance body;
+	 * with none it stays in decidiq's fail-closed `restricted` domain and
+	 * every move past `deliberating` is refused ("The decision names no
+	 * governance body"). The shipped flow is generic and names none, so the
+	 * case type declares it and dossiq stamps it on every case
+	 * (CaseGovernanceBodyListener), where decidiq's step reads it (decision
+	 * 30 Nov 2026, option a: "the e2e seeds an operations-domain body on its
+	 * case type"). The operations domain lets the clerk decide without a
+	 * meeting chair. Set BEFORE the cases are filed: the stamp happens on the
+	 * case's save.
+	 */
+	async function declareDecidingBody(): Promise<void> {
+		const res = await api.post(`${OR}/objects/decidiq/governance-body`, {
+			data: {
+				name: `E2E operations body ${Date.now()}`,
+				bodyType: 'operational',
+				domain: 'operations',
+			},
+		})
+		expect(
+			res.ok(),
+			`Seeding an operations-domain governance body in decidiq answered ${res.status()}: ${await res.text()}`,
+		).toBeTruthy()
+		decidingBody = String(((await res.json()) as Json).id ?? '')
+		const type = await getJson(api, `${OR}/objects/dossiq/caseType/${caseType}`)
+		priorDecidingBody = (type.governanceBody as string | null | undefined) ?? null
+		await updateObject(api, 'caseType', caseType, { governanceBody: decidingBody })
+	}
 
 	/**
 	 * Start the case's run the way this instance starts one, and return it.
@@ -885,6 +990,11 @@ test.describe('Case flow, live: the shipped flow walked on cases this spec files
 				`Expected an open decision for "${question}".`,
 			).toBeGreaterThanOrEqual(1)
 			const decision = open[0]
+			expect(
+				String(decision.governanceBody?.id ?? decision.governanceBody ?? ''),
+				'The decision is decided under the body the case type declares; '
+					+ 'without it decidiq refuses every move past deliberating.',
+			).toBe(decidingBody)
 
 			// Record the outcome, then walk the lifecycle to `decided` through
 			// decidiq's own transition endpoint: that is what emits the

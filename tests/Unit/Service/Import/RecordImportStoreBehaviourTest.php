@@ -121,7 +121,7 @@ class RecordImportStoreBehaviourTest extends TestCase {
 	/**
 	 * A field declaring a lookup carries the referenced object's field in place of its reference.
 	 *
-	 * @spec openspec/changes/complaint-patterns-read-complaint-cases/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-12-07-complaint-patterns-read-complaint-cases/tasks.md#task-2.1
 	 *
 	 * @return void
 	 */
@@ -157,7 +157,7 @@ class RecordImportStoreBehaviourTest extends TestCase {
 	/**
 	 * An unreadable lookup schema makes the sources unreadable, so nothing is moved half-resolved.
 	 *
-	 * @spec openspec/changes/complaint-patterns-read-complaint-cases/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-12-07-complaint-patterns-read-complaint-cases/tasks.md#task-2.1
 	 *
 	 * @return void
 	 */

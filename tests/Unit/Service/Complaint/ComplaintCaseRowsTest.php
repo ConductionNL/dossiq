@@ -24,7 +24,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Tests for ComplaintCaseRows.
  *
- * @spec openspec/changes/complaint-patterns-read-complaint-cases/specs/complaint-management/spec.md#requirement-the-complaint-patterns-sit-on-the-process-analysis-page
+ * @spec openspec/changes/archive/2026-12-07-complaint-patterns-read-complaint-cases/specs/complaint-management/spec.md#requirement-the-complaint-patterns-sit-on-the-process-analysis-page
  */
 class ComplaintCaseRowsTest extends TestCase {
 

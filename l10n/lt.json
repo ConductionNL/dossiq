@@ -38,6 +38,7 @@
         "Throughput (cases closed per week)": "Pralaidumas (per savaitę uždarytos bylos)",
         "Title": "Pavadinimas",
         "Unknown": "Nežinoma",
+        "Urgent": "Skubu",
         "Verzonden": "Išsiųsta",
         "When heeftAlleAutorisaties is false, autorisaties must be specified.": "Kai heeftAlleAutorisaties yra false, turi būti nurodyta autorisaties.",
         "When heeftAlleAutorisaties is true, autorisaties must not be specified. When heeftAlleAutorisaties is false, autorisaties must be specified.": "Kai heeftAlleAutorisaties yra true, autorisaties neturi būti nurodyta. Kai heeftAlleAutorisaties yra false, turi būti nurodyta autorisaties.",
@@ -87,6 +88,7 @@
         "Geweigerd": "Atmesta",
         "Hersteltermijn": "Ištaisymo terminas",
         "high": "aukštas",
+        "High": "Aukštas",
         "In progress": "Vykdoma",
         "Inadmissible": "Nepriimtinas",
         "Ingetrokken": "Atšaukta",
@@ -94,10 +96,12 @@
         "Link": "Nuoroda",
         "Location": "Vieta",
         "low": "žemas",
+        "Low": "Žemas",
         "Manual": "Rankinis",
         "max": "maks.",
         "medium": "vidutinis",
         "Monthly SLA Trend": "Mėnesinė SLA tendencija",
+        "Normal": "Normalus",
         "Onderwerp is verplicht": "Tema yra privaloma",
         "Other": "Kita",
         "Outcome": "Rezultatas",
@@ -156,6 +160,11 @@
             "%n byla per mėnesį",
             "%n bylos per mėnesį",
             "%n bylų per mėnesį"
+        ],
+        "_%n case type_::_%n case types_": [
+            "%n bylos tipas",
+            "%n bylų tipai",
+            "%n bylų tipų"
         ],
         "_%n case, day %1$s of %2$s_::_%n cases, the longest at day %1$s of %2$s_": [
             "%n byla, %1$s diena iš %2$s",

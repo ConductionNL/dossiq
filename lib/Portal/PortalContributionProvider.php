@@ -522,6 +522,26 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 	}//end caseSteps()
 
 	/**
+	 * The appointments the organisation marked for the resident on one case,
+	 * earliest first: `{title, location, start, end}` in the words written
+	 * for them. Named on the collection like the steps, and read once per
+	 * case. Portaliq calls this only after it proved the case is the resident's.
+	 *
+	 * @param string $caseId The case the resident opened.
+	 *
+	 * @return array<int, array<string, string>> The appointments, or [] when none or unreadable.
+	 *
+	 * @spec openspec/changes/case-appointments-for-the-resident/specs/portal-contribution/spec.md#requirement-a-case-hands-the-portal-the-appointments-marked-for-the-resident
+	 */
+	public function caseAppointments(string $caseId): array {
+		if ($this->readers === null) {
+			return [];
+		}
+
+		return $this->readers->caseAppointments(caseId: $caseId);
+	}//end caseAppointments()
+
+	/**
 	 * The public entries on one case, as the portal's case timeline.
 	 *
 	 * THE PROVIDER DOES NOT DECIDE WHAT IS PUBLIC. It asks

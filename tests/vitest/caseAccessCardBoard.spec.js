@@ -154,8 +154,8 @@ describe('the Toegang card\'s grant rows', () => {
 		expect(grants.rowAction).toBeUndefined()
 	})
 
-	it('hides the background service, which holds rights on every case', () => {
-		expect(grants.hideWhen).toEqual({ field: 'principal.id', op: 'in', value: ['dossiq-background-service'] })
+	it('hides the background service, which holds rights on every case, and the system owner of a case written without a user', () => {
+		expect(grants.hideWhen).toEqual({ field: 'principal.id', op: 'in', value: ['dossiq-background-service', '__system__'] })
 	})
 
 	it('says what each holder may do and where the grant came from, as the board draws it', () => {

@@ -36,6 +36,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Transitions;
 
+use OCA\Dossiq\Kernel\Contracts\CaseTypeStoreInterface;
 use OCA\Dossiq\Kernel\Contracts\StatusTypeLookupInterface;
 use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\SettingsService;
@@ -83,12 +84,14 @@ class StatusTypeLookup implements StatusTypeLookupInterface {
 	 *                                            inherited statuses are found too.
 	 * @param LanguageMapText $text A translatable title or name as one string.
 	 * @param TranslatedText  $reader A translatable name in the reader's language.
+	 * @param CaseTypeStoreInterface|null $store The store the resolver reads through, forgotten with this class's reads.
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
 		private readonly CaseTypeResolver $caseTypeResolver,
 		private readonly LanguageMapText $text = new LanguageMapText(),
 		private readonly TranslatedText $reader = new TranslatedText(),
+		private readonly ?CaseTypeStoreInterface $store = null,
 	) {
 	}//end __construct()
 
@@ -445,6 +448,13 @@ class StatusTypeLookup implements StatusTypeLookupInterface {
 	/**
 	 * Forget the status types read earlier in this request.
 	 *
+	 * Its own reads and the store's both: a type's status ROWS come from the
+	 * resolver, whose store keeps each answer for the request. Forgetting only
+	 * this class's names left a seed that had just created a type's statuses
+	 * reading "this type has none": on a first install the case-flow seed set
+	 * no opening status and added no edges, because no listener clears the
+	 * store while `occ app:enable` runs the repair steps.
+	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/case-types/spec.md
@@ -452,5 +462,6 @@ class StatusTypeLookup implements StatusTypeLookupInterface {
 	#[Override]
 	public function forget(): void {
 		$this->kept = [];
+		$this->store?->forget();
 	}//end forget()
 }//end class

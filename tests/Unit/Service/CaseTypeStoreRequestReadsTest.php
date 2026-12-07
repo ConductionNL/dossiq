@@ -203,4 +203,31 @@ class CaseTypeStoreRequestReadsTest extends TestCase {
 		$lookup->rowFor(statusTypeId: 'st-1');
 		$this->assertSame(expected: 2, actual: $this->objects->finds);
 	}//end testAStatusTypeIsReadOncePerRequest()
+
+	/**
+	 * Forgetting the status types also forgets the store the resolver reads through.
+	 *
+	 * A seed reads a new case type's statuses (none yet), creates them, forgets,
+	 * and reads them back to set the opening status. When forget() cleared only
+	 * the lookup's own names, the read-back answered the list from before the
+	 * write.
+	 *
+	 * @return void
+	 */
+	public function testForgettingTheStatusTypesForgetsTheStoresReads(): void {
+		$store  = $this->store();
+		$lookup = new StatusTypeLookup(
+			settingsService: $this->settings(),
+			caseTypeResolver: new CaseTypeResolver(store: $store),
+			store: $store
+		);
+
+		$lookup->rowsOf(caseTypeId: 'ct-1');
+		$lookup->rowsOf(caseTypeId: 'ct-1');
+		$searches = $this->objects->searches;
+
+		$lookup->forget();
+		$lookup->rowsOf(caseTypeId: 'ct-1');
+		$this->assertGreaterThan(expected: $searches, actual: $this->objects->searches);
+	}//end testForgettingTheStatusTypesForgetsTheStoresReads()
 }//end class

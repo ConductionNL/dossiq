@@ -21,6 +21,7 @@
 import type { APIRequestContext } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
+import { confirmSessionPassword } from './helpers/auth.ts'
 import {
 	cleanupRunObjects,
 	createObject,
@@ -38,7 +39,14 @@ const DASHBOARD_URL = '/apps/dossiq/'
 /** The group the `case` schema names in its `overrideGroups`. */
 const COORDINATORS = 'dossiq-coordinators'
 
-const CASE_TYPE_TITLE = `${RUN_PREFIX} Kapvergunning`
+/**
+ * The throwaway case type's title, named for this spec alone. The picker
+ * option is found by `hasText`, which is case-insensitive substring matching,
+ * and every spec of one run shares RUN_PREFIX: case-type-rebind seeds
+ * "<prefix> kapvergunning", so a plain "<prefix> Kapvergunning" matched both
+ * options in a batch run (strict mode violation) while passing alone.
+ */
+const CASE_TYPE_TITLE = `${RUN_PREFIX} Kapvergunning duplicaatcontrole`
 const START_STATUS = `${RUN_PREFIX} Ontvangen`
 
 /**
@@ -143,6 +151,7 @@ test.describe('The duplicate warning at intake', () => {
 		// deleting it hid every Procesanalyse widget from everyone for the rest
 		// of the run (WidgetRoles: a role no group answers to is unresolvable).
 		// afterAll puts back exactly what was there.
+		await confirmSessionPassword(api)
 		coordinatorsExisted = await groupExists(COORDINATORS)
 		wasCoordinator = coordinatorsExisted && await isMember(currentUser, COORDINATORS)
 		if (wasCoordinator) {
@@ -182,6 +191,7 @@ test.describe('The duplicate warning at intake', () => {
 
 	test.afterAll(async () => {
 		if (!api) return
+		await confirmSessionPassword(api).catch(() => undefined)
 		if (currentUser && !wasCoordinator) {
 			await ocs('delete', `/ocs/v2.php/cloud/users/${currentUser}/groups`, { groupid: COORDINATORS })
 		}
@@ -286,6 +296,7 @@ test.describe('The duplicate warning at intake', () => {
 
 	// @e2e openspec/specs/friendly-case-create-form/spec.md#block-stops-a-handler-not-a-coordinator
 	test('offers a coordinator a way past, once they say why', async ({ page }) => {
+		await confirmSessionPassword(api)
 		if (!(await groupExists(COORDINATORS))) {
 			expect(
 				await ocs('post', '/ocs/v2.php/cloud/groups', {

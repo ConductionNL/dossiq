@@ -126,6 +126,14 @@ class QuotaConsumptionListenerTest extends TestCase {
 
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $params = []): string => vsprintf($text, $params));
+		// The limit is worded with a plural (QuotaLimitLabel: '%n users'); an
+		// unstubbed n() answers '' and the refusal read 'limit of  on the plan'.
+		$l10n->method('n')->willReturnCallback(
+			static fn (string $singular, string $plural, int $count, array $params = []): string => vsprintf(
+				str_replace('%n', (string)$count, [1 => $singular][$count] ?? $plural),
+				$params
+			)
+		);
 
 		$gate = new QuotaGate(
 			quotas: $quotas,

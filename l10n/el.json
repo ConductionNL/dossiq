@@ -37,6 +37,7 @@
         "Throughput (cases closed per week)": "Απόδοση (υποθέσεις που έκλεισαν ανά εβδομάδα)",
         "Title": "Τίτλος",
         "Unknown": "Άγνωστο",
+        "Urgent": "Επείγον",
         "Verzonden": "Απεστάλη",
         "When heeftAlleAutorisaties is false, autorisaties must be specified.": "Όταν το heeftAlleAutorisaties είναι false, πρέπει να καθοριστούν οι autorisaties.",
         "When heeftAlleAutorisaties is true, autorisaties must not be specified. When heeftAlleAutorisaties is false, autorisaties must be specified.": "Όταν το heeftAlleAutorisaties είναι true, δεν πρέπει να καθοριστούν οι autorisaties. Όταν το heeftAlleAutorisaties είναι false, πρέπει να καθοριστούν οι autorisaties.",
@@ -79,16 +80,19 @@
         "End date": "Ημερομηνία λήξης",
         "Failed to delete checklist": "Απέτυχε η διαγραφή λίστας ελέγχου",
         "high": "υψηλή",
+        "High": "Υψηλή",
         "In progress": "Σε εξέλιξη",
         "Inadmissible": "Απαράδεκτο",
         "Letter": "Επιστολή",
         "Link": "Σύνδεσμος",
         "Location": "Τοποθεσία",
         "low": "χαμηλή",
+        "Low": "Χαμηλή",
         "Manual": "Χειροκίνητο",
         "max": "μέγ.",
         "medium": "μεσαία",
         "Monthly SLA Trend": "Μηνιαία τάση SLA",
+        "Normal": "Κανονικό",
         "Other": "Άλλο",
         "Outcome": "Έκβαση",
         "pending": "σε εκκρεμότητα",
@@ -137,6 +141,10 @@
         "_%n case per month_::_%n cases per month_": [
             "%n υπόθεση τον μήνα",
             "%n υποθέσεις τον μήνα"
+        ],
+        "_%n case type_::_%n case types_": [
+            "%n τύπος υπόθεσης",
+            "%n τύποι υπόθεσης"
         ],
         "_%n case, day %1$s of %2$s_::_%n cases, the longest at day %1$s of %2$s_": [
             "%n υπόθεση, ημέρα %1$s από %2$s",

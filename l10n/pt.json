@@ -37,6 +37,7 @@
         "Throughput (cases closed per week)": "Débito (processos encerrados por semana)",
         "Title": "Título",
         "Unknown": "Desconhecido",
+        "Urgent": "Urgente",
         "Verzonden": "Enviado",
         "When heeftAlleAutorisaties is false, autorisaties must be specified.": "Quando heeftAlleAutorisaties é false, autorisaties tem de ser especificado.",
         "When heeftAlleAutorisaties is true, autorisaties must not be specified. When heeftAlleAutorisaties is false, autorisaties must be specified.": "Quando heeftAlleAutorisaties é true, autorisaties não deve ser especificado. Quando heeftAlleAutorisaties é false, autorisaties tem de ser especificado.",
@@ -84,6 +85,7 @@
         "Gemeente": "Município",
         "Geweigerd": "Recusado",
         "high": "alto",
+        "High": "Alto",
         "In progress": "Em curso",
         "Inadmissible": "Inadmissível",
         "Ingetrokken": "Retirado",
@@ -91,6 +93,7 @@
         "Link": "Ligação",
         "Location": "Localização",
         "low": "baixo",
+        "Low": "Baixo",
         "max": "máx.",
         "medium": "médio",
         "Monthly SLA Trend": "Tendência mensal de SLA",
@@ -145,6 +148,10 @@
         "_%n case per month_::_%n cases per month_": [
             "%n processo por mês",
             "%n processos por mês"
+        ],
+        "_%n case type_::_%n case types_": [
+            "%n tipo de processo",
+            "%n tipos de processo"
         ],
         "_%n case, day %1$s of %2$s_::_%n cases, the longest at day %1$s of %2$s_": [
             "%n processo, dia %1$s de %2$s",

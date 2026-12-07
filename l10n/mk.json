@@ -38,16 +38,19 @@
         "End date": "Датум на завршување",
         "Failed to delete checklist": "Бришењето на списокот за проверка не успеа",
         "Gearchiveerd": "Архивирано",
+        "High": "Висок",
         "In behandeling": "Во обработка",
         "In progress": "Во тек",
         "Inadmissible": "Недопуштено",
         "Letter": "Писмо",
         "Link": "Врска",
         "Location": "Локација",
+        "Low": "Низок",
         "Manual": "Рачно",
         "Monthly SLA Trend": "Месечен SLA тренд",
         "My cases": "Мои предмети",
         "No": "Не",
+        "Normal": "Нормално",
         "On track": "На вистинскиот пат",
         "Onderwerp": "Предмет",
         "Ontvangstbevestiging": "Потврда за прием",
@@ -79,6 +82,7 @@
         "Throughput (cases closed per week)": "Проток (предмети затворени по недела)",
         "Title": "Наслов",
         "Unknown": "Непознато",
+        "Urgent": "Итно",
         "Vastgesteld": "Усвоено",
         "Verzonden": "Испратено",
         "Website": "Веб-страница",
@@ -138,6 +142,10 @@
         "_%n case per month_::_%n cases per month_": [
             "%n предмет месечно",
             "%n предмети месечно"
+        ],
+        "_%n case type_::_%n case types_": [
+            "%n тип на предмет",
+            "%n типови на предмет"
         ],
         "_%n case, day %1$s of %2$s_::_%n cases, the longest at day %1$s of %2$s_": [
             "%n предмет, ден %1$s од %2$s",

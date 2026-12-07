@@ -42,7 +42,7 @@ interface RequesterRegistrySubscriptionInterface {
 	 *
 	 * @return array{requested: bool, reason: string} Whether a request went out, and why not.
 	 *
-	 * @spec openspec/changes/contacts-domain/tasks.md#4-the-contact-reference-on-a-contact-moment
+	 * @spec openspec/changes/archive/2026-12-07-contacts-domain/tasks.md#4-the-contact-reference-on-a-contact-moment
 	 */
 	public function subscribe(string $objectUuid): array;
 }//end interface
