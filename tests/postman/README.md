@@ -28,11 +28,7 @@ user; `99 teardown` revokes them. Basic auth with the login password costs a slo
 password hash per request, an app password does not, which keeps the requests
 inside the request budget (`tests/performance/budget.json`).
 
-Left out, and why (measured on a clean NC34 + PG16, 7 Dec 2026):
-
-| Route | Why |
-|---|---|
-| `GET /api/appointments/timeslots` | answers 500: `AppointmentService::getBackend()` throws a RuntimeException when no JCC/Qmatic backend is configured; it should answer a JSON 4xx/503. Add it once fixed. |
+Every API route is called. `GET /api/appointments/timeslots` answered 500 without a JCC/Qmatic backend until 7 Dec 2026; it now answers a JSON 503, which the collection asserts.
 
 The folder `downloads and Woo set items` covers the routes that do not answer
 JSON: the AI audit CSV export and the Prometheus metrics (admin 200 with the
