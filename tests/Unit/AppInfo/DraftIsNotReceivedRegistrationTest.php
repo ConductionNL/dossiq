@@ -293,7 +293,7 @@ class DraftIsNotReceivedRegistrationTest extends TestCase {
 		$acknowledgementJobs->method('add')->with(AcknowledgementDispatchJob::class, self::anything())
 			->willReturnCallback($counter(AcknowledgementOnCreateListener::class));
 
-		$adviceJobs = $this->createMock(IJobList::class);
+		$adviceJobs = $this->createMock(originalClassName: IJobList::class);
 		$adviceJobs->method('add')->with(MandatoryAdviceJob::class, ['caseId' => self::CASE_ID, 'caseTypeId' => 'type-1'])
 			->willReturnCallback($counter(MandatoryAdviceOnReceiptListener::class));
 
@@ -336,7 +336,7 @@ class DraftIsNotReceivedRegistrationTest extends TestCase {
 			new ReportGroupingOnCreateListener($groupingJobs, $this->caseResolver(), $receipt),
 			new CasePlanProjectionListener($projection, $this->caseResolver(), $logger, $receipt),
 			new AcknowledgementOnCreateListener($acknowledgementJobs, $this->caseResolver(), $logger, $receipt),
-			new MandatoryAdviceOnReceiptListener($adviceJobs, $this->caseResolver(), $receipt),
+			new MandatoryAdviceOnReceiptListener(schemas: $this->caseResolver(), queue: $adviceJobs, receipt: $receipt),
 			new DeadlineCaseCreatedListener($terms, $this->caseResolver(), $caseTypes, $logger, null, null, null, $receipt),
 			new IntakeObligationListener($receipt, $this->caseResolver(), $intakeObligations, $this->createMock(\OCP\BackgroundJob\IJobList::class)),
 			new CaseTypeIntakeListener($settings, $intakeTypes, $logger, $links, new CaseTypeIntake(), $receipt),

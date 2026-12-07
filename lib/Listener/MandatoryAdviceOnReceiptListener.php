@@ -49,15 +49,15 @@ class MandatoryAdviceOnReceiptListener implements IEventListener {
 	/**
 	 * Constructor.
 	 *
-	 * @param IJobList                          $jobList      The background job queue.
-	 * @param ObjectSchemaSlugResolverInterface $slugResolver Resolves the schema slug from a payload.
-	 * @param ReceiptMoment                     $receipt      Whether an event is a case's receipt.
+	 * @param ObjectSchemaSlugResolverInterface $schemas Says which schema a payload is of.
+	 * @param IJobList                          $queue   The background job queue.
+	 * @param ReceiptMoment                     $receipt Whether an event is a case's receipt.
 	 *
 	 * @spec openspec/changes/case-type-advice-types/specs/consultation-management/spec.md
 	 */
 	public function __construct(
-		private readonly IJobList $jobList,
-		private readonly ObjectSchemaSlugResolverInterface $slugResolver,
+		private readonly ObjectSchemaSlugResolverInterface $schemas,
+		private readonly IJobList $queue,
 		private readonly ReceiptMoment $receipt = new ReceiptMoment(),
 	) {
 	}//end __construct()
@@ -73,17 +73,33 @@ class MandatoryAdviceOnReceiptListener implements IEventListener {
 	 */
 	#[Override]
 	public function handle(Event $event): void {
-		$payload = $this->receipt->receivedObject(event: $event, for: self::class);
-		if ($payload === null || $this->slugResolver->resolveFromPayload(payload: $payload) !== 'case') {
-			return;
+		$argument = $this->jobArgument(event: $event);
+		if ($argument !== null) {
+			$this->queue->add(MandatoryAdviceJob::class, $argument);
 		}
-
-		$caseId     = (string) ($payload['id'] ?? ($payload['uuid'] ?? ''));
-		$caseTypeId = (string) ($payload['caseType'] ?? '');
-		if ($caseId === '' || $caseTypeId === '') {
-			return;
-		}
-
-		$this->jobList->add(MandatoryAdviceJob::class, ['caseId' => $caseId, 'caseTypeId' => $caseTypeId]);
 	}//end handle()
+
+	/**
+	 * The job's argument for a case received now, or null for anything else.
+	 *
+	 * @param Event $event The dispatched event.
+	 *
+	 * @return array{caseId: string, caseTypeId: string}|null The case and its type.
+	 */
+	private function jobArgument(Event $event): ?array {
+		$case = $this->receipt->receivedObject(event: $event, for: self::class);
+		if ($case === null || $this->schemas->resolveFromPayload(payload: $case) !== 'case') {
+			return null;
+		}
+
+		$argument = [
+			'caseId'     => (string) ($case['id'] ?? ($case['uuid'] ?? '')),
+			'caseTypeId' => (string) ($case['caseType'] ?? ''),
+		];
+		if (in_array('', $argument, true) === true) {
+			return null;
+		}
+
+		return $argument;
+	}//end jobArgument()
 }//end class
