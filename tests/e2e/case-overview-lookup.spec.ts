@@ -32,8 +32,8 @@ import { occRun } from './helpers/occ.ts'
 const APP_URL = `/apps/${REGISTER}/`
 /** The package's Inschrijving eenmanszaak case type (fixed uuid in its case-type.json). */
 const CASE_TYPE = 'e024955d-0123-58f9-a34b-c5cfca7bf2fe'
-const BAG = /\/apps\/openregister\/api\/objects\/bag\/nummeraanduiding/
-const KVK = /\/apps\/openregister\/api\/objects\/kvk\/vestiging/
+const BAG = /\/apps\/openregister\/api\/(v1\/)?objects\/bag\/nummeraanduiding/
+const KVK = /\/apps\/openregister\/api\/(v1\/)?objects\/kvk\/vestiging/
 
 const SETTINGS_API = `/index.php/apps/${REGISTER}/api/settings`
 
