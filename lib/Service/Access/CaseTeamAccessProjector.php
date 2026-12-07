@@ -152,7 +152,7 @@ class CaseTeamAccessProjector implements CaseTeamAccessProjectorInterface {
 	/**
 	 * Every case type with its handling teams, and whether only those teams read its cases.
 	 *
-	 * @return array<int, array{id: string, teams: array<int, string>, teamOnly: bool}> The case types.
+	 * @return array<int, array{id: string, teams: array<int, string>, teamOnly: bool, teamHandlesUnclaimed: bool}> The case types.
 	 *
 	 * @spec openspec/specs/case-access-control/spec.md
 	 */
@@ -163,6 +163,7 @@ class CaseTeamAccessProjector implements CaseTeamAccessProjectorInterface {
 				'id' => $this->store->rowId(row: $row),
 				'teams' => $this->handling->teams(caseType: $row),
 				'teamOnly' => (($row['handlingTeamOnly'] ?? false) === true),
+				'teamHandlesUnclaimed' => $this->handling->teamHandlesUnclaimed(caseType: $row),
 			];
 		}
 

@@ -82,8 +82,31 @@ class CaseAuthorizationEntries {
 		return is_array($entry) === true
 			&& array_keys($entry) !== [] && array_diff(array_keys($entry), ['group', 'match']) === []
 			&& is_string($entry['group'] ?? null) === true
-			&& array_keys((array)($entry['match'] ?? [])) === [CaseTeamAccessRules::MATCH_FIELD];
+			&& $this->isTeamMatch(match: (array)($entry['match'] ?? []));
 	}//end isTeamRule()
+
+	/**
+	 * Whether a match is a handling team's: on `caseType` alone, or on `caseType` while the case is unclaimed.
+	 *
+	 * @param array<string, mixed> $match The entry's match.
+	 *
+	 * @return bool True for a team-shaped match.
+	 *
+	 * @spec openspec/changes/handling-team-takes-unclaimed-cases/tasks.md
+	 */
+	private function isTeamMatch(array $match): bool {
+		$keys = array_keys($match);
+		if ($keys === [CaseTeamAccessRules::MATCH_FIELD]) {
+			return true;
+		}
+
+		sort($keys);
+		$unclaimed = [CaseTeamAccessRules::UNCLAIMED_FIELD, CaseTeamAccessRules::MATCH_FIELD];
+		sort($unclaimed);
+
+		return $keys === $unclaimed
+			&& in_array($match[CaseTeamAccessRules::UNCLAIMED_FIELD], CaseTeamAccessRules::UNCLAIMED_VALUES, true) === true;
+	}//end isTeamMatch()
 
 	/**
 	 * How a rule is named in a report: the principal it names and what it matches.

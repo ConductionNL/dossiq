@@ -90,7 +90,8 @@ class CaseTypePhaseCards implements CaseTypePhaseCardsInterface {
 	 *     teams: array<int, string>,
 	 *     defaultHandler: string,
 	 *     automaticMessages: array<int, string>,
-	 *     intakeScreen: string
+	 *     intakeScreen: string,
+	 *     teamHandlesUnclaimed: bool
 	 * }|null The block, or null when the case type cannot be found.
 	 *
 	 * @spec openspec/specs/case-types/spec.md

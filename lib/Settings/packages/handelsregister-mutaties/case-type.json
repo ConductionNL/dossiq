@@ -21,7 +21,8 @@
       "confidentiality": "zaakvertrouwelijk",
       "initialStatus": "76586f51-184b-5da5-865a-2d1a43a0d00a",
       "handling": {
-        "defaultGroup": "kvk-registratie"
+        "defaultGroup": "kvk-registratie",
+        "teamHandlesUnclaimed": true
       },
       "workflowDefinition": "2e4d8fab-152c-5840-8fe0-8559a6d239c1",
       "legalBasis": "public_task",
@@ -63,7 +64,8 @@
       "confidentiality": "zaakvertrouwelijk",
       "initialStatus": "2ba8964a-e204-5544-94f2-808beacdfc61",
       "handling": {
-        "defaultGroup": "kvk-registratie"
+        "defaultGroup": "kvk-registratie",
+        "teamHandlesUnclaimed": true
       },
       "workflowDefinition": "88b03eeb-528b-5638-87c2-7a7cebeca684",
       "legalBasis": "public_task",
@@ -105,7 +107,8 @@
       "confidentiality": "zaakvertrouwelijk",
       "initialStatus": "b1b56028-5096-5a68-9137-aa4ae7e29fe9",
       "handling": {
-        "defaultGroup": "kvk-registratie"
+        "defaultGroup": "kvk-registratie",
+        "teamHandlesUnclaimed": true
       },
       "workflowDefinition": "046adbd1-a58b-5098-816c-5434ccc4613f",
       "legalBasis": "public_task",
@@ -147,7 +150,8 @@
       "confidentiality": "zaakvertrouwelijk",
       "initialStatus": "89fef367-3f69-56c1-9f42-7bbd24840a68",
       "handling": {
-        "defaultGroup": "kvk-registratie"
+        "defaultGroup": "kvk-registratie",
+        "teamHandlesUnclaimed": true
       },
       "workflowDefinition": "330776c8-e25a-527e-b543-83d6a3b799e6",
       "legalBasis": "public_task",
@@ -190,7 +194,8 @@
       "confidentiality": "zaakvertrouwelijk",
       "initialStatus": "27458c81-26eb-5a43-b3d2-2aa8d101ab24",
       "handling": {
-        "defaultGroup": "kvk-registratie"
+        "defaultGroup": "kvk-registratie",
+        "teamHandlesUnclaimed": true
       },
       "workflowDefinition": "c72ee3f2-0f81-5cfd-91ae-0ccbedf78260",
       "legalBasis": "public_task",
@@ -233,7 +238,8 @@
       "confidentiality": "zaakvertrouwelijk",
       "initialStatus": "8c6d7c89-1873-50e5-97c2-4eec4c1d450c",
       "handling": {
-        "defaultGroup": "kvk-registratie"
+        "defaultGroup": "kvk-registratie",
+        "teamHandlesUnclaimed": true
       },
       "workflowDefinition": "591c5fa6-0f07-5969-8a58-f95a14c5d310",
       "legalBasis": "public_task",
@@ -276,7 +282,8 @@
       "confidentiality": "zaakvertrouwelijk",
       "initialStatus": "e50c05b4-f079-5263-90cd-e7d73dbf7fa8",
       "handling": {
-        "defaultGroup": "kvk-registratie"
+        "defaultGroup": "kvk-registratie",
+        "teamHandlesUnclaimed": true
       },
       "workflowDefinition": "5d8c641f-f1e3-5946-8df9-ee89ccbebcc6",
       "legalBasis": "public_task",
@@ -321,7 +328,8 @@
         "defaultGroup": "kvk-ubo-register",
         "teams": [
           "kvk-registratie"
-        ]
+        ],
+        "teamHandlesUnclaimed": true
       },
       "workflowDefinition": "db658cb6-57be-5223-80a6-acea03dc50de",
       "legalBasis": "public_task",
@@ -368,7 +376,8 @@
         "defaultGroup": "kvk-deponeringen",
         "teams": [
           "kvk-registratie"
-        ]
+        ],
+        "teamHandlesUnclaimed": true
       },
       "workflowDefinition": "703caea7-effc-522d-afdd-9bde7ae8a18a",
       "legalBasis": "public_task",
@@ -481,7 +490,8 @@
       "confidentiality": "zaakvertrouwelijk",
       "initialStatus": "b28d4da7-e554-53b6-baed-067792391ea8",
       "handling": {
-        "defaultGroup": "kvk-registratie"
+        "defaultGroup": "kvk-registratie",
+        "teamHandlesUnclaimed": true
       },
       "workflowDefinition": "a4209e97-3eeb-5f84-9506-0c2482da956b",
       "legalBasis": "public_task",

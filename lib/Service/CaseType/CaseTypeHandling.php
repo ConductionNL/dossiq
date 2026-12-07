@@ -76,6 +76,7 @@ final class CaseTypeHandling implements CaseTypeHandlingInterface {
 		'defaultHandler',
 		'automaticMessages',
 		'intakeScreen',
+		'teamHandlesUnclaimed',
 	];
 
 	/**
@@ -111,7 +112,8 @@ final class CaseTypeHandling implements CaseTypeHandlingInterface {
 	 *     teams: array<int, string>,
 	 *     defaultHandler: string,
 	 *     automaticMessages: array<int, string>,
-	 *     intakeScreen: string
+	 *     intakeScreen: string,
+	 *     teamHandlesUnclaimed: bool
 	 * }
 	 *
 	 * @spec openspec/changes/starter-content-and-templates/specs/case-type-seed-data/spec.md
@@ -125,6 +127,7 @@ final class CaseTypeHandling implements CaseTypeHandlingInterface {
 			'defaultHandler' => $this->defaultHandler(caseType: $caseType),
 			'automaticMessages' => $this->automaticMessages(caseType: $caseType),
 			'intakeScreen' => $this->intakeScreen(caseType: $caseType),
+			'teamHandlesUnclaimed' => $this->teamHandlesUnclaimed(caseType: $caseType),
 		];
 	}//end block()
 
@@ -285,6 +288,25 @@ final class CaseTypeHandling implements CaseTypeHandlingInterface {
 
 		return '';
 	}//end intakeScreen()
+
+	/**
+	 * Whether a member of a handling team may handle a case of this type while nobody has claimed it.
+	 *
+	 * Handling a case is the assignee's (`handle` on the case schema). A case
+	 * that arrives without one, such as a portal intake routed to its team's
+	 * queue, then has nobody who may move it. A type that switches this on
+	 * lets its handling teams handle such a case until somebody is assigned;
+	 * an assigned case stays its assignee's. Off unless declared.
+	 *
+	 * @param array<string, mixed> $caseType The case type row.
+	 *
+	 * @return bool True only when the type declares it.
+	 *
+	 * @spec openspec/changes/handling-team-takes-unclaimed-cases/tasks.md
+	 */
+	public function teamHandlesUnclaimed(array $caseType): bool {
+		return ($this->switchValue(caseType: $caseType, name: 'teamHandlesUnclaimed') === true);
+	}//end teamHandlesUnclaimed()
 
 	/**
 	 * The switch names a case type declares that nothing reads.

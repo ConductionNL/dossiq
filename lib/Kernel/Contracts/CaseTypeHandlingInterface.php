@@ -45,7 +45,8 @@ interface CaseTypeHandlingInterface {
 	 *     teams: array<int, string>,
 	 *     defaultHandler: string,
 	 *     automaticMessages: array<int, string>,
-	 *     intakeScreen: string
+	 *     intakeScreen: string,
+	 *     teamHandlesUnclaimed: bool
 	 * }
 	 *
 	 * @spec openspec/specs/case-types/spec.md

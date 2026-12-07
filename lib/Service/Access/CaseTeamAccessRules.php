@@ -70,6 +70,26 @@ class CaseTeamAccessRules {
 	public const MATCH_FIELD = 'caseType';
 
 	/**
+	 * The case property that is empty while nobody has claimed the case.
+	 */
+	public const UNCLAIMED_FIELD = 'assignee';
+
+	/**
+	 * The verbs a handling team holds on an unclaimed case of a type that switches `teamHandlesUnclaimed` on.
+	 *
+	 * `handle` is the assignee's (Ruben, 5 Dec 2026, option b); these rules add
+	 * the team only while the case has no assignee, so an assigned case stays
+	 * its assignee's. `readGrants` lets the team see who else has access to a
+	 * case it may act on.
+	 */
+	public const UNCLAIMED_ACTIONS = ['handle', 'readGrants'];
+
+	/**
+	 * The values the unclaimed field holds while nobody has the case: absent or null, and empty.
+	 */
+	public const UNCLAIMED_VALUES = [null, ''];
+
+	/**
 	 * The block OpenRegister should evaluate for the case schema.
 	 *
 	 * @param array<string, mixed>                                        $shipped   The case block the register JSON declares.
@@ -95,8 +115,49 @@ class CaseTeamAccessRules {
 			$block[$action] = array_merge(array_values($existing), $entries);
 		}
 
-		return $block;
+		return $this->withUnclaimedEntries(block: $block, caseTypes: $caseTypes);
 	}//end block()
+
+	/**
+	 * The block with the handling teams' rules on unclaimed cases of the types that switch them on.
+	 *
+	 * @param array<string, mixed>             $block     The block so far.
+	 * @param array<int, array<string, mixed>> $caseTypes Every case type, with its handling teams and its `teamHandlesUnclaimed`.
+	 *
+	 * @return array<string, mixed> The block.
+	 *
+	 * @spec openspec/changes/handling-team-takes-unclaimed-cases/tasks.md
+	 */
+	private function withUnclaimedEntries(array $block, array $caseTypes): array {
+		$optedIn = array_values(array_filter($caseTypes, static fn (array $caseType): bool => (($caseType['teamHandlesUnclaimed'] ?? false) === true)));
+		$teamEntries = $this->teamEntries(caseTypes: $optedIn);
+		if ($teamEntries === []) {
+			return $block;
+		}
+
+		$unclaimed = [];
+		foreach ($teamEntries as $entry) {
+			foreach (self::UNCLAIMED_VALUES as $empty) {
+				$unclaimed[] = ['group' => $entry['group'], 'match' => $entry['match'] + [self::UNCLAIMED_FIELD => $empty]];
+			}
+		}
+
+		foreach (self::UNCLAIMED_ACTIONS as $action) {
+			$existing = ($block[$action] ?? []);
+			if (is_array($existing) === false) {
+				$existing = [];
+			}
+
+			$entries = $teamEntries;
+			if ($action === 'handle') {
+				$entries = $unclaimed;
+			}
+
+			$block[$action] = array_merge(array_values($existing), $entries);
+		}
+
+		return $block;
+	}//end withUnclaimedEntries()
 
 	/**
 	 * One conditional entry per handling team, over the case types it handles.

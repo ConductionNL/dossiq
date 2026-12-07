@@ -95,6 +95,13 @@ class CaseTypeRightsEnforcedAccessTest extends TestCase {
 	private array $groupsOf = self::GROUPS;
 
 	/**
+	 * The case types and handling teams the projector writes, when a test sets its own.
+	 *
+	 * @var array<int, array<string, mixed>>|null
+	 */
+	private ?array $caseTypeTeams = null;
+
+	/**
 	 * The organisation roles: three functions and two teams.
 	 *
 	 * @var array<int, array<string, string>>
@@ -164,7 +171,7 @@ class CaseTypeRightsEnforcedAccessTest extends TestCase {
 		// team rule makes OpenRegister drop the organisation filter for a caller
 		// it qualifies, so the teams here hold a case type with no cases: they
 		// grant nothing and still switch that filter off.
-		$teams = [['id' => 'ct-archief', 'teams' => ['team-toezicht', 'team-vergunningen']]];
+		$teams = ($this->caseTypeTeams ?? [['id' => 'ct-archief', 'teams' => ['team-toezicht', 'team-vergunningen']]]);
 		$schema->setAuthorization((new CaseTeamAccessRules())->block(shipped: $case['authorization'], caseTypes: $teams));
 		return $schema;
 	}//end caseSchema()
@@ -552,6 +559,42 @@ class CaseTypeRightsEnforcedAccessTest extends TestCase {
 		self::assertSame(expected: [], actual: $this->admitted(uid: 'anna', action: 'handle'), message: 'anna updates c-1 through her own team row');
 		self::assertSame(expected: [], actual: $this->admitted(uid: 'femke', action: 'handle'), message: 'femke reads through the assigned group');
 	}//end testOnlyTheAssigneeHandles()
+
+	/**
+	 * A case type that switches `teamHandlesUnclaimed` on lets its handling team handle its unclaimed cases.
+	 *
+	 * The case portaliq files has a team and no assignee (the KvK move case, 7 Dec 2026); without
+	 * this nobody may move it. Asked of OpenRegister's real PermissionHandler: the team member
+	 * handles an unclaimed case of the opted-in type and reads its grants, a case assigned to
+	 * somebody else stays theirs, a type that does not opt in keeps claim before acting, and a
+	 * non-member gets nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/handling-team-takes-unclaimed-cases/specs/case-access-control/spec.md
+	 */
+	public function testATeamHandlesItsUnclaimedCasesWhereTheTypeSaysSo(): void {
+		$this->caseTypeTeams = [
+			['id' => 'ct-permit', 'teams' => ['team-vergunningen'], 'teamHandlesUnclaimed' => true],
+			['id' => 'ct-other', 'teams' => ['team-elders'], 'teamHandlesUnclaimed' => false],
+		];
+
+		self::assertSame(
+			expected: ['c-1', 'c-2', 'c-3', 'c-4'],
+			actual: $this->admitted(uid: 'anna', action: 'handle'),
+			message: 'anna is in team-vergunningen, the handling team of ct-permit, whose cases are all unclaimed',
+		);
+		self::assertSame(expected: ['c-1', 'c-2', 'c-3', 'c-4'], actual: $this->admitted(uid: 'anna', action: 'readGrants'));
+		self::assertSame(expected: [], actual: $this->admitted(uid: 'gijs', action: 'handle'), message: 'team-elders handles ct-other, which does not opt in');
+		self::assertSame(expected: [], actual: $this->admitted(uid: 'bram', action: 'handle'), message: 'bram is in no handling team');
+		self::assertSame(expected: ['c-5'], actual: $this->admitted(uid: 'dirk', action: 'handle'), message: 'the assignee keeps their case');
+
+		$this->caseTypeTeams = [['id' => 'ct-other', 'teams' => ['team-toezicht'], 'teamHandlesUnclaimed' => true]];
+		$femke = $this->admitted(uid: 'femke', action: 'handle');
+		self::assertNotContains(needle: 'c-5', haystack: $femke, message: 'c-5 is assigned to dirk, so it stays his');
+		self::assertContains(needle: 'c-7', haystack: $femke, message: 'c-7 is an unclaimed ct-other case');
+		self::assertSame(expected: [], actual: array_values(array_intersect($femke, ['c-1', 'c-2', 'c-3', 'c-4'])), message: 'ct-permit is not her team\'s');
+	}//end testATeamHandlesItsUnclaimedCasesWhereTheTypeSaysSo()
 
 	/**
 	 * A rights row that names delete does not grant it: deleting a case stays with administrators.

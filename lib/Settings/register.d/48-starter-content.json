@@ -52,6 +52,12 @@
                 "type": "string",
                 "title": "Intake screen",
                 "description": "The manifest page a handler registers a case of this type on. Empty means the standard intake screen."
+              },
+              "teamHandlesUnclaimed": {
+                "type": "boolean",
+                "default": false,
+                "title": "Team handles unclaimed cases",
+                "description": "Whether a member of a handling team may handle a case of this type while nobody is assigned to it, for example a case filed through the portal into the team's queue. An assigned case stays its assignee's."
               }
             }
           },
