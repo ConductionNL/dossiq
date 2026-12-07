@@ -10600,6 +10600,16 @@
 					}
 				},
 				"headerMeta": "last changed {_lastChange.created|date} by {_lastChange.userName}",
+				"_headerMetaWhenNote": "DqCaseTypeOverview, DqCaseTypeFields, DqCaseTypeStatuses, DqCaseTypeRules and DqCaseTypePriority: a case type derived from a parent says so where the others say who changed them last ('erft van Omgevingsvergunning (moedertype)'). caseTypeName is this app's reactive formatter (src/services/formatters.js), handed to the header line by nextcloud-vue's cnFormatters; the line is empty until the parent's name has loaded.",
+				"headerMetaWhen": [
+					{
+						"when": {
+							"field": "parentCaseType",
+							"op": "notEmpty"
+						},
+						"text": "inherits from {parentCaseType|caseTypeName} (parent type)"
+					}
+				],
 				"headerMetaLastChange": true,
 				"quickActions": [
 					"case-type-export"
