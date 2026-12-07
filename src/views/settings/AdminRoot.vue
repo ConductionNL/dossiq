@@ -827,6 +827,23 @@
 				</WhenNearView>
 			</CnSettingsSection>
 
+			<!-- Board DqAdminAdvanced 'Adviesinstanties': the advisory bodies as
+			     OpenRegister objects, searched on name or specialisation, added and
+			     edited here (advisory-bodies-in-the-admin-settings). -->
+			<CnSettingsSection
+				id="section-advisory-bodies"
+				:name="t('dossiq', 'Advisory bodies')"
+				:description="
+					t(
+						'dossiq',
+						'Departments and outside bodies that can receive an advice request. Each body is an object in OpenRegister; when asking for advice, a handler searches here by name or specialisation.',
+					)
+				">
+				<WhenNearView>
+					<AdvisoryBodiesTable />
+				</WhenNearView>
+			</CnSettingsSection>
+
 			<!-- Below the fold: reads its settings when the reader scrolls towards it (2.3). -->
 			<WhenNearView data-section="section-archival" placeholderHeight="200px">
 				<CnSettingsFieldsSection
@@ -886,6 +903,7 @@ import { NcButton, NcNoteCard } from '@nextcloud/vue'
 import Plus from 'vue-material-design-icons/Plus.vue'
 import SubstitutionAdmin from '../admin/SubstitutionAdmin.vue'
 import AdviceSettingsFacts from './components/AdviceSettingsFacts.vue'
+import AdvisoryBodiesTable from './components/AdvisoryBodiesTable.vue'
 import DependencyAppsList from './components/DependencyAppsList.vue'
 import PackageAdminTab from './components/PackageAdminTab.vue'
 import PackageWorkflowsBand from './components/PackageWorkflowsBand.vue'
@@ -970,6 +988,7 @@ export default {
 		NcNoteCard,
 		SubstitutionAdmin,
 		AdviceSettingsFacts,
+		AdvisoryBodiesTable,
 		DependencyAppsList,
 		PackageAdminTab,
 		PackageWorkflowsBand,
