@@ -303,7 +303,7 @@ class SeedVerwerkingsactiviteiten implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/admin-processing-register/specs/admin-data-access/spec.md#requirement-the-processing-register-shows-the-dpos-three-rows-req-fg-001
+	 * @spec openspec/specs/admin-data-access/spec.md#requirement-the-processing-register-shows-the-dpos-three-rows-req-fg-001
 	 */
 	private function bindToDefaultOrganisation(object $entity): void {
 		if (property_exists($entity, 'organisationId') === false) {

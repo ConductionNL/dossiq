@@ -227,6 +227,7 @@ OC.L10N.register(
         "Opslaan...": "Saving...",
         "Opstellen": "Compose",
         "Overslaan": "Skip",
+        "Part of the register": "Part",
         "Pay an advance": "Pay advance",
         "Post (mail)": "Post",
         "Raadsbesluit 2025-RB-0481": "Council decision 2025-RB-0481",
@@ -292,6 +293,7 @@ OC.L10N.register(
         "Wacht op inkomenstoets": "Awaiting income check",
         "Wanneer is deze route van toepassing?": "When does this route apply?",
         "Weet u zeker dat u de route \"{name}\" wilt verwijderen?": "Are you sure you want to delete the route \"{name}\"?",
+        "Where it stands": "Status",
         "Zaaktype": "Case type",
         "Zaaktype (optioneel)": "Case type (optional)"
     },

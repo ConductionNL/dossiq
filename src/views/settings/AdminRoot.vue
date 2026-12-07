@@ -1670,7 +1670,7 @@ export default {
 		 * The in-app processing register for the DPO (board DqAdminAdvanced 'Verwerkingen (FG)').
 		 *
 		 * @return {string} The address.
-		 * @spec openspec/changes/admin-processing-register/specs/admin-data-access/spec.md#requirement-the-processing-register-shows-the-dpos-three-rows-req-fg-001
+		 * @spec openspec/specs/admin-data-access/spec.md#requirement-the-processing-register-shows-the-dpos-three-rows-req-fg-001
 		 */
 		processingRegisterUrl() {
 			return generateUrl('/apps/dossiq/settings/processing-register')

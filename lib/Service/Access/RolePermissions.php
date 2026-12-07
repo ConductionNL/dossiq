@@ -154,7 +154,7 @@ class RolePermissions implements RolePermissionsInterface {
 	 *
 	 * @return string The group id.
 	 *
-	 * @spec openspec/changes/admin-processing-register/specs/admin-data-access/spec.md
+	 * @spec openspec/specs/admin-data-access/spec.md
 	 */
 	private function fgGroup(): string {
 		$group = $this->appConfig->getValueString('openregister', self::FG_SETTING_KEY, self::FG_GROUP_DEFAULT);
