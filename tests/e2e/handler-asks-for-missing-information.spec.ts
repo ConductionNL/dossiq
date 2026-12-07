@@ -188,7 +188,7 @@ test.describe('The handler asks for missing information from the case page', () 
 				},
 			},
 		)
-		expect(first.ok(), 'the colleague’s ask must succeed').toBeTruthy()
+		expect(first.ok(), `the colleague’s ask must succeed, got ${first.status()} ${await first.text()}`).toBeTruthy()
 
 		// The test ids sit on the textarea and input elements themselves
 		// (NcTextArea / NcTextField pass them through), not on a wrapper.
