@@ -108,6 +108,138 @@
         "van": "fra",
         "weeks": "uger",
         "Withdrawn": "Trukket tilbage",
-        "Zaak": "Sag"
+        "Zaak": "Sag",
+        "_%1$s (%n complaint, from %2$s to %n)_::_%1$s (%n complaints, from %2$s to %n)_": [
+            "%1$s (%n klage, fra %2$s til %n)",
+            "%1$s (%n klager, fra %2$s til %n)"
+        ],
+        "_%n advice request is past the date it was asked for._::_%n advice requests are past the date they were asked for._": [
+            "%n anmodning om udtalelse har overskredet den dato, den blev bedt om til.",
+            "%n anmodninger om udtalelse har overskredet den dato, de blev bedt om til."
+        ],
+        "_%n as substitute_::_%n as substitute_": [
+            "%n som stedfortræder",
+            "%n som stedfortræder"
+        ],
+        "_%n at %s_::_%n at %s_": [
+            "%n kl. %s",
+            "%n kl. %s"
+        ],
+        "_%n case %s_::_%n cases %s_": [
+            "%n sag %s",
+            "%n sager %s"
+        ],
+        "_%n case closed %s_::_%n cases closed %s_": [
+            "%n sag lukket %s",
+            "%n sager lukket %s"
+        ],
+        "_%n case per month_::_%n cases per month_": [
+            "%n sag om måneden",
+            "%n sager om måneden"
+        ],
+        "_%n case, day %1$s of %2$s_::_%n cases, the longest at day %1$s of %2$s_": [
+            "%n sag, dag %1$s af %2$s",
+            "%n sager, den længste på dag %1$s af %2$s"
+        ],
+        "_%n case, day %s_::_%n cases, the longest at day %s_": [
+            "%n sag, dag %s",
+            "%n sager, den længste på dag %s"
+        ],
+        "_%n category rose by more than half in the %s_::_%n categories rose by more than half in the %s_": [
+            "%n kategori steg med mere end halvdelen i %s",
+            "%n kategorier steg med mere end halvdelen i %s"
+        ],
+        "_%n day late_::_%n days late_": [
+            "%n dag for sent",
+            "%n dage for sent"
+        ],
+        "_%n day left_::_%n days left_": [
+            "%n dag tilbage",
+            "%n dage tilbage"
+        ],
+        "_%n day remaining_::_%n days remaining_": [
+            "%n dag tilbage",
+            "%n dage tilbage"
+        ],
+        "_%n day_::_%n days_": [
+            "%n dag",
+            "%n dage"
+        ],
+        "_%n document to review in the batch \"%s\"._::_%n documents to review in the batch \"%s\"._": [
+            "%n dokument til gennemsyn i bunken »%s«.",
+            "%n dokumenter til gennemsyn i bunken »%s«."
+        ],
+        "_%n inspection_::_%n inspections_": [
+            "%n inspektion",
+            "%n inspektioner"
+        ],
+        "_%n inspector_::_%n inspectors_": [
+            "%n inspektør",
+            "%n inspektører"
+        ],
+        "_%n month_::_%n months_": [
+            "%n måned",
+            "%n måneder"
+        ],
+        "_%n object_::_%n objects_": [
+            "%n objekt",
+            "%n objekter"
+        ],
+        "_%n open case on your name_::_%n open cases on your name_": [
+            "%n åben sag i dit navn",
+            "%n åbne sager i dit navn"
+        ],
+        "_%n open task_::_%n open tasks_": [
+            "%n åben opgave",
+            "%n åbne opgaver"
+        ],
+        "_%n property_::_%n properties_": [
+            "%n egenskab",
+            "%n egenskaber"
+        ],
+        "_%n report in this group_::_%n reports in this group_": [
+            "%n rapport i denne gruppe",
+            "%n rapporter i denne gruppe"
+        ],
+        "_%n user %s_::_%n users %s_": [
+            "%n bruger %s",
+            "%n brugere %s"
+        ],
+        "_%n user_::_%n users_": [
+            "%n bruger",
+            "%n brugere"
+        ],
+        "_%n week_::_%n weeks_": [
+            "%n uge",
+            "%n uger"
+        ],
+        "_%n year_::_%n years_": [
+            "%n år",
+            "%n år"
+        ],
+        "_%s, %n day overdue_::_%s, %n days overdue_": [
+            "%s, %n dag over fristen",
+            "%s, %n dage over fristen"
+        ],
+        "_%s, deadline in %n day_::_%s, deadline in %n days_": [
+            "%s, frist om %n dag",
+            "%s, frist om %n dage"
+        ],
+        "_Annual supervision plan: %n inspection across %s_::_Annual supervision plan: %n inspections across %s_": [
+            "Årlig tilsynsplan: %n inspektion på tværs af %s",
+            "Årlig tilsynsplan: %n inspektioner på tværs af %s"
+        ],
+        "_Link to %n document_::_Link to %n documents_": [
+            "Link til %n dokument",
+            "Link til %n dokumenter"
+        ],
+        "_Recall sample of %n document_::_Recall sample of %n documents_": [
+            "Kontrolstikprøve af %n dokument",
+            "Kontrolstikprøve af %n dokumenter"
+        ],
+        "_This case type names a change nobody recognises as a reason to mark a case unread: %s. Nothing watches it, so the case type behaves as if it had named nothing._::_This case type names %n changes nobody recognises as a reason to mark a case unread: %s. Nothing watches them, so the case type behaves as if it had named nothing._": [
+            "Denne sagstype nævner en ændring, som ingen genkender som grund til at markere en sag som ulæst: %s. Intet holder øje med den, så sagstypen opfører sig, som om den ikke havde nævnt noget.",
+            "Denne sagstype nævner %n ændringer, som ingen genkender som grund til at markere en sag som ulæst: %s. Intet holder øje med dem, så sagstypen opfører sig, som om den ikke havde nævnt noget."
+        ]
     }
 }
