@@ -1,8 +1,9 @@
 {
-  "ceiling": 229,
+  "ceiling": 231,
   "measured": "2026-09-19",
   "window": 3,
   "about": [
+    "2026-12-07, mandate-matrix-asks-decidiq 1.1 (dossiq#8879): two sites arrived. `Mandate/DecidiqMandates::ask` and `::usesOf` are degradations: decidiq's mandate register throws, the catch logs at warning naming the question, and null is the adapter's fail-closed answer, never read as an empty list. The ceiling went 229 to 231.",
     "2026-12-07, tenancy-onto-openregister-organisation 6.4: `TenantMigrationService` is deleted with the tenant migration, and its two read-miss sites (`findOrganisationBySlug`, `migrateOne`) with it. The ceiling went 231 to 229.",
     "2026-12-07, dossiq#8755 (instance-notice-texts) and the public survivor view (REQ-CM-38): four sites arrived. `Notification/InstanceNoticeFallback::caseTypeOf` is a degradation of a case type read that fails, logged at warning naming the case type; an empty case type declares no moments, so no notice goes where none went before. `Cases/PublicSurvivorView::linkTo`, `::survivorSeenPublicly` and `::survivorSeenThrough` are read misses on the anonymous public survivor page, where a case the holder may not see answers exactly like one that does not exist. The ceiling went 227 to 231.",
     "2026-12-04, case-session-with-parties-and-minutes 2.3: the bezwaar HearingService is retired onto the case's sessions, and `seedDefaultHearing()` with it. The ceiling went 229 to 228.",
@@ -1663,6 +1664,20 @@
       "occurrence": 1,
       "class": "read-miss",
       "reason": "`createShare()` answers `return null` when the read fails; the catch logs at error (\"CaseTransferService: OR createOutgoingShare failed\"), so a failed read and an absent record are the same answer."
+    },
+    {
+      "file": "lib/Service/Mandate/DecidiqMandates.php",
+      "method": "ask",
+      "occurrence": 1,
+      "class": "degradation",
+      "reason": "`ask()` answers `return null` when decidiq's AuthorityHolders throws; the catch logs at warning naming the question (`failed()`). Null is the adapter's documented fail-closed answer: every caller reads it as 'decidiq could not say', never as 'nobody holds anything' (mandate-matrix-asks-decidiq 1.1)."
+    },
+    {
+      "file": "lib/Service/Mandate/DecidiqMandates.php",
+      "method": "usesOf",
+      "occurrence": 1,
+      "class": "degradation",
+      "reason": "`usesOf()` answers `return null` when decidiq's AuthorityUseLog throws; the catch logs at warning naming the question. Null is the fail-closed 'the use log could not be read', distinct from an empty list (mandate-matrix-asks-decidiq 1.1)."
     }
   ]
 }
