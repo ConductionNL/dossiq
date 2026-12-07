@@ -861,6 +861,21 @@
 				"
 				valuesPath="config"
 				:fields="reviewReportFields" />
+
+			<!-- Board DqAdminAdvanced, last card: 'Rolset van de gemeente'. -->
+			<CnSettingsSection
+				id="section-role-set"
+				:name="t('dossiq', 'The municipal role set')"
+				:description="
+					t(
+						'dossiq',
+						'A shipped set of role types: handler, coordinator, team lead, intake, archive and reader. Dormant until an administrator takes it into use; one act, recorded with who and when.',
+					)
+				">
+				<WhenNearView>
+					<MunicipalRoleSetCard />
+				</WhenNearView>
+			</CnSettingsSection>
 		</template>
 	</CnAdminSettingsShell>
 </template>
@@ -887,6 +902,7 @@ import Plus from 'vue-material-design-icons/Plus.vue'
 import SubstitutionAdmin from '../admin/SubstitutionAdmin.vue'
 import AdviceSettingsFacts from './components/AdviceSettingsFacts.vue'
 import DependencyAppsList from './components/DependencyAppsList.vue'
+import MunicipalRoleSetCard from './components/MunicipalRoleSetCard.vue'
 import PackageAdminTab from './components/PackageAdminTab.vue'
 import PackageWorkflowsBand from './components/PackageWorkflowsBand.vue'
 import SearchIndexFacts from './components/SearchIndexFacts.vue'
@@ -971,6 +987,7 @@ export default {
 		SubstitutionAdmin,
 		AdviceSettingsFacts,
 		DependencyAppsList,
+		MunicipalRoleSetCard,
 		PackageAdminTab,
 		PackageWorkflowsBand,
 		SearchIndexFacts,

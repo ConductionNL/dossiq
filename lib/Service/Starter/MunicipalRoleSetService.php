@@ -28,6 +28,7 @@ use OCA\Dossiq\Kernel\Contracts\MunicipalRoleSetServiceInterface;
 use OCA\Dossiq\Service\Support\LanguageMapText;
 use OCA\Dossiq\Service\Support\TranslatedText;
 use OCP\IUser;
+use OCP\IUserManager;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use Override;
@@ -116,6 +117,7 @@ class MunicipalRoleSetService implements MunicipalRoleSetServiceInterface {
 	 * @param LoggerInterface             $logger  Logger.
 	 * @param LanguageMapText             $text    Reads a role type name Dutch first, the key it is seeded by.
 	 * @param TranslatedText              $reader  Reads a role type name or description in the reader's language.
+	 * @param IUserManager|null           $users   Names who adopted the set; without it the card shows the user id.
 	 */
 	public function __construct(
 		private readonly ShippedRoleSources $shippedRoles,
@@ -123,6 +125,7 @@ class MunicipalRoleSetService implements MunicipalRoleSetServiceInterface {
 		private readonly LoggerInterface $logger,
 		private readonly LanguageMapText $text = new LanguageMapText(),
 		private readonly TranslatedText $reader = new TranslatedText(),
+		private readonly ?IUserManager $users = null,
 	) {
 	}//end __construct()
 
@@ -232,6 +235,7 @@ class MunicipalRoleSetService implements MunicipalRoleSetServiceInterface {
 		}
 
 		$adoption = $this->openAdoption();
+		$grants = $this->grantsPerRole(roles: $roles);
 
 		return [
 			'set' => ShippedSets::MUNICIPAL_ROLES,
@@ -239,18 +243,98 @@ class MunicipalRoleSetService implements MunicipalRoleSetServiceInterface {
 			'adopted' => ($adoption !== null),
 			'adoptedBy' => (string)(($adoption['adoptedBy'] ?? '')),
 			'adoptedAt' => (string)(($adoption['adoptedAt'] ?? '')),
-			'rolesInUse' => $this->rolesHoldingGrants(roles: $roles),
+			'adoptedByName' => $this->displayNameOf(uid: (string)(($adoption['adoptedBy'] ?? ''))),
+			'rolesInUse' => $this->namesInUse(roles: $roles, grants: $grants),
 			'roles' => array_map(
-				fn (array $role): array => [
+				fn (array $role, ?int $count): array => [
 					'id' => $this->shippedRoles->store->idOf(row: $role),
 					'name' => $this->reader->forReader(value: ($role['name'] ?? '')),
 					'description' => $this->reader->forReader(value: ($role['description'] ?? '')),
 					'dormant' => (($role['dormant'] ?? false) === true),
+					'grants' => $count,
 				],
-				$roles
+				$roles,
+				$grants
 			),
 		];
 	}//end offer()
+
+	/**
+	 * The display name of the administrator who adopted the set.
+	 *
+	 * The card reads 'In gebruik genomen door Anouk Bakker' (board
+	 * DqAdminAdvanced), not a user id; an unknown or removed user falls back
+	 * to the id so the record still says who it was.
+	 *
+	 * @param string $uid The user id on the adoption record.
+	 *
+	 * @return string The display name, the id when there is none, '' when no id.
+	 *
+	 * @spec openspec/changes/starter-content-and-templates/specs/case-type-seed-data/spec.md
+	 */
+	private function displayNameOf(string $uid): string {
+		if ($uid === '' || $this->users === null) {
+			return $uid;
+		}
+
+		$name = (string)($this->users->getDisplayName($uid) ?? '');
+
+		return ($name === '') ? $uid : $name;
+	}//end displayNameOf()
+
+	/**
+	 * How many grants each shipped role holds, in the order the roles came.
+	 *
+	 * The admin card counts them per role (board DqAdminAdvanced, 'Rolset van
+	 * de gemeente', column Toekenningen). Null for a role means "could not
+	 * look", which the card shows as unknown and the offer counts as in use.
+	 *
+	 * @param array<int, array<string, mixed>> $roles The shipped role types.
+	 *
+	 * @return array<int, int|null> The grant count per role, null when unreadable.
+	 *
+	 * @spec openspec/changes/starter-content-and-templates/specs/case-type-seed-data/spec.md
+	 */
+	private function grantsPerRole(array $roles): array {
+		$counts = [];
+		foreach (array_values($roles) as $role) {
+			$roleTypeId = $this->shippedRoles->store->idOf(row: $role);
+			if ($roleTypeId === '') {
+				$counts[] = 0;
+				continue;
+			}
+
+			$grants = $this->shippedRoles->store->rows(
+				configKey: self::ROLES,
+				filters: ['roleType' => $roleTypeId],
+			);
+			$counts[] = ($grants === null) ? null : count($grants);
+		}
+
+		return $counts;
+	}//end grantsPerRole()
+
+	/**
+	 * The names of the roles that hold a grant, or whose grants could not be read.
+	 *
+	 * @param array<int, array<string, mixed>> $roles  The shipped role types.
+	 * @param array<int, int|null>             $grants The grant count per role.
+	 *
+	 * @return array<int, string> The role names, in the order they were shipped.
+	 *
+	 * @spec openspec/changes/starter-content-and-templates/specs/case-type-seed-data/spec.md
+	 */
+	private function namesInUse(array $roles, array $grants): array {
+		$inUse = [];
+		foreach (array_values($roles) as $index => $role) {
+			$count = ($grants[$index] ?? null);
+			if ($count === null || $count > 0) {
+				$inUse[] = $this->reader->forReader(value: ($role['name'] ?? ''));
+			}
+		}
+
+		return $inUse;
+	}//end namesInUse()
 
 	/**
 	 * Take the set into use.
