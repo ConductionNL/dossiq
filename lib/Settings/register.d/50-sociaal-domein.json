@@ -1488,7 +1488,7 @@
                         "type": "string",
                         "readOnly": true,
                         "x-openregister-generated": {"sequence": "avgIncident", "format": "DL-{year}-{seq:3}", "resetOn": "year"},
-                        "description": "The breach number, e.g. DL-2026-007. Issued by OpenRegister from the breach register's own counter under a lock (x-openregister-generated), so two breaches recorded at once never share a number. The counter is not the case counter: a number quoted to the AP says nothing about how many cases were filed. Board DqAdminAdvanced 'Privacy: datalekken', column Nummer."
+                        "description": "The breach number, for example DL-2026-007. OpenRegister issues it from the register's own counter, so two breaches never share a number."
                     },
                     "incidentDate": {
                         "title": "Incident Date",
@@ -1510,7 +1510,7 @@
                         "title": "People affected",
                         "type": "integer",
                         "minimum": 0,
-                        "description": "How many people the breach concerns, as far as known (board column Betrokkenen). gegevensImpact keeps the account of scope and encryption in words."
+                        "description": "How many people the breach concerns, as far as known."
                     },
                     "reportAp": {
                         "title": "AP Notification Required",
@@ -1545,7 +1545,7 @@
                             "closed-no-notification": "Closed, no notification needed",
                             "reported-to-ap": "Reported to the AP"
                         },
-                        "description": "Where the breach stands: being assessed, closed without a notification to the Autoriteit Persoonsgegevens, or reported to it (board column Status)."
+                        "description": "Where the breach stands: being assessed, closed without a notification to the Autoriteit Persoonsgegevens, or reported to it."
                     }
                 }
             }
