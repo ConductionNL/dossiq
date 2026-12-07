@@ -42,6 +42,7 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Listener\Support\ReadsEventObjects
  *
  * @spec openspec/specs/bezwaar-hearing/spec.md
+ * @uses \OCA\Dossiq\Listener\Support\SerialisedObject
  */
 class ActsOnStatusEntryTest extends TestCase {
 

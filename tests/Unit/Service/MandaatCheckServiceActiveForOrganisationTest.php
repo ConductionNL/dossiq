@@ -35,6 +35,7 @@ use RuntimeException;
  * @covers \OCA\Dossiq\Service\MandaatCheckService
  * @uses \OCA\Dossiq\Service\Mandate\MandateConditions
  * @uses \OCA\Dossiq\Service\Mandate\MandateRows
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class MandaatCheckServiceActiveForOrganisationTest extends TestCase {
 	/**

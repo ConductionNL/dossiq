@@ -40,6 +40,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleResults
  * @uses   \OCA\Dossiq\Service\FieldValidator
  * @uses \OCA\Dossiq\Service\Zgw\SchemaFilter
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwReferenceResolver
  */
 class ZgwZtcRulesServiceTest extends TestCase {
 	private ZgwZtcRulesService $svc;

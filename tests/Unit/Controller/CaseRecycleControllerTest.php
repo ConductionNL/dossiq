@@ -55,6 +55,7 @@ use RuntimeException;
  * @covers \OCA\Dossiq\Controller\CaseRecycleController
  * @covers \OCA\Dossiq\Controller\RetentionClocksController
  * @covers \OCA\Dossiq\Controller\Support\LiveCaseRetentionClocks
+ * @uses \OCA\Dossiq\Controller\Support\CaseAccessRefusal
  */
 class CaseRecycleControllerTest extends TestCase {
 

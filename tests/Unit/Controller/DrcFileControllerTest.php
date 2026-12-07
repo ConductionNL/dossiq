@@ -50,6 +50,17 @@ use OCA\Dossiq\Tests\Support\DrcControllers;
  * @uses   \OCA\Dossiq\Controller\DrcController
  * @uses   \OCA\Dossiq\Controller\ZgwController
  * @uses   \OCA\Dossiq\Controller\Support\DrcDocumentActs
+ * @uses \OCA\Dossiq\Controller\Support\DocumentReferenceRules
+ * @uses \OCA\Dossiq\Controller\Support\DrcChunkedUpload
+ * @uses \OCA\Dossiq\Controller\Support\DrcDocumentCreate
+ * @uses \OCA\Dossiq\Controller\Support\DrcDocumentDownload
+ * @uses \OCA\Dossiq\Controller\Support\DrcDocumentLocks
+ * @uses \OCA\Dossiq\Controller\Support\DrcDocumentRemoval
+ * @uses \OCA\Dossiq\Controller\Support\DrcDocumentUpdate
+ * @uses \OCA\Dossiq\Controller\Support\DrcLockCheck
+ * @uses \OCA\Dossiq\Service\Zgw\DocumentReferences
+ * @uses \OCA\Dossiq\Middleware\Support\ApiPathAliases
+ * @uses \OCA\Dossiq\Middleware\Support\StandardProtocolPaths
  */
 class DrcFileControllerTest extends TestCase {
 

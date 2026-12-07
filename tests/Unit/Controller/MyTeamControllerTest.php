@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
  * The team endpoint behind the `@myTeam` filter token.
  *
  * @covers \OCA\Dossiq\Controller\MyTeamController
+ * @uses \OCA\Dossiq\Service\Team\TeamQueueGroupIds
  */
 class MyTeamControllerTest extends TestCase {
 

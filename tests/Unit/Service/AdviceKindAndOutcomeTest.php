@@ -54,6 +54,7 @@ interface AdviceKindObjectStoreStub {
 /**
  * @covers \OCA\Dossiq\Service\AdviceService
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
+ * @uses \OCA\Dossiq\Service\Advice\AdviceRequestFiling
  */
 class AdviceKindAndOutcomeTest extends TestCase {
 	use MakesCaseDateNormaliser;

@@ -36,6 +36,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Listener\ObjectionDecisionListener
  * @uses \OCA\Dossiq\Listener\Support\EventObjectPayload
  * @uses \OCA\Dossiq\Service\Support\SerialisedResult
+ * @uses \OCA\Dossiq\Support\OptionalService
  */
 class ObjectionLegalHoldListenerTest extends TestCase {
 

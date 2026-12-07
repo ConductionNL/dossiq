@@ -46,6 +46,8 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\Dossiq\Service\Zgw\BrcDecisionDeletion
  * @uses   \OCA\Dossiq\Support\NormalisesObjectRows
+ * @uses \OCA\Dossiq\Service\ZgwWriteCheck
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwSearchScopes
  */
 final class BrcDecisionDeletionTest extends TestCase {
 

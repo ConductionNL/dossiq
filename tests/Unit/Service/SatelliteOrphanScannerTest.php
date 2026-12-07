@@ -31,6 +31,7 @@ use RuntimeException;
 /**
  * @covers \OCA\Dossiq\Service\SatelliteOrphanScanner
  * @uses \OCA\Dossiq\Service\OrganisationLookup
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class SatelliteOrphanScannerTest extends TestCase {
 	/**

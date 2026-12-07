@@ -57,6 +57,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Dossiq\Service\Session\SessionRules
  * @uses   \OCA\Dossiq\Service\CaseDateNormaliser
  * @uses \OCA\Dossiq\Service\Support\CaseRegisterReads
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class SessionServiceTest extends TestCase {
 

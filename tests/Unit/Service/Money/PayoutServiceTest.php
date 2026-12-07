@@ -47,6 +47,7 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
  * @uses \OCA\Dossiq\Service\Money\MoneyStore
  * @uses \OCA\Dossiq\Service\Money\PayoutCallback
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class PayoutServiceTest extends TestCase {
 	use MakesCaseDateNormaliser;

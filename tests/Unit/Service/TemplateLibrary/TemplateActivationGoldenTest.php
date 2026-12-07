@@ -36,6 +36,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\Dossiq\Service\TemplateLibrary\TemplateMetadata
  * @covers \OCA\Dossiq\Service\TemplateLibrary\TemplateActivation
  * @covers \OCA\Dossiq\Service\TemplateLibrary\TemplateRows
+ * @uses \OCA\Dossiq\Service\Support\LanguageMapText
+ * @uses \OCA\Dossiq\Service\Support\TranslatedText
+ * @uses \OCA\Dossiq\Service\Transitions\TransitionLabel
  */
 class TemplateActivationGoldenTest extends TestCase {
 	use MatchesGoldenFiles;

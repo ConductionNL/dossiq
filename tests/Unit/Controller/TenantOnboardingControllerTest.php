@@ -45,6 +45,8 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser
  * @uses \OCA\Dossiq\Service\Tenant\OnboardingStepGuide
  * @uses \OCA\Dossiq\Service\OrganisationLookup
+ * @uses \OCA\Dossiq\Service\Onboarding\LegacyStepRows
+ * @uses \OCA\Dossiq\Service\Onboarding\OnboardingRegisterReads
  */
 class TenantOnboardingControllerTest extends TestCase {
 	use MakesTenantAnchors;

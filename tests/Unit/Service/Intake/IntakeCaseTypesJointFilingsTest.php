@@ -24,6 +24,7 @@ use RuntimeException;
  * @covers \OCA\Dossiq\Service\Intake\IntakeCaseTypes
  * @uses \OCA\Dossiq\Service\Intake\JointFilingDeclarations
  * @uses \OCA\Dossiq\Service\Support\ReferenceId
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class IntakeCaseTypesJointFilingsTest extends TestCase {
 

@@ -41,6 +41,7 @@ use RuntimeException;
  *
  * @covers \OCA\Dossiq\Service\CaseReassignmentService
  * @uses \OCA\Dossiq\Service\CaseloadReleaseRun
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class CaseReassignmentReleaseGoldenTest extends TestCase {
 

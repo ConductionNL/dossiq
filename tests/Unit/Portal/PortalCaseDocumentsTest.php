@@ -50,6 +50,15 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * @uses \OCA\Dossiq\Service\Support\UnscopedObjectReader
  * @uses \OCA\Dossiq\Service\CaseDocuments\AccessExceptionValue
  * @uses \OCA\Dossiq\Portal\PortalCaseReads
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
+ * @uses \OCA\Dossiq\Portal\CitizenCaseCollection
+ * @uses \OCA\Dossiq\Portal\OverviewWords
+ * @uses \OCA\Dossiq\Portal\PortalCaseReaders
+ * @uses \OCA\Dossiq\Portal\PortalStarts
+ * @uses \OCA\Dossiq\Portal\PortalThemes
+ * @uses \OCA\Dossiq\Portal\ResidentDocumentsPage
+ * @uses \OCA\Dossiq\Portal\ResidentPortal
+ * @uses \OCA\Dossiq\Portal\SharedCaseCollection
  */
 class PortalCaseDocumentsTest extends TestCase {
 	private const CASE_ID = '11111111-1111-4111-8111-111111111111';

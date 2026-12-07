@@ -29,6 +29,7 @@ use stdClass;
 
 /**
  * @covers \OCA\Dossiq\Service\Session\StoredSession
+ * @uses \OCA\Dossiq\Service\Session\SessionDefinition
  */
 class StoredSessionTest extends TestCase {
 

@@ -35,6 +35,7 @@ use PHPUnit\Framework\TestCase;
  * Tests for SupportNoteInitialStateListener.
  *
  * @covers \OCA\Dossiq\Listener\SupportNoteInitialStateListener
+ * @uses \OCA\Dossiq\Listener\Support\OwnPageRender
  */
 final class SupportNoteInitialStateListenerTest extends TestCase {
 

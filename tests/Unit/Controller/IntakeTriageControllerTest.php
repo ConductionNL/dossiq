@@ -95,6 +95,9 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Controller\Support\IntakeRoutingDeclarations
  * @uses \OCA\Dossiq\Controller\Support\TriageItemActs
  * @uses \OCA\Dossiq\Controller\Support\TriageQueueView
+ * @uses \OCA\Dossiq\Service\CaseDocuments\DeclaredClassificationLevels
+ * @uses \OCA\Dossiq\Service\Intake\MessagePreview
+ * @uses \OCA\Dossiq\Service\Support\SessionUid
  */
 final class IntakeTriageControllerTest extends TestCase {
 

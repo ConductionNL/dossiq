@@ -22,6 +22,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\Dossiq\Service\Zgw\ZgwErrorAnswers
+ * @uses \OCA\Dossiq\Service\Zgw\StoreFailureAnswer
  */
 class ZgwErrorAnswersTest extends TestCase {
 

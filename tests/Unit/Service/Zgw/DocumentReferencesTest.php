@@ -92,6 +92,13 @@ final class SearchTableObjectService {
 
 /**
  * @covers \OCA\Dossiq\Service\Zgw\DocumentReferences
+ * @uses \OCA\Dossiq\Controller\EioRelationLookup
+ * @uses \OCA\Dossiq\Service\Zgw\MappedObjectCalls
+ * @uses \OCA\Dossiq\Service\Zgw\RelationSearch
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwSearchScope
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwSearchScopes
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleResults
+ * @uses \OCA\Dossiq\Service\Zgw\ZtcHelperFactory
  */
 final class DocumentReferencesTest extends TestCase {
 	private const DOC = '11111111-2222-3333-4444-555555555555';

@@ -24,6 +24,8 @@ use RuntimeException;
  * @covers \OCA\Dossiq\Disclosure\DisclosureRequesterProperties
  *
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
+ * @uses \OCA\Dossiq\Service\Intake\CaseTypeProperties
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class DisclosureRequesterPropertiesTest extends TestCase {
 

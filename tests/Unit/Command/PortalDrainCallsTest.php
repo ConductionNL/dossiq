@@ -39,6 +39,7 @@ use RuntimeException;
  *
  * @covers \OCA\Dossiq\Command\PortalDrainCalls
  * @uses   \OCA\Dossiq\Command\PortalDrainSetup
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 final class PortalDrainCallsTest extends TestCase {
 

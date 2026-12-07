@@ -53,6 +53,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\ServiceAccount\ServiceAccount
  * @uses \OCA\Dossiq\BackgroundJob\OpenRegisterObjects
  * @uses \OCA\Dossiq\Service\Support\CastArray
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class SentimentAnalysisJobServiceAccountTest extends TestCase {
 	use MakesBackgroundServiceAccount;

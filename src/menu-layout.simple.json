@@ -6464,8 +6464,7 @@
 							},
 							"channelIcons": { "phone": "Phone", "email": "EmailOutline", "webformulier": "Earth", "chat": "MessageTextOutline", "social_media": "ShareVariant", "balie": "OfficeBuildingOutline", "brief": "EmailOpenOutline" },
 							"senderField": "callerIdentification",
-							"usAuthorField": "kccEmployeeId",
-							"usAuthorFormat": "user",
+							"usAuthorField": "authorName",
 							"themAuthorField": "@object.initiatorDisplayName",
 							"timestampField": "startTime",
 							"bodyField": ["message", "summary"],
@@ -12399,6 +12398,18 @@
 										"stakeholder": "Stakeholder",
 										"contact": "Contact",
 										"gemachtigde": "Authorised representative"
+									}
+								},
+								{
+									"key": "inUse",
+									"label": "In use",
+									"_note": "Board DqCaseTypeStatuses 'In gebruik': how many case roles name this role type, one batch per page (nextcloud-vue object-list-row-counts).",
+									"countFrom": {
+										"register": "dossiq",
+										"schema": "role",
+										"filter": {
+											"roleType": "@row.id"
+										}
 									}
 								}
 							],

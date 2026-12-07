@@ -35,6 +35,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Service\Support\RowList
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+ * @uses \OCA\Dossiq\Service\Support\SessionUid
  */
 class DsoCaseStepsTest extends TestCase {
 

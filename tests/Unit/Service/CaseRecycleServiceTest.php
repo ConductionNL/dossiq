@@ -50,6 +50,7 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Service\Recycle\LiveCaseReader
  * @uses \OCA\Dossiq\Service\Term\DayCount
  * @uses \OCA\Dossiq\Service\Support\ObjectAuditEvents
+ * @uses \OCA\Dossiq\Service\Recycle\CaseStoreLocation
  */
 class CaseRecycleServiceTest extends TestCase {
 

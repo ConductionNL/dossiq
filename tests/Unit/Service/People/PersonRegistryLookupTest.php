@@ -27,6 +27,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Dossiq\Service\People\PersonRegistryLookup
  * @covers \OCA\Dossiq\Service\People\PersonNumberLookup
  * @uses \OCA\Dossiq\Service\Support\TrustedRevealRead
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class PersonRegistryLookupTest extends TestCase {
 

@@ -68,6 +68,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Reporting\AnnualPayoutStatement
  * @uses \OCA\Dossiq\Service\Term\TermLookups
  * @uses \OCA\Dossiq\Service\Support\ReferenceId
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class DeadlineReportingControllerContractTest extends TestCase {
 

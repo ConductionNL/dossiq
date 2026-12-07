@@ -21,6 +21,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\Dossiq\Service\People\CompanyNumberLookup
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class CompanyNumberLookupTest extends TestCase {
 

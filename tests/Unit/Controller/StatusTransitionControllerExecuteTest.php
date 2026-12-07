@@ -50,6 +50,7 @@ use RuntimeException;
  * @covers \OCA\Dossiq\Controller\StatusTransitionController
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Service\Transitions\GuardFailedException
+ * @uses \OCA\Dossiq\Service\Transitions\CaseStatusMoves
  */
 class StatusTransitionControllerExecuteTest extends TestCase {
 

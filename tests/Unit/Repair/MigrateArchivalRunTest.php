@@ -37,6 +37,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses   \OCA\Dossiq\Repair\ProofOfTransferExport
  * @uses   \OCA\Dossiq\Repair\Support\RunsUnderSystemIdentity
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
+ * @uses \OCA\Dossiq\Repair\ProofDocumentTarget
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class MigrateArchivalRunTest extends TestCase {
 

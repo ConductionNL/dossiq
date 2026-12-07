@@ -32,6 +32,7 @@ use Psr\Log\AbstractLogger;
  * @covers \OCA\Dossiq\Service\CaseDefinition\ExistingRowMatcher
  * @uses \OCA\Dossiq\Service\CaseDefinition\PackageSeedRules
  * @uses \OCA\Dossiq\Service\CaseDefinition\RowMatchRun
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class ExistingRowMatcherTest extends TestCase {
 

@@ -38,6 +38,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
  * @uses \OCA\Dossiq\Service\Support\LanguageMapText
  * @uses \OCA\Dossiq\Service\Term\DayCount
+ * @uses \OCA\Dossiq\Service\Doorlooptijd\CaseEnrichmentBasis
  */
 class CaseEnricherTest extends TestCase {
 	use MakesCaseDateNormaliser;

@@ -41,6 +41,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * a registry URL is set.
  */
 #[CoversClass(ConfiguredRegistryService::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class ConfiguredRegistryServiceEdgesTest extends TestCase {
 
 	/**

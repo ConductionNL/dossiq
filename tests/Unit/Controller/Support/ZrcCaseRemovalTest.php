@@ -39,6 +39,7 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
  * @covers \OCA\Dossiq\Controller\Support\ZrcCaseRemoval
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+ * @uses \OCA\Dossiq\Service\Zgw\MappedObjectCalls
  */
 final class ZrcCaseRemovalTest extends TestCase {
 

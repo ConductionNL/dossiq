@@ -85,6 +85,19 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Dossiq\Service\Intake\CaseOpeningDefaults
  * @uses   \OCA\Dossiq\Service\Support\ReadableDay
  * @uses \OCA\Dossiq\Service\CaseDocuments\AccessExceptionValue
+ * @uses \OCA\Dossiq\Disclosure\IntakeRegister
+ * @uses \OCA\Dossiq\Review\CaseDocumentScope
+ * @uses \OCA\Dossiq\Service\Assessment\AssessmentBatchWriter
+ * @uses \OCA\Dossiq\Service\Assessment\AssessmentRecords
+ * @uses \OCA\Dossiq\Service\Intake\CaseTypeProperties
+ * @uses \OCA\Dossiq\Service\Intake\CollectionLink
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
+ * @uses \OCA\Dossiq\Disclosure\DisclosurePublicationSummary
+ * @uses \OCA\Dossiq\Service\AssembledDecision
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionRaiser
+ * @uses \OCA\Dossiq\Service\DecisionDocument\LocalDecisionRecord
+ * @uses \OCA\Dossiq\Service\DisclosureDecisionSubject
+ * @uses \OCA\Dossiq\Service\Publication\DisclosableDocumentCheck
  */
 class WooWritesMatchTheRealSchemasTest extends TestCase {
 

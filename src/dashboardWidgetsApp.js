@@ -68,9 +68,15 @@ registerNcDashboardWidgets([
 	{
 		id: 'procest_stalled_cases_widget',
 		config: {
-			source: { register: 'dossiq', schema: 'case', params: { ...OPEN, '@self': { lastUserActivity: { lt: '@today-7d', orNull: true } }, _order: { '@self.lastUserActivity': 'asc' } } },
+			// Idle by `lastActivityAt`, the moment someone last worked on the case, as
+			// the in-app Stalled cases card reads it (menu-layout.simple.json), with
+			// the register's virtual `daysSinceActivity` as the count. Not
+			// `@self.lastUserActivity`: OpenRegister leaves it empty on every case an
+			// import or an example set wrote, so the widget listed any such case with
+			// a dash for its idle time (board DqNextcloudDashboard draws "31 dagen stil").
+			source: { register: 'dossiq', schema: 'case', params: { ...OPEN, lastActivityAt: { lt: '@today-7d' }, _extend: ['calculations'], _order: { lastActivityAt: 'asc' } } },
 			limit: 5,
-			subtitle: '{@self.lastUserActivity|days} days inactive',
+			subtitle: '{daysSinceActivity} days idle',
 			href: CASE_HREF,
 			viewAll: CASES,
 			emptyText: 'All cases active',

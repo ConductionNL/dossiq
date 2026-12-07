@@ -83,6 +83,13 @@ interface WOODecisionObjectServiceStub {
  * @uses \OCA\Dossiq\Service\DecisionDocument\CaseDecisionLink
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Exception\RefusedException
+ * @uses \OCA\Dossiq\Disclosure\DisclosurePublicationSummary
+ * @uses \OCA\Dossiq\Service\AssembledDecision
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionRaiser
+ * @uses \OCA\Dossiq\Service\DecisionDocument\LocalDecisionRecord
+ * @uses \OCA\Dossiq\Service\DisclosureDecisionSubject
+ * @uses \OCA\Dossiq\Service\DossierCompiler
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class DisclosureDecisionServiceTest extends TestCase {
 

@@ -180,6 +180,22 @@ class ZrcCoverageStore {
  * @uses \OCA\Dossiq\Service\Zgw\ZgwSearchScope
  * @uses \OCA\Dossiq\Service\Zgw\ZgwSearchScopes
  * @uses \OCA\Dossiq\Support\NormalisesObjectRows
+ * @uses \OCA\Dossiq\Controller\Support\ZrcCaseParts
+ * @uses \OCA\Dossiq\Controller\Support\ZrcClosedCaseState
+ * @uses \OCA\Dossiq\Controller\Support\ZrcCreateChecks
+ * @uses \OCA\Dossiq\Controller\Support\ZrcPermissionDenied
+ * @uses \OCA\Dossiq\Controller\Support\ZrcWriteParts
+ * @uses \OCA\Dossiq\Service\ZgwWriteCheck
+ * @uses \OCA\Dossiq\Service\Zgw\MappedObjectCalls
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwFieldMapping
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwInboundMapping
+ * @uses \OCA\Dossiq\Controller\Support\ZrcCreate
+ * @uses \OCA\Dossiq\Controller\Support\ZrcCreateEffects
+ * @uses \OCA\Dossiq\Controller\Support\ZrcCreateStore
+ * @uses \OCA\Dossiq\Controller\Support\ZrcRelatedCases
+ * @uses \OCA\Dossiq\Controller\Support\ZrcUpdate
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwParentStateResolver
+ * @uses \OCA\Dossiq\Controller\Support\ZrcJoinAnswer
  */
 class ZrcControllerCoverageTest extends TestCase {
 

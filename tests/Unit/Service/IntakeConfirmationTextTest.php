@@ -56,6 +56,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @spec openspec/specs/burger-notifications/spec.md
  * @uses   \OCA\Dossiq\Service\Support\ReadableDay
+ * @uses \OCA\Dossiq\Service\Term\NoticeTemplates
  */
 class IntakeConfirmationTextTest extends TestCase {
 

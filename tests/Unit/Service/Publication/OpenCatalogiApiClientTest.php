@@ -316,6 +316,7 @@ class OpenCatalogiApiClientFileServiceDouble {
  * @uses   \OCA\Dossiq\AppInfo\Application
  * @uses   \OCA\Dossiq\Service\SettingsService
  * @uses   \OCA\Dossiq\Service\Publication\PublicationTarget
+ * @uses \OCA\Dossiq\Service\Publication\FileAttachment
  */
 class OpenCatalogiApiClientTest extends TestCase {
 

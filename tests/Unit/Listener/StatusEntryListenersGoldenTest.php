@@ -43,6 +43,7 @@ use RuntimeException;
  * @covers \OCA\Dossiq\Listener\Support\ActsOnStatusEntry
  *
  * @spec openspec/specs/bezwaar-hearing/spec.md
+ * @uses \OCA\Dossiq\Listener\Support\SerialisedObject
  */
 class StatusEntryListenersGoldenTest extends TestCase {
 	use MatchesGoldenFiles;

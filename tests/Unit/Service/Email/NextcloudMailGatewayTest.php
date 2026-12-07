@@ -51,6 +51,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\Email\MailMessageCalls
  * @uses \OCA\Dossiq\Service\Email\MailSenderChecks
  * @uses \OCA\Dossiq\Service\Email\MailOutboxDelivery
+ * @uses \OCA\Dossiq\Service\Email\MailDraftHandoff
  */
 class NextcloudMailGatewayTest extends TestCase {
 

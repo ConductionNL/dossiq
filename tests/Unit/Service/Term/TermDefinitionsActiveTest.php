@@ -35,6 +35,7 @@ use RuntimeException;
  * @covers \OCA\Dossiq\Service\Term\TermDefinitions
  * @covers \OCA\Dossiq\Service\Term\TermDefinitionReadings
  * @uses   \OCA\Dossiq\Service\SettingsService
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class TermDefinitionsActiveTest extends TestCase {
 

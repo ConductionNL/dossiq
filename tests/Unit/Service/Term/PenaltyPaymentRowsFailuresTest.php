@@ -34,6 +34,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  *
  * @covers \OCA\Dossiq\Service\Term\PenaltyPaymentRows
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
+ * @uses \OCA\Dossiq\Service\Support\LanguageMapText
  */
 class PenaltyPaymentRowsFailuresTest extends TestCase {
 

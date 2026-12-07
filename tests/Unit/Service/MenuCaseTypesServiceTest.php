@@ -120,6 +120,7 @@ class FakeMenuCaseTypeObjectService {
  * @uses \OCA\Dossiq\Service\CaseType\SupersededCaseTypes
  * @uses \OCA\Dossiq\Service\Support\LanguageMapText
  * @uses \OCA\Dossiq\Service\Support\TranslatedText
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class MenuCaseTypesServiceTest extends TestCase {
 

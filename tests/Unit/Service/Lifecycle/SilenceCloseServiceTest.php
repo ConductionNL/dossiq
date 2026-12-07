@@ -37,6 +37,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Dossiq\Service\Lifecycle\CaseJournal
  * @uses   \OCA\Dossiq\Service\Support\RowList
  * @uses   \OCA\Dossiq\Service\Term\DayCount
+ * @uses \OCA\Dossiq\Service\Support\SessionUid
  */
 class SilenceCloseServiceTest extends TestCase {
 

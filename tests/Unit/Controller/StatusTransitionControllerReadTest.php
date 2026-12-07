@@ -43,6 +43,7 @@ use RuntimeException;
  * Both reads need a session and read access on the case; an engine failure is a logged 500.
  *
  * @covers \OCA\Dossiq\Controller\StatusTransitionController
+ * @uses \OCA\Dossiq\Service\Transitions\CaseStatusMoves
  */
 class StatusTransitionControllerReadTest extends TestCase {
 

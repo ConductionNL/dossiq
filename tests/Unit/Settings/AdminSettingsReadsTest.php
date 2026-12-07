@@ -38,6 +38,8 @@ use RuntimeException;
  * @covers \OCA\Dossiq\Settings\AdminSettingsReads
  *
  * @spec openspec/changes/archive/2026-12-04-admin-settings-tabs/tasks.md
+ * @uses \OCA\Dossiq\Middleware\Support\ApiPathAliases
+ * @uses \OCA\Dossiq\Middleware\Support\StandardProtocolPaths
  */
 class AdminSettingsReadsTest extends TestCase {
 

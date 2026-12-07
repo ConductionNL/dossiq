@@ -45,6 +45,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
  * @covers \OCA\Dossiq\Service\CasePlanDrain\CasePlanMigrationService
  * @uses   \OCA\Dossiq\Service\CasePlanDrain\CasePlanBlob
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
+ * @uses \OCA\Dossiq\Service\CasePlanDrain\CaseWithBlob
+ * @uses \OCA\Dossiq\Service\CasePlanDrain\DrainScope
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 final class CasePlanMigrationServiceTest extends TestCase {
 

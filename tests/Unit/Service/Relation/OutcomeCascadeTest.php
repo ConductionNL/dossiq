@@ -37,6 +37,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\Dossiq\Service\Relation\OutcomeCascade
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class OutcomeCascadeTest extends TestCase {
 

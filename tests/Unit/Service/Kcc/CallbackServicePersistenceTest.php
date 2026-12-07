@@ -39,6 +39,8 @@ use RuntimeException;
  * @covers \OCA\Dossiq\Service\Kcc\CallbackService
  * @uses   \OCA\Dossiq\Service\Support\SerialisedResult
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
+ * @uses \OCA\Dossiq\Service\Kcc\CallbackStore
+ * @uses \OCA\Dossiq\Service\Kcc\KccCaller
  */
 class CallbackServicePersistenceTest extends TestCase {
 

@@ -33,6 +33,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\Dossiq\Service\CaseDocuments\GeneratedDocumentFiler
+ * @uses \OCA\Dossiq\Service\Support\OwnedFileFinder
  */
 class GeneratedDocumentFilerTest extends TestCase {
 

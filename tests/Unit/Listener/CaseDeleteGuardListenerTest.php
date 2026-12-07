@@ -41,6 +41,7 @@ use Psr\Log\LoggerInterface;
  *
  * @uses \OCA\Dossiq\Exception\CaseHeldException
  * @uses \OCA\Dossiq\Exception\HeldCaseErrors
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class CaseDeleteGuardListenerTest extends TestCase {
 

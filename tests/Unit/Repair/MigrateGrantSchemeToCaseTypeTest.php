@@ -40,6 +40,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * @covers \OCA\Dossiq\Repair\MigrateGrantSchemeToCaseType
  * @uses   \OCA\Dossiq\Repair\Support\PropertyDefinitionRecord
+ * @uses \OCA\Dossiq\Repair\MigratedScheme
  */
 class MigrateGrantSchemeToCaseTypeTest extends TestCase {
 	/**

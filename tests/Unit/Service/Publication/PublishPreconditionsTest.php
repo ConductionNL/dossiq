@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Dossiq\Service\Publication\PublishPreconditions
  *
  * @uses \OCA\Dossiq\Service\Publication\DisclosableDocumentCheck
+ * @uses \OCA\Dossiq\Service\CaseDocuments\AccessExceptionValue
  */
 class PublishPreconditionsTest extends TestCase {
 

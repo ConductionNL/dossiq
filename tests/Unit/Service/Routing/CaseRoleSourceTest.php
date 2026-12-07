@@ -37,6 +37,7 @@ use RuntimeException;
  * Unit tests for CaseRoleSource.
  *
  * @covers \OCA\Dossiq\Service\Routing\CaseRoleSource
+ * @uses \OCA\Dossiq\Exception\RefusedException
  */
 final class CaseRoleSourceTest extends TestCase {
 

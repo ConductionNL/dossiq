@@ -176,6 +176,7 @@
         "{profile}: {objects}, {frequency}",
         "%n object",
         "CSV",
-        "Excel"
+        "Excel",
+        "%n week"
     ]
 }

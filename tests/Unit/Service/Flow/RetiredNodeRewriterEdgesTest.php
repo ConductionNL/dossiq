@@ -39,6 +39,7 @@ use Psr\Container\ContainerInterface;
  * @uses \OCA\Dossiq\Service\Flow\RetiredTemplateSyntax
  * @uses \OCA\Dossiq\Service\Flow\RetiredDocumentSteps
  * @uses \OCA\Dossiq\Service\Flow\RetiredWebhookSteps
+ * @uses \OCA\Dossiq\Service\Flow\RemovedStep
  */
 class RetiredNodeRewriterEdgesTest extends TestCase {
 

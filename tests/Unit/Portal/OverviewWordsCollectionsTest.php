@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Dossiq\Portal\OverviewWords
  *
  * @spec openspec/specs/portal-contribution/spec.md#requirement-the-applicant-reads-the-case-in-the-portals-language
+ * @uses \OCA\Dossiq\Portal\PortalConversation
  */
 class OverviewWordsCollectionsTest extends TestCase {
 	/**

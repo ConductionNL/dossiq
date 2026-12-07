@@ -65,6 +65,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * @uses   \OCA\Dossiq\Service\Support\ReadableDay
  * @uses   \OCA\Dossiq\Service\CaseNumberReader
  * @uses \OCA\Dossiq\Service\CaseType\CaseTypeHandling
+ * @uses \OCA\Dossiq\Service\Notification\EmailNoticeChannel
+ * @uses \OCA\Dossiq\Service\Term\NoticeTemplates
+ * @uses \OCA\Dossiq\Service\Term\TermStarts
  */
 class TermNotificationServiceTest extends TestCase {
 	use MakesRealTermNoticeSender;

@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
  * Tests for {@see InspectionTemplateMapper}.
  *
  * @covers \OCA\Dossiq\Service\Inspection\InspectionTemplateMapper
+ * @uses \OCA\Dossiq\Service\Inspection\TemplateIdentity
  */
 final class InspectionTemplateMapperTest extends TestCase {
 

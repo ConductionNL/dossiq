@@ -71,6 +71,7 @@ interface SamenwerkObjectServiceStub {
  * Unit tests for SamenwerkverzoekService.
  *
  * @covers \OCA\Dossiq\Service\SamenwerkverzoekService
+ * @uses \OCA\Dossiq\Service\Support\SavedObjectArray
  */
 class SamenwerkverzoekServiceTest extends TestCase {
 

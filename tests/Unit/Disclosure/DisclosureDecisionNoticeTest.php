@@ -40,6 +40,7 @@ use RuntimeException;
 /**
  * @covers \OCA\Dossiq\Disclosure\DisclosureDecisionNotice
  * @uses   \OCA\Dossiq\Portal\PortalContributionProvider
+ * @uses \OCA\Dossiq\Disclosure\PublishedDecision
  */
 class DisclosureDecisionNoticeTest extends TestCase {
 

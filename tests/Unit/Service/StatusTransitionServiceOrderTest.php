@@ -57,7 +57,10 @@ use OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff;
 /**
  * The order of the engine's checks and writes.
  *
- * @covers \OCA\Dossiq\Service\StatusTransitionService
+ * @covers \OCA\Dossiq\Service\Transitions\GuardedMove
+ * @covers \OCA\Dossiq\Service\Transitions\MoveOutcome
+ * @covers \OCA\Dossiq\Service\Transitions\FreeFormMove
+ * @covers \OCA\Dossiq\Service\Transitions\CaseStatusPanel
  * @uses \OCA\Dossiq\Service\Transitions\TransitionAsk
  * @uses \OCA\Dossiq\Service\Transitions\TransitionStep
  * @uses \OCA\Dossiq\Service\Transitions\CaseDeclarations
@@ -67,6 +70,16 @@ use OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff;
  * @uses \OCA\Dossiq\Service\Transitions\TransitionSpecReader
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+ * @uses \OCA\Dossiq\Lifecycle\CaseEdgeGuard
+ * @uses \OCA\Dossiq\Lifecycle\CaseMoveAftermath
+ * @uses \OCA\Dossiq\Lifecycle\CaseMoveNotes
+ * @uses \OCA\Dossiq\Lifecycle\CaseMoveStamp
+ * @uses \OCA\Dossiq\Lifecycle\EdgeJudgement
+ * @uses \OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff
+ * @uses \OCA\Dossiq\Service\Support\LanguageMapText
+ * @uses \OCA\Dossiq\Service\Support\TranslatedText
+ * @uses \OCA\Dossiq\Service\Transitions\ActingUser
+ * @uses \OCA\Dossiq\Service\Transitions\TransitionLabel
  */
 class StatusTransitionServiceOrderTest extends TestCase {
 
@@ -522,6 +535,24 @@ class StatusTransitionServiceOrderTest extends TestCase {
 
 		$this->assertSame(['version' => 7], $this->calls[0][1]['@self']);
 	}//end testTheVersionReadTravelsWithTheSave()
+
+	/**
+	 * The closing result type and the comment travel to OpenRegister as the edge's inputs, as the
+	 * named user; an empty comment and an absent result type are left out.
+	 *
+	 * @return void
+	 */
+	public function testTheCommentAndResultTypeTravelAsTheMovesInputs(): void {
+		$this->engine()->execute('case-1', 't1', 'Klaar.', 'jan', 'rt-1');
+		$this->assertSame(
+			['move', 'case-1', 't1', ['resultType' => 'rt-1', 'moveComment' => 'Klaar.'], 'jan'],
+			$this->fakeOpenRegister()->calls[0]
+		);
+
+		$this->fakeOpenRegister()->calls = [];
+		$this->engine()->execute('case-1', 't1', '', 'jan', '');
+		$this->assertSame(['move', 'case-1', 't1', [], 'jan'], $this->fakeOpenRegister()->calls[0]);
+	}//end testTheCommentAndResultTypeTravelAsTheMovesInputs()
 
 	/**
 	 * A move asked through the assistant is recorded whole, as the handler's, with its via.

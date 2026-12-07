@@ -38,6 +38,8 @@ use RuntimeException;
  *
  * @covers \OCA\Dossiq\Service\TenantMigrationService
  * @uses \OCA\Dossiq\Service\OrganisationLookup
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
+ * @uses \OCA\Dossiq\Service\TenantMigration\OrganisationFromLegacyTenant
  */
 class TenantMigrationServiceTest extends TestCase {
 	/**

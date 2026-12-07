@@ -46,6 +46,9 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\Dossiq\Service\ZgwService
  * @uses   \OCA\Dossiq\Service\Zgw\ApiCredentialResolver
+ * @uses \OCA\Dossiq\Service\Zgw\CredentialRefusal
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwCallerAuth
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwFieldMapping
  */
 class ZgwServiceAuthenticationTest extends TestCase {
 

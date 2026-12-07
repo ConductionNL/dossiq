@@ -39,6 +39,7 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\Dossiq\Service\CaseEmailService
  * @uses \OCA\Dossiq\Service\Email\SentCaseMail
+ * @uses \OCA\Dossiq\Service\Email\SentMailRecorder
  */
 class CaseEmailSentRecordGoldenTest extends TestCase {
 

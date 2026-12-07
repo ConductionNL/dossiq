@@ -33,6 +33,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Dossiq\Listener\Support\ReadsEventObjects
  *
  * @spec openspec/specs/bezwaar-hearing/spec.md
+ * @uses \OCA\Dossiq\Listener\Support\SerialisedObject
  */
 class ObjectUpdatePayloadTest extends TestCase {
 

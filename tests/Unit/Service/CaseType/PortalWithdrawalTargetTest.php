@@ -36,6 +36,7 @@ use PHPUnit\Framework\TestCase;
  * Unit tests for PortalWithdrawalTarget.
  *
  * @covers \OCA\Dossiq\Service\CaseType\PortalWithdrawalTarget
+ * @uses \OCA\Dossiq\Service\Support\ReferenceId
  */
 class PortalWithdrawalTargetTest extends TestCase {
 

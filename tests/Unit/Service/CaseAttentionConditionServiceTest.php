@@ -27,6 +27,7 @@ use RuntimeException;
  * Reasons per condition at a fixed moment, and the advice-request context read through OpenRegister.
  *
  * @covers \OCA\Dossiq\Service\CaseAttentionConditionService
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class CaseAttentionConditionServiceTest extends TestCase {
 

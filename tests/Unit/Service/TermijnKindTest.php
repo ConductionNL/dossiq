@@ -51,6 +51,9 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\Term\DayCount
  * @uses \OCA\Dossiq\Service\Term\ThresholdShares
  * @uses \OCA\Dossiq\Service\Term\TermEndAsk
+ * @uses \OCA\Dossiq\Service\Term\EngineTimerCalls
+ * @uses \OCA\Dossiq\Service\Term\TermCaseCondition
+ * @uses \OCA\Dossiq\Service\Term\TermTimerConfigs
  */
 class TermijnKindTest extends TestCase {
 	use MakesCaseDateNormaliser;

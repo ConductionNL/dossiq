@@ -63,6 +63,8 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Service\Routing\AreaRouting
  * @uses \OCA\Dossiq\Service\Routing\RoleResolutionCache
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
+ * @uses \OCA\Dossiq\Service\Routing\CaseRoleSource
  */
 class RefusalReplacesTheEmptyAnswerTest extends TestCase {
 	/**

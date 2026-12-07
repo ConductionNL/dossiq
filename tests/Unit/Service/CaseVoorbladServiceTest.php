@@ -34,6 +34,7 @@ use RuntimeException;
 /**
  * @covers \OCA\Dossiq\Service\CaseVoorbladService
  * @uses \OCA\Dossiq\Service\Support\CastArray
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class CaseVoorbladServiceTest extends TestCase {
 

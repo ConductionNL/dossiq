@@ -359,6 +359,9 @@ final class PackageTestSchemaEntity {
  * @uses \OCA\Dossiq\Service\Support\TranslatedText
  * @uses \OCA\Dossiq\Service\CaseDefinition\PackageInstallRun
  * @uses \OCA\Dossiq\Service\CaseDefinition\RowMatchRun
+ * @uses \OCA\Dossiq\Service\CaseDefinition\PackageAdminTab
+ * @uses \OCA\Dossiq\Service\Starter\InstalledSetVersions
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class PackageInstallerTest extends TestCase {
 

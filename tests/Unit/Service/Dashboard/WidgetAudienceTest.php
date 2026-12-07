@@ -41,6 +41,11 @@ use ReflectionClass;
  * @uses   \OCA\Dossiq\Dashboard\DashboardPageWidget
  * @uses   \OCA\Dossiq\Dashboard\CasesOverviewWidget
  * @uses   \OCA\Dossiq\Dashboard\DashboardWidgetList
+ * @uses \OCA\Dossiq\Dashboard\DeadlineAlertsWidget
+ * @uses \OCA\Dossiq\Dashboard\MyOpenWorkWidget
+ * @uses \OCA\Dossiq\Dashboard\StalledCasesWidget
+ * @uses \OCA\Dossiq\Dashboard\StartCaseWidget
+ * @uses \OCA\Dossiq\Dashboard\TaskRemindersWidget
  */
 final class WidgetAudienceTest extends TestCase {
 

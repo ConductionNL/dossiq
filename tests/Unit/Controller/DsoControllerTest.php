@@ -349,6 +349,8 @@ class DsoControllerRequestStub implements IRequest {
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Controller\Support\JsonRequestBody
  * @uses \OCA\Dossiq\Controller\Support\RequestBodyFields
+ * @uses \OCA\Dossiq\Controller\Support\CooperationRequestActions
+ * @uses \OCA\Dossiq\Controller\Support\GuardedCaseActions
  */
 class DsoControllerTest extends TestCase {
 

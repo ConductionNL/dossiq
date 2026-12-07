@@ -45,6 +45,7 @@ use RuntimeException;
 #[CoversClass(ConsultationController::class)]
 #[UsesClass(ConsultationAccessGuard::class)]
 #[UsesClass(ConsultationAccess::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Dossiq\Service\Support\SessionUid::class)]
 final class ConsultationControllerActionsTest extends TestCase {
 
 	/**

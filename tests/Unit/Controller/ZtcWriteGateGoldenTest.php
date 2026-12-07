@@ -52,6 +52,8 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
  * @uses \OCA\Dossiq\Service\Zgw\ZtcRelatedTypeLookup
  * @uses \OCA\Dossiq\Service\Zgw\ZtcUrlValidityFilter
  * @uses \OCA\Dossiq\Service\Zgw\ZtcStoredUuidUrls
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwParentStateResolver
+ * @uses \OCA\Dossiq\Service\Zgw\ZtcHelperFactory
  */
 class ZtcWriteGateGoldenTest extends TestCase {
 

@@ -63,6 +63,8 @@ interface AiAuditObjectServiceStub {
  * @uses \OCA\Dossiq\Service\Ai\AiAuditLog
  * @uses \OCA\Dossiq\Service\Ai\AiModelIdentity
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
+ * @uses \OCA\Dossiq\Service\Ai\AuditPageWindow
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class AiAuditServiceListTest extends TestCase {
 

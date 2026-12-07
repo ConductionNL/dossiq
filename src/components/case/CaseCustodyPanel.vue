@@ -71,11 +71,11 @@
 						}"
 						data-testid="case-custody-holding">
 						<span class="case-custody__mark" aria-hidden="true">{{
-							initialsOf(holding.organisationUnit)
+							initialsOf(unitOf(holding))
 						}}</span>
 						<span class="case-custody__text">
 							<span class="case-custody__unit">{{
-								holding.organisationUnit
+								unitOf(holding)
 							}}</span>
 							<span class="case-custody__meta">{{
 								metaOf(holding)
@@ -117,11 +117,11 @@
 						:data-status="request.status"
 						data-testid="case-custody-request">
 						<span class="case-custody__mark" aria-hidden="true">{{
-							initialsOf(request.requestedBy)
+							initialsOf(askerOf(request))
 						}}</span>
 						<span class="case-custody__text">
 							<span class="case-custody__unit">{{
-								t('dossiq', '{asker} asks for this case', { asker: request.requestedBy })
+								t('dossiq', '{asker} asks for this case', { asker: askerOf(request) })
 							}}</span>
 							<span class="case-custody__meta">{{
 								requestMetaOf(request)
@@ -464,11 +464,37 @@ export default {
 			const reason = String(holding?.reason ?? '')
 			return [
 				this.periodOf(holding),
-				String(holding?.handler ?? ''),
+				String(holding?.handlerName || holding?.handler || ''),
 				// A stored reason is shown as written; the backfill's own
 				// sentence is a source string with a translation.
 				reason === BACKFILL_REASON ? t('dossiq', BACKFILL_REASON) : reason,
 			].filter((part) => part !== '').join(' · ')
+		},
+
+		/**
+		 * The unit a holding names, by its display name; its group id when the
+		 * server sent no name.
+		 *
+		 * @param {object} holding The holding row.
+		 * @return {string} The unit.
+		 *
+		 * @spec openspec/specs/case-management/spec.md#requirement-case-ownership-is-a-dated-chain-of-holdings-req-cus-01
+		 */
+		unitOf(holding) {
+			return String(holding?.organisationUnitName || holding?.organisationUnit || '')
+		},
+
+		/**
+		 * Who asks for the case, by display name; the uid when the server
+		 * sent no name.
+		 *
+		 * @param {object} request The takeover request.
+		 * @return {string} The asker.
+		 *
+		 * @spec openspec/specs/case-management/spec.md#requirement-a-colleague-may-ask-the-holder-for-a-case-req-cus-02
+		 */
+		askerOf(request) {
+			return String(request?.requestedByName || request?.requestedBy || '')
 		},
 
 		/**

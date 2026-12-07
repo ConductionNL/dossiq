@@ -56,6 +56,8 @@ interface DsoGoldenJsonRequest extends IRequest {
  * @uses \OCA\Dossiq\Controller\Support\RequestBodyFields
  *
  * @spec openspec/changes/dso-omgevingsloket/tasks.md#T07
+ * @uses \OCA\Dossiq\Controller\Support\CooperationRequestActions
+ * @uses \OCA\Dossiq\Controller\Support\GuardedCaseActions
  */
 class DsoCaseMutationsGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
