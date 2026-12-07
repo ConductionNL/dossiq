@@ -181,8 +181,15 @@ class ComplaintPatterns implements ComplaintPatternsInterface {
 			return [];
 		}
 
-		$rows = $this->searchObjectsAsArrays(objectService: $objectService, register: AppIdentity::REGISTER_SLUG, schema: FindingRecorder::SCHEMA, filters: ['_limit' => 10000]);
-		$ids = array_flip(array_map(static fn (array $case): string => (string)($case['id'] ?? ($case['@self']['id'] ?? '')), $closed));
+		$rows = $this->searchObjectsAsArrays(
+			objectService: $objectService,
+			register: AppIdentity::REGISTER_SLUG,
+			schema: FindingRecorder::SCHEMA,
+			filters: ['_limit' => 10000]
+		);
+		$ids = array_flip(
+			array_map(static fn (array $case): string => (string)($case['id'] ?? ($case['@self']['id'] ?? '')), $closed)
+		);
 
 		return array_values(array_filter($rows, static fn (array $row): bool => isset($ids[(string)($row['case'] ?? '')]) === true));
 	}//end recordedFindings()

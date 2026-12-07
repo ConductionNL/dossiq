@@ -30,8 +30,6 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Complaint;
 
-use OCA\Dossiq\Service\CaseRelatedFacts;
-
 /**
  * Reads complaint cases as the rows the complaint patterns count.
  *
@@ -76,8 +74,8 @@ class ComplaintCaseRows {
 			$rows[] = [
 				'id' => self::idOf(case: $case),
 				'receiptDate' => self::receiptDateOf(case: $case),
-				'category' => CaseRelatedFacts::valueOf(case: $case, name: self::CATEGORY_PROPERTY),
-				'involvedDepartment' => CaseRelatedFacts::valueOf(case: $case, name: self::DEPARTMENT_PROPERTY),
+				'category' => $this->propertyOf(case: $case, name: self::CATEGORY_PROPERTY),
+				'involvedDepartment' => $this->propertyOf(case: $case, name: self::DEPARTMENT_PROPERTY),
 				'receiptChannel' => trim((string)($case['intakeChannel'] ?? '')),
 				'afhandelDeadline' => trim((string)($case['deadline'] ?? '')),
 			];
@@ -138,6 +136,29 @@ class ComplaintCaseRows {
 
 		return $verdicts;
 	}//end latestVerdicts()
+
+	/**
+	 * A case property's value as text, as the case stores it: a list of `{name, value}` answers.
+	 *
+	 * @param array<string, mixed> $case The case.
+	 * @param string               $name The property's name.
+	 *
+	 * @return string The value, trimmed; '' when the case holds none or a non-scalar.
+	 */
+	private function propertyOf(array $case, string $name): string {
+		foreach ((array)($case['properties'] ?? []) as $entry) {
+			if (is_array($entry) === true && ($entry['name'] ?? null) === $name) {
+				$value = ($entry['value'] ?? null);
+				if (is_scalar($value) === false) {
+					return '';
+				}
+
+				return trim((string)$value);
+			}
+		}
+
+		return '';
+	}//end propertyOf()
 
 	/**
 	 * A case's id: its own field, else the one OpenRegister keeps under @self.
