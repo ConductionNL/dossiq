@@ -11001,6 +11001,7 @@
 						"content": {
 							"chartKind": "matrix",
 							"matrixLabelWidth": 200,
+							"matrixColumnMinWidth": 48,
 							"valueFormat": {
 								"name": "number",
 								"decimals": 0

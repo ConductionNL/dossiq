@@ -37,6 +37,10 @@ describe('the dwell time heatmap', () => {
 		expect(widget.subtitle).toMatch(/hours/)
 	})
 
+	it('keeps every week column at least 48px wide, so half a year of weeks scrolls instead of clipping its cells', () => {
+		expect(widget.content.matrixColumnMinWidth).toBe(48)
+	})
+
 	it('is a view the report endpoint accepts', () => {
 		expect(views).toMatch(/public const VIEWS = \[[^\]]*'heatmap'/)
 	})
