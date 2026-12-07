@@ -13,10 +13,3 @@ The patterns SHALL be read from the cases of the shipped complaint case type (`k
 - **THEN** the complaint cards show the quarter's figures, the system report and the breakdowns
 - **AND** no card names an employee
 
-#### Scenario: Complaint cases feed the patterns
-@e2e exclude asserted in PHPUnit tests/Unit/Service/Complaint/ComplaintPatternsTest.php and ComplaintCaseRowsTest.php
-- **GIVEN** four complaint cases started in the third quarter, three with category "Wachttijd balie", and one in the quarter before with that category
-- **AND** one of them closed before its deadline with the latest finding "upheld"
-- **WHEN** the patterns of the third quarter are read
-- **THEN** they count four complaints, "Wachttijd balie" first with 3 and a rise of 200 %
-- **AND** the closed case counts as handled within the term and upheld
