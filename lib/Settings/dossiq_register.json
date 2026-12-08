@@ -3440,6 +3440,12 @@
                         "facetable": true,
                         "order": 4
                     },
+                    "milestoneProgress": {
+                        "type": "string",
+                        "readOnly": true,
+                        "title": "Milestones",
+                        "description": "The case's milestone progress as its row shows it (board DqZaken, Mijlpalen op de rij): reached/total and the last milestone reached, e.g. \"2/6 Documents complete\"; only \"6/6 \u2713\" once all are reached; empty when the case type has no milestones or none is reached. Written by CaseMilestoneProgressListener whenever a milestone record of the case is created, changed or deleted, so a list reads it from the case instead of one request per row (dossiq#5322)."
+                    },
                     "portalTurn": {
                         "type": "string",
                         "readOnly": true,

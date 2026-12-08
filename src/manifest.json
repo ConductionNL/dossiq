@@ -3336,6 +3336,11 @@
 						"_note": "The Status column reads the status's own colour. `statusTypeName` resolves the $ref to the status name, and the library `badge` with `resolve` reads the referenced status type's `colour` (an NL Design System hue) and draws the pill in that hue's tone, so five different statuses never read as one grey column. The name is always the text; the colour only repeats it."
 					},
 					{
+						"key": "milestoneProgress",
+						"label": "Milestones",
+						"_note": "Board DqZaken, Mijlpalen op de rij (dossiq#5322): reached/total and the last milestone reached, only \"n/n \u2713\" once all are reached, blank for a case type without milestones. The case carries the line itself (CaseMilestoneProgressListener writes it on every milestone record save or delete), so a page of cases needs no request per row."
+					},
+					{
 						"key": "priorityOrder",
 						"valueField": "priority",
 						"label": "Priority",

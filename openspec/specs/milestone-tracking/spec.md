@@ -187,10 +187,11 @@ The system SHALL display visual milestone progress indicators, showing milestone
 
 #### Scenario: Progress indicator in case list view
 - **GIVEN** 3 cases exist: one at milestone 2/6, one at 4/6, one at 6/6
-- **WHEN** viewing the case list (CaseList.vue)
-- **THEN** each case row MUST show a compact progress indicator (e.g., "2/6 Documenten compleet")
-- **AND** completed cases (6/6) MUST show a green checkmark icon
-- **AND** the progress indicator MUST use NL Design System progress bar tokens
+- **WHEN** viewing All cases (the Cases index page, column "Milestones")
+- **THEN** each case row MUST show a compact progress indicator: reached/total and the last milestone reached (e.g., "2/6 Documenten compleet")
+- **AND** completed cases (6/6) MUST show the counter with only a check mark ("6/6 ✓")
+- **AND** a case whose case type has no milestones, or that has reached none, MUST show nothing
+- **AND** the line MUST be read from the case itself (`case.milestoneProgress`, rewritten whenever one of its milestone records is created, changed or deleted), so a page of cases fires no request per row (dossiq#5322)
 
 #### Scenario: Step indicator in case detail view
 - **GIVEN** case `zaak-1` has milestone 3 of 6 reached
