@@ -23,8 +23,6 @@ use OCP\IAppConfig;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
-use Throwable;
-use Override;
 
 /**
  * Delete the connection-status rows of the retired integration schema.
@@ -53,28 +51,18 @@ class RemoveRetiredIntegrationRows implements IRepairStep {
 	public const SCHEMA_KEY = 'dossiq_integration_schema';
 
 	/**
-	 * Constructor.
+	 * The step reads the schema key, finds OpenRegister, and logs what stayed.
 	 *
-	 * @param SettingsServiceInterface $settingsService The register and OpenRegister's object service.
 	 * @param IAppConfig $appConfig Where the schema key lives.
+	 * @param SettingsServiceInterface $settingsService The register and OpenRegister's object service.
 	 * @param LoggerInterface $logger Where a row that could not go is named.
 	 */
 	public function __construct(
-		private readonly SettingsServiceInterface $settingsService,
 		private readonly IAppConfig $appConfig,
+		private readonly SettingsServiceInterface $settingsService,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
-
-	/**
-	 * @return string The step's name.
-	 *
-	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-old-integration-schema-is-gone-and-its-rows-with-it-req-admin-028
-	 */
-	#[Override]
-	public function getName(): string {
-		return 'Delete the connection-status rows Dossiq no longer uses';
-	}//end getName()
 
 	/**
 	 * Delete every row of the retired schema, then drop its key when none stayed.
@@ -85,7 +73,7 @@ class RemoveRetiredIntegrationRows implements IRepairStep {
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-old-integration-schema-is-gone-and-its-rows-with-it-req-admin-028
 	 */
-	#[Override]
+	#[\Override]
 	public function run(IOutput $output): void {
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, self::SCHEMA_KEY, '');
 		if ($schema === '') {
@@ -125,6 +113,16 @@ class RemoveRetiredIntegrationRows implements IRepairStep {
 	}//end run()
 
 	/**
+	 * @return string The step's name.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-old-integration-schema-is-gone-and-its-rows-with-it-req-admin-028
+	 */
+	#[\Override]
+	public function getName(): string {
+		return 'Delete the connection-status rows Dossiq no longer uses';
+	}//end getName()
+
+	/**
 	 * The ids of every row of the schema, all read before any is deleted.
 	 *
 	 * Reading first keeps the paging stable: deleting while paging would skip
@@ -143,7 +141,7 @@ class RemoveRetiredIntegrationRows implements IRepairStep {
 			foreach ($source->rows(pageSize: 200) as $row) {
 				$ids[] = trim($source->idOf(row: $row));
 			}
-		} catch (Throwable $e) {
+		} catch (\Throwable $e) {
 			$this->logger->info('Dossiq integrations: schema ' . $schema . ' reads as empty: ' . $e->getMessage(), ['app' => AppIdentity::APP_ID]);
 		}
 
@@ -162,7 +160,7 @@ class RemoveRetiredIntegrationRows implements IRepairStep {
 		try {
 			$objects->deleteObject($deletion);
 			return true;
-		} catch (Throwable $e) {
+		} catch (\Throwable $e) {
 			$this->logger->warning(
 				'Dossiq integrations: row ' . $deletion->uuid . ' stays: ' . $e->getMessage(),
 				['app' => AppIdentity::APP_ID, 'exception' => $e]

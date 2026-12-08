@@ -112,8 +112,8 @@ class RemoveRetiredIntegrationRowsTest extends TestCase {
 		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
 		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
 		$this->step = new RemoveRetiredIntegrationRows(
-			settingsService: $settings,
 			appConfig: $this->appConfig,
+			settingsService: $settings,
 			logger: $this->logger,
 		);
 	}//end setUp()
@@ -217,7 +217,7 @@ class RemoveRetiredIntegrationRowsTest extends TestCase {
 		$settings = $this->createMock(originalClassName: SettingsService::class);
 		$settings->method('getObjectService')->willReturn(null);
 		$settings->method('getConfigValue')->willReturn('dossiq');
-		$step = new RemoveRetiredIntegrationRows(settingsService: $settings, appConfig: $this->appConfig, logger: $this->logger);
+		$step = new RemoveRetiredIntegrationRows(appConfig: $this->appConfig, settingsService: $settings, logger: $this->logger);
 		$this->stored(schema: '412');
 		$this->appConfig->expects($this->never())->method('deleteKey');
 		$output = $this->createMock(originalClassName: IOutput::class);
