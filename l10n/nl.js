@@ -3051,6 +3051,7 @@ OC.L10N.register(
         "Decision kind": "Soort besluit",
         "Decision letter": "Beschikking",
         "Decision letter {decisionReference}": "Beschikking {decisionReference}",
+        "Decision letters": "Beschikkingen",
         "Decision letters on this case": "Beschikkingen van deze zaak",
         "Decision made": "Besluit genomen",
         "Decision maker": "Besluitvormer",
