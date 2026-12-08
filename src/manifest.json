@@ -11669,7 +11669,7 @@
 			"type": "detail",
 			"title": "Kaartlaag",
 			"permission": "admin",
-			"config": {
+			"config": { "actionsMenu": {"showMarkUnread": false},
 				"register": "dossiq",
 				"schema": "wmsLayer",
 				"_note": "CONFIG/TECHNICAL archetype (WMS/WFS map-layer definition). Admin-only, no comms, no child schemas and no status lifecycle — so deliberately lean. The single Data widget holds the full endpoint config (url, layerName, srs, opacity, queryable, format, version, isDefault, active). No object-lists (nothing is a child of a layer), no content leaves (a layer carries no files/notes/calendar), no lifecycleActions (active is a plain boolean). Audit history (config edits) is a sidebar tab.",
@@ -11783,7 +11783,7 @@
 			"type": "detail",
 			"title": "Woo refusal ground",
 			"permission": "admin",
-			"config": {
+			"config": { "actionsMenu": {"showMarkUnread": false},
 				"register": "dossiq",
 				"schema": "wooRefusalGround",
 				"_note": "woo-refusal-grounds-list REQ-WRG-003 and REQ-WRG-004. One ground with its law text and source. The History tab is OpenRegister's audit trail for the object, so every add, edit and retirement shows who, when and the values before and after.",
@@ -11994,7 +11994,7 @@
 			"route": "/settings/workflow-definitions/:id",
 			"type": "detail",
 			"title": "Workflow definition",
-			"config": {
+			"config": { "actionsMenu": {"showMarkUnread": false},
 				"register": "dossiq",
 				"schema": "workflowTemplate",
 				"_note": "CASE-TYPE / WORKFLOW-DEFINITION archetype (the state machine that drives cases of a caseType), ADR-062 round 2. No comms. The schema splits into two genuinely distinct groups: 'Definition' (identity + versioning — title, description, caseType, version, lifecycleStatus, isActive, isDraft, parentWorkflow) and 'State machine' (the two defining graph payloads — steps[] with stages/roles/SLAs/checklists, transitions[] with from/to/guards/actions, plus editor nodePositions). Cases driven by this workflow are reached through their caseType index rather than a direct FK (case.workflowTemplate stores a version reference, not this object's id), so no object-list is scoped here. Publish, Deprecate and Clone are header api-calls on POST /api/workflow-definitions/{id}/publish|deprecate|clone, each behind AuthorizedAdminSetting; lifecycleActions drive the lifecycleStatus. Audit history (version changes) is a sidebar tab.",
@@ -12117,7 +12117,7 @@
 			"route": "/settings/status-records/:id",
 			"type": "detail",
 			"title": "Status record",
-			"config": {
+			"config": { "actionsMenu": {"showMarkUnread": false},
 				"register": "dossiq",
 				"schema": "statusRecord",
 				"_note": "TRANSITION-RECORD archetype (an immutable entry for one case status transition). No comms/documents and it is itself a history entry, so it stays lean. The Data widget shows the transition and its side-effects (case, fromStatus→statusType, transitionLabel, noWorkflowTemplate, the evaluatedGuards[] that were checked and the dispatchedActions[] that fired); a Related panel links the parent case. No lifecycleActions — a status record is a frozen fact, not a mutable object. No content leaves. Audit history is a sidebar tab.",
@@ -12224,7 +12224,7 @@
 			"route": "/settings/lhs-recommendations/:id",
 			"type": "detail",
 			"title": "LHS recommendation",
-			"config": {
+			"config": { "actionsMenu": {"showMarkUnread": false},
 				"register": "dossiq",
 				"schema": "lhsRecommendation",
 				"_followNote": "An enforcement advice is a calculated record on a case, not work to follow: board DqEnforcement draws no Follow control. Whoever follows the case hears about it there.",
@@ -14985,7 +14985,7 @@
 			"route": "/settings/case-types/:id",
 			"type": "detail",
 			"title": "Case type",
-			"config": {
+			"config": { "actionsMenu": {"showMarkUnread": false},
 				"register": "dossiq",
 				"schema": "caseType",
 				"_editFormNote": "#5842: the Edit dialog asked all 115 caseType properties in one column, among them what publishing, versioning and retiring write (version, previousVersion, supersededBy, versionDate, the lifecycle act fields, package, contributedBy, origin) and configuration that has its own tab (rules, field rights, rights, variants, workflow, overview and side cards). It now asks the create form's fields in the create form's order, two columns and large, without isDraft (publishing sets it) and origin (written by the package install). Everything left out is still on its own card or tab.",

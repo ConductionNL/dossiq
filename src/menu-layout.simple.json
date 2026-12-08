@@ -10621,6 +10621,7 @@
 					"case-type-export"
 				],
 				"actionsMenu": {
+					"showMarkUnread": false,
 					"showRefresh": false,
 					"showHelpLinks": false,
 					"label": "More"
