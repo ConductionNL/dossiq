@@ -6,5 +6,9 @@
   "sidebar.tutorialSidebar.category.Dossiq Features": {
     "message": "Dossiq Functionaliteiten",
     "description": "The label for category 'Dossiq Features' in sidebar 'tutorialSidebar'"
+  },
+  "sidebar.tutorialSidebar.category.Use Cases": {
+    "message": "Toepassingen",
+    "description": "The label for category 'Use Cases' in sidebar 'tutorialSidebar'"
   }
 }
