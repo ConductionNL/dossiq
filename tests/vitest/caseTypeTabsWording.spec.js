@@ -7,7 +7,8 @@
  * names with an apostrophe read as typed (#6417), the status condition field
  * is "Status" (#6420), an empty condition list says why (#6421), every field
  * type has a word (#6396), and the catalogue has one Uncategorised folder and
- * shows titles and kinds (#6397, #6398). Uses the real @nextcloud/l10n, so
+ * shows titles and kinds (#6397, #6398), and the Rules tab ends with Close
+ * after silence (#6418). Uses the real @nextcloud/l10n, so
  * its escaping is what is tested.
  *
  * @spec openspec/specs/case-types/spec.md
@@ -135,5 +136,39 @@ describe('the Fields and Statuses tab widgets (#6395, #6401, #6407, #6409)', () 
 
 	it('keeps a status name unique within its case type', () => {
 		expect(find(manifest, 'case-type-statuses-editor').content.formFieldOverrides.name.unique).toEqual({ filter: { caseType: '@objectId' } })
+	})
+})
+
+describe('the Rules tab ends with Close after silence (#6418)', () => {
+	const layout = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/menu-layout.simple.json'), 'utf8'))
+	const all = []
+	const walk = (node) => {
+		if (Array.isArray(node)) {
+			node.forEach(walk)
+		} else if (node && typeof node === 'object') {
+			all.push(node)
+			Object.values(node).forEach(walk)
+		}
+	}
+	walk(layout)
+
+	it('puts the card after the rules on the Rules tab', () => {
+		const tab = all.find((n) => n.id === 'rules' && Array.isArray(n.widgetIds) && n.widgetIds.includes('case-type-rules'))
+		expect(tab.widgetIds).toEqual(['case-type-rules', 'case-type-close-after-silence'])
+	})
+
+	it('edits the three case type fields and says the period alone closes nothing', () => {
+		const card = all.find((n) => n.id === 'case-type-close-after-silence')
+		expect(card.type).toBe('data')
+		expect(card.content.include).toEqual(['autoCloseOnSilence', 'autoCloseAfterSilenceDays', 'autoCloseWarningDays'])
+		expect(card.content.footnote).toContain('a period without the switch closes nothing')
+	})
+
+	it('is read only on a published version', () => {
+		const register = JSON.parse(fs.readFileSync(path.join(ROOT, 'lib/Settings/dossiq_register.json'), 'utf8'))
+		const props = register.components.schemas.caseType.properties
+		for (const key of ['autoCloseOnSilence', 'autoCloseAfterSilenceDays', 'autoCloseWarningDays']) {
+			expect(props[key]['x-openregister-readonly-when']).toEqual({ field: 'isDraft', equals: false })
+		}
 	})
 })

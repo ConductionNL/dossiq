@@ -11170,7 +11170,8 @@
 									"id": "rules",
 									"label": "Rules",
 									"widgetIds": [
-										"case-type-rules"
+										"case-type-rules",
+										"case-type-close-after-silence"
 									],
 									"countField": "rules"
 								},
@@ -11348,6 +11349,34 @@
 								"label": "Remove"
 							},
 							"emptyText": "This case type uses the instance matrix."
+						}
+					},
+					{
+						"id": "case-type-close-after-silence",
+						"type": "data",
+						"title": "Close after silence",
+						"_note": "DqZaaktypeRegels, bottom of the Rules tab (#6418): caseType.autoCloseOnSilence, autoCloseAfterSilenceDays and autoCloseWarningDays, read by LifecycleCaseTypeRules and the nightly AutoCloseOnSilenceJob. REQ-LIFE-04: off by default, and a period on its own does not switch it on. Read only on a published version through the schema's x-openregister-readonly-when on isDraft, like the rules above it.",
+						"content": {
+							"title": "Close after silence",
+							"columns": 1,
+							"include": [
+								"autoCloseOnSilence",
+								"autoCloseAfterSilenceDays",
+								"autoCloseWarningDays"
+							],
+							"overrides": {
+								"autoCloseOnSilence": {
+									"label": "Close after silence"
+								},
+								"autoCloseAfterSilenceDays": {
+									"label": "Period without activity, in days"
+								},
+								"autoCloseWarningDays": {
+									"label": "Warning to the applicant, days before closing"
+								}
+							},
+							"hideEmpty": false,
+							"footnote": "Only while the switch is on: a period without the switch closes nothing. The background service closes the case, and the history records the case type as having done it."
 						}
 					},
 					{
