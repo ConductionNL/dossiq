@@ -129,4 +129,50 @@ class ConsultationReportController extends Controller {
 			)
 		);
 	}//end board()
+
+	/**
+	 * The department advice inbox: one page of the open advice requests addressed to the reader's teams, on cases they may read.
+	 *
+	 * Takes `_search`, `status`, `_order[field]=asc|desc`, `_page` and `_limit`, as a CnIndexPage `collectionUrl` sends them.
+	 *
+	 * @return JSONResponse `{results, total, page, pages, teams}`
+	 *
+	 * @NoAdminRequired
+	 *
+	 * @spec openspec/specs/consultation-management/spec.md#requirement-consulted-departments-must-have-a-dedicated-inbox-view
+	 */
+	public function inbox(): JSONResponse {
+		$authError = $this->accessGuard->requireUser();
+		if ($authError !== null) {
+			return $authError;
+		}
+
+		$user = $this->userSession?->getUser();
+		if ($user === null || $this->board === null) {
+			return new JSONResponse(['message' => 'unauthenticated'], Http::STATUS_UNAUTHORIZED);
+		}
+
+		$order = $this->request->getParam('_order');
+		$field = '';
+		$dir   = 'asc';
+		if (is_array($order) === true && $order !== []) {
+			$field = (string)array_key_first($order);
+			$dir   = (string)$order[$field];
+		}
+
+		return new JSONResponse(
+			$this->board->inbox(
+				user: $user,
+				mayRead: $this->accessGuard->readableFilter(),
+				query: [
+					'search'         => (string)$this->request->getParam('_search', ''),
+					'status'         => (string)$this->request->getParam('status', ''),
+					'orderField'     => $field,
+					'orderDirection' => $dir,
+					'page'           => (int)$this->request->getParam('_page', 1),
+					'limit'          => (int)$this->request->getParam('_limit', 20),
+				]
+			)
+		);
+	}//end inbox()
 }//end class

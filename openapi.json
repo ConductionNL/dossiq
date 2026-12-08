@@ -15821,6 +15821,34 @@
                 }
             }
         },
+        "/consultations/inbox": {
+            "get": {
+                "operationId": "consultation-report-inbox",
+                "summary": "The department advice inbox: one page of the open advice requests of the reader's teams",
+                "description": "The open advice requests addressed to the reader's teams on cases the reader may read, nearest deadline first, as `{results, total, page, pages, teams}`. A row's `id` is the case it is asked on and `consultationId` the request. Takes `_search`, `status`, `_order[field]=asc|desc`, `_page` and `_limit`. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "consultation-report"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    }
+                }
+            }
+        },
         "/consultations/case/{caseId}": {
             "get": {
                 "operationId": "consultation-index",
@@ -29577,6 +29605,48 @@
                     },
                     "500": {
                         "$ref": "#/components/responses/Problem500"
+                    }
+                }
+            }
+        },
+        "/lhs/recommendations/{id}/violation": {
+            "get": {
+                "operationId": "lhs-recommendation-violation",
+                "summary": "Read the violation of an enforcement advice",
+                "description": "What the advice page's card The violation shows: the fields of the inspection behind the advice, with `legalisation` (none, pending, refused or legalised) and `legalisationCase` (the linked application `{id, identifier, title}`, or null) beside them. Legalised is derived from a case linked to the advice's case whose case type `legalisesViolations`: open is pending, closed with a result type that `grantsRequest` is legalised, any other result refused. An unknown advice, or one whose case the caller may not read, answers 404. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "lhs"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The lhsRecommendation uuid.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
                     }
                 }
             }
