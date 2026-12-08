@@ -40,10 +40,11 @@ class NoJsonEditorOnTheCreateFormTest extends TestCase {
 	 */
 	public static function caseTypeFiles(): array {
 		$root = dirname(__DIR__, 3).'/lib/Settings/';
-		$files = array_merge(glob($root.'packages/*/case-type.json') ?: [], glob($root.'templates/*.json') ?: []);
 		$out = [];
-		foreach ($files as $file) {
-			$out[substr($file, strlen($root))] = [$file];
+		foreach ([$root.'packages/*/case-type.json', $root.'templates/*.json'] as $pattern) {
+			foreach ((array)glob($pattern) as $file) {
+				$out[substr((string)$file, strlen($root))] = [(string)$file];
+			}
 		}
 
 		return $out;

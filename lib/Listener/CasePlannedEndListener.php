@@ -3,13 +3,6 @@
 /**
  * Dossiq planned end listener.
  *
- * A case created without a planned end date plans to end on its deadline: the
- * date its case type's term gives it (dossiq#5327). The deadline is already in
- * the save when this runs: the calculation (startDate plus the case type's
- * processing term), an inherited or anchored deadline, or a bound statutory
- * term's end. A planned end date the person typed is kept, and an update never
- * fills one in: there an empty planned end date is a choice someone made.
- *
  * @category Listener
  * @package  OCA\Dossiq\Listener
  *
@@ -31,50 +24,45 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Listener;
 
-use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Listener\Support\PreSaveCheck;
-use OCA\Dossiq\Listener\Support\ReadsCaseWrites;
-use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\Dossiq\Listener\Support\SchemaMembership;
+use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
-use OCA\OpenRegister\Event\ObjectUpdatingEvent;
-use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
-use Psr\Log\LoggerInterface;
+use OCP\EventDispatcher\Event;
 use Override;
+use Psr\Log\LoggerInterface;
 
 /**
- * Fill an empty planned end date on a new case from its deadline.
+ * A case created without a planned end date plans to end on its deadline.
+ *
+ * The deadline is already in the save when this runs (dossiq#5327): the
+ * calculation (startDate plus the case type's processing term), an inherited
+ * or anchored deadline, or a bound statutory term's end. A planned end date
+ * the person typed is kept. Registered for creates only: on a stored case an
+ * empty planned end date is a choice someone made.
  *
  * @implements IEventListener<Event>
  *
  * @spec openspec/specs/friendly-case-create-form/spec.md#requirement-req-fcf-012-a-new-case-plans-to-end-on-its-deadline
  */
 class CasePlannedEndListener implements IEventListener {
-	use ReadsCaseWrites;
 
 	/**
-	 * The check named in the log when a payload cannot be read.
-	 */
-	private const PAYLOAD_CHECK = 'planned end listener';
-
-	/**
-	 * Constructor.
+	 * Wire the case schema setting and the log the unreadable payloads go to.
 	 *
-	 * @param SettingsServiceInterface $settingsService Schema slug bridge.
-	 * @param LoggerInterface          $logger          Structured logger.
+	 * @param LoggerInterface          $logger   Where an unreadable payload is noted.
+	 * @param SettingsServiceInterface $settings Names the case schema.
 	 *
 	 * @spec openspec/specs/friendly-case-create-form/spec.md#requirement-req-fcf-012-a-new-case-plans-to-end-on-its-deadline
 	 */
-	public function __construct(
-		private readonly SettingsServiceInterface $settingsService,
-		private readonly LoggerInterface $logger,
-	) {
+	public function __construct(private readonly LoggerInterface $logger, private readonly SettingsServiceInterface $settings) {
 	}//end __construct()
 
 	/**
-	 * Fill in the planned end date on a case about to be created.
+	 * Plan a new case's end on its deadline.
 	 *
-	 * @param Event $event The dispatched event.
+	 * @param Event $event A create of some object; anything else is ignored.
 	 *
 	 * @return void
 	 *
@@ -82,36 +70,36 @@ class CasePlannedEndListener implements IEventListener {
 	 */
 	#[Override]
 	public function handle(Event $event): void {
-		if ($event instanceof ObjectCreatingEvent === false) {
-			return;
+		if ($event instanceof ObjectCreatingEvent === true) {
+			$this->planOn(event: $event);
 		}
-
-		(new PreSaveCheck(logger: $this->logger))->inspect(event: $event, inspect: $this->apply(...));
 	}//end handle()
 
 	/**
-	 * Write `plannedEndDate` as the date part of the deadline, when the case has a deadline and no planned end.
+	 * Write `plannedEndDate` as the date part of the deadline the save stores, when the new case has none.
 	 *
-	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event  The pre-persist event, a create.
-	 * @param ObjectEntity                            $entity The case being written.
+	 * @param ObjectCreatingEvent $event The create, with what earlier listeners put in the save.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/friendly-case-create-form/spec.md#requirement-req-fcf-012-a-new-case-plans-to-end-on-its-deadline
 	 */
-	private function apply(ObjectCreatingEvent|ObjectUpdatingEvent $event, ObjectEntity $entity): void {
-		$case = $this->caseAsSaved(event: $event, entity: $entity);
-		if ($case === null || self::isFilled(value: ($case['plannedEndDate'] ?? null)) === true) {
+	private function planOn(ObjectCreatingEvent $event): void {
+		$stored = (new PreSaveCheck(logger: $this->logger))->read(entity: $event->getObject(), check: 'planned end listener');
+		$isCase = $stored !== null
+			&& (new SchemaMembership())->belongsTo(object: $stored, expected: $this->settings->getConfigValue('case_schema'));
+		if ($isCase === false) {
 			return;
 		}
 
+		$case = array_merge($stored, $event->getModifiedData());
 		$deadline = ($case['deadline'] ?? null);
-		if (self::isFilled(value: $deadline) === false) {
+		if (self::isFilled(value: ($case['plannedEndDate'] ?? null)) === true || self::isFilled(value: $deadline) === false) {
 			return;
 		}
 
 		$event->setModifiedData(array_merge($event->getModifiedData(), ['plannedEndDate' => substr((string)$deadline, 0, 10)]));
-	}//end apply()
+	}//end planOn()
 
 	/**
 	 * Whether a date field holds a value.

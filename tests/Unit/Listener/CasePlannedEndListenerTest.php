@@ -36,13 +36,11 @@ class CasePlannedEndListenerTest extends TestCase {
 	 */
 	private function listener(): CasePlannedEndListener {
 		$settings = $this->createMock(originalClassName: SettingsService::class);
-		$settings->method('getConfigValue')->willReturnCallback(
-			static fn (string $key, string $default = ''): string => ($key === 'case_schema' ? 'case-schema-id' : $default)
-		);
+		$settings->method('getConfigValue')->willReturnMap([['case_schema', '', 'case-schema-id']]);
 
 		return new CasePlannedEndListener(
-			settingsService: $settings,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			settings: $settings
 		);
 	}//end listener()
 
