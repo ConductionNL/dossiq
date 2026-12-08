@@ -187,11 +187,6 @@
             "Vėluoja %n dienas",
             "Vėluoja %n dienų"
         ],
-        "_%n day left_::_%n days left_": [
-            "Liko %n diena",
-            "Liko %n dienos",
-            "Liko %n dienų"
-        ],
         "_%n day remaining_::_%n days remaining_": [
             "Liko %n diena",
             "Liko %n dienos",

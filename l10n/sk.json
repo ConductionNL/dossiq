@@ -185,11 +185,6 @@
             "%n dni omeškania",
             "%n dní omeškania"
         ],
-        "_%n day left_::_%n days left_": [
-            "Zostáva %n deň",
-            "Zostávajú %n dni",
-            "Zostáva %n dní"
-        ],
         "_%n day remaining_::_%n days remaining_": [
             "Zostáva %n deň",
             "Zostávajú %n dni",

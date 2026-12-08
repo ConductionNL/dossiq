@@ -169,10 +169,6 @@
             "%n gün gecikmeli",
             "%n gün gecikmeli"
         ],
-        "_%n day left_::_%n days left_": [
-            "%n gün kaldı",
-            "%n gün kaldı"
-        ],
         "_%n day remaining_::_%n days remaining_": [
             "%n gün kalan",
             "%n gün kalan"

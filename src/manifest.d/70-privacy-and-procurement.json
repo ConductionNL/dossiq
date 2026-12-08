@@ -4,8 +4,19 @@
 		"spdx-copyright": "2026 Conduction B.V.",
 		"change": "screens-round12-domain-lists",
 		"boards": "DqContracts",
-		"why": "The contracts and suppliers lists the board draws. Contracts are `supplierContract` rows and suppliers are `supplier` rows, both already in the register. The data subject requests list that sat here is a view of the Cases page now (`data-subject-requests`, Ruben, 19 October 2026); /privacy/requests redirects there."
+		"why": "The contracts and suppliers lists the board draws. Contracts are `supplierContract` rows and suppliers are `supplier` rows, both already in the register. The data subject requests list that sat here is a view of the Cases page now (`data-subject-requests`, Ruben, 19 October 2026); /privacy/requests redirects there.",
+		"menuNote": "#6039: Contracts and Suppliers had no menu entry; only an admin reached them through Supplier portal accounts. A Procurement entry for everyone (no permission) opens Contracts, whose tabs lead to Suppliers (REQ-CLM-008, REQ-SUP-008). It sits in the settings foldout beside Case types, not in the main navigation, because the main navigation is the one boards DqSidebar and the example sets draw entry by entry. #6049: the 'Procurement' crumb pointed at Contracts, so on Contracts it went nowhere and on Suppliers sideways to a sibling tab; there is no Procurement level above the tabs, so the list pages carry no parent crumb and the tab strip is the way between them. #6040: a contract could not be opened; ContractDetail is the supplierContract detail page, so a row and View open it (CnPageRenderer finds it by register and schema)."
 	},
+	"menu": [
+		{
+			"id": "ProcurementMenu",
+			"label": "Procurement",
+			"icon": "HandshakeOutline",
+			"route": "Contracts",
+			"section": "settings",
+			"order": 34
+		}
+	],
 	"pages": [
 		{
 			"id": "Contracts",
@@ -16,10 +27,6 @@
 				"showTitle": true,
 				"register": "dossiq",
 				"schema": "supplierContract",
-				"breadcrumb": {
-					"label": "Procurement",
-					"route": "Contracts"
-				},
 				"pageTabs": [
 					{
 						"label": "Contracts",
@@ -370,10 +377,6 @@
 				"showTitle": true,
 				"register": "dossiq",
 				"schema": "supplier",
-				"breadcrumb": {
-					"label": "Procurement",
-					"route": "Contracts"
-				},
 				"pageTabs": [
 					{
 						"label": "Contracts",
@@ -459,10 +462,6 @@
 				"showTitle": true,
 				"register": "dossiq",
 				"schema": "qualificationQuestionnaire",
-				"breadcrumb": {
-					"label": "Procurement",
-					"route": "Contracts"
-				},
 				"pageTabs": [
 					{
 						"label": "Contracts",
@@ -513,6 +512,66 @@
 					"showMetadata": true
 				},
 				"documentationUrl": "https://dossiq.conduction.nl"
+			}
+		},
+		{
+			"id": "ContractDetail",
+			"route": "/procurement/contracts/:id",
+			"type": "detail",
+			"title": "Contract",
+			"config": {
+				"register": "dossiq",
+				"schema": "supplierContract",
+				"_note": "#6040, REQ-CLM-008: one contract, with its supplier, term, value and status, the case it belongs to, and its documents in the sidebar's Files tab.",
+				"breadcrumb": {
+					"label": "Contracts",
+					"route": "Contracts"
+				},
+				"titleField": "subject",
+				"documentationUrl": "https://dossiq.conduction.nl",
+				"widgets": [
+					{
+						"id": "contract-data",
+						"type": "data",
+						"title": "Contract",
+						"icon": "FileSign",
+						"content": {
+							"title": "Contract",
+							"columns": 2,
+							"include": ["subject", "number", "status", "value", "startDate", "endDate", "termMonths", "termReason", "renewalOption", "renewalWarning", "accountManager"]
+						}
+					},
+					{
+						"id": "contract-links",
+						"type": "facts",
+						"title": "Supplier and case",
+						"icon": "OfficeBuildingOutline",
+						"content": {
+							"fields": [
+								{
+									"label": "Supplier",
+									"path": "supplierRef",
+									"resolve": { "register": "dossiq", "schema": "supplier", "labelField": "legalName" },
+									"route": "SupplierDetail"
+								},
+								{
+									"label": "Case",
+									"path": "caseRef",
+									"resolve": { "register": "dossiq", "schema": "case", "labelField": "title" },
+									"route": "CaseDetail"
+								}
+							]
+						}
+					}
+				],
+				"layout": [
+					{ "id": "1", "widgetId": "contract-data", "gridX": 0, "gridY": 0, "gridWidth": 8, "gridHeight": 5, "showTitle": false },
+					{ "id": "2", "widgetId": "contract-links", "gridX": 8, "gridY": 0, "gridWidth": 4, "gridHeight": 3 }
+				],
+				"sidebar": {
+					"enabled": true,
+					"showMetadata": true
+				}
 			}
 		},
 		{

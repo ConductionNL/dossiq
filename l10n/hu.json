@@ -174,10 +174,6 @@
             "%n nap késés",
             "%n nap késés"
         ],
-        "_%n day left_::_%n days left_": [
-            "%n nap van hátra",
-            "%n nap van hátra"
-        ],
         "_%n day remaining_::_%n days remaining_": [
             "%n nap maradt",
             "%n nap maradt"

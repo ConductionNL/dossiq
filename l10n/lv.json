@@ -175,11 +175,6 @@
             "Kavēts %n dienu",
             "Kavēts %n dienas"
         ],
-        "_%n day left_::_%n days left_": [
-            "Atlikušas %n dienas",
-            "Atlikusi %n diena",
-            "Atlikušas %n dienas"
-        ],
         "_%n day remaining_::_%n days remaining_": [
             "Atlikušas %n dienas",
             "Atlikusi %n diena",
