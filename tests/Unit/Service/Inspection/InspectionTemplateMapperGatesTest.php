@@ -148,7 +148,7 @@ final class InspectionTemplateMapperGatesTest extends TestCase {
 	}//end testAFlatViewThatNamesActiveKeepsIt()
 
 	/**
-	 * The flat view reads every section, says photoRequired only for a gate other than never, and defaults to a draft.
+	 * The flat view reads every section, keeps each item's photo gate for the editor (dossiq#6024), and defaults to a draft.
 	 *
 	 * @return void
 	 */
@@ -168,8 +168,8 @@ final class InspectionTemplateMapperGatesTest extends TestCase {
 		$this->assertSame(['id' => 't-2', 'name' => '', 'caseTypeRef' => '', 'version' => 3, 'active' => false, 'status' => 'draft'], array_diff_key($flat, ['items' => true]));
 		$this->assertSame(
 			[
-				['id' => 'a', 'label' => 'A', 'responseType' => 'getal', 'photoRequired' => false, 'question' => 'A', 'type' => 'getal'],
-				['id' => 'b', 'label' => 'B', 'photoRequired' => true, 'question' => 'B', 'type' => ''],
+				['id' => 'a', 'label' => 'A', 'responseType' => 'getal', 'photoRequired' => 'nooit', 'question' => 'A', 'type' => 'getal'],
+				['id' => 'b', 'label' => 'B', 'photoRequired' => 'altijd', 'question' => 'B', 'type' => ''],
 			],
 			$flat['items']
 		);
