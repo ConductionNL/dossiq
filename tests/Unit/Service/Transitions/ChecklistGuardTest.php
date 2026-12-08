@@ -303,4 +303,28 @@ class ChecklistGuardTest extends TestCase {
 
 		self::assertTrue($result->passed);
 	}//end testHonoursRequiredItemsWhitelist()
+
+	/**
+	 * A blank acting user fails closed, in derive mode too (#2406).
+	 *
+	 * The engine answers a blank actor with an empty list and no error, and
+	 * an empty list passes in derive mode, so without the refusal an `occ` or
+	 * background transition skipped every unticked checklist item.
+	 *
+	 * @return void
+	 */
+	public function testBlankUserFailsClosedWithoutReadingTheCaseTasks(): void {
+		$inbox = $this->getMockBuilder(EngineTaskInbox::class)
+			->disableOriginalConstructor()
+			->getMock();
+		$inbox->expects(self::never())->method('forCase');
+		$guard = new ChecklistGuard($inbox, $this->gateway(null), new NullLogger(), l10n: new SourceL10n());
+
+		foreach (['', '  '] as $userId) {
+			$result = $guard->evaluate(guardConfig: [], case: ['id' => 'c'], userId: $userId);
+
+			self::assertFalse($result->passed);
+			self::assertSame('No acting user for the checklist check', $result->failureMessage);
+		}
+	}//end testBlankUserFailsClosedWithoutReadingTheCaseTasks()
 }//end class

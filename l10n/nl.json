@@ -585,6 +585,7 @@
         "No": "Nee",
         "no": "nee",
         "No account is chosen.": "Er is geen account gekozen.",
+        "No acting user for the checklist check": "Geen handelende gebruiker voor de controle van de checklist",
         "No archive action date has been derived for this case.": "Voor deze zaak is geen archiefactiedatum afgeleid.",
         "No case type handles these activities: %s. Open the case and decide how to handle it.": "Geen zaaktype behandelt deze activiteiten: %s. Open de zaak en besluit hoe je die afhandelt.",
         "no colour": "zonder kleur",
