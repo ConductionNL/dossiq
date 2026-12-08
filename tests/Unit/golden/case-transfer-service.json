@@ -1364,7 +1364,9 @@
                 "objects.find": {
                     "id": "t-1",
                     "register": 5,
-                    "schema": 7
+                    "schema": 7,
+                    "_rbac": false,
+                    "_multitenancy": false
                 }
             },
             {
@@ -1584,7 +1586,9 @@
                 "objects.find": {
                     "id": "t-1",
                     "register": 5,
-                    "schema": 7
+                    "schema": 7,
+                    "_rbac": false,
+                    "_multitenancy": false
                 }
             },
             {
@@ -1707,7 +1711,9 @@
                 "objects.find": {
                     "id": "t-1",
                     "register": 5,
-                    "schema": 7
+                    "schema": 7,
+                    "_rbac": false,
+                    "_multitenancy": false
                 }
             },
             {
@@ -2276,7 +2282,9 @@
                 "objects.find": {
                     "id": "t-1",
                     "register": 5,
-                    "schema": 7
+                    "schema": 7,
+                    "_rbac": false,
+                    "_multitenancy": false
                 }
             },
             {

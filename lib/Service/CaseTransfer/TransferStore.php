@@ -28,6 +28,7 @@ namespace OCA\Dossiq\Service\CaseTransfer;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCP\AppFramework\Db\DoesNotExistException;
 /**
  * One OpenRegister object service bound to the transfer register and schema.
  *
@@ -40,11 +41,13 @@ final class TransferStore {
 	 * @param object $objectService The OpenRegister object service.
 	 * @param int    $register      The register transfers live in.
 	 * @param int    $schema        The transfer schema.
+	 * @param array<string, bool> $scope The scope-lifting flags its reads and writes carry, or none.
 	 */
 	public function __construct(
 		public readonly object $objectService,
 		public readonly int $register,
 		public readonly int $schema,
+		public readonly array $scope = [],
 	) {
 	}//end __construct()
 
@@ -67,9 +70,16 @@ final class TransferStore {
 	 * @return array<string, mixed>|null The fields, or null when it is not there.
 	 *
 	 * @spec openspec/specs/federated-case-collaboration/spec.md
+	 * @spec openspec/specs/federated-case-collaboration/spec.md#scenario-the-token-not-a-session-is-what-lets-the-remote-org-in
 	 */
 	public function read(string $transferId): ?array {
-		$transfer = $this->objectService->find($transferId, new ObjectFindOptions(register: $this->register, schema: $this->schema));
+		try {
+			$transfer = $this->objectService->find($transferId, new ObjectFindOptions(register: $this->register, schema: $this->schema), ...$this->scope);
+		} catch (DoesNotExistException) {
+			// What the caller may not read is, to that caller, not there.
+			$transfer = null;
+		}
+
 		if ($transfer === null) {
 			return null;
 		}
@@ -89,11 +99,13 @@ final class TransferStore {
 	 * @return mixed The saved object.
 	 *
 	 * @spec openspec/specs/federated-case-collaboration/spec.md
+	 * @spec openspec/specs/federated-case-collaboration/spec.md#scenario-the-token-not-a-session-is-what-lets-the-remote-org-in
 	 */
 	public function save(array $transfer): mixed {
 		return $this->objectService->saveObject(
-			object: $transfer,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->register, schema: $this->schema))
+			$transfer,
+			new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->register, schema: $this->schema)),
+			...$this->scope
 		);
 	}//end save()
 }//end class

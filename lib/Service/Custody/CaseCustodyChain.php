@@ -149,7 +149,10 @@ class CaseCustodyChain implements CaseCustodyChainInterface {
 	public function moveCase(CustodyMove $move): array {
 		$caseId = $this->requireCaseId(move: $move);
 		$moment = $this->moment(candidate: $move->movedAt);
-		$previous = $this->openHoldingFor(caseId: $caseId);
+		// With nobody signed in (a remote org answering a transfer through its
+		// token) the chain is the app's own record, read and written without
+		// RBAC, as the opening holding of a portal-filed case already is.
+		$previous = $this->lastOpen(rows: $this->chain(caseId: $caseId, unscoped: $this->nobodySignedIn()));
 		$sequence = $this->sequenceAfter(previous: $previous);
 
 		$opened = $this->write(holding: $move->openHolding(from: $moment, sequence: $sequence), uuid: null);
@@ -294,8 +297,21 @@ class CaseCustodyChain implements CaseCustodyChainInterface {
 	 */
 	#[Override]
 	public function openHoldingFor(string $caseId): ?array {
+		return $this->lastOpen(rows: $this->holdings(caseId: $caseId));
+	}//end openHoldingFor()
+
+	/**
+	 * The open holding with the highest sequence among a chain's rows, or null.
+	 *
+	 * @param array<int, array<string, mixed>> $rows The chain, oldest first.
+	 *
+	 * @return array<string, mixed>|null The open holding.
+	 *
+	 * @spec openspec/specs/case-management/spec.md#requirement-case-ownership-is-a-dated-chain-of-holdings-req-cus-01
+	 */
+	private function lastOpen(array $rows): ?array {
 		$open = [];
-		foreach ($this->holdings(caseId: $caseId) as $holding) {
+		foreach ($rows as $holding) {
 			if (($holding['open'] ?? false) === true) {
 				$open[] = $holding;
 			}
@@ -306,7 +322,7 @@ class CaseCustodyChain implements CaseCustodyChainInterface {
 		}
 
 		return $open[(count($open) - 1)];
-	}//end openHoldingFor()
+	}//end lastOpen()
 
 	/**
 	 * Every holding of a case, oldest first.
@@ -319,12 +335,26 @@ class CaseCustodyChain implements CaseCustodyChainInterface {
 	 */
 	#[Override]
 	public function holdings(string $caseId): array {
+		return $this->chain(caseId: $caseId, unscoped: false);
+	}//end holdings()
+
+	/**
+	 * Every holding of a case, oldest first, read in the caller's scope or past it.
+	 *
+	 * @param string $caseId   The case.
+	 * @param bool   $unscoped Read past the read rules: only with nobody signed in.
+	 *
+	 * @return array<int, array<string, mixed>> The chain.
+	 *
+	 * @spec openspec/specs/federated-case-collaboration/spec.md#scenario-the-token-not-a-session-is-what-lets-the-remote-org-in
+	 */
+	private function chain(string $caseId, bool $unscoped): array {
 		$caseId = trim($caseId);
 		if ($caseId === '') {
 			return [];
 		}
 
-		$rows = (new CustodyRows(settingsService: $this->settingsService, logger: $this->logger))->find(
+		$rows = (new CustodyRows(settingsService: $this->settingsService, logger: $this->logger, unscoped: $unscoped))->find(
 			filters: ['caseId' => $caseId, '_limit' => self::PAGE_SIZE],
 			failure: 'Dossiq custody: the chain could not be read',
 		);
@@ -337,7 +367,7 @@ class CaseCustodyChain implements CaseCustodyChainInterface {
 		);
 
 		return $rows;
-	}//end holdings()
+	}//end chain()
 
 	/**
 	 * Close a holding at a moment.
@@ -408,23 +438,7 @@ class CaseCustodyChain implements CaseCustodyChainInterface {
 	 * @spec openspec/changes/archive/2026-12-02-a-portal-filed-case-opens-like-a-staff-created-one/tasks.md
 	 */
 	private function writeOpening(array $holding): array {
-		if ($this->userSession === null || $this->userSession->getUser() !== null) {
-			return $this->write(holding: $holding, uuid: null);
-		}
-
-		return $this->stored(
-			holding: $holding,
-			save: function (array $clean): ?array {
-				[$objectService, $register] = $this->dossierRegister()->context();
-
-				return $this->saveObjectAsArrayUnscoped(
-					objectService: $objectService,
-					register: $register,
-					schema: $this->dossierRegister()->schema(key: 'case_custody_schema'),
-					object: $clean,
-				);
-			}
-		);
+		return $this->write(holding: $holding, uuid: null);
 	}//end writeOpening()
 
 	/**
@@ -466,6 +480,16 @@ class CaseCustodyChain implements CaseCustodyChainInterface {
 	private function saveHolding(array $holding, ?string $uuid): ?array {
 		[$objectService, $register] = $this->dossierRegister()->context();
 
+		if ($this->nobodySignedIn() === true) {
+			return $this->saveObjectAsArrayUnscoped(
+				objectService: $objectService,
+				register: $register,
+				schema: $this->dossierRegister()->schema(key: 'case_custody_schema'),
+				object: $holding,
+				uuid: $uuid,
+			);
+		}
+
 		return $this->saveObjectAsArray(
 			objectService: $objectService,
 			register: $register,
@@ -474,6 +498,20 @@ class CaseCustodyChain implements CaseCustodyChainInterface {
 			uuid: $uuid,
 		);
 	}//end saveHolding()
+
+	/**
+	 * Whether nobody is signed in: a resident's portal filing, or a remote org
+	 * answering a transfer through its token. The chain is then the app's own
+	 * record and is read and written without RBAC; a signed-in caller uses
+	 * their own rights.
+	 *
+	 * @return bool True when a session is known and holds no user.
+	 *
+	 * @spec openspec/specs/federated-case-collaboration/spec.md#scenario-the-token-not-a-session-is-what-lets-the-remote-org-in
+	 */
+	private function nobodySignedIn(): bool {
+		return $this->userSession !== null && $this->userSession->getUser() === null;
+	}//end nobodySignedIn()
 
 	/**
 	 * The refusal for a chain that could not be written.

@@ -170,14 +170,17 @@ class CaseTransferService implements CaseTransferServiceInterface {
 	/**
 	 * The transfer register and schema, bound to the object service.
 	 *
-	 * @param object $objectService The OpenRegister object service.
+	 * @param object              $objectService The OpenRegister object service.
+	 * @param array<string, bool> $scope         The scope-lifting flags, or none.
 	 *
 	 * @return TransferStore
+	 *
+	 * @spec openspec/specs/federated-case-collaboration/spec.md#scenario-the-token-not-a-session-is-what-lets-the-remote-org-in
 	 */
-	private function store(object $objectService): TransferStore {
+	private function store(object $objectService, array $scope = []): TransferStore {
 		[$register, $schema] = $this->gateway->transferScope();
 
-		return new TransferStore(objectService: $objectService, register: (int)$register, schema: (int)$schema);
+		return new TransferStore(objectService: $objectService, register: (int)$register, schema: (int)$schema, scope: $scope);
 	}//end store()
 
 	/**
@@ -382,7 +385,16 @@ class CaseTransferService implements CaseTransferServiceInterface {
 			return ['error' => 'OpenRegister is not available'];
 		}
 
-		$store = $this->store(objectService: $objectService);
+		// An answer through a federated token comes from the remote org's
+		// instance, with no Nextcloud session: the token, verified against this
+		// one transfer before we get here, is the authorisation, so the
+		// transfer is read and written past the read rules and organisation.
+		$scope = [];
+		if (($outcome['remoteCloudId'] ?? null) !== null) {
+			$scope = ['_rbac' => false, '_multitenancy' => false];
+		}
+
+		$store = $this->store(objectService: $objectService, scope: $scope);
 		$transferData = $this->pendingTransfer(store: $store, outcome: $outcome);
 		if (($transferData['status'] ?? '') !== 'pending') {
 			// Not found, an idempotent replay, or a conflicting state: whichever

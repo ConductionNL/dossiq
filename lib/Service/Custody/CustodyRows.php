@@ -47,10 +47,13 @@ final class CustodyRows {
 	 *
 	 * @param SettingsService $settingsService Bridge to OpenRegister and the configured schemas.
 	 * @param LoggerInterface $logger          Records a read that could not be answered.
+	 * @param bool            $unscoped        Read past the read rules and organisation: only
+	 *                                         with nobody signed in, where the chain is the app's own record.
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
 		private readonly LoggerInterface $logger,
+		private readonly bool $unscoped = false,
 	) {
 	}//end __construct()
 
@@ -71,6 +74,15 @@ final class CustodyRows {
 		try {
 			$register = new DossierRegister(settingsService: $this->settingsService);
 			[$objectService, $registerId] = $register->context();
+
+			if ($this->unscoped === true) {
+				return $this->searchObjectsAsArraysUnscoped(
+					objectService: $objectService,
+					register: $registerId,
+					schema: $register->schema(key: 'case_custody_schema'),
+					filters: $filters,
+				);
+			}
 
 			return $this->searchObjectsAsArrays(
 				objectService: $objectService,
