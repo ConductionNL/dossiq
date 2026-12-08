@@ -90,7 +90,7 @@ describe('rule fields golden', () => {
 			[
 			  {
 			    "id": "status",
-			    "label": "status",
+			    "label": "Status",
 			    "options": [
 			      {
 			        "id": "s1",

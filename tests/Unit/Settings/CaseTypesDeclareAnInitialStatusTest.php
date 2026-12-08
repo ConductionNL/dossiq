@@ -42,7 +42,6 @@ class CaseTypesDeclareAnInitialStatusTest extends TestCase {
 		'dossiq_register.json:leverancier-iban-wijziging',
 		'dossiq_register.json:leverancier-accreditatie-verificatie',
 		'dossiq_register.json:leverancier-mutatie',
-		'30-beschikking.json:wmo-melding',
 		'50-subsidie.json:zaaktype-innovatiefonds-2026',
 		'50-subsidie.json:zaaktype-cultuur-subsidie-2026',
 		'zuiddrecht.json:zaaktype-omgevingsvergunning-regulier-v1',

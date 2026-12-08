@@ -274,6 +274,55 @@
 						"icon": "Plus"
 					}
 				],
+				"_actionsNote": "#6041: a contract in force or running out asks decidiq for a renewal or a termination from its row. The endpoint raises the decision (DecisionRequestedEvent) and only then marks the contract as waiting (renewal-decision / termination-decision, so it shows under Decision needed); decidiq's outcome comes back onto the contract (ContractDecisionOutcomeListener). Without decidiq the actions are not offered, and the endpoint refuses with 503 rather than deciding anything itself.",
+				"actions": [
+					{
+						"id": "contract-request-renewal",
+						"type": "api-call",
+						"label": "Request renewal",
+						"icon": "Autorenew",
+						"url": "/apps/dossiq/api/contracts/@objectId/decision-request",
+						"method": "POST",
+						"payload": {
+							"kind": "renewal"
+						},
+						"confirm": true,
+						"confirmTitle": "Request renewal",
+						"confirmMessage": "Decidiq is asked to decide on renewing this contract. The contract shows under Decision needed until the decision is taken.",
+						"confirmLabel": "Request renewal",
+						"successMessage": "The renewal decision is requested in decidiq.",
+						"errorMessage": "The renewal could not be requested.",
+						"visibleWhen": {
+							"appInstalled": "decidiq",
+							"field": "status",
+							"op": "in",
+							"value": ["active", "ending"]
+						}
+					},
+					{
+						"id": "contract-request-termination",
+						"type": "api-call",
+						"label": "Request termination",
+						"icon": "FileCancelOutline",
+						"url": "/apps/dossiq/api/contracts/@objectId/decision-request",
+						"method": "POST",
+						"payload": {
+							"kind": "termination"
+						},
+						"confirm": true,
+						"confirmTitle": "Request termination",
+						"confirmMessage": "Decidiq is asked to decide on terminating this contract. The contract shows under Decision needed until the decision is taken.",
+						"confirmLabel": "Request termination",
+						"successMessage": "The termination decision is requested in decidiq.",
+						"errorMessage": "The termination could not be requested.",
+						"visibleWhen": {
+							"appInstalled": "decidiq",
+							"field": "status",
+							"op": "in",
+							"value": ["active", "ending"]
+						}
+					}
+				],
 				"searchPlaceholder": "Search a contract or supplier",
 				"footerNote": "20 per page",
 				"notice": {
