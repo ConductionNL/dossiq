@@ -39,6 +39,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Listener\Registrar;
 
+use OCA\Dossiq\Listener\AdviceBottleneckTimerFiredListener;
 use OCA\Dossiq\Listener\AdviceTimerFiredListener;
 use OCA\Dossiq\Listener\AdviceTimerListener;
 use OCA\Dossiq\Listener\CaseMilestoneProgressListener;
@@ -69,6 +70,7 @@ class DeadlineTimerRegistrar {
 	 * @var array<int, class-string>
 	 */
 	private const FIRED = [
+		AdviceBottleneckTimerFiredListener::class,
 		AdviceTimerFiredListener::class,
 		MilestoneStallTimerFiredListener::class,
 		TakeBackTimerFiredListener::class,

@@ -15310,6 +15310,9 @@
         "{who} changed them afterwards, on {date}.": "{who} changed them afterwards, on {date}.",
         "{who} set these rights.": "{who} set these rights.",
         "{years} years": "{years} years",
-        "{year}": "{year}"
+        "{year}": "{year}",
+        "Advice is piling up at an advisory body": "Advice is piling up at an advisory body",
+        "Advice is piling up at %s": "Advice is piling up at %s",
+        "Overdue advice requests: %1$s. Average response time in days: %2$s, the 30 days before: %3$s.": "Overdue advice requests: %1$s. Average response time in days: %2$s, the 30 days before: %3$s."
     }
 }
