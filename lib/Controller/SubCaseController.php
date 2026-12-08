@@ -27,12 +27,14 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller;
 
+use OCA\Dossiq\BackgroundJob\SubCaseUnlinkJob;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\SubCaseServiceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\BackgroundJob\IJobList;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -50,12 +52,15 @@ class SubCaseController extends Controller {
 	 * @param SubCaseServiceInterface $subCaseService Backend service.
 	 * @param IUserSession $userSession Current user session.
 	 * @param CaseAccessQuestionInterface $caseAccessGuard Per-case authorization (fails closed).
+	 * @param IJobList|null $jobList Queues a large unlink (#793). Nullable so no construction site breaks;
+	 *                               absent, every unlink runs in the request as before.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly SubCaseServiceInterface $subCaseService,
 		private readonly IUserSession $userSession,
 		private readonly CaseAccessQuestionInterface $caseAccessGuard,
+		private readonly ?IJobList $jobList = null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -309,6 +314,11 @@ class SubCaseController extends Controller {
 	 * parent — orphaning the remaining children under a dead reference. The
 	 * caller MUST check `complete` before deleting the parent (procest#793).
 	 *
+	 * A parent with more than SubCaseUnlinkJob::SYNC_LIMIT sub-cases is not
+	 * detached in the request: the unlink is queued and the answer is 202 with
+	 * `queued: true` and the number waiting (#793). The parent cannot be
+	 * deleted until the job has detached them all.
+	 *
 	 * @param string $caseId Parent case UUID.
 	 *
 	 * @NoAdminRequired
@@ -328,6 +338,19 @@ class SubCaseController extends Controller {
 		// not read access: this is the most destructive endpoint in the file.
 		if ($this->caseAccessGuard->allowsHandle(caseId: $caseId, user: $user) === false) {
 			return new JSONResponse(['message' => 'forbidden'], Http::STATUS_FORBIDDEN);
+		}
+
+		// #793: a parent with more sub-cases than a request should save one by
+		// one is detached by a queued job, as the background service account.
+		// Deleting the parent meanwhile is refused while a sub-case names it
+		// (CaseDeleteGuardListener), so nothing is orphaned by the wait.
+		$waiting = count($this->subCaseService->listSubCases(parentCaseUuid: $caseId));
+		if ($this->jobList !== null && $waiting > SubCaseUnlinkJob::SYNC_LIMIT) {
+			$this->jobList->add(SubCaseUnlinkJob::class, ['parentCaseId' => $caseId, 'requestedBy' => $user->getUID()]);
+			return new JSONResponse(
+				['queued' => true, 'unlinked' => 0, 'failed' => 0, 'total' => $waiting, 'complete' => false],
+				Http::STATUS_ACCEPTED
+			);
 		}
 
 		$result = $this->subCaseService->unlinkSubCases(parentCaseUuid: $caseId);

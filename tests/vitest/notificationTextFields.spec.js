@@ -49,7 +49,8 @@ describe('the notification texts section', () => {
 
 	it('labels every field with a translated kind and says what empty means', () => {
 		const fields = notificationTextFields(t)
-		expect(fields[0]).toMatchObject({ type: 'note', label: '[dossiq] Notification texts' })
+		expect(fields[0]).toMatchObject({ type: 'note' })
+		expect(fields[0].label).toBeUndefined()
 		expect(fields[0].text).toContain('Empty keeps the standard text.')
 		for (const field of fields.slice(1)) {
 			expect(field.label.startsWith('[dossiq] ')).toBe(true)
