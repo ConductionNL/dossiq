@@ -44,7 +44,7 @@ interface AdviceRequestBoardInterface {
 	 * @param callable|null $mayRead     Keeps a request on a case the reader may read.
 	 * @param bool          $coordinator Whether the per-body figures are included.
 	 *
-	 * @return array<string, mixed> `teams`, `open`, `overdue`, `nearest`, `coordinator` and `bodies`.
+	 * @return array<string, mixed> `teams`, `open`, `overdue`, `nearest`, `coordinator`, `bodies`, `bottlenecks` and `hasBottleneck`.
 	 *
 	 * @spec openspec/specs/consultation-management/spec.md#requirement-dashboard-must-show-consultation-kpis
 	 */

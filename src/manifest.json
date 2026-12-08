@@ -1328,6 +1328,35 @@
 							},
 							"emptyText": "No advice requests in the last 30 days"
 						}
+					},
+					{
+						"id": "advice-bottleneck",
+						"type": "record-list",
+						"title": "Bottleneck at an advisory body",
+						"icon": "AlertOutline",
+						"_note": "Board DqDashboard \"Signaal voor de coördinator\" (dossiq#5293, consultation-management \"Consultation bottleneck detection\"): per advisory body past the bottleneck threshold over the last 30 days, its overdue advice requests and its average response time against the 30 days before. Only for coordinators, and only while a body is flagged (`hasBottleneck`, decided by the server), so other readers see no card at all. The daily Nextcloud notification of the same signal is not built yet: a dossiq TimedJob that computes overdue state is refused (TimedJobDeadlineThresholdTest), so it waits for an OpenRegister scheduled flow (DECISION live-a3, 8 Dec: option c of the batch 21 question). View advice requests opens the team queue, as Open advice requests does.",
+						"visibleWhen": {
+							"endpoint": "/apps/dossiq/api/consultations/board",
+							"field": "hasBottleneck",
+							"op": "eq",
+							"value": true
+						},
+						"content": {
+							"endpointSource": {
+								"url": "/apps/dossiq/api/consultations/board",
+								"responsePath": "bottlenecks"
+							},
+							"presentation": "notice",
+							"variant": "warning",
+							"title": "{adviceAuthority}: {overdue} overdue advice requests, average response time {averageDays} days. The 30 days before it was {previousAverageDays} days.",
+							"footerLink": {
+								"label": "View advice requests",
+								"route": "Cases",
+								"query": {
+									"savedView": "default:team-queue"
+								}
+							}
+						}
 					}
 				],
 				"layout": [
@@ -1494,6 +1523,16 @@
 						"gridY": 16,
 						"gridWidth": 6,
 						"gridHeight": 6,
+						"showTitle": true,
+						"sizeToContent": true
+					},
+					{
+						"id": "28",
+						"widgetId": "advice-bottleneck",
+						"gridX": 0,
+						"gridY": 22,
+						"gridWidth": 12,
+						"gridHeight": 2,
 						"showTitle": true,
 						"sizeToContent": true
 					}
