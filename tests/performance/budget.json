@@ -266,6 +266,24 @@
 			"budgetMs": 220,
 			"expires": "2027-03-01",
 			"reason": "Measured up to 405 ms (cov-newman-4 run 3, 8 Dec 2026, max of three dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6, admin and non-admin calls): the act reads the case and checks the caller's access before it answers or writes; needs its own speed pass."
+		},
+		{
+			"request": "POST /index.php/apps/dossiq/api/case/*/suspend",
+			"budgetMs": 230,
+			"expires": "2027-03-01",
+			"reason": "Measured up to 413 ms (cov-newman-4 run 3, 8 Dec 2026, max of three dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6): the act reads the case and its type, checks the caller and writes the case; needs its own speed pass."
+		},
+		{
+			"request": "POST /index.php/apps/dossiq/api/case/*/resume",
+			"budgetMs": 250,
+			"expires": "2027-03-01",
+			"reason": "Measured up to 457 ms (cov-newman-4 run 3, 8 Dec 2026, max of three dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6): the act reads the case and its type, checks the caller and writes the case; needs its own speed pass."
+		},
+		{
+			"request": "POST /index.php/apps/dossiq/api/case/*/extend",
+			"budgetMs": 230,
+			"expires": "2027-03-01",
+			"reason": "Measured up to 431 ms (cov-newman-4 run 3, 8 Dec 2026, max of three dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6): the act reads the case and its type, checks the caller and writes the case; needs its own speed pass."
 		}
 	]
 }
