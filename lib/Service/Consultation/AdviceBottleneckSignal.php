@@ -38,19 +38,13 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Consultation;
 
-use DateTime;
 use DateTimeImmutable;
 use OCA\Dossiq\Kernel\AppIdentity;
-use OCA\Dossiq\Notification\Notifier;
 use OCA\Dossiq\Service\Advice\ConsultationTaskListing;
-use OCA\Dossiq\Service\Cases\CaseRebindGate;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\FlowTimerEngine;
 use OCP\IAppConfig;
-use OCP\IGroupManager;
-use OCP\Notification\IManager as INotificationManager;
 use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * Signals the coordinators once per advisory body newly past the bottleneck threshold.
@@ -80,8 +74,7 @@ class AdviceBottleneckSignal {
 	 * @param ConsultationRepository       $repository      The stored advice requests.
 	 * @param ConsultationTerms            $terms           The Adviseringsbeheer settings, applied.
 	 * @param SettingsService              $settingsService Resolves the timer engine.
-	 * @param IGroupManager                $groups          Finds the coordinators.
-	 * @param INotificationManager         $notifications   Sends the signal.
+	 * @param AdviceBottleneckNotice       $notice          Tells the coordinators.
 	 * @param IAppConfig                   $appConfig       Keeps the bodies signalled last.
 	 * @param LoggerInterface              $logger          Logs what could not be sent.
 	 * @param ConsultationTaskListing|null $tasks           The consultations from their tasks (advice-onto-task 4.3).
@@ -92,8 +85,7 @@ class AdviceBottleneckSignal {
 		private readonly ConsultationRepository $repository,
 		private readonly ConsultationTerms $terms,
 		private readonly SettingsService $settingsService,
-		private readonly IGroupManager $groups,
-		private readonly INotificationManager $notifications,
+		private readonly AdviceBottleneckNotice $notice,
 		private readonly IAppConfig $appConfig,
 		private readonly LoggerInterface $logger,
 		private readonly ?ConsultationTaskListing $tasks = null,
@@ -114,12 +106,7 @@ class AdviceBottleneckSignal {
 			array_filter($signals, static fn (array $signal): bool => in_array($signal['adviceAuthority'], $earlier, true) === false)
 		);
 
-		$coordinators = $this->coordinators();
-		foreach ($fresh as $signal) {
-			foreach ($coordinators as $uid) {
-				$this->notify(uid: $uid, signal: $signal);
-			}
-		}
+		$this->notice->tellCoordinators(signals: $fresh);
 
 		$this->appConfig->setValueString(
 			AppIdentity::APP_ID,
@@ -138,6 +125,8 @@ class AdviceBottleneckSignal {
 	 * @return array<int, array<string, mixed>> One row per flagged body: `adviceAuthority`, `overdue`, `averageDays`, `previousAverageDays`, `rising`.
 	 *
 	 * @spec openspec/specs/consultation-management/spec.md#requirement-dashboard-must-show-consultation-kpis
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) The board's figure functions are pure; the card and this signal share them.
 	 */
 	public function signals(): array {
 		$days    = ConsultationTerms::BOTTLENECK_WINDOW_DAYS;
@@ -212,52 +201,6 @@ class AdviceBottleneckSignal {
 
 		return array_values(array_filter($stored, 'is_string'));
 	}//end signalledBefore()
-
-	/**
-	 * The user ids in the coordinators group.
-	 *
-	 * @return array<int, string> The coordinators.
-	 */
-	private function coordinators(): array {
-		$group = $this->groups->get(CaseRebindGate::COORDINATOR_GROUP);
-		if ($group === null) {
-			return [];
-		}
-
-		return array_map(static fn ($user): string => $user->getUID(), array_values($group->getUsers()));
-	}//end coordinators()
-
-	/**
-	 * Send one coordinator the signal for one advisory body.
-	 *
-	 * @param string               $uid    The coordinator.
-	 * @param array<string, mixed> $signal The flagged body's row.
-	 *
-	 * @return void
-	 */
-	private function notify(string $uid, array $signal): void {
-		$body = (string) $signal['adviceAuthority'];
-		try {
-			$notification = $this->notifications->createNotification();
-			$notification
-				->setApp(AppIdentity::APP_ID)
-				->setUser($uid)
-				->setDateTime(new DateTime())
-				->setObject('advisory_body', substr(sha1($body), 0, 32))
-				->setSubject(
-					Notifier::SUBJECT_ADVICE_BOTTLENECK,
-					[
-						'adviceAuthority'     => $body,
-						'overdue'             => (int) ($signal['overdue'] ?? 0),
-						'averageDays'         => (string) ($signal['averageDays'] ?? '–'),
-						'previousAverageDays' => (string) ($signal['previousAverageDays'] ?? '–'),
-					]
-				);
-			$this->notifications->notify($notification);
-		} catch (Throwable $e) {
-			$this->logger->warning('Dossiq advice: the bottleneck signal could not be sent', ['user' => $uid, 'body' => $body, 'error' => $e->getMessage()]);
-		}
-	}//end notify()
 
 	/**
 	 * OpenRegister's flow timer engine for this timer.
