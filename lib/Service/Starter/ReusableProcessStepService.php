@@ -245,6 +245,34 @@ class ReusableProcessStepService implements ReusableProcessStepServiceInterface 
 			return ['ok' => false, 'reason' => 'not_found', 'id' => ''];
 		}
 
+		$payload = $this->stepPayload(name: $name, step: $step);
+
+		$saved = $this->store->save(configKey: self::STEPS, payload: $payload);
+		$stepId = '';
+		if ($saved !== null) {
+			$stepId = $this->store->idOf(row: $saved);
+		}
+
+		if ($stepId === '' || $this->attach(caseTypeId: $caseTypeId, stepId: $stepId) === false) {
+			return ['ok' => false, 'reason' => 'unavailable', 'id' => $stepId];
+		}
+
+		$this->logger->info('Dossiq starter: a step was saved as reusable', ['caseType' => $caseTypeId, 'step' => $stepId]);
+
+		return ['ok' => true, 'reason' => '', 'id' => $stepId];
+	}//end saveAsReusable()
+
+	/**
+	 * The stored fields of a step: its name, and the optional fields it was given.
+	 *
+	 * @param string               $name The step's trimmed name.
+	 * @param array<string, mixed> $step The step as it was sent.
+	 *
+	 * @return array<string, mixed> The payload to store.
+	 *
+	 * @spec openspec/changes/starter-content-and-templates/specs/template-library/spec.md
+	 */
+	private function stepPayload(string $name, array $step): array {
 		$payload = ['name' => $name];
 		$description = trim((string) ($step['description'] ?? ''));
 		if ($description !== '') {
@@ -261,16 +289,8 @@ class ReusableProcessStepService implements ReusableProcessStepServiceInterface 
 			$payload['assigneeRole'] = $role;
 		}
 
-		$saved = $this->store->save(configKey: self::STEPS, payload: $payload);
-		$stepId = ($saved !== null ? $this->store->idOf(row: $saved) : '');
-		if ($stepId === '' || $this->attach(caseTypeId: $caseTypeId, stepId: $stepId) === false) {
-			return ['ok' => false, 'reason' => 'unavailable', 'id' => $stepId];
-		}
-
-		$this->logger->info('Dossiq starter: a step was saved as reusable', ['caseType' => $caseTypeId, 'step' => $stepId]);
-
-		return ['ok' => true, 'reason' => '', 'id' => $stepId];
-	}//end saveAsReusable()
+		return $payload;
+	}//end stepPayload()
 
 	/**
 	 * Remove a reusable step, unless a case type still uses it.
