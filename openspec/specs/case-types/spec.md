@@ -1961,6 +1961,12 @@ period in words.
 - **GIVEN** a role type "Aanvrager" named by the roles of three cases, and a role type no case uses
 - **THEN** Roltypen's "In gebruik" column reads 3 for "Aanvrager" and "Geen" for the other
 
+#### Scenario: Role types name the Nextcloud group that holds them
+
+- **GIVEN** a role type "Behandelaar" whose `ncGroupId` names the group "Vergunningen", and a role type without a group
+- **THEN** Roltypen's "Nextcloud-groep" column reads "Vergunningen" for "Behandelaar" and "Niet gekoppeld" for the other
+  (an empty group is open to everyone who is signed in)
+
 ### Requirement: The blueprint reads as a summary card
 
 The case type blueprint SHALL render as a titled card that states the number of statuses with how many are final, the

@@ -6903,6 +6903,7 @@ OC.L10N.register(
         "Not installed yet": "Nog niet geïnstalleerd",
         "Not issued": "Nog geen nummer",
         "Not junk": "Niet ongewenst",
+        "Not linked": "Niet gekoppeld",
         "Not linked yet: %n request waiting": "Nog niet gekoppeld: %n aanvraag wacht",
         "Not linked yet: %n requests waiting": "Nog niet gekoppeld: %n aanvragen wachten",
         "Not linked:": "Niet gekoppeld:",
