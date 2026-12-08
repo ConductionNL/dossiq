@@ -71,7 +71,7 @@ describe('UserSettings', () => {
 			reloadAfterSave: true,
 			fields: workDigestFields(globalThis.t),
 		})
-		expect(digest.props('fields').map((f) => f.key)).toEqual(['enabled', 'hour', expect.any(String), 'nothing-waiting'])
+		expect(digest.props('fields').map((f) => f.key)).toEqual(['enabled', 'hour'])
 	})
 })
 

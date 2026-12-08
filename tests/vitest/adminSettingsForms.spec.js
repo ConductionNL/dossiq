@@ -285,8 +285,8 @@ describe('the daily digest', () => {
 		expect(rule).toContain('margin-block: 0 -8px;')
 	})
 
-	it('names who decided the setting', () => {
-		expect(Object.keys(fields.source.textMap)).toEqual(['user-override', 'group-default', 'schema-default', '*'])
+	it('draws the switch and the hour only, without info boxes (#5348)', () => {
+		expect(Object.keys(fields)).toEqual(['enabled', 'hour'])
 	})
 })
 
