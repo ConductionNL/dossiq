@@ -107,6 +107,13 @@ Lane order, waits and file coordination: hydra `openspec/changes/procedures-are-
        the move as the system. Left of path 1: `onderteken` (the core's `signed` needs the signature that filinq's
        conclusion brings, so the core's step belongs in `SigningConclusionRecorder`, not in the request) and the
        move into `received-confirmation`, which nothing in dossiq makes today.
+       8 Dec 2026 (helper-dossiq-1, on dossiq#9061): signing asks the core too, so **path 1 is done**: every
+       status change of a beschikking (approval, the signature filinq concludes, sending, archiving) is the
+       core's `transition()`, behind the declared lifecycle's guard. `SigningConclusionRecorder` writes the
+       signature, has `DecisionDocumentSteps` ask the core for `signed` (which needs that signature), and records
+       the request as not concluded when the core refuses. The beschikking kind names no number series: it is
+       numbered at birth (decision 167), so the core does not number it again at signing. `onderteken` itself
+       only asks filinq and moves no status. Next is path 2 (grant), which waits on the DqGrant board answer.
     2. **Grant** (`Grant/GrantDecisionService`) has no approval step and stores `status` draft/granted/withdrawn on
        `subsidieBeschikking`, not `currentStatus`. Moving it adds an approval step the grant board DqGrant does not
        draw and migrates stored grant decisions, so it follows the board answer of question Q1 (design.md, Screens).

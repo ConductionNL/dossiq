@@ -82,7 +82,6 @@ class MandaatVerifier {
 		'authorityRequired' => true,
 		'statusNames' => ['approved' => 'approved-mandate'],
 		'statusAliases' => ['received-confirmation' => 'sent'],
-		'series' => ['name' => 'beschikking', 'defaultPrefix' => 'B'],
 	];
 
 	/**
@@ -110,7 +109,9 @@ class MandaatVerifier {
 	 * approved under mandate or not at all), and the approved status is
 	 * stored as `approved-mandate`, the name the schema and every row carry;
 	 * a beschikking whose receipt was confirmed (`received-confirmation`)
-	 * moves on as a sent one.
+	 * moves on as a sent one. It names no number series: a beschikking takes
+	 * its number at birth (decision 167), so the core does not number it
+	 * again at signing.
 	 *
 	 * @param array<string, mixed> $decision The beschikking.
 	 *

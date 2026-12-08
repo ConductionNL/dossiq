@@ -514,7 +514,7 @@ class BeschikkingServiceTest extends TestCase {
 			),
 		);
 
-		$this->recorder = new SigningConclusionRecorder($this->repository, $stateMachine);
+		$this->recorder = new SigningConclusionRecorder(repository: $this->repository, steps: $steps);
 	}//end setUp()
 
 	/**
