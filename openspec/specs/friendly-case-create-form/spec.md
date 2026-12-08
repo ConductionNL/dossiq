@@ -188,6 +188,22 @@ When OpenRegister's Mail panel offers "+ New case from this mail", it SHALL open
 - **WHEN** the page renders
 - **THEN** dossiq MUST NOT load its Mail-page script
 
+### Requirement: REQ-FCF-012 a new case plans to end on its deadline
+
+A case created without a planned end date SHALL store as `plannedEndDate` the date part of the deadline the save stores: the case type's processing term counted from the start date, or an anchored, inherited or statutory term's end where one decides the deadline. A planned end date given at create SHALL be kept. A case without a deadline SHALL keep an empty planned end date. An update SHALL NOT fill an empty planned end date (dossiq#5327).
+
+#### Scenario: A Woo request plans on its term
+
+- **GIVEN** the case type Woo-verzoek with `processingDeadline: P28D`
+- **WHEN** a handler files a case on 8 December 2026 and leaves Planned end date empty
+- **THEN** the case SHALL store `plannedEndDate` 2027-01-05
+
+#### Scenario: A typed planned end is kept
+
+- **GIVEN** a handler types 20 December 2026 as Planned end date
+- **WHEN** they file the case
+- **THEN** the case SHALL store `plannedEndDate` 2026-12-20
+
 ### Requirement: A multi-step form shows or skips a step by a condition (REQ-CRS-30)
 
 A step of a multi-step form SHALL be able to carry a condition on earlier answers. The step SHALL be shown when the condition holds and skipped when it does not.
