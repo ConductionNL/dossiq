@@ -9,7 +9,8 @@ caller may read with integriq's ownership answer (`mode`, `source`, `synchroniza
 `absentAtSource`) plus `sourceOwned` (true when `mode` is `source` or
 `source with local additions`). Without integriq it SHALL answer `mode: local`,
 `sourceOwned: false`. A party the caller may not read SHALL answer 404. The contact page SHALL show a
-Source card for a source-owned person and SHALL NOT offer "Delete contact" for it.
+Source card for a source-owned person and SHALL NOT offer "Delete contact" for it; the organisation
+page SHALL show the same card for a source-owned company.
 
 #### Scenario: A person the BRP synchronisation maintains
 

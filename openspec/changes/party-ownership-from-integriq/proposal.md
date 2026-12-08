@@ -16,7 +16,8 @@ Issue ConductionNL/dossiq#3187 (DOSSIQ-FIXES batch 20).
   It exists because a manifest `visibleWhen` cannot say "integriq is absent", and a delete that
   vanished on every instance without integriq would be a regression.
 - The contact page shows a "Source" card for a source-owned person (mode, source, synchronisation,
-  last received, dropped by the source) and hides "Delete contact" for it.
+  last received, dropped by the source) and hides "Delete contact" for it. The organisation page
+  shows the same card for a source-owned company (it offers no delete action).
 
 ## Not in this change
 
@@ -24,7 +25,5 @@ Issue ConductionNL/dossiq#3187 (DOSSIQ-FIXES batch 20).
   synchronisation objects, which integriq's synchronisation editor sets. Dossiq ships no
   synchronisation for `brpPerson` or `kvkCompany` (`lib/Settings/register.d/25-brp-kvk.json`
   carries schemas and seed rows only), so there is nothing in dossiq to declare them on.
-- The organisation page (`cn:organisation-detail` template instance) offers no delete action, so
-  only its Source card is open; it is listed as a task.
 - Deleting a source-owned party anyway (integriq's `DELETE /api/ownership/{id}?reason=`) stays in
   integriq's own screens.
