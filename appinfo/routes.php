@@ -156,6 +156,8 @@ $extra = [
     // A party's open pipelinq tickets by master entity (organisation-open-tickets).
     ['name' => 'partyTicket#openTicketCounts', 'url' => '/api/parties/open-tickets',      'verb' => 'GET'],
     ['name' => 'partyTicket#openTickets',      'url' => '/api/parties/open-tickets/list', 'verb' => 'GET'],
+    // Who owns a person or company, from integriq when installed (party-ownership-from-integriq, #3187).
+    ['name' => 'partyOwnership#show',          'url' => '/api/parties/{id}/ownership',    'verb' => 'GET'],
     ['name' => 'personReachability#show',      'url' => '/api/people/{id}/reachability',  'verb' => 'GET'],
     ['name' => 'personLookup#lookup',          'url' => '/api/people/lookup',             'verb' => 'POST'],
     ['name' => 'companyLookup#lookup',         'url' => '/api/companies/lookup',          'verb' => 'POST'],

@@ -17142,6 +17142,12 @@
 							"action": "delete",
 							"whenDenied": "hide"
 						},
+						"visibleWhen": {
+							"endpoint": "/apps/dossiq/api/parties/@objectId/ownership?schema=brpPerson",
+							"field": "sourceOwned",
+							"op": "eq",
+							"value": false
+						},
 						"onSuccessRoute": "Contacts",
 						"successMessage": "Contact deleted.",
 						"errorMessage": "The contact could not be deleted."
@@ -17913,6 +17919,62 @@
 									"text": "An active contact has no destruction date; restore the relationship and this card goes."
 								}
 							]
+						}
+					},
+					{
+						"id": "side-source",
+						"type": "facts",
+						"title": "Source",
+						"_note": "party-ownership-from-integriq (#3187): who maintains this person, as integriq's synchronisation knows it (GET /apps/dossiq/api/parties/{id}/ownership, which asks integriq's ownership read under the reader's rights on the person). Shows only for a source-owned person; without integriq the read answers local and the card stays away. The same read hides the contact-delete header action for a source-owned person (integriq refuses that delete on ObjectDeletingEvent anyway); any read failure hides the delete, fail-safe.",
+						"visibleWhen": {
+							"endpoint": "/apps/dossiq/api/parties/@objectId/ownership?schema=brpPerson",
+							"field": "sourceOwned",
+							"op": "eq",
+							"value": true
+						},
+						"content": {
+							"endpointSource": {
+								"url": "/apps/dossiq/api/parties/@objectId/ownership",
+								"params": {
+									"schema": "brpPerson"
+								}
+							},
+							"fields": [
+								{
+									"label": "Maintained by",
+									"path": "source"
+								},
+								{
+									"label": "Ownership",
+									"path": "mode",
+									"map": {
+										"source": "The source owns this record",
+										"source with local additions": "The source owns this record; local additions are kept"
+									}
+								},
+								{
+									"label": "Synchronization",
+									"path": "synchronization.name"
+								},
+								{
+									"label": "Last received",
+									"path": "lastSeenAt",
+									"format": "longdate"
+								},
+								{
+									"label": "Dropped by the source",
+									"path": "endedAt",
+									"format": "longdate"
+								},
+								{
+									"as": "line",
+									"text": "Changes and deletion go through the source, so this contact cannot be deleted here."
+								}
+							],
+							"link": {
+								"label": "Open in Integriq",
+								"href": "/apps/integriq/synchronizations/{synchronization.id}"
+							}
 						}
 					},
 					{
