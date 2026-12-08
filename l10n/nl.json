@@ -240,7 +240,7 @@
         "A planned action leaves when you complete it, which plans whatever the case type says comes after it.": "Een geplande actie verdwijnt zodra u die afrondt, waarna wordt gepland wat het zaaktype als volgende noemt.",
         "A planned item leaves when its moment has passed, or when you delete it.": "Een ingepland item verdwijnt als het moment voorbij is, of als je het verwijdert.",
         "A planned item needs a title.": "Een ingepland item heeft een titel nodig.",
-        "A published case type cannot be deleted. Deprecate it, or make a new version.": "Een gepubliceerd zaaktype kan niet worden verwijderd. Trek het in, of maak een nieuwe versie.",
+        "A published case type cannot be deleted. Withdraw it, or make a new version.": "Een gepubliceerd zaaktype kan niet worden verwijderd. Trek het in, of maak een nieuwe versie.",
         "A qualification leaves when it is renewed, or when you no longer manage a contract with the supplier.": "Een kwalificatie verdwijnt als ze vernieuwd is, of als je geen contract met de leverancier meer beheert.",
         "A request leaves when you sign it, or when it is withdrawn.": "Een verzoek verdwijnt als je tekent, of als het wordt ingetrokken.",
         "A rule can ask for custodian, source system, file type, a date range, sender domain, or text in the document.": "Een regel kan vragen naar persoon, bronsysteem, soort bestand, een periode, afzenderdomein of tekst in het document.",
