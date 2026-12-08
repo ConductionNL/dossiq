@@ -351,6 +351,51 @@ class DecisionDocumentTest extends TestCase {
 	}//end testAuthorityDecides()
 
 	/**
+	 * A decision type's own act wins over the kind's act, block first, then the case type's map.
+	 *
+	 * @return void
+	 */
+	public function testActPerDecisionType(): void {
+		$caseType = self::FIXTURE_CASE_TYPE;
+		$caseType['decisionActs'] = ['toekenning' => 'grant-act', 'afwijzing' => ' ', 'other' => 7];
+		$fromCaseType = DecisionDocumentDefinition::fromCaseType(caseType: $caseType, kind: 'notice');
+		self::assertNotNull(actual: $fromCaseType);
+		self::assertSame(expected: ['toekenning' => 'grant-act'], actual: $fromCaseType->decisionActs);
+		self::assertSame(expected: 'grant-act', actual: $fromCaseType->actFor(document: ['decisionType' => 'toekenning']));
+		self::assertSame(expected: 'fixture-act', actual: $fromCaseType->actFor(document: ['decisionType' => 'afwijzing']));
+		self::assertSame(expected: 'fixture-act', actual: $fromCaseType->actFor(document: []));
+
+		$caseType['decisionDocuments']['notice']['decisionActs'] = ['toekenning' => 'block-act'];
+		$fromBlock = DecisionDocumentDefinition::fromCaseType(caseType: $caseType, kind: 'notice');
+		self::assertNotNull(actual: $fromBlock);
+		self::assertSame(expected: 'block-act', actual: $fromBlock->actFor(document: ['decisionType' => 'toekenning']));
+
+		self::assertSame(expected: [], actual: $this->definition()->decisionActs);
+	}//end testActPerDecisionType()
+
+	/**
+	 * Approval asks the authority for the document's decision type act.
+	 *
+	 * @return void
+	 */
+	public function testApprovalAsksTheDecisionTypeAct(): void {
+		$caseType = self::FIXTURE_CASE_TYPE;
+		$caseType['decisionActs'] = ['afwijzing' => 'reject-act'];
+		$definition = DecisionDocumentDefinition::fromCaseType(caseType: $caseType, kind: 'notice');
+		self::assertNotNull(actual: $definition);
+
+		$authority = $this->createMock(originalClassName: DecisionAuthority::class);
+		$authority->expects(self::once())->method('assertMayDecide')
+			->with('case-1', 'reject-act', 'alice', self::anything());
+		$lifecycle = $this->lifecycle(container: $this->container(authority: $authority));
+
+		$document = self::VALID;
+		$document['decisionType'] = 'afwijzing';
+		$changes = $lifecycle->transition(definition: $definition, document: $document, to: 'approved', actor: 'alice');
+		self::assertSame(expected: 'approved', actual: $changes['currentStatus']);
+	}//end testApprovalAsksTheDecisionTypeAct()
+
+	/**
 	 * Signing needs the signature and gives the document its number, once.
 	 *
 	 * @return void

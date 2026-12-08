@@ -49,7 +49,16 @@ problem, when a required field is empty, when a required remedy clause is empty,
 not hold. A rule that cannot be evaluated SHALL count as not holding and say so. When the kind
 names an authority act, the delegated-authority check SHALL decide whether the actor may approve,
 and its refusal SHALL stand; when no authority check is available, approval SHALL be refused with
-HTTP 503 and the rule `decision-authority-unavailable`.
+HTTP 503 and the rule `decision-authority-unavailable`. The act asked is the one the kind's
+`decisionActs` (else the case type's `decisionActs`) names for the decision's `decisionType`, and
+the kind's own authority act when neither names one, so a grant and a rejection of the same kind can
+sit under different mandates.
+
+#### Scenario: A rejection is checked against the rejection's act
+
+- **GIVEN** a case type whose `decisionActs` maps `afwijzing` to its own act
+- **WHEN** a decision of type `afwijzing` is approved
+- **THEN** the delegated-authority check SHALL be asked for that act, not the kind's authority act
 
 #### Scenario: An unevaluable rule does not pass
 

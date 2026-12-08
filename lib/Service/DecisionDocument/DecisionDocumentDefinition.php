@@ -135,6 +135,18 @@ final class DecisionDocumentDefinition {
 	public readonly string $authorityAct;
 
 	/**
+	 * The act per kind of decision (`decisionType` => act), which wins over `authorityAct`.
+	 *
+	 * A toekenning and a rejection of the same document kind can sit under
+	 * different mandates (decided 7 Dec 2026, option (c)), so one act per
+	 * document kind is not enough. When the block names none, the case type's
+	 * own `decisionActs` apply, the same map the beschikking approval reads.
+	 *
+	 * @var array<string, string>
+	 */
+	public readonly array $decisionActs;
+
+	/**
 	 * The decision kind recorded with decidiq; '' for none.
 	 *
 	 * @var string
@@ -184,6 +196,7 @@ final class DecisionDocumentDefinition {
 		$this->remedyRequired = (bool)($block['remedyRequired'] ?? true);
 		$this->signed         = (bool)($block['signed'] ?? true);
 		$this->authorityAct   = trim((string)($block['authorityAct'] ?? ''));
+		$this->decisionActs   = self::actsOf(acts: (array)($block['decisionActs'] ?? []));
 		$this->decisionKind   = trim((string)($block['decisionKind'] ?? ''));
 		$this->series         = trim((string)($series['name'] ?? ''));
 		$this->defaultPrefix  = trim((string)($series['defaultPrefix'] ?? ''));
@@ -210,8 +223,48 @@ final class DecisionDocumentDefinition {
 			return null;
 		}
 
+		if (isset($block['decisionActs']) === false && is_array($caseType['decisionActs'] ?? null) === true) {
+			$block['decisionActs'] = $caseType['decisionActs'];
+		}
+
 		return new self(kind: $kind, block: $block);
 	}//end fromCaseType()
+
+	/**
+	 * The act that decides this document: its decision type's act, else the kind's own act.
+	 *
+	 * @param array<string, mixed> $document The decision document, with its `decisionType` when it has one.
+	 *
+	 * @return string The act; '' when nothing decides it.
+	 *
+	 * @spec openspec/specs/decision-document/spec.md
+	 */
+	public function actFor(array $document): string {
+		$type = trim((string)($document['decisionType'] ?? ''));
+		if ($type !== '' && isset($this->decisionActs[$type]) === true) {
+			return $this->decisionActs[$type];
+		}
+
+		return $this->authorityAct;
+	}//end actFor()
+
+	/**
+	 * The non-empty string acts of a `decisionActs` map, trimmed.
+	 *
+	 * @param array<mixed, mixed> $acts The map as configured.
+	 *
+	 * @return array<string, string>
+	 */
+	private static function actsOf(array $acts): array {
+		$clean = [];
+		foreach ($acts as $type => $act) {
+			if (is_string($type) === true && is_string($act) === true && trim($act) !== '') {
+				$clean[$type] = trim($act);
+			}
+		}
+
+		return $clean;
+	}//end actsOf()
 
 	/**
 	 * The frozen-record entry (C04) for documents of this kind stored in a schema.
