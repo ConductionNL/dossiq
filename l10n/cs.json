@@ -182,11 +182,6 @@
             "%n dny zpoždění",
             "%n dní zpoždění"
         ],
-        "_%n day left_::_%n days left_": [
-            "Zbývá %n den",
-            "Zbývají %n dny",
-            "Zbývá %n dní"
-        ],
         "_%n day remaining_::_%n days remaining_": [
             "Zbývá %n den",
             "Zbývají %n dny",

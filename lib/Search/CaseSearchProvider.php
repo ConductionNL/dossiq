@@ -139,7 +139,13 @@ class CaseSearchProvider implements IProvider {
 			$entries[] = $this->entry(case: $case);
 		}
 
-		return $outcome->paginated(name: $this->getName(), entries: $entries, cursor: ($offset + count($entries)));
+		// #6605: the first page ends with a way into dossiq's own search page,
+		// which also finds case objects and documents, with the term carried.
+		if ($offset === 0) {
+			$entries[] = $this->allResultsEntry(term: $term);
+		}
+
+		return $outcome->paginated(name: $this->getName(), entries: $entries, cursor: ($offset + count($cases)));
 	}//end search()
 
 	/**
@@ -160,4 +166,23 @@ class CaseSearchProvider implements IProvider {
 			icon: 'icon-folder',
 		);
 	}//end entry()
+
+	/**
+	 * The entry that opens dossiq's search page on the same term (#6605).
+	 *
+	 * @param string $term The term searched for.
+	 *
+	 * @return SearchResultEntry
+	 *
+	 * @spec openspec/specs/case-search-via-or-unified-search/spec.md
+	 */
+	private function allResultsEntry(string $term): SearchResultEntry {
+		return new SearchResultEntry(
+			thumbnailUrl: '',
+			title: $this->l10n->t('Show all results in Dossiq'),
+			subline: $this->l10n->t('Cases, objects and documents for "%s"', [$term]),
+			resourceUrl: $this->urls->getAbsoluteURL('/index.php/apps/dossiq/search?q=' . rawurlencode($term)),
+			icon: 'icon-search',
+		);
+	}//end allResultsEntry()
 }//end class

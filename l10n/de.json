@@ -158,10 +158,6 @@
             "%n Tag zu spät",
             "%n Tage zu spät"
         ],
-        "_%n day left_::_%n days left_": [
-            "%n Tag übrig",
-            "%n Tage übrig"
-        ],
         "_%n day remaining_::_%n days remaining_": [
             "%n Tag verbleibend",
             "%n Tage verbleibend"

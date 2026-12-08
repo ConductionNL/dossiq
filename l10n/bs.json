@@ -174,11 +174,6 @@
             "%n dana kašnjenja",
             "%n dana kašnjenja"
         ],
-        "_%n day left_::_%n days left_": [
-            "Preostao je %n dan",
-            "Preostala su %n dana",
-            "Preostalo je %n dana"
-        ],
         "_%n day remaining_::_%n days remaining_": [
             "Preostao je %n dan",
             "Preostala su %n dana",
