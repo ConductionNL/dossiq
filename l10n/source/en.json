@@ -346,6 +346,14 @@
             "%n week",
             "%n weeks"
         ],
+        "_%n working day late_::_%n working days late_": [
+            "%n working day late",
+            "%n working days late"
+        ],
+        "_%n working day left_::_%n working days left_": [
+            "%n working day left",
+            "%n working days left"
+        ],
         "_%n year_::_%n years_": [
             "%n year",
             "%n years"
@@ -6539,6 +6547,7 @@
         "My case types": "My case types",
         "My cases": "My cases",
         "My cases and requests": "My cases and requests",
+        "My complaints": "My complaints",
         "My daily work digest": "My daily work digest",
         "My drafts": "My drafts",
         "My location": "My location",
@@ -13381,6 +13390,7 @@
         "View advice": "View advice",
         "View all": "View all",
         "View all activity": "View all activity",
+        "View all complaints": "View all complaints",
         "View all deadline alerts": "View all deadline alerts",
         "View all my work": "View all my work",
         "View all overdue": "View all overdue",
@@ -14621,6 +14631,7 @@
         "You have no calendar this item can be written to.": "You have no calendar this item can be written to.",
         "You have no key stored.": "You have no key stored.",
         "You have no open cases": "You have no open cases",
+        "You have no open complaints": "You have no open complaints",
         "You have no open tasks": "You have no open tasks",
         "You have not opened anything today.": "You have not opened anything today.",
         "You have not registered anyone to cover for you yet.": "You have not registered anyone to cover for you yet.",
@@ -15110,6 +15121,7 @@
         "{total} locations": "{total} locations",
         "{total} open": "{total} open",
         "{total} open · term one month, extendable by two": "{total} open · term one month, extendable by two",
+        "{total} open · {count:state=late} late · {count:state=dueSoon} due within 5 working days": "{total} open · {count:state=late} late · {count:state=dueSoon} due within 5 working days",
         "{total} organisations": "{total} organisations",
         "{total} planned": "{total} planned",
         "{total} planned inspection next month, at its address from the BAG": "{total} planned inspection next month, at its address from the BAG",
