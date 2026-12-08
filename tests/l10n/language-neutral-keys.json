@@ -145,6 +145,7 @@
         "{statusLabel}",
         "{number} · {subject}",
         "{identifier} · {title}",
+        "{year}",
         "{subject.title}",
         "{subject}",
         "initiatorDisplayName",
