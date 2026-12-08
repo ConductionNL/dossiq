@@ -2344,7 +2344,13 @@
 									"sourceParams": {
 										"covering": "1"
 									},
-									"default": true
+									"default": true,
+									"_visibleWhenNote": "#5306: the chip shows only for a reader who covers someone. GET /api/substitutions/work answers the cases the reader's active substitutions route to them (empty for a reader who covers nobody); nextcloud-vue hides the Active chip until the condition holds (nextcloud-vue#3327). The lens still asks covering=1, which adds nothing for that reader.",
+									"visibleWhen": {
+										"endpoint": "/apps/dossiq/api/substitutions/work",
+										"field": "cases",
+										"op": "notEmpty"
+									}
 								}
 							],
 							"quickFilterPlacement": "active",
@@ -14987,6 +14993,40 @@
 						"handler": "navigate",
 						"route": "CaseTypeDetail",
 						"type": "handler"
+					},
+					{
+						"id": "withdraw",
+						"label": "Withdraw",
+						"icon": "ArchiveArrowDownOutline",
+						"handler": "withdrawCaseType",
+						"type": "handler",
+						"_note": "dossiq#5834: takes a published case type out of New case; running cases stay workable. The server refuses an already withdrawn one and the handler says so.",
+						"visibleWhen": {
+							"all": [
+								{
+									"field": "isDraft",
+									"op": "neq",
+									"value": true
+								},
+								{
+									"field": "lifecycleAct",
+									"op": "neq",
+									"value": "retired"
+								}
+							]
+						}
+					},
+					{
+						"id": "restore",
+						"label": "Restore",
+						"icon": "ArchiveArrowUpOutline",
+						"handler": "restoreWithdrawnCaseType",
+						"type": "handler",
+						"visibleWhen": {
+							"field": "lifecycleAct",
+							"op": "eq",
+							"value": "retired"
+						}
 					}
 				],
 				"formSize": "large",
@@ -16413,6 +16453,46 @@
 							},
 							"op": "gt",
 							"value": 0
+						}
+					},
+					{
+						"id": "case-type-withdraw",
+						"type": "api-call",
+						"label": "Withdraw",
+						"icon": "ArchiveArrowDownOutline",
+						"url": "/apps/dossiq/api/starter/case-types/@objectId/retire",
+						"method": "POST",
+						"confirm": true,
+						"successMessage": "Withdrawn. The case type no longer appears under New case; its running cases stay readable and can be finished.",
+						"errorMessage": "Not withdrawn. Only a published case type that is still in use can be withdrawn.",
+						"visibleWhen": {
+							"all": [
+								{
+									"field": "isDraft",
+									"op": "neq",
+									"value": true
+								},
+								{
+									"field": "lifecycleAct",
+									"op": "neq",
+									"value": "retired"
+								}
+							]
+						}
+					},
+					{
+						"id": "case-type-restore",
+						"type": "api-call",
+						"label": "Restore",
+						"icon": "ArchiveArrowUpOutline",
+						"url": "/apps/dossiq/api/starter/case-types/@objectId/restore",
+						"method": "POST",
+						"successMessage": "Restored. The case type appears under New case again.",
+						"errorMessage": "Not restored. This case type is not withdrawn.",
+						"visibleWhen": {
+							"field": "lifecycleAct",
+							"op": "eq",
+							"value": "retired"
 						}
 					},
 					{
