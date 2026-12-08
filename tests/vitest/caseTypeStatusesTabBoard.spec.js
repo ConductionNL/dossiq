@@ -78,6 +78,15 @@ describe('the Statuses tab against DqCaseTypeStatuses', () => {
 		expect(inUse.countFrom).toEqual({ register: 'dossiq', schema: 'role', filter: { roleType: '@row.id' } })
 	})
 
+	it('names per role type the Nextcloud group that holds it, or Niet gekoppeld', () => {
+		const columns = widget('case-type-roles').content.columns
+		const group = columns.find((c) => c.key === 'ncGroupId')
+		expect(dutch(group.label)).toBe('Nextcloud-groep')
+		expect(group.widget).toBe('group')
+		expect(dutch(group.emptyLabel)).toBe('Niet gekoppeld')
+		expect(columns.map((c) => c.key)).toEqual(['name', 'description', 'genericRole', 'inUse', 'ncGroupId'])
+	})
+
 	it('labels every generic role the role type schema allows', async () => {
 		const register = (await import('../../lib/Settings/dossiq_register.json')).default
 		const schemas = register.components?.schemas || register.schemas

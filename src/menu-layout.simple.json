@@ -12613,6 +12613,13 @@
 											"roleType": "@row.id"
 										}
 									}
+								},
+								{
+									"key": "ncGroupId",
+									"label": "Nextcloud group",
+									"widget": "group",
+									"emptyLabel": "Not linked",
+									"_note": "Board DqCaseTypeStatuses side state 'De Nextcloud-groep op een roltype' (Ruben 8 Dec 2026, #6411): the group that holds the role, shown by its display name, and 'Niet gekoppeld' when none is set (an empty group is open to everyone who is signed in). The role type editor already asks for it (formIncludeFields ncGroupId)."
 								}
 							],
 							"emptyText": "This case type has no roles yet",
