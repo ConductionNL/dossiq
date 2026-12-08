@@ -243,6 +243,24 @@
 					"suppliers": { "register": "dossiq", "schema": "supplier" }
 				},
 				"addLabel": "New contract",
+				"_formNote": "#6044: New contract and Edit asked the bare schema form, its fields in alphabetical order with what the contract is about and who it is with last. The form follows the work: the supplier (picked by legal name, x-label-field on supplierRef), the subject (required), the number, the term, the value, the renewal, the account manager (a Nextcloud user picker, referenceType nextcloud-user) and the status, two columns. The schema's title is Contract, so the dialog reads Create Contract / Edit Contract. termMonths is the register's calculation and supplierName its copy of the supplier's name for search; neither is asked.",
+				"includeFields": ["supplierRef", "subject", "number", "startDate", "endDate", "value", "renewalOption", "renewalWarning", "termReason", "accountManager", "status", "caseRef"],
+				"formSize": "large",
+				"formColumns": 2,
+				"fieldOverrides": {
+					"supplierRef": { "order": 1, "label": "Supplier" },
+					"subject": { "order": 2 },
+					"number": { "order": 3, "label": "Contract number" },
+					"startDate": { "order": 4 },
+					"endDate": { "order": 5 },
+					"value": { "order": 6, "label": "Value (euro)" },
+					"renewalOption": { "order": 7, "label": "Renewal option" },
+					"renewalWarning": { "order": 8, "label": "Renewal warning" },
+					"termReason": { "order": 9 },
+					"accountManager": { "order": 10, "label": "Account manager" },
+					"status": { "order": 11 },
+					"caseRef": { "order": 12, "label": "Procurement case" }
+				},
 				"headerButtons": [
 					{
 						"action": "export",
@@ -254,6 +272,55 @@
 						"label": "New contract",
 						"variant": "primary",
 						"icon": "Plus"
+					}
+				],
+				"_actionsNote": "#6041: a contract in force or running out asks decidiq for a renewal or a termination from its row. The endpoint raises the decision (DecisionRequestedEvent) and only then marks the contract as waiting (renewal-decision / termination-decision, so it shows under Decision needed); decidiq's outcome comes back onto the contract (ContractDecisionOutcomeListener). Without decidiq the actions are not offered, and the endpoint refuses with 503 rather than deciding anything itself.",
+				"actions": [
+					{
+						"id": "contract-request-renewal",
+						"type": "api-call",
+						"label": "Request renewal",
+						"icon": "Autorenew",
+						"url": "/apps/dossiq/api/contracts/@objectId/decision-request",
+						"method": "POST",
+						"payload": {
+							"kind": "renewal"
+						},
+						"confirm": true,
+						"confirmTitle": "Request renewal",
+						"confirmMessage": "Decidiq is asked to decide on renewing this contract. The contract shows under Decision needed until the decision is taken.",
+						"confirmLabel": "Request renewal",
+						"successMessage": "The renewal decision is requested in decidiq.",
+						"errorMessage": "The renewal could not be requested.",
+						"visibleWhen": {
+							"appInstalled": "decidiq",
+							"field": "status",
+							"op": "in",
+							"value": ["active", "ending"]
+						}
+					},
+					{
+						"id": "contract-request-termination",
+						"type": "api-call",
+						"label": "Request termination",
+						"icon": "FileCancelOutline",
+						"url": "/apps/dossiq/api/contracts/@objectId/decision-request",
+						"method": "POST",
+						"payload": {
+							"kind": "termination"
+						},
+						"confirm": true,
+						"confirmTitle": "Request termination",
+						"confirmMessage": "Decidiq is asked to decide on terminating this contract. The contract shows under Decision needed until the decision is taken.",
+						"confirmLabel": "Request termination",
+						"successMessage": "The termination decision is requested in decidiq.",
+						"errorMessage": "The termination could not be requested.",
+						"visibleWhen": {
+							"appInstalled": "decidiq",
+							"field": "status",
+							"op": "in",
+							"value": ["active", "ending"]
+						}
 					}
 				],
 				"searchPlaceholder": "Search a contract or supplier",
@@ -429,12 +496,27 @@
 					{
 						"key": "status",
 						"label": "Status",
-						"widget": "badge"
+						"widget": "badge",
+						"widgetProps": {
+							"colorMap": {
+								"active": "success",
+								"inactive": "default",
+								"suspended": "error",
+								"blacklisted": "error"
+							}
+						}
 					},
 					{
 						"key": "qualityStatus",
 						"label": "Quality",
-						"widget": "badge"
+						"widget": "badge",
+						"widgetProps": {
+							"colorMap": {
+								"good": "success",
+								"fair": "warning",
+								"poor": "error"
+							}
+						}
 					}
 				],
 				"defaultSort": [

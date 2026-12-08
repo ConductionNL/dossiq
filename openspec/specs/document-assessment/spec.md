@@ -140,6 +140,18 @@ server's sentence, SHALL NOT read as decided, and the outstanding list SHALL be 
 - **WHEN** the handler opens the dialog
 - **THEN** the dialog SHALL name that document and SHALL offer nothing to save
 
+#### Scenario: A case without documents is not decided yet
+- **GIVEN** a case with no document under review
+- **AND** the case does not record that its search found nothing (`documentSearchOutcome` `nothing_found` with a `documentSearchNote`)
+- **WHEN** the handler opens the dialog
+- **THEN** the dialog SHALL say that no documents have been gathered yet, point to gathering them, and SHALL offer nothing to save
+- **AND** the decision route SHALL refuse the decision with that sentence
+
+#### Scenario: A case whose search found nothing is decided
+- **GIVEN** a case with no document under review that records its search found nothing, with a note
+- **WHEN** the handler records the decision
+- **THEN** the decision route SHALL accept it
+
 #### Scenario: Everything is assessed
 - **GIVEN** a case whose documents are all assessed
 - **WHEN** the handler records the decision

@@ -876,6 +876,14 @@ The system MUST handle error scenarios gracefully for case type operations.
 - WHEN the admin adds a new status type "Intake" also at order 1
 - THEN the system MUST reject with error: "A status type with order 1 already exists. Each status type must have a unique order."
 
+#### Scenario CT-16e: Duplicate status name on one case type
+
+- GIVEN a case type with a status "Ontvangen"
+- WHEN the admin adds a status "ontvangen", or renames another status of the same case type to "Ontvangen", through the form, the API or an import
+- THEN the save MUST be refused with a message on the name field that the case type already has a status with that name
+- AND the same name on a different case type MUST still be accepted
+- AND an update that keeps a status's stored name (a reorder or a recolour) MUST NOT be refused
+
 #### Scenario CT-16d: Delete case type with closed cases
 
 - GIVEN a case type "Subsidieaanvraag" with 5 closed cases and 0 active cases

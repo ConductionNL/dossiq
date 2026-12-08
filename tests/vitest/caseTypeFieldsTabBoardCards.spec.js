@@ -41,7 +41,7 @@ describe('the case type Fields tab (DqCaseTypeFields)', () => {
 	})
 
 	it('opens the Properties tab from the written terms\' Edit', () => {
-		expect(widget('case-type-terms-written').headerActions[0].action.target).toBe('/settings/case-types/@objectId#properties')
+		expect(widget('case-type-terms-written').headerActions[0].action).toEqual({ type: 'open-tab', tab: 'properties' })
 	})
 
 	it('draws the versions and data cards beside the Properties tab', () => {

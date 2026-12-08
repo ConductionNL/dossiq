@@ -983,7 +983,8 @@
 								"gridHeight": 2,
 								"sizeToContent": true,
 								"showTitle": false,
-								"dateChip": false
+								"dateChip": false,
+								"sameHeight": true
 							},
 							{
 								"id": "s4",
@@ -994,7 +995,8 @@
 								"gridHeight": 2,
 								"sizeToContent": true,
 								"showTitle": false,
-								"dateChip": false
+								"dateChip": false,
+								"sameHeight": true
 							},
 							{
 								"id": "s5",
@@ -1005,7 +1007,8 @@
 								"gridHeight": 2,
 								"sizeToContent": true,
 								"showTitle": false,
-								"dateChip": false
+								"dateChip": false,
+								"sameHeight": true
 							},
 							{
 								"id": "s6",
@@ -1016,7 +1019,8 @@
 								"gridHeight": 2,
 								"sizeToContent": true,
 								"showTitle": false,
-								"dateChip": false
+								"dateChip": false,
+								"sameHeight": true
 							},
 							{
 								"id": "s7",
@@ -3733,7 +3737,7 @@
 					"presence-strip": null,
 					"5": {
 						"gridX": 0,
-						"gridY": 1,
+						"gridY": 0,
 						"gridWidth": 12,
 						"gridHeight": 20,
 						"sizeToContent": true
@@ -9852,7 +9856,19 @@
 					{
 						"action": "export",
 						"label": "Download",
-						"icon": "TrayArrowDown"
+						"icon": "TrayArrowDown",
+						"menu": [
+							{
+								"format": "csv",
+								"label": "CSV",
+								"description": "The cases as filtered, for any spreadsheet or import"
+							},
+							{
+								"format": "excel",
+								"label": "Excel",
+								"description": "The cases as filtered, as a workbook"
+							}
+						]
 					},
 					{
 						"action": "actions-menu",
@@ -10349,8 +10365,7 @@
 				"folderSidebar": null,
 				"showTitle": true,
 				"breadcrumb": {
-					"label": "Settings",
-					"href": "/index.php/settings/admin/dossiq"
+					"label": "Settings"
 				},
 				"headerMeta": "{total} case types · {count:shipped} shipped, {count:own} own",
 				"_headerMetaCountsNote": "DqCaseTypes: \"14 zaaktypen · 9 meegeleverd, 5 eigen\". Shipped are the case types dossiq delivered (owner __system__, as the Shipped lens), own the rest; current versions only, as every lens.",
@@ -10576,6 +10591,12 @@
 							}
 						},
 						"showCount": true
+					},
+					{
+						"label": "All versions",
+						"_note": "Every version, replaced ones too (their status reads Replaced), as the full profile and board DqCaseTypes offer it: the older versions are what an auditor asking which rules governed a case last March needs (dossiq #5833).",
+						"filter": {},
+						"showCount": true
 					}
 				]
 			}
@@ -10587,8 +10608,7 @@
 				"showTypeEyebrow": false,
 				"breadcrumb": [
 					{
-						"label": "Settings",
-						"href": "/index.php/settings/admin/dossiq"
+						"label": "Settings"
 					},
 					{
 						"label": "Case types",
@@ -10627,6 +10647,7 @@
 					"case-type-export"
 				],
 				"actionsMenu": {
+					"showMarkUnread": false,
 					"showRefresh": false,
 					"showHelpLinks": false,
 					"label": "More"
@@ -10651,12 +10672,13 @@
 							"limit": 5,
 							"presentation": "rows",
 							"title": "Version {version}",
-							"_metaNote": "A draft has no running cases (cases start on a published version), so its line is only when it changed, as DqCaseTypeOverview draws it; a published version reads its date and its running cases. A template with an empty token empties itself, so the first alternative only fills for a published version.",
+							"_metaNote": "A draft has no running cases (cases start on a published version), so its line is only when it changed, as DqCaseTypeOverview draws it; a published version reads its date and its running cases. A template with an empty token empties itself, so the first alternative only fills for a published version with a valid-from date. The shipped case types are stored published without validFrom, so the last alternative keeps their running cases on the line (dossiq #5841); the count is always filled, so it comes after the draft line, and a draft (which has no running cases) reads its change date first.",
 							"meta": {
 								"parts": [
 									[
 										"{validFrom|date} · {runningCases}",
-										"Draft, changed {versionDate|date}"
+										"Draft, changed {versionDate|date}",
+										"{runningCases}"
 									]
 								]
 							},
@@ -11170,7 +11192,8 @@
 									"id": "rules",
 									"label": "Rules",
 									"widgetIds": [
-										"case-type-rules"
+										"case-type-rules",
+										"case-type-close-after-silence"
 									],
 									"countField": "rules"
 								},
@@ -11348,6 +11371,34 @@
 								"label": "Remove"
 							},
 							"emptyText": "This case type uses the instance matrix."
+						}
+					},
+					{
+						"id": "case-type-close-after-silence",
+						"type": "data",
+						"title": "Close after silence",
+						"_note": "DqZaaktypeRegels, bottom of the Rules tab (#6418): caseType.autoCloseOnSilence, autoCloseAfterSilenceDays and autoCloseWarningDays, read by LifecycleCaseTypeRules and the nightly AutoCloseOnSilenceJob. REQ-LIFE-04: off by default, and a period on its own does not switch it on. Read only on a published version through the schema's x-openregister-readonly-when on isDraft, like the rules above it.",
+						"content": {
+							"title": "Close after silence",
+							"columns": 1,
+							"include": [
+								"autoCloseOnSilence",
+								"autoCloseAfterSilenceDays",
+								"autoCloseWarningDays"
+							],
+							"overrides": {
+								"autoCloseOnSilence": {
+									"label": "Close after silence"
+								},
+								"autoCloseAfterSilenceDays": {
+									"label": "Period without activity, in days"
+								},
+								"autoCloseWarningDays": {
+									"label": "Warning to the applicant, days before closing"
+								}
+							},
+							"hideEmpty": false,
+							"footnote": "Only while the switch is on: a period without the switch closes nothing. The background service closes the case, and the history records the case type as having done it."
 						}
 					},
 					{
@@ -11531,8 +11582,8 @@
 								"label": "Add rule",
 								"icon": "Plus",
 								"action": {
-									"type": "navigate",
-									"target": "/settings/case-types/@objectId#rules"
+									"type": "open-tab",
+									"tab": "rules"
 								}
 							}
 						],
@@ -11550,8 +11601,8 @@
 								"label": "Edit",
 								"icon": "Pencil",
 								"action": {
-									"type": "navigate",
-									"target": "/settings/case-types/@objectId#statuses"
+									"type": "open-tab",
+									"tab": "statuses"
 								}
 							}
 						],
@@ -11612,8 +11663,8 @@
 								"label": "Edit",
 								"icon": "Pencil",
 								"action": {
-									"type": "navigate",
-									"target": "/settings/case-types/@objectId#rights"
+									"type": "open-tab",
+									"tab": "rights"
 								}
 							}
 						],
@@ -11956,8 +12007,8 @@
 								"label": "Edit",
 								"icon": "Pencil",
 								"action": {
-									"type": "navigate",
-									"target": "/settings/case-types/@objectId#translations"
+									"type": "open-tab",
+									"tab": "translations"
 								}
 							}
 						],
@@ -12185,8 +12236,8 @@
 								"label": "Edit",
 								"icon": "Pencil",
 								"action": {
-									"type": "navigate",
-									"target": "/settings/case-types/@objectId#properties"
+									"type": "open-tab",
+									"tab": "properties"
 								}
 							}
 						],
@@ -12336,6 +12387,35 @@
 						"subtitle": "How a case ends, and what happens to the file afterwards",
 						"content": {
 							"addLabel": "Add result",
+							"formIncludeFields": [
+								"name",
+								"description",
+								"archivalAction",
+								"archivalPeriod"
+							],
+							"formFieldOverrides": {
+								"name": {
+									"order": 10
+								},
+								"description": {
+									"order": 20,
+									"widget": "textarea"
+								},
+								"archivalAction": {
+									"order": 30,
+									"label": "Archival action",
+									"enumLabels": {
+										"bewaren": "Retain",
+										"vernietigen": "Destroy",
+										"blijvend_bewaren": "Retain permanently"
+									}
+								},
+								"archivalPeriod": {
+									"order": 40,
+									"label": "Archival period",
+									"widget": "duration"
+								}
+							},
 							"register": "dossiq",
 							"schema": "resultType",
 							"filter": {
@@ -12394,7 +12474,43 @@
 						"title": "Role types",
 						"subtitle": "Which roles a party on a case of this type can have. Each role type points to exactly one generic role.",
 						"content": {
-							"addLabel": "Add Role Type",
+							"addLabel": "Add role type",
+							"formIncludeFields": [
+								"name",
+								"genericRole",
+								"description",
+								"ncGroupId"
+							],
+							"formFieldOverrides": {
+								"name": {
+									"order": 10
+								},
+								"genericRole": {
+									"order": 20,
+									"label": "Generic role",
+									"required": true,
+									"enumLabels": {
+										"initiator": "Initiator",
+										"co_initiator": "Co-initiator",
+										"handler": "Handler",
+										"advisor": "Advisor",
+										"decision_maker": "Decision maker",
+										"coordinator": "Coordinator",
+										"stakeholder": "Stakeholder",
+										"contact": "Contact",
+										"gemachtigde": "Authorised representative"
+									}
+								},
+								"description": {
+									"order": 30,
+									"widget": "textarea"
+								},
+								"ncGroupId": {
+									"order": 40,
+									"label": "Nextcloud group",
+									"widget": "group"
+								}
+							},
 							"register": "dossiq",
 							"schema": "roleType",
 							"filter": {
@@ -12465,6 +12581,43 @@
 						"title": "Document types",
 						"content": {
 							"addLabel": "Add document type",
+							"formIncludeFields": [
+								"name",
+								"description",
+								"category",
+								"confidentiality",
+								"isRequired"
+							],
+							"formFieldOverrides": {
+								"name": {
+									"order": 10
+								},
+								"description": {
+									"order": 20,
+									"widget": "textarea"
+								},
+								"category": {
+									"order": 30
+								},
+								"confidentiality": {
+									"order": 40,
+									"enumLabels": {
+										"openbaar": "Public",
+										"beperkt_openbaar": "Restricted public",
+										"intern": "Internal",
+										"zaakvertrouwelijk": "Case confidential",
+										"vertrouwelijk": "Confidential",
+										"confidentieel": "Classified confidential",
+										"geheim": "Secret",
+										"zeer_geheim": "Top secret"
+									}
+								},
+								"isRequired": {
+									"order": 50,
+									"label": "Required on the case",
+									"widget": "switch"
+								}
+							},
 							"register": "dossiq",
 							"schema": "documentType",
 							"filter": {
@@ -12513,6 +12666,24 @@
 						"title": "Decision types",
 						"content": {
 							"addLabel": "Add decision type",
+							"formIncludeFields": [
+								"name",
+								"description",
+								"publicationRequired"
+							],
+							"formFieldOverrides": {
+								"name": {
+									"order": 10
+								},
+								"description": {
+									"order": 20,
+									"widget": "textarea"
+								},
+								"publicationRequired": {
+									"order": 30,
+									"widget": "switch"
+								}
+							},
 							"register": "dossiq",
 							"schema": "decisionType",
 							"filter": {
@@ -12606,8 +12777,8 @@
 								"label": "Add a message",
 								"icon": "Plus",
 								"action": {
-									"type": "navigate",
-									"target": "/settings/case-types/@objectId#messages"
+									"type": "open-tab",
+									"tab": "messages"
 								}
 							}
 						],
@@ -12669,8 +12840,8 @@
 								"label": "Edit",
 								"icon": "Pencil",
 								"action": {
-									"type": "navigate",
-									"target": "/settings/case-types/@objectId#properties"
+									"type": "open-tab",
+									"tab": "properties"
 								}
 							}
 						],

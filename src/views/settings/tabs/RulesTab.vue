@@ -50,13 +50,13 @@
 						:class="row.pill === 'on' ? 'cn-status-badge--success' : 'cn-status-badge--default'"
 						data-testid="case-rule-pill">{{ pillLabel(row.pill) }}</span>
 					<NcActions v-if="editable && !summary" :aria-label="t('dossiq', 'Actions for {rule}', { rule: row.title })">
-						<NcActionButton data-testid="case-rule-edit" @click="dialog = { rule: caseRules[i] }">
+						<NcActionButton data-testid="case-rule-edit" :closeAfterClick="true" @click="dialog = { rule: caseRules[i] }">
 							{{ t('dossiq', 'Edit') }}
 						</NcActionButton>
-						<NcActionButton data-testid="case-rule-toggle" @click="toggleRule(i)">
+						<NcActionButton data-testid="case-rule-toggle" :closeAfterClick="true" @click="toggleRule(i)">
 							{{ row.pill === 'on' ? t('dossiq', 'Turn off') : t('dossiq', 'Turn on') }}
 						</NcActionButton>
-						<NcActionButton data-testid="case-rule-delete" @click="deleteRule(i)">
+						<NcActionButton data-testid="case-rule-delete" :closeAfterClick="true" @click="deleteRule(i)">
 							{{ t('dossiq', 'Delete') }}
 						</NcActionButton>
 					</NcActions>

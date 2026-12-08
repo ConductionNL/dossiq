@@ -43,8 +43,7 @@
 					"parentsFrom": { "register": "dossiq", "schema": "organisatieRol", "groupField": "ncGroupId", "parentField": "parentRoleId" }
 				},
 				"breadcrumb": {
-					"label": "Settings",
-					"href": "/index.php/settings/admin/dossiq"
+					"label": "Settings"
 				},
 				"headerMeta": "from Nextcloud groups, enriched with job title and absence",
 				"_headerButtonsNote": "Board DqDepartments: Downloaden in the header downloads the staff the list shows as CSV (the users source's columns).",
