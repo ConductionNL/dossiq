@@ -24,6 +24,7 @@
 		@closing="$emit('close')">
 		<div class="case-location-dialog">
 			<CnAddressSearch
+				v-model="addressText"
 				:inputLabel="t('dossiq', 'Search address')"
 				manualFallback
 				:unavailableTitle="t('dossiq', 'Address search is not available right now')"
@@ -69,7 +70,7 @@
 					<h3>{{ t('dossiq', 'BAG') }}</h3>
 					<dl>
 						<dt>{{ t('dossiq', 'Address designation') }}</dt>
-						<dd>{{ chosen?.result?.nummeraanduiding_id || '—' }}</dd>
+						<dd>{{ designation || '—' }}</dd>
 						<dt>{{ t('dossiq', 'Intended use') }}</dt>
 						<dd>{{ useLabel || '—' }}</dd>
 					</dl>
@@ -121,7 +122,7 @@ import MapMarkerOutline from 'vue-material-design-icons/MapMarkerOutline.vue'
 import DialogNotice from '../components/dialog/DialogNotice.vue'
 import { caseDialogTokenAware } from '../mixins/caseDialog.js'
 import { lookupParcel } from '../services/brkApi.js'
-import { caseLocationRecord, parcelOf, saveCaseLocation } from '../services/caseLocationApi.js'
+import { caseLocationRecord, designationOf, parcelOf, saveCaseLocation } from '../services/caseLocationApi.js'
 import { fetchCaseSummary } from '../services/caseSummary.js'
 import { lookupWozValueByNummeraanduiding } from '../services/wozApi.js'
 import { dialogNoticeProps } from '../utils/dialogNotice.js'
@@ -152,6 +153,8 @@ export default {
 		return {
 			/** What the address search emitted for the chosen address, or null. */
 			chosen: null,
+			/** The address text the search field shows: the chosen address, or null when cleared. */
+			addressText: null,
 			/** The configured WMS, WFS and ArcGIS layers, `{ id, title, type, url, layerName, isDefault }`. */
 			layers: [],
 			/** The ids of the layers drawn on the map. */
@@ -225,6 +228,15 @@ export default {
 				.filter((layer) => this.shown.includes(layer.id))
 				.map(mapLayerDefinition)
 				.filter((definition) => definition !== null)
+		},
+
+		/**
+		 * @return {string|null} The BAG address designation of the chosen address.
+		 *
+		 * @spec openspec/specs/case-dashboard-view/spec.md
+		 */
+		designation() {
+			return designationOf(this.chosen?.result)
 		},
 
 		/**
@@ -323,7 +335,7 @@ export default {
 			this.notice = null
 			this.woz = null
 			this.parcel = null
-			const designation = chosen?.result?.nummeraanduiding_id
+			const designation = designationOf(chosen?.result)
 			const parcel = parcelOf(chosen?.result)
 			const [woz, brk] = await Promise.allSettled([
 				designation ? lookupWozValueByNummeraanduiding(designation) : Promise.resolve(null),
