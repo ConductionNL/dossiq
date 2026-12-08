@@ -126,14 +126,14 @@ class BackgroundServiceAccountWiringTest extends TestCase {
 		$auth = $fragment['components']['schemas']['workDigest']['authorization'];
 
 		$this->assertSame(
-			[
+			expected: [
 				['group' => 'authenticated', 'match' => ['person' => '$userId']],
 				BackgroundServiceAccount::GROUP,
 			],
-			$auth['read']
+			actual: $auth['read']
 		);
 		foreach (['create', 'update', 'delete'] as $action) {
-			$this->assertSame([BackgroundServiceAccount::GROUP], $auth[$action], 'workDigest '.$action);
+			$this->assertSame(expected: [BackgroundServiceAccount::GROUP], actual: $auth[$action], message: 'workDigest '.$action);
 		}
 	}//end testAWorkDigestIsReadOnlyByItsRecipient()
 

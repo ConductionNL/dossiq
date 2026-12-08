@@ -314,7 +314,7 @@ class AcControllerCharacterisationTest extends TestCase {
 
 		$this->authError = null;
 		$this->seedConsumers();
-		$this->assertSame(0, $this->controller()->show('consumer')->getData()['count']);
+		$this->assertSame(expected: 0, actual: $this->controller()->show('consumer')->getData()['count']);
 
 		$found = $this->controller()->show('u-2');
 		$this->assertSame(Http::STATUS_OK, $found->getStatus());
@@ -338,12 +338,12 @@ class AcControllerCharacterisationTest extends TestCase {
 		$this->heldScopes = [];
 
 		$list = $this->controller()->index();
-		$this->assertSame(Http::STATUS_FORBIDDEN, $list->getStatus());
-		$this->assertSame('U heeft geen toestemming om autorisaties te lezen.', $list->getData()['title']);
-		$this->assertSame('Consumer caller-app heeft scope ac.lezen niet.', $list->getData()['detail']);
+		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $list->getStatus());
+		$this->assertSame(expected: 'U heeft geen toestemming om autorisaties te lezen.', actual: $list->getData()['title']);
+		$this->assertSame(expected: 'Consumer caller-app heeft scope ac.lezen niet.', actual: $list->getData()['detail']);
 
-		$this->assertSame(Http::STATUS_FORBIDDEN, $this->controller()->show('u-1')->getStatus());
-		$this->assertSame([], $this->mapper->calls);
+		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $this->controller()->show('u-1')->getStatus());
+		$this->assertSame(expected: [], actual: $this->mapper->calls);
 	}//end testReadsRefuseAConsumerWithoutReadScope()
 
 	/**
@@ -359,8 +359,8 @@ class AcControllerCharacterisationTest extends TestCase {
 
 		$data = $this->controller()->show('consumer')->getData();
 
-		$this->assertSame(1, $data['count']);
-		$this->assertSame('u-3', $data['results'][0]['uuid']);
+		$this->assertSame(expected: 1, actual: $data['count']);
+		$this->assertSame(expected: 'u-3', actual: $data['results'][0]['uuid']);
 	}//end testConsumerReadsOnlyItsOwnApplicatie()
 
 	/**

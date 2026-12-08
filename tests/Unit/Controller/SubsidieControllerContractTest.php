@@ -160,7 +160,7 @@ class SubsidieControllerContractTest extends TestCase {
 	 * @return CaseAccessQuestionInterface
 	 */
 	private function caseAccess(): CaseAccessQuestionInterface {
-		$access = $this->createMock(CaseAccessQuestionInterface::class);
+		$access = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
 		$access->method('allowsUserToHandle')->willReturnCallback(
 			fn (string $caseId, string $userId): bool => ($this->handles === true && $caseId === 'case-1' && $userId === 'alice')
 		);
@@ -174,7 +174,7 @@ class SubsidieControllerContractTest extends TestCase {
 	 * @return OwningCaseResolverInterface
 	 */
 	private function owningCaseResolver(): OwningCaseResolverInterface {
-		$resolver = $this->createMock(OwningCaseResolverInterface::class);
+		$resolver = $this->createMock(originalClassName: OwningCaseResolverInterface::class);
 		$resolver->method('resolveAlong')->willReturnCallback(
 			function (string $objectId, array $hops, string $schemaKey, string $caseField = 'case'): ?string {
 				$this->resolved[] = [$objectId, array_column($hops, 'schema'), $schemaKey];
@@ -193,7 +193,7 @@ class SubsidieControllerContractTest extends TestCase {
 	 */
 	public function testTheDecisionWritesRefuseACallerWhoDoesNotHandleTheCase(): void {
 		$this->authenticate();
-		$this->withParams([]);
+		$this->withParams(params: []);
 		$this->decisionService->expects($this->never())->method('publish');
 		$this->decisionService->expects($this->never())->method('sign');
 		$this->tussenrapportage->expects($this->never())->method('approveReport');
@@ -201,7 +201,10 @@ class SubsidieControllerContractTest extends TestCase {
 
 		foreach ([false, true] as $chainBreaks) {
 			$this->handles = $chainBreaks;
-			$this->owningCaseId = ($chainBreaks === true) ? null : 'case-1';
+			$this->owningCaseId = 'case-1';
+			if ($chainBreaks === true) {
+				$this->owningCaseId = null;
+			}
 
 			$responses = [
 				$this->controller->publishBeschikking(decisionId: 'besch-1'),
@@ -210,18 +213,18 @@ class SubsidieControllerContractTest extends TestCase {
 				$this->controller->finalizeVaststelling(determinationId: 'vast-1'),
 			];
 			foreach ($responses as $response) {
-				$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+				$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $response->getStatus());
 			}
 		}
 
 		$this->assertSame(
-			[
+			expected: [
 				['besch-1', ['subsidie_beschikking_schema'], 'subsidie_aanvraag_schema'],
 				['besch-1', ['subsidie_beschikking_schema'], 'subsidie_aanvraag_schema'],
 				['rap-1', ['tussenrapportage_schema', 'subsidie_uitvoering_schema'], 'subsidie_aanvraag_schema'],
 				['vast-1', ['subsidie_vaststelling_schema', 'subsidie_uitvoering_schema'], 'subsidie_aanvraag_schema'],
 			],
-			array_slice($this->resolved, 0, 4)
+			actual: array_slice($this->resolved, 0, 4)
 		);
 	}//end testTheDecisionWritesRefuseACallerWhoDoesNotHandleTheCase()
 
@@ -241,7 +244,7 @@ class SubsidieControllerContractTest extends TestCase {
 			userSession: $this->userSession,
 		);
 
-		$this->assertSame(Http::STATUS_FORBIDDEN, $controller->signBeschikking(decisionId: 'besch-1')->getStatus());
+		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $controller->signBeschikking(decisionId: 'besch-1')->getStatus());
 	}//end testTheDecisionWritesFailClosedWithoutTheQuestion()
 
 	/**

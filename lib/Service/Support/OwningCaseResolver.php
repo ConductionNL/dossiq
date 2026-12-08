@@ -154,7 +154,7 @@ class OwningCaseResolver implements OwningCaseResolverInterface {
 				return null;
 			}
 
-			$currentId = $this->idOf(value: ($object[$hop['link']] ?? ''));
+			$currentId = (new ReferenceId())->idOf(value: ($object[$hop['link']] ?? ''));
 			if ($currentId === '') {
 				return null;
 			}
@@ -165,27 +165,8 @@ class OwningCaseResolver implements OwningCaseResolverInterface {
 			return null;
 		}
 
-		return $this->idOf(value: $caseId);
+		return (new ReferenceId())->idOf(value: $caseId);
 	}//end resolveAlong()
-
-	/**
-	 * The id a reference holds: a UUID string, or the id of an expanded object.
-	 *
-	 * @param mixed $value The stored reference.
-	 *
-	 * @return string The id, or '' when there is none.
-	 */
-	private function idOf(mixed $value): string {
-		if (is_array($value) === true) {
-			$value = ($value['id'] ?? ($value['uuid'] ?? ''));
-		}
-
-		if (is_string($value) === false) {
-			return '';
-		}
-
-		return trim($value);
-	}//end idOf()
 
 	/**
 	 * Load the child object as a plain array.
