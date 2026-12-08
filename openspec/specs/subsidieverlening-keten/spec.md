@@ -253,6 +253,24 @@ The app SHALL ship the generic subsidie case type as the case definition package
 - **WHEN** a handler moves it to "Beschikt"
 - **THEN** the transition SHALL be refused naming `beschiktBedrag`
 
+### Requirement: Only a handler of the case signs, publishes, approves and settles (REQ-SUB-012)
+Signing or publishing a subsidiebeschikking, approving an interim report and finalising a vaststelling MUST be refused with 403 unless the caller may handle the case the aanvraag belongs to: its assignee, or a holder of a role the case type's rights grant handling. OpenRegister answers that question from the case schema's authorization (the case type's rights rows are projected onto it). The case is found along the record's links (beschikking -> aanvraag, report or vaststelling -> uitvoering -> aanvraag, then `aanvraag.case`); a record whose case cannot be found is refused, never allowed (Ruben, 8 Dec 2026, #829).
+
+#### Scenario: A caseworker without a handling role cannot sign
+@e2e exclude an API refusal with no screen of its own; proven in tests/Unit/Controller/SubsidieControllerContractTest.php
+
+- **GIVEN** a beschikking whose aanvraag belongs to case C
+- **AND** a signed-in user who is not C's assignee and holds no role with handling rights on C's case type
+- **WHEN** they POST the sign endpoint for that beschikking
+- **THEN** the system answers 403 and the beschikking is not signed
+
+#### Scenario: A record without a case is refused
+@e2e exclude an API refusal with no screen of its own; proven in tests/Unit/Controller/SubsidieControllerContractTest.php
+
+- **GIVEN** a vaststelling whose uitvoering's aanvraag has no case
+- **WHEN** any signed-in user finalises it
+- **THEN** the system answers 403
+
 ### Requirement: A handler runs a grant from its case page (REQ-SUB-CASE-01)
 
 The case page of a grant case SHALL show the decision with its advance schedule, the interim reports with their assessment, the evidence and the settlement, and SHALL offer the actions to record and assess an interim report, settle the grant and start a recovery. Each action SHALL use the existing grant routes and record its outcome on the case history.

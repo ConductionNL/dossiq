@@ -84,11 +84,11 @@ class AcControllerCharacterisationTest extends TestCase {
 	private AcFakeConsumerMapper $mapper;
 
 	/**
-	 * Scopes the calling consumer holds.
+	 * Scopes the calling consumer holds; ac.lezen by default, so reads pass.
 	 *
 	 * @var array<int, string>
 	 */
-	private array $heldScopes = [];
+	private array $heldScopes = ['ac.lezen'];
 
 	/**
 	 * Request parameters.
@@ -314,7 +314,7 @@ class AcControllerCharacterisationTest extends TestCase {
 
 		$this->authError = null;
 		$this->seedConsumers();
-		$this->assertSame(2, $this->controller()->show('consumer')->getData()['count']);
+		$this->assertSame(0, $this->controller()->show('consumer')->getData()['count']);
 
 		$found = $this->controller()->show('u-2');
 		$this->assertSame(Http::STATUS_OK, $found->getStatus());
@@ -327,6 +327,41 @@ class AcControllerCharacterisationTest extends TestCase {
 		$this->mapperAvailable = false;
 		$this->assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $this->controller()->show('u-1')->getStatus());
 	}//end testShowOutcomes()
+
+	/**
+	 * #603: index and show refuse a verified consumer without ac.lezen.
+	 *
+	 * @return void
+	 */
+	public function testReadsRefuseAConsumerWithoutReadScope(): void {
+		$this->seedConsumers();
+		$this->heldScopes = [];
+
+		$list = $this->controller()->index();
+		$this->assertSame(Http::STATUS_FORBIDDEN, $list->getStatus());
+		$this->assertSame('U heeft geen toestemming om autorisaties te lezen.', $list->getData()['title']);
+		$this->assertSame('Consumer caller-app heeft scope ac.lezen niet.', $list->getData()['detail']);
+
+		$this->assertSame(Http::STATUS_FORBIDDEN, $this->controller()->show('u-1')->getStatus());
+		$this->assertSame([], $this->mapper->calls);
+	}//end testReadsRefuseAConsumerWithoutReadScope()
+
+	/**
+	 * #603: /applicaties/consumer answers only the caller's own applicatie, without ac.lezen.
+	 *
+	 * @return void
+	 */
+	public function testConsumerReadsOnlyItsOwnApplicatie(): void {
+		$this->seedConsumers();
+		$this->mapper->consumers[] = new AcFakeConsumer('u-3', 'caller-app', 'Caller', ['superuser' => false, 'scopes' => []]);
+		$this->heldScopes = [];
+		$this->params = ['clientId' => 'app-one'];
+
+		$data = $this->controller()->show('consumer')->getData();
+
+		$this->assertSame(1, $data['count']);
+		$this->assertSame('u-3', $data['results'][0]['uuid']);
+	}//end testConsumerReadsOnlyItsOwnApplicatie()
 
 	/**
 	 * Create refuses a consumer without ac.aanmaken.
