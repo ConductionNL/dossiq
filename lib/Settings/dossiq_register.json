@@ -4728,13 +4728,6 @@
                             "waived",
                             "stale"
                         ],
-                        "x-enum-labels": {
-                            "notRequired": "Not required",
-                            "outstanding": "Outstanding",
-                            "paid": "Paid",
-                            "waived": "Waived",
-                            "stale": "Out of date"
-                        },
                         "description": "What shillinq reports about the money on this case, held as a projection so the list can be filtered on it. dossiq stores the word and nothing else: no amount received, no ledger line and no payment date, because those are shillinq's and a second copy of money is a second set of books. `stale` means shillinq could not be asked, which is not the same fact as unpaid and is never read as paid.",
                         "title": "Payment state",
                         "facetable": true,

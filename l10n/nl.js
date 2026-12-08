@@ -6844,7 +6844,6 @@ OC.L10N.register(
         "Not ready. Missing:": "Niet gereed. Ontbreekt:",
         "Not recorded": "Niet vastgelegd",
         "Not relevant": "Niet relevant",
-        "Not required": "Niet nodig",
         "Not scanned": "Niet gescand",
         "Not sent": "Niet verstuurd",
         "Not sent yet": "Nog niet verstuurd",

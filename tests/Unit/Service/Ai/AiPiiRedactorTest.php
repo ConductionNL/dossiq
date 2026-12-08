@@ -35,20 +35,30 @@ class AiPiiRedactorTest extends TestCase {
 		);
 	}//end testSpansAreFoundWithOffsetsInTextOrder()
 
+	/**
+	 * A span after an accented word counts characters, not bytes (dossiq#1295).
+	 *
+	 * @return void
+	 */
 	public function testOffsetsAreCharactersAfterMultibyteText(): void {
 		$text  = 'Café 1234AB';
-		$spans = (new AiPiiRedactor())->detectSpans($text);
+		$spans = (new AiPiiRedactor())->detectSpans(text: $text);
 
-		$this->assertSame([['start' => 5, 'end' => 11, 'category' => 'postcode', 'text' => '1234AB']], $spans);
-		$this->assertSame('1234AB', mb_substr($text, 5, 6));
+		$this->assertSame(expected: [['start' => 5, 'end' => 11, 'category' => 'postcode', 'text' => '1234AB']], actual: $spans);
+		$this->assertSame(expected: '1234AB', actual: mb_substr($text, 5, 6));
 	}//end testOffsetsAreCharactersAfterMultibyteText()
 
+	/**
+	 * Several multibyte names before a match still give character offsets that read the match back.
+	 *
+	 * @return void
+	 */
 	public function testOffsetsCountCharactersAcrossSeveralMultibyteNames(): void {
 		$text  = 'Zoë Müller-Çelik, tel 0612345678';
-		$spans = (new AiPiiRedactor())->detectSpans($text);
+		$spans = (new AiPiiRedactor())->detectSpans(text: $text);
 
-		$this->assertSame(22, $spans[0]['start']);
-		$this->assertSame('0612345678', mb_substr($text, $spans[0]['start'], ($spans[0]['end'] - $spans[0]['start'])));
+		$this->assertSame(expected: 22, actual: $spans[0]['start']);
+		$this->assertSame(expected: '0612345678', actual: mb_substr($text, $spans[0]['start'], ($spans[0]['end'] - $spans[0]['start'])));
 	}//end testOffsetsCountCharactersAcrossSeveralMultibyteNames()
 
 	public function testLongerDigitRunsAndLowercasePostcodesAreNothing(): void {

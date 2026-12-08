@@ -26,7 +26,6 @@ const DECLARED = [
 	['lib/Settings/dossiq_register.json', 'case', 'procedureType'],
 	['lib/Settings/dossiq_register.json', 'case', 'qualityStatus'],
 	['lib/Settings/dossiq_register.json', 'case', 'firstResponseStatus'],
-	['lib/Settings/dossiq_register.json', 'case', 'paymentState'],
 	['lib/Settings/dossiq_register.json', 'case', 'priority'],
 	['lib/Settings/dossiq_register.json', 'complaint', 'priority'],
 	['lib/Settings/register.d/50-zaakportaal.json', 'portaalBericht', 'direction'],

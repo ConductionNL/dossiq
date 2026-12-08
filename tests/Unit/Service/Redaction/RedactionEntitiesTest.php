@@ -74,11 +74,11 @@ class RedactionEntitiesTest extends TestCase {
 	 */
 	public function testSpanOffsetsAreCharactersAfterMultibyteText(): void {
 		$result = $this->entities->fromSpans(
-			[['category' => 'phone', 'start' => 9, 'end' => 19, 'source' => 'rule']],
-			'Zoë Müll 0612345678'
+			spans: [['category' => 'phone', 'start' => 9, 'end' => 19, 'source' => 'rule']],
+			text: 'Zoë Müll 0612345678'
 		);
 
-		$this->assertSame([['type' => 'PHONE', 'value' => '0612345678', 'source' => 'rule']], $result);
+		$this->assertSame(expected: [['type' => 'PHONE', 'value' => '0612345678', 'source' => 'rule']], actual: $result);
 	}//end testSpanOffsetsAreCharactersAfterMultibyteText()
 
 	/**
