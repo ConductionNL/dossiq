@@ -63,7 +63,8 @@ describe('the parts of a case type', () => {
 		expect(holds('Fields')).toEqual(expect.arrayContaining(['case-type-fields-editor']))
 		// One card, as DqCaseTypeRules draws it: the rules widget lists the case type's own rules as
 		// sentences above the schema's calculated rules, so no second list repeats them.
-		expect(holds('Rules')).toEqual(['case-type-rules'])
+		// Close after silence ends the tab, as DqZaaktypeRegels draws it (#6418).
+	expect(holds('Rules')).toEqual(['case-type-rules', 'case-type-close-after-silence'])
 		// The workflow canvas has a page of its own, CaseTypeFlow (case-type-page-follows-its-boards).
 		expect(holds('Message templates')).toEqual(['case-type-messages-editor'])
 		const types = overlay.configPatch.widgets
