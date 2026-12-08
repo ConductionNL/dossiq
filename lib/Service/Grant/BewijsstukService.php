@@ -153,20 +153,6 @@ class BewijsstukService implements BewijsstukServiceInterface {
 	}//end computeHash()
 
 	/**
-	 * Verify file contents against a recorded hash (REQ-SUB-007).
-	 *
-	 * @param string $contents The raw file contents.
-	 * @param string $expectedHash The recorded digest.
-	 *
-	 * @return bool True when the hash matches (constant-time compare).
-	 *
-	 * @spec openspec/changes/archive/2026-06-13-subsidieverlening-keten/specs.md
-	 */
-	public function verifyHash(string $contents, string $expectedHash): bool {
-		return hash_equals($expectedHash, $this->computeHash(contents: $contents));
-	}//end verifyHash()
-
-	/**
 	 * Create a bewijsstuk with type validation, retention assignment and a
 	 * content hash (REQ-SUB-007).
 	 *
