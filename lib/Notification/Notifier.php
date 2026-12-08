@@ -69,6 +69,12 @@ class Notifier implements INotifier, NotifierInterface {
 	public const SUBJECT_MILESTONE_BOTTLENECK = 'milestone_bottleneck';
 
 	/**
+	 * The subject key AdviceBottleneckSignal dispatches to a coordinator when
+	 * advice requests pile up at one advisory body (dossiq#5293).
+	 */
+	public const SUBJECT_ADVICE_BOTTLENECK = 'advice_bottleneck';
+
+	/**
 	 * Advice was asked of the recipient. Two keys, one event: AdviceNotifier
 	 * raises `advies_aangevraagd` on the status transition and
 	 * `advice_requested` when the request object is created. Both are live
@@ -157,6 +163,7 @@ class Notifier implements INotifier, NotifierInterface {
 		self::SUBJECT_CASE_STATUS_CHANGED,
 		self::SUBJECT_CASE_ROLE_NOTIFIED,
 		self::SUBJECT_MILESTONE_BOTTLENECK,
+		self::SUBJECT_ADVICE_BOTTLENECK,
 		self::SUBJECT_CASES_REASSIGNED,
 		self::SUBJECT_ADVICE_REQUESTED_NL,
 		self::SUBJECT_ADVICE_REQUESTED,
@@ -297,6 +304,10 @@ class Notifier implements INotifier, NotifierInterface {
 		$notification->setIcon(
 			$this->urlGenerator->getAbsoluteURL($this->urlGenerator->imagePath(AppIdentity::APP_ID, 'app-dark.svg'))
 		);
+		if ($subjectKey === self::SUBJECT_ADVICE_BOTTLENECK) {
+			// "View advice requests": the department advice inbox, as on the Dashboard card.
+			$notification->setLink($this->urlGenerator->linkToRouteAbsolute('dossiq.dashboard.catchAll', ['path' => 'advice-inbox']));
+		}
 
 		return $notification;
 	}//end prepare()
@@ -318,6 +329,7 @@ class Notifier implements INotifier, NotifierInterface {
 			self::SUBJECT_CASE_STATUS_CHANGED => $this->caseStatusChangedText(subjectRaw: $subjectRaw, l: $l),
 			self::SUBJECT_CASE_ROLE_NOTIFIED => $this->caseRoleNotifiedText(subjectRaw: $subjectRaw, l: $l),
 			self::SUBJECT_MILESTONE_BOTTLENECK => $this->milestoneBottleneckText(subjectRaw: $subjectRaw, l: $l),
+			self::SUBJECT_ADVICE_BOTTLENECK => $this->adviceBottleneckText(subjectRaw: $subjectRaw, l: $l),
 			self::SUBJECT_CASES_REASSIGNED => $this->casesReassignedText(subjectRaw: $subjectRaw, l: $l),
 			self::SUBJECT_ADVICE_REQUESTED_NL,
 			self::SUBJECT_ADVICE_REQUESTED,
@@ -497,6 +509,41 @@ class Notifier implements INotifier, NotifierInterface {
 
 		return [$subject, $l->t('Open the case and move it on.')];
 	}//end milestoneBottleneckText()
+
+	/**
+	 * The `advice_bottleneck` wording: the advisory body, its overdue requests
+	 * and its average response time against the 30 days before.
+	 *
+	 * @param array<string,mixed> $subjectRaw The stored subject parameters
+	 *                                        (`adviceAuthority`, `overdue`,
+	 *                                        `averageDays`, `previousAverageDays`).
+	 * @param \OCP\IL10N $l The recipient-language localisation.
+	 *
+	 * @return array{0:string,1:string} The [subject, message] pair.
+	 *
+	 * @spec openspec/specs/consultation-management/spec.md#requirement-advisory-bodies-past-the-bottleneck-threshold-are-flagged
+	 */
+	private function adviceBottleneckText(array $subjectRaw, \OCP\IL10N $l): array {
+		$body = trim((string)($subjectRaw['adviceAuthority'] ?? ''));
+
+		$subject = $l->t('Advice is piling up at an advisory body');
+		if ($body !== '') {
+			$subject = $l->t('Advice is piling up at %s', [$body]);
+		}
+
+		// Labels with a colon, as the milestone wording does: this catalogue has no plural pipeline.
+		return [
+			$subject,
+			$l->t(
+				'Overdue advice requests: %1$s. Average response time in days: %2$s, the 30 days before: %3$s.',
+				[
+					(int)($subjectRaw['overdue'] ?? 0),
+					(string)($subjectRaw['averageDays'] ?? '–'),
+					(string)($subjectRaw['previousAverageDays'] ?? '–'),
+				]
+			),
+		];
+	}//end adviceBottleneckText()
 
 	/**
 	 * The `cases_reassigned` wording.

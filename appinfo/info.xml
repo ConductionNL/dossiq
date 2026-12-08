@@ -688,6 +688,10 @@ Vrij en open source onder de EUPL-1.2-licentie.
             <!-- Arms the milestone stall timer of every case, now that its
                  daily job is retired. Supersedes, so a second run arms nothing twice. -->
             <step>OCA\Dossiq\Repair\ArmMilestoneStallTimers</step>
+            <!-- Arms the daily timer of the coordinator's advice bottleneck
+                 signal (dossiq#5293); each fire arms the next. Cancels the one
+                 armed before, so a rerun leaves one. -->
+            <step>OCA\Dossiq\Repair\ArmAdviceBottleneckTimer</step>
             <!-- one-term-engine (REQ-OTE-08): every case's deadline is written
                  from its statutory term, through the same mirror the term
                  engine uses when a term moves. Cases saved before that carry
@@ -1229,6 +1233,9 @@ Vrij en open source onder de EUPL-1.2-licentie.
                 nothing. In BOTH blocks: hermiq may come before dossiq or after.
             -->
             <step>OCA\Dossiq\Repair\ShipAssistantPrompts</step>
+            <!-- The daily advice bottleneck timer (dossiq#5293): a fresh install
+                 needs its first timer too. In BOTH blocks. -->
+            <step>OCA\Dossiq\Repair\ArmAdviceBottleneckTimer</step>
         </install>
     </repair-steps>
 
