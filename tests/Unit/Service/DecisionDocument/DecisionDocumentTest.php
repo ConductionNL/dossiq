@@ -459,6 +459,35 @@ class DecisionDocumentTest extends TestCase {
 	}//end testStatusNamesMustRenameCoreStatusesApart()
 
 	/**
+	 * A status alias reads as the generic status it acts as, and must be a status of its own.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/procedures-are-configuration-dossiq/tasks.md#T08
+	 */
+	public function testAStatusAliasActsAsAGenericStatus(): void {
+		$definition = new DecisionDocumentDefinition(
+			kind: 'notice',
+			block: ['remedyRequired' => false, 'statusNames' => ['approved' => 'approved-mandate'], 'statusAliases' => ['received-confirmation' => 'sent']]
+		);
+		self::assertSame(expected: 'sent', actual: $definition->genericStatus(stored: 'received-confirmation'));
+		self::assertSame(expected: 'sent', actual: $definition->storedStatus(status: 'sent'), message: 'An alias is never written.');
+
+		$invalid = [['sent' => 'archived'], ['received-confirmation' => 'received'], ['approved-mandate' => 'approved']];
+		foreach ($invalid as $aliases) {
+			try {
+				new DecisionDocumentDefinition(
+					kind: 'notice',
+					block: ['remedyRequired' => false, 'statusNames' => ['approved' => 'approved-mandate'], 'statusAliases' => $aliases]
+				);
+				self::fail(message: 'Status aliases ' . json_encode($aliases) . ' were accepted.');
+			} catch (InvalidArgumentException $e) {
+				self::assertStringContainsString(needle: 'status alias', haystack: $e->getMessage());
+			}
+		}
+	}//end testAStatusAliasActsAsAGenericStatus()
+
+	/**
 	 * A kind that requires an act refuses a document without one, and never asks the authority.
 	 *
 	 * @return void

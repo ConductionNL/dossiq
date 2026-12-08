@@ -135,8 +135,8 @@ class MandaatVerifierTest extends TestCase {
 		$this->assertSame(expected: 'signed', actual: $definition->storedStatus(status: 'signed'));
 		$this->assertSame(expected: 'vergunning-toekennen', actual: $definition->actFor(document: $this->decision()));
 		$this->assertSame(expected: '', actual: $definition->actFor(document: $this->decision(extra: ['decisionType' => 'rejection'])));
-		$this->assertSame(expected: 'beschikking', actual: $definition->series);
-		$this->assertSame(expected: 'B', actual: $definition->defaultPrefix);
+		$this->assertSame(expected: '', actual: $definition->series, message: 'A beschikking is numbered at birth, not again at signing.');
+		$this->assertSame(expected: 'sent', actual: $definition->genericStatus(stored: 'received-confirmation'));
 	}//end testWithoutABlockTheBeschikkingKeepsItsApprovalRules()
 
 	/**

@@ -81,7 +81,7 @@ class MandaatVerifier {
 		'remedyRequired' => false,
 		'authorityRequired' => true,
 		'statusNames' => ['approved' => 'approved-mandate'],
-		'series' => ['name' => 'beschikking', 'defaultPrefix' => 'B'],
+		'statusAliases' => ['received-confirmation' => 'sent'],
 	];
 
 	/**
@@ -107,7 +107,11 @@ class MandaatVerifier {
 	 * The defaults keep what approval did before it moved onto the core: no
 	 * remedy or required-field check, an act is required (a beschikking is
 	 * approved under mandate or not at all), and the approved status is
-	 * stored as `approved-mandate`, the name the schema and every row carry.
+	 * stored as `approved-mandate`, the name the schema and every row carry;
+	 * a beschikking whose receipt was confirmed (`received-confirmation`)
+	 * moves on as a sent one. It names no number series: a beschikking takes
+	 * its number at birth (decision 167), so the core does not number it
+	 * again at signing.
 	 *
 	 * @param array<string, mixed> $decision The beschikking.
 	 *

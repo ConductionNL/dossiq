@@ -12,7 +12,7 @@
  * All state changes go through DecisionMoves, which enforces the formal
  * transition rules and writes an immutable stateMachineLog record. This class
  * owns the transitions themselves and nothing else: persistence lives in
- * {@see DecisionDocumentRepository}, approval in {@see DecisionApproval},
+ * {@see DecisionDocumentRepository}, approval in {@see DecisionDocumentSteps},
  * the export in {@see \OCA\Dossiq\Service\DecisionDocument\AuditPacketBuilder}, and the Awb 6:7 objection period in
  * {@see ObjectionTermDates}.
  *
@@ -42,7 +42,7 @@ namespace OCA\Dossiq\Service;
 use DateTimeImmutable;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\BeschikkingServiceInterface;
-use OCA\Dossiq\Service\DecisionDocument\DecisionApproval;
+use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSteps;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentArchive;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSending;
@@ -110,7 +110,7 @@ class BeschikkingService implements BeschikkingServiceInterface {
 	 * @param DecisionDocumentArchive $archive Archives the beschikking and assembles its audit packet.
 	 * @param TemplateEngineAdapterInterface $templateAdapter The Docudesk template adapter.
 	 * @param DecisionDocumentRepository $repository Beschikking persistence.
-	 * @param DecisionApproval $approval Approves through the decision-document lifecycle (T08).
+	 * @param DecisionDocumentSteps $approval Approves through the decision-document lifecycle (T08).
 	 * @param CaseRemedy $remedy The remedy clause this case's decisions carry.
 	 * @param DocumentSeriesNumberer $numberer Issues the beschikking's number from its document series (decision 167).
 	 *
@@ -125,7 +125,7 @@ class BeschikkingService implements BeschikkingServiceInterface {
 		private readonly DecisionDocumentArchive $archive,
 		private readonly TemplateEngineAdapterInterface $templateAdapter,
 		private readonly DecisionDocumentRepository $repository,
-		private readonly DecisionApproval $approval,
+		private readonly DecisionDocumentSteps $approval,
 		private readonly CaseRemedy $remedy,
 		private readonly DocumentSeriesNumberer $numberer,
 	) {
@@ -306,7 +306,7 @@ class BeschikkingService implements BeschikkingServiceInterface {
 	 * Approve the beschikking under mandate, through the decision-document lifecycle. [T07]
 	 *
 	 * The declared lifecycle still guards the move (and writes the state-machine
-	 * log); the approval itself is the core's ({@see DecisionApproval}): the act for
+	 * log); the approval itself is the core's ({@see DecisionDocumentSteps}): the act for
 	 * the beschikking's kind of decision, decidiq's check, and the status the
 	 * beschikking kind stores it under, `approved-mandate`.
 	 *

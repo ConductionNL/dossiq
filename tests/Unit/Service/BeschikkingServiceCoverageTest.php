@@ -31,7 +31,7 @@ use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentArchive;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSending;
 use OCA\Dossiq\Service\DecisionDocument\DecisionSignatureRequest;
-use OCA\Dossiq\Service\DecisionDocument\DecisionApproval;
+use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSteps;
 use OCA\Dossiq\Service\DecisionDocument\TemplateEngineAdapterInterface;
 use OCA\Dossiq\Service\DecisionMoves;
 use OCA\Dossiq\Service\DocumentSeries\DocumentSeriesNumberer;
@@ -72,9 +72,9 @@ class BeschikkingServiceCoverageTest extends TestCase {
 	/**
 	 * The approval on the decision-document core.
 	 *
-	 * @var DecisionApproval&MockObject
+	 * @var DecisionDocumentSteps&MockObject
 	 */
-	private DecisionApproval $approval;
+	private DecisionDocumentSteps $approval;
 
 
 	/**
@@ -93,7 +93,7 @@ class BeschikkingServiceCoverageTest extends TestCase {
 		$this->moves = $this->createMock(originalClassName: DecisionMoves::class);
 		$this->templates = $this->createMock(originalClassName: TemplateEngineAdapterInterface::class);
 		$this->repository = $this->createMock(originalClassName: DecisionDocumentRepository::class);
-		$this->approval = $this->createMock(originalClassName: DecisionApproval::class);
+		$this->approval = $this->createMock(originalClassName: DecisionDocumentSteps::class);
 
 		$this->service = new BeschikkingService(
 			stateMachine: $this->moves,

@@ -212,6 +212,7 @@ final class DecisionDocumentDefinition {
 			kind: $kind,
 			frozen: array_values(array_filter((array)($block['frozenStatuses'] ?? self::DEFAULT_FROZEN_STATUSES), 'is_string')),
 			names: self::stringMapOf(map: (array)($block['statusNames'] ?? [])),
+			aliases: self::stringMapOf(map: (array)($block['statusAliases'] ?? [])),
 		);
 
 		$this->assertComplete();

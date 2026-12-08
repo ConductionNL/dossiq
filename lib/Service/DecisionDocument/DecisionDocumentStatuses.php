@@ -53,18 +53,29 @@ final class DecisionDocumentStatuses {
 	public readonly array $names;
 
 	/**
+	 * Stored statuses outside the five that act as a generic one (`received-confirmation` => `sent`).
+	 *
+	 * The lifecycle never writes them; a document stored under one moves on
+	 * as from the generic status it acts as.
+	 *
+	 * @var array<string, string>
+	 */
+	public readonly array $aliases;
+
+	/**
 	 * Read and validate a kind's status configuration.
 	 *
-	 * @param string                $kind   The kind's slug, named in a refusal.
-	 * @param array<int, string>    $frozen The generic statuses from which it is frozen.
-	 * @param array<string, string> $names  The stored name per generic status.
+	 * @param string                $kind    The kind's slug, named in a refusal.
+	 * @param array<int, string>    $frozen  The generic statuses from which it is frozen.
+	 * @param array<string, string> $names   The stored name per generic status.
+	 * @param array<string, string> $aliases Stored statuses that act as a generic one.
 	 *
 	 * @throws InvalidArgumentException When a status is not a decision document status, nothing freezes,
-	 *                                  or two statuses share a stored name.
+	 *                                  two statuses share a stored name, or an alias is itself a status name.
 	 *
 	 * @spec openspec/specs/decision-document/spec.md
 	 */
-	public function __construct(string $kind, array $frozen, array $names) {
+	public function __construct(string $kind, array $frozen, array $names, array $aliases = []) {
 		if (array_diff(array_keys($names), DecisionDocumentDefinition::STATUSES) !== [] || count(array_unique($names)) !== count($names)) {
 			throw new InvalidArgumentException(
 				sprintf('Decision document %s renames a status that is not a decision document status, or two statuses to one name.', $kind)
@@ -75,8 +86,11 @@ final class DecisionDocumentStatuses {
 			throw new InvalidArgumentException(sprintf('Decision document %s freezes at a status that is not a decision document status.', $kind));
 		}
 
-		$this->frozen = $frozen;
-		$this->names  = $names;
+		self::assertAliases(kind: $kind, names: $names, aliases: $aliases);
+
+		$this->frozen  = $frozen;
+		$this->names   = $names;
+		$this->aliases = $aliases;
 	}//end __construct()
 
 	/**
@@ -107,6 +121,26 @@ final class DecisionDocumentStatuses {
 			return $generic;
 		}
 
-		return $stored;
+		return ($this->aliases[$stored] ?? $stored);
 	}//end generic()
+
+	/**
+	 * Refuse an alias that acts as no decision document status, or that is itself a status or a stored name.
+	 *
+	 * @param string                $kind    The kind's slug, named in a refusal.
+	 * @param array<string, string> $names   The stored name per generic status.
+	 * @param array<string, string> $aliases The stored statuses that act as a generic one.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When an alias is not well formed.
+	 */
+	private static function assertAliases(string $kind, array $names, array $aliases): void {
+		$taken = array_merge(DecisionDocumentDefinition::STATUSES, array_values($names));
+		if (array_diff($aliases, DecisionDocumentDefinition::STATUSES) !== [] || array_intersect(array_keys($aliases), $taken) !== []) {
+			throw new InvalidArgumentException(
+				sprintf('Decision document %s declares a status alias that is a status itself, or that acts as no decision document status.', $kind)
+			);
+		}
+	}//end assertAliases()
 }//end class
