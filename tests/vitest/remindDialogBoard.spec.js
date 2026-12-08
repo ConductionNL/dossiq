@@ -18,8 +18,8 @@ vi.mock('@nextcloud/auth', () => ({ getCurrentUser: () => ({ uid: 'pieter' }) })
 vi.mock('@nextcloud/event-bus', () => ({ emit: () => {} }))
 vi.mock('../../src/store/modules/engineTask.js', () => ({ useEngineTaskStore: () => ({ saveTask: vi.fn() }) }))
 function field (name) {
-  return defineComponent({ name, props: ['modelValue', 'label', 'type', 'min'], render() {
-	return h('div', { class: name, 'data-label': this.label })
+  return defineComponent({ name, props: ['modelValue', 'label', 'ariaLabel', 'type', 'min'], render() {
+	return h('div', { class: name, 'data-label': this.label || this.ariaLabel })
 } })
 }
 vi.mock('@nextcloud/vue/components/NcTextField', () => ({ default: field('NcTextField') }))
