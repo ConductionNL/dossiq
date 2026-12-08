@@ -16321,6 +16321,7 @@
 								"maximum",
 								"choiceList",
 								"enumValues",
+								"enumLabels",
 								"conceptScheme",
 								"description",
 								"definition",
@@ -16493,6 +16494,16 @@
 										},
 										"text": "The concept scheme wins over these choices."
 									}
+								},
+								"enumLabels": {
+									"order": 115,
+									"label": "Choice labels",
+									"widget": "json",
+									"visibleWhen": {
+										"field": "choiceList",
+										"truthy": true
+									},
+									"clearWhenHidden": true
 								},
 								"conceptScheme": {
 									"order": 120,
