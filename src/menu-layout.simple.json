@@ -10569,6 +10569,12 @@
 							}
 						},
 						"showCount": true
+					},
+					{
+						"label": "All versions",
+						"_note": "Every version, replaced ones too (their status reads Replaced), as the full profile and board DqCaseTypes offer it: the older versions are what an auditor asking which rules governed a case last March needs (dossiq #5833).",
+						"filter": {},
+						"showCount": true
 					}
 				]
 			}
