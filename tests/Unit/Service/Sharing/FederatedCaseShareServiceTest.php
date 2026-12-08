@@ -406,13 +406,13 @@ final class FederatedCaseShareServiceTest extends TestCase {
 
 		$this->assertSame(['error' => 'Could not mint the federated share token'], $result);
 		$saves = $this->callsOf(kind: 'saveObject');
-		$this->assertCount(2, $saves);
-		$this->assertSame('pending', $saves[0][1]['status']);
-		$this->assertSame([5, 11], [$saves[1][2], $saves[1][3]]);
-		$this->assertSame('fshare-1', $saves[1][1]['id']);
-		$this->assertSame('revoked', $saves[1][1]['status']);
-		$this->assertNotEmpty($saves[1][1]['revokedAt']);
-		$this->assertArrayNotHasKey('revokedBy', $saves[1][1]);
+		$this->assertCount(expectedCount: 2, haystack: $saves);
+		$this->assertSame(expected: 'pending', actual: $saves[0][1]['status']);
+		$this->assertSame(expected: [5, 11], actual: [$saves[1][2], $saves[1][3]]);
+		$this->assertSame(expected: 'fshare-1', actual: $saves[1][1]['id']);
+		$this->assertSame(expected: 'revoked', actual: $saves[1][1]['status']);
+		$this->assertNotEmpty(actual: $saves[1][1]['revokedAt']);
+		$this->assertArrayNotHasKey(key: 'revokedBy', array: $saves[1][1]);
 	}
 
 	/**

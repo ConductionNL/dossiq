@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\CaseTransfer;
 
 
+use OCA\Dossiq\Service\Sharing\RunsAsTokenHolder;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -35,6 +36,8 @@ use OCP\AppFramework\Db\DoesNotExistException;
  * @spec openspec/specs/federated-case-collaboration/spec.md
  */
 final class TransferStore {
+	use RunsAsTokenHolder;
+
 	/**
 	 * Constructor.
 	 *

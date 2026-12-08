@@ -31,7 +31,6 @@ use OCA\Dossiq\Kernel\Contracts\CaseTransferServiceInterface;
 use OCA\Dossiq\Service\CaseTransfer\TransferStore;
 use OCA\Dossiq\Service\Custody\CaseCustodyChain;
 use OCA\Dossiq\Service\Custody\CaseTransferConsentGate;
-use OCA\Dossiq\Service\Sharing\TokenHolderScope;
 use OCA\Dossiq\Service\Transfer\FederatedIdempotency;
 use OCA\Dossiq\Service\Transfer\InternalHandover;
 use OCA\Dossiq\Service\Transfer\TransferRegisterGateway;
@@ -383,8 +382,9 @@ class CaseTransferService implements CaseTransferServiceInterface {
 			return ['error' => 'OpenRegister is not available'];
 		}
 
+		$store = $this->store(objectService: $objectService);
 		if ($outcome['remoteCloudId'] === null) {
-			return $this->completeIn(store: $this->store(objectService: $objectService), outcome: $outcome);
+			return $this->completeIn(store: $store, outcome: $outcome);
 		}
 
 		// A REMOTE ANSWER COMES WITH NO SESSION. Its share token is the only
@@ -392,9 +392,8 @@ class CaseTransferService implements CaseTransferServiceInterface {
 		// transfer before the controller called. As the anonymous caller the
 		// transfer read failed with a 500 (dossiq#1296), so the bound
 		// completion runs for the token holder.
-		return (array)TokenHolderScope::run(
-			objectService: $objectService,
-			operation: fn (): array => $this->completeIn(store: $this->store(objectService: $objectService), outcome: $outcome),
+		return (array)$store->runAsTokenHolder(
+			operation: fn (): array => $this->completeIn(store: $store, outcome: $outcome),
 		);
 	}//end completeTransfer()
 

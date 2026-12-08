@@ -78,16 +78,30 @@ class TransferStoreTest extends TestCase {
 	 * OpenRegister throws for an id it does not hold; that reads as "not there", so the
 	 * caller answers "Transfer not found" instead of a 500 (dossiq#1296).
 	 *
+	 * @return void
+	 *
 	 * @spec openspec/specs/federated-case-collaboration/spec.md
 	 */
 	public function testAnIdOpenRegisterDoesNotHoldIsNotThere(): void {
 		$service = new class {
-			public function find(string $id, ?ObjectFindOptions $options = null, bool $_rbac = true, bool $_multitenancy = true): mixed {
-				throw new DoesNotExistException('Object with identifier ' . $id . ' not found in the object index');
-			}
+			/**
+			 * OpenRegister's answer for an id it does not hold.
+			 *
+			 * @param string                 $id            The object id.
+			 * @param ObjectFindOptions|null $options       Unused.
+			 * @param boolean                $_rbac         Unused.
+			 * @param boolean                $_multitenancy Unused.
+			 *
+			 * @return mixed
+			 *
+			 * @throws DoesNotExistException Always.
+			 */
+			public function find(string $id, ?ObjectFindOptions $options=null, bool $_rbac=true, bool $_multitenancy=true): mixed {
+				throw new DoesNotExistException(msg: 'Object with identifier ' . $id . ' not found in the object index');
+			}//end find()
 		};
 
-		$this->assertNull((new TransferStore($service, 4, 9))->read('gone'));
+		$this->assertNull(actual: (new TransferStore(objectService: $service, register: 4, schema: 9))->read(transferId: 'gone'));
 	}//end testAnIdOpenRegisterDoesNotHoldIsNotThere()
 
 	public function testAnArrayAnswerIsReturnedAsAnArray(): void {

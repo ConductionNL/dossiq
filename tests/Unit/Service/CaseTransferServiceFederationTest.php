@@ -77,13 +77,25 @@ final class CtfFakeObjectService {
 	/** @var array<string, array<string, mixed>> */
 	public array $store = [];
 
-	/** How many operations ran in OpenRegister's system scope. */
+	/**
+	 * How many operations ran in OpenRegister's system scope.
+	 *
+	 * @var integer
+	 */
 	public int $systemRuns = 0;
 
-	/** Whether an operation is running in the system scope right now. */
+	/**
+	 * Whether an operation is running in the system scope right now.
+	 *
+	 * @var boolean
+	 */
 	public bool $inSystemScope = false;
 
-	/** Whether find() and saveObject() ran inside the system scope, per call. */
+	/**
+	 * Per find() call: whether it ran inside the system scope.
+	 *
+	 * @var array<int, array{0: string, 1: bool}>
+	 */
 	public array $scopes = [];
 
 	private int $autoId = 1;
@@ -91,9 +103,9 @@ final class CtfFakeObjectService {
 	/**
 	 * OpenRegister's system scope, recorded.
 	 *
-	 * @param callable $operation
+	 * @param callable $operation The operation.
 	 *
-	 * @return mixed
+	 * @return mixed What it returns.
 	 */
 	public function runAsSystem(callable $operation) {
 		$this->systemRuns++;
@@ -461,15 +473,15 @@ class CaseTransferServiceFederationTest extends TestCase {
 	 * @spec openspec/specs/federated-case-collaboration/spec.md#a-remote-org-accepts-a-transfer-addressed-to-it-via-its-scoped-token
 	 */
 	public function testARemoteAnswerCompletesInTheSystemScope(): void {
-		$transfer = $this->service->initiateTransfer('case-1', 'org-a', 'org-b', 'reason', '2026-08-01', 'alice', 'partner@remote.example');
+		$transfer = $this->initiateToPartner();
 		$this->objects->scopes = [];
 
-		$result = $this->service->acceptTransfer((string)$transfer['id'], 'partner@remote.example');
+		$result = $this->service->acceptTransfer(transferId: (string)$transfer['id'], remoteCloudId: 'partner@remote.example');
 
-		self::assertSame('accepted', $result['status']);
-		self::assertSame(1, $this->objects->systemRuns);
-		self::assertSame([['find', true]], $this->objects->scopes);
-		self::assertFalse($this->objects->inSystemScope, 'the scope ends with the operation');
+		self::assertSame(expected: 'accepted', actual: $result['status']);
+		self::assertSame(expected: 1, actual: $this->objects->systemRuns);
+		self::assertSame(expected: [['find', true]], actual: $this->objects->scopes);
+		self::assertFalse(condition: $this->objects->inSystemScope, message: 'the scope ends with the operation');
 	}//end testARemoteAnswerCompletesInTheSystemScope()
 
 	/**
@@ -480,15 +492,32 @@ class CaseTransferServiceFederationTest extends TestCase {
 	 * @spec openspec/specs/federated-case-collaboration/spec.md#local-transfer-acceptreject-requires-case-access-pre-existing-gap-fix
 	 */
 	public function testALocalAnswerKeepsTheSessionRights(): void {
-		$transfer = $this->service->initiateTransfer('case-1', 'org-a', 'org-b', 'reason', '2026-08-01', 'alice', 'partner@remote.example');
+		$transfer = $this->initiateToPartner();
 		$this->objects->scopes = [];
 
 		$result = $this->service->acceptTransfer(transferId: (string)$transfer['id'], actingUser: 'bob');
 
-		self::assertSame('accepted', $result['status']);
-		self::assertSame(0, $this->objects->systemRuns);
-		self::assertSame([['find', false]], $this->objects->scopes);
+		self::assertSame(expected: 'accepted', actual: $result['status']);
+		self::assertSame(expected: 0, actual: $this->objects->systemRuns);
+		self::assertSame(expected: [['find', false]], actual: $this->objects->scopes);
 	}//end testALocalAnswerKeepsTheSessionRights()
+
+	/**
+	 * A federated transfer of case-1 to the partner instance.
+	 *
+	 * @return array<string, mixed> The pending transfer.
+	 */
+	private function initiateToPartner(): array {
+		return $this->service->initiateTransfer(
+			caseId: 'case-1',
+			sourceOrganization: 'org-a',
+			targetOrganization: 'org-b',
+			reason: 'reason',
+			requestedDate: '2026-08-01',
+			initiatedBy: 'alice',
+			remoteCloudId: 'partner@remote.example',
+		);
+	}//end initiateToPartner()
 
 	/**
 	 * @return void
