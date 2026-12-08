@@ -27,15 +27,16 @@
  * connection's own title, which is declared in connections.json and not
  * translated) and by the href of the settings link.
  *
- * The Required apps section (REQ-ADMIN-021) has no test that can pass yet and
- * is `test.fixme` with the reason: the installed @conduction/nextcloud-vue
- * cannot host a list on a `type: "settings"` page, so the page ships as an
- * index and has nowhere to mount CnLeafDependencySettings.
+ * The Required apps section (REQ-ADMIN-021, dossiq#2452) is a footer-slot
+ * widget under the connections; its test reads which declared apps are
+ * missing from the instance's own enabled-apps list.
  */
 
 import type { APIRequestContext } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
+import { readFileSync } from 'fs'
+import { resolve } from 'path'
 import {
 	captureStorageState,
 	STORAGE_STATE,
@@ -864,38 +865,42 @@ test.describe('Integrations', () => {
 		await expect(berichtenbox).not.toContainText(STATUS_LABEL.simulated)
 	})
 
-	test('lists a missing required app', async () => {
-		// REQ-ADMIN-021 is RED and cannot pass yet. The Required apps
-		// section needs CnLeafDependencySettings mounted through a
-		// `type: "component"` widget on a `type: "settings"` page, and the
-		// installed @conduction/nextcloud-vue resolves a settings section's
-		// widgets only against `version-info`, `register-mapping` and the
-		// `component` discriminator. `object-list` is a DASHBOARD widget.
-		// So the connections could not live on a settings page, the page
-		// ships as an index (task 2.2's named interim), and an index page
-		// has nowhere to put this section. Unfixme when a settings section
-		// can host a list; nothing else about the page has to change.
-		//
-		// Re-measured against the pinned 2.46.0: CnSettingsPage's
-		// BUILTIN_SETTINGS_WIDGETS is still `version-info`,
-		// `register-mapping` and `component`, so this stands. There is no
-		// body yet because there is no section to assert on; writing one
-		// belongs with the change that builds the section.
-		//
-		// The reason is passed to `test.fixme(true, reason)` so the run report
-		// records it. `test.fixme(title, body)` records none, which is how
-		// this reached the skip gate as an exclusion without a reason.
-		test.fixme(
-			true,
-			'REQ-ADMIN-021 has no surface to test (tracked by dossiq#2452): the '
-				+ 'Integrations page ships '
-				+ 'as a type index page, because a type settings section in '
-				+ 'nextcloud-vue 2.46.0 resolves widgets only against version-info, '
-				+ 'register-mapping and component, so the connections list could '
-				+ 'not live on a settings page, and an index page has nowhere to '
-				+ 'mount CnLeafDependencySettings. Building the Required apps '
-				+ 'section is product work in src/manifest.json (and possibly '
-				+ 'nextcloud-vue), not a change to this spec.',
-		)
+	test('lists a missing required app', async ({ page }) => {
+		// REQ-ADMIN-021 (dossiq#2452): the Required apps section sits in the
+		// page's footer slot under the connections, through the registry's
+		// RequiredAppsSection over the library's CnLeafDependencySettings. It
+		// lists a declared app only when this instance does not have it
+		// enabled, so the expectation is read from the instance itself: the
+		// enabled apps from the provisioning API, the declared ones from the
+		// manifest's widget props.
+		const manifest = JSON.parse(readFileSync(resolve(__dirname, '../../src/manifest.json'), 'utf8'))
+		const integrations = manifest.pages.find((p: any) => p.id === 'Integrations')
+		const widget = (integrations.widgets || []).find((w: any) => w.widgetKey === 'RequiredAppsSection')
+		const declared: string[] = widget.props.dependencies.map((d: any) => d.id)
+
+		const res = await api.get('/ocs/v1.php/cloud/apps?filter=enabled&format=json', {
+			headers: { 'OCS-APIRequest': 'true' },
+		})
+		expect(res.ok(), `enabled apps -> ${res.status()}`).toBeTruthy()
+		const enabled: string[] = (await res.json()).ocs.data.apps
+		const missing = declared.filter((id) => !enabled.includes(id))
+		const present = declared.filter((id) => enabled.includes(id))
+
+		await openIntegrations(page)
+		const section = page.getByTestId('required-apps-section')
+		await expect(section).toBeVisible({ timeout: 30_000 })
+		// Wait for the app checks to settle before counting rows.
+		await expect(section.locator('.cn-leaf-dependency-settings__loading')).toHaveCount(0, { timeout: 30_000 })
+
+		for (const id of missing) {
+			await expect(section.getByTestId(`cn-leaf-dependency-${id}`)).toBeVisible()
+		}
+		for (const id of present) {
+			await expect(section.getByTestId(`cn-leaf-dependency-${id}`)).toHaveCount(0)
+		}
+		if (missing.length === 0) {
+			// Nothing missing reads as an explicit all-clear, never as an empty section.
+			await expect(section.getByTestId('cn-leaf-dependency-settings-resolved')).toBeVisible()
+		}
 	})
 })

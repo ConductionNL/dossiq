@@ -109,20 +109,18 @@ describe('the Integrations page', () => {
 		expect(page.config.showAdd).toBe(false)
 	})
 
-	it('sends Add integration to integriq through a handler that exists', () => {
+	// dossiq#5296: a header action that only leaves the app is a link, not a
+	// handler calling window.location.assign (nextcloud-vue header-action-href).
+	it('links Add integration to integriq', () => {
 		const add = (page.config.headerActions ?? []).find(
 			(a) => a.id === 'add-integration',
 		)
 		expect(add).toBeDefined()
 		expect(add.label).toBe('Add integration')
-		expect(add.handler).toBe('openIntegriqConnections')
-		// Defined AND registered as a handler, or the renderer cannot resolve it.
-		expect(integriqSource).toContain('export function openIntegriqConnections(')
+		expect(add.href).toBe('/apps/integriq/connections?app=dossiq&link=1')
+		expect(add.handler).toBeUndefined()
 		expect(integriqSource).toContain(
 			"'/apps/integriq/connections?app=dossiq&link=1'",
-		)
-		expect(registrySource).toMatch(
-			/\n\topenIntegriqConnections: \{\n\t\tkind: 'handler',\n\t\thandler: openIntegriqConnections,\n/,
 		)
 		expect(iconsSource).toContain(`\n\t${add.icon},`)
 	})
@@ -135,19 +133,15 @@ describe('the Integrations page', () => {
 
 	// public-api-access-with-keys-and-certificates 3.1: keys are issued on
 	// OpenRegister's screen, dossiq links there and issues none itself.
-	it("links Manage API keys to OpenRegister's Consumers screen through a registered handler", () => {
+	it("links Manage API keys to OpenRegister's Consumers screen", () => {
 		const keys = (page.config.headerActions ?? []).find(
 			(a) => a.id === 'manage-api-keys',
 		)
 		expect(keys).toBeDefined()
 		expect(keys.label).toBe('Manage API keys')
-		expect(keys.handler).toBe('openOpenRegisterConsumers')
-		expect(integriqSource).toContain('export function openOpenRegisterConsumers(')
 		// History mode in OpenRegister: a path, not a `#/` fragment.
-		expect(integriqSource).toContain("'/apps/openregister/consumers'")
-		expect(registrySource).toMatch(
-			/\n\topenOpenRegisterConsumers: \{\n\t\tkind: 'handler',\n\t\thandler: openOpenRegisterConsumers,\n/,
-		)
+		expect(keys.href).toBe('/apps/openregister/consumers')
+		expect(keys.handler).toBeUndefined()
 		expect(iconsSource).toContain(`\n\t${keys.icon},`)
 		expect(en['Manage API keys']).toBe('Manage API keys')
 		expect(nl['Manage API keys']).toBe('API-sleutels beheren')
