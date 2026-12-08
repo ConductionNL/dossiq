@@ -51,13 +51,38 @@ function section(page: Page, title: string, text: string): Locator {
 		.last()
 }
 
+/**
+ * Whether the example set installed, or installed everything apart from sub-admin grants it
+ * skipped. dossiq itself makes the `controllers` group, so the KVK set may not name a sub-admin
+ * of it: OpenRegister skips that one grant, installs the rest and names the grant under
+ * "Not on the instance", which makes the run end incomplete (openregister#14125, decided
+ * 8 Dec 2026). Any other problem line, or a refusal, still fails the setup.
+ *
+ * @param result The occ run.
+ * @param result.code Its exit code.
+ * @param result.output What it printed.
+ * @return Whether the set is in place for this spec.
+ */
+function installedApartFromSkippedGrants(result: { code: number, output: string }): boolean {
+	if (result.code === 0) {
+		return true
+	}
+	// The suite's occ runs with colour on; the colour codes wrap each problem line.
+	const colour = new RegExp(`${String.fromCharCode(27)}\\[[0-9;]*m`, 'g')
+	const problems = result.output.split('\n')
+		.map((line) => line.replace(colour, '').trim())
+		.filter((line) => /^(Refused|Not written|File refused|Not on the instance|Written but not kept):/.test(line))
+	const skippedGrant = /^Not on the instance: sub-admin \S+ \/ \S+: not granted, the group exists and this set did not create it$/
+	return problems.length > 0 && problems.every((line) => skippedGrant.test(line))
+}
+
 test.beforeAll(async ({ playwright, baseURL }) => {
 	test.setTimeout(600_000)
 	// The set finds its case types on what these packages ship.
 	const packages = await occRun(['dossiq:package:install', 'bezwaar-beroep', 'handelsregister-inschrijving', 'handelsregister-mutaties', 'handelsregister-kwaliteit'])
 	expect(packages.code, packages.output).toBe(0)
 	const set = await occRun(['openregister:example-set:install', 'kvk'])
-	expect(set.code, set.output).toBe(0)
+	expect(installedApartFromSkippedGrants(set), set.output).toBe(true)
 	api = await playwright.request.newContext({ baseURL })
 	token = await getRequestToken(api)
 	const current = await api.get(SETTINGS_API, { headers: { 'OCS-APIRequest': 'true' } })
