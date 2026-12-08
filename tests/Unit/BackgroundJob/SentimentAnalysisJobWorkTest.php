@@ -301,7 +301,7 @@ class SentimentAnalysisJobWorkTest extends TestCase {
 
 		$this->runJob();
 
-		$this->assertSame(['cm-angry', 'cm-calm'], array_keys($this->newSentiments()));
+		$this->assertSame(expected: ['cm-angry', 'cm-calm'], actual: array_keys($this->newSentiments()));
 	}//end testContactsWithoutAReadableTranscriptAreSkippedAndCountedOnce()
 
 	/**

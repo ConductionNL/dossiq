@@ -206,7 +206,7 @@ class ResetMonthlyQuotasJobTest extends TestCase {
 			]
 		);
 
-		$this->assertSame([['rbac' => true, 'multitenancy' => false]], $this->reads);
-		$this->assertCount(1, $this->saves);
+		$this->assertSame(expected: [['rbac' => true, 'multitenancy' => false]], actual: $this->reads);
+		$this->assertCount(expectedCount: 1, haystack: $this->saves);
 	}
 }
