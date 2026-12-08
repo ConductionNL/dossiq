@@ -60,7 +60,7 @@
     "@vue/compat": "^3.5.46",
     "@vue/devtools-api": "^8.2.1",
     "@vueuse/core": "^15.1.0",
-    "dexie": "^4.4.6",
+    "dexie": "^4.4.7",
     "dompurify": "^3.4.17",
     "gridstack": "^14.1.1",
     "marked": "^18.2.1",
