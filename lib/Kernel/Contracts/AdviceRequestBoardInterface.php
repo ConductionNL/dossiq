@@ -49,4 +49,17 @@ interface AdviceRequestBoardInterface {
 	 * @spec openspec/specs/consultation-management/spec.md#requirement-dashboard-must-show-consultation-kpis
 	 */
 	public function board(IUser $user, ?callable $mayRead, bool $coordinator): array;
+
+	/**
+	 * The department advice inbox: one page of the reader's teams' open advice requests.
+	 *
+	 * @param IUser                $user    The reader.
+	 * @param callable|null        $mayRead Keeps a request on a case the reader may read.
+	 * @param array<string, mixed> $query   `search`, `status`, `orderField`, `orderDirection`, `page`, `limit`.
+	 *
+	 * @return array<string, mixed> `{results, total, page, pages, teams}`; a row's `id` is its case, `consultationId` the request.
+	 *
+	 * @spec openspec/specs/consultation-management/spec.md#requirement-consulted-departments-must-have-a-dedicated-inbox-view
+	 */
+	public function inbox(IUser $user, ?callable $mayRead, array $query): array;
 }//end interface

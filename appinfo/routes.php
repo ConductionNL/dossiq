@@ -820,6 +820,7 @@ $extra = [
     ['name' => 'consultationReport#dueSoon',             'url' => '/api/consultations/due-soon',                     'verb' => 'GET'],
     ['name' => 'consultationReport#bottlenecks',         'url' => '/api/consultations/bottlenecks',                  'verb' => 'GET'],
     ['name' => 'consultationReport#board',               'url' => '/api/consultations/board',                        'verb' => 'GET'],
+    ['name' => 'consultationReport#inbox',               'url' => '/api/consultations/inbox',                        'verb' => 'GET'],
     ['name' => 'consultation#overdue',             'url' => '/api/consultations/overdue',                      'verb' => 'GET'],
     ['name' => 'consultation#show',                'url' => '/api/consultations/{id}',                         'verb' => 'GET'],
     ['name' => 'consultation#delete',              'url' => '/api/consultations/{id}',                         'verb' => 'DELETE'],
@@ -1388,6 +1389,7 @@ $extra = [
     ['name' => 'starterContent#copyDomain',   'url' => '/api/starter/domains/{domainId}/copy',          'verb' => 'POST'],
     ['name' => 'starterContent#stepUsedBy',   'url' => '/api/starter/steps/{stepId}/used-by',           'verb' => 'GET'],
     ['name' => 'starterContent#deleteStep',   'url' => '/api/starter/steps/{stepId}',                   'verb' => 'DELETE'],
+    ['name' => 'starterContent#saveStep',     'url' => '/api/starter/case-types/{caseTypeId}/steps',    'verb' => 'POST'],
 
         // Starting from something somebody prepared earlier.
     ['name' => 'templateStart#caseTemplates',      'url' => '/api/case-templates',                      'verb' => 'GET'],

@@ -290,7 +290,7 @@ class FederatedCaseShareService {
 			store: $store,
 		);
 		if ($federatedShare === null) {
-			return ['error' => 'Could not mint the federated share token'];
+			return $this->closeUndelivered(store: $store, shareData: $resultData);
 		}
 
 		$resultData['federationShareId'] = $federatedShare->getId();
@@ -317,6 +317,25 @@ class FederatedCaseShareService {
 
 		return $resultData;
 	}//end publishShareSnapshot()
+
+	/**
+	 * Close a snapshot whose share never reached the other instance, and say so.
+	 *
+	 * @param FederatedShareStore  $store     Where the snapshot is saved.
+	 * @param array<string, mixed> $shareData The snapshot as saved, still `pending`.
+	 *
+	 * @return array{error: string} The error the caller answers.
+	 *
+	 * @spec openspec/specs/federated-case-collaboration/spec.md#federated-share-revocation-is-immediate-and-single-sourced
+	 */
+	private function closeUndelivered(FederatedShareStore $store, array $shareData): array {
+		$store->objectService->saveObject(
+			object: $this->snapshot->undelivered(shareData: $shareData),
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: (int)$store->register, schema: (int)$store->shareSchema))
+		);
+
+		return ['error' => 'Could not mint the federated share token'];
+	}//end closeUndelivered()
 
 	/**
 	 * Revoke a federated case share. Sets the OR `FederatedShare.status` to

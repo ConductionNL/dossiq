@@ -351,6 +351,32 @@ class StarterContentController extends Controller {
 	}//end deleteStep()
 
 	/**
+	 * Save one step of a case type as a reusable step (the step menu's "Save as reusable").
+	 *
+	 * @param string $caseTypeId The case type id.
+	 *
+	 * @return JSONResponse The new step's id, 404 for an unknown case type, 409 when it could not be saved.
+	 *
+	 * @spec openspec/changes/starter-content-and-templates/specs/template-library/spec.md
+	 */
+	#[AuthorizedAdminSetting(AdminSettings::class)]
+	public function saveStep(string $caseTypeId): JSONResponse {
+		return $this->answered(
+			run: function () use ($caseTypeId): JSONResponse {
+				$step = [
+					'name'         => $this->request->getParam('name', ''),
+					'description'  => $this->request->getParam('description', ''),
+					'leadTimeDays' => $this->request->getParam('leadTimeDays'),
+					'assigneeRole' => $this->request->getParam('assigneeRole', ''),
+				];
+				$result = $this->steps->saveAsReusable(caseTypeId: $caseTypeId, step: $step);
+
+				return new JSONResponse($result, $this->foundOrConflict(result: $result));
+			}
+		);
+	}//end saveStep()
+
+	/**
 	 * The answer shape retire and restore share.
 	 *
 	 * @param array{ok: bool, reason: string, state: string} $result The service's answer.

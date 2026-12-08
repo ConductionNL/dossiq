@@ -2,7 +2,7 @@
     "openapi": "3.0.3",
     "info": {
         "title": "Dossiq",
-        "version": "0.4.92-unstable.20261205193810",
+        "version": "0.4.92-unstable.20261208154405",
         "description": "The JSON API of Dossiq, the case management app for Nextcloud: cases and their tasks, deadlines, decisions, documents, mandates, work queues, intake and the settings behind them. The case objects themselves are stored in OpenRegister and read and written through its API; this document covers the endpoints Dossiq adds on top.\n\nEvery path is served under `/api/v1/`, the version this document describes. The unversioned `/api/` paths keep working, are deprecated, and name their `/api/v1/` successor in a `Link` header next to a `Deprecation` header. Errors are RFC 9457 problem details (`application/problem+json`), and every response carries an `API-Version` header. Paths that implement an external standard keep the formats of that standard and are not described here.",
         "contact": {
             "name": "Conduction B.V.",
@@ -15798,6 +15798,34 @@
                 "operationId": "consultation-report-board",
                 "summary": "The open advice requests of the reader's teams, and per advisory body the figures for a coordinator",
                 "description": "The waiting advice requests addressed to the reader's teams on cases the reader may read: open, overdue and the three nearest deadlines (Dashboard \"Open advice requests\"). For a coordinator also per advisory body the late share, the average response time and the on-time share over the last 30 days. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "consultation-report"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    }
+                }
+            }
+        },
+        "/consultations/inbox": {
+            "get": {
+                "operationId": "consultation-report-inbox",
+                "summary": "The department advice inbox: one page of the open advice requests of the reader's teams",
+                "description": "The open advice requests addressed to the reader's teams on cases the reader may read, nearest deadline first, as `{results, total, page, pages, teams}`. A row's `id` is the case it is asked on and `consultationId` the request. Takes `_search`, `status`, `_order[field]=asc|desc`, `_page` and `_limit`. Needs a signed-in Nextcloud user.",
                 "tags": [
                     "consultation-report"
                 ],
