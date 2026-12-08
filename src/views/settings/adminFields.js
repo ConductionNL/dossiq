@@ -1032,7 +1032,7 @@ function aiConnectionTestFields(t, on) {
 }
 
 /**
- * The daily digest a person gets: on or off, the hour, and who decided it.
+ * The daily digest a person gets: on or off, and the hour (DqPersoonlijkeInstellingen "Dagoverzicht", #5348).
  *
  * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
  * @return {Array<object>} The fields.
@@ -1047,12 +1047,6 @@ export function workDigestFields(t) {
 			default: true,
 		},
 		digestHourField(t),
-		digestSourceField(t),
-		{
-			key: 'nothing-waiting',
-			type: 'status',
-			text: t('dossiq', 'A day with nothing waiting sends nothing.'),
-		},
 	]
 }
 
@@ -1073,25 +1067,6 @@ function digestHourField(t) {
 		})),
 		default: 8,
 		visibleWhen: { key: 'enabled', equals: true },
-	}
-}
-
-/**
- * Who decided the digest setting: the person, their team, or nobody yet.
- *
- * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
- * @return {object} The field.
- */
-function digestSourceField(t) {
-	return {
-		key: 'source',
-		type: 'status',
-		textMap: {
-			'user-override': t('dossiq', 'You set this.'),
-			'group-default': t('dossiq', 'Your team set this. You can decide for yourself.'),
-			'schema-default': t('dossiq', 'Nobody has changed this, so it is on the setting it ships with.'),
-			'*': t('dossiq', 'This instance keeps the setting here rather than with your other notifications.'),
-		},
 	}
 }
 
