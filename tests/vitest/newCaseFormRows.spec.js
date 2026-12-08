@@ -7,7 +7,7 @@
  * (dossiq#5331). CnFormDialog fills a two-column grid left to right, so the case
  * type asks for the full width.
  *
- * @spec openspec/specs/new-case-board-hints/spec.md
+ * @spec openspec/specs/friendly-case-create-form/spec.md#requirement-req-fcf-006-the-dialog-reads-as-a-form-not-a-schema
  */
 
 import { buildManifest } from '@conduction/nextcloud-vue/src/utils/buildManifest.js'
