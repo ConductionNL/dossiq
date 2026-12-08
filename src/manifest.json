@@ -16715,6 +16715,28 @@
 		{
 			"id": "Integrations",
 			"route": "/settings/integrations",
+			"widgets": [
+				{
+					"id": "required-apps",
+					"widgetKey": "RequiredAppsSection",
+					"slot": "footer",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 12,
+					"gridHeight": 2,
+					"_note": "REQ-ADMIN-021 (dossiq#2452): the Required apps section under the connections. The list is lib/Settings/DependencyApps.php APPS, the one the admin tab's dependency list reads; DependencyAppsManifestTest keeps them the same.",
+					"props": {
+						"dependencies": [
+							{ "id": "openregister", "name": "Openregister", "required": true },
+							{ "id": "integriq", "name": "Integriq", "required": true },
+							{ "id": "filinq", "name": "Filinq", "required": false },
+							{ "id": "pipelinq", "name": "Pipelinq", "required": false },
+							{ "id": "portaliq", "name": "Portaliq", "required": false },
+							{ "id": "humaniq", "name": "Humaniq", "required": false }
+						]
+					}
+				}
+			],
 			"type": "index",
 			"title": "Integrations",
 			"permission": "admin",
@@ -16746,7 +16768,7 @@
 					"field": "order",
 					"direction": "asc"
 				},
-				"_typeNote": "The change's design (D2) asked for `type: \"settings\"`. The installed @conduction/nextcloud-vue dist cannot host this page there, and the reason is worth writing down rather than rediscovering. A `settings` section's `widgets[]` resolves ONLY against BUILTIN_SETTINGS_WIDGETS (`version-info`, `register-mapping`) and the `component` discriminator; `object-list` is a DASHBOARD widget (`registerDashboardWidget('object-list', …)`), so it would resolve to nothing, log one console warn and render an empty section. CnSettingsPage also takes no page-level `widgets[]` prop, so the uniform grid is not a way in either. Task 2.2 named this exact outcome and the interim it licenses: an `index` page over the config schema, never a `custom` page (the ADR-100 ratchet). The cost is REQ-ADMIN-021, the Required apps section, which needs `CnLeafDependencySettings` through a `type: \"component\"` widget, and that requirement stays red until a settings section can host a list. Nothing here needs to change when it can: the columns are the page, and the rows come from integriq's registry either way.",
+				"_typeNote": "The change's design (D2) asked for `type: \"settings\"`. The installed @conduction/nextcloud-vue dist cannot host this page there, and the reason is worth writing down rather than rediscovering. A `settings` section's `widgets[]` resolves ONLY against BUILTIN_SETTINGS_WIDGETS (`version-info`, `register-mapping`) and the `component` discriminator; `object-list` is a DASHBOARD widget (`registerDashboardWidget('object-list', …)`), so it would resolve to nothing, log one console warn and render an empty section. CnSettingsPage also takes no page-level `widgets[]` prop, so the uniform grid is not a way in either. Task 2.2 named this exact outcome and the interim it licenses: an `index` page over the config schema, never a `custom` page (the ADR-100 ratchet). REQ-ADMIN-021's Required apps section, which a settings section would have hosted, sits in this page's footer slot instead (the RequiredAppsSection widget, dossiq#2452). Nothing here needs to change when it can: the columns are the page, and the rows come from integriq's registry either way.",
 				"_openSettingsNote": "Open settings is a COLUMN with the built-in `link` widget, not a row action, because a row action cannot carry a per-row URL or a per-row visibility. `type: \"navigate\"` takes one literal `target` for the whole column and pushes it through vue-router, which cannot reach /settings/admin/dossiq at all; `handler` reaches the row but CnRowActions' `visible` predicate is a FUNCTION, which JSON cannot carry, and the action schema is additionalProperties:false so the key would be rejected anyway. The `link` widget substitutes `{settingsUrl}` from the row and, when that resolves to the empty string, `linkHref` is falsy and the cell falls through to plain text, which is exactly what REQ-ADMIN-019 asks for on the BRP, KvK, PDOK, Berichtenbox and Document templates rows: no Open settings offered. Integriq copies `settingsUrl` from lib/Settings/connections.json, where those five rows omit it.",
 				"columns": [
 					{
