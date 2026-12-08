@@ -34,10 +34,9 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Listener;
 
 use OCA\Dossiq\Kernel\AppIdentity;
-use OCA\Dossiq\Kernel\Contracts\CaseObjectReaderInterface;
-use OCA\Dossiq\Kernel\Contracts\ConfiguredRegistryServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ObjectSchemaSlugResolverInterface;
 use OCA\Dossiq\Listener\Support\SavedObjectPayload;
+use OCA\Dossiq\Service\Cases\PublicRestrictionRequests;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -81,16 +80,14 @@ class PublicRestrictionRegistrationListener implements IEventListener {
 	/**
 	 * Constructor.
 	 *
-	 * @param ObjectSchemaSlugResolverInterface  $slugResolver Names the saved object's schema.
-	 * @param CaseObjectReaderInterface          $cases        Reads the case and its case type.
-	 * @param ConfiguredRegistryServiceInterface $registry     Lists the case's locations.
-	 * @param IEventDispatcher                   $dispatcher   Dispatches the gateway command.
-	 * @param LoggerInterface                    $logger       Records what was not handed over.
+	 * @param ObjectSchemaSlugResolverInterface $slugResolver Names the saved object's schema.
+	 * @param PublicRestrictionRequests         $requests     Builds the requests a decision asks for.
+	 * @param IEventDispatcher                  $dispatcher   Dispatches the gateway command.
+	 * @param LoggerInterface                   $logger       Records what was not handed over.
 	 */
 	public function __construct(
 		private readonly ObjectSchemaSlugResolverInterface $slugResolver,
-		private readonly CaseObjectReaderInterface $cases,
-		private readonly ConfiguredRegistryServiceInterface $registry,
+		private readonly PublicRestrictionRequests $requests,
 		private readonly IEventDispatcher $dispatcher,
 		private readonly LoggerInterface $logger,
 	) {
@@ -136,14 +133,13 @@ class PublicRestrictionRegistrationListener implements IEventListener {
 	 * @spec openspec/specs/public-restriction-registration/spec.md#requirement-req-prr-001-a-decision-on-a-case-type-that-declares-a-restriction-is-handed-to-integriqs-gateway
 	 */
 	private function handOver(array $decision): void {
-		$caseId = trim((string)($decision['case'] ?? ''));
-		$restrictionType = $this->declaredRestriction(caseId: $caseId);
-		if ($restrictionType === '') {
+		$requests = $this->requests->forDecision(decision: $decision);
+		if ($requests === null) {
 			return;
 		}
 
-		$references = $this->propertyReferences(caseId: $caseId);
-		if ($references === []) {
+		$caseId = trim((string)($decision['case'] ?? ''));
+		if ($requests === []) {
 			$this->logger->warning(
 				'Dossiq: the case type declares a public-law restriction, but the case has no BAG address; nothing was handed over',
 				['case' => $caseId]
@@ -151,63 +147,13 @@ class PublicRestrictionRegistrationListener implements IEventListener {
 			return;
 		}
 
-		$restriction = [
-			'restrictionType'   => $restrictionType,
-			'decisionDate'      => trim((string)($decision['decisionDate'] ?? '')),
-			'decisionReference' => trim((string)($decision['id'] ?? '')),
-		];
-		$eventClass  = self::DELIVERY_EVENT;
-		foreach ($references as $reference) {
-			$request = new $eventClass(
-				self::GATEWAY_ID,
-				['propertyReference' => $reference, 'restriction' => $restriction],
-				AppIdentity::APP_ID
-			);
+		$eventClass = self::DELIVERY_EVENT;
+		foreach ($requests as $requestBody) {
+			$request = new $eventClass(self::GATEWAY_ID, $requestBody, AppIdentity::APP_ID);
 			$this->dispatcher->dispatchTyped($request);
-			$this->report(request: $request, caseId: $caseId, reference: $reference);
+			$this->report(request: $request, caseId: $caseId, reference: $requestBody['propertyReference']);
 		}
 	}//end handOver()
-
-	/**
-	 * The restriction type the case's case type declares, or ''.
-	 *
-	 * @param string $caseId The case uuid.
-	 *
-	 * @return string
-	 */
-	private function declaredRestriction(string $caseId): string {
-		if ($caseId === '') {
-			return '';
-		}
-
-		$case = $this->cases->fetchCaseById(caseUuid: $caseId);
-		$caseTypeId = trim((string)(($case ?? [])['caseType'] ?? ''));
-		if ($caseTypeId === '') {
-			return '';
-		}
-
-		$caseType = $this->cases->loadCaseType(caseTypeId: $caseTypeId);
-		return trim((string)(($caseType ?? [])['publicRestrictionType'] ?? ''));
-	}//end declaredRestriction()
-
-	/**
-	 * The distinct BAG addresses among the case's locations.
-	 *
-	 * @param string $caseId The case uuid.
-	 *
-	 * @return array<int, string>
-	 */
-	private function propertyReferences(string $caseId): array {
-		$references = [];
-		foreach ($this->registry->list(schemaConfigKey: 'location_schema', filters: ['case' => $caseId]) as $location) {
-			$reference = trim((string)($location['addressDesignationId'] ?? ''));
-			if ($reference !== '' && in_array($reference, $references, true) === false) {
-				$references[] = $reference;
-			}
-		}
-
-		return $references;
-	}//end propertyReferences()
 
 	/**
 	 * Log what integriq did with one request.

@@ -26,6 +26,7 @@ use OCA\Dossiq\Kernel\Contracts\CaseObjectReaderInterface;
 use OCA\Dossiq\Kernel\Contracts\ConfiguredRegistryServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ObjectSchemaSlugResolverInterface;
 use OCA\Dossiq\Listener\PublicRestrictionRegistrationListener;
+use OCA\Dossiq\Service\Cases\PublicRestrictionRequests;
 use OCA\Integriq\Event\GatewayDeliveryRequestedEvent;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
@@ -71,7 +72,7 @@ class PublicRestrictionRegistrationListenerTest extends TestCase {
 
 		$cases = $this->createMock(originalClassName: CaseObjectReaderInterface::class);
 		$cases->method('fetchCaseById')->willReturnCallback(
-			static fn (string $caseUuid): ?array => $caseUuid === 'case-1' ? ['id' => 'case-1', 'caseType' => 'ct-1'] : null
+			static fn (string $caseUuid): ?array => ['case-1' => ['id' => 'case-1', 'caseType' => 'ct-1']][$caseUuid] ?? null
 		);
 		$cases->method('loadCaseType')->with('ct-1')->willReturn(['id' => 'ct-1', 'publicRestrictionType' => $restrictionType]);
 
@@ -82,7 +83,7 @@ class PublicRestrictionRegistrationListenerTest extends TestCase {
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			function (GatewayDeliveryRequestedEvent $event) use ($delivery): void {
 				if ($delivery !== null) {
-					$event->setDelivery($delivery);
+					$event->setDelivery(delivery: $delivery);
 				}
 
 				$this->dispatched[] = $event;
@@ -90,11 +91,10 @@ class PublicRestrictionRegistrationListenerTest extends TestCase {
 		);
 
 		return new PublicRestrictionRegistrationListener(
-			$resolver,
-			$cases,
-			$registry,
-			$dispatcher,
-			$logger ?? $this->createMock(originalClassName: LoggerInterface::class)
+			slugResolver: $resolver,
+			requests: new PublicRestrictionRequests(cases: $cases, registry: $registry),
+			dispatcher: $dispatcher,
+			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class))
 		);
 	}//end listener()
 
@@ -110,7 +110,7 @@ class PublicRestrictionRegistrationListenerTest extends TestCase {
 		$entity = $this->createMock(originalClassName: ObjectEntity::class);
 		$entity->method('jsonSerialize')->willReturn(array_merge(['@self' => ['id' => 'dec-1', 'schema' => $schema]], $record));
 
-		return new ObjectCreatedEvent($entity);
+		return new ObjectCreatedEvent(object: $entity);
 	}//end created()
 
 	/**
@@ -131,13 +131,13 @@ class PublicRestrictionRegistrationListenerTest extends TestCase {
 			]
 		);
 
-		$listener->handle($this->created(['id' => 'dec-1', 'case' => 'case-1', 'decisionDate' => '2026-12-08']));
+		$listener->handle(event: $this->created(record: ['id' => 'dec-1', 'case' => 'case-1', 'decisionDate' => '2026-12-08']));
 
-		self::assertCount(2, $this->dispatched);
-		self::assertSame('wkpb', $this->dispatched[0]->getGatewayId());
-		self::assertSame('dossiq', $this->dispatched[0]->getSourceApp());
+		self::assertCount(expectedCount: 2, haystack: $this->dispatched);
+		self::assertSame(expected: 'wkpb', actual: $this->dispatched[0]->getGatewayId());
+		self::assertSame(expected: 'dossiq', actual: $this->dispatched[0]->getSourceApp());
 		self::assertSame(
-			[
+			expected: [
 				'propertyReference' => '0363200000123456',
 				'restriction' => [
 					'restrictionType'   => 'Last onder dwangsom',
@@ -145,9 +145,9 @@ class PublicRestrictionRegistrationListenerTest extends TestCase {
 					'decisionReference' => 'dec-1',
 				],
 			],
-			$this->dispatched[0]->getRequest()
+			actual: $this->dispatched[0]->getRequest()
 		);
-		self::assertSame('0363200000654321', $this->dispatched[1]->getRequest()['propertyReference']);
+		self::assertSame(expected: '0363200000654321', actual: $this->dispatched[1]->getRequest()['propertyReference']);
 	}//end testADecisionIsHandedOverOncePerAddress()
 
 	/**
@@ -160,9 +160,9 @@ class PublicRestrictionRegistrationListenerTest extends TestCase {
 	public function testACaseTypeWithoutARestrictionHandsNothingOver(): void {
 		$listener = $this->listener(restrictionType: '', locations: [['addressDesignationId' => '0363200000123456']]);
 
-		$listener->handle($this->created(['id' => 'dec-1', 'case' => 'case-1', 'decisionDate' => '2026-12-08']));
+		$listener->handle(event: $this->created(record: ['id' => 'dec-1', 'case' => 'case-1', 'decisionDate' => '2026-12-08']));
 
-		self::assertSame([], $this->dispatched);
+		self::assertSame(expected: [], actual: $this->dispatched);
 	}//end testACaseTypeWithoutARestrictionHandsNothingOver()
 
 	/**
@@ -173,9 +173,9 @@ class PublicRestrictionRegistrationListenerTest extends TestCase {
 	public function testAnotherSchemaIsIgnored(): void {
 		$listener = $this->listener(restrictionType: 'Bestuursdwang', locations: [['addressDesignationId' => '0363200000123456']]);
 
-		$listener->handle($this->created(['id' => 'n-1', 'case' => 'case-1'], schema: 'note'));
+		$listener->handle(event: $this->created(record: ['id' => 'n-1', 'case' => 'case-1'], schema: 'note'));
 
-		self::assertSame([], $this->dispatched);
+		self::assertSame(expected: [], actual: $this->dispatched);
 	}//end testAnotherSchemaIsIgnored()
 
 	/**
@@ -185,12 +185,12 @@ class PublicRestrictionRegistrationListenerTest extends TestCase {
 	 */
 	public function testACaseWithoutAnAddressIsLogged(): void {
 		$logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$logger->expects(self::once())->method('warning')->with(self::stringContains('no BAG address'));
+		$logger->expects(self::once())->method('warning')->with(self::stringContains(string: 'no BAG address'));
 		$listener = $this->listener(restrictionType: 'Bestuursdwang', locations: [['addressDesignationId' => '']], logger: $logger);
 
-		$listener->handle($this->created(['id' => 'dec-1', 'case' => 'case-1', 'decisionDate' => '2026-12-08']));
+		$listener->handle(event: $this->created(record: ['id' => 'dec-1', 'case' => 'case-1', 'decisionDate' => '2026-12-08']));
 
-		self::assertSame([], $this->dispatched);
+		self::assertSame(expected: [], actual: $this->dispatched);
 	}//end testACaseWithoutAnAddressIsLogged()
 
 	/**
@@ -201,8 +201,8 @@ class PublicRestrictionRegistrationListenerTest extends TestCase {
 	public function testAnUnansweredRequestIsLogged(): void {
 		$logger = $this->createMock(originalClassName: LoggerInterface::class);
 		$logger->expects(self::once())->method('warning')->with(
-			self::stringContains('was not registered'),
-			self::callback(static fn (array $context): bool => $context['reason'] === 'integriq did not answer')
+			self::stringContains(string: 'was not registered'),
+			self::callback(callback: static fn (array $context): bool => $context['reason'] === 'integriq did not answer')
 		);
 		$listener = $this->listener(
 			restrictionType: 'Bestuursdwang',
@@ -211,9 +211,9 @@ class PublicRestrictionRegistrationListenerTest extends TestCase {
 			delivery: null
 		);
 
-		$listener->handle($this->created(['id' => 'dec-1', 'case' => 'case-1', 'decisionDate' => '2026-12-08']));
+		$listener->handle(event: $this->created(record: ['id' => 'dec-1', 'case' => 'case-1', 'decisionDate' => '2026-12-08']));
 
-		self::assertCount(1, $this->dispatched);
+		self::assertCount(expectedCount: 1, haystack: $this->dispatched);
 	}//end testAnUnansweredRequestIsLogged()
 
 	/**
@@ -230,14 +230,16 @@ class PublicRestrictionRegistrationListenerTest extends TestCase {
 		$logger->expects(self::once())->method('warning');
 
 		$listener = new PublicRestrictionRegistrationListener(
-			$resolver,
-			$cases,
-			$this->createMock(originalClassName: ConfiguredRegistryServiceInterface::class),
-			$this->createMock(originalClassName: IEventDispatcher::class),
-			$logger
+			slugResolver: $resolver,
+			requests: new PublicRestrictionRequests(
+				cases: $cases,
+				registry: $this->createMock(originalClassName: ConfiguredRegistryServiceInterface::class)
+			),
+			dispatcher: $this->createMock(originalClassName: IEventDispatcher::class),
+			logger: $logger
 		);
-		$listener->handle($this->created(['id' => 'dec-1', 'case' => 'case-1']));
+		$listener->handle(event: $this->created(record: ['id' => 'dec-1', 'case' => 'case-1']));
 
-		self::addToAssertionCount(1);
+		self::addToAssertionCount(count: 1);
 	}//end testAFailingReadIsSwallowed()
 }//end class
