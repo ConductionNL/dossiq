@@ -576,7 +576,37 @@
         "processingDeadline": "P42D",
         "internalOrExternal": "extern",
         "confidentiality": "zaakvertrouwelijk",
-        "isDraft": false
+        "isDraft": false,
+        "initialStatus": "@ref:statusType:wmo-melding-melding-ontvangen"
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "statusType",
+          "slug": "wmo-melding-melding-ontvangen"
+        },
+        "phase": "Ontvangst",
+        "name": "Melding ontvangen",
+        "description": "De melding is binnen en geregistreerd.",
+        "caseType": "@ref:caseType:wmo-melding",
+        "order": 1,
+        "isFinal": false,
+        "role": "intake",
+        "colour": "blue"
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "statusType",
+          "slug": "wmo-melding-afgehandeld"
+        },
+        "name": "Afgehandeld",
+        "description": "De melding is afgehandeld.",
+        "caseType": "@ref:caseType:wmo-melding",
+        "order": 7,
+        "isFinal": true,
+        "role": "closed",
+        "colour": "green"
       },
       {
         "@self": {
@@ -588,6 +618,7 @@
         "description": "Melding van een inwoner die hulp in het huishouden nodig heeft; toegekend bij beschikking Z/2026/04832/B01.",
         "identifier": "2026-4832",
         "caseType": "@ref:caseType:wmo-melding",
+        "status": "@ref:statusType:wmo-melding-afgehandeld",
         "startDate": "2026-02-19",
         "confidentiality": "zaakvertrouwelijk",
         "intakeChannel": "manual",
