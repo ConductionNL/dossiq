@@ -15423,6 +15423,10 @@
 							],
 							"addLabel": "Add status",
 							"emptyText": "This case type has no statuses yet",
+							"formTitle": {
+								"create": "Add status",
+								"edit": "Edit status"
+							},
 							"formSize": "large",
 							"formColumns": 2,
 							"formIncludeFields": [
@@ -15828,6 +15832,10 @@
 							},
 							"addLabel": "Add field",
 							"emptyText": "This case type has no fields of its own yet",
+							"formTitle": {
+								"create": "Add field",
+								"edit": "Edit field"
+							},
 							"formSize": "large",
 							"formColumns": 2,
 							"formIncludeFields": [
