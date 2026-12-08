@@ -4073,7 +4073,8 @@
 						"content": {
 							"ariaLabel": "Case details",
 							"maxVisibleTabs": 5,
-							"moreLabel": "More",
+							"moreLabel": "More tabs",
+							"overflowMenu": "separate",
 							"tabs": [
 								{
 									"widgetId": "case-data-panel",
