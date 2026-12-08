@@ -26,7 +26,6 @@
 						"label": "Year",
 						"type": "year",
 						"count": 5,
-						"ahead": 1,
 						"placement": "description"
 					}
 				],

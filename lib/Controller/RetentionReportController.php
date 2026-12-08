@@ -74,7 +74,7 @@ class RetentionReportController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function index(string $year = ''): JSONResponse {
-		$denied = $this->refuseOutsideReportingAudience(userSession: $this->userSession, audience: $this->audience);
+		$denied = $this->ensureReportingAudience();
 		if ($denied !== null) {
 			return $denied;
 		}
@@ -87,4 +87,15 @@ class RetentionReportController extends Controller {
 
 		return new JSONResponse($this->report->forYear(year: $chosen, today: $today));
 	}//end index()
+
+	/**
+	 * Refuse a caller outside the reporting audience.
+	 *
+	 * @return JSONResponse|null The refusal, or null to proceed.
+	 *
+	 * @spec openspec/changes/retention-report/specs/retention-report/spec.md#requirement-the-retention-report-is-for-the-reporting-audience
+	 */
+	private function ensureReportingAudience(): ?JSONResponse {
+		return $this->refuseOutsideReportingAudience(userSession: $this->userSession, audience: $this->audience);
+	}//end ensureReportingAudience()
 }//end class
