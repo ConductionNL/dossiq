@@ -13,7 +13,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link https://conduction.nl
  *
- * @spec openspec/changes/party-ownership-from-integriq/specs/party-pages/spec.md
+ * @spec openspec/specs/party-pages/spec.md#requirement-a-party-says-which-source-owns-it-and-a-source-owned-party-offers-no-plain-delete
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use Throwable;
 /**
  * Who owns a person or company, for a user who may read it.
  *
- * @spec openspec/changes/party-ownership-from-integriq/specs/party-pages/spec.md
+ * @spec openspec/specs/party-pages/spec.md#requirement-a-party-says-which-source-owns-it-and-a-source-owned-party-offers-no-plain-delete
  */
 class PartyOwnershipController extends Controller {
 	/**
@@ -68,7 +68,7 @@ class PartyOwnershipController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/party-ownership-from-integriq/specs/party-pages/spec.md
+	 * @spec openspec/specs/party-pages/spec.md#requirement-a-party-says-which-source-owns-it-and-a-source-owned-party-offers-no-plain-delete
 	 */
 	#[NoAdminRequired]
 	public function show(string $id, string $schema = 'brpPerson'): JSONResponse {
@@ -101,7 +101,7 @@ class PartyOwnershipController extends Controller {
 	 *
 	 * @return JSONResponse|null The refusal, or null.
 	 *
-	 * @spec openspec/changes/party-ownership-from-integriq/specs/party-pages/spec.md
+	 * @spec openspec/specs/party-pages/spec.md#requirement-a-party-says-which-source-owns-it-and-a-source-owned-party-offers-no-plain-delete
 	 */
 	private function requireReadableParty(string $schema, string $id): ?JSONResponse {
 		if ($this->readable->findsAsCaller(schema: $schema, id: $id) === true) {

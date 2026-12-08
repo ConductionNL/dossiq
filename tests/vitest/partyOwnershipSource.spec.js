@@ -5,7 +5,7 @@
  * A contact and an organisation say which source owns them, and a
  * source-owned contact offers no plain delete (DOSSIQ-FIXES #3187).
  *
- * @spec openspec/changes/party-ownership-from-integriq/specs/party-pages/spec.md
+ * @spec openspec/specs/party-pages/spec.md#requirement-a-party-says-which-source-owns-it-and-a-source-owned-party-offers-no-plain-delete
  */
 
 import fs from 'fs'
