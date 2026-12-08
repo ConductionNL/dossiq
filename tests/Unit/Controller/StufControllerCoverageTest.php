@@ -98,12 +98,12 @@ class StufControllerCoverageTest extends TestCase {
 	 * @spec openspec/specs/admin-settings/spec.md#requirement-a-probe-or-a-save-updates-the-card-req-admin-020
 	 */
 	public function testEndpointListRecordsATranslatedErrorNamingTheUnlinkedEndpoints(): void {
-		$this->register->method('findAll')->willReturnCallback(
-			static fn (string $schema): array => $schema === StufRegisterAccessInterface::SCHEMA_ENDPOINT ? [
+		$this->endpointRows(
+			rows: [
 				['id' => 'e1', 'name' => 'Key2Zaken', 'integriqSource' => 'src-1'],
 				['id' => 'e2', 'name' => 'Mozard', 'integriqSource' => ''],
 				['id' => 'e3', 'name' => 'Decos JOIN'],
-			] : []
+			]
 		);
 		$this->integrationStatus->expects(self::once())->method('record')->with(
 			'stuf',
@@ -124,11 +124,7 @@ class StufControllerCoverageTest extends TestCase {
 	 * @spec openspec/specs/admin-settings/spec.md#requirement-a-probe-or-a-save-updates-the-card-req-admin-020
 	 */
 	public function testEndpointListRecordsATranslatedConfiguredMessage(): void {
-		$this->register->method('findAll')->willReturnCallback(
-			static fn (string $schema): array => $schema === StufRegisterAccessInterface::SCHEMA_ENDPOINT ? [
-				['id' => 'e1', 'name' => 'Zaakmagazijn Drechtsteden', 'integriqSource' => 'src-1'],
-			] : []
-		);
+		$this->endpointRows(rows: [['id' => 'e1', 'name' => 'Zaakmagazijn Drechtsteden', 'integriqSource' => 'src-1']]);
 		$this->integrationStatus->expects(self::once())->method('record')->with(
 			'stuf',
 			'configured',
@@ -155,6 +151,25 @@ class StufControllerCoverageTest extends TestCase {
 
 		$this->controller(l10n: $this->translatingL10n())->endpoints();
 	}//end testEmptyEndpointListRecordsATranslatedNotCheckedYet()
+
+	/**
+	 * Let the register answer the endpoint schema with these rows and every other schema with none.
+	 *
+	 * @param list<array<string, mixed>> $rows The endpoint rows.
+	 *
+	 * @return void
+	 */
+	private function endpointRows(array $rows): void {
+		$this->register->method('findAll')->willReturnCallback(
+			static function (string $schema) use ($rows): array {
+				if ($schema === StufRegisterAccessInterface::SCHEMA_ENDPOINT) {
+					return $rows;
+				}
+
+				return [];
+			}
+		);
+	}//end endpointRows()
 
 	/**
 	 * An IL10N double that marks its output and fills the parameters, as Nextcloud's t() does.

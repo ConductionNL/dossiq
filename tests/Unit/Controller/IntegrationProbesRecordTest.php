@@ -350,7 +350,7 @@ class IntegrationProbesRecordTest extends TestCase {
 		);
 
 		// The card message is translated with the endpoint names as parameters (dossiq#5871).
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createMock(originalClassName: IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $parameters = []): string => vsprintf($text, $parameters)
 		);
