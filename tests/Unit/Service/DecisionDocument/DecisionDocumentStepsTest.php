@@ -37,6 +37,18 @@ use RuntimeException;
 class DecisionDocumentStepsTest extends TestCase {
 
 	/**
+	 * The steps over these doubles, with a declared lifecycle that is not asked.
+	 *
+	 * @param MandaatVerifier           $kinds     The kinds.
+	 * @param DecisionDocumentLifecycle $lifecycle The core.
+	 *
+	 * @return DecisionDocumentSteps
+	 */
+	private function steps(MandaatVerifier $kinds, DecisionDocumentLifecycle $lifecycle): DecisionDocumentSteps {
+		return new DecisionDocumentSteps(kinds: $kinds, lifecycle: $lifecycle, moves: $this->createMock(originalClassName: DecisionMoves::class));
+	}//end steps()
+
+	/**
 	 * The core's grant is written back as `mandateGranted`, with the status the kind stores.
 	 *
 	 * @return void
@@ -60,7 +72,7 @@ class DecisionDocumentStepsTest extends TestCase {
 				]
 			);
 
-		$approved = (new DecisionDocumentSteps(kinds: $kinds, lifecycle: $lifecycle, moves: $this->createMock(originalClassName: DecisionMoves::class)))->approve(decision: $stored, approvedBy: 'alice');
+		$approved = ($this->steps(kinds: $kinds, lifecycle: $lifecycle))->approve(decision: $stored, approvedBy: 'alice');
 
 		$this->assertSame(expected: 'approved-mandate', actual: $approved['currentStatus']);
 		$this->assertSame(
@@ -89,7 +101,7 @@ class DecisionDocumentStepsTest extends TestCase {
 		);
 
 		$this->expectException(exception: RefusedException::class);
-		(new DecisionDocumentSteps(kinds: $kinds, lifecycle: $lifecycle, moves: $this->createMock(originalClassName: DecisionMoves::class)))->approve(decision: ['caseId' => 'case-1'], approvedBy: 'mallory');
+		($this->steps(kinds: $kinds, lifecycle: $lifecycle))->approve(decision: ['caseId' => 'case-1'], approvedBy: 'mallory');
 	}//end testARefusalOfTheCoreStandsAndNothingIsAnswered()
 
 	/**

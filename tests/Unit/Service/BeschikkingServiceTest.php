@@ -448,7 +448,11 @@ class BeschikkingServiceTest extends TestCase {
 		);
 
 		$this->repository = new DecisionDocumentRepository(settingsService: $settings, logger: $logger);
-		$steps = new DecisionDocumentSteps(kinds: $this->mandateVerifier(logger: $logger), lifecycle: $this->lifecycle(logger: $logger), moves: $stateMachine);
+		$steps = new DecisionDocumentSteps(
+			kinds: $this->mandateVerifier(logger: $logger),
+			lifecycle: $this->lifecycle(logger: $logger),
+			moves: $stateMachine
+		);
 		$this->service = new BeschikkingService(
 			$stateMachine,
 			new DecisionDocumentSending(
