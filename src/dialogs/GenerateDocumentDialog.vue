@@ -171,6 +171,18 @@ export default {
 
 	mixins: [caseDialogResolved, openable],
 
+	props: {
+		/**
+		 * The template the dialog opens on, by its library id (an LHS
+		 * recommendation's "Draft the warning" opens on the warning letter).
+		 * One the library does not offer is ignored and the first stays chosen.
+		 */
+		template: {
+			type: String,
+			default: '',
+		},
+	},
+
 	emits: ['close', 'generated'],
 	data() {
 		return {
@@ -280,6 +292,18 @@ export default {
 		t,
 		n,
 		/**
+		 * The template to start on: the `template` prop when the library offers
+		 * it, else the first one (dossiq#6062).
+		 *
+		 * @return {string} A template option's value.
+		 * @spec openspec/specs/template-library/spec.md
+		 */
+		initialTemplateId() {
+			const asked = this.templateOptions.find((option) => this.template !== '' && option.value === this.template)
+			return asked ? asked.value : this.templateOptions[0].value
+		},
+
+		/**
 		 * Fetch the templates TemplateController#index returns.
 		 *
 		 * @return {Promise<void>}
@@ -296,7 +320,7 @@ export default {
 				this.templates = data.results || []
 				this.filinqTemplates = filinq
 				if (!this.templateId && this.templateOptions.length > 0) {
-					this.templateId = this.templateOptions[0].value
+					this.templateId = this.initialTemplateId()
 				}
 			} catch {
 				this.templates = []
