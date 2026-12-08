@@ -47,7 +47,7 @@
 			rows="6"
 			@update:modelValue="setExpressionText" />
 
-		<div class="calculation-field__trial">
+		<section class="calculation-field__trial" :aria-label="t('dossiq', 'Try')">
 			<NcTextArea
 				:modelValue="sampleText"
 				:label="t('dossiq', 'Sample case answers (JSON)')"
@@ -68,7 +68,7 @@
 			<p v-else-if="trial" class="calculation-field__result calculation-field__result--error" data-testid="calculation-trial-error">
 				{{ trialError }}
 			</p>
-		</div>
+		</section>
 	</div>
 </template>
 
