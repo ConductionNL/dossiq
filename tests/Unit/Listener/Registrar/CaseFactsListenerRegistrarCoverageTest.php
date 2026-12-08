@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Listener\Registrar;
 
+use OCA\Dossiq\Listener\CaseFlowPinListener;
 use OCA\Dossiq\Listener\CaseOpeningDefaultsListener;
 use OCA\Dossiq\Listener\CaseTeamAccessListener;
 use OCA\Dossiq\Listener\HandlerPublicNameListener;
@@ -55,6 +56,7 @@ class CaseFactsListenerRegistrarCoverageTest extends TestCase {
 		$this->assertSame(
 			expected: [
 				[ObjectCreatingEvent::class, CaseOpeningDefaultsListener::class, 0],
+				[ObjectCreatingEvent::class, CaseFlowPinListener::class, 0],
 				[ObjectCreatingEvent::class, RequestCaseFactsListener::class, 0],
 				[ObjectCreatingEvent::class, HandlerPublicNameListener::class, -130],
 				[ObjectUpdatingEvent::class, HandlerPublicNameListener::class, -130],
