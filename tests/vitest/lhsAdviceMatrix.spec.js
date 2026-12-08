@@ -87,7 +87,7 @@ describe('the LHS matrix on the enforcement advice', () => {
 	})
 
 	it('shows the violation from the inspection behind the advice, and whether it is legalised', () => {
-		// @spec openspec/changes/legalised-from-a-linked-permit-case/tasks.md
+		// @spec openspec/changes/archive/2026-12-08-legalised-from-a-linked-permit-case/tasks.md
 		const violation = page.config.widgets.find((w) => w.id === 'lhs-violation')
 		expect(violation.content.source).toEqual({ url: '/apps/dossiq/api/lhs/recommendations/@objectId/violation' })
 		expect(ROUTES).toContain("'url' => '/api/lhs/recommendations/{id}/violation'")

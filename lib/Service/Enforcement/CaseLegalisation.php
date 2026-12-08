@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/legalised-from-a-linked-permit-case/specs/enforcement-lhs/spec.md#requirement-the-violation-says-whether-it-is-legalised
+ * @spec openspec/specs/enforcement-lhs/spec.md#requirement-the-violation-says-whether-it-is-legalised
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use OCA\Dossiq\Service\SettingsService;
  * other result `refused`. With no such linked case it is `none`. When several
  * are linked, the strongest state wins: legalised, then pending, then refused.
  *
- * @spec openspec/changes/legalised-from-a-linked-permit-case/specs/enforcement-lhs/spec.md#requirement-the-violation-says-whether-it-is-legalised
+ * @spec openspec/specs/enforcement-lhs/spec.md#requirement-the-violation-says-whether-it-is-legalised
  */
 class CaseLegalisation {
 
@@ -57,7 +57,7 @@ class CaseLegalisation {
 	 * @param SettingsService              $settingsService The bridge to OpenRegister plus app config.
 	 * @param CaseRelationServiceInterface $relations       The case's typed peer relations.
 	 *
-	 * @spec openspec/changes/legalised-from-a-linked-permit-case/specs/enforcement-lhs/spec.md#requirement-the-violation-says-whether-it-is-legalised
+	 * @spec openspec/specs/enforcement-lhs/spec.md#requirement-the-violation-says-whether-it-is-legalised
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
@@ -85,7 +85,7 @@ class CaseLegalisation {
 	 * @return array{state: string, case: array{id: string, identifier: string, title: string}|null}
 	 *         The state (one of {@see self::STATES}) and the linked application, null for `none`.
 	 *
-	 * @spec openspec/changes/legalised-from-a-linked-permit-case/specs/enforcement-lhs/spec.md#requirement-the-violation-says-whether-it-is-legalised
+	 * @spec openspec/specs/enforcement-lhs/spec.md#requirement-the-violation-says-whether-it-is-legalised
 	 */
 	public function forCase(string $caseId): array {
 		$best = ['state' => 'none', 'case' => null];
@@ -188,7 +188,7 @@ class CaseLegalisation {
 	 *
 	 * @return string The uuid, or '' when there is none.
 	 *
-	 * @spec openspec/changes/legalised-from-a-linked-permit-case/specs/enforcement-lhs/spec.md#requirement-the-violation-says-whether-it-is-legalised
+	 * @spec openspec/specs/enforcement-lhs/spec.md#requirement-the-violation-says-whether-it-is-legalised
 	 */
 	public function referenceId(mixed $value): string {
 		if (is_array($value) === true) {
