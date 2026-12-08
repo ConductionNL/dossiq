@@ -30,11 +30,9 @@ namespace OCA\Dossiq\Service;
 use InvalidArgumentException;
 use OCA\Dossiq\Kernel\Contracts\PagesSeenInterface;
 use OCA\Dossiq\Kernel\Contracts\DisclosureDecisionServiceInterface;
-use OCA\Dossiq\Service\Assessment\DocumentSearchOutcome;
 use OCA\Dossiq\Service\DecisionDocument\DecisionRaiser;
 use OCA\Dossiq\Service\DecisionDocument\LocalDecisionRecord;
 use OCA\Dossiq\Service\Drafts\CaseDocumentDrafts;
-use OCA\Dossiq\Service\Support\CaseReadAndPatch;
 use OCA\Dossiq\Service\Support\NamesTheSessionUser;
 use OCA\Dossiq\Disclosure\DisclosurePublicationSummary;
 use OCP\IUserSession;
@@ -93,13 +91,6 @@ class DisclosureDecisionService implements DisclosureDecisionServiceInterface {
 	private readonly DecisionRaiser $raiser;
 
 	/**
-	 * Reads the case, for its recorded search outcome.
-	 *
-	 * @var CaseReadAndPatch
-	 */
-	private readonly CaseReadAndPatch $caseReader;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param SettingsService $settingsService Settings service
@@ -125,7 +116,6 @@ class DisclosureDecisionService implements DisclosureDecisionServiceInterface {
 	) {
 		$this->localRecord = new LocalDecisionRecord(settingsService: $settingsService, logger: $logger);
 		$this->raiser      = new DecisionRaiser(settingsService: $settingsService, logger: $logger, decisionDelegation: $decisionDelegation);
-		$this->caseReader  = new CaseReadAndPatch(settingsService: $settingsService, logger: $logger, owner: 'DisclosureDecisionService', act: 'decision');
 	}//end __construct()
 
 	/**
@@ -284,13 +274,7 @@ class DisclosureDecisionService implements DisclosureDecisionServiceInterface {
 			return;
 		}
 
-		try {
-			$case = $this->caseReader->read(caseId: $caseId);
-		} catch (\RuntimeException) {
-			$case = [];
-		}
-
-		if ((new DocumentSearchOutcome())->recordsNothingFound(case: $case) === true) {
+		if ($this->localRecord->recordsNothingFound(caseId: $caseId) === true) {
 			return;
 		}
 
