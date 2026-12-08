@@ -9857,7 +9857,6 @@
 						"action": "export",
 						"label": "Download",
 						"icon": "TrayArrowDown",
-						"_menuNote": "#5318, board DqCases: Download opens a choice between CSV and Excel, each saying what it gives (nextcloud-vue export header menu).",
 						"menu": [
 							{
 								"format": "csv",
