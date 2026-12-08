@@ -929,6 +929,7 @@
         "This case names no scoring formula. Set the scoring formula on the case first.": "Deze zaak noemt geen beoordelingsformule. Stel eerst de beoordelingsformule op de zaak in.",
         "This case still has sub-cases.": "Deze zaak heeft nog deelzaken.",
         "this case type": "dit zaaktype",
+        "This case type already has a status called %s; choose another name.": "Dit zaaktype heeft al een status met de naam %s; kies een andere naam.",
         "This case type cannot be deleted now, because the cases that use it could not be checked. Try again later.": "Dit zaaktype kan nu niet worden verwijderd, omdat de zaken van dit type niet konden worden gecontroleerd. Probeer het later opnieuw.",
         "This case type closes an inadmissible aanvraag without telling the applicant. Add the moment %s to its automatic messages.": "Dit zaaktype sluit een niet-ontvankelijke aanvraag af zonder de aanvrager te informeren. Voeg het moment %s toe aan de automatische berichten.",
         "This case type judges admissibility at intake and names no result for an inadmissible aanvraag. Name one, or the close has no outcome to record.": "Dit zaaktype beoordeelt de ontvankelijkheid bij binnenkomst, maar noemt geen resultaat voor een niet-ontvankelijke aanvraag. Kies er een, anders heeft de afsluiting geen uitkomst om vast te leggen.",
