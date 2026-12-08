@@ -10343,8 +10343,7 @@
 				"folderSidebar": null,
 				"showTitle": true,
 				"breadcrumb": {
-					"label": "Settings",
-					"href": "/index.php/settings/admin/dossiq"
+					"label": "Settings"
 				},
 				"headerMeta": "{total} case types · {count:shipped} shipped, {count:own} own",
 				"_headerMetaCountsNote": "DqCaseTypes: \"14 zaaktypen · 9 meegeleverd, 5 eigen\". Shipped are the case types dossiq delivered (owner __system__, as the Shipped lens), own the rest; current versions only, as every lens.",
@@ -10581,8 +10580,7 @@
 				"showTypeEyebrow": false,
 				"breadcrumb": [
 					{
-						"label": "Settings",
-						"href": "/index.php/settings/admin/dossiq"
+						"label": "Settings"
 					},
 					{
 						"label": "Case types",
