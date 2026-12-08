@@ -770,7 +770,7 @@ export default {
 	/**
 	 * Human label for a case's `caseType` UUID reference.
 	 *
-	 * @param {string} value The caseType UUID.
+	 * @param {...(string|object|undefined)} args The reference (The caseType UUID), then the cell's row and property or a row template's row.
 	 * @return {string}
 	 */
 	caseTypeName: (...args) => relatedNameFor('caseType', args),
@@ -900,7 +900,7 @@ export default {
 	 * only what is rendered. An id the case collection does not hold falls
 	 * back to the id rather than to an empty cell.
 	 *
-	 * @param {string} value The case UUID.
+	 * @param {...(string|object|undefined)} args The reference (The case UUID), then the cell's row and property or a row template's row.
 	 * @return {string}
 	 * @spec openspec/specs/case-management/spec.md
 	 */
@@ -978,7 +978,7 @@ export default {
 	/**
 	 * Human label for a case's `status` UUID reference (statusType).
 	 *
-	 * @param {string} value The statusType UUID.
+	 * @param {...(string|object|undefined)} args The reference (The statusType UUID), then the cell's row and property or a row template's row.
 	 * @return {string}
 	 */
 	statusTypeName: (...args) => relatedNameFor('statusType', args),
