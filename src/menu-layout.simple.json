@@ -9059,10 +9059,7 @@
 						"showTitle": true,
 						"headerLink": {
 							"label": "To the advice inbox",
-							"route": "Cases",
-							"query": {
-								"savedView": "default:team-queue"
-							},
+							"route": "AdviceInbox",
 							"placement": "title"
 						}
 					},

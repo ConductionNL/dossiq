@@ -142,4 +142,53 @@ class AdviceRequestBoardTest extends TestCase {
 		self::assertSame(10.0, $signals[0]['previousAverageDays']);
 		self::assertTrue($signals[0]['rising']);
 	}//end testAFlaggedBodySignalsOverdueAndTheResponseTimeChange()
+
+	/**
+	 * The department inbox lists every team request (late first), each opening its case, searched, filtered and paged.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/consultation-management/spec.md#requirement-consulted-departments-must-have-a-dedicated-inbox-view
+	 */
+	public function testTheInboxListsTheTeamsRequestsOpeningTheirCase(): void {
+		$body    = ['adviceAuthority' => 'Brandweer', 'status' => 'open'];
+		$waiting = [
+			(['id' => 'a', 'parentCase' => 'case-1', 'latestResponseDate' => '2026-12-20', 'subject' => 'Brandveiligheid'] + $body),
+			(['id' => 'b', 'parentCase' => 'case-2', 'latestResponseDate' => '2026-12-01', 'subject' => 'Sloop', 'status' => 'in_handling'] + $body),
+			(['id' => 'c', 'parentCase' => 'case-3', 'latestResponseDate' => '2026-12-10', 'subject' => 'Event', 'applicant' => 'Team Vergunning'] + $body),
+			['id' => 'e', 'parentCase' => 'case-4', 'adviceAuthority' => 'Welstandscommissie', 'latestResponseDate' => '2026-11-01'],
+		];
+		$teams   = [['groupId' => 'brandweer-group', 'name' => 'Brandweer']];
+		$rows    = AdviceRequestBoard::teamRows(waiting: $waiting, teams: $teams, today: '2026-12-08');
+
+		$all = AdviceRequestBoard::inboxPage(rows: $rows, teams: $teams, query: []);
+		self::assertSame(expected: 3, actual: $all['total']);
+		self::assertSame(expected: ['b', 'c', 'a'], actual: self::ids(rows: $all['results']), message: 'late first, then the nearest deadline');
+		self::assertSame(expected: ['case-2', 'case-3', 'case-1'], actual: self::ids(rows: $all['results'], key: 'id'), message: 'a row opens its case');
+		self::assertSame(expected: 'late', actual: $all['results'][0]['state']);
+		self::assertSame(expected: ['Brandweer'], actual: $all['teams']);
+
+		$open = AdviceRequestBoard::inboxPage(rows: $rows, teams: $teams, query: ['status' => 'open', 'search' => 'vergunning']);
+		self::assertSame(expected: ['c'], actual: self::ids(rows: $open['results']));
+
+		$sorted = AdviceRequestBoard::inboxPage(rows: $rows, teams: $teams, query: ['orderField' => 'subject', 'orderDirection' => 'desc']);
+		self::assertSame(expected: ['b', 'c', 'a'], actual: self::ids(rows: $sorted['results']), message: 'Sloop, Event, Brandveiligheid');
+
+		$paged = AdviceRequestBoard::inboxPage(rows: $rows, teams: $teams, query: ['limit' => 2, 'page' => 2]);
+		self::assertSame(expected: 2, actual: $paged['pages']);
+		self::assertSame(expected: 2, actual: $paged['page']);
+		self::assertSame(expected: ['a'], actual: self::ids(rows: $paged['results']));
+	}//end testTheInboxListsTheTeamsRequestsOpeningTheirCase()
+
+	/**
+	 * One field of each row.
+	 *
+	 * @param array<int, array<string, mixed>> $rows The rows.
+	 * @param string                           $key  The field.
+	 *
+	 * @return array<int, mixed> The values.
+	 */
+	private static function ids(array $rows, string $key='consultationId'): array {
+		return array_column(array: $rows, column_key: $key);
+	}//end ids()
 }//end class

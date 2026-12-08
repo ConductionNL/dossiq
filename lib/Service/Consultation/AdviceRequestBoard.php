@@ -52,6 +52,13 @@ class AdviceRequestBoard implements AdviceRequestBoardInterface {
 	private const NEAREST = 3;
 
 	/**
+	 * The inbox fields a reader may sort on besides the deadline.
+	 *
+	 * @var string[]
+	 */
+	private const SORTABLE = ['consultationNumber', 'subject', 'applicant', 'adviceAuthority', 'status', 'priority'];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ConsultationRepository       $repository The stored advice requests.
@@ -120,20 +127,130 @@ class AdviceRequestBoard implements AdviceRequestBoardInterface {
 	}//end board()
 
 	/**
-	 * Counts the waiting requests addressed to one of the teams and lists the nearest deadlines.
+	 * The department advice inbox: one page of the reader's teams' open advice requests.
 	 *
-	 * A request belongs to a team when its advisory body id is one of the
-	 * team's groups or its advice authority is the team's name.
+	 * Each row's `id` is its case, so opening a row opens the case the advice is asked on;
+	 * the request itself is `consultationId`. Search matches the number, subject, requester
+	 * and advisory body; `status` keeps one status; `order` sorts on one field, else the
+	 * nearest deadline leads.
 	 *
-	 * @param array<int, array<string, mixed>>                                         $waiting The waiting requests the reader may read.
-	 * @param array<int, array{groupId: string, name: string, groupIds?: array<int, string>}> $teams   The reader's teams.
-	 * @param string                                                                   $today   Today as Y-m-d.
+	 * @param IUser                $user    The reader.
+	 * @param callable|null        $mayRead Keeps a request on a case the reader may read.
+	 * @param array<string, mixed> $query   `search`, `status`, `orderField`, `orderDirection`, `page`, `limit`.
+	 *
+	 * @return array<string, mixed> `{results, total, page, pages, teams}`.
+	 *
+	 * @spec openspec/specs/consultation-management/spec.md#requirement-consulted-departments-must-have-a-dedicated-inbox-view
+	 */
+	#[Override]
+	public function inbox(IUser $user, ?callable $mayRead, array $query): array {
+		$waiting = ($this->tasks?->waiting() ?? $this->repository->getWaitingConsultations());
+		if ($mayRead !== null) {
+			$waiting = array_values(array_filter($waiting, $mayRead));
+		}
+
+		$teams = $this->teams->teamsOf(user: $user);
+		$rows  = self::teamRows(waiting: $waiting, teams: $teams, today: (new DateTimeImmutable('today'))->format('Y-m-d'));
+
+		return self::inboxPage(rows: $rows, teams: $teams, query: $query);
+	}//end inbox()
+
+	/**
+	 * One page of inbox rows, searched, filtered and sorted.
+	 *
+	 * @param array<int, array<string, mixed>> $rows  The team rows, nearest deadline first.
+	 * @param array<int, array<string, mixed>> $teams The reader's teams.
+	 * @param array<string, mixed>             $query `search`, `status`, `orderField`, `orderDirection`, `page`, `limit`.
+	 *
+	 * @return array<string, mixed> `{results, total, page, pages, teams}`.
+	 *
+	 * @spec openspec/specs/consultation-management/spec.md#requirement-consulted-departments-must-have-a-dedicated-inbox-view
+	 */
+	public static function inboxPage(array $rows, array $teams, array $query): array {
+		$search = mb_strtolower(trim((string)($query['search'] ?? '')));
+		$status = trim((string)($query['status'] ?? ''));
+		$rows   = array_values(
+			array_filter(
+				$rows,
+				static function (array $row) use ($search, $status): bool {
+					if ($status !== '' && $row['status'] !== $status) {
+						return false;
+					}
+
+					$text = mb_strtolower(implode(' ', [$row['consultationNumber'], $row['subject'], $row['applicant'], $row['adviceAuthority']]));
+					return $search === '' || str_contains($text, $search) === true;
+				}
+			)
+		);
+
+		$field = (string)($query['orderField'] ?? '');
+		if ($field === 'latestResponseDate') {
+			$field = 'deadline';
+		}
+
+		if ($field !== '' && $field !== 'deadline' && in_array($field, self::SORTABLE, true) === true) {
+			usort($rows, static fn (array $first, array $second): int => strcmp((string)$first[$field], (string)$second[$field]));
+		}
+
+		if (strtolower((string)($query['orderDirection'] ?? 'asc')) === 'desc') {
+			$rows = array_reverse($rows);
+		}
+
+		$limit = max(1, min(500, (int)($query['limit'] ?? 20)));
+		$total = count($rows);
+		$pages = max(1, (int)ceil($total / $limit));
+		$page  = max(1, min($pages, (int)($query['page'] ?? 1)));
+		$slice = array_slice($rows, ($page - 1) * $limit, $limit);
+
+		return [
+			'results' => array_map(
+				static fn (array $row): array => (['id' => $row['parentCase'], 'consultationId' => $row['id'], 'latestResponseDate' => $row['deadline']] + $row),
+				$slice
+			),
+			'total'   => $total,
+			'page'    => $page,
+			'pages'   => $pages,
+			'teams'   => array_values(array_map(static fn (array $team): string => $team['name'], $teams)),
+		];
+	}//end inboxPage()
+
+	/**
+	 * The open advice requests of the reader's teams: how many, how many late, and the nearest deadlines.
+	 *
+	 * @param array<int, array<string, mixed>> $waiting The waiting requests the reader may read.
+	 * @param array<int, array<string, mixed>> $teams   The reader's teams (`name`, `groupId`, `groupIds`).
+	 * @param string                           $today   Today as Y-m-d.
 	 *
 	 * @return array<string, mixed> `teams`, `open`, `overdue` and `nearest`.
 	 *
 	 * @spec openspec/specs/consultation-management/spec.md#requirement-dashboard-must-show-consultation-kpis
 	 */
 	public static function teamFigures(array $waiting, array $teams, string $today): array {
+		$rows    = self::teamRows(waiting: $waiting, teams: $teams, today: $today);
+		$overdue = count(array_filter($rows, static fn (array $row): bool => $row['state'] === 'late'));
+
+		return [
+			'teams'   => array_values(array_map(static fn (array $team): string => $team['name'], $teams)),
+			'open'    => count($rows),
+			'overdue' => $overdue,
+			'nearest' => array_slice($rows, 0, self::NEAREST),
+		];
+	}//end teamFigures()
+
+	/**
+	 * Every open advice request addressed to the reader's teams, nearest deadline first (so the late ones lead).
+	 *
+	 * A request is the team's when its advisory body is one of the team's groups, or names the team.
+	 *
+	 * @param array<int, array<string, mixed>> $waiting The waiting requests the reader may read.
+	 * @param array<int, array<string, mixed>> $teams   The reader's teams (`name`, `groupId`, `groupIds`).
+	 * @param string                           $today   Today as Y-m-d.
+	 *
+	 * @return array<int, array<string, mixed>> The rows.
+	 *
+	 * @spec openspec/specs/consultation-management/spec.md#requirement-consulted-departments-must-have-a-dedicated-inbox-view
+	 */
+	public static function teamRows(array $waiting, array $teams, string $today): array {
 		$groupIds = [];
 		$names    = [];
 		foreach ($teams as $team) {
@@ -162,16 +279,8 @@ class AdviceRequestBoard implements AdviceRequestBoardInterface {
 			}
 		);
 
-		$rows    = array_map(static fn (array $request): array => self::row(request: $request, today: $today), $mine);
-		$overdue = count(array_filter($rows, static fn (array $row): bool => $row['state'] === 'late'));
-
-		return [
-			'teams'   => array_values(array_map(static fn (array $team): string => $team['name'], $teams)),
-			'open'    => count($rows),
-			'overdue' => $overdue,
-			'nearest' => array_slice($rows, 0, self::NEAREST),
-		];
-	}//end teamFigures()
+		return array_map(static fn (array $request): array => self::row(request: $request, today: $today), $mine);
+	}//end teamRows()
 
 	/**
 	 * Per advisory body: the bottleneck row with the average response time and the on-time share added.
@@ -315,6 +424,9 @@ class AdviceRequestBoard implements AdviceRequestBoardInterface {
 			'consultationNumber' => (string)($request['consultationNumber'] ?? ''),
 			'subject'            => (string)($request['subject'] ?? ''),
 			'adviceAuthority'    => (string)($request['adviceAuthority'] ?? ''),
+			'applicant'          => (string)($request['applicant'] ?? ''),
+			'priority'           => (string)($request['priority'] ?? ''),
+			'status'             => (string)($request['status'] ?? ''),
 			'parentCase'         => (string)($request['parentCase'] ?? ''),
 			'deadline'           => $deadline,
 			'state'              => $state,

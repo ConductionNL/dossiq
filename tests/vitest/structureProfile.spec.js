@@ -501,10 +501,11 @@ describe('the simple profile', () => {
 	// 75 -> 76: a contract gets a detail page, so a contract can be opened from the list (#6040).
 	// 76 -> 77: reusable process steps get a settings list (#5840).
 	// 77 -> 78: the retention report behind the reports page's Archiving card (#5279).
-	it('builds the same 78 pages as the full profile, so every route stays', () => {
+	// 78 -> 79: the department advice inbox (AdviceInbox, #5290).
+	it('builds the same 79 pages as the full profile, so every route stays', () => {
 		const ids = (source) => source.pages.map((page) => page.id)
 		expect(ids(built)).toEqual(ids(build(fullFile)))
-		expect(built.pages).toHaveLength(78)
+		expect(built.pages).toHaveLength(79)
 	})
 })
 

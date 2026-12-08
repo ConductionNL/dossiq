@@ -15821,6 +15821,34 @@
                 }
             }
         },
+        "/consultations/inbox": {
+            "get": {
+                "operationId": "consultation-report-inbox",
+                "summary": "The department advice inbox: one page of the open advice requests of the reader's teams",
+                "description": "The open advice requests addressed to the reader's teams on cases the reader may read, nearest deadline first, as `{results, total, page, pages, teams}`. A row's `id` is the case it is asked on and `consultationId` the request. Takes `_search`, `status`, `_order[field]=asc|desc`, `_page` and `_limit`. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "consultation-report"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    }
+                }
+            }
+        },
         "/consultations/case/{caseId}": {
             "get": {
                 "operationId": "consultation-index",
