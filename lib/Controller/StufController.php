@@ -165,27 +165,36 @@ class StufController extends Controller {
 	 * Integriq sends and owns the circuit breaker, so the health dossiq can
 	 * still tell is whether every endpoint names an integriq source. One that
 	 * does not cannot send at all, and that is an error for the connection as
-	 * a whole: the thing an admin needs to see, not an average.
+	 * a whole: the thing an admin needs to see, not an average. The message is
+	 * translated with the endpoint names as parameters, so the Integrations
+	 * row reads in the admin's language (dossiq#5871).
 	 *
 	 * @param array<int, array<string, mixed>> $endpoints The enriched endpoint rows.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-a-probe-or-a-save-updates-the-card-req-admin-020
 	 */
 	private function recordStufHealth(array $endpoints): void {
 		if ($endpoints === []) {
-			$this->recordStuf(status: 'unconfigured', message: 'Not checked yet');
+			$this->recordStuf(status: 'unconfigured', message: $this->l10n->t('Not checked yet'));
 			return;
 		}
 
 		$unlinked = $this->unlinkedNames(endpoints: $endpoints);
 		if ($unlinked !== []) {
-			$this->recordStuf(status: 'error', message: 'No integriq source on ' . implode(', ', $unlinked));
+			$this->recordStuf(
+				status: 'error',
+				message: $this->l10n->t('No integriq source on %s', [implode(', ', $unlinked)])
+			);
 			return;
 		}
 
-		$this->recordStuf(status: 'configured', message: 'Healthy: ' . $this->endpointName(endpoint: $endpoints[0]));
+		$this->recordStuf(
+			status: 'configured',
+			message: $this->l10n->t('Set up: endpoint %s names an integriq source.', [$this->endpointName(endpoint: $endpoints[0])])
+		);
 	}//end recordStufHealth()
 
 	/**

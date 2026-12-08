@@ -643,7 +643,7 @@
 						"label": "New case",
 						"formTitle": "New case",
 						"formEyebrow": "All cases",
-						"formSubtitle": "Fields marked * are required. The case starts in the first status of its case type. The system fills in the receipt date and the start date itself, from the moment the request came in.",
+						"formSubtitle": "Fields are required unless marked (optional). The case starts in the first status of its case type. The system fills in the receipt date and the start date itself, from the moment the request came in.",
 						"formConfirmLabel": "Create case",
 						"size": "large",
 						"columns": 2,
@@ -1377,7 +1377,7 @@
 						"label": "New case",
 						"formTitle": "New case",
 						"formEyebrow": "All cases",
-						"formSubtitle": "Fields marked * are required. The case starts in the first status of its case type. The system fills in the receipt date and the start date itself, from the moment the request came in.",
+						"formSubtitle": "Fields are required unless marked (optional). The case starts in the first status of its case type. The system fills in the receipt date and the start date itself, from the moment the request came in.",
 						"formConfirmLabel": "Create case",
 						"size": "large",
 						"columns": 2,
@@ -2202,7 +2202,7 @@
 				"_rowIndicatorsNote": "lifecycle-acts-on-the-case, REQ-LIFE-13 and REQ-LIFE-15. Incomplete, on hold (held until a later date) and draft ride the title cell as icons, each with its word as hidden text and tooltip (WCAG 2.2 SC 1.4.1), instead of a column that is empty on nine rows in ten. A row in none of the three states says nothing at all. An unreadable `heldUntil` reads as not held.",
 				"_allowExportNote": "case-list-export-via-or-export-leaf. The library's own Export menu (CSV and Excel) on the actions bar; it shows because the case schema is flagged `exportable` in lib/Settings/dossiq_register.json. A click sends the browser to OpenRegister's export leaf with the query the list itself sends (search, sort, facets, the active lens and the case-type folder, without paging), so the file holds the rows the table is filtered to and OpenRegister enforces access as the reader. dossiq serialises nothing (ADR-022).",
 				"relatedFieldFilters": {
-					"definitions": { "register": "dossiq", "schema": "propertyDefinition", "filter": { "caseType": "$route.query.caseType" } },
+					"definitions": { "register": "dossiq", "schema": "propertyDefinition", "filter": { "caseType": "$route.query.caseType" }, "labelKey": "definition" },
 					"related": { "element": "properties", "definitionKey": "propertyDefinition", "valueKey": "value" }
 				},
 				"_fieldFiltersNote": "case-type-fields-filter-the-case-list, row 9.2. The values a handler narrows by are the case's own answers in `properties[]` (`{ propertyDefinition, name, value }`, written by the case form), so the query is openregister's `_element[properties][…]` (array-element-filters): one element that is both the definition and passes the value test (DQ-REINT 23 Oct: the earlier `_related[caseProperty]` read rows nothing writes, 0 on :8080 against 14 cases with answers). The bar renders ONLY when the folder sidebar has narrowed to one case type, because the fields belong to one type: offering every type's fields at once offers a list nobody can read and a query that matches nothing, since two definitions from two case types can never both be satisfied by one case. The library's CnRelatedFieldFilters draws it beside the search (`relatedFieldFilters`, `related.element`), names a refused block's field under the bar, and feeds the list's fetch through `sidebarState.onFilterChange`, since the index page drops `_`-prefixed route keys.",
@@ -16894,7 +16894,9 @@
 						"formatter": "connectionSettingsLabel",
 						"widget": "link",
 						"widgetProps": {
-							"href": "{settingsUrl}"
+							"href": "{settingsUrl}",
+							"base": "nextcloud",
+							"_baseNote": "dossiq#5868: settingsUrl is a path inside Nextcloud (/settings/admin/dossiq?tab=advanced#section-kcc), which 404s on an instance without pretty URLs or under a subfolder. base nextcloud has the library put the web root and /index.php in front where needed (nextcloud-vue#3350); a library without it uses the path as written, as before."
 						}
 					}
 				],
@@ -17430,6 +17432,12 @@
 							"schema": "brpPerson",
 							"action": "delete",
 							"whenDenied": "hide"
+						},
+						"visibleWhen": {
+							"endpoint": "/apps/dossiq/api/parties/@objectId/ownership?schema=brpPerson",
+							"field": "sourceOwned",
+							"op": "eq",
+							"value": false
 						},
 						"onSuccessRoute": "Contacts",
 						"successMessage": "Contact deleted.",
@@ -18202,6 +18210,62 @@
 									"text": "An active contact has no destruction date; restore the relationship and this card goes."
 								}
 							]
+						}
+					},
+					{
+						"id": "side-source",
+						"type": "facts",
+						"title": "Source",
+						"_note": "party-ownership-from-integriq (#3187): who maintains this person, as integriq's synchronisation knows it (GET /apps/dossiq/api/parties/{id}/ownership, which asks integriq's ownership read under the reader's rights on the person). Shows only for a source-owned person; without integriq the read answers local and the card stays away. The same read hides the contact-delete header action for a source-owned person (integriq refuses that delete on ObjectDeletingEvent anyway); any read failure hides the delete, fail-safe.",
+						"visibleWhen": {
+							"endpoint": "/apps/dossiq/api/parties/@objectId/ownership?schema=brpPerson",
+							"field": "sourceOwned",
+							"op": "eq",
+							"value": true
+						},
+						"content": {
+							"endpointSource": {
+								"url": "/apps/dossiq/api/parties/@objectId/ownership",
+								"params": {
+									"schema": "brpPerson"
+								}
+							},
+							"fields": [
+								{
+									"label": "Maintained by",
+									"path": "source"
+								},
+								{
+									"label": "Ownership",
+									"path": "mode",
+									"map": {
+										"source": "The source owns this record",
+										"source with local additions": "The source owns this record; local additions are kept"
+									}
+								},
+								{
+									"label": "Synchronization",
+									"path": "synchronization.name"
+								},
+								{
+									"label": "Last received",
+									"path": "lastSeenAt",
+									"format": "longdate"
+								},
+								{
+									"label": "Dropped by the source",
+									"path": "endedAt",
+									"format": "longdate"
+								},
+								{
+									"as": "line",
+									"text": "Changes and deletion go through the source, so this contact cannot be deleted here."
+								}
+							],
+							"link": {
+								"label": "Open in Integriq",
+								"href": "/apps/integriq/synchronizations/{synchronization.id}"
+							}
 						}
 					},
 					{
@@ -19222,6 +19286,62 @@
 							}
 						},
 						"org-related",
+						{
+							"id": "org-source",
+							"type": "facts",
+							"title": "Source",
+							"_note": "party-ownership-from-integriq (#3187): who maintains this organisation, as integriq's synchronisation knows it (GET /apps/dossiq/api/parties/{id}/ownership, which asks integriq's ownership read under the reader's rights on the person). Shows only for a source-owned organisation; without integriq the read answers local and the card stays away.",
+							"visibleWhen": {
+								"endpoint": "/apps/dossiq/api/parties/@objectId/ownership?schema=kvkCompany",
+								"field": "sourceOwned",
+								"op": "eq",
+								"value": true
+							},
+							"content": {
+								"endpointSource": {
+									"url": "/apps/dossiq/api/parties/@objectId/ownership",
+									"params": {
+										"schema": "kvkCompany"
+									}
+								},
+								"fields": [
+									{
+										"label": "Maintained by",
+										"path": "source"
+									},
+									{
+										"label": "Ownership",
+										"path": "mode",
+										"map": {
+											"source": "The source owns this record",
+											"source with local additions": "The source owns this record; local additions are kept"
+										}
+									},
+									{
+										"label": "Synchronization",
+										"path": "synchronization.name"
+									},
+									{
+										"label": "Last received",
+										"path": "lastSeenAt",
+										"format": "longdate"
+									},
+									{
+										"label": "Dropped by the source",
+										"path": "endedAt",
+										"format": "longdate"
+									},
+									{
+										"as": "line",
+										"text": "Changes and deletion go through the source."
+									}
+								],
+								"link": {
+									"label": "Open in Integriq",
+									"href": "/apps/integriq/synchronizations/{synchronization.id}"
+								}
+							}
+						},
 						{
 							"id": "side-history",
 							"type": "facts",

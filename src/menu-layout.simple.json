@@ -37,6 +37,8 @@
 		{
 			"id": "WorkGroup",
 			"order": 12,
+			"activeWhen": [{ "route": "Cases", "query": { "savedView": "default:my-work" } }],
+			"_activeWhenNote": "dossiq#5303, board DqAanMijToegewezen: Assigned to me is a view of the Cases page (default:my-work) that belongs under My work, and the simple menu has no entry of its own for it (MyWork is in removals), so this entry is marked there and All cases steps back (nextcloud-vue CnAppNav activeWhen, schema 2.245.0). The full menu keeps its own Assigned to me entry, so it carries no activeWhen.",
 			"counterVariant": "attention",
 			"count": {
 				"register": "dossiq",
@@ -127,7 +129,7 @@
 				"type": "open-form",
 				"formEyebrow": "All cases",
 				"formTitle": "New case",
-				"formSubtitle": "Fields marked * are required. The case starts in the first status of its case type. The system fills in the receipt date and the start date itself, from the moment the request came in.",
+				"formSubtitle": "Fields are required unless marked (optional). The case starts in the first status of its case type. The system fills in the receipt date and the start date itself, from the moment the request came in.",
 				"formConfirmLabel": "Create case",
 				"size": "large",
 				"columns": 2,
@@ -3192,9 +3194,10 @@
 									"label": "History",
 									"widgetIds": [
 										"case-timeline-panel",
-										"case-note-card"
+										"case-note-card",
+										"case-failed-actions"
 									],
-									"_note": "DqCaseHistory: the history card, then \"Notitie toevoegen\" as a card of its own under it. The list keeps its Add note button, which brings the note card into view; a note saved there reloads the list.",
+									"_note": "DqCaseHistory: the history card, then \"Notitie toevoegen\" as a card of its own under it, then the failed automatic actions (DqZaakHistorie, dossiq#5378). The list keeps its Add note button, which brings the note card into view; a note saved there reloads the list.",
 									"countFrom": {
 										"endpoint": "/apps/openregister/api/objects/dossiq/case/@objectId/timeline",
 										"field": "total"
@@ -3940,6 +3943,13 @@
 								}
 							]
 						}
+					},
+					{
+						"id": "case-failed-actions",
+						"type": "case-failed-actions",
+						"title": "Failed automatic actions",
+						"subtitle": "What the app tried to do on its own and could not",
+						"_note": "DqZaakHistorie Mislukte automatische acties op de tijdlijn: the case's failed flow runs with their reason and Try again, and an unmet Awb 4:3a acknowledgement duty (registry widget case-failed-actions, dossiq#5378)."
 					},
 					{
 						"id": "case-note-card",
@@ -9982,7 +9992,7 @@
 						"icon": "Plus",
 						"formEyebrow": "All cases",
 						"formTitle": "New case",
-						"formSubtitle": "Fields marked * are required. The case starts in the first status of its case type. The system fills in the receipt date and the start date itself, from the moment the request came in.",
+						"formSubtitle": "Fields are required unless marked (optional). The case starts in the first status of its case type. The system fills in the receipt date and the start date itself, from the moment the request came in.",
 						"formConfirmLabel": "Create case",
 						"size": "large",
 						"columns": 2,
@@ -11128,6 +11138,11 @@
 						"title": "Case type parts",
 						"icon": "ViewDashboard",
 						"content": {
+							"_actionsNote": "dossiq#6339: the strip's Actions menu holds the overflow tabs and the open panel's own items, without Refresh and the help links, the same choice as the page's More menu (actionsMenu.showHelpLinks false). showReportBug needs nextcloud-vue with CnTabsWidget showReportBug; before that it is ignored and Report a bug stays.",
+							"showRefresh": false,
+							"showRequestFeature": false,
+							"showDocumentation": false,
+							"showReportBug": false,
 							"ariaLabel": "Case type parts",
 							"tabs": [
 								{
@@ -12598,6 +12613,13 @@
 											"roleType": "@row.id"
 										}
 									}
+								},
+								{
+									"key": "ncGroupId",
+									"label": "Nextcloud group",
+									"widget": "group",
+									"emptyLabel": "Not linked",
+									"_note": "Board DqCaseTypeStatuses side state 'De Nextcloud-groep op een roltype' (Ruben 8 Dec 2026, #6411): the group that holds the role, shown by its display name, and 'Niet gekoppeld' when none is set (an empty group is open to everyone who is signed in). The role type editor already asks for it (formIncludeFields ncGroupId)."
 								}
 							],
 							"emptyText": "This case type has no roles yet",
