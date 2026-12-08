@@ -332,6 +332,10 @@
             "description": "The reader's open complaints for the Dashboard's My complaints tile."
         },
         {
+            "name": "milestone-board",
+            "description": "The milestone figures for the Dashboard's Milestone progress widget."
+        },
+        {
             "name": "conflict-record",
             "description": "The resolve endpoint of conflict records."
         },
@@ -15583,6 +15587,37 @@
                 "description": "The signed-in reader's open complaint cases for the Dashboard's My complaints tile: the open, late and due-within-five-working-days counts and one row per complaint with its category, deadline and working days left. `available` is false on an instance without the complaint case type. Needs a signed-in Nextcloud user.",
                 "tags": [
                     "my-complaints"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Problem500"
+                    }
+                }
+            }
+        },
+        "/milestones/board": {
+            "get": {
+                "operationId": "milestone-board-index",
+                "summary": "GET /api/milestones/board",
+                "description": "The milestone figures over the open cases the signed-in reader may read, for the Dashboard's Milestone progress widget: cases on schedule, cases with a late milestone, the on-time percentage, and per milestone the open cases waiting at it, with the pile-up marked. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "milestone-board"
                 ],
                 "responses": {
                     "200": {

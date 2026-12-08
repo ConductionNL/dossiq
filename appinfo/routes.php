@@ -1010,6 +1010,8 @@ $extra = [
     ['name' => 'documentRedaction#upload', 'url' => '/api/cases/{id}/redactions/{documentRef}/upload', 'verb' => 'POST', 'requirements' => ['documentRef' => '[^/]+']],
 
         // ── Milestone tracking ───────────────────────────────────────────
+        // The milestone figures over the reader's open cases, for the Dashboard's Milestone progress widget (dossiq#5291).
+    ['name' => 'milestoneBoard#index', 'url' => '/api/milestones/board', 'verb' => 'GET'],
     ['name' => 'milestone#progress', 'url' => '/api/cases/{caseId}/milestones/progress/{caseTypeId}', 'verb' => 'GET'],
     ['name' => 'milestone#caseProgress', 'url' => '/api/cases/{caseId}/milestones/progress', 'verb' => 'GET'],
     ['name' => 'milestone#mark',     'url' => '/api/cases/{caseId}/milestones/{milestoneId}/mark',    'verb' => 'POST'],
