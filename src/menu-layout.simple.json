@@ -10646,12 +10646,13 @@
 							"limit": 5,
 							"presentation": "rows",
 							"title": "Version {version}",
-							"_metaNote": "A draft has no running cases (cases start on a published version), so its line is only when it changed, as DqCaseTypeOverview draws it; a published version reads its date and its running cases. A template with an empty token empties itself, so the first alternative only fills for a published version.",
+							"_metaNote": "A draft has no running cases (cases start on a published version), so its line is only when it changed, as DqCaseTypeOverview draws it; a published version reads its date and its running cases. A template with an empty token empties itself, so the first alternative only fills for a published version with a valid-from date. The shipped case types are stored published without validFrom, so the last alternative keeps their running cases on the line (dossiq #5841); the count is always filled, so it comes after the draft line, and a draft (which has no running cases) reads its change date first.",
 							"meta": {
 								"parts": [
 									[
 										"{validFrom|date} · {runningCases}",
-										"Draft, changed {versionDate|date}"
+										"Draft, changed {versionDate|date}",
+										"{runningCases}"
 									]
 								]
 							},
