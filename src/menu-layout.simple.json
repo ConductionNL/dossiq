@@ -3729,7 +3729,7 @@
 					"presence-strip": null,
 					"5": {
 						"gridX": 0,
-						"gridY": 1,
+						"gridY": 0,
 						"gridWidth": 12,
 						"gridHeight": 20,
 						"sizeToContent": true
