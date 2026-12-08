@@ -1147,6 +1147,78 @@
 								}
 							}
 						}
+					},
+					{
+						"id": "milestone-figures",
+						"type": "stat-grid",
+						"title": "Milestone progress",
+						"icon": "FlagCheckered",
+						"_note": "Board DqDashboard \"Mijlpaalvoortgang\" (dossiq#5291, milestone-tracking \"Milestone completion rate KPI card\"). The open cases the reader may read, each at the milestone it waits on (the stalled-case detector's answer, so the widget and the daily bottleneck job agree): on schedule, with a late milestone, and the on-time share. The bars per milestone are the milestone-progress widget under it.",
+						"content": {
+							"columns": 3,
+							"endpointSource": {
+								"url": "/apps/dossiq/api/milestones/board"
+							},
+							"cells": [
+								{
+									"label": "On schedule",
+									"valueField": "onSchedule"
+								},
+								{
+									"label": "Late milestone",
+									"valueField": "late",
+									"variantWhen": [
+										{
+											"op": "gt",
+											"value": 0,
+											"variant": "error"
+										}
+									]
+								},
+								{
+									"label": "On time",
+									"valueField": "onTimePercent",
+									"format": {
+										"decimals": 0,
+										"suffix": "%"
+									}
+								}
+							]
+						}
+					},
+					{
+						"id": "milestone-progress",
+						"type": "record-list",
+						"title": "Cases per milestone",
+						"_note": "Board DqDashboard \"Mijlpaalvoortgang\" bars (milestone-tracking \"Milestone funnel visualization\"): one bar per milestone with the open cases waiting at it, in the case type's order; the milestone with the most late cases is marked as the pile-up. Empty on an instance without milestone definitions.",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/dossiq/api/milestones/board",
+								"responsePath": "milestones"
+							},
+							"presentation": "rows",
+							"chevron": false,
+							"title": "{label}",
+							"trailing": "{count}",
+							"bar": {
+								"valueField": "count",
+								"placement": "middle"
+							},
+							"pill": {
+								"cases": [
+									{
+										"when": {
+											"field": "pileUp",
+											"op": "eq",
+											"value": true
+										},
+										"label": "Pile-up",
+										"variant": "error"
+									}
+								]
+							},
+							"emptyText": "No open case waits at a milestone"
+						}
 					}
 				],
 				"layout": [
@@ -1253,6 +1325,30 @@
 						"gridWidth": 6,
 						"gridHeight": 6,
 						"showTitle": true,
+						"sizeToContent": true
+					},
+					{
+						"id": "23",
+						"widgetId": "milestone-figures",
+						"gridX": 6,
+						"gridY": 10,
+						"gridWidth": 6,
+						"gridHeight": 2,
+						"showTitle": true,
+						"headerLink": {
+							"label": "Milestone analysis",
+							"route": "ProcessMiningDashboard",
+							"placement": "title"
+						}
+					},
+					{
+						"id": "24",
+						"widgetId": "milestone-progress",
+						"gridX": 6,
+						"gridY": 12,
+						"gridWidth": 6,
+						"gridHeight": 4,
+						"showTitle": false,
 						"sizeToContent": true
 					}
 				],
@@ -3334,6 +3430,11 @@
 							}
 						},
 						"_note": "The Status column reads the status's own colour. `statusTypeName` resolves the $ref to the status name, and the library `badge` with `resolve` reads the referenced status type's `colour` (an NL Design System hue) and draws the pill in that hue's tone, so five different statuses never read as one grey column. The name is always the text; the colour only repeats it."
+					},
+					{
+						"key": "milestoneProgress",
+						"label": "Milestones",
+						"_note": "Board DqZaken, Mijlpalen op de rij (dossiq#5322): reached/total and the last milestone reached, only \"n/n \u2713\" once all are reached, blank for a case type without milestones. The case carries the line itself (CaseMilestoneProgressListener writes it on every milestone record save or delete), so a page of cases needs no request per row."
 					},
 					{
 						"key": "priorityOrder",
@@ -13637,10 +13738,7 @@
 						"meta": "Grouping: retention period",
 						"icon": "ArchiveOutline",
 						"category": "process",
-						"_note": "A retention report is a later spec. Until it exists the card says so and opens nothing: the Cases list it used to open is a menu entry of its own (ADR-112 D2), and requiresApp names an app nothing answers to, so the panel draws missingText in place of a link.",
-						"href": "#",
-						"requiresApp": "dossiq-retention-report",
-						"missingText": "This report is not available yet."
+						"route": "RetentionReport"
 					},
 					{
 						"id": "KccVolume",
@@ -15076,8 +15174,8 @@
 					"responsibleUnit": { "order": 15 },
 					"handling.teams": { "order": 15.5 },
 					"notificationDomain": { "order": 16 },
-					"colour": { "order": 17, "widget": "select", "optionSwatches": { "blue": "var(--nl-color-blue, #0b71ab)", "blue-light": "var(--nl-color-blue-light, #e5f1f8)", "green": "var(--nl-color-green, #39870c)", "green-light": "var(--nl-color-green-light, #eaf5e4)", "orange": "var(--nl-color-orange, #e17000)", "orange-light": "var(--nl-color-orange-light, #fdf2e5)", "red": "var(--nl-color-red, #d52b1e)", "red-light": "var(--nl-color-red-light, #fbe9e8)", "purple": "var(--nl-color-purple, #762f8e)", "purple-light": "var(--nl-color-purple-light, #f2eaf5)", "teal": "var(--nl-color-teal, #1d5e66)", "teal-light": "var(--nl-color-teal-light, #e3f1f3)", "grey": "var(--nl-color-grey, #696969)", "grey-light": "var(--nl-color-grey-light, #f0f0f0)" } },
-					"icon": { "order": 18, "widget": "select", "enum": ["FileDocumentOutline", "Gavel", "MessageAlertOutline", "MapMarkerOutline", "OfficeBuildingOutline", "AccountHardHat", "MapOutline", "CashMultiple", "Calendar", "CardAccountDetailsOutline", "HandshakeOutline", "ShieldAccountOutline", "ScaleBalance", "HandHeartOutline", "StoreOutline", "FileCertificateOutline", "Domain", "FolderOutline"], "optionIcons": { "FileDocumentOutline": "FileDocumentOutline", "Gavel": "Gavel", "MessageAlertOutline": "MessageAlertOutline", "MapMarkerOutline": "MapMarkerOutline", "OfficeBuildingOutline": "OfficeBuildingOutline", "AccountHardHat": "AccountHardHat", "MapOutline": "MapOutline", "CashMultiple": "CashMultiple", "Calendar": "Calendar", "CardAccountDetailsOutline": "CardAccountDetailsOutline", "HandshakeOutline": "HandshakeOutline", "ShieldAccountOutline": "ShieldAccountOutline", "ScaleBalance": "ScaleBalance", "HandHeartOutline": "HandHeartOutline", "StoreOutline": "StoreOutline", "FileCertificateOutline": "FileCertificateOutline", "Domain": "Domain", "FolderOutline": "FolderOutline" } }
+					"colour": { "order": 17, "widget": "select", "enumLabels": { "blue": "Blue", "blue-light": "Light blue", "green": "Green", "green-light": "Light green", "orange": "Orange", "orange-light": "Light orange", "red": "Red", "red-light": "Light red", "purple": "Purple", "purple-light": "Light purple", "teal": "Teal", "teal-light": "Light teal", "grey": "Grey", "grey-light": "Light grey" }, "optionSwatches": { "blue": "var(--nl-color-blue, #0b71ab)", "blue-light": "var(--nl-color-blue-light, #e5f1f8)", "green": "var(--nl-color-green, #39870c)", "green-light": "var(--nl-color-green-light, #eaf5e4)", "orange": "var(--nl-color-orange, #e17000)", "orange-light": "var(--nl-color-orange-light, #fdf2e5)", "red": "var(--nl-color-red, #d52b1e)", "red-light": "var(--nl-color-red-light, #fbe9e8)", "purple": "var(--nl-color-purple, #762f8e)", "purple-light": "var(--nl-color-purple-light, #f2eaf5)", "teal": "var(--nl-color-teal, #1d5e66)", "teal-light": "var(--nl-color-teal-light, #e3f1f3)", "grey": "var(--nl-color-grey, #696969)", "grey-light": "var(--nl-color-grey-light, #f0f0f0)" } },
+					"icon": { "order": 18, "widget": "select", "enumLabels": { "FileDocumentOutline": "Document", "Gavel": "Gavel", "MessageAlertOutline": "Message with alert", "MapMarkerOutline": "Map marker", "OfficeBuildingOutline": "Office building", "AccountHardHat": "Worker", "MapOutline": "Map", "CashMultiple": "Money", "Calendar": "Calendar", "CardAccountDetailsOutline": "ID card", "HandshakeOutline": "Handshake", "ShieldAccountOutline": "Shield with person", "ScaleBalance": "Scales", "HandHeartOutline": "Hand with heart", "StoreOutline": "Shop", "FileCertificateOutline": "Certificate", "Domain": "Buildings", "FolderOutline": "Folder" }, "enum": ["FileDocumentOutline", "Gavel", "MessageAlertOutline", "MapMarkerOutline", "OfficeBuildingOutline", "AccountHardHat", "MapOutline", "CashMultiple", "Calendar", "CardAccountDetailsOutline", "HandshakeOutline", "ShieldAccountOutline", "ScaleBalance", "HandHeartOutline", "StoreOutline", "FileCertificateOutline", "Domain", "FolderOutline"], "optionIcons": { "FileDocumentOutline": "FileDocumentOutline", "Gavel": "Gavel", "MessageAlertOutline": "MessageAlertOutline", "MapMarkerOutline": "MapMarkerOutline", "OfficeBuildingOutline": "OfficeBuildingOutline", "AccountHardHat": "AccountHardHat", "MapOutline": "MapOutline", "CashMultiple": "CashMultiple", "Calendar": "Calendar", "CardAccountDetailsOutline": "CardAccountDetailsOutline", "HandshakeOutline": "HandshakeOutline", "ShieldAccountOutline": "ShieldAccountOutline", "ScaleBalance": "ScaleBalance", "HandHeartOutline": "HandHeartOutline", "StoreOutline": "StoreOutline", "FileCertificateOutline": "FileCertificateOutline", "Domain": "Domain", "FolderOutline": "FolderOutline" } }
 				},
 				"_fieldOverridesNote": "`order` is set here rather than on the register because fieldsFromSchema resolves an override's `order` AHEAD of the property's own, so one manifest map orders every schema-driven surface without a data-model change. It is not cosmetic: not one of caseType's 41 properties carries an `order`, so the sort falls through to alphabetical and a form that opens on `Category` puts `Title` TENTH. The three prose fields are declared `textarea` because caseType leaves them as plain strings with no maxLength, so resolveWidget renders a single-line input for what is a paragraph. That also decides the layout: CnFormDialog spans a textarea across BOTH columns (WIDE_WIDGETS), so the nine single-line fields pair up into rows first and the three prose fields follow full width, which is why the order puts them last. Interleaved, each one would leave the column beside it empty.",
 				"_folderSidebarNote": "`source: \"field\"` and not `source: \"facet\"`. CnIndexPage still resolves exactly four sources, register, field, custom and files, and CnFolderSidebar's own validator takes only custom, field and files, so a sidebar declared as a facet falls through to `custom`, finds the (absent) `folders` array and renders an empty pane. THE SECOND HALF OF THIS NOTE WAS TRUE UNTIL nextcloud-vue 2.42.0 AND IS NOT ANY MORE: `field` no longer derives the folders from the distinct `category` values of the loaded rows. Since #1036 it prefers the FACET for `field`, which is computed over the whole query with pagination stripped, and only groups the rows when no facet arrives. That is what makes a category reachable when every row carrying it sits on a later page, and it is why no manifest change is wanted here: `facetable: true` on the property plus `source: \"field\"` is the whole contract, and the object store adds `_facets=extend` on its own once the fetched schema has any facetable property. `x-openregister-facet` is still read by nothing. ⚠️ The facet ARRIVES an hour stale, because OpenRegister caches the response and no object write invalidates it, so a category added today gets no folder today: OpenRegister#3560, and the reason the folder e2e test is parked.",
@@ -15204,8 +15302,8 @@
 					"handling.defaultHandler": { "order": 15.4, "widget": "user", "label": "Falls to", "description": "Who a new case falls to when the group does not assign one. Leave it empty: nobody, the group picks it up from the queue." },
 					"handling.automaticMessages": { "order": 15.5, "label": "Automatic messages", "enumLabels": { "ontvangstbevestiging": "Acknowledgement of receipt", "extension": "Extension of the deadline", "ingebrekestelling-receipt": "Receipt of a notice of default", "dwangsom-payment": "Penalty payment", "hersteltermijn-request": "Request to complete", "hersteltermijn-reminder": "Reminder to complete", "doorzending": "Forwarding", "niet-ontvankelijk": "Not admissible", "status-changed": "Status changed", "decision-made": "Decision made" } },
 					"handling.intakeScreen": { "order": 15.6, "label": "Intake screen", "description": "The page a handler registers a case of this type on. Empty means the standard intake screen." },
-					"colour": { "order": 17, "widget": "select", "optionSwatches": { "blue": "var(--nl-color-blue, #0b71ab)", "blue-light": "var(--nl-color-blue-light, #e5f1f8)", "green": "var(--nl-color-green, #39870c)", "green-light": "var(--nl-color-green-light, #eaf5e4)", "orange": "var(--nl-color-orange, #e17000)", "orange-light": "var(--nl-color-orange-light, #fdf2e5)", "red": "var(--nl-color-red, #d52b1e)", "red-light": "var(--nl-color-red-light, #fbe9e8)", "purple": "var(--nl-color-purple, #762f8e)", "purple-light": "var(--nl-color-purple-light, #f2eaf5)", "teal": "var(--nl-color-teal, #1d5e66)", "teal-light": "var(--nl-color-teal-light, #e3f1f3)", "grey": "var(--nl-color-grey, #696969)", "grey-light": "var(--nl-color-grey-light, #f0f0f0)" } },
-					"icon": { "order": 18, "widget": "select", "enum": ["FileDocumentOutline", "Gavel", "MessageAlertOutline", "MapMarkerOutline", "OfficeBuildingOutline", "AccountHardHat", "MapOutline", "CashMultiple", "Calendar", "CardAccountDetailsOutline", "HandshakeOutline", "ShieldAccountOutline", "ScaleBalance", "HandHeartOutline", "StoreOutline", "FileCertificateOutline", "Domain", "FolderOutline"], "optionIcons": { "FileDocumentOutline": "FileDocumentOutline", "Gavel": "Gavel", "MessageAlertOutline": "MessageAlertOutline", "MapMarkerOutline": "MapMarkerOutline", "OfficeBuildingOutline": "OfficeBuildingOutline", "AccountHardHat": "AccountHardHat", "MapOutline": "MapOutline", "CashMultiple": "CashMultiple", "Calendar": "Calendar", "CardAccountDetailsOutline": "CardAccountDetailsOutline", "HandshakeOutline": "HandshakeOutline", "ShieldAccountOutline": "ShieldAccountOutline", "ScaleBalance": "ScaleBalance", "HandHeartOutline": "HandHeartOutline", "StoreOutline": "StoreOutline", "FileCertificateOutline": "FileCertificateOutline", "Domain": "Domain", "FolderOutline": "FolderOutline" } },
+					"colour": { "order": 17, "widget": "select", "enumLabels": { "blue": "Blue", "blue-light": "Light blue", "green": "Green", "green-light": "Light green", "orange": "Orange", "orange-light": "Light orange", "red": "Red", "red-light": "Light red", "purple": "Purple", "purple-light": "Light purple", "teal": "Teal", "teal-light": "Light teal", "grey": "Grey", "grey-light": "Light grey" }, "optionSwatches": { "blue": "var(--nl-color-blue, #0b71ab)", "blue-light": "var(--nl-color-blue-light, #e5f1f8)", "green": "var(--nl-color-green, #39870c)", "green-light": "var(--nl-color-green-light, #eaf5e4)", "orange": "var(--nl-color-orange, #e17000)", "orange-light": "var(--nl-color-orange-light, #fdf2e5)", "red": "var(--nl-color-red, #d52b1e)", "red-light": "var(--nl-color-red-light, #fbe9e8)", "purple": "var(--nl-color-purple, #762f8e)", "purple-light": "var(--nl-color-purple-light, #f2eaf5)", "teal": "var(--nl-color-teal, #1d5e66)", "teal-light": "var(--nl-color-teal-light, #e3f1f3)", "grey": "var(--nl-color-grey, #696969)", "grey-light": "var(--nl-color-grey-light, #f0f0f0)" } },
+					"icon": { "order": 18, "widget": "select", "enumLabels": { "FileDocumentOutline": "Document", "Gavel": "Gavel", "MessageAlertOutline": "Message with alert", "MapMarkerOutline": "Map marker", "OfficeBuildingOutline": "Office building", "AccountHardHat": "Worker", "MapOutline": "Map", "CashMultiple": "Money", "Calendar": "Calendar", "CardAccountDetailsOutline": "ID card", "HandshakeOutline": "Handshake", "ShieldAccountOutline": "Shield with person", "ScaleBalance": "Scales", "HandHeartOutline": "Hand with heart", "StoreOutline": "Shop", "FileCertificateOutline": "Certificate", "Domain": "Buildings", "FolderOutline": "Folder" }, "enum": ["FileDocumentOutline", "Gavel", "MessageAlertOutline", "MapMarkerOutline", "OfficeBuildingOutline", "AccountHardHat", "MapOutline", "CashMultiple", "Calendar", "CardAccountDetailsOutline", "HandshakeOutline", "ShieldAccountOutline", "ScaleBalance", "HandHeartOutline", "StoreOutline", "FileCertificateOutline", "Domain", "FolderOutline"], "optionIcons": { "FileDocumentOutline": "FileDocumentOutline", "Gavel": "Gavel", "MessageAlertOutline": "MessageAlertOutline", "MapMarkerOutline": "MapMarkerOutline", "OfficeBuildingOutline": "OfficeBuildingOutline", "AccountHardHat": "AccountHardHat", "MapOutline": "MapOutline", "CashMultiple": "CashMultiple", "Calendar": "Calendar", "CardAccountDetailsOutline": "CardAccountDetailsOutline", "HandshakeOutline": "HandshakeOutline", "ShieldAccountOutline": "ShieldAccountOutline", "ScaleBalance": "ScaleBalance", "HandHeartOutline": "HandHeartOutline", "StoreOutline": "StoreOutline", "FileCertificateOutline": "FileCertificateOutline", "Domain": "Domain", "FolderOutline": "FolderOutline" } },
 					"iv3TaskField": { "label": "Iv3 task field", "optionsFrom": { "register": "shillinq", "schema": "Taakveld", "filter": { "overheidslaag": "municipality" }, "valueField": "code", "labelField": "name", "groupField": "mainFunctionName", "requiresApp": "shillinq", "missingText": "Install Shillinq to choose from the BBV list." } }
 				},
 				"follow": false,

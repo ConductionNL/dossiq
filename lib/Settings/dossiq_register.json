@@ -3440,6 +3440,12 @@
                         "facetable": true,
                         "order": 4
                     },
+                    "milestoneProgress": {
+                        "type": "string",
+                        "readOnly": true,
+                        "title": "Milestones",
+                        "description": "Milestones reached, as the case list shows them: reached/total and the last one reached, only the check mark once all are reached."
+                    },
                     "portalTurn": {
                         "type": "string",
                         "readOnly": true,
