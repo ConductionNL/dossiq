@@ -9981,7 +9981,9 @@
 								"order": 8
 							},
 							"caseType": {
+								"_note": "dossiq#5331: Case type has the first row to itself; Title and Requester share the second.",
 								"description": "Determines the statuses, the term and the documents",
+								"width": "full",
 								"order": 1
 							},
 							"title": {
