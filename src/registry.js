@@ -111,6 +111,7 @@ import { openCaseOfDocument, openDocumentOfDispatch } from './utils/contactDocum
 import { openIntegriqConnections, openOpenRegisterConsumers } from './utils/integriqConnections.js'
 import { markMessageRead, markMessageUnread } from './utils/messageUnread.js'
 import { prepareNoticePayout } from './utils/noticePayout.js'
+import { deleteReusableStep } from './utils/reusableSteps.js'
 import { readFileAsMessage } from './utils/savedMail.js'
 
 // Every component here loads with the page or widget that uses it, not with
@@ -118,6 +119,7 @@ import { readFileAsMessage } from './utils/savedMail.js'
 const CaseAiFeaturesPanel = lazyComponent(() => import('./components/case/CaseAiFeaturesPanel.vue'), 'CaseAiFeaturesPanel')
 const CaseCustodyPanel = lazyComponent(() => import('./components/case/CaseCustodyPanel.vue'), 'CaseCustodyPanel')
 const DocumentReviewPanel = lazyComponent(() => import('./components/case/DocumentReviewPanel.vue'), 'DocumentReviewPanel')
+const RequiredAppsSection = lazyComponent(() => import('./views/settings/components/RequiredAppsSection.vue'), 'RequiredAppsSection')
 const CaseTypeBlueprintWidget = lazyComponent(() => import('./components/caseType/CaseTypeBlueprintWidget.vue'), 'CaseTypeBlueprintWidget')
 const CaseTypeFieldRightsWidget = lazyComponent(() => import('./components/caseType/CaseTypeFieldRightsWidget.vue'), 'CaseTypeFieldRightsWidget')
 const CaseTypeMessagesEditorWidget = lazyComponent(() => import('./components/caseType/CaseTypeMessagesEditorWidget.vue'), 'CaseTypeMessagesEditorWidget')
@@ -323,6 +325,19 @@ const registry = {
 	// /available-actions and moves the case when a stage is clicked. dossiq
 	// answers that endpoint through CaseActionProvider, so the moves are still
 	// its own engine's, asked for in the vocabulary the library speaks.
+	// --- The Required apps section on the Integrations page (REQ-ADMIN-021, dossiq#2452). ---
+	// @spec openspec/specs/admin-settings/spec.md#requirement-the-page-shows-which-apps-the-connections-need-req-admin-021
+	RequiredAppsSection: {
+		// @custom-widget-ratchet exclude the library ships CnLeafDependencySettings as a component only, with no registered widget key, and its section title and description are plain props no manifest string reaches through the app's translate; this entry mounts the library component with dossiq's translated title
+		kind: 'widget',
+		component: RequiredAppsSection,
+		defaultSize: { w: 12, h: 2 },
+		minSize: { w: 6, h: 1 },
+		maxSize: { w: 12, h: 6 },
+		allowedSlots: ['footer'],
+		propsSchema: null,
+		_note: 'Integrations (full profile): an index page has no settings section to host CnLeafDependencySettings, so it sits in the page footer slot under the connections, as the Data model card does on CaseObjects.',
+	},
 	// --- The case type's effective blueprint (case-type-authoring-extras). ---
 	// @spec openspec/specs/case-types/spec.md
 	CaseTypeBlueprintWidget: {
@@ -1286,6 +1301,11 @@ const registry = {
 		kind: 'handler',
 		handler: caseStatusTargets,
 		_note: "The Cases board view's `board.moveTargetsHandler`: every status the engine offers one case, from /available-transitions. One a guard holds comes back as not allowed with the guard's sentence, so the board fades it during a drag and the card menu says what holds the case.",
+	},
+	deleteReusableStep: {
+		kind: 'handler',
+		handler: deleteReusableStep,
+		_note: "The Reusable steps list's Delete (dossiq#5840): DELETE /api/starter/steps/{id}, which refuses a step a case type still uses and names that case type. The list's built-in Delete is off, because it would delete straight from OpenRegister past that refusal.",
 	},
 	withdrawCaseType: {
 		kind: 'handler',
