@@ -76,13 +76,13 @@ class CaseTypePartDeleteGuard implements IEventListener {
 	 * Constructor.
 	 *
 	 * @param SettingsServiceInterface $settingsService Config values and OpenRegister's ObjectService.
+	 * @param LoggerInterface          $logger          Notes each refusal.
 	 * @param IL10N                    $l10n            Words the refusal.
-	 * @param LoggerInterface          $logger          Logger.
 	 */
 	public function __construct(
 		private readonly SettingsServiceInterface $settingsService,
-		private readonly IL10N $l10n,
 		private readonly LoggerInterface $logger,
+		private readonly IL10N $l10n,
 	) {
 	}//end __construct()
 
@@ -211,10 +211,11 @@ class CaseTypePartDeleteGuard implements IEventListener {
 	 * @return int The count, or -1.
 	 */
 	private function countUsers(string $part, string $uuid): int {
+		$field = self::PARTS[$part]['field'];
+		$userSchema = $this->settingsService->getConfigValue(self::PARTS[$part]['user']);
 		$objectService = $this->settingsService->getObjectService();
 		$register = $this->settingsService->getConfigValue('register');
-		$schema = $this->settingsService->getConfigValue(self::PARTS[$part]['user']);
-		if ($objectService === null || $register === '' || $schema === '' || $uuid === '') {
+		if ($uuid === '' || $userSchema === '' || $register === '' || $objectService === null) {
 			return -1;
 		}
 
@@ -222,15 +223,14 @@ class CaseTypePartDeleteGuard implements IEventListener {
 			$rows = $this->searchObjectsAsArraysUnscoped(
 				objectService: $objectService,
 				register: $register,
-				schema: $schema,
-				filters: [self::PARTS[$part]['field'] => $uuid, '_limit' => self::COUNT_CAP],
+				schema: $userSchema,
+				filters: [$field => $uuid, '_limit' => self::COUNT_CAP],
 			);
 		} catch (Throwable $e) {
 			$this->logger->warning('Dossiq: could not read what uses a case type part', ['part' => $part, 'id' => $uuid, 'error' => $e->getMessage()]);
 			return -1;
 		}
 
-		$field = self::PARTS[$part]['field'];
 		$using = array_filter(
 			$rows,
 			static function (array $row) use ($field, $uuid): bool {

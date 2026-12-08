@@ -80,20 +80,37 @@ class CaseTypePartDeleteGuardTest extends TestCase {
 			'result_type_schema' => 'resultType',
 			'role_type_schema'   => 'roleType',
 		];
-		$settings = $this->createMock(SettingsService::class);
+		$settings = $this->createMock(originalClassName: SettingsService::class);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
-		$settings->method('getObjectService')->willReturnCallback(fn (): ?InMemoryRegister => ($this->reachable === true ? $this->store : null));
+		$settings->method('getObjectService')->willReturnCallback(fn (): ?InMemoryRegister => $this->reachableStore());
 
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createMock(originalClassName: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, $parameters = []): string => vsprintf($text, (array)$parameters));
 		$l10n->method('n')->willReturnCallback(
-			static fn (string $single, string $plural, int $count, array $parameters = []): string => vsprintf(($count === 1 ? $single : $plural), $parameters)
+			static function (string $single, string $plural, int $count, array $parameters = []): string {
+				if ($count === 1) {
+					return vsprintf($single, $parameters);
+				}
+
+				return vsprintf($plural, $parameters);
+			}
 		);
 
-		return new CaseTypePartDeleteGuard(settingsService: $settings, l10n: $l10n, logger: new NullLogger());
+		return new CaseTypePartDeleteGuard(settingsService: $settings, logger: new NullLogger(), l10n: $l10n);
 	}//end guard()
+
+	/**
+	 * @return InMemoryRegister|null The register, or null while OpenRegister is away.
+	 */
+	private function reachableStore(): ?InMemoryRegister {
+		if ($this->reachable === true) {
+			return $this->store;
+		}
+
+		return null;
+	}//end reachableStore()
 
 	/**
 	 * @return void
@@ -103,10 +120,13 @@ class CaseTypePartDeleteGuardTest extends TestCase {
 
 		$this->guard()->handle($event);
 
-		$this->assertTrue($event->isPropagationStopped());
-		$this->assertSame('status-type-in-use', $event->getErrors()['error']);
-		$this->assertSame(2, $event->getErrors()['count']);
-		$this->assertSame("Cannot delete status type 'In behandeling': 2 cases are currently at this status", $event->getErrors()['message']);
+		$this->assertTrue(condition: $event->isPropagationStopped());
+		$this->assertSame(expected: 'status-type-in-use', actual: $event->getErrors()['error']);
+		$this->assertSame(expected: 2, actual: $event->getErrors()['count']);
+		$this->assertSame(
+			expected: "Cannot delete status type 'In behandeling': 2 cases are currently at this status",
+			actual: $event->getErrors()['message']
+		);
 	}//end testAStatusThatCasesAreAtIsNotDeleted()
 
 	/**
@@ -117,9 +137,9 @@ class CaseTypePartDeleteGuardTest extends TestCase {
 
 		$this->guard()->handle($event);
 
-		$this->assertTrue($event->isPropagationStopped());
-		$this->assertSame('result-type-in-use', $event->getErrors()['error']);
-		$this->assertSame("Cannot delete result type 'Vergunning verleend': referenced by 1 case", $event->getErrors()['message']);
+		$this->assertTrue(condition: $event->isPropagationStopped());
+		$this->assertSame(expected: 'result-type-in-use', actual: $event->getErrors()['error']);
+		$this->assertSame(expected: "Cannot delete result type 'Vergunning verleend': referenced by 1 case", actual: $event->getErrors()['message']);
 	}//end testAResultThatACaseHasIsNotDeleted()
 
 	/**
@@ -130,9 +150,9 @@ class CaseTypePartDeleteGuardTest extends TestCase {
 
 		$this->guard()->handle($event);
 
-		$this->assertTrue($event->isPropagationStopped());
-		$this->assertSame('role-type-in-use', $event->getErrors()['error']);
-		$this->assertStringContainsString('1 person', $event->getErrors()['message']);
+		$this->assertTrue(condition: $event->isPropagationStopped());
+		$this->assertSame(expected: 'role-type-in-use', actual: $event->getErrors()['error']);
+		$this->assertStringContainsString(needle: '1 person', haystack: $event->getErrors()['message']);
 	}//end testARoleTypeAssignedOnACaseIsNotDeleted()
 
 	/**
@@ -144,7 +164,7 @@ class CaseTypePartDeleteGuardTest extends TestCase {
 		foreach ([['statusType', 'st-9'], ['resultType', 'rt-9'], ['roleType', 'rot-9'], ['/api/schemas/statusType', 'st-8']] as [$schema, $uuid]) {
 			$event = $this->deleteOf(schema: $schema, uuid: $uuid, name: 'Ongebruikt');
 			$this->guard()->handle($event);
-			$this->assertFalse($event->isPropagationStopped(), $schema);
+			$this->assertFalse(condition: $event->isPropagationStopped(), message: $schema);
 		}
 	}//end testUnusedPartsAreDeleted()
 
@@ -156,12 +176,12 @@ class CaseTypePartDeleteGuardTest extends TestCase {
 	public function testAMoveIsGuardedAndOtherSchemasPass(): void {
 		$move = new ObjectLeavingEvent($this->deleteOf(schema: 'statusType', uuid: 'st-2', name: 'Ontvangen')->getObject());
 		$this->guard()->handle($move);
-		$this->assertTrue($move->isPropagationStopped());
-		$this->assertSame(1, $move->getErrors()['count']);
+		$this->assertTrue(condition: $move->isPropagationStopped());
+		$this->assertSame(expected: 1, actual: $move->getErrors()['count']);
 
 		$other = $this->deleteOf(schema: 'case', uuid: 'st-1', name: 'x');
 		$this->guard()->handle($other);
-		$this->assertFalse($other->isPropagationStopped());
+		$this->assertFalse(condition: $other->isPropagationStopped());
 	}//end testAMoveIsGuardedAndOtherSchemasPass()
 
 	/**
@@ -175,7 +195,7 @@ class CaseTypePartDeleteGuardTest extends TestCase {
 
 		$this->guard()->handle($event);
 
-		$this->assertTrue($event->isPropagationStopped());
-		$this->assertSame('result-type-unchecked', $event->getErrors()['error']);
+		$this->assertTrue(condition: $event->isPropagationStopped());
+		$this->assertSame(expected: 'result-type-unchecked', actual: $event->getErrors()['error']);
 	}//end testAnUncheckableDeleteIsRefused()
 }//end class

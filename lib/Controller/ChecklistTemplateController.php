@@ -288,12 +288,14 @@ class ChecklistTemplateController extends Controller {
 			return $required;
 		}
 
-		$value = $data['caseTypeRef'] ?? ($data['caseType'] ?? '');
-		if (($value === '' || $value === null) && array_key_exists('caseType', $data) === true) {
-			$value = $data['caseType'];
+		foreach (['caseTypeRef', 'caseType'] as $key) {
+			$value = $data[$key] ?? '';
+			if (is_string($value) === true && trim($value) !== '') {
+				return false;
+			}
 		}
 
-		return is_string($value) === false || trim($value) === '';
+		return true;
 	}//end lacksCaseType()
 
 	/**
