@@ -24498,6 +24498,10 @@
         },
         "syncQueueRef": "sync-op-zonnehof-ruwbouw",
         "conflictType": "concurrent_edit",
+        "conflictFields": [
+          "answer",
+          "notes"
+        ],
         "serverVersion": {
           "questionId": "bouwtoezicht-fase-2-ruwbouw-3",
           "answer": "ja",
