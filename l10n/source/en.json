@@ -6883,6 +6883,7 @@
         "No documents are ready to publish yet. Documents marked \"not public\" are never published, and partially public documents need a finalized redaction first.": "No documents are ready to publish yet. Documents marked \"not public\" are never published, and partially public documents need a finalized redaction first.",
         "No documents attached": "No documents attached",
         "No documents have been collected yet. Found nothing? Record that with an explanation": "No documents have been collected yet. Found nothing? Record that with an explanation",
+        "No documents have been gathered yet. Gather documents, or record in the search plan that nothing was found; then the decision can be recorded.": "No documents have been gathered yet. Gather documents, or record in the search plan that nothing was found; then the decision can be recorded.",
         "No documents match this keyword": "No documents match this keyword",
         "No documents on this case yet": "No documents on this case yet",
         "No documents registered on this case yet": "No documents registered on this case yet",

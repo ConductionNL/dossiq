@@ -6533,6 +6533,7 @@ OC.L10N.register(
         "No documents are ready to publish yet. Documents marked \"not public\" are never published, and partially public documents need a finalized redaction first.": "Er zijn nog geen documenten klaar om te publiceren. Documenten met classificatie \"niet openbaar\" worden nooit gepubliceerd, en documenten met classificatie \"deels openbaar\" hebben eerst een afgeronde lakking nodig.",
         "No documents attached": "Geen documenten bijgevoegd",
         "No documents have been collected yet. Found nothing? Record that with an explanation": "Er zijn nog geen documenten verzameld. Niets gevonden? Leg dat vast met een toelichting",
+        "No documents have been gathered yet. Gather documents, or record in the search plan that nothing was found; then the decision can be recorded.": "Er zijn nog geen documenten verzameld. Verzamel documenten, of leg in het zoekplan vast dat er niets is gevonden; daarna kan het besluit worden vastgelegd.",
         "No documents match this keyword": "Geen documenten met dit trefwoord",
         "No documents on this case yet": "Nog geen documenten op deze zaak",
         "No documents registered on this case yet": "Nog geen documenten geregistreerd op deze zaak",

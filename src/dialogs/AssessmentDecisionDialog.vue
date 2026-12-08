@@ -90,6 +90,14 @@
 					</ul>
 				</NcNoteCard>
 
+				<NcNoteCard
+					v-else-if="nothingToDecideOn"
+					type="warning"
+					class="assessment-decision__blocked"
+					data-testid="assessment-decision-no-documents">
+					{{ t('dossiq', 'No documents have been gathered yet. Gather documents, or record in the search plan that nothing was found; then the decision can be recorded.') }}
+				</NcNoteCard>
+
 				<template v-else-if="loadError === ''">
 					<div class="assessment-decision__row">
 						<div class="assessment-decision__field">
@@ -378,6 +386,16 @@ export default {
 				'/apps/dossiq/api/cases/{caseId}/document-assessments/outstanding',
 		},
 
+		/**
+		 * Every document under review with its assessment, read to tell a case
+		 * without documents from one whose documents are all assessed. ''
+		 * skips the read.
+		 */
+		assessedUrl: {
+			type: String,
+			default: '/apps/dossiq/api/cases/{caseId}/document-assessments',
+		},
+
 		/** Where the decision is posted; `{caseId}` is filled in. Empty disables saving. */
 		decideUrl: {
 			type: String,
@@ -453,6 +471,9 @@ export default {
 			loading: true,
 			loadError: '',
 			outstanding: [],
+			// How many documents are under review, assessed or not; null until
+			// read or when the read failed (dossiq #5389).
+			documentTotal: null,
 			tally: {},
 			groundTally: {},
 			groundLabels: {},
@@ -601,7 +622,25 @@ export default {
 				&& this.decideUrl !== ''
 				&& this.targetCaseId !== ''
 				&& this.outstanding.length === 0
+				&& this.nothingToDecideOn === false
 			)
+		},
+
+		/**
+		 * A case with no document under review that does not record its search
+		 * found nothing: there is nothing to decide on yet (board
+		 * DqVolgendeStap, dossiq #5389). The server refuses it too.
+		 *
+		 * @return {boolean} True when the decision has to wait.
+		 * @spec openspec/specs/document-assessment/spec.md#requirement-a-case-is-decided-from-its-assessments-in-one-dialog-req-das-003
+		 */
+		nothingToDecideOn() {
+			if (this.documentTotal !== 0) {
+				return false
+			}
+			const nothingFound = String(this.kase?.documentSearchOutcome ?? '') === 'nothing_found'
+				&& String(this.kase?.documentSearchNote ?? '').trim() !== ''
+			return nothingFound === false
 		},
 	},
 
@@ -670,8 +709,28 @@ export default {
 		 */
 		async load() {
 			this.loading = true
-			await Promise.all([this.loadOutstanding(), this.loadCounts()])
+			await Promise.all([this.loadOutstanding(), this.loadCounts(), this.loadDocumentTotal()])
 			this.loading = false
+		},
+
+		/**
+		 * Count the documents under review. A failure leaves the count unknown
+		 * and blocks nothing: the server refuses a case without documents.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/document-assessment/spec.md#requirement-a-case-is-decided-from-its-assessments-in-one-dialog-req-das-003
+		 */
+		async loadDocumentTotal() {
+			this.documentTotal = null
+			if (this.assessedUrl === '') {
+				return
+			}
+			try {
+				const { data } = await axios.get(this.urlOf(this.assessedUrl))
+				this.documentTotal = Number(data?.count ?? (data?.documents || []).length)
+			} catch {
+				this.documentTotal = null
+			}
 		},
 
 		/**

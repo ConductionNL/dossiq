@@ -30,9 +30,11 @@ namespace OCA\Dossiq\Service;
 use InvalidArgumentException;
 use OCA\Dossiq\Kernel\Contracts\PagesSeenInterface;
 use OCA\Dossiq\Kernel\Contracts\DisclosureDecisionServiceInterface;
+use OCA\Dossiq\Service\Assessment\DocumentSearchOutcome;
 use OCA\Dossiq\Service\DecisionDocument\DecisionRaiser;
 use OCA\Dossiq\Service\DecisionDocument\LocalDecisionRecord;
 use OCA\Dossiq\Service\Drafts\CaseDocumentDrafts;
+use OCA\Dossiq\Service\Support\CaseReadAndPatch;
 use OCA\Dossiq\Service\Support\NamesTheSessionUser;
 use OCA\Dossiq\Disclosure\DisclosurePublicationSummary;
 use OCP\IUserSession;
@@ -91,6 +93,13 @@ class DisclosureDecisionService implements DisclosureDecisionServiceInterface {
 	private readonly DecisionRaiser $raiser;
 
 	/**
+	 * Reads the case, for its recorded search outcome.
+	 *
+	 * @var CaseReadAndPatch
+	 */
+	private readonly CaseReadAndPatch $caseReader;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SettingsService $settingsService Settings service
@@ -116,6 +125,7 @@ class DisclosureDecisionService implements DisclosureDecisionServiceInterface {
 	) {
 		$this->localRecord = new LocalDecisionRecord(settingsService: $settingsService, logger: $logger);
 		$this->raiser      = new DecisionRaiser(settingsService: $settingsService, logger: $logger, decisionDelegation: $decisionDelegation);
+		$this->caseReader  = new CaseReadAndPatch(settingsService: $settingsService, logger: $logger, owner: 'DisclosureDecisionService', act: 'decision');
 	}//end __construct()
 
 	/**
@@ -144,6 +154,9 @@ class DisclosureDecisionService implements DisclosureDecisionServiceInterface {
 	public function assembleDecision(string $caseId, array $decisionData = [], string $letter = ''): array {
 		// Guard: all documents must be assessed before a besluit can be created.
 		$this->assertAllDocumentsAssessed(caseId: $caseId);
+
+		// Guard: a case without documents is decided only once it records that the search found nothing.
+		$this->assertSomethingToDecideOn(caseId: $caseId);
 
 		// Guard: every required page of every in-scope document has been seen (REQ-WRT-005).
 		$this->pagesSeen?->assertAllSeen(caseId: $caseId);
@@ -251,4 +264,38 @@ class DisclosureDecisionService implements DisclosureDecisionServiceInterface {
 			);
 		}
 	}//end assertAllDocumentsAssessed()
+
+	/**
+	 * Refuse a decision on a case with no document under review, unless the
+	 * case records that its search found nothing (board DqVolgendeStap,
+	 * dossiq #5389). Without this a case with no documents passed the
+	 * "nothing outstanding" guard and was marked ready for publication.
+	 *
+	 * @param string $caseId The case UUID.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When there is nothing to decide on.
+	 *
+	 * @spec openspec/specs/document-assessment/spec.md#requirement-a-case-is-decided-from-its-assessments-in-one-dialog-req-das-003
+	 */
+	private function assertSomethingToDecideOn(string $caseId): void {
+		if ($this->assessmentService->getDocumentsUnderReview(caseId: $caseId) !== []) {
+			return;
+		}
+
+		try {
+			$case = $this->caseReader->read(caseId: $caseId);
+		} catch (\RuntimeException) {
+			$case = [];
+		}
+
+		if ((new DocumentSearchOutcome())->recordsNothingFound(case: $case) === true) {
+			return;
+		}
+
+		throw new InvalidArgumentException(
+			'This case has no documents yet. Gather documents first, or record in the search plan that nothing was found.'
+		);
+	}//end assertSomethingToDecideOn()
 }//end class
