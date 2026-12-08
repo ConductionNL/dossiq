@@ -238,6 +238,7 @@ import GenerateDocumentDialog from './GenerateDocumentDialog.vue'
 import { caseDialogTokenAware } from '../mixins/caseDialog.js'
 import { caseEyebrow, fetchCaseSummary } from '../services/caseSummary.js'
 import { nextStepOf } from '../utils/caseNextStep.js'
+import { serverSentence } from '../utils/serverSentence.js'
 
 const PAGE_REFRESH = 'cn:page:refresh'
 
@@ -766,8 +767,8 @@ export default {
 				const { data } = await axios.post(this.letterUrl())
 				this.letterDeclaration = data?.declaration || this.letterDeclaration
 				this.letter = data?.document || null
-			} catch {
-				this.letterError = t('dossiq', 'The letter could not be drafted.')
+			} catch (failure) {
+				this.letterError = serverSentence(failure, t('dossiq', 'The letter could not be drafted.'))
 			} finally {
 				this.drafting = false
 			}

@@ -4813,6 +4813,7 @@
         "Generate summary": "Generate summary",
         "Generates and anonymises the documents on a case.": "Generates and anonymises the documents on a case.",
         "Generating a document needs the Filinq app. Ask your administrator to install and enable Filinq.": "Generating a document needs the Filinq app. Ask your administrator to install and enable Filinq.",
+        "Generating a document needs the Filinq app. Ask your administrator to install Filinq; until then Generate stays off.": "Generating a document needs the Filinq app. Ask your administrator to install Filinq; until then Generate stays off.",
         "Generating...": "Generating...",
         "Generic Description": "Generic Description",
         "Generic description derived from selectielijst resultaattypeomschrijving": "Generic description derived from selectielijst resultaattypeomschrijving",

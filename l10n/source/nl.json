@@ -4813,6 +4813,7 @@
         "Generate summary": "Samenvatting genereren",
         "Generates and anonymises the documents on a case.": "Maakt en anonimiseert de documenten bij een zaak.",
         "Generating a document needs the Filinq app. Ask your administrator to install and enable Filinq.": "Voor het maken van een document is de app Filinq nodig. Vraag uw beheerder om Filinq te installeren en in te schakelen.",
+        "Generating a document needs the Filinq app. Ask your administrator to install Filinq; until then Generate stays off.": "Een document genereren kan alleen met de app Filinq. Vraag je beheerder Filinq te installeren; tot dan blijft Genereren uit.",
         "Generating...": "Genereren...",
         "Generic Description": "Algemene omschrijving",
         "Generic description derived from selectielijst resultaattypeomschrijving": "Algemene omschrijving, afgeleid uit de resultaattypeomschrijving van de selectielijst",
