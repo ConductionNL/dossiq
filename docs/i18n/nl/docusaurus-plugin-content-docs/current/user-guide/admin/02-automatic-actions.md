@@ -101,7 +101,7 @@ Zo lees je de samenvatting:
 
 Het werkt als de flow op de pagina **Flows** staat met app `dossiq`, en draaien het effect geeft dat je hebt ingesteld: de e-mail komt aan en staat op de tijdlijn van de zaak, het document verschijnt in het zaakdossier, het veld op de zaak verandert.
 
-## Veelvoorkomende problemen
+## Veelvoorkomende problemen {#common-issues}
 
 | Wat je ziet | Oplossing |
 |---|---|
