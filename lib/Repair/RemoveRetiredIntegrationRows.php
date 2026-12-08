@@ -19,6 +19,8 @@ use OCA\Dossiq\Repair\Support\RepairSchema;
 use OCA\Dossiq\Repair\Support\RunsUnderSystemIdentity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use Override;
+use Throwable;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
@@ -73,7 +75,7 @@ class RemoveRetiredIntegrationRows implements IRepairStep {
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-old-integration-schema-is-gone-and-its-rows-with-it-req-admin-028
 	 */
-	#[\Override]
+	#[Override]
 	public function run(IOutput $output): void {
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, self::SCHEMA_KEY, '');
 		if ($schema === '') {
@@ -117,7 +119,7 @@ class RemoveRetiredIntegrationRows implements IRepairStep {
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-old-integration-schema-is-gone-and-its-rows-with-it-req-admin-028
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): string {
 		return 'Delete the connection-status rows Dossiq no longer uses';
 	}//end getName()
@@ -141,7 +143,7 @@ class RemoveRetiredIntegrationRows implements IRepairStep {
 			foreach ($source->rows(pageSize: 200) as $row) {
 				$ids[] = trim($source->idOf(row: $row));
 			}
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->info('Dossiq integrations: schema ' . $schema . ' reads as empty: ' . $e->getMessage(), ['app' => AppIdentity::APP_ID]);
 		}
 
@@ -160,7 +162,7 @@ class RemoveRetiredIntegrationRows implements IRepairStep {
 		try {
 			$objects->deleteObject($deletion);
 			return true;
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Dossiq integrations: row ' . $deletion->uuid . ' stays: ' . $e->getMessage(),
 				['app' => AppIdentity::APP_ID, 'exception' => $e]
