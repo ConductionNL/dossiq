@@ -79,6 +79,7 @@ class WidgetDeclaresRolesTest extends TestCase {
 		'followed-cases' => 'The cases this reader chose to follow.',
 		'archival-reviews' => "The reader's own archival reviews, assigned to them.",
 		'your-teams-queue' => 'Open cases nobody has picked up yet, the same set the Cases list shows anyone handling work.',
+		'my-complaints' => "The reader's own open complaint cases, assigned to them and read as them by the server.",
 	];
 
 	/**

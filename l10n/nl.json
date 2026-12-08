@@ -161,6 +161,14 @@
             "%n week",
             "%n weken"
         ],
+        "_%n working day late_::_%n working days late_": [
+            "%n werkdag te laat",
+            "%n werkdagen te laat"
+        ],
+        "_%n working day left_::_%n working days left_": [
+            "nog %n werkdag",
+            "nog %n werkdagen"
+        ],
         "_%n year_::_%n years_": [
             "%n jaar",
             "%n jaar"
@@ -240,7 +248,7 @@
         "A planned action leaves when you complete it, which plans whatever the case type says comes after it.": "Een geplande actie verdwijnt zodra u die afrondt, waarna wordt gepland wat het zaaktype als volgende noemt.",
         "A planned item leaves when its moment has passed, or when you delete it.": "Een ingepland item verdwijnt als het moment voorbij is, of als je het verwijdert.",
         "A planned item needs a title.": "Een ingepland item heeft een titel nodig.",
-        "A published case type cannot be deleted. Deprecate it, or make a new version.": "Een gepubliceerd zaaktype kan niet worden verwijderd. Trek het in, of maak een nieuwe versie.",
+        "A published case type cannot be deleted. Withdraw it, or make a new version.": "Een gepubliceerd zaaktype kan niet worden verwijderd. Trek het in, of maak een nieuwe versie.",
         "A qualification leaves when it is renewed, or when you no longer manage a contract with the supplier.": "Een kwalificatie verdwijnt als ze vernieuwd is, of als je geen contract met de leverancier meer beheert.",
         "A request leaves when you sign it, or when it is withdrawn.": "Een verzoek verdwijnt als je tekent, of als het wordt ingetrokken.",
         "A rule can ask for custodian, source system, file type, a date range, sender domain, or text in the document.": "Een regel kan vragen naar persoon, bronsysteem, soort bestand, een periode, afzenderdomein of tekst in het document.",
@@ -437,6 +445,7 @@
         "Employee": "Medewerker",
         "End date": "Einddatum",
         "End or archive a case": "Een zaak beëindigen of archiveren",
+        "Ends today": "Loopt vandaag af",
         "Enter a number for %s.": "Vul een getal in voor %s.",
         "Enter a score from 0 to 10 for %s.": "Vul een score van 0 tot 10 in voor %s.",
         "Enter what to search for.": "Vul in waarop u wilt zoeken.",
@@ -524,6 +533,7 @@
         "Judge the document in scope or out of scope.": "Beoordeel het document als binnen of buiten de reikwijdte.",
         "July": "juli",
         "June": "juni",
+        "Late": "Te laat",
         "late": "te laat",
         "Lawful purpose ends": "Doelbinding eindigt",
         "less than 1 km": "minder dan 1 km",
@@ -575,6 +585,7 @@
         "No": "Nee",
         "no": "nee",
         "No account is chosen.": "Er is geen account gekozen.",
+        "No acting user for the checklist check": "Geen handelende gebruiker voor de controle van de checklist",
         "No archive action date has been derived for this case.": "Voor deze zaak is geen archiefactiedatum afgeleid.",
         "No case type handles these activities: %s. Open the case and decide how to handle it.": "Geen zaaktype behandelt deze activiteiten: %s. Open de zaak en besluit hoe je die afhandelt.",
         "no colour": "zonder kleur",

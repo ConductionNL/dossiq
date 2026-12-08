@@ -193,6 +193,33 @@ started by an administrator naming the person.
 - **WHEN** a case that moved is opened
 - **THEN** it SHALL record that it moved, from whom, and by whose act
 
+### Requirement: A leaver's open work is counted for integriq's directory sync (REQ-HAND-08)
+
+When integriq's directory sync or a SCIM deactivate removes an account, it
+dispatches `OCA\Integriq\Event\OpenWorkQueryEvent` and reports `unknown` for
+every app that does not answer. dossiq SHALL answer with the number of items
+REQ-HAND-07's preview counts for that account: the open cases they handle, the
+cases they coordinate and their open tasks. It SHALL count as the background
+service account, because the caller has no handler session. It SHALL NOT answer
+when it cannot count, so that a failure reads as `unknown` and never as zero.
+Answering SHALL move nothing.
+
+#### Scenario: a leaver's open work is reported by count
+@e2e exclude integriq dispatches the event from a directory run or a SCIM call, which no browser drives; tests/Unit/Listener/OpenWorkQueryListenerTest.php covers it.
+
+- **GIVEN** a removed account that handles two open cases, coordinates one and holds three open tasks
+- **WHEN** integriq asks for the account's open work
+- **THEN** dossiq SHALL answer `6` under its app id
+- **AND** no case or task SHALL change hands
+
+#### Scenario: a count that cannot be made stays unknown
+@e2e exclude Same reason; covered by tests/Unit/Listener/OpenWorkQueryListenerTest.php.
+
+- **GIVEN** the background service account is not configured, or the case read fails
+- **WHEN** integriq asks for a removed account's open work
+- **THEN** dossiq SHALL NOT answer
+- **AND** a warning SHALL be logged naming the account
+
 ### Requirement: The case schema's role vocabulary survives a rewrite of the schema
 
 When the case schema is updated by anything (a register import, an upgrade, an admin), the system SHALL write the instance's role types back into its `linkRoles` when they are missing, so a person linked in a role type is shown under the role type's name.

@@ -67,6 +67,10 @@
                         "title": "Direction",
                         "type": "string",
                         "enum": ["citizen_to_handler", "handler_to_citizen"],
+                        "x-enum-labels": {
+                            "citizen_to_handler": "From the resident",
+                            "handler_to_citizen": "To the resident"
+                        },
                         "description": "Direction of the message."
                     },
                     "sentAt": {

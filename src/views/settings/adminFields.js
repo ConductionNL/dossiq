@@ -8,6 +8,7 @@
  * @spec openspec/specs/admin-settings/spec.md
  */
 
+import { loadState } from '@nextcloud/initial-state'
 import { QUEUE_URGENCY_FIELDS } from '../../utils/queueUrgencySettings.js'
 
 /**
@@ -166,7 +167,7 @@ export function notificationTextFields(t) {
 	return [
 		{
 			key: 'notificationTextsNote',
-			label: t('dossiq', 'Notification texts'),
+			// No label: the card is already called Notification texts (#6599).
 			type: 'note',
 			text: t(
 				'dossiq',
@@ -212,6 +213,25 @@ function messageTextFields(t) {
 }
 
 /**
+ * The time zones the save accepts, as the server hands them to the page
+ * (TenantConfigurationService::ALLOWED_TIMEZONES). The fallback is the same
+ * list, for a page rendered without that state.
+ *
+ * @return {Array<string>} The zones.
+ */
+export function allowedTimezones() {
+	let zones = null
+	try {
+		zones = loadState('dossiq', 'allowedTimezones', null)
+	} catch {
+		// No page to read state from (a field list built outside the browser).
+	}
+	return Array.isArray(zones) && zones.length > 0
+		? zones
+		: ['Europe/Amsterdam', 'Europe/Brussels', 'Europe/Berlin', 'Europe/Paris', 'UTC']
+}
+
+/**
  * The time zone and the date format.
  *
  * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
@@ -222,8 +242,10 @@ function dateAndTimeFields(t) {
 		{
 			key: 'timezone',
 			label: t('dossiq', 'Time zone'),
-			placeholder: 'Europe/Amsterdam',
+			type: 'select',
+			options: allowedTimezones().map((value) => ({ value, label: value })),
 			default: 'Europe/Amsterdam',
+			required: true,
 		},
 		{
 			key: 'date_format',
@@ -1472,7 +1494,9 @@ export function registerMappingGroups(t) {
 			types: [
 				{ slug: 'case', label: t('dossiq', 'Case schema') },
 				{ slug: 'case_type', label: t('dossiq', 'Case type schema') },
-				{ slug: 'status', label: t('dossiq', 'Status schema') },
+				// A case's status entries live in statusRecord; the register has no
+				// schema `status`, so `status_schema` could only stay empty (#6609).
+				{ slug: 'status_record', label: t('dossiq', 'Status schema') },
 				{ slug: 'role', label: t('dossiq', 'Role schema') },
 				{ slug: 'result', label: t('dossiq', 'Result schema') },
 				{ slug: 'decision', label: t('dossiq', 'Decision schema') },

@@ -1,0 +1,101 @@
+<?php
+
+/**
+ * Tests for MyComplaintsController.
+ *
+ * @category Test
+ * @package  OCA\Dossiq\Tests\Unit\Controller
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/specs/complaint-management/spec.md#requirement-complaint-views-must-integrate-with-the-dossiq-dashboard
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Dossiq\Tests\Unit\Controller;
+
+use DateTimeImmutable;
+use DateTimeZone;
+use OCA\Dossiq\Controller\MyComplaintsController;
+use OCA\Dossiq\Kernel\Contracts\MyComplaintsInterface;
+use OCP\AppFramework\Http;
+use OCP\IDateTimeZone;
+use OCP\IRequest;
+use OCP\IUser;
+use OCP\IUserSession;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * The reader's open complaints over HTTP.
+ *
+ * @spec openspec/specs/complaint-management/spec.md#requirement-complaint-views-must-integrate-with-the-dossiq-dashboard
+ */
+class MyComplaintsControllerTest extends TestCase {
+
+	/**
+	 * The controller for a reader.
+	 *
+	 * @param MyComplaintsInterface $service The service.
+	 * @param string|null           $uid     The reader; null for no session.
+	 *
+	 * @return MyComplaintsController The controller.
+	 */
+	private function controller(MyComplaintsInterface $service, ?string $uid): MyComplaintsController {
+		$session = $this->createMock(originalClassName: IUserSession::class);
+		$user = null;
+		if ($uid !== null) {
+			$user = $this->createMock(originalClassName: IUser::class);
+			$user->method('getUID')->willReturn(value: $uid);
+		}
+
+		$session->method('getUser')->willReturn(value: $user);
+		$zone = $this->createMock(originalClassName: IDateTimeZone::class);
+		$zone->method('getTimeZone')->willReturn(value: new DateTimeZone(timezone: 'Europe/Amsterdam'));
+
+		return new MyComplaintsController(
+			request: $this->createMock(originalClassName: IRequest::class),
+			userSession: $session,
+			myComplaints: $service,
+			timeZone: $zone
+		);
+	}//end controller()
+
+	/**
+	 * Answers the reader's complaints, today read in their time zone.
+	 *
+	 * @return void
+	 */
+	public function testAnswersTheReadersComplaints(): void {
+		$service = $this->createMock(originalClassName: MyComplaintsInterface::class);
+		$inZone = static fn (DateTimeImmutable $today): bool => $today->getTimezone()->getName() === 'Europe/Amsterdam'
+			&& $today->format('H:i') === '00:00';
+		$service->expects($this->once())->method('forReader')
+			->with($this->identicalTo(value: 'pieter'), $this->callback(callback: $inZone))
+			->willReturn(value: ['available' => true, 'open' => 1, 'late' => 0, 'dueSoon' => 1, 'items' => [['id' => 'c-1']]]);
+
+		$response = $this->controller(service: $service, uid: 'pieter')->index();
+
+		self::assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
+		self::assertSame(expected: 1, actual: $response->getData()['dueSoon']);
+	}//end testAnswersTheReadersComplaints()
+
+	/**
+	 * Refuses a caller without a session.
+	 *
+	 * @return void
+	 */
+	public function testRefusesAnUnauthenticatedCaller(): void {
+		$service = $this->createMock(originalClassName: MyComplaintsInterface::class);
+		$service->expects($this->never())->method('forReader');
+
+		self::assertSame(expected: Http::STATUS_UNAUTHORIZED, actual: $this->controller(service: $service, uid: null)->index()->getStatus());
+	}//end testRefusesAnUnauthenticatedCaller()
+}//end class
