@@ -83,7 +83,7 @@ The case-type properties tab SHALL write only fields the `propertyDefinition` sc
 
 ### Requirement: REQ-FCF-005 the form answers what the case type already knows
 
-`case.caseType` SHALL declare `x-openregister-prefill`, mapping the case's `title`, `status` and `assignee` to the chosen case type's `title`, `initialStatus` and `defaultAssignee`.
+`case.caseType` SHALL declare `x-openregister-prefill`, mapping the case's `title`, `status` and `assignee` to the chosen case type's `title`, `initialStatus` and `defaultAssignee`, and the case's `plannedEndDate` to the date the case type's `processingDeadline` lies after today (`{ from: processingDeadline, as: dateAfter }`; dossiq#5327).
 
 Only an EMPTY target SHALL be written, so a value the person typed survives both the first choice and every later one. Prefill SHALL run in create mode only: in edit mode a blank field is a decision someone already made about an existing record. A source the chosen record leaves empty SHALL write nothing rather than blanking the target.
 
@@ -101,6 +101,13 @@ Only an EMPTY target SHALL be written, so a value the person typed survives both
 - **WHEN** they choose a case type
 - **THEN** the title SHALL still read what they typed
 - **AND** the fields they left empty SHALL still take the case type's answers
+
+#### Scenario: The case type's term fills the planned end date
+
+- **GIVEN** a handler has opened the New case dialog on 8 December 2026 and left Planned end date empty
+- **WHEN** they choose the case type Woo-verzoek, whose `processingDeadline` is P28D
+- **THEN** Planned end date SHALL read 5 January 2027
+- **AND** the handler SHALL still be able to change it
 
 #### Scenario: The starting status is stored but never asked for
 
