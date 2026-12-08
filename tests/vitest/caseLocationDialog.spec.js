@@ -15,7 +15,7 @@ import fs from 'fs'
 import path from 'path'
 import { describe, expect, it, vi } from 'vitest'
 import CaseLocationDialog from '../../src/dialogs/CaseLocationDialog.vue'
-import { caseLocationRecord, parcelOf } from '../../src/services/caseLocationApi.js'
+import { caseLocationRecord, designationOf, parcelOf } from '../../src/services/caseLocationApi.js'
 
 const ROOT = path.resolve(__dirname, '../..')
 
@@ -64,7 +64,7 @@ async function mountDialog() {
 			stubs: {
 				CnDialog: { template: '<div><slot /><slot name="actions" /></div>' },
 				CnMapWidget: { template: '<div class="map" />' },
-				CnAddressSearch: { props: { manualFallback: Boolean, unavailableTitle: String }, template: '<div class="search" :data-fallback="String(manualFallback)" :data-title="unavailableTitle" />' },
+				CnAddressSearch: { props: { modelValue: { type: String, default: null }, manualFallback: Boolean, unavailableTitle: String }, emits: ['update:modelValue', 'select'], template: '<div class="search" :data-value="modelValue" :data-fallback="String(manualFallback)" :data-title="unavailableTitle" />' },
 				NcButton: { template: '<button v-bind="$attrs" @click="$emit(\'click\')"><slot /></button>' },
 				NcCheckboxRadioSwitch: { template: '<label><slot /></label>' },
 				NcNoteCard: { template: '<div><slot /></div>' },
@@ -90,7 +90,48 @@ describe('the parcel reference of a PDOK result', () => {
 	})
 })
 
+/** An address as integriq's PDOK proxy looks it up: its normalised shape. */
+const INTEGRIQ_CHOSEN = {
+	result: {
+		pdokId: 'adr-2a8dc1af055da20b8bcdc8e4dbda1eaa',
+		weergavenaam: 'Dam 1, 1012JS Amsterdam',
+		bagAddressId: '0363200000218908',
+		location: { type: 'Point', coordinates: [4.8932, 52.3731] },
+	},
+	coordinates: { lat: 52.3731, lng: 4.8932 },
+	address: 'Dam 1, 1012JS Amsterdam',
+}
+
+describe('the address designation of a PDOK result', () => {
+	it('reads integriq\'s bagAddressId and PDOK\'s own nummeraanduiding_id', () => {
+		expect(designationOf(INTEGRIQ_CHOSEN.result)).toBe('0363200000218908')
+		expect(designationOf(CHOSEN.result)).toBe('0642200000012345')
+	})
+
+	it('names none for a result without one', () => {
+		expect(designationOf(null)).toBeNull()
+		expect(designationOf({ bagAddressId: '' })).toBeNull()
+	})
+
+	it('reads integriq\'s parcel as well as PDOK\'s gekoppeld_perceel', () => {
+		expect(parcelOf({ parcel: 'ASD02-F-5678' })?.perceelnummer).toBe('5678')
+	})
+})
+
 describe('the case-location record', () => {
+	it('saves an address integriq looked up as a BAG address with its point (dossiq#6052)', () => {
+		expect(caseLocationRecord('case-1', INTEGRIQ_CHOSEN)).toEqual({
+			case: 'case-1',
+			label: 'Dam 1, 1012JS Amsterdam',
+			formattedAddress: 'Dam 1, 1012JS Amsterdam',
+			latitude: 52.3731,
+			longitude: 4.8932,
+			addressDesignationId: '0363200000218908',
+			parcelId: null,
+			source: 'bag',
+		})
+	})
+
 	it('carries the case, the address, the point and both register references', () => {
 		expect(caseLocationRecord('case-1', CHOSEN)).toEqual({
 			case: 'case-1',
@@ -141,6 +182,23 @@ describe('CaseLocationDialog', () => {
 		const [, body] = axios.post.mock.calls.at(-1)
 		expect(body.source).toBe('free')
 		expect(body.label).toBe('Molenweg 4, 3312KL')
+	})
+
+	it('keeps the chosen address in the search field, and clearing it disables saving again (dossiq#6053)', async () => {
+		const wrapper = await mountDialog()
+		const search = wrapper.findComponent('.search')
+		search.vm.$emit('update:modelValue', 'Dam 1, 1012JS Amsterdam')
+		await wrapper.vm.onSelect(INTEGRIQ_CHOSEN)
+		await wrapper.vm.$nextTick()
+		expect(wrapper.find('.search').attributes('data-value')).toBe('Dam 1, 1012JS Amsterdam')
+		expect(wrapper.find('[data-testid="case-location-save"]').attributes('disabled')).toBeUndefined()
+		expect(wrapper.find('[data-testid="case-location-bag"]').text()).toContain('0363200000218908')
+
+		search.vm.$emit('update:modelValue', null)
+		await wrapper.vm.onSelect(null)
+		await wrapper.vm.$nextTick()
+		expect(wrapper.find('.search').attributes('data-value')).toBeUndefined()
+		expect(wrapper.find('[data-testid="case-location-save"]').attributes('disabled')).toBeDefined()
 	})
 
 	it('will not save before an address is chosen', async () => {

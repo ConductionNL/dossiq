@@ -10,6 +10,10 @@
               "documents_found",
               "nothing_found"
             ],
+            "x-enum-labels": {
+              "documents_found": "Documents found",
+              "nothing_found": "Nothing found"
+            },
             "title": "Search outcome",
             "description": "Whether the search for the documents this case is about found any. Recorded by the handler.",
             "facetable": true,

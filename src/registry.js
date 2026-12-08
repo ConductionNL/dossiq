@@ -105,6 +105,7 @@ import { declareCaseMajor, startCaseConversation } from './utils/caseConversatio
 import { openCaseFileInEditor } from './utils/caseFileEditor.js'
 import { toggleCaseFollow } from './utils/caseFollow.js'
 import { caseStatusTargets, moveCaseStatus } from './utils/caseStatusBoardMoves.js'
+import { restoreWithdrawnCaseType, withdrawCaseType } from './utils/caseTypeRetirement.js'
 import { markCaseRead, markCaseUnread } from './utils/caseUnread.js'
 import { openCaseOfDocument, openDocumentOfDispatch } from './utils/contactDocuments.js'
 import { openIntegriqConnections, openOpenRegisterConsumers } from './utils/integriqConnections.js'
@@ -1299,6 +1300,16 @@ const registry = {
 		kind: 'handler',
 		handler: caseStatusTargets,
 		_note: "The Cases board view's `board.moveTargetsHandler`: every status the engine offers one case, from /available-transitions. One a guard holds comes back as not allowed with the guard's sentence, so the board fades it during a drag and the card menu says what holds the case.",
+	},
+	withdrawCaseType: {
+		kind: 'handler',
+		handler: withdrawCaseType,
+		_note: "The Case types list's Withdraw row action (dossiq#5834): POST /api/starter/case-types/{id}/retire. A row action cannot be an api-call, so a function handler; the server refuses a draft or an already withdrawn case type and the handler says why.",
+	},
+	restoreWithdrawnCaseType: {
+		kind: 'handler',
+		handler: restoreWithdrawnCaseType,
+		_note: "The Case types list's Restore row action (dossiq#5834): POST /api/starter/case-types/{id}/restore, back under New case.",
 	},
 	claimCase: {
 		kind: 'handler',

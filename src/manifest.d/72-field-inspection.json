@@ -266,8 +266,15 @@
 								"limit": 3
 							},
 							"title": "Conflict: which text do you keep?",
-							"localText": "On this device: \"{value}\"",
-							"officeText": "At the office: \"{value}\"",
+							"_fieldsNote": "dossiq#6074: a record names the fields both sides changed (conflictFields); only those are compared, so the author and the time of an answer are never offered as a choice. Each field reads in words, and who changed the office text and when stands beside it as context (officeContext), as the board writes \"Op kantoor (Piet, 10:12)\". Values stand without quotes.",
+							"fieldLabels": {
+								"answer": "Answer",
+								"notes": "Note",
+								"responses.0.comment": "Note"
+							},
+							"localText": "On this device: {value}",
+							"officeText": "At the office{context}: {value}",
+							"officeContext": "({answeredBy|user}, {answeredAt|time})",
 							"keepLocalLabel": "Keep this one",
 							"keepOfficeLabel": "The office one",
 							"unavailableText": "Choosing a text is not possible yet. Your change stays in the outbox.",

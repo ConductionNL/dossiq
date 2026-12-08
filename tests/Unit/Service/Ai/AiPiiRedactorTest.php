@@ -2,7 +2,7 @@
 
 /**
  * Unit tests for AiPiiRedactor: BSNs, IBANs, Dutch phone numbers and postcodes
- * are found with their byte offsets in text order, and stripped from a prompt
+ * are found with their character offsets in text order, and stripped from a prompt
  * as a typed placeholder.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -35,11 +35,31 @@ class AiPiiRedactorTest extends TestCase {
 		);
 	}//end testSpansAreFoundWithOffsetsInTextOrder()
 
-	public function testOffsetsAreBytesAfterMultibyteText(): void {
-		$spans = (new AiPiiRedactor())->detectSpans('Café 1234AB');
+	/**
+	 * A span after an accented word counts characters, not bytes (dossiq#1295).
+	 *
+	 * @return void
+	 */
+	public function testOffsetsAreCharactersAfterMultibyteText(): void {
+		$text  = 'Café 1234AB';
+		$spans = (new AiPiiRedactor())->detectSpans(text: $text);
 
-		$this->assertSame([['start' => 6, 'end' => 12, 'category' => 'postcode', 'text' => '1234AB']], $spans);
-	}//end testOffsetsAreBytesAfterMultibyteText()
+		$this->assertSame(expected: [['start' => 5, 'end' => 11, 'category' => 'postcode', 'text' => '1234AB']], actual: $spans);
+		$this->assertSame(expected: '1234AB', actual: mb_substr($text, 5, 6));
+	}//end testOffsetsAreCharactersAfterMultibyteText()
+
+	/**
+	 * Several multibyte names before a match still give character offsets that read the match back.
+	 *
+	 * @return void
+	 */
+	public function testOffsetsCountCharactersAcrossSeveralMultibyteNames(): void {
+		$text  = 'Zoë Müller-Çelik, tel 0612345678';
+		$spans = (new AiPiiRedactor())->detectSpans(text: $text);
+
+		$this->assertSame(expected: 22, actual: $spans[0]['start']);
+		$this->assertSame(expected: '0612345678', actual: mb_substr($text, $spans[0]['start'], ($spans[0]['end'] - $spans[0]['start'])));
+	}//end testOffsetsCountCharactersAcrossSeveralMultibyteNames()
 
 	public function testLongerDigitRunsAndLowercasePostcodesAreNothing(): void {
 		$this->assertSame([], (new AiPiiRedactor())->detectSpans('Zaaknummer 12345678901234 en 1234 ab'));
