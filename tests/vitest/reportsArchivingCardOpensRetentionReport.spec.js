@@ -6,7 +6,7 @@
  * report page with no menu entry of its own (ADR-112: a card or a menu entry,
  * not both).
  *
- * @spec openspec/changes/retention-report/specs/retention-report/spec.md#requirement-the-archiving-card-opens-the-retention-report
+ * @spec openspec/specs/retention-report/spec.md#requirement-the-archiving-card-opens-the-retention-report
  */
 
 import fs from 'fs'

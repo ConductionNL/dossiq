@@ -45,7 +45,7 @@ interface RetentionReportInterface {
 	 *
 	 * @return array<string, mixed> `year`, `toDestroy`, `toTransfer`, `overdue`, `byYear` and `cases`.
 	 *
-	 * @spec openspec/changes/retention-report/specs/retention-report/spec.md#requirement-the-retention-report-counts-closed-cases-by-the-year-their-retention-period-ends
+	 * @spec openspec/specs/retention-report/spec.md#requirement-the-retention-report-counts-closed-cases-by-the-year-their-retention-period-ends
 	 */
 	public function forYear(int $year, DateTimeImmutable $today): array;
 }//end interface

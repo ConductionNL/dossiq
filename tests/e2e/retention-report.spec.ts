@@ -12,7 +12,7 @@
  * RetentionReportTest's; this spec compares the screen with the endpoint, so
  * it holds on any caseload, empty or not.
  *
- * @spec openspec/changes/retention-report/specs/retention-report/spec.md#requirement-the-retention-report-counts-closed-cases-by-the-year-their-retention-period-ends
+ * @spec openspec/specs/retention-report/spec.md#requirement-the-retention-report-counts-closed-cases-by-the-year-their-retention-period-ends
  */
 
 import { expect, test } from '@playwright/test'
