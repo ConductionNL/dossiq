@@ -55,8 +55,29 @@ describe('the inspection conflict card', () => {
 		const { content } = widget('inspection-conflict')
 		const [field] = seed.data.conflictFields
 		const at = (version) => field.split('.').reduce((value, key) => value[key], seed.data[version])
-		expect(nl[content.localText].replace('{value}', at('clientVersion'))).toBe('Op dit toestel: "Bijgebouw 4 bij 6 meter, in de groenstrook."')
-		expect(nl[content.officeText].replace('{value}', at('serverVersion'))).toBe('Op kantoor: "Bijgebouw circa 24 m², zonder vergunning."')
+		// The seeded office text names no author, so the context is left out whole.
+		expect(nl[content.localText].replace('{value}', at('clientVersion'))).toBe('Op dit toestel: Bijgebouw 4 bij 6 meter, in de groenstrook.')
+		expect(nl[content.officeText].replace('{context}', '').replace('{value}', at('serverVersion'))).toBe('Op kantoor: Bijgebouw circa 24 m², zonder vergunning.')
+	})
+
+	it('names the fields in words and puts who and when beside the office text (dossiq#6074)', () => {
+		const { content } = widget('inspection-conflict')
+		expect(content.localText).not.toContain('"')
+		expect(content.officeText).not.toContain('"')
+		expect(content.officeText).toContain('{context}')
+		expect(content.officeContext).toBe('({answeredBy|user}, {answeredAt|time})')
+		expect(nl[content.fieldLabels.answer]).toBe('Antwoord')
+		expect(nl[content.fieldLabels.notes]).toBe('Notitie')
+		expect(nl[content.officeText].replace('{context}', ' (Piet, 10:12)').replace('{value}', 'Bijgebouw 24 m², vergunning aangevraagd.'))
+			.toBe('Op kantoor (Piet, 10:12): Bijgebouw 24 m², vergunning aangevraagd.')
+	})
+
+	it('has the seeded checklist conflict name the fields an inspector chooses between (dossiq#6074)', () => {
+		const objects = read('lib/Settings/dossiq_mock_register.json').components.objects
+		const record = objects.find((entry) => entry['@self'] && entry['@self'].slug === 'conflict-zonnehof-ruwbouw')
+		expect(record.conflictFields).toEqual(['answer', 'notes'])
+		expect(record.conflictFields).not.toContain('answeredBy')
+		expect(record.conflictFields).not.toContain('answeredAt')
 	})
 
 	it('keeps the buttons off until dossiq announces the resolve endpoint', () => {

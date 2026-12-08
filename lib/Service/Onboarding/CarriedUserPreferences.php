@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/carried-user-preferences/specs/user-preferences/spec.md
+ * @spec openspec/specs/user-preferences/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -40,7 +40,7 @@ use OCP\IUserSession;
  * then nothing is carried and every read asks the endpoint, as before. Likewise
  * above CARRIED_MAX_BYTES, so the page stays small.
  *
- * @spec openspec/changes/carried-user-preferences/specs/user-preferences/spec.md
+ * @spec openspec/specs/user-preferences/spec.md
  */
 class CarriedUserPreferences {
 
@@ -78,7 +78,7 @@ class CarriedUserPreferences {
 	 *
 	 * @return array{values: object}|null `values` is an object, so an empty map is `{}` in JSON (a list is not carried).
 	 *
-	 * @spec openspec/changes/carried-user-preferences/specs/user-preferences/spec.md
+	 * @spec openspec/specs/user-preferences/spec.md
 	 */
 	public function carried(): ?array {
 		$user = $this->userSession->getUser();
@@ -124,7 +124,7 @@ class CarriedUserPreferences {
 	 *
 	 * @return string The lookup key, empty when nothing is left.
 	 *
-	 * @spec openspec/changes/carried-user-preferences/specs/user-preferences/spec.md
+	 * @spec openspec/specs/user-preferences/spec.md
 	 */
 	public static function lookupKey(string $key): string {
 		$reduced = preg_replace(pattern: '/[^a-z0-9-]/', replacement: '', subject: strtolower(string: $key));
