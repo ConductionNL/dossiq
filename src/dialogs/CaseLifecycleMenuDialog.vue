@@ -28,6 +28,11 @@
   and the acts and their reasons wrap less (lifecycle-dialog-title-clears-the-
   close-button).
 
+  A page can also link the menu to a dialog that is not a lifecycle act
+  (`dialogLinks`), such as recording the Woo decision at the decide stage: the
+  link shows only where that dialog's own header action is visible for the
+  case, and opens it in place of the menu (Ruben's decision on dossiq#5390).
+
   @spec openspec/specs/case-management/spec.md
   @spec openspec/specs/template-library/spec.md
   @spec openspec/specs/case-management/spec.md#requirement-the-lifecycle-dialogs-title-stays-clear-of-its-close-button-req-cm-78
@@ -110,6 +115,16 @@
 				role="alert">
 				{{ error }}
 			</p>
+
+			<div v-if="shownDialogLinks.length > 0" class="case-acts__links" data-testid="case-acts-links">
+				<NcButton
+					v-for="link in shownDialogLinks"
+					:key="link.action.id"
+					:data-testid="'case-acts-link-' + link.action.id"
+					@click="openLinkedDialog(link.action)">
+					{{ link.label }}
+				</NcButton>
+			</div>
 		</div>
 
 		<div v-else class="case-acts">
@@ -151,7 +166,7 @@
 </template>
 
 <script>
-import { CnChoiceCards, CnDialog, CnIcon, CnTransitionInputFields, dispatchAction, readTransitionInputs } from '@conduction/nextcloud-vue'
+import { CnChoiceCards, CnDialog, CnIcon, CnTransitionInputFields, dispatchAction, evaluateVisibleWhenLocal, readTransitionInputs } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { showSuccess, showWarning } from '@nextcloud/dialogs'
 import { emit } from '@nextcloud/event-bus'
@@ -468,6 +483,17 @@ export default {
 			type: Object,
 			default: () => ({}),
 		},
+
+		/**
+		 * Dialogs the menu links to that are not lifecycle acts, as
+		 * `[{ action: headerActionId, label }]` (dossiq#5390: "Record the
+		 * decision" opens the Woo decision dialog). A link shows only where
+		 * its header action's `visibleWhen` holds for the case.
+		 */
+		dialogLinks: {
+			type: Array,
+			default: () => [],
+		},
 	},
 
 	emits: ['close'],
@@ -501,6 +527,24 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The configured dialog links this case may follow: each with its
+		 * header action, shown once the case is read and only where that
+		 * action's `visibleWhen` holds, and only when a page can open it.
+		 *
+		 * @return {Array<{action: object, label: string}>} The links.
+		 * @spec openspec/specs/case-management/spec.md#requirement-next-step-links-to-the-decision-dialog
+		 */
+		shownDialogLinks() {
+			if (!this.menuMode || this.loading || !this.kase || this.ownDialogDispatcher() === null) {
+				return []
+			}
+			return (Array.isArray(this.dialogLinks) ? this.dialogLinks : [])
+				.map((link) => ({ link, action: findHeaderAction(manifest, String(link?.action ?? '')) }))
+				.filter(({ action }) => action !== null && (!action.visibleWhen || evaluateVisibleWhenLocal(action.visibleWhen, this.kase)))
+				.map(({ link, action }) => ({ action, label: t('dossiq', String(link.label || action.label || '')) }))
+		},
+
 		/**
 		 * @return {string} The context line above the title.
 		 * @spec openspec/specs/case-management/spec.md
@@ -644,6 +688,22 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * Close the menu and open a linked dialog.
+		 *
+		 * @param {object} action The header action the link names.
+		 * @return {void}
+		 * @spec openspec/specs/case-management/spec.md#requirement-next-step-links-to-the-decision-dialog
+		 */
+		openLinkedDialog(action) {
+			const dispatch = this.ownDialogDispatcher()
+			if (dispatch === null) {
+				return
+			}
+			this.$emit('close')
+			dispatch(action, { tokenCtx: { objectId: this.targetCaseId } })
+		},
+
 		t,
 
 		/**
@@ -1156,6 +1216,12 @@ export default {
 .case-acts__awaiting-people {
 	color: var(--color-text-maxcontrast);
 	font-size: 0.9em;
+}
+
+.case-acts__links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
 }
 
 .case-acts__error {
