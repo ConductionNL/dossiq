@@ -79,6 +79,7 @@ import { CnConfirmDialog, CnFormDialog, CnObjectRow, CnRowActions } from '@condu
 import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { generateUrl } from '@nextcloud/router'
+import { useObjectStore } from '../../../store/modules/object.js'
 import {
 	NcButton,
 	NcEmptyContent,
@@ -219,6 +220,33 @@ function asChecklistArray(body) {
 	return []
 }
 
+/**
+ * The editor's Case type field: a required choice of the case types, each by
+ * its title. A checklist without a case type is never offered in an
+ * inspection, so it must have one (Ruben's decision of 8 Dec 2026 on
+ * dossiq#6025).
+ *
+ * @param {Array<object>|undefined} caseTypes The case types to offer.
+ * @return {object} The JSON schema property.
+ * @spec openspec/specs/inspection-checklists/spec.md#inspection-checklist-admin-ui
+ */
+function caseTypeProperty(caseTypes) {
+	const labels = {}
+	for (const caseType of Array.isArray(caseTypes) ? caseTypes : []) {
+		const id = String(caseType?.id || caseType?.['@self']?.id || '')
+		if (id !== '') {
+			labels[id] = String(caseType?.title || caseType?.name || id)
+		}
+	}
+	return {
+		type: 'string',
+		title: t('dossiq', 'Case type'),
+		enum: Object.keys(labels),
+		'x-enum-labels': labels,
+		order: 2,
+	}
+}
+
 export default {
 	name: 'ChecklistTemplatesTab',
 
@@ -253,6 +281,7 @@ export default {
 			editingChecklist: null,
 			showDeleteConfirm: false,
 			pendingDeleteChecklist: null,
+			caseTypes: [],
 			clipboardIcon:
 				'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M19,3H14.82C14.25,1.44 12.53,0.64 11,1.2C10.14,1.5 9.5,2.16 9.18,3H5A2,2 0 0,0 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5A2,2 0 0,0 19,3M12,3A1,1 0 0,1 13,4A1,1 0 0,1 12,5A1,1 0 0,1 11,4A1,1 0 0,1 12,3M7,7H17V5H19V19H5V5H7V7Z" /></svg>',
 		}
@@ -301,17 +330,18 @@ export default {
 			return {
 				title: t('dossiq', 'Checklist'),
 				type: 'object',
-				required: ['name'],
+				required: ['name', 'caseTypeRef'],
 				properties: {
 					name: { type: 'string', title: t('dossiq', 'Name'), order: 1 },
-					version: { type: 'integer', title: t('dossiq', 'Version'), minimum: 1, default: 1, order: 2 },
-					active: { type: 'boolean', title: t('dossiq', 'Active'), default: false, order: 3 },
-					validFrom: { type: 'string', format: 'date', title: t('dossiq', 'Valid from'), order: 4 },
+					caseTypeRef: caseTypeProperty(this.caseTypes),
+					version: { type: 'integer', title: t('dossiq', 'Version'), minimum: 1, default: 1, order: 3 },
+					active: { type: 'boolean', title: t('dossiq', 'Active'), default: false, order: 4 },
+					validFrom: { type: 'string', format: 'date', title: t('dossiq', 'Valid from'), order: 5 },
 					items: {
 						type: 'array',
 						title: t('dossiq', 'Checklist items'),
 						'x-widget': 'sub-objects',
-						order: 5,
+						order: 6,
 						items: checklistItemSchema(),
 					},
 				},
@@ -340,6 +370,7 @@ export default {
 
 	mounted() {
 		this.loadChecklists()
+		this.loadCaseTypes()
 	},
 
 	methods: {
@@ -359,6 +390,24 @@ export default {
 				showError(t('dossiq', 'Failed to load checklists'))
 			} finally {
 				this.loading = false
+			}
+		},
+
+		/**
+		 * Load the case types a checklist can belong to, for the editor's
+		 * required Case type field (Ruben's decision on dossiq#6025: a
+		 * checklist must have a case type).
+		 *
+		 * @return {Promise<void>}
+		 *
+		 * @spec openspec/specs/inspection-checklists/spec.md#inspection-checklist-admin-ui
+		 */
+		async loadCaseTypes() {
+			try {
+				const results = await useObjectStore().fetchCollection('caseType', { _limit: 200 })
+				this.caseTypes = Array.isArray(results) ? results : []
+			} catch {
+				this.caseTypes = []
 			}
 		},
 

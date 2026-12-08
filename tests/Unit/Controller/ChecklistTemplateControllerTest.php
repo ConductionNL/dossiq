@@ -139,7 +139,7 @@ class ChecklistTemplateControllerTest extends TestCase {
 	 * @spec openspec/specs/inspection-checklists/spec.md
 	 */
 	public function testCreateAnswersFourHundredWhenOpenRegisterRefusesThePayload(): void {
-		$this->request->method('getParams')->willReturn(['name' => '']);
+		$this->request->method('getParams')->willReturn(['name' => '', 'caseTypeRef' => 'vth']);
 		$this->templates
 			->method('create')
 			->willThrowException(
@@ -196,7 +196,7 @@ class ChecklistTemplateControllerTest extends TestCase {
 	 * @spec openspec/specs/inspection-checklists/spec.md
 	 */
 	public function testCreateStillAnswersFiveHundredForAGenuineServerFault(): void {
-		$this->request->method('getParams')->willReturn(['name' => 'VTH']);
+		$this->request->method('getParams')->willReturn(['name' => 'VTH', 'caseTypeRef' => 'ct-1']);
 		$this->templates
 			->method('create')
 			->willThrowException(new \TypeError('Argument #2 must be of type array, null given'));
