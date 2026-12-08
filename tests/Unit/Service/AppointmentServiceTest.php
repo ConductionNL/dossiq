@@ -205,6 +205,28 @@ class AppointmentServiceTest extends TestCase {
 	}//end testABookingIsStoredScheduled()
 
 	/**
+	 * The booking is made but its record cannot be stored: the backend
+	 * booking is cancelled again and the store failure reaches the caller (#601 f).
+	 *
+	 * @return void
+	 */
+	public function testAStoreFailureCancelsTheBackendBooking(): void {
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->method('saveObject')->willThrowException(new RuntimeException('store down'));
+		$service = $this->service($objects, 'jcc', '{"externalId":"ext-7"}');
+
+		try {
+			$service->bookAppointment('case-1', ['dateTime' => '2026-12-08T09:00']);
+			$this->fail('The store failure must reach the caller');
+		} catch (RuntimeException $e) {
+			$this->assertSame('store down', $e->getMessage());
+		}
+
+		$this->assertSame('post', $this->http[0][0]);
+		$this->assertSame(['delete', 'https://afspraak.example/appointments/ext-7'], array_slice($this->http[1], 0, 2));
+	}//end testAStoreFailureCancelsTheBackendBooking()
+
+	/**
 	 * A failing backend still stores the appointment, without an external id, and logs the error.
 	 *
 	 * @return void

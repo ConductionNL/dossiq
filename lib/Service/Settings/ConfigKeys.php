@@ -463,6 +463,7 @@ class ConfigKeys {
 		'notification_text_dso_deadline_warning',
 		'notification_text_dso_deadline_critical',
 		'notification_text_dso_deadline_overdue',
+		'notification_text_dso_triage',
 		'notification_text_term_nearing',
 		'notification_text_term_exceeded',
 		'notification_text_applicant_responded',
