@@ -168,7 +168,14 @@ final class InspectionTemplateMapperGatesTest extends TestCase {
 		$this->assertSame(['id' => 't-2', 'name' => '', 'caseTypeRef' => '', 'version' => 3, 'active' => false, 'status' => 'draft'], array_diff_key($flat, ['items' => true]));
 		$this->assertSame(
 			[
-				['id' => 'a', 'label' => 'A', 'responseType' => 'getal', 'photoRequired' => 'nooit', 'question' => 'A', 'type' => 'getal'],
+				[
+					'id' => 'a',
+					'label' => 'A',
+					'responseType' => 'getal',
+					'photoRequired' => 'nooit',
+					'question' => 'A',
+					'type' => 'getal',
+				],
 				['id' => 'b', 'label' => 'B', 'photoRequired' => 'altijd', 'question' => 'B', 'type' => ''],
 			],
 			$flat['items']

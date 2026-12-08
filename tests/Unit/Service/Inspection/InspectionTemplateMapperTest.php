@@ -141,7 +141,7 @@ final class InspectionTemplateMapperTest extends TestCase {
 		$this->assertTrue($flat['active']);
 		$this->assertSame('Afwerking ok?', $flat['items'][0]['question']);
 		$this->assertSame('yes_no_na', $flat['items'][0]['type']);
-		$this->assertSame('if_no', $flat['items'][0]['photoRequired']);
+		$this->assertSame(expected: 'if_no', actual: $flat['items'][0]['photoRequired']);
 		$this->assertSame('item-1', $flat['items'][0]['id']);
 	}//end testTheEditorsFlatViewRoundTrips()
 
@@ -153,31 +153,47 @@ final class InspectionTemplateMapperTest extends TestCase {
 	 */
 	public function testASeededItemSurvivesTheEditorUnchanged(): void {
 		$items = [
-			['id' => 'maat', 'order' => 1, 'label' => 'Maatvoering gecontroleerd', 'responseType' => 'getal', 'required' => true, 'photoRequired' => 'altijd', 'helpText' => 'In mm', 'numericRange' => ['min' => 0.0, 'max' => 50.0], 'failureAction' => ['type' => 'herinspectie']],
-			['id' => 'soort', 'order' => 2, 'label' => 'Soort fundering', 'responseType' => 'meerkeuze', 'required' => false, 'photoRequired' => 'nooit', 'choices' => ['Staal', 'Beton']],
-			['id' => 'drukte', 'order' => 3, 'label' => 'Wapening', 'responseType' => 'meting', 'required' => false, 'photoRequired' => 'if_no', 'numericRange' => ['max' => 12.5]],
+			[
+				'id' => 'maat',
+				'order' => 1,
+				'label' => 'Maatvoering gecontroleerd',
+				'responseType' => 'getal',
+				'required' => true,
+				'photoRequired' => 'altijd',
+				'helpText' => 'In mm',
+				'numericRange' => ['min' => 0.0, 'max' => 50.0],
+				'failureAction' => ['type' => 'herinspectie'],
+			],
+			['id' => 'soort', 'label' => 'Soort fundering', 'responseType' => 'meerkeuze', 'photoRequired' => 'nooit', 'choices' => ['Staal', 'Beton']],
+			['id' => 'drukte', 'label' => 'Wapening', 'responseType' => 'meting', 'photoRequired' => 'if_no', 'numericRange' => ['max' => 12.5]],
 		];
-		$template = ['name' => 'Fundering', 'version' => 1, 'status' => 'active', 'active' => true, 'sections' => [['name' => 'Fundering', 'order' => 1, 'items' => $items]], '@self' => ['id' => 't-9']];
+		$template = [
+			'name' => 'Fundering',
+			'version' => 1,
+			'status' => 'active',
+			'sections' => [['name' => 'Fundering', 'items' => $items]],
+			'@self' => ['id' => 't-9'],
+		];
 
 		$flat = $this->mapper->toFlat(template: $template);
-		$this->assertSame('altijd', $flat['items'][0]['photoRequired']);
-		$this->assertSame(0.0, $flat['items'][0]['numericMin']);
-		$this->assertSame(50.0, $flat['items'][0]['numericMax']);
-		$this->assertSame('meerkeuze', $flat['items'][1]['type']);
-		$this->assertArrayNotHasKey('numericMin', $flat['items'][2]);
-		$this->assertSame(12.5, $flat['items'][2]['numericMax']);
+		$this->assertSame(expected: 'altijd', actual: $flat['items'][0]['photoRequired']);
+		$this->assertSame(expected: 0.0, actual: $flat['items'][0]['numericMin']);
+		$this->assertSame(expected: 50.0, actual: $flat['items'][0]['numericMax']);
+		$this->assertSame(expected: 'meerkeuze', actual: $flat['items'][1]['type']);
+		$this->assertArrayNotHasKey(key: 'numericMin', array: $flat['items'][2]);
+		$this->assertSame(expected: 12.5, actual: $flat['items'][2]['numericMax']);
 
 		$saved = $this->mapper->fromFlat(flat: $flat)['sections'][0]['items'];
 
-		$this->assertSame(['getal', 'meerkeuze', 'meting'], array_column($saved, 'responseType'));
-		$this->assertSame(['altijd', 'nooit', 'if_no'], array_column($saved, 'photoRequired'));
-		$this->assertSame(['maat', 'soort', 'drukte'], array_column($saved, 'id'));
-		$this->assertSame('In mm', $saved[0]['helpText']);
-		$this->assertSame(['min' => 0.0, 'max' => 50.0], $saved[0]['numericRange']);
-		$this->assertSame(['type' => 'herinspectie'], $saved[0]['failureAction']);
-		$this->assertSame(['Staal', 'Beton'], $saved[1]['choices']);
-		$this->assertArrayNotHasKey('numericRange', $saved[1]);
-		$this->assertSame(['max' => 12.5], $saved[2]['numericRange']);
+		$this->assertSame(expected: ['getal', 'meerkeuze', 'meting'], actual: array_column(array: $saved, column_key: 'responseType'));
+		$this->assertSame(expected: ['altijd', 'nooit', 'if_no'], actual: array_column(array: $saved, column_key: 'photoRequired'));
+		$this->assertSame(expected: ['maat', 'soort', 'drukte'], actual: array_column(array: $saved, column_key: 'id'));
+		$this->assertSame(expected: 'In mm', actual: $saved[0]['helpText']);
+		$this->assertSame(expected: ['min' => 0.0, 'max' => 50.0], actual: $saved[0]['numericRange']);
+		$this->assertSame(expected: ['type' => 'herinspectie'], actual: $saved[0]['failureAction']);
+		$this->assertSame(expected: ['Staal', 'Beton'], actual: $saved[1]['choices']);
+		$this->assertArrayNotHasKey(key: 'numericRange', array: $saved[1]);
+		$this->assertSame(expected: ['max' => 12.5], actual: $saved[2]['numericRange']);
 	}//end testASeededItemSurvivesTheEditorUnchanged()
 
 	/**
@@ -186,12 +202,11 @@ final class InspectionTemplateMapperTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheEditorsRangeFieldsBecomeTheRange(): void {
-		$saved = $this->mapper->fromFlat(
-			flat: ['name' => 'Meting', 'items' => [['question' => 'Hoogte', 'type' => 'meting', 'numericMin' => '1.5', 'numericMax' => '']]]
-		)['sections'][0]['items'][0];
+		$flat = ['name' => 'Meting', 'items' => [['question' => 'Hoogte', 'type' => 'meting', 'numericMin' => '1.5', 'numericMax' => '']]];
+		$saved = $this->mapper->fromFlat(flat: $flat)['sections'][0]['items'][0];
 
-		$this->assertSame('meting', $saved['responseType']);
-		$this->assertSame(['min' => 1.5], $saved['numericRange']);
+		$this->assertSame(expected: 'meting', actual: $saved['responseType']);
+		$this->assertSame(expected: ['min' => 1.5], actual: $saved['numericRange']);
 	}//end testTheEditorsRangeFieldsBecomeTheRange()
 
 	/**

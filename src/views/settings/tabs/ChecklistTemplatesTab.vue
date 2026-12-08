@@ -119,6 +119,83 @@ const COLLECTION_URL = '/apps/dossiq/api/checklists'
 const ANSWER_TYPES = ['yes_no_na', 'text', 'getal', 'meerkeuze', 'photo', 'meting']
 
 /**
+ * One checklist item in the editor: its question, the template's answer type
+ * with a label for each, the choices of a multiple-choice item, the range of
+ * a number or measurement item, help text, the photo requirement, whether it
+ * must be answered and its weight (dossiq#6024). `InspectionTemplateMapper`
+ * reads these back onto the template's items.
+ *
+ * @return {object} The JSON schema of one item.
+ * @spec openspec/specs/inspection-checklists/spec.md#inspection-checklist-admin-ui
+ */
+function checklistItemSchema() {
+	return {
+		type: 'object',
+		title: t('dossiq', 'Item'),
+		required: ['question'],
+		properties: {
+			question: { type: 'string', title: t('dossiq', 'Question or instruction'), order: 1 },
+			type: {
+				type: 'string',
+				title: t('dossiq', 'Answer type'),
+				enum: ANSWER_TYPES,
+				'x-enum-labels': {
+					yes_no_na: t('dossiq', 'Yes/No/N.a.'),
+					text: t('dossiq', 'Text'),
+					getal: t('dossiq', 'Number'),
+					meerkeuze: t('dossiq', 'Multiple choice'),
+					photo: t('dossiq', 'Photo'),
+					meting: t('dossiq', 'Measurement'),
+				},
+
+				default: 'yes_no_na',
+				order: 2,
+			},
+
+			choices: {
+				type: 'array',
+				items: { type: 'string' },
+				title: t('dossiq', 'Choices'),
+				'x-openregister-visible-when': { field: 'type', equals: 'meerkeuze' },
+				order: 3,
+			},
+
+			numericMin: {
+				type: 'number',
+				title: t('dossiq', 'Lowest value'),
+				'x-openregister-visible-when': { field: 'type', in: ['getal', 'meting'] },
+				order: 4,
+			},
+
+			numericMax: {
+				type: 'number',
+				title: t('dossiq', 'Highest value'),
+				'x-openregister-visible-when': { field: 'type', in: ['getal', 'meting'] },
+				order: 5,
+			},
+
+			helpText: { type: 'string', title: t('dossiq', 'Help text'), order: 6 },
+			photoRequired: {
+				type: 'string',
+				title: t('dossiq', 'Photo required'),
+				enum: ['nooit', 'if_no', 'altijd'],
+				'x-enum-labels': {
+					nooit: t('dossiq', 'Never'),
+					if_no: t('dossiq', 'If the answer is no'),
+					altijd: t('dossiq', 'Always'),
+				},
+
+				default: 'nooit',
+				order: 7,
+			},
+
+			required: { type: 'boolean', title: t('dossiq', 'Required'), default: false, order: 8 },
+			weight: { type: 'integer', title: t('dossiq', 'Weight'), minimum: 0, maximum: 100, default: 1, order: 9 },
+		},
+	}
+}
+
+/**
  * Coerce an API response into the checklist array the template iterates.
  *
  * This guard is load-bearing, not defensive padding. `v-for` over a STRING
@@ -235,70 +312,7 @@ export default {
 						title: t('dossiq', 'Checklist items'),
 						'x-widget': 'sub-objects',
 						order: 5,
-						items: {
-							type: 'object',
-							title: t('dossiq', 'Item'),
-							required: ['question'],
-							properties: {
-								question: { type: 'string', title: t('dossiq', 'Question or instruction'), order: 1 },
-								type: {
-									type: 'string',
-									title: t('dossiq', 'Answer type'),
-									enum: ANSWER_TYPES,
-									'x-enum-labels': {
-										yes_no_na: t('dossiq', 'Yes/No/N.a.'),
-										text: t('dossiq', 'Text'),
-										getal: t('dossiq', 'Number'),
-										meerkeuze: t('dossiq', 'Multiple choice'),
-										photo: t('dossiq', 'Photo'),
-										meting: t('dossiq', 'Measurement'),
-									},
-
-									default: 'yes_no_na',
-									order: 2,
-								},
-
-								choices: {
-									type: 'array',
-									items: { type: 'string' },
-									title: t('dossiq', 'Choices'),
-									'x-openregister-visible-when': { field: 'type', equals: 'meerkeuze' },
-									order: 3,
-								},
-
-								numericMin: {
-									type: 'number',
-									title: t('dossiq', 'Lowest value'),
-									'x-openregister-visible-when': { field: 'type', in: ['getal', 'meting'] },
-									order: 4,
-								},
-
-								numericMax: {
-									type: 'number',
-									title: t('dossiq', 'Highest value'),
-									'x-openregister-visible-when': { field: 'type', in: ['getal', 'meting'] },
-									order: 5,
-								},
-
-								helpText: { type: 'string', title: t('dossiq', 'Help text'), order: 6 },
-								photoRequired: {
-									type: 'string',
-									title: t('dossiq', 'Photo required'),
-									enum: ['nooit', 'if_no', 'altijd'],
-									'x-enum-labels': {
-										nooit: t('dossiq', 'Never'),
-										if_no: t('dossiq', 'If the answer is no'),
-										altijd: t('dossiq', 'Always'),
-									},
-
-									default: 'nooit',
-									order: 7,
-								},
-
-								required: { type: 'boolean', title: t('dossiq', 'Required'), default: false, order: 8 },
-								weight: { type: 'integer', title: t('dossiq', 'Weight'), minimum: 0, maximum: 100, default: 1, order: 9 },
-							},
-						},
+						items: checklistItemSchema(),
 					},
 				},
 			}
