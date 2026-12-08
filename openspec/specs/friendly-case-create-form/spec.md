@@ -121,6 +121,23 @@ Two columns SHALL be opt-in per action, so that no other form in the fleet is re
 - **THEN** the single-line fields SHALL occupy two distinct columns
 - **AND** the description textarea SHALL span the full width
 
+Case type SHALL have the first row to itself, and Title and Requester SHALL share the second row, Title on the left, as the board DqNieuweZaak draws them (dossiq#5331).
+
+A property definition a shipped case type declares as `object` or `json` SHALL NOT be asked on the New case form: it SHALL carry `hideOnCreate` and SHALL NOT be required there, so no handler is asked to type JSON (dossiq#5328). The social domain case types ask the special categories through the case's own `gdprClassification` and refuse a case without them (`requiresSpecialCategory`).
+
+#### Scenario: Case type stands alone on the first row
+
+- **GIVEN** a handler opens the New case dialog
+- **THEN** Case type SHALL be the only field on the first row
+- **AND** Title and Requester SHALL share the second row
+
+#### Scenario: No JSON editor for a social domain case type
+
+- **GIVEN** a handler opens the New case dialog
+- **WHEN** they choose the case type Wmo-melding
+- **THEN** the form SHALL show no JSON editor
+- **AND** it SHALL ask the special categories as the case's own choices
+
 ### Requirement: REQ-FCF-007 a field kept off the create form stays reachable on the case
 
 A property the New case action does not ask for SHALL remain editable on the case detail page unless it is platform plumbing.
@@ -187,6 +204,22 @@ When OpenRegister's Mail panel offers "+ New case from this mail", it SHALL open
 - **GIVEN** a page of any app other than Mail, or Mail's page without a signed-in user
 - **WHEN** the page renders
 - **THEN** dossiq MUST NOT load its Mail-page script
+
+### Requirement: REQ-FCF-012 a new case plans to end on its deadline
+
+A case created without a planned end date SHALL store as `plannedEndDate` the date part of the deadline the save stores: the case type's processing term counted from the start date, or an anchored, inherited or statutory term's end where one decides the deadline. A planned end date given at create SHALL be kept. A case without a deadline SHALL keep an empty planned end date. An update SHALL NOT fill an empty planned end date (dossiq#5327).
+
+#### Scenario: A Woo request plans on its term
+
+- **GIVEN** the case type Woo-verzoek with `processingDeadline: P28D`
+- **WHEN** a handler files a case on 8 December 2026 and leaves Planned end date empty
+- **THEN** the case SHALL store `plannedEndDate` 2027-01-05
+
+#### Scenario: A typed planned end is kept
+
+- **GIVEN** a handler types 20 December 2026 as Planned end date
+- **WHEN** they file the case
+- **THEN** the case SHALL store `plannedEndDate` 2026-12-20
 
 ### Requirement: A multi-step form shows or skips a step by a condition (REQ-CRS-30)
 

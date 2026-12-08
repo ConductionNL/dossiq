@@ -79,6 +79,15 @@ class CaseTypeListenerRegistrar {
 	public const TERM_DEADLINE_PRIORITY = -110;
 
 	/**
+	 * Where a new case's empty planned end date is filled from its deadline.
+	 *
+	 * BELOW the statutory term's deadline, so it plans on the deadline the
+	 * save will store, and ABOVE the applicant's term note, which reads the
+	 * planned end date as the day the handler plans to decide.
+	 */
+	public const PLANNED_END_PRIORITY = -115;
+
+	/**
 	 * Where the applicant's term note is put into a case save.
 	 *
 	 * BELOW the statutory term's deadline: the note reads the deadline that

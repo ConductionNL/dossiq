@@ -337,7 +337,8 @@
       "category": "Jeugd",
       "propertyType": "object",
       "caseType": "ec042744-0941-59d9-96bc-1abac7f36d71",
-      "isRequired": true
+      "isRequired": false,
+      "hideOnCreate": true
     },
     {
       "id": "4ca7aaad-6d13-57da-9168-d4c38b488091",
