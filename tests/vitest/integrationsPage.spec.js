@@ -41,7 +41,6 @@ const nl = readJson('l10n', 'source', 'nl.json').translations
 
 const page = manifest.pages.find((p) => p.id === 'Integrations')
 const menuEntry = manifest.menu.find((m) => m.id === 'IntegrationsMenu')
-const oldSchema = register.components.schemas.dossiqIntegration
 const connections = declaration.connections
 const byKey = Object.fromEntries(connections.map((c) => [c.key, c]))
 
@@ -312,13 +311,13 @@ describe('the connection declaration', () => {
 })
 
 describe('the old dossiqIntegration schema', () => {
-	it('stays in the register for one release, with a note naming the change', () => {
-		expect(oldSchema).toBeDefined()
-		expect(register.components.registers.dossiq.schemas).toContain(
+	it('is gone from the register, and a repair step removes it from an install (#2716)', () => {
+		expect(register.components.schemas.dossiqIntegration).toBeUndefined()
+		expect(register.components.registers.dossiq.schemas).not.toContain(
 			'dossiqIntegration',
 		)
-		expect(oldSchema._meta.change).toBe(
-			'openspec/changes/adopt-connection-registry',
+		expect(read('appinfo', 'info.xml')).toContain(
+			'<step>OCA\\Dossiq\\Repair\\RetireIntegrationSchema</step>',
 		)
 	})
 
@@ -334,16 +333,6 @@ describe('the old dossiqIntegration schema', () => {
 				`${file} still seeds dossiqIntegration rows`,
 			).toEqual([])
 		}
-	})
-
-	// Kept while the schema is: a revert brings the old page back onto it.
-	it('still restricts every action to admins', () => {
-		expect(oldSchema.authorization).toEqual({
-			read: ['admin'],
-			create: ['admin'],
-			update: ['admin'],
-			delete: ['admin'],
-		})
 	})
 })
 

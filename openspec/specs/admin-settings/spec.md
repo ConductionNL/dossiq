@@ -686,6 +686,10 @@ from OpenRegister. The `dossiqIntegration` schema SHALL therefore declare an
 `update` and `delete` in the same block, because OpenRegister treats an absent
 block as open and fails an unnamed action closed once the block exists.
 
+Since REQ-ADMIN-025 the rows come from integriq's `app_connection` schema, and
+REQ-ADMIN-028 removes the `dossiqIntegration` schema. Where this requirement
+names `dossiqIntegration`, read the connection rows the page lists.
+
 **Feature tier**: MVP
 
 #### Scenario: The page lists the ten connections
@@ -1083,21 +1087,33 @@ of the request that sent it, whether integriq is absent or its listener fails.
 - **THEN** the endpoint list SHALL answer as it would without the report
 - **AND** the failure SHALL be logged as a warning naming the connection
 
-### Requirement: The old integration schema stays one release and is no longer fed (REQ-ADMIN-028)
+### Requirement: The old integration schema is removed (REQ-ADMIN-028)
 
-Dossiq SHALL stop seeding `dossiqIntegration` rows and SHALL keep the schema in
-its register for one release, with a note naming this change. Its removal SHALL
-be a tracked follow-up (hydra REQ-CONN-008, contract D10 step 4).
+Dossiq SHALL NOT seed `dossiqIntegration` rows. The schema stayed in the
+register for one release after adopt-connection-registry (hydra REQ-CONN-008,
+contract D10 step 4); that release has shipped, so the register SHALL NOT
+declare it any more (#2716). A post-migration repair step SHALL remove the
+schema with its leftover rows from an existing install, take its id out of
+every register that lists it, and delete the `dossiq_integration_schema`
+setting. A failure SHALL be reported and SHALL NOT fail the upgrade.
 
 **Feature tier**: MVP
 
-#### Scenario: A fresh install seeds no dossiqIntegration rows
-@e2e exclude Asserted on the shipped files: tests/vitest/integrationsPage.spec.js checks that no register.d fragment seeds the schema and that the schema carries the note.
+#### Scenario: A fresh install has no dossiqIntegration schema
+@e2e exclude Asserted on the shipped files: tests/vitest/integrationsPage.spec.js checks that the register declares no such schema and that no register.d fragment seeds it.
 
 - **GIVEN** a fresh install of this version
 - **WHEN** the register import runs
-- **THEN** the `dossiqIntegration` schema SHALL exist
-- **AND** it SHALL hold no rows
+- **THEN** the `dossiq` register SHALL hold no `dossiqIntegration` schema
+
+#### Scenario: An upgrade removes the leftover schema
+@e2e exclude Repair-step behaviour, covered by tests/Unit/Repair/RetireIntegrationSchemaTest.php.
+
+- **GIVEN** an install upgraded from a version that still had the `dossiqIntegration` schema with rows
+- **WHEN** the post-migration repair steps run
+- **THEN** the schema and its rows SHALL be deleted
+- **AND** no register SHALL list its id
+- **AND** the `dossiq_integration_schema` setting SHALL be gone
 
 ### Requirement: The admin settings carry the queue urgency section
 

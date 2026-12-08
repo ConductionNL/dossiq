@@ -25,8 +25,8 @@
  * that matters, the one without a session, is already enforced.
  *
  * WHY THIS IS A TEST AND NOT A COMMENT. OpenRegister enforces a schema's
- * `authorization` block, and this register already uses it: `dossiqIntegration`
- * is read by administrators only. The catalogue's openness is therefore a
+ * `authorization` block, and this register already uses it: `supplierUser`
+ * is read by administrators and beheerders only. The catalogue's openness is therefore a
  * decision and not an omission, and the second test below is the control that
  * says so. Anyone who scopes the read later has to come here, read the reason,
  * and change the decision on purpose.
@@ -47,6 +47,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
+use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -60,13 +61,17 @@ class AttributeCatalogueReadPostureTest extends TestCase {
 	 * @return array<string, mixed> The register.
 	 */
 	private function register(): array {
-		$path = dirname(__DIR__, 3) . '/lib/Settings/dossiq_register.json';
+		$root = dirname(__DIR__, 3);
+		$path = $root . '/lib/Settings/dossiq_register.json';
 		$this->assertFileExists($path);
 
 		$decoded = json_decode((string)file_get_contents($path), true);
 		$this->assertIsArray($decoded, 'the shipped register must be valid JSON');
 
-		return $decoded;
+		// Merged with register.d, as SettingsService ships it.
+		[$merged] = (new RegisterFragmentMerger())->merge(base: $decoded, fragmentDir: $root . '/lib/Settings/register.d');
+
+		return $merged;
 	}//end register()
 
 	/**
@@ -109,12 +114,12 @@ class AttributeCatalogueReadPostureTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheRegisterDoesScopeAnAdministrativeSchema(): void {
-		$authorization = ($this->schema('dossiqIntegration')['authorization'] ?? []);
+		$authorization = ($this->schema('supplierUser')['authorization'] ?? []);
 
 		$this->assertSame(
-			['admin'],
+			['admin', 'beheerders'],
 			($authorization['read'] ?? []),
-			'the integration register is administrators only, which is what makes the '
+			'supplier accounts are read by administration only, which is what makes the '
 			. 'catalogue\'s open read a decision rather than an omission'
 		);
 	}//end testTheRegisterDoesScopeAnAdministrativeSchema()
