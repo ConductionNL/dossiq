@@ -45,7 +45,6 @@ use OCP\Http\Client\IClientService;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use Throwable;
 
 /**
  * Service for managing appointments linked to cases.
@@ -122,14 +121,18 @@ class AppointmentService implements AppointmentServiceInterface {
 
 		$appointmentData = $this->appointmentRecord(caseId: $caseId, data: $data, backendResult: $backendResult);
 
+		// A store that throws releases the backend booking, and the throw goes on to the caller.
+		$stored = false;
 		try {
 			$result = $objectService->saveObject(
 				object: $appointmentData,
 				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: (int)$register, schema: (int)$schema))
 			);
-		} catch (Throwable $e) {
-			$this->releaseBooking(externalId: (string)($backendResult['externalId'] ?? ''), caseId: $caseId);
-			throw $e;
+			$stored = true;
+		} finally {
+			if ($stored === false) {
+				$this->releaseBooking(externalId: (string)($backendResult['externalId'] ?? ''), caseId: $caseId);
+			}
 		}
 
 		$this->logBooked(caseId: $caseId, result: $result);
@@ -153,13 +156,8 @@ class AppointmentService implements AppointmentServiceInterface {
 			return;
 		}
 
-		try {
-			$released = $this->getBackend()->cancelAppointment($externalId);
-		} catch (Throwable $e) {
-			$released = false;
-		}
-
-		if ($released === false) {
+		// The backends answer false on a failed cancel; they do not throw.
+		if ($this->getBackend()->cancelAppointment($externalId) === false) {
 			$this->logger->error(
 				'Dossiq: an appointment was booked but not stored, and the backend booking could not be cancelled',
 				['caseId' => $caseId, 'externalId' => $externalId]

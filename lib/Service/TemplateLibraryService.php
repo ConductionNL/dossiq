@@ -29,15 +29,14 @@ namespace OCA\Dossiq\Service;
 
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\TemplateLibraryServiceInterface;
+use OCA\Dossiq\Service\CaseDefinition\WritesPackageRows;
 use OCA\Dossiq\Service\TemplateLibrary\TemplateActivation;
 use OCA\Dossiq\Service\TemplateLibrary\TemplateMetadata;
 use OCA\Dossiq\Service\TemplateLibrary\TemplateRows;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use Throwable;
 use OCA\Dossiq\Service\Transitions\TransitionLabel;
 use Override;
 
@@ -47,6 +46,8 @@ use Override;
  * @spec openspec/specs/template-library/spec.md
  */
 class TemplateLibraryService implements TemplateLibraryServiceInterface {
+	use WritesPackageRows;
+
 
 	/**
 	 * Path to the templates directory.
@@ -233,7 +234,9 @@ class TemplateLibraryService implements TemplateLibraryServiceInterface {
 			throw new RuntimeException('Dossiq register not configured');
 		}
 
+		// A save that throws takes back what this activation saved; the throw goes on to the caller.
 		$this->saved = [];
+		$activated = false;
 		try {
 			$caseTypeId = $this->createCaseType(template: $template, store: [$objectService, $register]);
 
@@ -241,9 +244,13 @@ class TemplateLibraryService implements TemplateLibraryServiceInterface {
 				activation: new TemplateActivation(objectService: $objectService, register: $register, caseTypeId: $caseTypeId),
 				template: $template,
 			);
-		} catch (Throwable $e) {
-			$this->rollBackActivation(objectService: $objectService, register: $register, templateId: $templateId);
-			throw $e;
+			$activated = true;
+		} finally {
+			if ($activated === false) {
+				$this->rollBack(objectService: $objectService, register: $register, ids: array_reverse($this->saved));
+			}
+
+			$this->saved = [];
 		}
 
 		$result = array_merge(['templateId' => $templateId, 'caseType' => $caseTypeId], $created);
@@ -255,38 +262,6 @@ class TemplateLibraryService implements TemplateLibraryServiceInterface {
 
 		return $result;
 	}//end activateTemplate()
-
-	/**
-	 * Delete what a failed activation already saved, newest first (#601 d).
-	 *
-	 * A half-activated template leaves a case type without its statuses or
-	 * roles, which a handler can pick and cannot work with. A failed delete
-	 * is logged; the activation's own failure is what the caller sees.
-	 *
-	 * @param object $objectService OpenRegister's ObjectService.
-	 * @param string $register      The register.
-	 * @param string $templateId    The template, for the log.
-	 *
-	 * @return void
-	 */
-	private function rollBackActivation(object $objectService, string $register, string $templateId): void {
-		foreach (array_reverse($this->saved) as $uuid) {
-			if ($uuid === '') {
-				continue;
-			}
-
-			try {
-				$objectService->deleteObject(new ObjectDeletion(uuid: $uuid, target: new ObjectFindTarget(register: $register)));
-			} catch (Throwable $e) {
-				$this->logger->error(
-					'Template activation {template} failed and object {id} could not be rolled back: {error}',
-					['app' => AppIdentity::APP_ID, 'template' => $templateId, 'id' => $uuid, 'error' => $e->getMessage()]
-				);
-			}
-		}
-
-		$this->saved = [];
-	}//end rollBackActivation()
 
 	/**
 	 * Create the template's case type and answer its id.

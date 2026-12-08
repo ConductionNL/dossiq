@@ -122,7 +122,7 @@ class DsoIntakeCasePayload {
 	/**
 	 * The activities of a record that no mapping row answered to, by name.
 	 *
-	 * integriq marks each entry of `mappedActivities` with `mapped`; a record
+	 * Integriq marks each entry of `mappedActivities` with `mapped`; a record
 	 * whose case types resolve to nothing counts all its activities as unmapped.
 	 *
 	 * @param array<string, mixed> $permitApplication The record
@@ -132,45 +132,11 @@ class DsoIntakeCasePayload {
 	 * @spec openspec/specs/vth-dso-integration/spec.md
 	 */
 	public function unmappedActivities(array $permitApplication): array {
-		$entries = $this->listAt(record: $permitApplication, key: 'mappedActivities');
-		$everything = ($this->caseTypeFor(permitApplication: $permitApplication) === []);
-		if ($entries === []) {
-			$entries = $this->activitiesOf(permitApplication: $permitApplication);
-		}
-
-		$names = [];
-		foreach ($entries as $entry) {
-			if (is_array($entry) === false || ($everything === false && ($entry['mapped'] ?? true) !== false)) {
-				continue;
-			}
-
-			$names[] = $this->activityName(activity: $entry);
-		}
-
-		if ($names === [] && ($everything === true || ($permitApplication['activityUnmapped'] ?? false) === true)) {
-			return ['onbekende activiteit'];
-		}
-
-		return $names;
+		return (new DsoUnmappedActivities())->named(
+			record: $permitApplication,
+			nothingMaps: ($this->caseTypeFor(permitApplication: $permitApplication) === [])
+		);
 	}//end unmappedActivities()
-
-	/**
-	 * The name an activity is told by.
-	 *
-	 * @param array<string, mixed> $activity The activity entry
-	 *
-	 * @return string
-	 */
-	private function activityName(array $activity): string {
-		foreach (['activityName', 'naam', 'activityId', 'code', 'imowId'] as $key) {
-			$value = trim((string)($activity[$key] ?? ''));
-			if ($value !== '') {
-				return $value;
-			}
-		}
-
-		return 'onbekende activiteit';
-	}//end activityName()
 
 	/**
 	 * The title prefix: a triage case says it waits for a case type.

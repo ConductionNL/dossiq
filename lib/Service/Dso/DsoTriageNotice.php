@@ -81,6 +81,8 @@ class DsoTriageNotice {
 	 * @param array<int, string> $activities The unmapped activities, by name
 	 *
 	 * @return int How many people were told
+	 *
+	 * @spec openspec/specs/vth-dso-integration/spec.md
 	 */
 	public function tell(string $caseId, string $verzoekId, array $activities): int {
 		$this->logger->warning(
@@ -125,7 +127,12 @@ class DsoTriageNotice {
 			return [$configured];
 		}
 
-		$group = $this->groups->get($configured === '' ? 'admin' : $configured);
+		$groupId = $configured;
+		if ($groupId === '') {
+			$groupId = 'admin';
+		}
+
+		$group = $this->groups->get($groupId);
 		if ($group === null) {
 			$this->logger->warning(
 				'Dossiq: the DSO triage recipient {recipient} is neither a user nor a group, so nobody was told',
