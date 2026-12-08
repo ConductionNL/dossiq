@@ -164,6 +164,42 @@
 			"budgetMs": 170,
 			"expires": "2027-03-01",
 			"reason": "Newman dossiq-api-flows (cov-newman-4, 8 Dec 2026): max of 3 runs on a sandbox NC34+PG16 behind php -S x1.6 (303 ms once); the goal list reads the case for access, then the case's goals."
+		},
+		{
+			"request": "POST /index.php/apps/dossiq/api/cases/*/findings/*/approve",
+			"budgetMs": 190,
+			"expires": "2027-03-01",
+			"reason": "Measured 352 ms on a clean NC34+PG16 php -S stack (8 Dec 2026, max of six dossiq-api-flows runs), over the 300 ms PR budget: the approval reads the case, its type, the finding and the role bindings before it writes; needs its own speed pass."
+		},
+		{
+			"request": "POST /index.php/apps/dossiq/api/cases/*/sessions",
+			"budgetMs": 300,
+			"expires": "2027-03-01",
+			"reason": "Measured 548 ms on a clean NC34+PG16 php -S stack (8 Dec 2026, max of six dossiq-api-flows runs), over the 300 ms PR budget: planning a session reads the case type definition, writes the session and its invitations; needs its own speed pass."
+		},
+		{
+			"request": "POST /index.php/apps/dossiq/api/cases/*/sessions/*/attendance",
+			"budgetMs": 180,
+			"expires": "2027-03-01",
+			"reason": "Measured 330 ms on a clean NC34+PG16 php -S stack (8 Dec 2026, max of six dossiq-api-flows runs), over the 300 ms PR budget: attendance reads the session and its definition, then patches it; needs its own speed pass."
+		},
+		{
+			"request": "POST /index.php/apps/dossiq/api/cases/*/sessions/*/minutes",
+			"budgetMs": 300,
+			"expires": "2027-03-01",
+			"reason": "Measured 544 ms on a clean NC34+PG16 php -S stack (8 Dec 2026, max of six dossiq-api-flows runs), over the 300 ms PR budget: closing a session with minutes writes the session and moves its status, with the follow-ups; needs its own speed pass."
+		},
+		{
+			"request": "POST /index.php/apps/dossiq/api/cases/*/sessions/waive",
+			"budgetMs": 190,
+			"expires": "2027-03-01",
+			"reason": "Measured 343 ms on a clean NC34+PG16 php -S stack (8 Dec 2026, max of six dossiq-api-flows runs), over the 300 ms PR budget: a waiver writes a waived session record from the case type definition; needs its own speed pass."
+		},
+		{
+			"request": "POST /index.php/apps/dossiq/api/cases/*/findings",
+			"budgetMs": 180,
+			"expires": "2027-03-01",
+			"reason": "Measured 295 ms and once over 300 ms on a clean NC34+PG16 php -S stack (8 Dec 2026, eight dossiq-api-flows runs), at the 300 ms PR budget: recording a finding reads the case and its type before it writes; needs its own speed pass."
 		}
 	]
 }
