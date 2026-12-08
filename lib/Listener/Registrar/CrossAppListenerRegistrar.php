@@ -137,6 +137,13 @@ class CrossAppListenerRegistrar {
 			'OCA\Filinq\Event\VendorRenderSettledEvent',
 			'OCA\Dossiq\Listener\VendorRenderSettledListener'
 		);
+		// A directory run or a SCIM deactivate removes an account: integriq
+		// asks how much open work it still holds, and dossiq answers with the
+		// leaver handover's count (#3226). By name, as the events above.
+		$context->registerEventListener(
+			'OCA\Integriq\Event\OpenWorkQueryEvent',
+			'OCA\Dossiq\Listener\OpenWorkQueryListener'
+		);
 	}//end registerOwnedStepListeners()
 
 	/**

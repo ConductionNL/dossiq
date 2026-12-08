@@ -193,6 +193,14 @@ started by an administrator naming the person.
 - **WHEN** a case that moved is opened
 - **THEN** it SHALL record that it moved, from whom, and by whose act
 
+#### Scenario: a directory leaver's open work is reported by number
+
+- **GIVEN** integriq removes an account through a directory run or a SCIM deactivate, and asks every app how much open work it still holds
+- **WHEN** dossiq can count what the leaver handover would move for that account
+- **THEN** dossiq SHALL answer with that count (the cases it handles, the cases it coordinates and its open tasks; zero when it holds nothing)
+- **AND** when it cannot count, dossiq SHALL NOT answer, so integriq reports dossiq as unknown rather than zero
+- **AND** answering SHALL reassign nothing: the administrator runs the handover
+
 ### Requirement: The case schema's role vocabulary survives a rewrite of the schema
 
 When the case schema is updated by anything (a register import, an upgrade, an admin), the system SHALL write the instance's role types back into its `linkRoles` when they are missing, so a person linked in a role type is shown under the role type's name.
