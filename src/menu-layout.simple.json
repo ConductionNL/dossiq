@@ -2839,7 +2839,8 @@
 						"content": {
 							"ariaLabel": "Case details",
 							"maxVisibleTabs": 7,
-							"moreLabel": "More",
+							"moreLabel": "More tabs",
+							"overflowMenu": "separate",
 							"badgeSource": "readState",
 							"tabs": [
 								{

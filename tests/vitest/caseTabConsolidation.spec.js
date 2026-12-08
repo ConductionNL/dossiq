@@ -206,10 +206,11 @@ describe('the case page tab strip', () => {
 		expect(tabs().map((tab) => [tab.widgetId, tab.label])).toEqual(EXPECTED_TABS)
 	})
 
-	it('shows five tabs and puts the rest under More (REQ-CDV-16)', () => {
+	it('shows five tabs and puts the rest under More tabs, apart from the Actions menu (REQ-CDV-16, dossiq#5373)', () => {
 		const content = widget('case-panels').content
 		expect(content.maxVisibleTabs).toBe(5)
-		expect(content.moreLabel).toBe('More')
+		expect(content.moreLabel).toBe('More tabs')
+		expect(content.overflowMenu).toBe('separate')
 	})
 
 	it('labels every tab in sentence case, with no em-dash', () => {

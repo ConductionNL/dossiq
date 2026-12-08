@@ -6195,6 +6195,7 @@ OC.L10N.register(
         "More": "Meer",
         "More in My work": "Meer in Mijn werk",
         "More options": "Meer opties",
+        "More tabs": "Meer tabbladen",
         "Most the penalty can come to": "Hoogste bedrag van de dwangsom",
         "Motion": "Motie",
         "Motivatie": "Motivatie",
