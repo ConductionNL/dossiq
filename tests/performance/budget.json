@@ -338,6 +338,12 @@
 			"budgetMs": 340,
 			"expires": "2027-03-01",
 			"reason": "Measured up to 622 ms (cov-newman-4 run 4, 8 Dec 2026, max of three dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6): settling reads the transfer and the case, checks the team and writes both; needs its own speed pass."
+		},
+		{
+			"request": "POST /index.php/apps/dossiq/api/case/*/merge",
+			"budgetMs": 830,
+			"expires": "2027-03-01",
+			"reason": "Measured up to 1552 ms (cov-newman-4 run 4, 8 Dec 2026, max of three dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6): the merge checks handle rights on both cases and OpenRegister snapshots the merged case before it writes both; needs its own speed pass."
 		}
 	]
 }

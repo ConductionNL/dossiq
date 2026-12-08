@@ -161,7 +161,12 @@ API, then on those real cases:
   (rejected, reason stored, then accept is 409 `handover_already_settled`); hand it
   over again and accept it (accepted by the admin, then refuse is 409); the stored
   transfers read back, and neither is outstanding for the team. Non-admin calls
-  are 403 (`case-access-denied`, `not-in-the-team`), anonymous 401.
+  are 403 (`case-access-denied`, `not-in-the-team`), anonymous 401;
+- merge: two fresh cases; merging a case into itself is 400 `same-case`, into a
+  made-up case 403; merge the duplicate into the other (the operation names both
+  cases, the reason and a pre-merge snapshot; the merged case's `mergedInto` is the
+  survivor), merging it again is 409 `already-merged`, merging into the merged-away
+  case is 409 `survivor-already-merged`. Non-admin 403, anonymous 401.
 
 Every write is also refused for the non-admin `newman-reach-user` (403, or 404
 "case-not-readable") and for an anonymous caller (401). The goal, the finding, the hearings, the checklist template, the organisation role, the scoring formula,
