@@ -108,6 +108,10 @@ const SILENT = [
 	// `visible: false` and are written by the register's own expressions, so
 	// there is no input to control.
 	'portalTurn',
+	// The case list's milestone line ("2/5 Besluit"), written by
+	// CaseMilestoneProgressListener on every milestone save or delete: a display
+	// value, never a filter (dossiq#5322).
+	'milestoneProgress',
 	// The channel as it arrived when it was not a slug: a ZGW URL kept so a ZGW
 	// client reads back what it wrote (decision 171), never a filter.
 	'communicationChannelSource',
