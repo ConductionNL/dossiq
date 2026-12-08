@@ -9025,6 +9025,30 @@
 						"showTitle": true,
 						"clear": true,
 						"sizeToContent": true
+					},
+					{
+						"id": "23",
+						"widgetId": "milestone-figures",
+						"gridX": 6,
+						"gridY": 29,
+						"gridWidth": 6,
+						"gridHeight": 2,
+						"showTitle": true,
+						"headerLink": {
+							"label": "Milestone analysis",
+							"route": "ProcessMiningDashboard",
+							"placement": "title"
+						}
+					},
+					{
+						"id": "24",
+						"widgetId": "milestone-progress",
+						"gridX": 6,
+						"gridY": 31,
+						"gridWidth": 6,
+						"gridHeight": 4,
+						"showTitle": false,
+						"sizeToContent": true
 					}
 				]
 			},
