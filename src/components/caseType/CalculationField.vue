@@ -73,10 +73,9 @@
 </template>
 
 <script>
-import axios from '@nextcloud/axios'
 import { translate as t } from '@nextcloud/l10n'
-import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcSelect, NcTextArea } from '@nextcloud/vue'
+import { fetchCalculationOperators, tryCalculation } from '../../services/calculationApi.js'
 
 /**
  * A skeleton node for an operator: a single operand as a placeholder, more
@@ -198,16 +197,9 @@ export default {
 		 * @spec openspec/specs/property-definition-management/spec.md
 		 */
 		async loadCatalogue() {
-			try {
-				const { data } = await axios.get(generateUrl('/apps/openregister/api/schemas/calculation-operators'))
-				if (!data || !Array.isArray(data.operators)) {
-					throw new Error('no operators')
-				}
-				this.catalogue = data
-				this.catalogueState = 'ready'
-			} catch {
-				this.catalogueState = 'failed'
-			}
+			const catalogue = await fetchCalculationOperators()
+			this.catalogue = catalogue
+			this.catalogueState = catalogue === null ? 'failed' : 'ready'
 		},
 
 		/**
@@ -286,19 +278,8 @@ export default {
 			this.trying = true
 			const calculation = { expression: this.expression }
 			if (this.type) calculation.type = this.type
-			try {
-				const { data } = await axios.post(
-					generateUrl('/apps/openregister/api/schemas/calculation-evaluate'),
-					{ calculation, object },
-				)
-				this.trial = data
-			} catch (e) {
-				this.trial = e?.response?.data && typeof e.response.data === 'object'
-					? { ok: false, ...e.response.data }
-					: { ok: false, error: {} }
-			} finally {
-				this.trying = false
-			}
+			this.trial = await tryCalculation(calculation, object)
+			this.trying = false
 		},
 
 		/**
