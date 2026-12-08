@@ -24,7 +24,7 @@
 		data-testid="remedy-lodge-dialog"
 		@closing="$emit('close')">
 		<div v-if="lodged === null" class="remedy-lodge">
-			<NcDateTimePicker
+			<LabelledDatePicker
 				v-model="receivedDate"
 				data-testid="remedy-lodge-received"
 				type="date"
@@ -117,9 +117,9 @@ import { emit } from '@nextcloud/event-bus'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import NcButton from '@nextcloud/vue/components/NcButton'
-import NcDateTimePicker from '@nextcloud/vue/components/NcDateTimePicker'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
 import NcTextArea from '@nextcloud/vue/components/NcTextArea'
+import LabelledDatePicker from '../components/dialog/LabelledDatePicker.vue'
 import { caseDialogTokenAware } from '../mixins/caseDialog.js'
 
 const PAGE_REFRESH = 'cn:page:refresh'
@@ -172,8 +172,8 @@ export default {
 	name: 'RemedyLodgeDialog',
 
 	components: {
+		LabelledDatePicker,
 		NcButton,
-		NcDateTimePicker,
 		CnDialog,
 		NcSelect,
 		NcTextArea,
