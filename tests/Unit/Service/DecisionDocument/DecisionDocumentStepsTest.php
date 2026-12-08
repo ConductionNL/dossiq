@@ -20,8 +20,11 @@ use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSteps;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDefinition;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentLifecycle;
+use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSendRun;
 use OCA\Dossiq\Service\DecisionDocument\MandaatVerifier;
+use OCA\Dossiq\Service\DecisionMoves;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 
 /**
  * @covers \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSteps
@@ -29,6 +32,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDefinition
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentStatuses
  * @uses \OCA\Dossiq\Exception\RefusedException
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSendRun
  */
 class DecisionDocumentStepsTest extends TestCase {
 
@@ -56,7 +60,7 @@ class DecisionDocumentStepsTest extends TestCase {
 				]
 			);
 
-		$approved = (new DecisionDocumentSteps(kinds: $kinds, lifecycle: $lifecycle))->approve(decision: $stored, approvedBy: 'alice');
+		$approved = (new DecisionDocumentSteps(kinds: $kinds, lifecycle: $lifecycle, moves: $this->createMock(originalClassName: DecisionMoves::class)))->approve(decision: $stored, approvedBy: 'alice');
 
 		$this->assertSame(expected: 'approved-mandate', actual: $approved['currentStatus']);
 		$this->assertSame(
@@ -85,28 +89,53 @@ class DecisionDocumentStepsTest extends TestCase {
 		);
 
 		$this->expectException(exception: RefusedException::class);
-		(new DecisionDocumentSteps(kinds: $kinds, lifecycle: $lifecycle))->approve(decision: ['caseId' => 'case-1'], approvedBy: 'mallory');
+		(new DecisionDocumentSteps(kinds: $kinds, lifecycle: $lifecycle, moves: $this->createMock(originalClassName: DecisionMoves::class)))->approve(decision: ['caseId' => 'case-1'], approvedBy: 'mallory');
 	}//end testARefusalOfTheCoreStandsAndNothingIsAnswered()
 
 	/**
-	 * Sending asks the core for the move to `sent` and answers the status it names.
+	 * A send the declared lifecycle allows asks the core, keeps the status it names, and logs that status.
 	 *
 	 * @return void
 	 */
-	public function testTheSentStatusIsAskedOfTheCore(): void {
-		$stored = ['id' => 'dec-1', 'caseId' => 'case-1', 'currentStatus' => 'signed'];
+	public function testASendIsAskedOfTheCoreAndLoggedUnderItsStatus(): void {
+		$run = new DecisionDocumentSendRun(decisionId: 'dec-1', actor: 'anna');
+		$run->decision = ['id' => 'dec-1', 'caseId' => 'case-1', 'currentStatus' => 'signed'];
+		$run->current = 'signed';
 		$definition = new DecisionDocumentDefinition(kind: 'beschikking', block: MandaatVerifier::DEFAULTS);
 
 		$kinds = $this->createMock(originalClassName: MandaatVerifier::class);
-		$kinds->expects($this->once())->method('definitionFor')->with(decision: $stored)->willReturn($definition);
+		$kinds->expects($this->once())->method('definitionFor')->with(decision: $run->decision)->willReturn($definition);
 		$lifecycle = $this->createMock(originalClassName: DecisionDocumentLifecycle::class);
 		$lifecycle->expects($this->once())->method('transition')
-			->with($definition, $stored, 'sent', 'anna')
+			->with($definition, $run->decision, 'sent', 'anna')
 			->willReturn(['currentStatus' => 'sent', 'sentAt' => '2026-12-08T09:00:00+00:00']);
+		$moves = $this->createMock(originalClassName: DecisionMoves::class);
+		$moves->expects($this->once())->method('allowsMove')->with(decisionId: 'dec-1', nextStatus: 'sent')->willReturn(true);
+		$moves->expects($this->once())->method('logTransition')
+			->with('dec-1', 'signed', 'sent', ['actor' => 'anna', 'actorType' => 'employee', 'trigger' => 'manual']);
 
-		$this->assertSame(
-			expected: 'sent',
-			actual: (new DecisionDocumentSteps(kinds: $kinds, lifecycle: $lifecycle))->sentStatus(decision: $stored, actor: 'anna')
-		);
-	}//end testTheSentStatusIsAskedOfTheCore()
+		$steps = new DecisionDocumentSteps(kinds: $kinds, lifecycle: $lifecycle, moves: $moves);
+		$steps->prepareSend(run: $run);
+		$this->assertSame(expected: 'sent', actual: $run->sentStatus);
+		$steps->logSent(run: $run);
+	}//end testASendIsAskedOfTheCoreAndLoggedUnderItsStatus()
+
+	/**
+	 * A send the declared lifecycle refuses is an invalid transition, and the core is not asked.
+	 *
+	 * @return void
+	 */
+	public function testASendTheDeclaredLifecycleRefusesNeverReachesTheCore(): void {
+		$run = new DecisionDocumentSendRun(decisionId: 'dec-1', actor: 'anna');
+		$kinds = $this->createMock(originalClassName: MandaatVerifier::class);
+		$kinds->expects($this->never())->method('definitionFor');
+		$lifecycle = $this->createMock(originalClassName: DecisionDocumentLifecycle::class);
+		$lifecycle->expects($this->never())->method('transition');
+		$moves = $this->createMock(originalClassName: DecisionMoves::class);
+		$moves->method('allowsMove')->willReturn(false);
+
+		$this->expectException(exception: RuntimeException::class);
+		$this->expectExceptionMessage(message: 'invalid_transition');
+		(new DecisionDocumentSteps(kinds: $kinds, lifecycle: $lifecycle, moves: $moves))->prepareSend(run: $run);
+	}//end testASendTheDeclaredLifecycleRefusesNeverReachesTheCore()
 }//end class

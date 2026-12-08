@@ -93,8 +93,9 @@ Lane order, waits and file coordination: hydra `openspec/changes/procedures-are-
        (filinq's signing request, then the core's `signed`), `verzend` and `archive` onto `transition()`;
        `received-confirmation` has no generic status and stays the beschikking's extra edge.
        8 Dec 2026 (helper-dossiq-1, on dossiq#9059): `verzend` asks the core too. `DecisionApproval` is now
-       `DecisionDocumentSteps` (approve and send); `DecisionDocumentSending` asks it for the sent status before
-       anything is dispatched, so a core refusal leaves nothing sent, and stores and logs the name it answers.
+       `DecisionDocumentSteps` (approve and send). Before anything is dispatched, `DecisionDocumentSending` has it
+       check the declared lifecycle and ask the core for the sent status, so a refusal leaves nothing sent; the
+       status stored and logged is the name the core answers.
        When the letter went out stays the transport's `dispatch.sentAt`. Left of path 1: `onderteken` (filinq's
        signing request; the core's `signed` needs the signature, which filinq's conclusion brings) and
        `archive` (the core allows `sent -> archived` only; the beschikking also archives from

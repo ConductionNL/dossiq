@@ -27,6 +27,9 @@ use OCA\Dossiq\Service\DecisionDocument\DecisionObjectionTerm;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSending;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSteps;
+use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDefinition;
+use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentLifecycle;
+use OCA\Dossiq\Service\DecisionDocument\MandaatVerifier;
 use OCA\Dossiq\Service\DecisionDocument\ObjectionTermDates;
 use OCA\Dossiq\Service\DecisionDocument\CaseRemedy;
 use OCA\Dossiq\Service\Notification\RequesterNoticeSender;
@@ -46,6 +49,9 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSendRecorder
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSendRun
  * @uses \OCA\Dossiq\Exception\RefusedException
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSteps
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDefinition
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentStatuses
  */
 class DecisionDocumentSendingTest extends TestCase {
 
@@ -92,11 +98,11 @@ class DecisionDocumentSendingTest extends TestCase {
 	private CaseTimeline&MockObject $timeline;
 
 	/**
-	 * The decision-document core's steps.
+	 * The decision-document core's lifecycle; it allows the send unless a test says otherwise.
 	 *
-	 * @var DecisionDocumentSteps&MockObject
+	 * @var DecisionDocumentLifecycle&MockObject
 	 */
-	private DecisionDocumentSteps&MockObject $steps;
+	private DecisionDocumentLifecycle&MockObject $lifecycle;
 
 	/**
 	 * Build the collaborators around a signed beschikking on case-9.
@@ -111,8 +117,7 @@ class DecisionDocumentSendingTest extends TestCase {
 		$this->scheduler = $this->createMock(originalClassName: ObjectionTermDates::class);
 		$this->remedy = $this->createMock(originalClassName: CaseRemedy::class);
 		$this->timeline = $this->createMock(originalClassName: CaseTimeline::class);
-		$this->steps = $this->createMock(originalClassName: DecisionDocumentSteps::class);
-		$this->steps->method('sentStatus')->willReturn('sent');
+		$this->lifecycle = $this->createMock(originalClassName: DecisionDocumentLifecycle::class);
 		$this->repository->method('requireBeschikking')->willReturn(['currentStatus' => 'signed', 'caseId' => 'case-9']);
 	}//end setUp()
 
@@ -122,12 +127,14 @@ class DecisionDocumentSendingTest extends TestCase {
 	 * @return DecisionDocumentSending
 	 */
 	private function sending(): DecisionDocumentSending {
+		$kinds = $this->createMock(originalClassName: MandaatVerifier::class);
+		$kinds->method('definitionFor')->willReturn(new DecisionDocumentDefinition(kind: 'beschikking', block: MandaatVerifier::DEFAULTS));
+
 		return new DecisionDocumentSending(
-			stateMachine: $this->stateMachine,
 			repository: $this->repository,
 			dispatch: new DecisionDocumentDispatch(delivery: $this->delivery, timeline: $this->timeline),
 			objectionTerm: new DecisionObjectionTerm(termDates: $this->scheduler, remedy: $this->remedy),
-			steps: $this->steps,
+			steps: new DecisionDocumentSteps(kinds: $kinds, lifecycle: $this->lifecycle, moves: $this->stateMachine),
 		);
 	}//end sending()
 
@@ -137,6 +144,7 @@ class DecisionDocumentSendingTest extends TestCase {
 	 * @return void
 	 */
 	public function testAStatusThatMayNotBeSentIsRefusedBeforeAnyTransport(): void {
+		$this->lifecycle->expects($this->never())->method('transition');
 		$this->stateMachine->method('allowsMove')->willReturn(false);
 		$this->delivery->expects($this->never())->method('deliver');
 		$this->remedy->expects($this->never())->method('termDaysFor');
@@ -152,6 +160,7 @@ class DecisionDocumentSendingTest extends TestCase {
 	 * @return void
 	 */
 	public function testABeschikkingNoTransportTookIsNotSavedAndStartsNoClock(): void {
+		$this->lifecycle->method('transition')->willReturn(['currentStatus' => 'sent', 'sentAt' => '2026-12-08T09:00:00+00:00']);
 		$this->stateMachine->method('allowsMove')->willReturn(true);
 		$this->delivery->method('deliver')->willReturn(['status' => 'not-sent', 'reason' => 'no address']);
 		$this->repository->expects($this->never())->method('save');
@@ -170,6 +179,7 @@ class DecisionDocumentSendingTest extends TestCase {
 	 * @return void
 	 */
 	public function testASentBeschikkingIsStoredWithItsTermAndStartsTheClock(): void {
+		$this->lifecycle->method('transition')->willReturn(['currentStatus' => 'sent', 'sentAt' => '2026-12-08T09:00:00+00:00']);
 		$this->stateMachine->method('allowsMove')->with('b-1', 'sent')->willReturn(true);
 		$this->remedy->method('termDaysFor')->with('case-9')->willReturn(42);
 		$this->delivery->method('deliver')->willReturn(
@@ -206,10 +216,9 @@ class DecisionDocumentSendingTest extends TestCase {
 	 */
 	public function testACoreRefusalStopsTheSendBeforeAnyTransport(): void {
 		$this->stateMachine->method('allowsMove')->willReturn(true);
-		$this->steps = $this->createMock(originalClassName: DecisionDocumentSteps::class);
-		$this->steps->expects($this->once())->method('sentStatus')
-			->with(['currentStatus' => 'signed', 'caseId' => 'case-9'], 'anna')
-			->willThrowException(new RefusedException(rule: 'decision-document-misconfigured', sentence: 'Incomplete.'));
+		$this->lifecycle->expects($this->once())->method('transition')
+			->with($this->anything(), ['currentStatus' => 'signed', 'caseId' => 'case-9'], 'sent', 'anna')
+			->willThrowException(new RefusedException(rule: 'decision-document-transition', sentence: 'Not from here.'));
 		$this->delivery->expects($this->never())->method('deliver');
 		$this->remedy->expects($this->never())->method('termDaysFor');
 		$this->repository->expects($this->never())->method('save');
@@ -227,8 +236,7 @@ class DecisionDocumentSendingTest extends TestCase {
 	 */
 	public function testTheSentStatusIsTheCoresName(): void {
 		$this->stateMachine->method('allowsMove')->willReturn(true);
-		$this->steps = $this->createMock(originalClassName: DecisionDocumentSteps::class);
-		$this->steps->method('sentStatus')->willReturn('dispatched');
+		$this->lifecycle->method('transition')->willReturn(['currentStatus' => 'dispatched', 'sentAt' => '2026-12-08T09:00:00+00:00']);
 		$this->remedy->method('termDaysFor')->willReturn(42);
 		$this->delivery->method('deliver')->willReturn(
 			['status' => RequesterNoticeSender::STATUS_SENT, 'channel' => 'email', 'messageId' => 'm-2', 'sentAt' => '2026-12-08T09:00:00+00:00']

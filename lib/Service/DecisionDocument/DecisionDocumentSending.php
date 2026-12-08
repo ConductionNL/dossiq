@@ -31,7 +31,6 @@ namespace OCA\Dossiq\Service\DecisionDocument;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSendRun;
-use OCA\Dossiq\Service\DecisionMoves;
 use RuntimeException;
 
 /**
@@ -48,16 +47,14 @@ class DecisionDocumentSending {
 	/**
 	 * Constructor.
 	 *
-	 * @param DecisionMoves      $stateMachine  The state-machine guard.
 	 * @param DecisionDocumentRepository    $repository    Beschikking persistence.
 	 * @param DecisionDocumentDispatch      $dispatch      The transport, and what its outcome puts on the case timeline.
 	 * @param DecisionObjectionTerm $objectionTerm The declared days, the term and the clock a send starts.
-	 * @param DecisionDocumentSteps $steps The decision-document core's answer to the move (T08).
+	 * @param DecisionDocumentSteps $steps The declared lifecycle's guard, the core's answer to the move and the log (T08).
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly DecisionMoves $stateMachine,
 		private readonly DecisionDocumentRepository $repository,
 		private readonly DecisionDocumentDispatch $dispatch,
 		private readonly DecisionObjectionTerm $objectionTerm,
@@ -96,12 +93,7 @@ class DecisionDocumentSending {
 		$saved = $this->repository->save(decision: $this->sentDecision(run: $run));
 		$this->objectionTerm->start(run: $run);
 
-		$this->stateMachine->logTransition(
-			$decisionId,
-			$run->current,
-			$run->sentStatus,
-			['actor' => $actor, 'actorType' => 'employee', 'trigger' => 'manual'],
-		);
+		$this->steps->logSent(run: $run);
 
 		$this->dispatch->delivered(run: $run, saved: $saved);
 
@@ -125,11 +117,7 @@ class DecisionDocumentSending {
 		$run->decision = $this->repository->requireBeschikking(decisionId: $run->decisionId);
 		$run->current = (string)($run->decision['currentStatus'] ?? '');
 
-		if ($this->stateMachine->allowsMove(decisionId: $run->decisionId, nextStatus: 'sent') === false) {
-			throw new RuntimeException('invalid_transition');
-		}
-
-		$run->sentStatus = $this->steps->sentStatus(decision: $run->decision, actor: $run->actor);
+		$this->steps->prepareSend(run: $run);
 		$this->objectionTerm->readDeclaredDays(run: $run);
 	}//end prepareSending()
 

@@ -25,6 +25,8 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\DecisionDocument;
 
 use OCA\Dossiq\Exception\RefusedException;
+use OCA\Dossiq\Service\DecisionMoves;
+use RuntimeException;
 
 /**
  * The steps of a stored decision, on the core.
@@ -43,10 +45,12 @@ class DecisionDocumentSteps {
 	 *
 	 * @param MandaatVerifier           $kinds     Reads the decision's kind and acts from its case type.
 	 * @param DecisionDocumentLifecycle $lifecycle The decision-document lifecycle.
+	 * @param DecisionMoves             $moves     The declared lifecycle's guard and the state-machine log.
 	 */
 	public function __construct(
 		private readonly MandaatVerifier $kinds,
 		private readonly DecisionDocumentLifecycle $lifecycle,
+		private readonly DecisionMoves $moves,
 	) {
 	}//end __construct()
 
@@ -88,32 +92,52 @@ class DecisionDocumentSteps {
 	}//end approve()
 
 	/**
-	 * The status a stored decision takes when it is sent, asked of the core before anything goes out.
+	 * Refuse a send the declared lifecycle or the core does not allow, and keep the status the core names for `sent`.
 	 *
-	 * The core refuses a move its lifecycle does not allow and answers the
-	 * name the kind stores `sent` under; asking before the letter is
-	 * dispatched means a refusal leaves nothing sent. When the letter went
-	 * out is the transport's answer (`dispatch.sentAt`), not this moment.
+	 * Asked before the letter is dispatched, so a refusal leaves nothing sent.
+	 * When the letter went out is the transport's answer (`dispatch.sentAt`),
+	 * not this moment.
 	 *
-	 * @param array<string, mixed> $decision The stored decision.
-	 * @param string               $actor    The dispatching user's UID.
+	 * @param DecisionDocumentSendRun $run The send, with the stored decision read.
 	 *
-	 * @return string The status to store once a transport took the letter.
+	 * @return void
 	 *
+	 * @throws RuntimeException invalid_transition when the declared lifecycle does not allow the move.
 	 * @throws RefusedException 409 for a move the core does not allow or an incomplete kind; 503 when the case
 	 *                          type could not be read.
 	 *
 	 * @spec openspec/changes/procedures-are-configuration-dossiq/tasks.md#T08
 	 * @spec openspec/specs/decision-document/spec.md
 	 */
-	public function sentStatus(array $decision, string $actor): string {
-		$changes = $this->lifecycle->transition(
-			definition: $this->kinds->definitionFor(decision: $decision),
-			document: $decision,
-			to: 'sent',
-			actor: $actor,
-		);
+	public function prepareSend(DecisionDocumentSendRun $run): void {
+		if ($this->moves->allowsMove(decisionId: $run->decisionId, nextStatus: 'sent') === false) {
+			throw new RuntimeException('invalid_transition');
+		}
 
-		return (string)$changes['currentStatus'];
-	}//end sentStatus()
+		$changes = $this->lifecycle->transition(
+			definition: $this->kinds->definitionFor(decision: $run->decision),
+			document: $run->decision,
+			to: 'sent',
+			actor: $run->actor,
+		);
+		$run->sentStatus = (string)$changes['currentStatus'];
+	}//end prepareSend()
+
+	/**
+	 * Log the send in the state-machine log.
+	 *
+	 * @param DecisionDocumentSendRun $run The send, stored as sent.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/procedures-are-configuration-dossiq/tasks.md#T08
+	 */
+	public function logSent(DecisionDocumentSendRun $run): void {
+		$this->moves->logTransition(
+			$run->decisionId,
+			$run->current,
+			$run->sentStatus,
+			['actor' => $run->actor, 'actorType' => 'employee', 'trigger' => 'manual'],
+		);
+	}//end logSent()
 }//end class

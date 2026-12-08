@@ -448,11 +448,10 @@ class BeschikkingServiceTest extends TestCase {
 		);
 
 		$this->repository = new DecisionDocumentRepository(settingsService: $settings, logger: $logger);
-		$steps = new DecisionDocumentSteps(kinds: $this->mandateVerifier(logger: $logger), lifecycle: $this->lifecycle(logger: $logger));
+		$steps = new DecisionDocumentSteps(kinds: $this->mandateVerifier(logger: $logger), lifecycle: $this->lifecycle(logger: $logger), moves: $stateMachine);
 		$this->service = new BeschikkingService(
 			$stateMachine,
 			new DecisionDocumentSending(
-				stateMachine: $stateMachine,
 				repository: $this->repository,
 				dispatch: new DecisionDocumentDispatch(delivery: $delivery, timeline: $this->timeline),
 				objectionTerm: new DecisionObjectionTerm(
