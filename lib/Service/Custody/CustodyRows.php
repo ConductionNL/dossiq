@@ -47,13 +47,10 @@ final class CustodyRows {
 	 *
 	 * @param SettingsService $settingsService Bridge to OpenRegister and the configured schemas.
 	 * @param LoggerInterface $logger          Records a read that could not be answered.
-	 * @param bool            $unscoped        Read past the read rules and organisation: only
-	 *                                         with nobody signed in, where the chain is the app's own record.
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
 		private readonly LoggerInterface $logger,
-		private readonly bool $unscoped = false,
 	) {
 	}//end __construct()
 
@@ -75,15 +72,6 @@ final class CustodyRows {
 			$register = new DossierRegister(settingsService: $this->settingsService);
 			[$objectService, $registerId] = $register->context();
 
-			if ($this->unscoped === true) {
-				return $this->searchObjectsAsArraysUnscoped(
-					objectService: $objectService,
-					register: $registerId,
-					schema: $register->schema(key: 'case_custody_schema'),
-					filters: $filters,
-				);
-			}
-
 			return $this->searchObjectsAsArrays(
 				objectService: $objectService,
 				register: $registerId,
@@ -99,4 +87,39 @@ final class CustodyRows {
 			return [];
 		}
 	}//end find()
+
+	/**
+	 * The holdings matching the filters read as the app, past the read rules
+	 * and the organisation, or an empty list after a warning.
+	 *
+	 * Only for a caller with nobody signed in (a remote org answering a
+	 * transfer through its token), where the chain is the app's own record.
+	 *
+	 * @param array<string, mixed> $filters The search filters, `_limit` included.
+	 * @param string               $failure The warning logged when the read fails.
+	 *
+	 * @return array<int, array<string, mixed>> The holdings, in the order the register gave them.
+	 *
+	 * @spec openspec/specs/federated-case-collaboration/spec.md#scenario-the-token-not-a-session-is-what-lets-the-remote-org-in
+	 */
+	public function findAsTheApp(array $filters, string $failure): array {
+		try {
+			$register = new DossierRegister(settingsService: $this->settingsService);
+			[$objectService, $registerId] = $register->context();
+
+			return $this->searchObjectsAsArraysUnscoped(
+				objectService: $objectService,
+				register: $registerId,
+				schema: $register->schema(key: 'case_custody_schema'),
+				filters: $filters,
+			);
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				$failure,
+				array_merge(array_diff_key($filters, ['_limit' => true]), ['exception' => $e->getMessage()]),
+			);
+
+			return [];
+		}
+	}//end findAsTheApp()
 }//end class

@@ -354,10 +354,13 @@ class CaseCustodyChain implements CaseCustodyChainInterface {
 			return [];
 		}
 
-		$rows = (new CustodyRows(settingsService: $this->settingsService, logger: $this->logger, unscoped: $unscoped))->find(
-			filters: ['caseId' => $caseId, '_limit' => self::PAGE_SIZE],
-			failure: 'Dossiq custody: the chain could not be read',
-		);
+		$reader = new CustodyRows(settingsService: $this->settingsService, logger: $this->logger);
+		$filters = ['caseId' => $caseId, '_limit' => self::PAGE_SIZE];
+		$failure = 'Dossiq custody: the chain could not be read';
+		$rows = match ($unscoped) {
+			true => $reader->findAsTheApp(filters: $filters, failure: $failure),
+			false => $reader->find(filters: $filters, failure: $failure),
+		};
 
 		usort(
 			$rows,

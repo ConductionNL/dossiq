@@ -306,6 +306,88 @@ class CaseCustodyChainTest extends TestCase {
 	}//end testTheOpeningHoldingSkipsRbacOnlyWithNobodySignedIn()
 
 	/**
+	 * With nobody signed in (a remote org answering a transfer through its
+	 * token) a move reads and writes the chain as the app's own record, past
+	 * RBAC; a signed-in caller moves it with their own rights.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/federated-case-collaboration/spec.md#scenario-the-token-not-a-session-is-what-lets-the-remote-org-in
+	 */
+	public function testAMoveReadsAndWritesTheChainAsTheAppOnlyWithNobodySignedIn(): void {
+		foreach (['nobody' => null, 'jan' => $this->createMock(originalClassName: IUser::class)] as $who => $user) {
+			$store = new class extends InMemoryRegister {
+				/**
+				 * The RBAC flag of every read and save, in order.
+				 *
+				 * @var list<string>
+				 */
+				public array $calls = [];
+
+				/**
+				 * Record the flag, then search.
+				 *
+				 * @param string               $register      The register slug.
+				 * @param string               $schema        The schema slug.
+				 * @param array<string, mixed> $filters       The filters.
+				 * @param bool                 $_rbac         Whether RBAC applies.
+				 * @param bool                 $_multitenancy Whether tenancy applies.
+				 *
+				 * @return array<int, mixed>
+				 */
+				public function searchObjectsBySlug(
+					string $register,
+					string $schema,
+					array $filters = [],
+					bool $_rbac = true,
+					bool $_multitenancy = true,
+				): array {
+					$this->calls[] = 'read rbac=' . var_export($_rbac, true);
+					return parent::searchObjectsBySlug(register: $register, schema: $schema, filters: $filters, _rbac: $_rbac, _multitenancy: $_multitenancy);
+				}//end searchObjectsBySlug()
+
+				/**
+				 * Record the flag, then save.
+				 *
+				 * @param array<string, mixed> $object        The object.
+				 * @param ObjectSaveOptions    $options       The target.
+				 * @param bool                 $_rbac         Whether RBAC applies.
+				 * @param bool                 $_multitenancy Whether tenancy applies.
+				 *
+				 * @return array<string, mixed>
+				 */
+				public function saveObject(
+					array $object,
+					ObjectSaveOptions $options = new ObjectSaveOptions(),
+					bool $_rbac = true,
+					bool $_multitenancy = true
+				): array {
+					$this->calls[] = 'save rbac=' . var_export($_rbac, true);
+					return parent::saveObject(object: $object, options: $options, _rbac: $_rbac, _multitenancy: $_multitenancy);
+				}//end saveObject()
+			};
+			$this->store = $store;
+			$session = $this->createMock(originalClassName: IUserSession::class);
+			$session->method('getUser')->willReturn($user);
+			$chain = new CaseCustodyChain(
+				settingsService: $this->settings(),
+				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				dates: $this->caseDates(),
+				userSession: $session,
+			);
+			$chain->begin(caseId: 'case-1', organisationUnit: 'vergunningen', handler: 'jan', from: '2026-03-03T09:00:00+01:00', reason: 'Registered', movedBy: 'jan');
+			$store->calls = [];
+
+			$chain->move(caseId: 'case-1', organisationUnit: 'Gemeente Elders', handler: '', reason: 'Federated transfer accepted', movedBy: 'partner@remote.example', movedAt: '2026-04-12T14:30:00+02:00');
+
+			$rbac = var_export($user !== null, true);
+			self::assertSame(expected: ['read rbac=' . $rbac, 'save rbac=' . $rbac, 'save rbac=' . $rbac], actual: $store->calls, message: $who);
+			self::assertSame(expected: [false, true], actual: array_column($chain->holdings(caseId: 'case-1'), 'open'), message: $who . ': one holding closed, the next open');
+		}
+	}//end testAMoveReadsAndWritesTheChainAsTheAppOnlyWithNobodySignedIn()
+
+
+	/**
 	 * A case with no holdings has no open one, and reads as an empty chain.
 	 *
 	 * @return void
