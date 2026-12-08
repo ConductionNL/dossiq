@@ -4,7 +4,7 @@
 		appName="Dossiq"
 		look="board"
 		:title="pageTitle"
-		docUrl="https://dossiq.conduction.nl/docs/intro"
+		docUrl="https://dossiq.conduction.nl/docs/category/admin-guide/"
 		:breadcrumbs="breadcrumbs"
 		:breadcrumbNote="breadcrumbNote"
 		:tabs="adminTabs"
@@ -87,7 +87,7 @@
 						'Which register Dossiq stores cases in, and with which schemas.',
 					)
 				"
-				docUrl="https://dossiq.conduction.nl/docs/intro"
+				docUrl="https://dossiq.conduction.nl/docs/category/admin-guide/"
 				boardLayout="selects"
 				:groups="registerGroups"
 				:configuration="registerConfiguration"
