@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/specs/enforcement-lhs/spec.md#requirement-the-violation-says-whether-it-is-legalised
+ * @spec openspec/changes/legalised-from-a-linked-permit-case/specs/enforcement-lhs/spec.md#requirement-the-violation-says-whether-it-is-legalised
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use OCA\Dossiq\Service\SettingsService;
  * {@see CaseLegalisation::STATES}) and `legalisationCase` (the linked
  * application, or null) beside them.
  *
- * @spec openspec/specs/enforcement-lhs/spec.md#requirement-the-violation-says-whether-it-is-legalised
+ * @spec openspec/changes/legalised-from-a-linked-permit-case/specs/enforcement-lhs/spec.md#requirement-the-violation-says-whether-it-is-legalised
  */
 class ViolationFacts {
 
@@ -48,7 +48,7 @@ class ViolationFacts {
 	 * @param SettingsService  $settingsService The bridge to OpenRegister plus app config.
 	 * @param CaseLegalisation $legalisation    Derives the legalisation from the linked cases.
 	 *
-	 * @spec openspec/specs/enforcement-lhs/spec.md#requirement-the-violation-says-whether-it-is-legalised
+	 * @spec openspec/changes/legalised-from-a-linked-permit-case/specs/enforcement-lhs/spec.md#requirement-the-violation-says-whether-it-is-legalised
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
@@ -75,7 +75,7 @@ class ViolationFacts {
 	 *
 	 * @return string|null The case uuid, or null when the advice or its case is unknown.
 	 *
-	 * @spec openspec/specs/enforcement-lhs/spec.md#requirement-the-violation-says-whether-it-is-legalised
+	 * @spec openspec/changes/legalised-from-a-linked-permit-case/specs/enforcement-lhs/spec.md#requirement-the-violation-says-whether-it-is-legalised
 	 */
 	public function caseOf(string $recommendationId): ?string {
 		$caseId = CaseLegalisation::referenceId(value: $this->recommendation(recommendationId: $recommendationId)['case'] ?? null);
@@ -93,7 +93,7 @@ class ViolationFacts {
 	 *
 	 * @return array<string, mixed> The inspection's fields plus `legalisation` and `legalisationCase`.
 	 *
-	 * @spec openspec/specs/enforcement-lhs/spec.md#requirement-the-violation-says-whether-it-is-legalised
+	 * @spec openspec/changes/legalised-from-a-linked-permit-case/specs/enforcement-lhs/spec.md#requirement-the-violation-says-whether-it-is-legalised
 	 */
 	public function forRecommendation(string $recommendationId): array {
 		$recommendation = $this->recommendation(recommendationId: $recommendationId);
