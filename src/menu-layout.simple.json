@@ -11089,6 +11089,11 @@
 						"title": "Case type parts",
 						"icon": "ViewDashboard",
 						"content": {
+							"_actionsNote": "dossiq#6339: the strip's Actions menu holds the overflow tabs and the open panel's own items, without Refresh and the help links, the same choice as the page's More menu (actionsMenu.showHelpLinks false). showReportBug needs nextcloud-vue with CnTabsWidget showReportBug; before that it is ignored and Report a bug stays.",
+							"showRefresh": false,
+							"showRequestFeature": false,
+							"showDocumentation": false,
+							"showReportBug": false,
 							"ariaLabel": "Case type parts",
 							"tabs": [
 								{
