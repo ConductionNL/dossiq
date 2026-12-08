@@ -111,6 +111,33 @@ class BackgroundServiceAccountWiringTest extends TestCase {
 	}//end testTheJobSchemasGrantTheGroupAndTheStaffOnly()
 
 	/**
+	 * #3455: a work digest is read only by its recipient and the background
+	 * account, and written only by the background account.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/my-work/spec.md
+	 */
+	public function testAWorkDigestIsReadOnlyByItsRecipient(): void {
+		$fragment = json_decode(
+			(string)file_get_contents(__DIR__.'/../../../../lib/Settings/register.d/90-background-service-account.json'),
+			true
+		);
+		$auth = $fragment['components']['schemas']['workDigest']['authorization'];
+
+		$this->assertSame(
+			[
+				['group' => 'authenticated', 'match' => ['person' => '$userId']],
+				BackgroundServiceAccount::GROUP,
+			],
+			$auth['read']
+		);
+		foreach (['create', 'update', 'delete'] as $action) {
+			$this->assertSame([BackgroundServiceAccount::GROUP], $auth[$action], 'workDigest '.$action);
+		}
+	}//end testAWorkDigestIsReadOnlyByItsRecipient()
+
+	/**
 	 * The repair step is registered in both the upgrade and the install block.
 	 *
 	 * @return void
