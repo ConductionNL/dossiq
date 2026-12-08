@@ -81,8 +81,9 @@ class PartyOwnershipController extends Controller {
 		}
 
 		try {
-			if ($this->readable->findsAsCaller(schema: $schema, id: trim($id)) === false) {
-				return new JSONResponse(['error' => 'Party not found'], Http::STATUS_NOT_FOUND);
+			$refusal = $this->requireReadableParty(schema: $schema, id: trim($id));
+			if ($refusal !== null) {
+				return $refusal;
 			}
 
 			return new JSONResponse($this->ownership->forObject(id: trim($id)));
@@ -90,4 +91,23 @@ class PartyOwnershipController extends Controller {
 			return new JSONResponse(['error' => 'Who owns this party could not be read. Try again later.'], Http::STATUS_SERVICE_UNAVAILABLE);
 		}
 	}//end show()
+
+	/**
+	 * A 404 when the caller may not read the party, so the answer never says
+	 * who maintains a record the caller cannot see; null when they may.
+	 *
+	 * @param string $schema `brpPerson` or `kvkCompany`.
+	 * @param string $id     The party's uuid.
+	 *
+	 * @return JSONResponse|null The refusal, or null.
+	 *
+	 * @spec openspec/changes/party-ownership-from-integriq/specs/party-pages/spec.md
+	 */
+	private function requireReadableParty(string $schema, string $id): ?JSONResponse {
+		if ($this->readable->findsAsCaller(schema: $schema, id: $id) === true) {
+			return null;
+		}
+
+		return new JSONResponse(['error' => 'Party not found'], Http::STATUS_NOT_FOUND);
+	}//end requireReadableParty()
 }//end class
