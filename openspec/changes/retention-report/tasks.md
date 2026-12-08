@@ -12,4 +12,4 @@
 
 ## 3. Verification
 
-- [ ] 3.1 Live: the Archiving card opens the report on an instance with archived cases, and gate 104 (`reports-one-page`) reports no finding.
+- [x] 3.1 Live: the Archiving card opens the report on an instance with archived cases, and gate 104 (`reports-one-page`) reports no finding (`tests/e2e/retention-report.spec.ts`, run 8 Dec 2026 on NC 34.0.6 + OpenRegister main: 1 passed; gate 104 findings=0).
