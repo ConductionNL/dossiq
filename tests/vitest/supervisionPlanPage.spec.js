@@ -16,7 +16,6 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 import en from '../../l10n/source/en.json'
 import nl from '../../l10n/source/nl.json'
-import fieldInspection from '../../src/manifest.d/72-field-inspection.json'
 import fragment from '../../src/manifest.d/99-supervision-plan.json'
 import manifest from '../../src/manifest.json'
 
@@ -86,11 +85,10 @@ describe('the Supervision plan page', () => {
 		expect(widget('supervision-plan-per-category').content.bar).toEqual({ valueField: 'completed', maxField: 'planned', placement: 'middle' })
 	})
 
-	it('links the category card to the inspections in the field, as the board does', () => {
-		// @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-4
-		const link = widget('supervision-plan-per-category').content.headerLink
-		expect(link).toEqual({ label: 'Inspections in the field', route: 'FieldInspection' })
-		expect(fieldInspection.pages.some((p) => p.id === link.route)).toBe(true)
+	it('offers no link to an in-app field inspection page: field inspectors work in Portaliq (dossiq#6071)', () => {
+		// @spec openspec/changes/archive/2026-12-08-field-inspection-only-in-portaliq/tasks.md#task-1
+		expect(widget('supervision-plan-per-category').content.headerLink).toBeUndefined()
+		expect(JSON.stringify(page)).not.toContain('FieldInspection')
 	})
 
 	it('lists the route clusters beside the map and puts the schedule table, which the board does not draw, last', () => {
