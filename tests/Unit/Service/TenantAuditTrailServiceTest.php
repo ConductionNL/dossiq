@@ -255,7 +255,12 @@ class TenantAuditTrailServiceTest extends TestCase {
 	 * @spec openspec/specs/federated-case-collaboration/spec.md#every-cross-org-federation-action-is-audited
 	 */
 	public function testACaseAnchoredRowWithoutACaseIsNotClaimed(): void {
-		$entry = $this->svc->emit(payload: ['action' => 'federated_case_activity_posted', 'anchor' => TenantAuditTrailService::ANCHOR_CASE, 'tenantId' => 'x@y']);
+		$payload = [
+			'action' => 'federated_case_activity_posted',
+			'anchor' => TenantAuditTrailService::ANCHOR_CASE,
+			'tenantId' => 'x@y',
+		];
+		$entry = $this->svc->emit(payload: $payload);
 
 		$this->assertFalse(condition: $entry['persisted']);
 		$this->assertCount(expectedCount: 0, haystack: $this->auditSink->rows);
