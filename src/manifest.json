@@ -2344,7 +2344,13 @@
 									"sourceParams": {
 										"covering": "1"
 									},
-									"default": true
+									"default": true,
+									"_visibleWhenNote": "#5306: the chip shows only for a reader who covers someone. GET /api/substitutions/work answers the cases the reader's active substitutions route to them (empty for a reader who covers nobody); nextcloud-vue hides the Active chip until the condition holds (nextcloud-vue#3327). The lens still asks covering=1, which adds nothing for that reader.",
+									"visibleWhen": {
+										"endpoint": "/apps/dossiq/api/substitutions/work",
+										"field": "cases",
+										"op": "notEmpty"
+									}
 								}
 							],
 							"quickFilterPlacement": "active",
