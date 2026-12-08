@@ -35,12 +35,16 @@
  * forward path for verified-claim scoping) live in
  * openspec/changes/archive/2026-09-09-move-portals-to-portaliq/design.md.
  *
- * Deferred create-actions (write-IDOR, portaliq#16): a citizen bezwaar
- * (needs a `tegenZaakId` client cross-reference + AWB deadline validation) and
- * an inspector run submit (needs a `case`/`template` client cross-reference)
- * cannot be safely stamped by Portaliq's flat writer, which only server-stamps
- * the scope field. Only the standalone citizen complaint (`createKlacht`) is
- * safe and shipped. See design.md "Deferred creates".
+ * Citizen writes: three creates ship. `createKlacht` (a standalone complaint)
+ * names no case. `createBezwaar` and `replyToMessage` name one, and declare it
+ * as a `crossRefs` reference that Portaliq resolves against the citizen's own
+ * cases before anything is written, refusing the write with 403
+ * `cross_ref_refused` otherwise (portaliq change portal-create-cross-refs,
+ * archived 2026-09-28; dossiq side archive/2026-10-07-portal-creates-with-cross-refs).
+ * The inspector's write is an update, not a create: `submitChecklistRun` in
+ * InspectorPortalContribution, on a run the inspector is already assigned.
+ * The "Deferred creates" section of the move-portals design is history; see
+ * the citizenContribution() docblock below for the current rules.
  *
  * @category Portal
  * @package  OCA\Dossiq\Portal

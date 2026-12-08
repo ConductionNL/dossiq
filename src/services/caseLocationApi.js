@@ -2,8 +2,11 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Saving an address on a case as a `case-location`, and reading the
- * cadastral parcel reference out of a PDOK Locatieserver result.
+ * Saving an address on a case as a `case-location`, and reading the BAG
+ * address designation and the cadastral parcel reference out of a PDOK
+ * Locatieserver result. A result comes either in integriq's normalised shape
+ * (`bagAddressId`, `parcel`) or in PDOK's own field names
+ * (`nummeraanduiding_id`, `gekoppeld_perceel`); both are read.
  *
  * @spec openspec/specs/case-dashboard-view/spec.md
  */
@@ -12,14 +15,28 @@ import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 
 /**
- * The parts of a PDOK `gekoppeld_perceel` reference such as `ZDR00-K-1234`.
+ * The BAG address designation (nummeraanduiding id) of a PDOK result:
+ * integriq's `bagAddressId`, else PDOK's own `nummeraanduiding_id`.
+ *
+ * @param {object|null|undefined} result A PDOK lookup result.
+ * @return {string|null} The address designation, or null when the result names none.
+ * @spec openspec/specs/case-dashboard-view/spec.md
+ */
+export function designationOf(result) {
+	const id = result?.bagAddressId || result?.nummeraanduiding_id
+	return typeof id === 'string' && id !== '' ? id : null
+}
+
+/**
+ * The parts of a parcel reference such as `ZDR00-K-1234`: integriq's
+ * `parcel`, else PDOK's own `gekoppeld_perceel`.
  *
  * @param {object|null} result A PDOK lookup result.
  * @return {{kadastraleGemeenteCode: string, sectie: string, perceelnummer: string, label: string}|null} The parcel, or null when the result names none.
  * @spec openspec/specs/case-dashboard-view/spec.md
  */
 export function parcelOf(result) {
-	const linked = result?.gekoppeld_perceel
+	const linked = result?.parcel || result?.gekoppeld_perceel
 	const raw = Array.isArray(linked) ? linked[0] : linked
 	if (typeof raw !== 'string') {
 		return null
@@ -92,10 +109,11 @@ function finiteOrNull(value) {
  */
 function bagFields(result) {
 	const parcel = parcelOf(result)
+	const designation = designationOf(result)
 	return {
-		addressDesignationId: result.nummeraanduiding_id || null,
+		addressDesignationId: designation,
 		parcelId: parcel ? parcel.label : null,
-		source: result.nummeraanduiding_id ? 'bag' : 'free',
+		source: designation ? 'bag' : 'free',
 	}
 }
 

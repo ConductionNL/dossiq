@@ -441,7 +441,30 @@ exports[`The admin field lists > builds textsAndAccessFields exactly as pinned 1
     "default": "Europe/Amsterdam",
     "key": "timezone",
     "label": "[dossiq] Time zone",
-    "placeholder": "Europe/Amsterdam",
+    "options": [
+      {
+        "label": "Europe/Amsterdam",
+        "value": "Europe/Amsterdam",
+      },
+      {
+        "label": "Europe/Brussels",
+        "value": "Europe/Brussels",
+      },
+      {
+        "label": "Europe/Berlin",
+        "value": "Europe/Berlin",
+      },
+      {
+        "label": "Europe/Paris",
+        "value": "Europe/Paris",
+      },
+      {
+        "label": "UTC",
+        "value": "UTC",
+      },
+    ],
+    "required": true,
+    "type": "select",
   },
   {
     "default": "DD-MM-YYYY",
