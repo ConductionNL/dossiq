@@ -42,15 +42,15 @@ class PartyOwnershipTest extends TestCase {
 	 * @return PartyOwnership The read.
 	 */
 	private function ownership(bool $installed, ?object $read = null): PartyOwnership {
-		$appManager = $this->createMock(IAppManager::class);
+		$appManager = $this->createMock(originalClassName: IAppManager::class);
 		$appManager->method('isInstalled')->willReturnCallback(
 			static fn (string $app): bool => $installed === true && $app === 'integriq'
 		);
 
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($read): object {
-				if ($read === null || str_ends_with($id, PartyOwnership::READ) === false) {
+				if ($read === null || str_ends_with(haystack: $id, needle: PartyOwnership::READ) === false) {
 					throw new RuntimeException('no ' . $id);
 				}
 
@@ -124,11 +124,11 @@ class PartyOwnershipTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutIntegriqThePartyIsLocal(): void {
-		$answer = $this->ownership(installed: false)->forObject('p-1');
+		$answer = $this->ownership(installed: false)->forObject(id: 'p-1');
 
-		self::assertSame('local', $answer['mode']);
-		self::assertFalse($answer['sourceOwned']);
-		self::assertSame('integriq-not-installed', $answer['reason']);
+		self::assertSame(expected: 'local', actual: $answer['mode']);
+		self::assertFalse(condition: $answer['sourceOwned']);
+		self::assertSame(expected: 'integriq-not-installed', actual: $answer['reason']);
 	}//end testWithoutIntegriqThePartyIsLocal()
 
 	/**
@@ -137,10 +137,10 @@ class PartyOwnershipTest extends TestCase {
 	 * @return void
 	 */
 	public function testIntegriqWithoutTheReadAnswersLocal(): void {
-		$answer = $this->ownership(installed: true)->forObject('p-1');
+		$answer = $this->ownership(installed: true)->forObject(id: 'p-1');
 
-		self::assertFalse($answer['sourceOwned']);
-		self::assertSame('ownership-read-missing', $answer['reason']);
+		self::assertFalse(condition: $answer['sourceOwned']);
+		self::assertSame(expected: 'ownership-read-missing', actual: $answer['reason']);
 	}//end testIntegriqWithoutTheReadAnswersLocal()
 
 	/**
@@ -150,13 +150,13 @@ class PartyOwnershipTest extends TestCase {
 	 */
 	public function testSourceModesAreSourceOwned(): void {
 		foreach (['source', 'source with local additions'] as $mode) {
-			$read   = $this->read(['mode' => $mode, 'source' => 'BRP', 'synchronization' => ['id' => 's-1', 'name' => 'BRP personen']]);
-			$answer = $this->ownership(installed: true, read: $read)->forObject('p-1');
+			$read   = $this->read(answer: ['mode' => $mode, 'source' => 'BRP', 'synchronization' => ['id' => 's-1', 'name' => 'BRP personen']]);
+			$answer = $this->ownership(installed: true, read: $read)->forObject(id: 'p-1');
 
-			self::assertTrue($answer['sourceOwned'], $mode);
-			self::assertSame('BRP', $answer['source']);
-			self::assertSame('BRP personen', $answer['synchronization']['name']);
-			self::assertSame(['p-1'], $read->asked);
+			self::assertTrue(condition: $answer['sourceOwned'], message: $mode);
+			self::assertSame(expected: 'BRP', actual: $answer['source']);
+			self::assertSame(expected: 'BRP personen', actual: $answer['synchronization']['name']);
+			self::assertSame(expected: ['p-1'], actual: $read->asked);
 		}
 	}//end testSourceModesAreSourceOwned()
 
@@ -166,10 +166,10 @@ class PartyOwnershipTest extends TestCase {
 	 * @return void
 	 */
 	public function testIntegriqLocalIsNotSourceOwned(): void {
-		$answer = $this->ownership(installed: true, read: $this->read(['mode' => 'local']))->forObject('p-1');
+		$answer = $this->ownership(installed: true, read: $this->read(answer: ['mode' => 'local']))->forObject(id: 'p-1');
 
-		self::assertSame('local', $answer['mode']);
-		self::assertFalse($answer['sourceOwned']);
+		self::assertSame(expected: 'local', actual: $answer['mode']);
+		self::assertFalse(condition: $answer['sourceOwned']);
 	}//end testIntegriqLocalIsNotSourceOwned()
 
 	/**
@@ -178,9 +178,9 @@ class PartyOwnershipTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnAnswerWithoutAModeIsLocal(): void {
-		$answer = $this->ownership(installed: true, read: $this->read(['source' => 'BRP']))->forObject('p-1');
+		$answer = $this->ownership(installed: true, read: $this->read(answer: ['source' => 'BRP']))->forObject(id: 'p-1');
 
-		self::assertFalse($answer['sourceOwned']);
-		self::assertSame('ownership-answer-unreadable', $answer['reason']);
+		self::assertFalse(condition: $answer['sourceOwned']);
+		self::assertSame(expected: 'ownership-answer-unreadable', actual: $answer['reason']);
 	}//end testAnAnswerWithoutAModeIsLocal()
 }//end class

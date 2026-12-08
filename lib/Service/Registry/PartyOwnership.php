@@ -3,22 +3,24 @@
 /**
  * Who owns a party: integriq's answer, or `local` without integriq.
  *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ *
  * @category Service
  * @package  OCA\Dossiq\Service\Registry
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
- * @version GIT: <git-id>
  * @link https://conduction.nl
- * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
- * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @spec openspec/changes/party-ownership-from-integriq/specs/party-pages/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Registry;
 
-use OCA\Dossiq\Support\FleetAppId;
+use OCA\Dossiq\Support\FleetAppId as Fleet;
 use OCP\App\IAppManager;
 use Psr\Container\ContainerInterface;
 
@@ -46,8 +48,8 @@ final class PartyOwnership {
 	/**
 	 * Constructor.
 	 *
-	 * @param ContainerInterface $container  Resolves integriq's read.
-	 * @param IAppManager        $appManager Detects whether integriq is installed.
+	 * @param ContainerInterface $container  Where integriq's ownership service is looked up.
+	 * @param IAppManager        $appManager Says whether integriq is on this instance.
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
@@ -65,11 +67,11 @@ final class PartyOwnership {
 	 * @spec openspec/changes/party-ownership-from-integriq/specs/party-pages/spec.md
 	 */
 	public function forObject(string $id): array {
-		if (FleetAppId::isInstalled(appManager: $this->appManager, canonical: 'integriq') === false) {
+		if (Fleet::isInstalled(appManager: $this->appManager, canonical: 'integriq') === false) {
 			return self::local(reason: IntegriqLeaf::REASON_NOT_INSTALLED);
 		}
 
-		$read = FleetAppId::getService(container: $this->container, canonical: 'integriq', relative: self::READ);
+		$read = Fleet::getService(container: $this->container, canonical: 'integriq', relative: self::READ);
 		if ($read === null || method_exists($read, 'forObject') === false) {
 			return self::local(reason: 'ownership-read-missing');
 		}

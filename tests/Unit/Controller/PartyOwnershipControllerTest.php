@@ -47,11 +47,11 @@ class PartyOwnershipControllerTest extends TestCase {
 	 * @return PartyOwnershipController The controller.
 	 */
 	private function controller(bool $caller, bool $readable, ?object $read = null): PartyOwnershipController {
-		$appManager = $this->createMock(IAppManager::class);
+		$appManager = $this->createMock(originalClassName: IAppManager::class);
 		$appManager->method('isInstalled')->willReturnCallback(
 			static fn (string $app): bool => $read !== null && $app === 'integriq'
 		);
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($read): object {
 				if ($read === null) {
@@ -62,13 +62,13 @@ class PartyOwnershipControllerTest extends TestCase {
 			}
 		);
 
-		$objects = $this->createMock(ReadableObjectsInterface::class);
+		$objects = $this->createMock(originalClassName: ReadableObjectsInterface::class);
 		$objects->method('hasCaller')->willReturn($caller);
 		$objects->method('findsAsCaller')->willReturn($readable);
 
 		return new PartyOwnershipController(
 			appName: 'dossiq',
-			request: $this->createMock(IRequest::class),
+			request: $this->createMock(originalClassName: IRequest::class),
 			ownership: new PartyOwnership(container: $container, appManager: $appManager),
 			readable: $objects,
 		);
@@ -100,7 +100,7 @@ class PartyOwnershipControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutACallerIs401(): void {
-		self::assertSame(401, $this->controller(caller: false, readable: true)->show('p-1')->getStatus());
+		self::assertSame(expected: 401, actual: $this->controller(caller: false, readable: true)->show(id: 'p-1')->getStatus());
 	}//end testWithoutACallerIs401()
 
 	/**
@@ -109,7 +109,7 @@ class PartyOwnershipControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnotherSchemaIs400(): void {
-		self::assertSame(400, $this->controller(caller: true, readable: true)->show('p-1', 'case')->getStatus());
+		self::assertSame(expected: 400, actual: $this->controller(caller: true, readable: true)->show(id: 'p-1', schema: 'case')->getStatus());
 	}//end testAnotherSchemaIs400()
 
 	/**
@@ -118,10 +118,10 @@ class PartyOwnershipControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadablePartyIs404(): void {
-		$response = $this->controller(caller: true, readable: false)->show('p-1', 'kvkCompany');
+		$response = $this->controller(caller: true, readable: false)->show(id: 'p-1', schema: 'kvkCompany');
 
-		self::assertSame(404, $response->getStatus());
-		self::assertArrayNotHasKey('mode', $response->getData());
+		self::assertSame(expected: 404, actual: $response->getStatus());
+		self::assertArrayNotHasKey(key: 'mode', array: $response->getData());
 	}//end testAnUnreadablePartyIs404()
 
 	/**
@@ -130,10 +130,10 @@ class PartyOwnershipControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutIntegriqAReadablePartyIsLocal(): void {
-		$response = $this->controller(caller: true, readable: true)->show('p-1');
+		$response = $this->controller(caller: true, readable: true)->show(id: 'p-1');
 
-		self::assertSame(200, $response->getStatus());
-		self::assertSame(false, $response->getData()['sourceOwned']);
+		self::assertSame(expected: 200, actual: $response->getStatus());
+		self::assertSame(expected: false, actual: $response->getData()['sourceOwned']);
 	}//end testWithoutIntegriqAReadablePartyIsLocal()
 
 	/**
@@ -142,6 +142,6 @@ class PartyOwnershipControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testIntegriqFailingIs503(): void {
-		self::assertSame(503, $this->controller(caller: true, readable: true, read: $this->failingRead())->show('p-1')->getStatus());
+		self::assertSame(expected: 503, actual: $this->controller(caller: true, readable: true, read: $this->failingRead())->show(id: 'p-1')->getStatus());
 	}//end testIntegriqFailingIs503()
 }//end class
