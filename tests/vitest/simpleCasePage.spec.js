@@ -619,6 +619,8 @@ describe('the tabs', () => {
 		added.push('case-tender-material-change')
 		// notice-of-default-from-the-case: the case's notices of default, a card of the Fees tab.
 		added.push('case-notices-of-default')
+		// Board DqZaakHistorie (#5378): the failed automatic actions, the History tab's last card.
+		added.push('case-failed-actions')
 		expect(others(simple)).toEqual(others(original))
 		// DqSocialDomain: the Status card leaves the special-categories strip out;
 		// the side warning cards name the categories (social-domain 5.2).

@@ -3192,9 +3192,10 @@
 									"label": "History",
 									"widgetIds": [
 										"case-timeline-panel",
-										"case-note-card"
+										"case-note-card",
+										"case-failed-actions"
 									],
-									"_note": "DqCaseHistory: the history card, then \"Notitie toevoegen\" as a card of its own under it. The list keeps its Add note button, which brings the note card into view; a note saved there reloads the list.",
+									"_note": "DqCaseHistory: the history card, then \"Notitie toevoegen\" as a card of its own under it, then the failed automatic actions (DqZaakHistorie, dossiq#5378). The list keeps its Add note button, which brings the note card into view; a note saved there reloads the list.",
 									"countFrom": {
 										"endpoint": "/apps/openregister/api/objects/dossiq/case/@objectId/timeline",
 										"field": "total"
@@ -3940,6 +3941,13 @@
 								}
 							]
 						}
+					},
+					{
+						"id": "case-failed-actions",
+						"type": "case-failed-actions",
+						"title": "Failed automatic actions",
+						"subtitle": "What the app tried to do on its own and could not",
+						"_note": "DqZaakHistorie Mislukte automatische acties op de tijdlijn: the case's failed flow runs with their reason and Try again, and an unmet Awb 4:3a acknowledgement duty (registry widget case-failed-actions, dossiq#5378)."
 					},
 					{
 						"id": "case-note-card",
