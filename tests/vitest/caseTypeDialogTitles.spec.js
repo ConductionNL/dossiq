@@ -16,7 +16,7 @@ import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
-const find = (node, id) => {
+function find (node, id) {
 	if (!node || typeof node !== 'object') return null
 	if (node.id === id) return node
 	for (const value of Object.values(node)) {
