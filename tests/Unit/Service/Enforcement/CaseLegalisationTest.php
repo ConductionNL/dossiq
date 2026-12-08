@@ -140,8 +140,8 @@ class CaseLegalisationTest extends TestCase {
 	public function testNoLinkedApplicationIsNone(): void {
 		$this->linkCase(id: '0001', caseType: 'ct-other');
 
-		$this->assertSame(['state' => 'none', 'case' => null], $this->legalisation->of(caseId: 'enf'));
-		$this->assertSame(['state' => 'none', 'case' => null], $this->legalisation->of(caseId: ''));
+		$this->assertSame(['state' => 'none', 'case' => null], $this->legalisation->forCase(caseId: 'enf'));
+		$this->assertSame(['state' => 'none', 'case' => null], $this->legalisation->forCase(caseId: ''));
 	}//end testNoLinkedApplicationIsNone()
 
 	/**
@@ -154,7 +154,7 @@ class CaseLegalisationTest extends TestCase {
 
 		$this->assertSame(
 			['state' => 'pending', 'case' => ['id' => '0042', 'identifier' => '2026-0042', 'title' => 'Case 0042']],
-			$this->legalisation->of(caseId: 'enf')
+			$this->legalisation->forCase(caseId: 'enf')
 		);
 	}//end testAnOpenApplicationIsPending()
 
@@ -165,10 +165,10 @@ class CaseLegalisationTest extends TestCase {
 	 */
 	public function testTheResultTypeDecidesGrantedOrRefused(): void {
 		$this->linkCase(id: '0007', caseType: 'ct-permit', result: 'rt-refused');
-		$this->assertSame('refused', $this->legalisation->of(caseId: 'enf')['state']);
+		$this->assertSame('refused', $this->legalisation->forCase(caseId: 'enf')['state']);
 
 		$this->linkCase(id: '0008', caseType: 'ct-permit', result: 'rt-granted');
-		$found = $this->legalisation->of(caseId: 'enf');
+		$found = $this->legalisation->forCase(caseId: 'enf');
 		$this->assertSame('legalised', $found['state']);
 		$this->assertSame('0008', $found['case']['id']);
 	}//end testTheResultTypeDecidesGrantedOrRefused()
@@ -182,7 +182,7 @@ class CaseLegalisationTest extends TestCase {
 		$this->linkCase(id: '0009', caseType: 'ct-permit');
 		$this->linkCase(id: '0010', caseType: 'ct-permit', result: 'rt-refused');
 
-		$this->assertSame('pending', $this->legalisation->of(caseId: 'enf')['state']);
+		$this->assertSame('pending', $this->legalisation->forCase(caseId: 'enf')['state']);
 	}//end testPendingOutranksRefused()
 
 	/**
@@ -191,13 +191,13 @@ class CaseLegalisationTest extends TestCase {
 	 * @return void
 	 */
 	public function testExpandedReferencesAndUnreadableCases(): void {
-		$this->assertSame('ct-1', CaseLegalisation::referenceId(value: ['id' => 'ct-1']));
-		$this->assertSame('ct-2', CaseLegalisation::referenceId(value: ['@self' => ['id' => 'ct-2']]));
-		$this->assertSame('', CaseLegalisation::referenceId(value: 42));
+		$this->assertSame('ct-1', $this->legalisation->referenceId(value: ['id' => 'ct-1']));
+		$this->assertSame('ct-2', $this->legalisation->referenceId(value: ['@self' => ['id' => 'ct-2']]));
+		$this->assertSame('', $this->legalisation->referenceId(value: 42));
 
 		$this->links['enf'][] = ['caseId' => 'gone', 'aardRelatie' => 'vervolg'];
 		$this->links['enf'][] = ['caseId' => 'enf', 'aardRelatie' => 'vervolg'];
-		$this->assertSame('none', $this->legalisation->of(caseId: 'enf')['state']);
+		$this->assertSame('none', $this->legalisation->forCase(caseId: 'enf')['state']);
 	}//end testExpandedReferencesAndUnreadableCases()
 
 	/**

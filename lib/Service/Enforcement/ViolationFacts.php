@@ -78,7 +78,7 @@ class ViolationFacts {
 	 * @spec openspec/changes/legalised-from-a-linked-permit-case/specs/enforcement-lhs/spec.md#requirement-the-violation-says-whether-it-is-legalised
 	 */
 	public function caseOf(string $recommendationId): ?string {
-		$caseId = CaseLegalisation::referenceId(value: $this->recommendation(recommendationId: $recommendationId)['case'] ?? null);
+		$caseId = $this->legalisation->referenceId(value: $this->recommendation(recommendationId: $recommendationId)['case'] ?? null);
 		if ($caseId === '') {
 			return null;
 		}
@@ -97,13 +97,13 @@ class ViolationFacts {
 	 */
 	public function forRecommendation(string $recommendationId): array {
 		$recommendation = $this->recommendation(recommendationId: $recommendationId);
-		$inspectionId   = CaseLegalisation::referenceId(value: $recommendation['inspection'] ?? null);
+		$inspectionId   = $this->legalisation->referenceId(value: $recommendation['inspection'] ?? null);
 		$facts          = [];
 		if ($inspectionId !== '') {
 			$facts = $this->findRow(schemaKey: 'inspectie_rapport_schema', id: $inspectionId);
 		}
 
-		$legalisation = $this->legalisation->of(caseId: CaseLegalisation::referenceId(value: $recommendation['case'] ?? null));
+		$legalisation = $this->legalisation->forCase(caseId: $this->legalisation->referenceId(value: $recommendation['case'] ?? null));
 
 		return array_merge(
 			$facts,

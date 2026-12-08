@@ -87,7 +87,7 @@ class CaseLegalisation {
 	 *
 	 * @spec openspec/changes/legalised-from-a-linked-permit-case/specs/enforcement-lhs/spec.md#requirement-the-violation-says-whether-it-is-legalised
 	 */
-	public function of(string $caseId): array {
+	public function forCase(string $caseId): array {
 		$best = ['state' => 'none', 'case' => null];
 		if ($caseId === '') {
 			return $best;
@@ -101,7 +101,7 @@ class CaseLegalisation {
 		}
 
 		return $best;
-	}//end of()
+	}//end forCase()
 
 	/**
 	 * The distinct uuids of the cases linked to a case, in link order.
@@ -154,7 +154,7 @@ class CaseLegalisation {
 	 * @return bool True for an application case type.
 	 */
 	private function legalises(array $case): bool {
-		$caseType = $this->findRow(schemaKey: 'case_type_schema', id: self::referenceId(value: $case['caseType'] ?? null));
+		$caseType = $this->findRow(schemaKey: 'case_type_schema', id: $this->referenceId(value: $case['caseType'] ?? null));
 
 		return ($caseType['legalisesViolations'] ?? false) === true;
 	}//end legalises()
@@ -167,13 +167,13 @@ class CaseLegalisation {
 	 * @return string legalised, pending or refused.
 	 */
 	private function outcome(array $case): string {
-		$resultId = self::referenceId(value: $case['result'] ?? null);
+		$resultId = $this->referenceId(value: $case['result'] ?? null);
 		if ($resultId === '') {
 			return 'pending';
 		}
 
 		$result     = $this->findRow(schemaKey: 'result_schema', id: $resultId);
-		$resultType = $this->findRow(schemaKey: 'result_type_schema', id: self::referenceId(value: $result['resultType'] ?? null));
+		$resultType = $this->findRow(schemaKey: 'result_type_schema', id: $this->referenceId(value: $result['resultType'] ?? null));
 		if (($resultType['grantsRequest'] ?? false) === true) {
 			return 'legalised';
 		}
@@ -190,7 +190,7 @@ class CaseLegalisation {
 	 *
 	 * @spec openspec/changes/legalised-from-a-linked-permit-case/specs/enforcement-lhs/spec.md#requirement-the-violation-says-whether-it-is-legalised
 	 */
-	public static function referenceId(mixed $value): string {
+	public function referenceId(mixed $value): string {
 		if (is_array($value) === true) {
 			$value = $value['id'] ?? ($value['@self']['id'] ?? '');
 		}
