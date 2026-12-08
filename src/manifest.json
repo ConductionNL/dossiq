@@ -16674,7 +16674,7 @@
 						"label": "BSN",
 						"sortable": false,
 						"filterable": false,
-						"width": "211px",
+						"width": "240px",
 						"cellClass": "cn-cell--wrap",
 						"formatter": "masked",
 						"pills": [
