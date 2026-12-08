@@ -1038,6 +1038,7 @@ OC.L10N.register(
         "an order subject to a penalty": "last onder dwangsom",
         "An organisation": "Een organisatie",
         "An outside body without a Nextcloud account receives the request here.": "Een externe instantie zonder Nextcloud-account krijgt de aanvraag op dit adres.",
+        "An update of the search index is already waiting to run.": "Er staat al een update van de zoekindex klaar.",
         "Analytics": "Analyse",
         "and": "en",
         "And finding this value": "En daar deze waarde vindt",
