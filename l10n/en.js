@@ -46,6 +46,8 @@ OC.L10N.register(
         "_%n user %s_::_%n users %s_": ["%n user %s","%n users %s"],
         "_%n user_::_%n users_": ["%n user","%n users"],
         "_%n week_::_%n weeks_": ["%n week","%n weeks"],
+        "_%n working day late_::_%n working days late_": ["%n working day late","%n working days late"],
+        "_%n working day left_::_%n working days left_": ["%n working day left","%n working days left"],
         "_%n year_::_%n years_": ["%n year","%n years"],
         "_%s, %n day overdue_::_%s, %n days overdue_": ["%s, %n day overdue","%s, %n days overdue"],
         "_%s, deadline in %n day_::_%s, deadline in %n days_": ["%s, deadline in %n day","%s, deadline in %n days"],

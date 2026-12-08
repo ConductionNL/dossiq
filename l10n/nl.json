@@ -161,6 +161,14 @@
             "%n week",
             "%n weken"
         ],
+        "_%n working day late_::_%n working days late_": [
+            "%n werkdag te laat",
+            "%n werkdagen te laat"
+        ],
+        "_%n working day left_::_%n working days left_": [
+            "nog %n werkdag",
+            "nog %n werkdagen"
+        ],
         "_%n year_::_%n years_": [
             "%n jaar",
             "%n jaar"
@@ -433,6 +441,7 @@
         "Employee": "Medewerker",
         "End date": "Einddatum",
         "End or archive a case": "Een zaak beëindigen of archiveren",
+        "Ends today": "Loopt vandaag af",
         "Enter a number for %s.": "Vul een getal in voor %s.",
         "Enter a score from 0 to 10 for %s.": "Vul een score van 0 tot 10 in voor %s.",
         "Enter what to search for.": "Vul in waarop u wilt zoeken.",
@@ -520,6 +529,7 @@
         "Judge the document in scope or out of scope.": "Beoordeel het document als binnen of buiten de reikwijdte.",
         "July": "juli",
         "June": "juni",
+        "Late": "Te laat",
         "late": "te laat",
         "Lawful purpose ends": "Doelbinding eindigt",
         "less than 1 km": "minder dan 1 km",

@@ -9010,6 +9010,17 @@
 						"showTitle": false,
 						"borderless": true,
 						"sizeToContent": true
+					},
+					{
+						"id": "22",
+						"widgetId": "my-complaints",
+						"gridX": 0,
+						"gridY": 29,
+						"gridWidth": 6,
+						"gridHeight": 6,
+						"showTitle": true,
+						"clear": true,
+						"sizeToContent": true
 					}
 				]
 			},
