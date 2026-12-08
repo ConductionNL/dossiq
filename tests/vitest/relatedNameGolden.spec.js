@@ -47,7 +47,7 @@ describe('related name lookup', () => {
 	})
 
 	it.each([undefined, null, ''])('answers a dash for %j', (value) => {
-		expect(formatters.caseTypeName(value)).toBe('-')
+		expect(formatters.caseTypeName(value, {}, undefined, undefined, undefined)).toBe('-')
 	})
 
 	it('answers the uuid when the store cannot be reached', () => {

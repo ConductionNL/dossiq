@@ -82,6 +82,9 @@
 					</template>
 					{{ note }}
 				</NcNoteCard>
+				<NcNoteCard v-if="filinqMissing" type="warning" data-testid="generate-document-no-filinq">
+					{{ t('dossiq', 'Generating a document needs the Filinq app. Ask your administrator to install Filinq; until then Generate stays off.') }}
+				</NcNoteCard>
 				<NcNoteCard v-if="error" type="error">
 					{{ error }}
 				</NcNoteCard>
@@ -100,7 +103,7 @@
 				v-if="!generated"
 				variant="primary"
 				data-testid="generate-document-confirm"
-				:disabled="submitting || !templateId"
+				:disabled="submitting || !templateId || filinqMissing"
 				@click="onGenerate">
 				<template #icon>
 					<FileDocumentEditOutline :size="20" />
@@ -131,6 +134,7 @@ import { caseDialogResolved } from '../mixins/caseDialog.js'
 import { openable } from '../mixins/openable.js'
 import { caseEyebrow, fetchCaseSummary } from '../services/caseSummary.js'
 import { filinqTemplateOptions, filinqTemplatesPath } from '../utils/filinqTemplates.js'
+import { appMissing, serverSentence } from '../utils/serverSentence.js'
 import { templateFillRows } from '../utils/templateFills.js'
 
 /**
@@ -186,6 +190,16 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * Whether Filinq, which renders the document, is missing here (#5392).
+		 *
+		 * @return {boolean} True when Generate cannot work.
+		 * @spec openspec/specs/beschikking-generatie/spec.md
+		 */
+		filinqMissing() {
+			return appMissing('filinq')
+		},
+
 		/**
 		 * The library templates that render a document, by name, for the picker.
 		 *
@@ -343,8 +357,8 @@ export default {
 				)
 				this.generated = data
 				this.$emit('generated', data)
-			} catch {
-				this.error = this.t('dossiq', 'The document could not be generated.')
+			} catch (failure) {
+				this.error = serverSentence(failure, this.t('dossiq', 'The document could not be generated.'))
 			} finally {
 				this.submitting = false
 			}

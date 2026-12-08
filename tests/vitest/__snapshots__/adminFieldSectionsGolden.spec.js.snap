@@ -293,20 +293,5 @@ exports[`The general admin field lists > builds workDigestFields exactly as pinn
       "key": "enabled",
     },
   },
-  {
-    "key": "source",
-    "textMap": {
-      "*": "[dossiq] This instance keeps the setting here rather than with your other notifications.",
-      "group-default": "[dossiq] Your team set this. You can decide for yourself.",
-      "schema-default": "[dossiq] Nobody has changed this, so it is on the setting it ships with.",
-      "user-override": "[dossiq] You set this.",
-    },
-    "type": "status",
-  },
-  {
-    "key": "nothing-waiting",
-    "text": "[dossiq] A day with nothing waiting sends nothing.",
-    "type": "status",
-  },
 ]
 `;

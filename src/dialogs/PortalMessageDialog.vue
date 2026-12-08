@@ -76,6 +76,7 @@ import {
 import { caseDialogResolved } from '../mixins/caseDialog.js'
 import { openableDialog } from '../mixins/openable.js'
 import { logContactMoment } from '../services/pipelinqCaseApi.js'
+import { serverSentence } from '../utils/serverSentence.js'
 
 /**
  * The handler writes to the applicant of a case, in the portal.
@@ -319,11 +320,11 @@ export default {
 			this.sending = true
 			try {
 				await this.postMessage(payload)
-			} catch {
-				this.error = t(
+			} catch (failure) {
+				this.error = serverSentence(failure, t(
 					'dossiq',
 					'The message could not be sent. Try again in a moment.',
-				)
+				))
 			} finally {
 				this.sending = false
 			}

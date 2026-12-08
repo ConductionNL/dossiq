@@ -218,6 +218,32 @@ function actId(entry) {
 }
 
 // The explainer per entry kind; read before the act's own explainer.
+// The dialog each act opens unless the opener names another. Every opener of
+// this menu (Next step, More, Suspend the term, the Mine view) shows the same
+// entries, so the remedy's dialog is known here rather than per opener. A case
+// type that declares no remedy id gets its kind as id (CaseRemedyChoices), so
+// `bezwaar` maps to the same dialog as `objection` (dossiq #5386).
+const DEFAULT_ACT_DIALOGS = Object.freeze({
+	archive: 'case-archive',
+	objection: 'remedy-lodge',
+	bezwaar: 'remedy-lodge',
+})
+
+/**
+ * The header action an act opens as its own dialog, or ''.
+ *
+ * @param {object|undefined} actDialogs The opener's own `{ act: headerActionId }`.
+ * @param {string} act The act id.
+ * @return {string} The header action id, or '' when the act folds open in the menu.
+ */
+function dialogFor(actDialogs, act) {
+	const id = String(act ?? '')
+	if (actDialogs && Object.hasOwn(actDialogs, id)) {
+		return String(actDialogs[id] ?? '')
+	}
+	return String(DEFAULT_ACT_DIALOGS[id] ?? '')
+}
+
 // A transition is explained in general, a remedy carries its own words.
 const KIND_EXPLAINERS = new Map([
 	['transition', () => t(
@@ -788,7 +814,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/remedy-lodging/spec.md#requirement-a-remedy-is-lodged-from-the-case-page-req-rml-003
 		 */
 		withOwnDialogs(entries) {
-			return entries.filter((entry) => entry.kind !== 'remedy' || String(this.actDialogs?.[entry.id] ?? '') !== '')
+			return entries.filter((entry) => entry.kind !== 'remedy' || dialogFor(this.actDialogs, entry.id) !== '')
 		},
 
 		heading(entry) {
@@ -874,7 +900,7 @@ export default {
 		 * @spec openspec/specs/case-management/spec.md
 		 */
 		openOwnDialog(entry) {
-			const named = String(this.actDialogs?.[String(entry?.id ?? '')] ?? '')
+			const named = dialogFor(this.actDialogs, entry?.id)
 			const dispatch = this.ownDialogDispatcher()
 			if (named === '' || dispatch === null) {
 				return false

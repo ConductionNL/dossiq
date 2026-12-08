@@ -101,8 +101,9 @@ describe('the checklist template form', () => {
 		const schema = dialog.props('schema')
 		expect(Object.keys(schema.properties)).toEqual(['name', 'version', 'active', 'validFrom', 'items'])
 		expect(schema.properties.items['x-widget']).toBe('sub-objects')
-		expect(Object.keys(schema.properties.items.items.properties)).toEqual(['question', 'type', 'required', 'weight'])
-		expect(schema.properties.items.items.properties.type.enum).toEqual(['boolean', 'text', 'enum', 'photo'])
+		expect(Object.keys(schema.properties.items.items.properties)).toEqual(['question', 'type', 'choices', 'numericMin', 'numericMax', 'helpText', 'photoRequired', 'required', 'weight'])
+		// The template's own answer types (dossiq#6024), not the old checklistItem vocabulary.
+		expect(schema.properties.items.items.properties.type.enum).toEqual(['yes_no_na', 'text', 'getal', 'meerkeuze', 'photo', 'meting'])
 	})
 
 	it('names no procedure in the form', async () => {
