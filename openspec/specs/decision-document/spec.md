@@ -58,7 +58,10 @@ and what authorised the actor (`approvedUnder`, decidiq's allocation). A kind th
 when no act is named for the decision, without asking the check. A kind MAY store a status under its
 own name (`statusNames`, for example `approved` as `approved-mandate`): the lifecycle SHALL read the
 stored name as the generic status and write the stored name back, and a name SHALL rename one of the
-five statuses and no two statuses to one name.
+five statuses and no two statuses to one name. A kind MAY declare stored statuses that act as a generic
+one (`statusAliases`, for example `received-confirmation` as `sent`): a document stored under one SHALL
+move on as from that generic status, the lifecycle SHALL never write an alias, and an alias SHALL be
+neither one of the five statuses nor a stored name.
 
 #### Scenario: A rejection is checked against the rejection's act
 

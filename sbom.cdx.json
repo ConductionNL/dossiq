@@ -830,8 +830,8 @@
       "type": "library",
       "name": "nextcloud-vue",
       "group": "@conduction",
-      "version": "2.312.0-dev.19",
-      "bom-ref": "dossiq@0.1.0|@conduction/nextcloud-vue@2.312.0-dev.19",
+      "version": "2.312.0-dev.69",
+      "bom-ref": "dossiq@0.1.0|@conduction/nextcloud-vue@2.312.0-dev.69",
       "licenses": [
         {
           "license": {
@@ -839,15 +839,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40conduction/nextcloud-vue@2.312.0-dev.19",
+      "purl": "pkg:npm/%40conduction/nextcloud-vue@2.312.0-dev.69",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@conduction/nextcloud-vue/-/nextcloud-vue-2.312.0-dev.19.tgz",
+          "url": "https://registry.npmjs.org/@conduction/nextcloud-vue/-/nextcloud-vue-2.312.0-dev.69.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "2a01fc11831a0e1e3ea91b272e065e1aa4ba6593c33148a59befce0d09d55adabff165db027ddbb1fca791b89527d656542795f85939f1fb99547563dbcc0494"
+              "content": "61156f904c1714574307f8f620ed97dd1c1c70520ac60d8be259ffb11bf9a9ec036b7cffa479447aa9a3f68d6be14200ddde251bc49ff2869538e8ed3609de39"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -864,7 +864,7 @@
           "type": "library",
           "name": "commander",
           "version": "14.0.3",
-          "bom-ref": "dossiq@0.1.0|@conduction/nextcloud-vue@2.312.0-dev.19|commander@14.0.3",
+          "bom-ref": "dossiq@0.1.0|@conduction/nextcloud-vue@2.312.0-dev.69|commander@14.0.3",
           "licenses": [
             {
               "license": {
@@ -3309,8 +3309,8 @@
       "type": "library",
       "name": "dialogs",
       "group": "@nextcloud",
-      "version": "7.5.0",
-      "bom-ref": "dossiq@0.1.0|@nextcloud/dialogs@7.5.0",
+      "version": "8.0.0",
+      "bom-ref": "dossiq@0.1.0|@nextcloud/dialogs@8.0.0",
       "licenses": [
         {
           "license": {
@@ -3318,15 +3318,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40nextcloud/dialogs@7.5.0",
+      "purl": "pkg:npm/%40nextcloud/dialogs@8.0.0",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@nextcloud/dialogs/-/dialogs-7.5.0.tgz",
+          "url": "https://registry.npmjs.org/@nextcloud/dialogs/-/dialogs-8.0.0.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "da09afd15dce6e987145ded9bd7c13b0fbe7fd749fdafba699d5dbd8b445a64a126a659b93ee35496bfb7270d03c2f957bda78e9679b0eeab21bec1b79f92113"
+              "content": "f2e379f5728e324ecc54287437175df21bd9999431955211bfcb351ab842e7e51bd210fac89ffc5f2aee179e25ae4986981aa1d38f3f8bf64447ddefc1f4690e"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -3344,7 +3344,7 @@
           "name": "initial-state",
           "group": "@nextcloud",
           "version": "3.0.0",
-          "bom-ref": "dossiq@0.1.0|@nextcloud/dialogs@7.5.0|@nextcloud/initial-state@3.0.0",
+          "bom-ref": "dossiq@0.1.0|@nextcloud/dialogs@8.0.0|@nextcloud/initial-state@3.0.0",
           "licenses": [
             {
               "license": {
@@ -3375,10 +3375,9 @@
         },
         {
           "type": "library",
-          "name": "core",
-          "group": "@vueuse",
-          "version": "14.4.0",
-          "bom-ref": "dossiq@0.1.0|@nextcloud/dialogs@7.5.0|@vueuse/core@14.4.0",
+          "name": "p-queue",
+          "version": "10.0.0",
+          "bom-ref": "dossiq@0.1.0|@nextcloud/dialogs@8.0.0|p-queue@10.0.0",
           "licenses": [
             {
               "license": {
@@ -3386,15 +3385,15 @@
               }
             }
           ],
-          "purl": "pkg:npm/%40vueuse/core@14.4.0",
+          "purl": "pkg:npm/p-queue@10.0.0",
           "externalReferences": [
             {
-              "url": "https://registry.npmjs.org/@vueuse/core/-/core-14.4.0.tgz",
+              "url": "https://registry.npmjs.org/p-queue/-/p-queue-10.0.0.tgz",
               "type": "distribution",
               "hashes": [
                 {
                   "alg": "SHA-512",
-                  "content": "5f8587cf51e50b3081a185deb149227f3cd60407198171bc162e6234f420fdea5dcce07782ef056b08f786fbb0611d6719c5c69efc706187140bfef5fbeb2fb5"
+                  "content": "3f6c2b0ab8b76e118b3e8de45fba985576e8ff91af6950135340e93b6e026de4f9dd8e33df9b7c2545a4bb4e044695c7518079acf322dd39161377e6260c79ac"
                 }
               ],
               "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -3403,109 +3402,7 @@
           "properties": [
             {
               "name": "cdx:npm:package:path",
-              "value": "node_modules/@nextcloud/dialogs/node_modules/@vueuse/core"
-            }
-          ]
-        },
-        {
-          "type": "library",
-          "name": "web-bluetooth",
-          "group": "@types",
-          "version": "0.0.21",
-          "bom-ref": "dossiq@0.1.0|@nextcloud/dialogs@7.5.0|@types/web-bluetooth@0.0.21",
-          "licenses": [
-            {
-              "license": {
-                "id": "MIT"
-              }
-            }
-          ],
-          "purl": "pkg:npm/%40types/web-bluetooth@0.0.21",
-          "externalReferences": [
-            {
-              "url": "https://registry.npmjs.org/@types/web-bluetooth/-/web-bluetooth-0.0.21.tgz",
-              "type": "distribution",
-              "hashes": [
-                {
-                  "alg": "SHA-512",
-                  "content": "a0840b0865ad705672d895bbee3f64f271f300ea6a3072d07a30c0e3c5d73161fab630901f3e51085cf56f3b2644ec8be8f526f8b2e75222380429f6db58a7c4"
-                }
-              ],
-              "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-            }
-          ],
-          "properties": [
-            {
-              "name": "cdx:npm:package:path",
-              "value": "node_modules/@nextcloud/dialogs/node_modules/@types/web-bluetooth"
-            }
-          ]
-        },
-        {
-          "type": "library",
-          "name": "metadata",
-          "group": "@vueuse",
-          "version": "14.4.0",
-          "bom-ref": "dossiq@0.1.0|@nextcloud/dialogs@7.5.0|@vueuse/metadata@14.4.0",
-          "licenses": [
-            {
-              "license": {
-                "id": "MIT"
-              }
-            }
-          ],
-          "purl": "pkg:npm/%40vueuse/metadata@14.4.0",
-          "externalReferences": [
-            {
-              "url": "https://registry.npmjs.org/@vueuse/metadata/-/metadata-14.4.0.tgz",
-              "type": "distribution",
-              "hashes": [
-                {
-                  "alg": "SHA-512",
-                  "content": "b30c7fdb9e51e89c87645261c7ce398b3e424560d97427ef9193a900259ce7e739587706db89aff20513d5621d150687b7a76aefdaef20b77d4270968b2566f6"
-                }
-              ],
-              "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-            }
-          ],
-          "properties": [
-            {
-              "name": "cdx:npm:package:path",
-              "value": "node_modules/@nextcloud/dialogs/node_modules/@vueuse/metadata"
-            }
-          ]
-        },
-        {
-          "type": "library",
-          "name": "shared",
-          "group": "@vueuse",
-          "version": "14.4.0",
-          "bom-ref": "dossiq@0.1.0|@nextcloud/dialogs@7.5.0|@vueuse/shared@14.4.0",
-          "licenses": [
-            {
-              "license": {
-                "id": "MIT"
-              }
-            }
-          ],
-          "purl": "pkg:npm/%40vueuse/shared@14.4.0",
-          "externalReferences": [
-            {
-              "url": "https://registry.npmjs.org/@vueuse/shared/-/shared-14.4.0.tgz",
-              "type": "distribution",
-              "hashes": [
-                {
-                  "alg": "SHA-512",
-                  "content": "251818f744b3f030ed3ccb1a0df96f3cca7dc5893af4964099bb83bc0aae5155caaf68048eab7318d4d3b612df7241f407306abe7bb7d606f86bc4c62d17bbf6"
-                }
-              ],
-              "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-            }
-          ],
-          "properties": [
-            {
-              "name": "cdx:npm:package:path",
-              "value": "node_modules/@nextcloud/dialogs/node_modules/@vueuse/shared"
+              "value": "node_modules/@nextcloud/dialogs/node_modules/p-queue"
             }
           ]
         }
@@ -4164,40 +4061,6 @@
         },
         {
           "type": "library",
-          "name": "devtools-api",
-          "group": "@vue",
-          "version": "8.2.1",
-          "bom-ref": "dossiq@0.1.0|@nextcloud/vue@9.15.0|@vue/devtools-api@8.2.1",
-          "licenses": [
-            {
-              "license": {
-                "id": "MIT"
-              }
-            }
-          ],
-          "purl": "pkg:npm/%40vue/devtools-api@8.2.1",
-          "externalReferences": [
-            {
-              "url": "https://registry.npmjs.org/@vue/devtools-api/-/devtools-api-8.2.1.tgz",
-              "type": "distribution",
-              "hashes": [
-                {
-                  "alg": "SHA-512",
-                  "content": "eaee2f5c19480400b5c0ca65219829c8f9fbba1fece017fa1796cccef2eff84749d1a1ecffee01ed882ff3ae044ad4128d16ec4734e4a3f9141b503521e8d0dc"
-                }
-              ],
-              "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-            }
-          ],
-          "properties": [
-            {
-              "name": "cdx:npm:package:path",
-              "value": "node_modules/@nextcloud/vue/node_modules/@vue/devtools-api"
-            }
-          ]
-        },
-        {
-          "type": "library",
           "name": "chokidar",
           "version": "6.0.0",
           "bom-ref": "dossiq@0.1.0|@nextcloud/vue@9.15.0|chokidar@6.0.0",
@@ -4259,107 +4122,6 @@
             {
               "name": "cdx:npm:package:path",
               "value": "node_modules/@nextcloud/vue/node_modules/magic-string"
-            }
-          ]
-        },
-        {
-          "type": "library",
-          "name": "devtools-kit",
-          "group": "@vue",
-          "version": "8.2.1",
-          "bom-ref": "dossiq@0.1.0|@nextcloud/vue@9.15.0|@vue/devtools-kit@8.2.1",
-          "licenses": [
-            {
-              "license": {
-                "id": "MIT"
-              }
-            }
-          ],
-          "purl": "pkg:npm/%40vue/devtools-kit@8.2.1",
-          "externalReferences": [
-            {
-              "url": "https://registry.npmjs.org/@vue/devtools-kit/-/devtools-kit-8.2.1.tgz",
-              "type": "distribution",
-              "hashes": [
-                {
-                  "alg": "SHA-512",
-                  "content": "148188baadc0591784a5b00763f71119e1c37c8d2a39bf0e090dd88db1005f4e2e6b12036c673dae191b55c1bbae77c73d713746c5392ab58ebbd57fa2477c01"
-                }
-              ],
-              "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-            }
-          ],
-          "properties": [
-            {
-              "name": "cdx:npm:package:path",
-              "value": "node_modules/@nextcloud/vue/node_modules/@vue/devtools-kit"
-            }
-          ]
-        },
-        {
-          "type": "library",
-          "name": "devtools-shared",
-          "group": "@vue",
-          "version": "8.2.1",
-          "bom-ref": "dossiq@0.1.0|@nextcloud/vue@9.15.0|@vue/devtools-shared@8.2.1",
-          "licenses": [
-            {
-              "license": {
-                "id": "MIT"
-              }
-            }
-          ],
-          "purl": "pkg:npm/%40vue/devtools-shared@8.2.1",
-          "externalReferences": [
-            {
-              "url": "https://registry.npmjs.org/@vue/devtools-shared/-/devtools-shared-8.2.1.tgz",
-              "type": "distribution",
-              "hashes": [
-                {
-                  "alg": "SHA-512",
-                  "content": "16469cee551d1917a1ea954e8b70183d119ef362d0a919807d3856ed14658a03803f4640fd9d73f572c70ccf5dbf7e295761d173bf432bcb8a3de1b67cb9c0fe"
-                }
-              ],
-              "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-            }
-          ],
-          "properties": [
-            {
-              "name": "cdx:npm:package:path",
-              "value": "node_modules/@nextcloud/vue/node_modules/@vue/devtools-shared"
-            }
-          ]
-        },
-        {
-          "type": "library",
-          "name": "perfect-debounce",
-          "version": "2.1.0",
-          "bom-ref": "dossiq@0.1.0|@nextcloud/vue@9.15.0|perfect-debounce@2.1.0",
-          "licenses": [
-            {
-              "license": {
-                "id": "MIT"
-              }
-            }
-          ],
-          "purl": "pkg:npm/perfect-debounce@2.1.0",
-          "externalReferences": [
-            {
-              "url": "https://registry.npmjs.org/perfect-debounce/-/perfect-debounce-2.1.0.tgz",
-              "type": "distribution",
-              "hashes": [
-                {
-                  "alg": "SHA-512",
-                  "content": "2e381d4f2b5515779482d1d9afd59856261233f83c3247133d80e53daddc0ea322ac78ca89264f61de83a0bee92bc00942bfae5a442f0a31cd76232ab2b26cfa"
-                }
-              ],
-              "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-            }
-          ],
-          "properties": [
-            {
-              "name": "cdx:npm:package:path",
-              "value": "node_modules/@nextcloud/vue/node_modules/perfect-debounce"
             }
           ]
         }
@@ -7577,8 +7339,8 @@
       "type": "library",
       "name": "devtools-api",
       "group": "@vue",
-      "version": "7.7.10",
-      "bom-ref": "dossiq@0.1.0|@vue/devtools-api@7.7.10",
+      "version": "8.2.1",
+      "bom-ref": "dossiq@0.1.0|@vue/devtools-api@8.2.1",
       "licenses": [
         {
           "license": {
@@ -7586,15 +7348,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40vue/devtools-api@7.7.10",
+      "purl": "pkg:npm/%40vue/devtools-api@8.2.1",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@vue/devtools-api/-/devtools-api-7.7.10.tgz",
+          "url": "https://registry.npmjs.org/@vue/devtools-api/-/devtools-api-8.2.1.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "2b1b44a5438ea45cffa8e191ac0c00dfa405ec3a8803e157802622b7d9a4f708db699b74b17385cfcd4494e66d280e076d61d4770363647045b05172a7905988"
+              "content": "eaee2f5c19480400b5c0ca65219829c8f9fbba1fece017fa1796cccef2eff84749d1a1ecffee01ed882ff3ae044ad4128d16ec4734e4a3f9141b503521e8d0dc"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -7611,8 +7373,8 @@
       "type": "library",
       "name": "devtools-kit",
       "group": "@vue",
-      "version": "7.7.10",
-      "bom-ref": "dossiq@0.1.0|@vue/devtools-kit@7.7.10",
+      "version": "8.2.1",
+      "bom-ref": "dossiq@0.1.0|@vue/devtools-kit@8.2.1",
       "licenses": [
         {
           "license": {
@@ -7620,15 +7382,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40vue/devtools-kit@7.7.10",
+      "purl": "pkg:npm/%40vue/devtools-kit@8.2.1",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@vue/devtools-kit/-/devtools-kit-7.7.10.tgz",
+          "url": "https://registry.npmjs.org/@vue/devtools-kit/-/devtools-kit-8.2.1.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "dd6362d8aab8b5ba556e686697b462a61980b74dbbf688777ca35e58c408ae5b5f5fc43dd5be22e4f2fc0edc8d29dc2672c1ab5787e0f9eaf058e983d3908b23"
+              "content": "148188baadc0591784a5b00763f71119e1c37c8d2a39bf0e090dd88db1005f4e2e6b12036c673dae191b55c1bbae77c73d713746c5392ab58ebbd57fa2477c01"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -7645,8 +7407,8 @@
       "type": "library",
       "name": "devtools-shared",
       "group": "@vue",
-      "version": "7.7.10",
-      "bom-ref": "dossiq@0.1.0|@vue/devtools-shared@7.7.10",
+      "version": "8.2.1",
+      "bom-ref": "dossiq@0.1.0|@vue/devtools-shared@8.2.1",
       "licenses": [
         {
           "license": {
@@ -7654,15 +7416,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40vue/devtools-shared@7.7.10",
+      "purl": "pkg:npm/%40vue/devtools-shared@8.2.1",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@vue/devtools-shared/-/devtools-shared-7.7.10.tgz",
+          "url": "https://registry.npmjs.org/@vue/devtools-shared/-/devtools-shared-8.2.1.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "c0e3ec97307cbd3be9c7075a39c476a806f09ae48fd0bfab869a02e827f9e95dc98a9f8759becf4105ce50f801350011a57b1b417ffe9af8bc90ab9c981191c1"
+              "content": "16469cee551d1917a1ea954e8b70183d119ef362d0a919807d3856ed14658a03803f4640fd9d73f572c70ccf5dbf7e295761d173bf432bcb8a3de1b67cb9c0fe"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -10335,39 +10097,6 @@
     },
     {
       "type": "library",
-      "name": "copy-anything",
-      "version": "4.1.0",
-      "bom-ref": "dossiq@0.1.0|copy-anything@4.1.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/copy-anything@4.1.0",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/copy-anything/-/copy-anything-4.1.0.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "b9f6ccdec997fc96e7a64e707108f3775320069ce6a9f3444d403264dac6c14f5fa119721e81b330c041091cc48502c18d97c50c4d56dae7cf5d7daf756915f1"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/copy-anything"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "core-js",
       "version": "3.50.0",
       "bom-ref": "dossiq@0.1.0|core-js@3.50.0",
@@ -11323,8 +11052,8 @@
     {
       "type": "library",
       "name": "dexie",
-      "version": "4.4.6",
-      "bom-ref": "dossiq@0.1.0|dexie@4.4.6",
+      "version": "4.4.7",
+      "bom-ref": "dossiq@0.1.0|dexie@4.4.7",
       "licenses": [
         {
           "license": {
@@ -11332,15 +11061,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/dexie@4.4.6",
+      "purl": "pkg:npm/dexie@4.4.7",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/dexie/-/dexie-4.4.6.tgz",
+          "url": "https://registry.npmjs.org/dexie/-/dexie-4.4.7.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "8493ff04eea68c1fad5fa853a083b5926c582cd9ae9fdd3061b7dca00a0ba4a1320d86a5fe4df7760d1301fa147b64c3b1b6cba1523396327704dd946d1e443a"
+              "content": "c1e9858829770d30a77f3caa7a95135f5ba06d86e44ebc3768464e1bb62300e5281100798393eb132c0fce4e49a5b5ff4b1a90f48be3529c420c8123a0e5847c"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -17364,39 +17093,6 @@
     },
     {
       "type": "library",
-      "name": "mitt",
-      "version": "3.0.1",
-      "bom-ref": "dossiq@0.1.0|mitt@3.0.1",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/mitt@3.0.1",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/mitt/-/mitt-3.0.1.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "bca8af0137ebf7b976fd00426009176036eb2163ccd8820a125ed83e18c2bca946de4136826fae068ea71172b7339fc57e1fc52e9284c73390dc926824614a07"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/mitt"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "mlly",
       "version": "1.8.2",
       "bom-ref": "dossiq@0.1.0|mlly@1.8.2",
@@ -18364,8 +18060,8 @@
     {
       "type": "library",
       "name": "perfect-debounce",
-      "version": "1.0.0",
-      "bom-ref": "dossiq@0.1.0|perfect-debounce@1.0.0",
+      "version": "2.1.0",
+      "bom-ref": "dossiq@0.1.0|perfect-debounce@2.1.0",
       "licenses": [
         {
           "license": {
@@ -18373,15 +18069,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/perfect-debounce@1.0.0",
+      "purl": "pkg:npm/perfect-debounce@2.1.0",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/perfect-debounce/-/perfect-debounce-1.0.0.tgz",
+          "url": "https://registry.npmjs.org/perfect-debounce/-/perfect-debounce-2.1.0.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "c42cbd574e7918b12aa05687a02d52a0b21a2e659cb60094681696c4367bfd9c78093c97edc2502c93a893fa2b7e364087d9046298c96b877429c26609b72d64"
+              "content": "2e381d4f2b5515779482d1d9afd59856261233f83c3247133d80e53daddc0ea322ac78ca89264f61de83a0bee92bc00942bfae5a442f0a31cd76232ab2b26cfa"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -18463,8 +18159,8 @@
     {
       "type": "library",
       "name": "pinia",
-      "version": "3.0.4",
-      "bom-ref": "dossiq@0.1.0|pinia@3.0.4",
+      "version": "4.1.0",
+      "bom-ref": "dossiq@0.1.0|pinia@4.1.0",
       "licenses": [
         {
           "license": {
@@ -18472,15 +18168,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/pinia@3.0.4",
+      "purl": "pkg:npm/pinia@4.1.0",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/pinia/-/pinia-3.0.4.tgz",
+          "url": "https://registry.npmjs.org/pinia/-/pinia-4.1.0.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "97ba6a2d415323ff844979fa9379eedf4648cd6e44d96645fcb687244a68aba12570b0fec1db99a01da404dd7d76ee8aff8143a4f31acd8db026bf889dd06d43"
+              "content": "fb9fc732e5636107ca9420f9c50ef37d79f5c54cd81446bba5dd0340ae5268c7d909a1514c795a1ff734d8dd45a0639d9734a2c1fe4438f809c7fff5403c3a83"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -19768,39 +19464,6 @@
     },
     {
       "type": "library",
-      "name": "rfdc",
-      "version": "1.4.1",
-      "bom-ref": "dossiq@0.1.0|rfdc@1.4.1",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/rfdc@1.4.1",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/rfdc/-/rfdc-1.4.1.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "ab56f737942445459497b8b2ca569a8f790ea484f43768bd32a2044173fbdc656c37d730ddf771f17eb77049968491a2d8f3c2176dc88e9ee4b66777f6b6b020"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/rfdc"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "rolldown",
       "version": "1.2.19",
       "bom-ref": "dossiq@0.1.0|rolldown@1.2.19",
@@ -20290,39 +19953,6 @@
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/space-separated-tokens"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "speakingurl",
-      "version": "14.0.1",
-      "bom-ref": "dossiq@0.1.0|speakingurl@14.0.1",
-      "licenses": [
-        {
-          "license": {
-            "id": "BSD-3-Clause"
-          }
-        }
-      ],
-      "purl": "pkg:npm/speakingurl@14.0.1",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/speakingurl/-/speakingurl-14.0.1.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "d4f398bfbbafda05e8c861690429a90d548d57be087ec5a50d6db5e943e36d6b9f35ff9b494e8675b0ecc5d731b5fc1be31948df2c73393282954a2cc40458ad"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/speakingurl"
         }
       ]
     },
@@ -20924,39 +20554,6 @@
               "value": "node_modules/stylelint/node_modules/ignore"
             }
           ]
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "superjson",
-      "version": "2.2.6",
-      "bom-ref": "dossiq@0.1.0|superjson@2.2.6",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/superjson@2.2.6",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/superjson/-/superjson-2.2.6.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "1feb9ef19a38bc9995da7463a71f3a3f7e65cf00d3de722d9c8b28720ba682bd211cc43e646ab9beb11183d909068e405869b16438730e8f9654826a901d1c18"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/superjson"
         }
       ]
     },
