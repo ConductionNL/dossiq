@@ -16436,7 +16436,7 @@
 								},
 								"calculation": {
 									"order": 210,
-									"widget": "json",
+									"widget": "CalculationField",
 									"section": "More options",
 									"sectionCollapsed": true
 								}

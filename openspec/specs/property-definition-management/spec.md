@@ -335,6 +335,16 @@ vocabulary also holds, and SHALL NOT evaluate an expression itself.
 - **WHEN** the case type is published
 - **THEN** the expression SHALL NOT be forwarded to the case schema
 
+#### Scenario: the expression is built from the operator catalogue and tried before it is saved
+@e2e exclude {needs OpenRegister's calculation endpoints; the builder is asserted in tests/vitest/calculationField.spec.js}
+
+- **GIVEN** the Fields editor of a case type
+- **WHEN** an administrator edits a field's calculation
+- **THEN** the operators offered SHALL be the ones `GET /apps/openregister/api/schemas/calculation-operators` returns, each with its sentence, and the result types SHALL be the ones those operators produce
+- **AND** picking an operator SHALL start the expression with it, or wrap the current expression in it as its first operand
+- **AND** a Try button SHALL send the unsaved declaration with sample answers to `POST /apps/openregister/api/schemas/calculation-evaluate` and show the value with the fields it reads, or the refusal and the node that refused it; nothing SHALL be written
+- **AND** when the catalogue cannot be read the expression SHALL still be editable as JSON
+
 ### Requirement: A field may declare a registry source without dossiq resolving it (REQ-PDM-14)
 
 `propertyDefinition` SHALL carry the declared source, and the extends-form

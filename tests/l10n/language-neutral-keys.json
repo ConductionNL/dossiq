@@ -13,6 +13,7 @@
         "Export: Excel",
         "Export: PDF",
         "Maximum",
+        "Operator",
         "{type}",
         "{consultationDate|datetime}",
         "{participantsLine}",
