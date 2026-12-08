@@ -43,7 +43,6 @@ use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IL10N;
-use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -90,7 +89,6 @@ class StatusTypeUniqueNameListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/case-types/spec.md
 	 */
-	#[Override]
 	public function handle(Event $event): void {
 		(new PreSaveCheck(logger: $this->logger))->inspectWithPrevious(event: $event, inspect: $this->inspect(...));
 	}//end handle()
