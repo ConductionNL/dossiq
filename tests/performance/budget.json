@@ -362,6 +362,18 @@
 			"budgetMs": 200,
 			"expires": "2027-03-01",
 			"reason": "Measured up to 371 ms (cov-newman-4 run 5, 8 Dec 2026, max of three dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6): refusing reads the request and writes it back with the answer; needs its own speed pass."
+		},
+		{
+			"request": "POST /index.php/apps/dossiq/api/case/*/archive",
+			"budgetMs": 330,
+			"expires": "2027-03-01",
+			"reason": "Measured up to 607 ms (cov-newman-4 run 5, 8 Dec 2026, max of three dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6): archiving reads the case and its result type, works out the archival future, journals the act, saves the case and sets the archive marker; needs its own speed pass."
+		},
+		{
+			"request": "POST /index.php/apps/dossiq/api/case/*/unarchive",
+			"budgetMs": 310,
+			"expires": "2027-03-01",
+			"reason": "Measured up to 570 ms (cov-newman-4 run 5, 8 Dec 2026, max of three dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6): restoring clears the archive marker, then journals the restore and saves the case; needs its own speed pass."
 		}
 	]
 }
