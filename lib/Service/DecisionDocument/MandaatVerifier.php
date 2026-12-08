@@ -40,16 +40,18 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\DecisionDocument;
 
+use InvalidArgumentException;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\CaseTypeResolverInterface;
-use OCA\Dossiq\Service\Mandate\DecidiqMandates;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use Psr\Log\LoggerInterface;
-use RuntimeException;
 use Throwable;
 
 /**
- * Asks decidiq whether the approver holds the mandate for a beschikking.
+ * Reads what a beschikking's case type says about its approval: the act per
+ * kind of decision, and the beschikking as a decision-document kind. Whether
+ * the approver holds that act is decidiq's answer, asked by the decision
+ * document core through {@see DecisionAuthority}.
  *
  * @spec openspec/specs/beschikking-generatie/spec.md
  * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#1-ask-decidiq
@@ -64,9 +66,27 @@ class MandaatVerifier {
 	public const ACTS_PROPERTY = 'decisionActs';
 
 	/**
+	 * The decision-document kind a beschikking is.
+	 *
+	 * @var string
+	 */
+	public const KIND = 'beschikking';
+
+	/**
+	 * The beschikking kind's block when the case type configures none; a configured block wins key by key.
+	 *
+	 * @var array<string, mixed>
+	 */
+	public const DEFAULTS = [
+		'remedyRequired' => false,
+		'authorityRequired' => true,
+		'statusNames' => ['approved' => 'approved-mandate'],
+		'series' => ['name' => 'beschikking', 'defaultPrefix' => 'B'],
+	];
+
+	/**
 	 * Constructor.
 	 *
-	 * @param DecidiqMandates           $mandates  Asks decidiq's mandate register.
 	 * @param CaseStatusStore           $cases     Reads the beschikking's case.
 	 * @param CaseTypeResolverInterface $caseTypes The effective case type, parents included.
 	 * @param LoggerInterface           $logger    The logger.
@@ -74,7 +94,6 @@ class MandaatVerifier {
 	 * @return void
 	 */
 	public function __construct(
-		private readonly DecidiqMandates $mandates,
 		private readonly CaseStatusStore $cases,
 		private readonly CaseTypeResolverInterface $caseTypes,
 		private readonly LoggerInterface $logger,
@@ -82,35 +101,37 @@ class MandaatVerifier {
 	}//end __construct()
 
 	/**
-	 * The mandate that authorises this approver for this beschikking.
+	 * The beschikking as a decision-document kind: the case type's `decisionDocuments.beschikking`
+	 * block over the beschikking's own defaults.
 	 *
-	 * @param array<string, mixed> $decision   The beschikking.
-	 * @param string               $approvedBy The approver's Nextcloud UID.
+	 * The defaults keep what approval did before it moved onto the core: no
+	 * remedy or required-field check, an act is required (a beschikking is
+	 * approved under mandate or not at all), and the approved status is
+	 * stored as `approved-mandate`, the name the schema and every row carry.
 	 *
-	 * @return array{act: string, allocation: string} The act checked and decidiq's allocation that authorised it.
+	 * @param array<string, mixed> $decision The beschikking.
 	 *
-	 * @throws RefusedException When the case type names no act for this decision (409), or the act or the register could not be read (503).
-	 * @throws RuntimeException mandaat_insufficient when decidiq does not authorise the approver.
+	 * @return DecisionDocumentDefinition The kind, with the case type's `decisionActs`.
 	 *
-	 * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#1-ask-decidiq
+	 * @throws RefusedException 409 when the case type's block is incomplete; 503 when the case type could not be read.
+	 *
+	 * @spec openspec/changes/procedures-are-configuration-dossiq/tasks.md#T08
 	 */
-	public function grantFor(array $decision, string $approvedBy): array {
-		$act    = $this->actFor(decision: $decision);
-		$answer = $this->mandates->check(actor: $approvedBy, act: $act, amountCents: $this->amountCents(decision: $decision));
-		if ($answer === null) {
+	public function definitionFor(array $decision): DecisionDocumentDefinition {
+		$caseType   = $this->caseTypeOf(decision: $decision);
+		$configured = ($caseType[DecisionDocumentDefinition::CASE_TYPE_KEY][self::KIND] ?? []);
+		$caseType[DecisionDocumentDefinition::CASE_TYPE_KEY][self::KIND] = array_merge(self::DEFAULTS, (array)$configured);
+
+		try {
+			return DecisionDocumentDefinition::fromCaseType(caseType: $caseType, kind: self::KIND) ?? new DecisionDocumentDefinition(kind: self::KIND, block: self::DEFAULTS);
+		} catch (InvalidArgumentException $e) {
 			throw new RefusedException(
-				rule: 'mandate-register-unreadable',
-				sentence: 'The mandate register could not be asked, so this approval cannot be checked right now.',
-				status: RefusedException::STATUS_INDETERMINATE,
+				rule: 'decision-document-misconfigured',
+				sentence: $e->getMessage(),
+				previous: $e,
 			);
 		}
-
-		if ($answer['authorised'] !== true) {
-			throw new RuntimeException('mandaat_insufficient');
-		}
-
-		return ['act' => $act, 'allocation' => $answer['allocation']];
-	}//end grantFor()
+	}//end definitionFor()
 
 	/**
 	 * The act key the beschikking's case type declares for its kind of decision.
@@ -177,23 +198,4 @@ class MandaatVerifier {
 			);
 		}//end try
 	}//end caseTypeOf()
-
-	/**
-	 * The beschikking's levy in whole euro cents; null when it names none.
-	 *
-	 * `feeAmount` is euro (decided 7 Dec 2026); decidiq takes euro, and the
-	 * adapter converts back at its seam.
-	 *
-	 * @param array<string, mixed> $decision The beschikking.
-	 *
-	 * @return int|null
-	 */
-	private function amountCents(array $decision): ?int {
-		$fee = ($decision['feeAmount'] ?? null);
-		if (is_numeric($fee) === false) {
-			return null;
-		}
-
-		return (int)round(((float)$fee) * 100);
-	}//end amountCents()
 }//end class

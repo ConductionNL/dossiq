@@ -49,11 +49,11 @@ interface DecisionAuthority {
 	 * @param string $actor The deciding user.
 	 * @param array<string, mixed> $document The decision document.
 	 *
-	 * @return void
+	 * @return string What authorised the actor (decidiq's allocation id); '' when the register names nothing.
 	 *
 	 * @throws RefusedException 403 when the actor lacks the authority; 503 when it cannot be checked.
 	 *
 	 * @spec openspec/specs/decision-document/spec.md
 	 */
-	public function assertMayDecide(string $caseId, string $act, string $actor, array $document): void;
+	public function assertMayDecide(string $caseId, string $act, string $actor, array $document): string;
 }//end interface

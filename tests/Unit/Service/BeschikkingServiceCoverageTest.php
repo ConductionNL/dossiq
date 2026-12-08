@@ -31,6 +31,8 @@ use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentArchive;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSending;
 use OCA\Dossiq\Service\DecisionDocument\DecisionSignatureRequest;
+use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDefinition;
+use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentLifecycle;
 use OCA\Dossiq\Service\DecisionDocument\MandaatVerifier;
 use OCA\Dossiq\Service\DecisionDocument\TemplateEngineAdapterInterface;
 use OCA\Dossiq\Service\DecisionMoves;
@@ -77,6 +79,13 @@ class BeschikkingServiceCoverageTest extends TestCase {
 	private MandaatVerifier $mandates;
 
 	/**
+	 * The decision-document lifecycle approval runs through.
+	 *
+	 * @var DecisionDocumentLifecycle&MockObject
+	 */
+	private DecisionDocumentLifecycle $lifecycle;
+
+	/**
 	 * The service under test.
 	 *
 	 * @var BeschikkingService
@@ -104,6 +113,7 @@ class BeschikkingServiceCoverageTest extends TestCase {
 			mandateVerifier: $this->mandates,
 			remedy: $this->createMock(originalClassName: CaseRemedy::class),
 			numberer: $this->createMock(originalClassName: DocumentSeriesNumberer::class),
+			lifecycle: $this->lifecycle = $this->createMock(originalClassName: DecisionDocumentLifecycle::class),
 		);
 	}//end setUp()
 
@@ -161,6 +171,42 @@ class BeschikkingServiceCoverageTest extends TestCase {
 
 		$this->service->akkoord(decisionId: 'dec-1', approvedBy: 'alice');
 	}//end testAnApprovalTheLifecycleRefusesIsAnInvalidTransition()
+
+	/**
+	 * Approval runs through the decision-document lifecycle: the beschikking's kind, its remedy
+	 * clause as the core's, and the grant and the stored status written back and logged.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/procedures-are-configuration-dossiq/tasks.md#T08
+	 */
+	public function testApprovalRunsThroughTheDecisionDocumentLifecycle(): void {
+		$stored = ['id' => 'dec-1', 'caseId' => 'case-1', 'currentStatus' => 'draft', 'legalRemediesClause' => 'Bezwaar binnen zes weken.'];
+		$definition = new DecisionDocumentDefinition(kind: 'beschikking', block: MandaatVerifier::DEFAULTS);
+		$this->repository->method('requireBeschikking')->willReturn($stored);
+		$this->moves->method('allowsMove')->willReturn(true);
+		$this->mandates->expects($this->once())->method('definitionFor')->with(decision: $stored)->willReturn($definition);
+		$this->lifecycle->expects($this->once())->method('transition')
+			->with(
+				$definition,
+				$stored + ['remedyClause' => 'Bezwaar binnen zes weken.'],
+				'approved',
+				'alice',
+			)
+			->willReturn(['currentStatus' => 'approved-mandate', 'approvedBy' => 'alice', 'approvedAt' => '2026-12-08T09:00:00+00:00', 'approvedAct' => 'act-1', 'approvedUnder' => 'deleg-1']);
+		$this->repository->expects($this->once())->method('save')
+			->with(
+				decision: $this->callback(
+					static fn (array $decision): bool => $decision['currentStatus'] === 'approved-mandate'
+						&& $decision['mandateGranted'] === ['mandateSchemeId' => 'deleg-1', 'mandateLevel' => 'act-1', 'approvedBy' => 'alice', 'approvedDate' => '2026-12-08T09:00:00+00:00']
+						&& array_key_exists('remedyClause', $decision) === false
+				)
+			)
+			->willReturnArgument(0);
+		$this->moves->expects($this->once())->method('logTransition')->with('dec-1', 'draft', 'approved-mandate', $this->anything());
+
+		$this->assertSame('approved-mandate', $this->service->akkoord(decisionId: 'dec-1', approvedBy: 'alice')['currentStatus']);
+	}//end testApprovalRunsThroughTheDecisionDocumentLifecycle()
 
 	/**
 	 * A second successor whose successor carries no number names the successor's id.

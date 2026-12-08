@@ -33,11 +33,14 @@ class DecidiqDecisionAuthorityTest extends TestCase {
 		return new DecidiqDecisionAuthority($mandates);
 	}//end authority()
 
-	public function testAnAuthorisedActorPassesWithTheLevyInCents(): void {
-		$this->authority(['authorised' => true, 'allocation' => 'd-1', 'reason' => ''], 1250)
+	/**
+	 * @spec openspec/changes/procedures-are-configuration-dossiq/tasks.md#T08
+	 */
+	public function testAnAuthorisedActorPassesWithTheLevyInCentsAndNamesTheAllocation(): void {
+		$allocation = $this->authority(['authorised' => true, 'allocation' => 'd-1', 'reason' => ''], 1250)
 			->assertMayDecide('case-1', 'vergunning-toekennen', 'jan', ['feeAmount' => 12.5]);
-		$this->addToAssertionCount(1);
-	}//end testAnAuthorisedActorPassesWithTheLevyInCents()
+		$this->assertSame('d-1', $allocation);
+	}//end testAnAuthorisedActorPassesWithTheLevyInCentsAndNamesTheAllocation()
 
 	public function testARefusedActIsForbidden(): void {
 		try {
