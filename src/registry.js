@@ -110,6 +110,7 @@ import { openCaseOfDocument, openDocumentOfDispatch } from './utils/contactDocum
 import { openIntegriqConnections, openOpenRegisterConsumers } from './utils/integriqConnections.js'
 import { markMessageRead, markMessageUnread } from './utils/messageUnread.js'
 import { prepareNoticePayout } from './utils/noticePayout.js'
+import { deleteReusableStep } from './utils/reusableSteps.js'
 import { readFileAsMessage } from './utils/savedMail.js'
 
 // Every component here loads with the page or widget that uses it, not with
@@ -1285,6 +1286,11 @@ const registry = {
 		kind: 'handler',
 		handler: caseStatusTargets,
 		_note: "The Cases board view's `board.moveTargetsHandler`: every status the engine offers one case, from /available-transitions. One a guard holds comes back as not allowed with the guard's sentence, so the board fades it during a drag and the card menu says what holds the case.",
+	},
+	deleteReusableStep: {
+		kind: 'handler',
+		handler: deleteReusableStep,
+		_note: "The Reusable steps list's Delete (dossiq#5840): DELETE /api/starter/steps/{id}, which refuses a step a case type still uses and names that case type. The list's built-in Delete is off, because it would delete straight from OpenRegister past that refusal.",
 	},
 	claimCase: {
 		kind: 'handler',
