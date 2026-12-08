@@ -512,6 +512,7 @@ $integriqStubEvents = [
 	'StufCaseMutationEvent',
 	'StufDocumentMutationEvent',
 	'OpenWorkQueryEvent',
+	'GatewayDeliveryRequestedEvent',
 ];
 foreach ($integriqStubEvents as $stubEvent) {
 	if (class_exists('\\OCA\\Integriq\\Event\\' . $stubEvent) === false) {

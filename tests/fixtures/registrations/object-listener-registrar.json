@@ -140,6 +140,12 @@
     [
         "registerEventListener",
         "OCA\\OpenRegister\\Event\\ObjectCreatedEvent",
+        "OCA\\Dossiq\\Listener\\PublicRestrictionRegistrationListener",
+        0
+    ],
+    [
+        "registerEventListener",
+        "OCA\\OpenRegister\\Event\\ObjectCreatedEvent",
         "OCA\\Dossiq\\Listener\\VergunningaanvraagCreatedListener",
         0
     ],

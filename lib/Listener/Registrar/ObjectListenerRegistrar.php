@@ -32,6 +32,7 @@ namespace OCA\Dossiq\Listener\Registrar;
 use OCA\Dossiq\Listener\TenantMembershipChangedListener;
 use OCA\Dossiq\Listener\EmailTemplateVersionListener;
 use OCA\Dossiq\Listener\MapLayerHostListener;
+use OCA\Dossiq\Listener\PublicRestrictionRegistrationListener;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
@@ -71,6 +72,8 @@ class ObjectListenerRegistrar {
 		$this->registerEmailTemplateVersionListener(context: $context);
 		(new TenderListenerRegistrar())->register(context: $context);
 		$this->registerMapLayerHostListener(context: $context);
+		// A decision on a case type that declares a public-law restriction is handed to integriq.
+		$context->registerEventListener(event: ObjectCreatedEvent::class, listener: PublicRestrictionRegistrationListener::class);
 		(new SubsystemListenerRegistrars())->register(context: $context);
 		// A user's tenant ids are kept for a minute; a tenantUser change drops them.
 		foreach (TenantMembershipChangedListener::EVENTS as $event) {
