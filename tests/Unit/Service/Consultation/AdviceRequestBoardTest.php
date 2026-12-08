@@ -105,4 +105,41 @@ class AdviceRequestBoardTest extends TestCase {
 		self::assertSame(100, $rows[1]['onTimePercent']);
 		self::assertSame(1, $rows[1]['answered']);
 	}//end testBodyFiguresAddResponseTimeAndOnTimeShare()
+
+	/**
+	 * A flagged body signals its overdue requests and its response time against the window before; an unflagged one does not.
+	 *
+	 * @return void
+	 */
+	public function testAFlaggedBodySignalsOverdueAndTheResponseTimeChange(): void {
+		$bodies   = [
+			['adviceAuthority' => 'Welstandscommissie', 'flagged' => true, 'averageDays' => 25.0],
+			['adviceAuthority' => 'Brandweer', 'flagged' => false, 'averageDays' => 3.0],
+		];
+		$waiting  = [
+			['adviceAuthority' => 'Welstandscommissie', 'latestResponseDate' => '2026-12-01'],
+			['adviceAuthority' => 'Welstandscommissie', 'latestResponseDate' => '2026-12-02'],
+			['adviceAuthority' => 'Welstandscommissie', 'latestResponseDate' => '2026-12-20'],
+			['adviceAuthority' => 'Brandweer', 'latestResponseDate' => '2026-12-01'],
+		];
+		$requests = [
+			['adviceAuthority' => 'Welstandscommissie', 'createdAt' => '2026-10-01', 'closedAt' => '2026-10-11'],
+			['adviceAuthority' => 'Welstandscommissie', 'createdAt' => '2026-10-20', 'closedAt' => '2026-10-30'],
+			['adviceAuthority' => 'Welstandscommissie', 'createdAt' => '2026-11-20', 'closedAt' => '2026-12-05'],
+		];
+
+		$signals = AdviceRequestBoard::bottleneckSignals(
+			bodies: $bodies,
+			waiting: $waiting,
+			requests: $requests,
+			window: ['today' => '2026-12-08', 'since' => '2026-11-08']
+		);
+
+		self::assertCount(1, $signals);
+		self::assertSame('Welstandscommissie', $signals[0]['adviceAuthority']);
+		self::assertSame(2, $signals[0]['overdue']);
+		self::assertSame(25.0, $signals[0]['averageDays']);
+		self::assertSame(10.0, $signals[0]['previousAverageDays']);
+		self::assertTrue($signals[0]['rising']);
+	}//end testAFlaggedBodySignalsOverdueAndTheResponseTimeChange()
 }//end class
