@@ -11525,8 +11525,8 @@
 								"label": "Add rule",
 								"icon": "Plus",
 								"action": {
-									"type": "navigate",
-									"target": "/settings/case-types/@objectId#rules"
+									"type": "open-tab",
+									"tab": "rules"
 								}
 							}
 						],
@@ -11544,8 +11544,8 @@
 								"label": "Edit",
 								"icon": "Pencil",
 								"action": {
-									"type": "navigate",
-									"target": "/settings/case-types/@objectId#statuses"
+									"type": "open-tab",
+									"tab": "statuses"
 								}
 							}
 						],
@@ -11606,8 +11606,8 @@
 								"label": "Edit",
 								"icon": "Pencil",
 								"action": {
-									"type": "navigate",
-									"target": "/settings/case-types/@objectId#rights"
+									"type": "open-tab",
+									"tab": "rights"
 								}
 							}
 						],
@@ -11950,8 +11950,8 @@
 								"label": "Edit",
 								"icon": "Pencil",
 								"action": {
-									"type": "navigate",
-									"target": "/settings/case-types/@objectId#translations"
+									"type": "open-tab",
+									"tab": "translations"
 								}
 							}
 						],
@@ -12179,8 +12179,8 @@
 								"label": "Edit",
 								"icon": "Pencil",
 								"action": {
-									"type": "navigate",
-									"target": "/settings/case-types/@objectId#properties"
+									"type": "open-tab",
+									"tab": "properties"
 								}
 							}
 						],
@@ -12600,8 +12600,8 @@
 								"label": "Add a message",
 								"icon": "Plus",
 								"action": {
-									"type": "navigate",
-									"target": "/settings/case-types/@objectId#messages"
+									"type": "open-tab",
+									"tab": "messages"
 								}
 							}
 						],
@@ -12663,8 +12663,8 @@
 								"label": "Edit",
 								"icon": "Pencil",
 								"action": {
-									"type": "navigate",
-									"target": "/settings/case-types/@objectId#properties"
+									"type": "open-tab",
+									"tab": "properties"
 								}
 							}
 						],
