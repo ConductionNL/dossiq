@@ -31,6 +31,7 @@ use OCA\Dossiq\Service\CaseCollaborationService;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\TenantAuditTrailService;
 use OCP\App\IAppManager;
+use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -44,6 +45,14 @@ final class CcaFakeObjectService {
 	/** @var array<string, array<string, mixed>> */
 	public array $store = [];
 
+	/**
+	 * Whether the caller has no Nextcloud session. OpenRegister's read rules
+	 * then hide every object of these schemas: find() throws and findAll()
+	 * answers nothing, unless the call lifts the read rules (`_rbac: false`).
+	 * Measured live between two instances (dossiq#1296).
+	 */
+	public bool $anonymous = false;
+
 	private int $autoId = 1;
 
 	/**
@@ -53,6 +62,10 @@ final class CcaFakeObjectService {
 	 * @return array<string, mixed>|null
 	 */
 	public function find($id, ...$args) {
+		if ($this->anonymous === true && ($args['_rbac'] ?? true) === true) {
+			throw new DoesNotExistException('Object with identifier \'' . $id . '\' not found in the object index');
+		}
+
 		$args = LegacyObjectArgs::flatten(args: $args);
 		return $this->store[(string)$id] ?? null;
 	}//end find()
@@ -63,6 +76,10 @@ final class CcaFakeObjectService {
 	 * @return array<string, mixed>
 	 */
 	public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true) {
+		if ($this->anonymous === true && $_rbac === true) {
+			throw new \RuntimeException('not allowed to create objects in this schema');
+		}
+
 		$register = $options->target->register;
 		$schema = $options->target->schema;
 		$uuid = $options->uuid;
@@ -74,10 +91,16 @@ final class CcaFakeObjectService {
 
 	/**
 	 * @param array<string, mixed> $config
+	 * @param bool                 $_rbac
+	 * @param bool                 $_multitenancy
 	 *
 	 * @return array<int, array<string, mixed>>
 	 */
-	public function findAll(array $config) {
+	public function findAll(array $config, bool $_rbac = true, bool $_multitenancy = true) {
+		if ($this->anonymous === true && $_rbac === true) {
+			return [];
+		}
+
 		$filters = $config['filters'] ?? [];
 		$results = [];
 		foreach ($this->store as $item) {
@@ -321,6 +344,48 @@ class CaseCollaborationServiceTest extends TestCase {
 		self::assertArrayNotHasKey('error', $result);
 		self::assertCount(1, $result['entries']);
 	}//end testListRemoteActivitySucceedsWithAValidToken()
+
+	/**
+	 * The remote org's instance calls with no session: the token lets it post
+	 * and list, past the read rules that would hide the share from it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/federated-case-collaboration/spec.md#scenario-the-token-not-a-session-is-what-lets-the-remote-org-in
+	 */
+	public function testATokenWithoutASessionPostsAndListsTheActivity(): void {
+		$this->service->postLocalActivity('share-1', 'alice', 'local first');
+		$this->mapper->byToken['tok-good'] = new CcaFakeFederatedShareRow(
+			direction: 'outgoing',
+			status: 'accepted',
+			objectUri: 'share-1',
+			sharedWith: 'partner@remote.example',
+		);
+		$this->objects->anonymous = true;
+
+		$posted = $this->service->postRemoteActivity('tok-good', 'share-1', 'remote second');
+		self::assertArrayNotHasKey('error', $posted);
+		self::assertCount(2, $posted['entries']);
+
+		$listed = $this->service->listRemoteActivity('tok-good', 'share-1');
+		self::assertSame(['local first', 'remote second'], array_column($listed['entries'], 'message'));
+	}//end testATokenWithoutASessionPostsAndListsTheActivity()
+
+
+	/**
+	 * A share the store does not find is answered as not found, never thrown.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/federated-case-collaboration/spec.md#scenario-the-token-not-a-session-is-what-lets-the-remote-org-in
+	 */
+	public function testAShareThatIsNotFoundIsAnErrorNotAThrow(): void {
+		$this->objects->anonymous = true;
+
+		$result = $this->service->postLocalActivity('share-1', 'alice', 'no session');
+		self::assertSame(['error' => 'Federated share not found'], $result);
+	}//end testAShareThatIsNotFoundIsAnErrorNotAThrow()
+
 
 	/**
 	 * @return void

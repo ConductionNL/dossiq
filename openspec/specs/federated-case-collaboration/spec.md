@@ -115,7 +115,15 @@ Dossiq SHALL provide a collaboration activity stream (`caseFederatedActivity`) s
 - **THEN** the request SHALL be rejected
 - **AND** no entry SHALL be appended
 
-@e2e exclude Remote-token authentication is verified by PHPUnit against a mocked `FederatedShareMapper`; the local-post path is covered by the wired case-detail "Sharing" tab, and its API-call wiring is covered by Vitest. No live second instance is available to exercise a genuine cross-instance POST.
+#### Scenario: The token, not a session, is what lets the remote org in
+
+- **GIVEN** an active federated case share and its valid token, and a request that carries no Nextcloud session (the remote org's instance calling the public route)
+- **WHEN** that request posts or lists the share's activity
+- **THEN** dossiq SHALL read the share and its activity, and write the entry, past OpenRegister's read rules and organisation scope, because the token already decided who may
+- **AND** the post SHALL append the entry and the list SHALL answer every entry, local and remote
+- **AND** a share that cannot be found SHALL be answered as not found, never as a server error
+
+@e2e exclude Remote-token authentication is verified by PHPUnit against a mocked `FederatedShareMapper`; the local-post path is covered by the wired case-detail "Sharing" tab, and its API-call wiring is covered by Vitest. The cross-instance post and list were exercised live between two instances on 8 Dec 2026 (dossiq#1296).
 
 ---
 

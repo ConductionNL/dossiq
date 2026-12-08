@@ -29,7 +29,6 @@ namespace OCA\Dossiq\Service;
 
 use DateTime;
 use OCA\Dossiq\Kernel\Contracts\CaseCollaborationServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\App\IAppManager;
@@ -42,6 +41,14 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/federated-case-collaboration/spec.md
  */
 class CaseCollaborationService implements CaseCollaborationServiceInterface {
+
+	/**
+	 * What a token-authorised remote call reads and writes with: no read rules,
+	 * no organisation. The remote org's instance calls the public route with no
+	 * Nextcloud session, so OpenRegister's read rules would hide the share from
+	 * it; the token, resolved against exactly one share, is the authorisation.
+	 */
+	private const TOKEN_SCOPE = ['_rbac' => false, '_multitenancy' => false];
 	/**
 	 * Constructor.
 	 *
@@ -101,6 +108,7 @@ class CaseCollaborationService implements CaseCollaborationServiceInterface {
 	 * @return array The updated activity stream, or an error array
 	 *
 	 * @spec openspec/specs/federated-case-collaboration/spec.md#a-remote-org-posts-an-activity-entry-via-its-scoped-token
+	 * @spec openspec/specs/federated-case-collaboration/spec.md#scenario-the-token-not-a-session-is-what-lets-the-remote-org-in
 	 */
 	public function postRemoteActivity(string $shareToken, string $federatedShareId, string $message): array {
 		$resolved = $this->resolveRemoteToken(shareToken: $shareToken, federatedShareId: $federatedShareId);
@@ -110,6 +118,7 @@ class CaseCollaborationService implements CaseCollaborationServiceInterface {
 
 		return $this->appendEntry(
 			federatedShareId: $federatedShareId,
+			scope: self::TOKEN_SCOPE,
 			entry: [
 				'actor' => $resolved['sharedWith'],
 				'actorType' => 'remote',
@@ -131,13 +140,27 @@ class CaseCollaborationService implements CaseCollaborationServiceInterface {
 	 * @spec openspec/specs/federated-case-collaboration/spec.md#shared-activity-stream-is-async-append-only-scoped-to-one-federated-share
 	 */
 	public function listActivity(string $federatedShareId): array {
-		$activity = $this->findActivityObject(federatedShareId: $federatedShareId);
+		return $this->entriesOf(federatedShareId: $federatedShareId, scope: []);
+	}//end listActivity()
+
+	/**
+	 * The activity entries of a federated share, read in the given scope.
+	 *
+	 * @param string              $federatedShareId The caseFederatedShare UUID
+	 * @param array<string, bool> $scope            The scope-lifting flags, or none
+	 *
+	 * @return array The activity entries (empty array when none/unavailable)
+	 *
+	 * @spec openspec/specs/federated-case-collaboration/spec.md#scenario-the-token-not-a-session-is-what-lets-the-remote-org-in
+	 */
+	private function entriesOf(string $federatedShareId, array $scope): array {
+		$activity = $this->findActivityObject(federatedShareId: $federatedShareId, scope: $scope);
 		if ($activity === null) {
 			return [];
 		}
 
 		return (array)($activity['entries'] ?? []);
-	}//end listActivity()
+	}//end entriesOf()
 
 	/**
 	 * List the activity entries for a federated share via a remote bearer
@@ -149,6 +172,7 @@ class CaseCollaborationService implements CaseCollaborationServiceInterface {
 	 * @return array The activity entries, or an error array
 	 *
 	 * @spec openspec/specs/federated-case-collaboration/spec.md#shared-activity-stream-is-async-append-only-scoped-to-one-federated-share
+	 * @spec openspec/specs/federated-case-collaboration/spec.md#scenario-the-token-not-a-session-is-what-lets-the-remote-org-in
 	 */
 	public function listRemoteActivity(string $shareToken, string $federatedShareId): array {
 		$resolved = $this->resolveRemoteToken(shareToken: $shareToken, federatedShareId: $federatedShareId);
@@ -156,7 +180,7 @@ class CaseCollaborationService implements CaseCollaborationServiceInterface {
 			return ['error' => 'Invalid, unauthorized or revoked federated share token'];
 		}
 
-		return ['entries' => $this->listActivity(federatedShareId: $federatedShareId)];
+		return ['entries' => $this->entriesOf(federatedShareId: $federatedShareId, scope: self::TOKEN_SCOPE)];
 	}//end listRemoteActivity()
 
 	/**
@@ -166,10 +190,13 @@ class CaseCollaborationService implements CaseCollaborationServiceInterface {
 	 *
 	 * @param string $federatedShareId The caseFederatedShare UUID
 	 * @param array<string, mixed> $entry The entry to append
+	 * @param array<string, bool> $scope The scope-lifting flags, or none
 	 *
 	 * @return array The updated activity object data, or an error array
+	 *
+	 * @spec openspec/specs/federated-case-collaboration/spec.md#scenario-the-token-not-a-session-is-what-lets-the-remote-org-in
 	 */
-	private function appendEntry(string $federatedShareId, array $entry): array {
+	private function appendEntry(string $federatedShareId, array $entry, array $scope = []): array {
 		$objectService = $this->getObjectService();
 		if ($objectService === null) {
 			return ['error' => 'Federated case collaboration requires the OpenRegister federation leaf'];
@@ -188,6 +215,7 @@ class CaseCollaborationService implements CaseCollaborationServiceInterface {
 				register: $register,
 				shareSchema: $shareSchema,
 				activitySchema: $activitySchema,
+				scope: $scope,
 			),
 			federatedShareId: $federatedShareId,
 			entry: $entry,
@@ -202,12 +230,11 @@ class CaseCollaborationService implements CaseCollaborationServiceInterface {
 	 * @param array<string, mixed>   $entry            The entry to append
 	 *
 	 * @return array The updated activity object data, or an error array
+	 *
+	 * @spec openspec/specs/federated-case-collaboration/spec.md#scenario-the-token-not-a-session-is-what-lets-the-remote-org-in
 	 */
 	private function appendToShare(FederatedActivityStore $store, string $federatedShareId, array $entry): array {
-		$shareObj = $store->objectService->find(
-			$federatedShareId,
-			new ObjectFindOptions(register: (int)$store->register, schema: (int)$store->shareSchema)
-		);
+		$shareObj = $store->shareObject(federatedShareId: $federatedShareId);
 		if ($shareObj === null) {
 			return ['error' => 'Federated share not found'];
 		}
@@ -218,7 +245,7 @@ class CaseCollaborationService implements CaseCollaborationServiceInterface {
 			return ['error' => 'This federated share has been revoked'];
 		}
 
-		$activity = $this->activityWithEntry(federatedShareId: $federatedShareId, shareData: $shareData, entry: $entry);
+		$activity = $this->activityWithEntry(federatedShareId: $federatedShareId, shareData: $shareData, entry: $entry, scope: $store->scope);
 
 		return $this->storeActivity(store: $store, activity: $activity, entry: $entry);
 	}//end appendToShare()
@@ -229,11 +256,14 @@ class CaseCollaborationService implements CaseCollaborationServiceInterface {
 	 * @param string               $federatedShareId The caseFederatedShare UUID
 	 * @param array<string, mixed> $shareData        The share object data
 	 * @param array<string, mixed> $entry            The entry to append
+	 * @param array<string, bool>  $scope            The scope-lifting flags, or none
 	 *
 	 * @return array<string, mixed> The activity object, not yet saved
+	 *
+	 * @spec openspec/specs/federated-case-collaboration/spec.md#scenario-the-token-not-a-session-is-what-lets-the-remote-org-in
 	 */
-	private function activityWithEntry(string $federatedShareId, array $shareData, array $entry): array {
-		$activity = $this->findActivityObject(federatedShareId: $federatedShareId);
+	private function activityWithEntry(string $federatedShareId, array $shareData, array $entry, array $scope): array {
+		$activity = $this->findActivityObject(federatedShareId: $federatedShareId, scope: $scope);
 		if ($activity === null) {
 			$activity = [
 				'federatedShareId' => $federatedShareId,
@@ -258,11 +288,14 @@ class CaseCollaborationService implements CaseCollaborationServiceInterface {
 	 * @param array<string, mixed>   $entry    The entry appended
 	 *
 	 * @return array The updated activity object data
+	 *
+	 * @spec openspec/specs/federated-case-collaboration/spec.md#scenario-the-token-not-a-session-is-what-lets-the-remote-org-in
 	 */
 	private function storeActivity(FederatedActivityStore $store, array $activity, array $entry): array {
 		$result = $store->objectService->saveObject(
-			object: $activity,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: (int)$store->register, schema: (int)$store->activitySchema))
+			$activity,
+			new ObjectSaveOptions(target: new ObjectFindTarget(register: (int)$store->register, schema: (int)$store->activitySchema)),
+			...$store->scope
 		);
 		$resultData = $this->asArray(value: $result);
 
@@ -298,11 +331,14 @@ class CaseCollaborationService implements CaseCollaborationServiceInterface {
 	/**
 	 * Find the caseFederatedActivity object for a share, if any.
 	 *
-	 * @param string $federatedShareId The caseFederatedShare UUID
+	 * @param string              $federatedShareId The caseFederatedShare UUID
+	 * @param array<string, bool> $scope            The scope-lifting flags, or none
 	 *
 	 * @return array|null The activity object data, or null when none exists yet
+	 *
+	 * @spec openspec/specs/federated-case-collaboration/spec.md#scenario-the-token-not-a-session-is-what-lets-the-remote-org-in
 	 */
-	private function findActivityObject(string $federatedShareId): ?array {
+	private function findActivityObject(string $federatedShareId, array $scope = []): ?array {
 		$objectService = $this->getObjectService();
 		$register = $this->settingsService->getConfigValue('register');
 		$activitySchema = $this->settingsService->getConfigValue('case_federated_activity_schema');
@@ -313,6 +349,7 @@ class CaseCollaborationService implements CaseCollaborationServiceInterface {
 		try {
 			$matches = $objectService->findAll(
 				['filters' => ['register' => (int)$register, 'schema' => (int)$activitySchema, 'federatedShareId' => $federatedShareId]],
+				...$scope
 			);
 		} catch (\Throwable $e) {
 			return null;
