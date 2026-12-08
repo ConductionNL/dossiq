@@ -157,6 +157,21 @@ export async function stepUsedBy(stepId) {
 	return data
 }
 
+/**
+ * Delete a reusable step. The server refuses (409, reason `in_use`, `usedBy`
+ * the first case type) while a case type still uses it.
+ *
+ * @param {string} stepId The step's id.
+ * @return {Promise<object>} What happened.
+ * @spec openspec/changes/starter-content-and-templates/specs/template-library/spec.md
+ */
+export async function deleteStep(stepId) {
+	const { data } = await axios.delete(
+		base('/api/starter/steps/' + stepId),
+	)
+	return data
+}
+
 export default {
 	listShipped,
 	countObjects,
@@ -168,4 +183,5 @@ export default {
 	restoreCaseType,
 	copyDomain,
 	stepUsedBy,
+	deleteStep,
 }

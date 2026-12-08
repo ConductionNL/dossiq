@@ -969,15 +969,19 @@ export default {
 	 * Whether a record is still a draft, as the word a status pill shows.
 	 * A record with no `isDraft` is not a draft. A version a newer one replaced
 	 * (`supersededBy` set) reads Replaced, so the All versions lens does not
-	 * show it as Published (dossiq #5833).
+	 * show it as Published (dossiq #5833). A case type withdrawn from New case
+	 * (`lifecycleAct` retired) reads Withdrawn (dossiq #5834).
 	 *
 	 * @param {boolean|null|undefined} value The `isDraft` flag.
-	 * @param {object} [row] The record, for its `supersededBy`.
-	 * @return {string} Draft, Replaced or Published.
+	 * @param {object} [row] The record, for its `supersededBy` and `lifecycleAct`.
+	 * @return {string} Draft, Withdrawn, Replaced or Published.
 	 */
 	draftState: (value, row) => {
 		if (value === true) {
 			return t('dossiq', 'Draft')
+		}
+		if (row?.lifecycleAct === 'retired') {
+			return t('dossiq', 'Withdrawn')
 		}
 		const successor = row?.supersededBy
 		return successor !== undefined && successor !== null && successor !== '' ? t('dossiq', 'Replaced') : t('dossiq', 'Published')

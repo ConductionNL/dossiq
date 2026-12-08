@@ -9016,32 +9016,10 @@
 						"sizeToContent": true
 					},
 					{
-						"id": "16",
-						"widgetId": "layout-note",
-						"gridX": 0,
-						"gridY": 34,
-						"gridWidth": 12,
-						"gridHeight": 1,
-						"showTitle": false,
-						"borderless": true,
-						"sizeToContent": true
-					},
-					{
-						"id": "22",
-						"widgetId": "my-complaints",
-						"gridX": 0,
-						"gridY": 29,
-						"gridWidth": 6,
-						"gridHeight": 6,
-						"showTitle": true,
-						"clear": true,
-						"sizeToContent": true
-					},
-					{
 						"id": "23",
 						"widgetId": "milestone-figures",
 						"gridX": 6,
-						"gridY": 29,
+						"gridY": 28,
 						"gridWidth": 6,
 						"gridHeight": 2,
 						"showTitle": true,
@@ -9055,10 +9033,21 @@
 						"id": "24",
 						"widgetId": "milestone-progress",
 						"gridX": 6,
-						"gridY": 31,
+						"gridY": 30,
 						"gridWidth": 6,
 						"gridHeight": 4,
 						"showTitle": false,
+						"sizeToContent": true
+					},
+					{
+						"id": "16",
+						"widgetId": "layout-note",
+						"gridX": 0,
+						"gridY": 34,
+						"gridWidth": 12,
+						"gridHeight": 1,
+						"showTitle": false,
+						"borderless": true,
 						"sizeToContent": true
 					}
 				]
@@ -10164,9 +10153,9 @@
 				"columns": [
 					{
 						"key": "title",
-						"width": "150px",
 						"label": "Task",
-						"cellClass": "cn-cell--strong cn-cell--wrap"
+						"cellClass": "cn-cell--strong cn-cell--wrap",
+						"_widthNote": "dossiq#5395: Task has no width, so it is the one column that takes the table's spare width (nextcloud-vue titleTakesRest). At 1440 it comes out at the board's 150px; on a wider screen the titles get the room instead of the handler, so they stop breaking inside a word."
 					},
 					{
 						"key": "subjectLabel",
@@ -10229,7 +10218,7 @@
 					{
 						"key": "dueAt",
 						"width": "153px",
-						"_widthNote": "DqTasks draws Deadline at 133px with 'Vrijdag 9 okt' as its longest value; a Dutch deadline this week can read 'Donderdag 10 dec' or 'Woensdag 16 dec', 20px more, and was cut at 133 (pixel pass 7 Dec 2026). The handler column, which takes the rest, gives the 20px; Prioriteit stays where the board puts it.",
+						"_widthNote": "DqTasks draws Deadline at 133px with 'Vrijdag 9 okt' as its longest value; a Dutch deadline this week can read 'Donderdag 10 dec' or 'Woensdag 16 dec', 20px more, and was cut at 133 (pixel pass 7 Dec 2026). The handler column, which took the rest, gave the 20px; Prioriteit stays where the board puts it.",
 						"label": "Task deadline",
 						"sortable": true,
 						"widget": "date",
@@ -10250,6 +10239,8 @@
 					},
 					{
 						"key": "assignee",
+						"width": "191px",
+						"_widthNote": "dossiq#5395: the handler keeps the width it has on the board at 1440 (the 1118px table less the other columns) and no longer takes every spare pixel on a wide screen.",
 						"label": "Case handler",
 						"widget": "avatar",
 						"widgetProps": {
@@ -10898,6 +10889,7 @@
 									"as": "pill",
 									"path": "colour",
 									"template": "{title}",
+									"iconPath": "icon",
 									"variantMap": {
 										"red": "error",
 										"red-light": "error",
