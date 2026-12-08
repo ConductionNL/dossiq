@@ -517,6 +517,7 @@
 					id="section-enforcement-strategy"
 					:name="t('dossiq', 'Enforcement strategy')">
 					<CnFactsWidget :content="enforcementMatrixFacts" />
+					<CnFactsWidget data-testid="enforcement-decision-table" :content="enforcementDecisionTableFacts" />
 					<p>
 						<a
 							href="#section-enforcement-strategy"
@@ -1010,6 +1011,12 @@ import {
 	wooRefusalGroundSource,
 } from './adminSettingsBlocks.js'
 import { roleActRows } from './roleActs.js'
+
+/**
+ * The key of the stored decision table the enforcement recommendation reads
+ * (LhsLookupService::DECISION_TABLE, seeded by the lhs-intervention package).
+ */
+const LHS_DECISION_TABLE = 'dossiq.lhs-intervention'
 
 export default {
 	name: 'AdminRoot',
@@ -1629,6 +1636,35 @@ export default {
 				],
 
 				emptyText: 'No active enforcement matrix yet',
+			}
+		},
+
+		/**
+		 * The decision table the enforcement recommendation is answered from
+		 * (DqVthSettings Handhavingsstrategie, "Beslistabel"): the stored table
+		 * `dossiq.lhs-intervention` (LhsLookupService::DECISION_TABLE) in
+		 * OpenRegister's decision-tables register, with its version and a link
+		 * that opens it in OpenRegister. Without the table the card says so
+		 * (dossiq#6027).
+		 *
+		 * @return {object} The facts widget content.
+		 * @spec openspec/specs/admin-settings/spec.md
+		 */
+		enforcementDecisionTableFacts() {
+			return {
+				source: { register: 'decision-tables', schema: 'decision-table', filter: { key: LHS_DECISION_TABLE } },
+				fields: [
+					{ label: this.t('dossiq', 'Decision table'), path: 'name' },
+					{ label: this.t('dossiq', 'Table version'), path: '@self.version' },
+				],
+
+				link: {
+					label: this.t('dossiq', 'Open the decision table in OpenRegister'),
+					href: 'objects/decision-tables/decision-table/{@self.id}',
+					hrefBase: '/apps/openregister',
+				},
+
+				emptyText: this.t('dossiq', 'No decision table yet. The recommendation reads the matrix.'),
 			}
 		},
 
