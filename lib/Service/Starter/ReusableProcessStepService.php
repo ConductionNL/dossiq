@@ -222,6 +222,77 @@ class ReusableProcessStepService implements ReusableProcessStepServiceInterface 
 	}//end attach()
 
 	/**
+	 * Save one step of a case type as a reusable step, and point the case type at it.
+	 *
+	 * The step is written once and referenced, not copied: the case type it
+	 * came from lists it in `reusableSteps` from then on, and so can any other.
+	 *
+	 * @param string               $caseTypeId The case type the step comes from.
+	 * @param array<string, mixed> $step       The step: name, description, leadTimeDays, assigneeRole.
+	 *
+	 * @return array{ok: bool, reason: string, id: string} What happened, and the new step's id.
+	 *
+	 * @spec openspec/changes/starter-content-and-templates/specs/template-library/spec.md
+	 */
+	#[Override]
+	public function saveAsReusable(string $caseTypeId, array $step): array {
+		$name = trim((string) ($step['name'] ?? ''));
+		if ($name === '') {
+			return ['ok' => false, 'reason' => 'invalid', 'id' => ''];
+		}
+
+		if ($this->store->row(configKey: self::CASE_TYPES, id: $caseTypeId) === null) {
+			return ['ok' => false, 'reason' => 'not_found', 'id' => ''];
+		}
+
+		$payload = $this->stepPayload(name: $name, step: $step);
+
+		$saved = $this->store->save(configKey: self::STEPS, payload: $payload);
+		$stepId = '';
+		if ($saved !== null) {
+			$stepId = $this->store->idOf(row: $saved);
+		}
+
+		if ($stepId === '' || $this->attach(caseTypeId: $caseTypeId, stepId: $stepId) === false) {
+			return ['ok' => false, 'reason' => 'unavailable', 'id' => $stepId];
+		}
+
+		$this->logger->info('Dossiq starter: a step was saved as reusable', ['caseType' => $caseTypeId, 'step' => $stepId]);
+
+		return ['ok' => true, 'reason' => '', 'id' => $stepId];
+	}//end saveAsReusable()
+
+	/**
+	 * The stored fields of a step: its name, and the optional fields it was given.
+	 *
+	 * @param string               $name The step's trimmed name.
+	 * @param array<string, mixed> $step The step as it was sent.
+	 *
+	 * @return array<string, mixed> The payload to store.
+	 *
+	 * @spec openspec/changes/starter-content-and-templates/specs/template-library/spec.md
+	 */
+	private function stepPayload(string $name, array $step): array {
+		$payload = ['name' => $name];
+		$description = trim((string) ($step['description'] ?? ''));
+		if ($description !== '') {
+			$payload['description'] = $description;
+		}
+
+		$leadTime = ($step['leadTimeDays'] ?? null);
+		if (is_numeric($leadTime) === true && (int) $leadTime > 0) {
+			$payload['leadTimeDays'] = (int) $leadTime;
+		}
+
+		$role = trim((string) ($step['assigneeRole'] ?? ''));
+		if ($role !== '') {
+			$payload['assigneeRole'] = $role;
+		}
+
+		return $payload;
+	}//end stepPayload()
+
+	/**
 	 * Remove a reusable step, unless a case type still uses it.
 	 *
 	 * @param string $stepId The step's id.
