@@ -30,6 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Listener\Registrar;
 
+use OCA\Dossiq\Listener\CaseFlowPinListener;
 use OCA\Dossiq\Listener\CaseOpeningDefaultsListener;
 use OCA\Dossiq\Listener\CaseTeamAccessListener;
 use OCA\Dossiq\Listener\HandlerPublicNameListener;
@@ -60,6 +61,7 @@ class CaseFactsListenerRegistrar {
 	 * @return void
 	 *
 	 * @spec openspec/specs/case-types/spec.md
+	 * @spec openspec/specs/workflow-variants/spec.md
 	 * @spec openspec/specs/case-access-control/spec.md
 	 */
 	public function register(IRegistrationContext $context): void {
@@ -67,6 +69,11 @@ class CaseFactsListenerRegistrar {
 		// intake's cases do: its case type's team, handler and first status
 		// where the writer gave none (CaseOpeningDefaults).
 		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: CaseOpeningDefaultsListener::class);
+
+		// A new case is pinned to the workflow definition dossiq resolves for
+		// it, so OpenRegister moves it on the same edges dossiq offers, also
+		// where its case type carries two active definitions on one route.
+		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: CaseFlowPinListener::class);
 
 		// A request written without the send (an example set, an import)
 		// carries its case's portal account, title and theme as a sent one
