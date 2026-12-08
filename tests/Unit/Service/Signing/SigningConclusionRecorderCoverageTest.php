@@ -30,6 +30,7 @@ use OCA\Dossiq\Service\DecisionMoves;
 use OCA\Dossiq\Service\Signing\SigningConclusion;
 use OCA\Dossiq\Service\Signing\SigningConclusionRecorder;
 use PHPUnit\Framework\MockObject\MockObject;
+use OCA\Dossiq\Tests\Support\BuildsDecisionDocumentSteps;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -39,6 +40,8 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Dossiq\Service\Signing\SigningConclusion
  */
 class SigningConclusionRecorderCoverageTest extends TestCase {
+	use BuildsDecisionDocumentSteps;
+
 
 	/**
 	 * The repository.
@@ -84,7 +87,7 @@ class SigningConclusionRecorderCoverageTest extends TestCase {
 	 * @return SigningConclusionRecorder
 	 */
 	private function recorder(): SigningConclusionRecorder {
-		return new SigningConclusionRecorder(repository: $this->repository, stateMachine: $this->moves);
+		return new SigningConclusionRecorder(repository: $this->repository, steps: $this->decisionDocumentSteps(moves: $this->moves));
 	}//end recorder()
 
 	/**
@@ -151,4 +154,66 @@ class SigningConclusionRecorderCoverageTest extends TestCase {
 		$this->assertSame(expected: '77', actual: $saved['compositeContent']['fileId']);
 		$this->assertSame(expected: 'gekwalificeerde-elektronische-handtekening', actual: $saved['signature']['kind']);
 	}//end testSignedWithoutReadersIsStoredAndLogged()
+
+	/**
+	 * A signature the decision-document core does not allow is recorded as not concluded, and nothing is signed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/procedures-are-configuration-dossiq/tasks.md#T08
+	 */
+	public function testASignatureTheCoreRefusesIsNotConcluded(): void {
+		$repository = $this->createMock(originalClassName: DecisionDocumentRepository::class);
+		$repository->method('find')->willReturn(
+			[
+				'id' => 'decision-2',
+				'currentStatus' => 'draft',
+				'signing' => ['state' => BeschikkingService::SIGNING_REQUESTED, 'requestId' => 'req-2', 'signatory' => 'officer', 'level' => 'SES'],
+			]
+		);
+		$saved = null;
+		$repository->expects($this->once())->method('save')->willReturnCallback(
+			static function (array $decision) use (&$saved): array {
+				$saved = $decision;
+				return $decision;
+			}
+		);
+		$this->moves->method('allowsMove')->willReturn(true);
+		$this->moves->expects($this->never())->method('logTransition');
+		$recorder = new SigningConclusionRecorder(repository: $repository, steps: $this->decisionDocumentSteps(moves: $this->moves));
+
+		$conclusion = new SigningConclusion(decisionId: 'decision-2', requestId: 'req-2', status: 'signed', signedDocumentRef: '78');
+
+		$this->assertTrue(condition: $recorder->record(conclusion: $conclusion));
+		$this->assertSame(expected: SigningConclusionRecorder::SIGNING_NOT_CONCLUDED, actual: $saved['signing']['state']);
+		$this->assertSame(expected: 'draft', actual: $saved['currentStatus']);
+		$this->assertArrayNotHasKey(key: 'signature', array: $saved, message: 'A refused signature is not written.');
+	}//end testASignatureTheCoreRefusesIsNotConcluded()
+
+	/**
+	 * A beschikking approved under mandate signs: the core reads `approved-mandate` as approved.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/procedures-are-configuration-dossiq/tasks.md#T08
+	 */
+	public function testABeschikkingApprovedUnderMandateSigns(): void {
+		$repository = $this->createMock(originalClassName: DecisionDocumentRepository::class);
+		$repository->method('find')->willReturn(
+			[
+				'id' => 'decision-3',
+				'currentStatus' => 'approved-mandate',
+				'compositeContent' => ['fileId' => '50'],
+				'signing' => ['state' => BeschikkingService::SIGNING_REQUESTED, 'requestId' => 'req-3', 'signatory' => 'officer', 'level' => 'AdES'],
+			]
+		);
+		$repository->method('save')->willReturnArgument(0);
+		$this->moves->method('allowsMove')->willReturn(true);
+		$this->moves->expects($this->once())->method('logTransition')->with('decision-3', 'approved-mandate', 'signed', $this->anything());
+		$recorder = new SigningConclusionRecorder(repository: $repository, steps: $this->decisionDocumentSteps(moves: $this->moves));
+
+		$this->assertTrue(
+			condition: $recorder->record(conclusion: new SigningConclusion(decisionId: 'decision-3', requestId: 'req-3', status: 'signed', signedDocumentRef: '51'))
+		);
+	}//end testABeschikkingApprovedUnderMandateSigns()
 }//end class

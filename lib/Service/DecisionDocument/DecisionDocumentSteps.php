@@ -1,7 +1,7 @@
 <?php
 
 /**
- * The steps of a stored decision on the decision-document lifecycle: approval with its grant record, sending and archiving.
+ * The steps of a stored decision on the decision-document lifecycle: approval with its grant record, signing, sending and archiving.
  *
  * @category Service
  * @package  OCA\Dossiq\Service\DecisionDocument
@@ -157,6 +157,47 @@ class DecisionDocumentSteps {
 	public function logArchived(string $decisionId, string $from, string $stored): void {
 		$this->moves->logTransition($decisionId, $from, $stored, ['actor' => self::SYSTEM, 'actorType' => self::SYSTEM, 'trigger' => 'automatic']);
 	}//end logArchived()
+
+	/**
+	 * The status the core names for a concluded signature, or null when the move is refused.
+	 *
+	 * Asked once filinq concluded the request, with the signature on the
+	 * decision: the core refuses `signed` without one. A refusal is an
+	 * answer here, not an error, so the caller can record the request as
+	 * not concluded instead of losing the conclusion.
+	 *
+	 * @param string               $decisionId The decision's id.
+	 * @param array<string, mixed> $decision   The decision, its signature written.
+	 * @param string               $signatory  Who signed.
+	 *
+	 * @return string|null The status to store, or null when the declared lifecycle or the core refuses.
+	 *
+	 * @spec openspec/changes/procedures-are-configuration-dossiq/tasks.md#T08
+	 * @spec openspec/specs/decision-document/spec.md
+	 */
+	public function signedStatus(string $decisionId, array $decision, string $signatory): ?string {
+		try {
+			return $this->guardedStatus(decisionId: $decisionId, decision: $decision, to: 'signed', actor: $signatory);
+		} catch (RuntimeException) {
+			return null;
+		}
+	}//end signedStatus()
+
+	/**
+	 * Log a move in the state-machine log.
+	 *
+	 * @param string               $decisionId The decision's id.
+	 * @param string               $from       The status it was in.
+	 * @param string               $stored     The status it is stored under now.
+	 * @param array<string, mixed> $metadata   Who moved it, how, and the evidence.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/procedures-are-configuration-dossiq/tasks.md#T08
+	 */
+	public function logMove(string $decisionId, string $from, string $stored, array $metadata): void {
+		$this->moves->logTransition($decisionId, $from, $stored, $metadata);
+	}//end logMove()
 
 	/**
 	 * The status the core names for a move the declared lifecycle allows.

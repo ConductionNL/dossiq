@@ -27,6 +27,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\Files\IRootFolder;
 use PHPUnit\Framework\MockObject\MockObject;
+use OCA\Dossiq\Tests\Support\BuildsDecisionDocumentSteps;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -37,6 +38,8 @@ use Psr\Log\NullLogger;
  * @spec openspec/specs/document-access-exception/spec.md#requirement-openregisters-own-api-applies-the-same-rule-to-the-record
  */
 class DocumentAccessExceptionRawAccessTest extends TestCase {
+	use BuildsDecisionDocumentSteps;
+
 
 	private const EXCEPTION = ['users' => ['pieter'], 'groups' => ['woo-team'], 'reason' => 'Prijzen'];
 
@@ -223,7 +226,7 @@ class DocumentAccessExceptionRawAccessTest extends TestCase {
 		);
 		$stateMachine = $this->createMock(originalClassName: DecisionMoves::class);
 		$stateMachine->method('allowsMove')->willReturn(true);
-		$recorder = new SigningConclusionRecorder(repository: $repository, stateMachine: $stateMachine, readers: $this->readers());
+		$recorder = new SigningConclusionRecorder(repository: $repository, steps: $this->decisionDocumentSteps(moves: $stateMachine), readers: $this->readers());
 
 		$conclusion = new SigningConclusion(decisionId: 'dec-1', requestId: 'req-1', status: 'signed', signedDocumentRef: '88', signedAt: null);
 
