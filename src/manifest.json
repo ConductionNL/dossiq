@@ -1075,6 +1075,78 @@
 							"borderless": true,
 							"emptyText": "All cases active"
 						}
+					},
+					{
+						"id": "my-complaints",
+						"type": "record-list",
+						"title": "My complaints",
+						"icon": "MessageAlertOutline",
+						"_note": "Board DqDashboard \"Mijn klachten\" (Meer tegels en hun lege standen; dossiq#5292, complaint-management \"Dashboard complaint widget\"). The reader's open cases of the complaint case type, from /api/complaints/mine: late first, then by deadline. The counts open, late and due within five working days head the card; the working days are counted on the organisation's calendar on the server. The tile shows only on an instance that has the complaint case type (`available`).",
+						"visibleWhen": {
+							"endpoint": "/apps/dossiq/api/complaints/mine",
+							"field": "available",
+							"op": "eq",
+							"value": true
+						},
+						"content": {
+							"endpointSource": {
+								"url": "/apps/dossiq/api/complaints/mine",
+								"responsePath": "items"
+							},
+							"headerNote": "{total} open · {count:state=late} late · {count:state=dueSoon} due within 5 working days",
+							"presentation": "rows",
+							"title": "{identifier} · {title}",
+							"meta": {
+								"parts": [
+									"{category}",
+									"{deadline|date}",
+									"{deadlineNote}"
+								]
+							},
+							"pill": {
+								"cases": [
+									{
+										"when": {
+											"field": "state",
+											"op": "eq",
+											"value": "late"
+										},
+										"label": "Late",
+										"variant": "error"
+									},
+									{
+										"when": {
+											"field": "state",
+											"op": "eq",
+											"value": "dueSoon"
+										},
+										"label": "Due soon",
+										"variant": "warning"
+									},
+									{
+										"when": {
+											"field": "state",
+											"op": "eq",
+											"value": "onTime"
+										},
+										"label": "On time",
+										"variant": "success"
+									}
+								]
+							},
+							"rowRouteField": "routeName",
+							"rowIdField": "routeId",
+							"emptyText": "You have no open complaints",
+							"footerLink": {
+								"label": "View all complaints",
+								"route": "Cases",
+								"query": {
+									"caseTypeIdentifier": "klacht-behandeling",
+									"assignee": "@me",
+									"isFinalStatus": "false"
+								}
+							}
+						}
 					}
 				],
 				"layout": [
@@ -1172,6 +1244,16 @@
 						"gridHeight": 2,
 						"showTitle": false,
 						"dateChip": false
+					},
+					{
+						"id": "22",
+						"widgetId": "my-complaints",
+						"gridX": 0,
+						"gridY": 10,
+						"gridWidth": 6,
+						"gridHeight": 6,
+						"showTitle": true,
+						"sizeToContent": true
 					}
 				],
 				"documentationUrl": "https://dossiq.conduction.nl"
@@ -12247,14 +12329,14 @@
 				"_followNote": "An enforcement advice is a calculated record on a case, not work to follow: board DqEnforcement draws no Follow control. Whoever follows the case hears about it there.",
 				"follow": false,
 				"stageField": "finalIntervention",
-				"_primaryActionByStageNote": "DqEnforcement: the Wat nu? card's button is the act the advice asks for next. A penalty order or administrative enforcement starts with the pre-announcement, a warning or remedial action with the warning letter. Both are a letter for the case from the template library (generate-document's composer), so nothing here is procedure code.",
+				"_primaryActionByStageNote": "DqEnforcement: the Wat nu? card's button is the act the advice asks for next. A penalty order or administrative enforcement starts with the pre-announcement, a warning or remedial action with the warning letter. Both are a letter for the case from the template library (generate-document's composer), so nothing here is procedure code; each opens the composer on its letter (`template`: handhaving-waarschuwing or handhaving-vooraankondiging, dossiq#6062).",
 				"primaryActionByStage": {
-					"warning": { "id": "lhs-draft-warning", "type": "open-modal", "target": "GenerateDocumentDialog", "label": "Draft the warning", "props": { "caseId": "@object.case", "open": true } },
-					"herstelactie": { "id": "lhs-draft-warning", "type": "open-modal", "target": "GenerateDocumentDialog", "label": "Draft the warning", "props": { "caseId": "@object.case", "open": true } },
-					"last_under_penaltypayment": { "id": "lhs-draft-pre-announcement", "type": "open-modal", "target": "GenerateDocumentDialog", "label": "Draft the pre-announcement", "props": { "caseId": "@object.case", "open": true } },
-					"last_plus_pv": { "id": "lhs-draft-pre-announcement", "type": "open-modal", "target": "GenerateDocumentDialog", "label": "Draft the pre-announcement", "props": { "caseId": "@object.case", "open": true } },
-					"bestuursdwang": { "id": "lhs-draft-pre-announcement", "type": "open-modal", "target": "GenerateDocumentDialog", "label": "Draft the pre-announcement", "props": { "caseId": "@object.case", "open": true } },
-					"pv_plus_bestuursdwang": { "id": "lhs-draft-pre-announcement", "type": "open-modal", "target": "GenerateDocumentDialog", "label": "Draft the pre-announcement", "props": { "caseId": "@object.case", "open": true } }
+					"warning": { "id": "lhs-draft-warning", "type": "open-modal", "target": "GenerateDocumentDialog", "label": "Draft the warning", "props": { "caseId": "@object.case", "open": true, "template": "handhaving-waarschuwing" } },
+					"herstelactie": { "id": "lhs-draft-warning", "type": "open-modal", "target": "GenerateDocumentDialog", "label": "Draft the warning", "props": { "caseId": "@object.case", "open": true, "template": "handhaving-waarschuwing" } },
+					"last_under_penaltypayment": { "id": "lhs-draft-pre-announcement", "type": "open-modal", "target": "GenerateDocumentDialog", "label": "Draft the pre-announcement", "props": { "caseId": "@object.case", "open": true, "template": "handhaving-vooraankondiging" } },
+					"last_plus_pv": { "id": "lhs-draft-pre-announcement", "type": "open-modal", "target": "GenerateDocumentDialog", "label": "Draft the pre-announcement", "props": { "caseId": "@object.case", "open": true, "template": "handhaving-vooraankondiging" } },
+					"bestuursdwang": { "id": "lhs-draft-pre-announcement", "type": "open-modal", "target": "GenerateDocumentDialog", "label": "Draft the pre-announcement", "props": { "caseId": "@object.case", "open": true, "template": "handhaving-vooraankondiging" } },
+					"pv_plus_bestuursdwang": { "id": "lhs-draft-pre-announcement", "type": "open-modal", "target": "GenerateDocumentDialog", "label": "Draft the pre-announcement", "props": { "caseId": "@object.case", "open": true, "template": "handhaving-vooraankondiging" } }
 				},
 				"_nextStepNote": "DqEnforcement Wat nu?: the next act follows from the intervention the advice settles on (finalIntervention). A penalty order or administrative enforcement starts with a pre-announcement and a two-week period for a view; a warning or remedial action starts with the letter.",
 				"nextStep": {
@@ -15430,6 +15512,10 @@
 							],
 							"addLabel": "Add status",
 							"emptyText": "This case type has no statuses yet",
+							"formTitle": {
+								"create": "Add status",
+								"edit": "Edit status"
+							},
 							"formSize": "large",
 							"formColumns": 2,
 							"formIncludeFields": [
@@ -15835,6 +15921,10 @@
 							},
 							"addLabel": "Add field",
 							"emptyText": "This case type has no fields of its own yet",
+							"formTitle": {
+								"create": "Add field",
+								"edit": "Edit field"
+							},
 							"formSize": "large",
 							"formColumns": 2,
 							"formIncludeFields": [

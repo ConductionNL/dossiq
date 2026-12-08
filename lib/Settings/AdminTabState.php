@@ -28,6 +28,7 @@ use OCA\Dossiq\Kernel\Contracts\PackageAdminTabsInterface;
 use OCA\Dossiq\Kernel\Contracts\QueueUrgencySettingsInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Service\Settings\MenuStructure;
+use OCA\Dossiq\Service\TenantConfigurationService;
 use OCP\AppFramework\Services\IInitialState;
 
 /**
@@ -76,6 +77,12 @@ class AdminTabState {
 		$initialState->provideInitialState(
 			'consultationSettings',
 			$this->consultationSettings()
+		);
+		// The time zones the save accepts: the General tab offers exactly
+		// these, so the select and the server rule cannot drift apart (#6600).
+		$initialState->provideInitialState(
+			'allowedTimezones',
+			TenantConfigurationService::ALLOWED_TIMEZONES
 		);
 		$initialState->provideInitialState(
 			'mandaatSettings',

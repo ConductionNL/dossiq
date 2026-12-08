@@ -26,6 +26,11 @@
               "correctie",
               "verwijdering"
             ],
+            "x-enum-labels": {
+              "inzage": "Right of access",
+              "correctie": "Rectification",
+              "verwijdering": "Erasure"
+            },
             "facetable": true
           },
           "dataSubject": {

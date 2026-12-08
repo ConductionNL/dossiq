@@ -11,6 +11,11 @@
  * throwaway case type and the scenario is proven on the mechanism the
  * requirement names (nextStep.stagesFrom).
  *
+ * The What now? card is drawn by the simple structure profile (a fresh
+ * install's own, menu-layout.simple.json); the full one draws none. The
+ * suite's baseline is full, so the spec pins simple and puts the instance's
+ * own profile back afterwards.
+ *
  * NOT HERE: "An objection after the committee's advice". On a fresh
  * instance with the bezwaar-beroep package an objection cannot be moved
  * off Ontvangen (7 Dec 2026): the transitions endpoint offers a move whose
@@ -34,6 +39,7 @@ import {
 	seedCase,
 	seedLinearLifecycle,
 } from './helpers/fixtures.ts'
+import { pinMenuStructure, saveMenuStructure } from './helpers/menu-structure.ts'
 import { dismissSupportDialog, PAGE_LOAD } from './helpers/nav.ts'
 
 const APP_URL = `/apps/${REGISTER}/`
@@ -48,6 +54,7 @@ let api: APIRequestContext
 let token = ''
 let ownWordingId = ''
 let pageWordingId = ''
+let menuBefore: 'full' | 'simple' = 'full'
 
 /**
  * The What now? card, by its title.
@@ -88,6 +95,7 @@ async function reviewCaseType(label: string, nextStep?: object): Promise<{ type:
 test.beforeAll(async ({ playwright, baseURL }) => {
 	api = await playwright.request.newContext({ baseURL })
 	token = await getRequestToken(api)
+	menuBefore = await pinMenuStructure(api, token, 'simple')
 
 	// The case type's own wording, and a permit-like type without it.
 	const own = await reviewCaseType('Bezwaar eigen tekst', {
@@ -109,6 +117,7 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 })
 
 test.afterAll(async () => {
+	await saveMenuStructure(api, token, menuBefore)
 	await cleanupRunObjects(api, token)
 	await api.dispose()
 })
