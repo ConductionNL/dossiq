@@ -76,7 +76,7 @@ class AdviceRequestBoard implements AdviceRequestBoardInterface {
 	 * @param callable|null $mayRead     Keeps a request on a case the reader may read.
 	 * @param bool          $coordinator Whether the per-body figures are included.
 	 *
-	 * @return array<string, mixed> `teams`, `open`, `overdue`, `nearest`, `coordinator` and `bodies`.
+	 * @return array<string, mixed> `teams`, `open`, `overdue`, `nearest`, `coordinator`, `bodies`, `bottlenecks` and `hasBottleneck`.
 	 *
 	 * @spec openspec/specs/consultation-management/spec.md#requirement-dashboard-must-show-consultation-kpis
 	 */
@@ -90,17 +90,31 @@ class AdviceRequestBoard implements AdviceRequestBoardInterface {
 		$today  = (new DateTimeImmutable('today'))->format('Y-m-d');
 		$answer = self::teamFigures(waiting: $waiting, teams: $this->teams->teamsOf(user: $user), today: $today);
 
-		$answer['coordinator'] = $coordinator;
-		$answer['bodies']      = [];
+		$answer['coordinator']   = $coordinator;
+		$answer['bodies']        = [];
+		$answer['bottlenecks']   = [];
+		$answer['hasBottleneck'] = false;
 		if ($coordinator === true) {
 			$days   = ConsultationTerms::BOTTLENECK_WINDOW_DAYS;
-			$recent = ($this->tasks?->recent(days: $days) ?? $this->repository->getRecentConsultations(days: $days));
-			$answer['bodies'] = self::bodyFigures(
+			$twice  = ($this->tasks?->recent(days: 2 * $days) ?? $this->repository->getRecentConsultations(days: 2 * $days));
+			$since  = (new DateTimeImmutable($today))->modify('-' . $days . ' days')->format('Y-m-d');
+			$recent = array_values(
+				array_filter($twice, static fn (array $request): bool => substr((string)($request['createdAt'] ?? ''), 0, 10) >= $since)
+			);
+
+			$answer['bodies']        = self::bodyFigures(
 				report: $this->terms->bottlenecks(consultations: $recent),
 				recent: $recent,
 				today: $today
 			);
-		}
+			$answer['bottlenecks']   = self::bottleneckSignals(
+				bodies: $answer['bodies'],
+				waiting: $waiting,
+				requests: $twice,
+				window: ['today' => $today, 'since' => $since]
+			);
+			$answer['hasBottleneck'] = ($answer['bottlenecks'] !== []);
+		}//end if
 
 		return $answer;
 	}//end board()
@@ -162,7 +176,7 @@ class AdviceRequestBoard implements AdviceRequestBoardInterface {
 	/**
 	 * Per advisory body: the bottleneck row with the average response time and the on-time share added.
 	 *
-	 * @param array{threshold: float, windowDays: int, bodies: array<int, array<string, mixed>>} $report The bottleneck report.
+	 * @param array{bodies: array<int, array<string, mixed>>, threshold?: float, windowDays?: int} $report The bottleneck report (its bodies).
 	 * @param array<int, array<string, mixed>>                                               $recent The requests of the window.
 	 * @param string                                                                         $today  Today as Y-m-d.
 	 *
@@ -211,6 +225,75 @@ class AdviceRequestBoard implements AdviceRequestBoardInterface {
 
 		return $rows;
 	}//end bodyFigures()
+
+	/**
+	 * The coordinator's signal per flagged advisory body: its overdue requests and its response time now against the window before.
+	 *
+	 * @param array<int, array<string, mixed>>  $bodies   The per-body rows of {@see bodyFigures()}.
+	 * @param array<int, array<string, mixed>>  $waiting  The waiting requests the reader may read.
+	 * @param array<int, array<string, mixed>>  $requests The requests of the last two windows.
+	 * @param array{today: string, since: string} $window Today and the first day of the current window, Y-m-d.
+	 *
+	 * @return array<int, array<string, mixed>> One row per flagged body: `adviceAuthority`, `overdue`, `averageDays`, `previousAverageDays`, `rising`.
+	 *
+	 * @spec openspec/specs/consultation-management/spec.md#requirement-dashboard-must-show-consultation-kpis
+	 */
+	public static function bottleneckSignals(array $bodies, array $waiting, array $requests, array $window): array {
+		$earlier = array_values(
+			array_filter($requests, static fn (array $request): bool => substr((string)($request['createdAt'] ?? ''), 0, 10) < $window['since'])
+		);
+		$before  = [];
+		foreach (self::bodyFigures(report: ['bodies' => self::bodiesOf(requests: $earlier)], recent: $earlier, today: $window['today']) as $row) {
+			$before[$row['adviceAuthority']] = $row['averageDays'];
+		}
+
+		$signals = [];
+		foreach ($bodies as $row) {
+			if ($row['flagged'] !== true) {
+				continue;
+			}
+
+			$body    = $row['adviceAuthority'];
+			$overdue = count(
+				array_filter(
+					$waiting,
+					static fn (array $request): bool => trim((string)($request['adviceAuthority'] ?? '')) === $body
+						&& (string)($request['latestResponseDate'] ?? '') !== ''
+						&& (string)$request['latestResponseDate'] < $window['today']
+				)
+			);
+
+			$previous  = ($before[$body] ?? null);
+			$signals[] = [
+				'adviceAuthority'     => $body,
+				'overdue'             => $overdue,
+				'averageDays'         => $row['averageDays'],
+				'previousAverageDays' => ($previous ?? '–'),
+				'rising'              => ($row['averageDays'] !== null && $previous !== null && $row['averageDays'] > $previous),
+			];
+		}//end foreach
+
+		return $signals;
+	}//end bottleneckSignals()
+
+	/**
+	 * A bottleneck-shaped row per advisory body named in the requests, for averaging an earlier window.
+	 *
+	 * @param array<int, array<string, mixed>> $requests The requests.
+	 *
+	 * @return array<int, array<string, mixed>> One row per body.
+	 */
+	private static function bodiesOf(array $requests): array {
+		$bodies = [];
+		foreach ($requests as $request) {
+			$body = trim((string)($request['adviceAuthority'] ?? ''));
+			if ($body !== '') {
+				$bodies[$body] = ['adviceAuthority' => $body, 'total' => 0, 'late' => 0, 'lateShare' => 0.0, 'flagged' => false];
+			}
+		}
+
+		return array_values($bodies);
+	}//end bodiesOf()
 
 	/**
 	 * One request as the widget lists it.

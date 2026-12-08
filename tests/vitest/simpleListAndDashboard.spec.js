@@ -618,6 +618,8 @@ describe('the landing page', () => {
 			'advice-figures',
 			'advice-nearest',
 			'advice-bodies',
+			// DOSSIQ-FIXES #5293: the coordinator's bottleneck signal.
+			'advice-bottleneck',
 			'layout-note',
 		])
 		expect(dashboard.config.showHeader).toBeUndefined()
