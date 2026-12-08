@@ -1340,6 +1340,7 @@ OC.L10N.register(
         "at the contact moment of": "bij het contactmoment van",
         "At the latest {date}": "Uiterlijk {date}",
         "At the office: \"{value}\"": "Op kantoor: \"{value}\"",
+        "At the office: {value}": "Op kantoor: {value}",
         "At the office{context}: {value}": "Op kantoor{context}: {value}",
         "at this package and use": "bij dit pakket en gebruik",
         "At-Risk Cases": "Risicozaken",

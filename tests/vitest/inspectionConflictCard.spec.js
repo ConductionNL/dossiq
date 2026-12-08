@@ -64,11 +64,12 @@ describe('the inspection conflict card', () => {
 		const { content } = widget('inspection-conflict')
 		expect(content.localText).not.toContain('"')
 		expect(content.officeText).not.toContain('"')
-		expect(content.officeText).toContain('{context}')
+		// {context} returns with nextcloud-vue#3329 (officeContext); an older library prints it literally.
+		expect(content.officeText).toBe('At the office: {value}')
 		expect(content.officeContext).toBe('({answeredBy|user}, {answeredAt|time})')
 		expect(nl[content.fieldLabels.answer]).toBe('Antwoord')
 		expect(nl[content.fieldLabels.notes]).toBe('Notitie')
-		expect(nl[content.officeText].replace('{context}', ' (Piet, 10:12)').replace('{value}', 'Bijgebouw 24 m², vergunning aangevraagd.'))
+		expect(nl['At the office{context}: {value}'].replace('{context}', ' (Piet, 10:12)').replace('{value}', 'Bijgebouw 24 m², vergunning aangevraagd.'))
 			.toBe('Op kantoor (Piet, 10:12): Bijgebouw 24 m², vergunning aangevraagd.')
 	})
 
