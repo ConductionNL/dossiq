@@ -9050,10 +9050,47 @@
 						"sizeToContent": true
 					},
 					{
+						"id": "25",
+						"widgetId": "advice-figures",
+						"gridX": 0,
+						"gridY": 34,
+						"gridWidth": 6,
+						"gridHeight": 2,
+						"showTitle": true,
+						"headerLink": {
+							"label": "To the advice inbox",
+							"route": "Cases",
+							"query": {
+								"savedView": "default:team-queue"
+							},
+							"placement": "title"
+						}
+					},
+					{
+						"id": "26",
+						"widgetId": "advice-nearest",
+						"gridX": 0,
+						"gridY": 36,
+						"gridWidth": 6,
+						"gridHeight": 4,
+						"showTitle": false,
+						"sizeToContent": true
+					},
+					{
+						"id": "27",
+						"widgetId": "advice-bodies",
+						"gridX": 6,
+						"gridY": 34,
+						"gridWidth": 6,
+						"gridHeight": 6,
+						"showTitle": true,
+						"sizeToContent": true
+					},
+					{
 						"id": "16",
 						"widgetId": "layout-note",
 						"gridX": 0,
-						"gridY": 34,
+						"gridY": 40,
 						"gridWidth": 12,
 						"gridHeight": 1,
 						"showTitle": false,
