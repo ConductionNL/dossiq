@@ -101,7 +101,13 @@ API, then on those real cases:
   seeded. A new case has no runs; a run without `checklistId` is 400, an unknown
   template and a required item left open are 422; a conforming run (result
   `conform`, 0 failed items) and a failing one (`non_conform`, 1 failed item) are
-  submitted and both listed.
+  submitted and both listed;
+- relation roles (links): a case type declaring a required `parent-case` role
+  (relation type `bijdrage`) and two cases of it are seeded. The role is listed as
+  missing; a link without a target, an undeclared role and a target that does not
+  exist are refused (400); the parent is linked (twice answers the same parent),
+  the role is then linked with nothing missing and shows as one outgoing `bijdrage`
+  relation; unlinking makes the role missing again.
 
 Every write is also refused for the non-admin `newman-reach-user` (403, or 404
 "case-not-readable") and for an anonymous caller (401). The goal, the finding, the hearings and the checklist template are deleted at the
