@@ -1147,6 +1147,78 @@
 								}
 							}
 						}
+					},
+					{
+						"id": "milestone-figures",
+						"type": "stat-grid",
+						"title": "Milestone progress",
+						"icon": "FlagCheckered",
+						"_note": "Board DqDashboard \"Mijlpaalvoortgang\" (dossiq#5291, milestone-tracking \"Milestone completion rate KPI card\"). The open cases the reader may read, each at the milestone it waits on (the stalled-case detector's answer, so the widget and the daily bottleneck job agree): on schedule, with a late milestone, and the on-time share. The bars per milestone are the milestone-progress widget under it.",
+						"content": {
+							"columns": 3,
+							"endpointSource": {
+								"url": "/apps/dossiq/api/milestones/board"
+							},
+							"cells": [
+								{
+									"label": "On schedule",
+									"valueField": "onSchedule"
+								},
+								{
+									"label": "Late milestone",
+									"valueField": "late",
+									"variantWhen": [
+										{
+											"op": "gt",
+											"value": 0,
+											"variant": "error"
+										}
+									]
+								},
+								{
+									"label": "On time",
+									"valueField": "onTimePercent",
+									"format": {
+										"decimals": 0,
+										"suffix": "%"
+									}
+								}
+							]
+						}
+					},
+					{
+						"id": "milestone-progress",
+						"type": "record-list",
+						"title": "Cases per milestone",
+						"_note": "Board DqDashboard \"Mijlpaalvoortgang\" bars (milestone-tracking \"Milestone funnel visualization\"): one bar per milestone with the open cases waiting at it, in the case type's order; the milestone with the most late cases is marked as the pile-up. Empty on an instance without milestone definitions.",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/dossiq/api/milestones/board",
+								"responsePath": "milestones"
+							},
+							"presentation": "rows",
+							"chevron": false,
+							"title": "{label}",
+							"trailing": "{count}",
+							"bar": {
+								"valueField": "count",
+								"placement": "middle"
+							},
+							"pill": {
+								"cases": [
+									{
+										"when": {
+											"field": "pileUp",
+											"op": "eq",
+											"value": true
+										},
+										"label": "Pile-up",
+										"variant": "error"
+									}
+								]
+							},
+							"emptyText": "No open case waits at a milestone"
+						}
 					}
 				],
 				"layout": [
@@ -1253,6 +1325,30 @@
 						"gridWidth": 6,
 						"gridHeight": 6,
 						"showTitle": true,
+						"sizeToContent": true
+					},
+					{
+						"id": "23",
+						"widgetId": "milestone-figures",
+						"gridX": 6,
+						"gridY": 10,
+						"gridWidth": 6,
+						"gridHeight": 2,
+						"showTitle": true,
+						"headerLink": {
+							"label": "Milestone analysis",
+							"route": "ProcessMiningDashboard",
+							"placement": "title"
+						}
+					},
+					{
+						"id": "24",
+						"widgetId": "milestone-progress",
+						"gridX": 6,
+						"gridY": 12,
+						"gridWidth": 6,
+						"gridHeight": 4,
+						"showTitle": false,
 						"sizeToContent": true
 					}
 				],
@@ -13642,10 +13738,7 @@
 						"meta": "Grouping: retention period",
 						"icon": "ArchiveOutline",
 						"category": "process",
-						"_note": "A retention report is a later spec. Until it exists the card says so and opens nothing: the Cases list it used to open is a menu entry of its own (ADR-112 D2), and requiresApp names an app nothing answers to, so the panel draws missingText in place of a link.",
-						"href": "#",
-						"requiresApp": "dossiq-retention-report",
-						"missingText": "This report is not available yet."
+						"route": "RetentionReport"
 					},
 					{
 						"id": "KccVolume",
@@ -15081,8 +15174,8 @@
 					"responsibleUnit": { "order": 15 },
 					"handling.teams": { "order": 15.5 },
 					"notificationDomain": { "order": 16 },
-					"colour": { "order": 17, "widget": "select", "optionSwatches": { "blue": "var(--nl-color-blue, #0b71ab)", "blue-light": "var(--nl-color-blue-light, #e5f1f8)", "green": "var(--nl-color-green, #39870c)", "green-light": "var(--nl-color-green-light, #eaf5e4)", "orange": "var(--nl-color-orange, #e17000)", "orange-light": "var(--nl-color-orange-light, #fdf2e5)", "red": "var(--nl-color-red, #d52b1e)", "red-light": "var(--nl-color-red-light, #fbe9e8)", "purple": "var(--nl-color-purple, #762f8e)", "purple-light": "var(--nl-color-purple-light, #f2eaf5)", "teal": "var(--nl-color-teal, #1d5e66)", "teal-light": "var(--nl-color-teal-light, #e3f1f3)", "grey": "var(--nl-color-grey, #696969)", "grey-light": "var(--nl-color-grey-light, #f0f0f0)" } },
-					"icon": { "order": 18, "widget": "select", "enum": ["FileDocumentOutline", "Gavel", "MessageAlertOutline", "MapMarkerOutline", "OfficeBuildingOutline", "AccountHardHat", "MapOutline", "CashMultiple", "Calendar", "CardAccountDetailsOutline", "HandshakeOutline", "ShieldAccountOutline", "ScaleBalance", "HandHeartOutline", "StoreOutline", "FileCertificateOutline", "Domain", "FolderOutline"], "optionIcons": { "FileDocumentOutline": "FileDocumentOutline", "Gavel": "Gavel", "MessageAlertOutline": "MessageAlertOutline", "MapMarkerOutline": "MapMarkerOutline", "OfficeBuildingOutline": "OfficeBuildingOutline", "AccountHardHat": "AccountHardHat", "MapOutline": "MapOutline", "CashMultiple": "CashMultiple", "Calendar": "Calendar", "CardAccountDetailsOutline": "CardAccountDetailsOutline", "HandshakeOutline": "HandshakeOutline", "ShieldAccountOutline": "ShieldAccountOutline", "ScaleBalance": "ScaleBalance", "HandHeartOutline": "HandHeartOutline", "StoreOutline": "StoreOutline", "FileCertificateOutline": "FileCertificateOutline", "Domain": "Domain", "FolderOutline": "FolderOutline" } }
+					"colour": { "order": 17, "widget": "select", "enumLabels": { "blue": "Blue", "blue-light": "Light blue", "green": "Green", "green-light": "Light green", "orange": "Orange", "orange-light": "Light orange", "red": "Red", "red-light": "Light red", "purple": "Purple", "purple-light": "Light purple", "teal": "Teal", "teal-light": "Light teal", "grey": "Grey", "grey-light": "Light grey" }, "optionSwatches": { "blue": "var(--nl-color-blue, #0b71ab)", "blue-light": "var(--nl-color-blue-light, #e5f1f8)", "green": "var(--nl-color-green, #39870c)", "green-light": "var(--nl-color-green-light, #eaf5e4)", "orange": "var(--nl-color-orange, #e17000)", "orange-light": "var(--nl-color-orange-light, #fdf2e5)", "red": "var(--nl-color-red, #d52b1e)", "red-light": "var(--nl-color-red-light, #fbe9e8)", "purple": "var(--nl-color-purple, #762f8e)", "purple-light": "var(--nl-color-purple-light, #f2eaf5)", "teal": "var(--nl-color-teal, #1d5e66)", "teal-light": "var(--nl-color-teal-light, #e3f1f3)", "grey": "var(--nl-color-grey, #696969)", "grey-light": "var(--nl-color-grey-light, #f0f0f0)" } },
+					"icon": { "order": 18, "widget": "select", "enumLabels": { "FileDocumentOutline": "Document", "Gavel": "Gavel", "MessageAlertOutline": "Message with alert", "MapMarkerOutline": "Map marker", "OfficeBuildingOutline": "Office building", "AccountHardHat": "Worker", "MapOutline": "Map", "CashMultiple": "Money", "Calendar": "Calendar", "CardAccountDetailsOutline": "ID card", "HandshakeOutline": "Handshake", "ShieldAccountOutline": "Shield with person", "ScaleBalance": "Scales", "HandHeartOutline": "Hand with heart", "StoreOutline": "Shop", "FileCertificateOutline": "Certificate", "Domain": "Buildings", "FolderOutline": "Folder" }, "enum": ["FileDocumentOutline", "Gavel", "MessageAlertOutline", "MapMarkerOutline", "OfficeBuildingOutline", "AccountHardHat", "MapOutline", "CashMultiple", "Calendar", "CardAccountDetailsOutline", "HandshakeOutline", "ShieldAccountOutline", "ScaleBalance", "HandHeartOutline", "StoreOutline", "FileCertificateOutline", "Domain", "FolderOutline"], "optionIcons": { "FileDocumentOutline": "FileDocumentOutline", "Gavel": "Gavel", "MessageAlertOutline": "MessageAlertOutline", "MapMarkerOutline": "MapMarkerOutline", "OfficeBuildingOutline": "OfficeBuildingOutline", "AccountHardHat": "AccountHardHat", "MapOutline": "MapOutline", "CashMultiple": "CashMultiple", "Calendar": "Calendar", "CardAccountDetailsOutline": "CardAccountDetailsOutline", "HandshakeOutline": "HandshakeOutline", "ShieldAccountOutline": "ShieldAccountOutline", "ScaleBalance": "ScaleBalance", "HandHeartOutline": "HandHeartOutline", "StoreOutline": "StoreOutline", "FileCertificateOutline": "FileCertificateOutline", "Domain": "Domain", "FolderOutline": "FolderOutline" } }
 				},
 				"_fieldOverridesNote": "`order` is set here rather than on the register because fieldsFromSchema resolves an override's `order` AHEAD of the property's own, so one manifest map orders every schema-driven surface without a data-model change. It is not cosmetic: not one of caseType's 41 properties carries an `order`, so the sort falls through to alphabetical and a form that opens on `Category` puts `Title` TENTH. The three prose fields are declared `textarea` because caseType leaves them as plain strings with no maxLength, so resolveWidget renders a single-line input for what is a paragraph. That also decides the layout: CnFormDialog spans a textarea across BOTH columns (WIDE_WIDGETS), so the nine single-line fields pair up into rows first and the three prose fields follow full width, which is why the order puts them last. Interleaved, each one would leave the column beside it empty.",
 				"_folderSidebarNote": "`source: \"field\"` and not `source: \"facet\"`. CnIndexPage still resolves exactly four sources, register, field, custom and files, and CnFolderSidebar's own validator takes only custom, field and files, so a sidebar declared as a facet falls through to `custom`, finds the (absent) `folders` array and renders an empty pane. THE SECOND HALF OF THIS NOTE WAS TRUE UNTIL nextcloud-vue 2.42.0 AND IS NOT ANY MORE: `field` no longer derives the folders from the distinct `category` values of the loaded rows. Since #1036 it prefers the FACET for `field`, which is computed over the whole query with pagination stripped, and only groups the rows when no facet arrives. That is what makes a category reachable when every row carrying it sits on a later page, and it is why no manifest change is wanted here: `facetable: true` on the property plus `source: \"field\"` is the whole contract, and the object store adds `_facets=extend` on its own once the fetched schema has any facetable property. `x-openregister-facet` is still read by nothing. ⚠️ The facet ARRIVES an hour stale, because OpenRegister caches the response and no object write invalidates it, so a category added today gets no folder today: OpenRegister#3560, and the reason the folder e2e test is parked.",
@@ -15196,7 +15289,7 @@
 				"register": "dossiq",
 				"schema": "caseType",
 				"_editFormNote": "#5842: the Edit dialog asked all 115 caseType properties in one column, among them what publishing, versioning and retiring write (version, previousVersion, supersededBy, versionDate, the lifecycle act fields, package, contributedBy, origin) and configuration that has its own tab (rules, field rights, rights, variants, workflow, overview and side cards). It now asks the create form's fields in the create form's order, two columns and large, without isDraft (publishing sets it) and origin (written by the package install). Everything left out is still on its own card or tab.",
-				"includeFields": ["title", "shortName", "identifier", "category", "handlingModel", "confidentiality", "processingDeadline", "validFrom", "parentCaseType", "description", "purpose", "trigger", "subject", "responsibleUnit", "handling.teams", "serviceTarget", "notificationDomain", "colour", "icon"],
+				"includeFields": ["title", "shortName", "identifier", "category", "handlingModel", "confidentiality", "processingDeadline", "validFrom", "parentCaseType", "description", "purpose", "trigger", "subject", "responsibleUnit", "handling.defaultGroup", "handling.teams", "handling.defaultHandler", "handling.automaticMessages", "handling.intakeScreen", "serviceTarget", "notificationDomain", "colour", "icon"],
 				"formSize": "large",
 				"formColumns": 2,
 				"_fieldOverridesNote": "case-type-colour-icon: the colour is a select over the NL Design System hues with a swatch per option, the icon a select over the case type icons the app registers (src/icons.js), each shown before its name. Both are the same as on the create form.",
@@ -15204,8 +15297,13 @@
 				"fieldOverrides": {
 					"processingDeadline": { "widget": "duration" },
 					"serviceTarget": { "widget": "duration" },
-					"colour": { "order": 17, "widget": "select", "optionSwatches": { "blue": "var(--nl-color-blue, #0b71ab)", "blue-light": "var(--nl-color-blue-light, #e5f1f8)", "green": "var(--nl-color-green, #39870c)", "green-light": "var(--nl-color-green-light, #eaf5e4)", "orange": "var(--nl-color-orange, #e17000)", "orange-light": "var(--nl-color-orange-light, #fdf2e5)", "red": "var(--nl-color-red, #d52b1e)", "red-light": "var(--nl-color-red-light, #fbe9e8)", "purple": "var(--nl-color-purple, #762f8e)", "purple-light": "var(--nl-color-purple-light, #f2eaf5)", "teal": "var(--nl-color-teal, #1d5e66)", "teal-light": "var(--nl-color-teal-light, #e3f1f3)", "grey": "var(--nl-color-grey, #696969)", "grey-light": "var(--nl-color-grey-light, #f0f0f0)" } },
-					"icon": { "order": 18, "widget": "select", "enum": ["FileDocumentOutline", "Gavel", "MessageAlertOutline", "MapMarkerOutline", "OfficeBuildingOutline", "AccountHardHat", "MapOutline", "CashMultiple", "Calendar", "CardAccountDetailsOutline", "HandshakeOutline", "ShieldAccountOutline", "ScaleBalance", "HandHeartOutline", "StoreOutline", "FileCertificateOutline", "Domain", "FolderOutline"], "optionIcons": { "FileDocumentOutline": "FileDocumentOutline", "Gavel": "Gavel", "MessageAlertOutline": "MessageAlertOutline", "MapMarkerOutline": "MapMarkerOutline", "OfficeBuildingOutline": "OfficeBuildingOutline", "AccountHardHat": "AccountHardHat", "MapOutline": "MapOutline", "CashMultiple": "CashMultiple", "Calendar": "Calendar", "CardAccountDetailsOutline": "CardAccountDetailsOutline", "HandshakeOutline": "HandshakeOutline", "ShieldAccountOutline": "ShieldAccountOutline", "ScaleBalance": "ScaleBalance", "HandHeartOutline": "HandHeartOutline", "StoreOutline": "StoreOutline", "FileCertificateOutline": "FileCertificateOutline", "Domain": "Domain", "FolderOutline": "FolderOutline" } },
+					"handling.defaultGroup": { "order": 15.2, "widget": "group", "label": "Default group", "description": "The Nextcloud group a new case of this type goes to when no rule says otherwise." },
+					"handling.teams": { "order": 15.3, "widget": "group-multiselect" },
+					"handling.defaultHandler": { "order": 15.4, "widget": "user", "label": "Falls to", "description": "Who a new case falls to when the group does not assign one. Leave it empty: nobody, the group picks it up from the queue." },
+					"handling.automaticMessages": { "order": 15.5, "label": "Automatic messages", "enumLabels": { "ontvangstbevestiging": "Acknowledgement of receipt", "extension": "Extension of the deadline", "ingebrekestelling-receipt": "Receipt of a notice of default", "dwangsom-payment": "Penalty payment", "hersteltermijn-request": "Request to complete", "hersteltermijn-reminder": "Reminder to complete", "doorzending": "Forwarding", "niet-ontvankelijk": "Not admissible", "status-changed": "Status changed", "decision-made": "Decision made" } },
+					"handling.intakeScreen": { "order": 15.6, "label": "Intake screen", "description": "The page a handler registers a case of this type on. Empty means the standard intake screen." },
+					"colour": { "order": 17, "widget": "select", "enumLabels": { "blue": "Blue", "blue-light": "Light blue", "green": "Green", "green-light": "Light green", "orange": "Orange", "orange-light": "Light orange", "red": "Red", "red-light": "Light red", "purple": "Purple", "purple-light": "Light purple", "teal": "Teal", "teal-light": "Light teal", "grey": "Grey", "grey-light": "Light grey" }, "optionSwatches": { "blue": "var(--nl-color-blue, #0b71ab)", "blue-light": "var(--nl-color-blue-light, #e5f1f8)", "green": "var(--nl-color-green, #39870c)", "green-light": "var(--nl-color-green-light, #eaf5e4)", "orange": "var(--nl-color-orange, #e17000)", "orange-light": "var(--nl-color-orange-light, #fdf2e5)", "red": "var(--nl-color-red, #d52b1e)", "red-light": "var(--nl-color-red-light, #fbe9e8)", "purple": "var(--nl-color-purple, #762f8e)", "purple-light": "var(--nl-color-purple-light, #f2eaf5)", "teal": "var(--nl-color-teal, #1d5e66)", "teal-light": "var(--nl-color-teal-light, #e3f1f3)", "grey": "var(--nl-color-grey, #696969)", "grey-light": "var(--nl-color-grey-light, #f0f0f0)" } },
+					"icon": { "order": 18, "widget": "select", "enumLabels": { "FileDocumentOutline": "Document", "Gavel": "Gavel", "MessageAlertOutline": "Message with alert", "MapMarkerOutline": "Map marker", "OfficeBuildingOutline": "Office building", "AccountHardHat": "Worker", "MapOutline": "Map", "CashMultiple": "Money", "Calendar": "Calendar", "CardAccountDetailsOutline": "ID card", "HandshakeOutline": "Handshake", "ShieldAccountOutline": "Shield with person", "ScaleBalance": "Scales", "HandHeartOutline": "Hand with heart", "StoreOutline": "Shop", "FileCertificateOutline": "Certificate", "Domain": "Buildings", "FolderOutline": "Folder" }, "enum": ["FileDocumentOutline", "Gavel", "MessageAlertOutline", "MapMarkerOutline", "OfficeBuildingOutline", "AccountHardHat", "MapOutline", "CashMultiple", "Calendar", "CardAccountDetailsOutline", "HandshakeOutline", "ShieldAccountOutline", "ScaleBalance", "HandHeartOutline", "StoreOutline", "FileCertificateOutline", "Domain", "FolderOutline"], "optionIcons": { "FileDocumentOutline": "FileDocumentOutline", "Gavel": "Gavel", "MessageAlertOutline": "MessageAlertOutline", "MapMarkerOutline": "MapMarkerOutline", "OfficeBuildingOutline": "OfficeBuildingOutline", "AccountHardHat": "AccountHardHat", "MapOutline": "MapOutline", "CashMultiple": "CashMultiple", "Calendar": "Calendar", "CardAccountDetailsOutline": "CardAccountDetailsOutline", "HandshakeOutline": "HandshakeOutline", "ShieldAccountOutline": "ShieldAccountOutline", "ScaleBalance": "ScaleBalance", "HandHeartOutline": "HandHeartOutline", "StoreOutline": "StoreOutline", "FileCertificateOutline": "FileCertificateOutline", "Domain": "Domain", "FolderOutline": "FolderOutline" } },
 					"iv3TaskField": { "label": "Iv3 task field", "optionsFrom": { "register": "shillinq", "schema": "Taakveld", "filter": { "overheidslaag": "municipality" }, "valueField": "code", "labelField": "name", "groupField": "mainFunctionName", "requiresApp": "shillinq", "missingText": "Install Shillinq to choose from the BBV list." } }
 				},
 				"follow": false,
@@ -16715,6 +16813,28 @@
 		{
 			"id": "Integrations",
 			"route": "/settings/integrations",
+			"widgets": [
+				{
+					"id": "required-apps",
+					"widgetKey": "RequiredAppsSection",
+					"slot": "footer",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 12,
+					"gridHeight": 2,
+					"_note": "REQ-ADMIN-021 (dossiq#2452): the Required apps section under the connections. The list is lib/Settings/DependencyApps.php APPS, the one the admin tab's dependency list reads; DependencyAppsManifestTest keeps them the same.",
+					"props": {
+						"dependencies": [
+							{ "id": "openregister", "name": "Openregister", "required": true },
+							{ "id": "integriq", "name": "Integriq", "required": true },
+							{ "id": "filinq", "name": "Filinq", "required": false },
+							{ "id": "pipelinq", "name": "Pipelinq", "required": false },
+							{ "id": "portaliq", "name": "Portaliq", "required": false },
+							{ "id": "humaniq", "name": "Humaniq", "required": false }
+						]
+					}
+				}
+			],
 			"type": "index",
 			"title": "Integrations",
 			"permission": "admin",
@@ -16727,26 +16847,26 @@
 				"schema": "app_connection",
 				"showViewAction": false,
 				"showAdd": false,
-				"_registryNote": "The rows are integriq's, not dossiq's (adopt-connection-registry, hydra connection-registry D8). Dossiq declares its twelve connections in lib/Settings/connections.json, integriq syncs them into its `app_connection` schema and works out each status. The `app=dossiq` preset is NOT here: it is the menu entry's `query`, which ADR-097 decision 5 names as the way to scope an index page, and the index page merges the route query into the fetch as a bare filter key. A deep link without the query lists every app's rows, which the admin-only schema already lets an admin see on integriq's overview. `showAdd` is false because a row nothing declared has nothing to check (D9); Add integration leaves for integriq's overview through the `openIntegriqConnections` handler, since a header action's `navigate` only pushes a route name inside this app.",
+				"_registryNote": "The rows are integriq's, not dossiq's (adopt-connection-registry, hydra connection-registry D8). Dossiq declares its twelve connections in lib/Settings/connections.json, integriq syncs them into its `app_connection` schema and works out each status. The `app=dossiq` preset is NOT here: it is the menu entry's `query`, which ADR-097 decision 5 names as the way to scope an index page, and the index page merges the route query into the fetch as a bare filter key. A deep link without the query lists every app's rows, which the admin-only schema already lets an admin see on integriq's overview. `showAdd` is false because a row nothing declared has nothing to check (D9); Add integration and Manage API keys are links (`href`, nextcloud-vue header-action-href) to integriq's overview and OpenRegister's Consumers screen, so they open in a new tab on a middle click and can be copied (dossiq#5296); they were handlers calling window.location.assign.",
 				"headerActions": [
 					{
 						"id": "add-integration",
 						"label": "Add integration",
 						"icon": "PowerPlugOutline",
-						"handler": "openIntegriqConnections"
+						"href": "/apps/integriq/connections?app=dossiq&link=1"
 					},
 					{
 						"id": "manage-api-keys",
 						"label": "Manage API keys",
 						"icon": "AccountKeyOutline",
-						"handler": "openOpenRegisterConsumers"
+						"href": "/apps/openregister/consumers"
 					}
 				],
 				"defaultSort": {
 					"field": "order",
 					"direction": "asc"
 				},
-				"_typeNote": "The change's design (D2) asked for `type: \"settings\"`. The installed @conduction/nextcloud-vue dist cannot host this page there, and the reason is worth writing down rather than rediscovering. A `settings` section's `widgets[]` resolves ONLY against BUILTIN_SETTINGS_WIDGETS (`version-info`, `register-mapping`) and the `component` discriminator; `object-list` is a DASHBOARD widget (`registerDashboardWidget('object-list', …)`), so it would resolve to nothing, log one console warn and render an empty section. CnSettingsPage also takes no page-level `widgets[]` prop, so the uniform grid is not a way in either. Task 2.2 named this exact outcome and the interim it licenses: an `index` page over the config schema, never a `custom` page (the ADR-100 ratchet). The cost is REQ-ADMIN-021, the Required apps section, which needs `CnLeafDependencySettings` through a `type: \"component\"` widget, and that requirement stays red until a settings section can host a list. Nothing here needs to change when it can: the columns are the page, and the rows come from integriq's registry either way.",
+				"_typeNote": "The change's design (D2) asked for `type: \"settings\"`. The installed @conduction/nextcloud-vue dist cannot host this page there, and the reason is worth writing down rather than rediscovering. A `settings` section's `widgets[]` resolves ONLY against BUILTIN_SETTINGS_WIDGETS (`version-info`, `register-mapping`) and the `component` discriminator; `object-list` is a DASHBOARD widget (`registerDashboardWidget('object-list', …)`), so it would resolve to nothing, log one console warn and render an empty section. CnSettingsPage also takes no page-level `widgets[]` prop, so the uniform grid is not a way in either. Task 2.2 named this exact outcome and the interim it licenses: an `index` page over the config schema, never a `custom` page (the ADR-100 ratchet). REQ-ADMIN-021's Required apps section, which a settings section would have hosted, sits in this page's footer slot instead (the RequiredAppsSection widget, dossiq#2452). Nothing here needs to change when it can: the columns are the page, and the rows come from integriq's registry either way.",
 				"_openSettingsNote": "Open settings is a COLUMN with the built-in `link` widget, not a row action, because a row action cannot carry a per-row URL or a per-row visibility. `type: \"navigate\"` takes one literal `target` for the whole column and pushes it through vue-router, which cannot reach /settings/admin/dossiq at all; `handler` reaches the row but CnRowActions' `visible` predicate is a FUNCTION, which JSON cannot carry, and the action schema is additionalProperties:false so the key would be rejected anyway. The `link` widget substitutes `{settingsUrl}` from the row and, when that resolves to the empty string, `linkHref` is falsy and the cell falls through to plain text, which is exactly what REQ-ADMIN-019 asks for on the BRP, KvK, PDOK, Berichtenbox and Document templates rows: no Open settings offered. Integriq copies `settingsUrl` from lib/Settings/connections.json, where those five rows omit it.",
 				"columns": [
 					{
@@ -16851,7 +16971,7 @@
 						"label": "BSN",
 						"sortable": false,
 						"filterable": false,
-						"width": "211px",
+						"width": "240px",
 						"cellClass": "cn-cell--wrap",
 						"formatter": "masked",
 						"pills": [

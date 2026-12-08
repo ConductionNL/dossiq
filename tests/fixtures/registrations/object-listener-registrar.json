@@ -79,6 +79,18 @@
     ],
     [
         "registerEventListener",
+        "OCA\\OpenRegister\\Event\\ObjectDeletingEvent",
+        "OCA\\Dossiq\\Listener\\CaseTypePartDeleteGuard",
+        0
+    ],
+    [
+        "registerEventListener",
+        "OCA\\OpenRegister\\Event\\ObjectLeavingEvent",
+        "OCA\\Dossiq\\Listener\\CaseTypePartDeleteGuard",
+        0
+    ],
+    [
+        "registerEventListener",
         "OCA\\OpenRegister\\Event\\ObjectCreatingEvent",
         "OCA\\Dossiq\\Listener\\EmailTemplateVersionListener",
         0
