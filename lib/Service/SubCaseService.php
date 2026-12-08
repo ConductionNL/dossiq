@@ -357,8 +357,11 @@ class SubCaseService implements SubCaseServiceInterface {
 	 *    deletes the parent. Enqueue-and-return would delete the parent while
 	 *    the children still point at it, so the "orphans survive" guarantee
 	 *    (REQ-DZS-006-B) would be broken by the very fix meant to protect it.
-	 *    Deferral therefore needs the delete moved into the same job — an
-	 *    architecture change, tracked in procest#793, deliberately NOT done here.
+	 *    That modal is gone, and CaseDeleteGuardListener now refuses deleting a
+	 *    case while any sub-case names it, so a deferred unlink can no longer
+	 *    orphan anything: above SubCaseUnlinkJob::SYNC_LIMIT sub-cases the
+	 *    controller queues SubCaseUnlinkJob, which calls this method as the
+	 *    background service account (#793).
 	 *
 	 * What IS fixed here, because it is a correctness bug rather than a
 	 * performance one: the previous implementation took `listSubCases()`'s
