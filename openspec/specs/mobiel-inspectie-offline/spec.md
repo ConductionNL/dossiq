@@ -9,6 +9,10 @@ status-note: >-
   by the additive assignedInspectorRef). The offline `field-inspection` OR
   integration leaf registration, the inspection schemas and the employee-side
   case-detail inspection panels remain.
+  2026-12-08 (field-inspection-only-in-portaliq, Ruben's decision on
+  dossiq#6071): the later in-app page FieldInspection (/field-inspection,
+  board DqInspection) is removed as well. Field inspectors work in Portaliq
+  only; the records, schemas and the portal contribution stay.
 ---
 
 # mobiel-inspectie-offline Specification
