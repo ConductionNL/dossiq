@@ -16796,7 +16796,9 @@
 						"formatter": "connectionSettingsLabel",
 						"widget": "link",
 						"widgetProps": {
-							"href": "{settingsUrl}"
+							"href": "{settingsUrl}",
+							"base": "nextcloud",
+							"_baseNote": "dossiq#5868: settingsUrl is a path inside Nextcloud (/settings/admin/dossiq?tab=advanced#section-kcc), which 404s on an instance without pretty URLs or under a subfolder. base nextcloud has the library put the web root and /index.php in front where needed (nextcloud-vue#3350); a library without it uses the path as written, as before."
 						}
 					}
 				],
