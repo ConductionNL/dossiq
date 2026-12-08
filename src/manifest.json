@@ -15373,6 +15373,13 @@
 								"derivedWhen"
 							],
 							"formFieldOverrides": {
+								"name": {
+									"unique": {
+										"filter": {
+											"caseType": "@objectId"
+										}
+									}
+								},
 								"order": {
 									"unique": {
 										"filter": {
@@ -15662,6 +15669,7 @@
 							"filter": {
 								"caseType": "@objectId"
 							},
+							"rowTitle": "plain",
 							"rowSelection": true,
 							"editable": true,
 							"sort": {

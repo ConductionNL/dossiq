@@ -35,6 +35,7 @@ use OCA\Dossiq\Listener\CaseGovernanceBodyListener;
 use OCA\Dossiq\Listener\CasePortalThemeListener;
 use OCA\Dossiq\Listener\CaseTypeParentCycleListener;
 use OCA\Dossiq\Listener\CaseTypeStatusActionKeysListener;
+use OCA\Dossiq\Listener\StatusTypeUniqueNameListener;
 use OCA\Dossiq\Listener\RequestReadsForgetListener;
 use OCA\Dossiq\Listener\MilestoneDependencyCycleListener;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
@@ -139,6 +140,8 @@ class CaseTypeListenerRegistrar {
 	private function registerSavingListeners(IRegistrationContext $context): void {
 		foreach ([ObjectCreatingEvent::class, ObjectUpdatingEvent::class] as $event) {
 			$context->registerEventListener(event: $event, listener: CaseTypeParentCycleListener::class);
+			// Two statuses of one case type cannot share a name (#6409).
+			$context->registerEventListener(event: $event, listener: StatusTypeUniqueNameListener::class);
 			// A withdrawal the portal offers must be one the workflow can
 			// write, and a joint filing must have a co-applicant role type to
 			// seat the partner on, so the save that declares either is the
