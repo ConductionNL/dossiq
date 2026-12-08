@@ -1,7 +1,7 @@
 <?php
 
 /**
- * The steps of a stored decision on the decision-document lifecycle: approval with its grant record, and sending.
+ * The steps of a stored decision on the decision-document lifecycle: approval with its grant record, sending and archiving.
  *
  * @category Service
  * @package  OCA\Dossiq\Service\DecisionDocument
@@ -39,6 +39,13 @@ use RuntimeException;
  * @spec openspec/changes/procedures-are-configuration-dossiq/tasks.md#T08
  */
 class DecisionDocumentSteps {
+
+	/**
+	 * The actor of the system's own moves, as the state-machine log has always named it.
+	 *
+	 * @var string
+	 */
+	public const SYSTEM = 'systeem';
 
 	/**
 	 * Constructor.
@@ -110,18 +117,74 @@ class DecisionDocumentSteps {
 	 * @spec openspec/specs/decision-document/spec.md
 	 */
 	public function prepareSend(DecisionDocumentSendRun $run): void {
-		if ($this->moves->allowsMove(decisionId: $run->decisionId, nextStatus: 'sent') === false) {
+		$run->sentStatus = $this->guardedStatus(decisionId: $run->decisionId, decision: $run->decision, to: 'sent', actor: $run->actor);
+	}//end prepareSend()
+
+	/**
+	 * Refuse an archiving the declared lifecycle or the core does not allow, and answer the status the core names.
+	 *
+	 * Asked before the decision is handed to the archive, so a refusal leaves
+	 * nothing ingested. A decision whose receipt was confirmed moves on as a
+	 * sent one (the kind's status alias).
+	 *
+	 * @param string               $decisionId The decision's id.
+	 * @param array<string, mixed> $decision   The stored decision.
+	 *
+	 * @return string The status to store once it is archived.
+	 *
+	 * @throws RuntimeException invalid_transition when the declared lifecycle does not allow the move.
+	 * @throws RefusedException 409 for a move the core does not allow or an incomplete kind; 503 when the case
+	 *                          type could not be read.
+	 *
+	 * @spec openspec/changes/procedures-are-configuration-dossiq/tasks.md#T08
+	 * @spec openspec/specs/decision-document/spec.md
+	 */
+	public function prepareArchive(string $decisionId, array $decision): string {
+		return $this->guardedStatus(decisionId: $decisionId, decision: $decision, to: 'archived', actor: self::SYSTEM);
+	}//end prepareArchive()
+
+	/**
+	 * Log the archiving in the state-machine log, as the system's own move.
+	 *
+	 * @param string $decisionId The decision's id.
+	 * @param string $from       The status it was in.
+	 * @param string $stored     The status it is stored under now.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/procedures-are-configuration-dossiq/tasks.md#T08
+	 */
+	public function logArchived(string $decisionId, string $from, string $stored): void {
+		$this->moves->logTransition($decisionId, $from, $stored, ['actor' => self::SYSTEM, 'actorType' => self::SYSTEM, 'trigger' => 'automatic']);
+	}//end logArchived()
+
+	/**
+	 * The status the core names for a move the declared lifecycle allows.
+	 *
+	 * @param string               $decisionId The decision's id.
+	 * @param array<string, mixed> $decision   The stored decision.
+	 * @param string               $to         The generic status to move to.
+	 * @param string               $actor      The acting user.
+	 *
+	 * @return string The status to store.
+	 *
+	 * @throws RuntimeException invalid_transition when the declared lifecycle does not allow the move.
+	 * @throws RefusedException When the core refuses the move or the kind could not be read.
+	 */
+	private function guardedStatus(string $decisionId, array $decision, string $to, string $actor): string {
+		if ($this->moves->allowsMove(decisionId: $decisionId, nextStatus: $to) === false) {
 			throw new RuntimeException('invalid_transition');
 		}
 
 		$changes = $this->lifecycle->transition(
-			definition: $this->kinds->definitionFor(decision: $run->decision),
-			document: $run->decision,
-			to: 'sent',
-			actor: $run->actor,
+			definition: $this->kinds->definitionFor(decision: $decision),
+			document: $decision,
+			to: $to,
+			actor: $actor,
 		);
-		$run->sentStatus = (string)$changes['currentStatus'];
-	}//end prepareSend()
+
+		return (string)$changes['currentStatus'];
+	}//end guardedStatus()
 
 	/**
 	 * Log the send in the state-machine log.

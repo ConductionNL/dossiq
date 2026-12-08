@@ -471,7 +471,7 @@ class BeschikkingServiceTest extends TestCase {
 				signingRequester: new DocumentSigningRequester(dispatcher: $dispatcher, appConfig: $appConfig, logger: $logger),
 			),
 			new DecisionDocumentArchive(
-				stateMachine: $stateMachine,
+				steps: $steps,
 				repository: $this->repository,
 				archivalAdapter: new OpenRegisterArchivalAdapter(
 					container: $this->createMock(originalClassName: ContainerInterface::class),

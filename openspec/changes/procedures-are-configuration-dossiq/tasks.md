@@ -100,6 +100,13 @@ Lane order, waits and file coordination: hydra `openspec/changes/procedures-are-
        signing request; the core's `signed` needs the signature, which filinq's conclusion brings) and
        `archive` (the core allows `sent -> archived` only; the beschikking also archives from
        `received-confirmation`, which needs an extra-edge design first).
+       8 Dec 2026 (helper-dossiq-1, on dossiq#9060): `archive` asks the core too. A kind may declare stored
+       statuses that act as a generic one (`statusAliases`; the beschikking's `received-confirmation` acts as
+       `sent`), so a confirmed receipt archives as a sent beschikking. `DecisionDocumentArchive` has
+       `DecisionDocumentSteps` check the declared lifecycle and ask the core before anything is ingested, and log
+       the move as the system. Left of path 1: `onderteken` (the core's `signed` needs the signature that filinq's
+       conclusion brings, so the core's step belongs in `SigningConclusionRecorder`, not in the request) and the
+       move into `received-confirmation`, which nothing in dossiq makes today.
     2. **Grant** (`Grant/GrantDecisionService`) has no approval step and stores `status` draft/granted/withdrawn on
        `subsidieBeschikking`, not `currentStatus`. Moving it adds an approval step the grant board DqGrant does not
        draw and migrates stored grant decisions, so it follows the board answer of question Q1 (design.md, Screens).
