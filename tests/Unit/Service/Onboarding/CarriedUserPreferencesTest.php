@@ -4,7 +4,7 @@
  * The page carries the reader's preferences (carried-user-preferences).
  *
  * @category Test
- * @package  OCA\Dossiq\Tests\Unit\Listener
+ * @package  OCA\Dossiq\Tests\Unit\Service\Onboarding
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -20,33 +20,28 @@
 
 declare(strict_types=1);
 
-namespace OCA\Dossiq\Tests\Unit\Listener;
+namespace OCA\Dossiq\Tests\Unit\Service\Onboarding;
 
-use OCA\Dossiq\Listener\UserPreferencesInitialStateListener;
-use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
-use OCP\AppFramework\Http\TemplateResponse;
-use OCP\AppFramework\Services\IInitialState;
-use OCP\EventDispatcher\Event;
+use OCA\Dossiq\Service\Onboarding\CarriedUserPreferences;
 use OCP\IConfig;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Tests for UserPreferencesInitialStateListener.
+ * Tests for CarriedUserPreferences.
  */
-final class UserPreferencesInitialStateListenerTest extends TestCase {
+final class CarriedUserPreferencesTest extends TestCase {
 
 	/**
-	 * A listener over these stored user values of dossiq.
+	 * The builder over these stored user values of dossiq.
 	 *
 	 * @param array<string, string> $stored       IConfig key => value for the user.
 	 * @param bool                  $loggedIn     Whether a user is in the session.
-	 * @param IInitialState|null    $initialState The initial state to provide into, or a mock.
 	 *
-	 * @return UserPreferencesInitialStateListener
+	 * @return CarriedUserPreferences
 	 */
-	private function listener(array $stored, bool $loggedIn=true, ?IInitialState $initialState=null): UserPreferencesInitialStateListener {
+	private function listener(array $stored, bool $loggedIn=true): CarriedUserPreferences {
 		$config = $this->createMock(originalClassName: IConfig::class);
 		$config->method('getUserKeys')->willReturn(array_keys($stored));
 		$config->method('getUserValue')->willReturnCallback(
@@ -62,8 +57,7 @@ final class UserPreferencesInitialStateListenerTest extends TestCase {
 
 		$session->method('getUser')->willReturn($sessionUser);
 
-		return new UserPreferencesInitialStateListener(
-			initialState: $initialState ?? $this->createMock(originalClassName: IInitialState::class),
+		return new CarriedUserPreferences(
 			config: $config,
 			userSession: $session,
 		);
@@ -138,41 +132,10 @@ final class UserPreferencesInitialStateListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testLookupKey(): void {
-		$this->assertSame(expected: 'cnmanualordercases', actual: UserPreferencesInitialStateListener::lookupKey(key: 'cn_manual_order_Cases'));
-		$layout = UserPreferencesInitialStateListener::lookupKey(key: 'dashboard-layout.MyWorkHome');
+		$this->assertSame(expected: 'cnmanualordercases', actual: CarriedUserPreferences::lookupKey(key: 'cn_manual_order_Cases'));
+		$layout = CarriedUserPreferences::lookupKey(key: 'dashboard-layout.MyWorkHome');
 		$this->assertSame(expected: 'dashboard-layoutmyworkhome', actual: $layout);
-		$long = UserPreferencesInitialStateListener::lookupKey(key: str_repeat(string: 'a', times: 80));
+		$long = CarriedUserPreferences::lookupKey(key: str_repeat(string: 'a', times: 80));
 		$this->assertSame(expected: 64, actual: strlen($long));
 	}//end testLookupKey()
-
-	/**
-	 * Provided lazily on dossiq's own logged-in page only.
-	 *
-	 * @return void
-	 */
-	public function testProvidedOnDossiqsPageOnly(): void {
-		foreach ([['dossiq', true, 1], ['files', true, 0], ['dossiq', false, 0]] as [$app, $loggedIn, $times]) {
-			$initialState = $this->createMock(originalClassName: IInitialState::class);
-			$initialState->expects($this->exactly(count: $times))
-				->method('provideLazyInitialState')
-				->with(UserPreferencesInitialStateListener::STATE_KEY, $this->isInstanceOf(className: \Closure::class));
-			$response = $this->createMock(originalClassName: TemplateResponse::class);
-			$response->method('getApp')->willReturn($app);
-			$event = $this->createMock(originalClassName: BeforeTemplateRenderedEvent::class);
-			$event->method('isLoggedIn')->willReturn($loggedIn);
-			$event->method('getResponse')->willReturn($response);
-			$this->listener(stored: [], initialState: $initialState)->handle(event: $event);
-		}
-	}//end testProvidedOnDossiqsPageOnly()
-
-	/**
-	 * An unrelated event is ignored.
-	 *
-	 * @return void
-	 */
-	public function testAnotherEventIsIgnored(): void {
-		$initialState = $this->createMock(originalClassName: IInitialState::class);
-		$initialState->expects($this->never())->method('provideLazyInitialState');
-		$this->listener(stored: [], initialState: $initialState)->handle(event: new Event());
-	}//end testAnotherEventIsIgnored()
 }//end class

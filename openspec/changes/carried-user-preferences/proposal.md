@@ -18,7 +18,7 @@ and `me/team` at once; 3 interleaved rounds x 5 warm loads): Cases total
 
 ## What changes
 
-- `UserPreferencesInitialStateListener` provides `user_preferences` lazily on
+- `CarriedUserPreferences` builds `user_preferences`, which `WalkthroughSeenInitialStateListener` provides lazily on
   dossiq's own logged-in page: every stored `pref_*` user value, keyed as the
   library looks it up (lower-cased, only `[a-z0-9-]`, at most 64 characters).
 - When two stored keys reduce to the same lookup key, or the values exceed

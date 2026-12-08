@@ -3,8 +3,8 @@
 /**
  * Dossiq: the page carries the reader's preferences, so the boot does not ask for them one by one.
  *
- * @category Listener
- * @package  OCA\Dossiq\Listener
+ * @category Service
+ * @package  OCA\Dossiq\Service\Onboarding
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -20,19 +20,15 @@
 
 declare(strict_types=1);
 
-namespace OCA\Dossiq\Listener;
+namespace OCA\Dossiq\Service\Onboarding;
 
 use OCA\Dossiq\Kernel\AppIdentity;
-use OCA\Dossiq\Listener\Support\ProvidesOnOwnPage;
-use OCP\AppFramework\Services\IInitialState;
-use OCP\EventDispatcher\Event;
-use OCP\EventDispatcher\IEventListener;
 use OCP\IConfig;
 use OCP\IUserSession;
-use Override;
 
 /**
- * Provides nextcloud-vue's `user_preferences` initial state on dossiq's own page:
+ * Builds nextcloud-vue's `user_preferences` initial state for dossiq's own page
+ * (WalkthroughSeenInitialStateListener provides it):
  * `{values: {<stored key>: <value>}}`, every preference the reader stored through
  * `PUT /api/preferences/{key}`. nextcloud-vue's readUserPreference answers from it
  * and makes no `GET /api/preferences/{key}` request, so the saved-view menu, the
@@ -44,13 +40,9 @@ use Override;
  * then nothing is carried and every read asks the endpoint, as before. Likewise
  * above CARRIED_MAX_BYTES, so the page stays small.
  *
- * @template-implements IEventListener<Event>
- *
  * @spec openspec/changes/carried-user-preferences/specs/user-preferences/spec.md
  */
-class UserPreferencesInitialStateListener implements IEventListener {
-
-	use ProvidesOnOwnPage;
+class CarriedUserPreferences {
 
 	/**
 	 * The initial-state key nextcloud-vue reads (USER_PREFERENCES_STATE_KEY).
@@ -70,40 +62,16 @@ class UserPreferencesInitialStateListener implements IEventListener {
 	/**
 	 * Constructor.
 	 *
-	 * @param IInitialState $initialState The initial state of the page.
 	 * @param IConfig       $config       The Nextcloud config (user values).
 	 * @param IUserSession  $userSession  The user session.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly IInitialState $initialState,
 		private readonly IConfig $config,
 		private readonly IUserSession $userSession,
 	) {
 	}//end __construct()
-
-	/**
-	 * Provide the reader's preferences on dossiq's own logged-in page only.
-	 *
-	 * @param Event $event The event.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/carried-user-preferences/specs/user-preferences/spec.md
-	 */
-	#[Override]
-	public function handle(Event $event): void {
-		$this->provideOnOwnPage(
-			event: $event,
-			provide: function (): void {
-				$this->initialState->provideLazyInitialState(
-					self::STATE_KEY,
-					fn (): ?array => $this->carried()
-				);
-			}
-		);
-	}//end handle()
 
 	/**
 	 * The reader's stored preferences by lookup key, or null when they cannot all be carried.

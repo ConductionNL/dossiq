@@ -26,7 +26,6 @@ use OCA\Dossiq\Listener\DisplaySettingsInitialStateListener;
 use OCA\Dossiq\Listener\RolePermissionsInitialStateListener;
 use OCA\Dossiq\Listener\SetupStatusInitialStateListener;
 use OCA\Dossiq\Listener\SupportNoteInitialStateListener;
-use OCA\Dossiq\Listener\UserPreferencesInitialStateListener;
 use OCA\Dossiq\Listener\WalkthroughSeenInitialStateListener;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
@@ -67,10 +66,6 @@ class OnboardingListenerRegistrar {
 		$context->registerEventListener(
 			event: BeforeTemplateRenderedEvent::class,
 			listener: SetupStatusInitialStateListener::class
-		);
-		$context->registerEventListener(
-			event: BeforeTemplateRenderedEvent::class,
-			listener: UserPreferencesInitialStateListener::class
 		);
 	}//end register()
 }//end class
