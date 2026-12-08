@@ -36,16 +36,16 @@ class MilestoneProgressLineTest extends TestCase {
 	}//end progress()
 
 	public function testItNamesTheLastMilestoneReached(): void {
-		$this->assertSame('2/6 Documents complete', MilestoneProgressLine::of(progress: $this->progress([true, true, false, false, false, false])));
-		$this->assertSame('4/6 Advice received', MilestoneProgressLine::of(progress: $this->progress([true, true, true, true, false, false])));
+		$this->assertSame('2/6 Documents complete', (new MilestoneProgressLine())->lineFor(progress: $this->progress([true, true, false, false, false, false])));
+		$this->assertSame('4/6 Advice received', (new MilestoneProgressLine())->lineFor(progress: $this->progress([true, true, true, true, false, false])));
 	}//end testItNamesTheLastMilestoneReached()
 
 	public function testAllReachedShowsOnlyTheCheckMark(): void {
-		$this->assertSame('6/6 ✓', MilestoneProgressLine::of(progress: $this->progress([true, true, true, true, true, true])));
+		$this->assertSame('6/6 ✓', (new MilestoneProgressLine())->lineFor(progress: $this->progress([true, true, true, true, true, true])));
 	}//end testAllReachedShowsOnlyTheCheckMark()
 
 	public function testNoMilestonesOrNoneReachedShowsNothing(): void {
-		$this->assertSame('', MilestoneProgressLine::of(progress: ['milestones' => [], 'reached' => 0, 'total' => 0]));
-		$this->assertSame('', MilestoneProgressLine::of(progress: $this->progress([false, false, false, false, false, false])));
+		$this->assertSame('', (new MilestoneProgressLine())->lineFor(progress: ['milestones' => [], 'reached' => 0, 'total' => 0]));
+		$this->assertSame('', (new MilestoneProgressLine())->lineFor(progress: $this->progress([false, false, false, false, false, false])));
 	}//end testNoMilestonesOrNoneReachedShowsNothing()
 }//end class

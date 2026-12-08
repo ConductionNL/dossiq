@@ -31,6 +31,8 @@ namespace OCA\Dossiq\Service\Milestone;
 
 /**
  * Turns a case's milestone progress into the line its row shows.
+ *
+ * @spec openspec/specs/milestone-tracking/spec.md
  */
 final class MilestoneProgressLine {
 
@@ -44,7 +46,7 @@ final class MilestoneProgressLine {
 	 *
 	 * @spec openspec/specs/milestone-tracking/spec.md
 	 */
-	public static function of(array $progress): string {
+	public function lineFor(array $progress): string {
 		$total = (int) ($progress['total'] ?? 0);
 		$reached = (int) ($progress['reached'] ?? 0);
 		if ($total <= 0 || $reached <= 0) {
@@ -55,10 +57,10 @@ final class MilestoneProgressLine {
 			return $total . '/' . $total . ' ✓';
 		}
 
-		$last = self::lastReachedLabel(milestones: (array) ($progress['milestones'] ?? []));
+		$last = $this->lastReachedLabel(milestones: (array) ($progress['milestones'] ?? []));
 
 		return trim($reached . '/' . $total . ' ' . $last);
-	}//end of()
+	}//end lineFor()
 
 	/**
 	 * The label of the last milestone reached, in definition order.
@@ -67,7 +69,7 @@ final class MilestoneProgressLine {
 	 *
 	 * @return string The label, or the empty string.
 	 */
-	private static function lastReachedLabel(array $milestones): string {
+	private function lastReachedLabel(array $milestones): string {
 		$label = '';
 		foreach ($milestones as $milestone) {
 			if (is_array($milestone) === true && ($milestone['reached'] ?? false) === true) {

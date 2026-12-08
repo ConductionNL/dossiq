@@ -42,6 +42,8 @@ use Override;
 /**
  * Keeps `case.milestoneProgress` in step with the case's milestone records.
  *
+ * @spec openspec/specs/milestone-tracking/spec.md
+ *
  * @template-implements IEventListener<Event>
  */
 class CaseMilestoneProgressListener implements IEventListener {
@@ -78,8 +80,9 @@ class CaseMilestoneProgressListener implements IEventListener {
 	#[Override]
 	public function handle(Event $event): void {
 		try {
-			$record = $this->savedObject(event: $event);
-			if ($record === null || $this->inSchema(object: $record, configured: (string) $this->settingsService->getConfigValue('milestone_record_schema')) === false) {
+			$record     = $this->savedObject(event: $event);
+			$configured = (string) $this->settingsService->getConfigValue('milestone_record_schema');
+			if ($record === null || $this->inSchema(object: $record, configured: $configured) === false) {
 				return;
 			}
 
@@ -125,7 +128,7 @@ class CaseMilestoneProgressListener implements IEventListener {
 			return;
 		}
 
-		$line = MilestoneProgressLine::of(progress: $this->milestones->getCaseProgressForCase(caseId: $caseId));
+		$line = (new MilestoneProgressLine())->lineFor(progress: $this->milestones->getCaseProgressForCase(caseId: $caseId));
 		$this->writer->write(
 			objectService: $objectService,
 			register: $register,
