@@ -239,7 +239,10 @@ class PublicationService implements PublicationServiceInterface {
 			return ['status' => 'refused', 'reason' => 'integriq_not_installed', 'requestedAt' => $requestedAt];
 		}
 
-		$entry['correlationId'] = bin2hex(string: random_bytes(length: 16));
+		// The case uuid is the correlation id (dossiq#3186): integriq copies it
+		// into call_log.traceId, which is how the case's Calls tab finds the
+		// calls made for it. One entry per channel, so (case, channel) stays unique.
+		$entry['correlationId'] = (string)$entry['caseId'];
 		$event = $this->deliveryEvent(case: $case, entry: $entry);
 		$stamp = ['correlationId' => $entry['correlationId'], 'requestedAt' => $requestedAt];
 

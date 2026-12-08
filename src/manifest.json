@@ -4151,6 +4151,17 @@
 										"op": "eq",
 										"value": true
 									}
+								},
+								{
+									"widgetId": "case-calls-panel",
+									"label": "Calls",
+									"visibleWhen": {
+										"appInstalled": "integriq",
+										"endpoint": "/apps/openregister/api/objects/integriq/call_log?traceId=@objectId&_limit=1",
+										"field": "total",
+										"op": "gt",
+										"value": 0
+									}
 								}
 							],
 							"badgeSource": "readState"
@@ -6424,6 +6435,60 @@
 												}
 											],
 											"emptyText": "No log entries for this record"
+										}
+									}
+								}
+							]
+						}
+					},
+					{
+						"id": "case-calls-panel",
+						"type": "sections",
+						"title": "Calls",
+						"_note": "dossiq#3186. The calls integriq made for this case, read from integriq's own call log (OpenRegister schema integriq/call_log) on traceId. dossiq sends the case uuid as the correlationId of the deliveries it asks integriq for (PublicationService), and integriq copies a delivery's correlationId into call_log.traceId (integriq#4575), so traceId equals this case's uuid for every call made on the case's behalf. StUF-ZDS writes no call_log row: its own message log keys on correlationId. The call log is administrator-visible as it always was (coordinator decision 8 Dec 21:13Z), so the tab shows only when the reader can read at least one row, and retrying a call stays in integriq. dossiq keeps no retry schedule of its own.",
+						"content": {
+							"sections": [
+								{
+									"label": "Calls to other systems for this case",
+									"widget": {
+										"id": "case-calls",
+										"type": "record-list",
+										"title": "Calls to other systems for this case",
+										"content": {
+											"endpointSource": {
+												"url": "/apps/openregister/api/objects/integriq/call_log",
+												"params": {
+													"traceId": "@objectId",
+													"_order[created]": "desc",
+													"_limit": 25
+												},
+												"responsePath": "results"
+											},
+											"requiresApp": "integriq",
+											"presentation": "table",
+											"columns": [
+												{
+													"label": "Time",
+													"value": "{created|datetime}"
+												},
+												{
+													"label": "Target",
+													"value": "{target}"
+												},
+												{
+													"label": "Status",
+													"value": "{statusCode}"
+												},
+												{
+													"label": "Attempts",
+													"value": "{attempts}"
+												},
+												{
+													"label": "Message",
+													"value": "{statusMessage}"
+												}
+											],
+											"emptyText": "No calls to other systems for this case"
 										}
 									}
 								}
