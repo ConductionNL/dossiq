@@ -242,7 +242,7 @@ final class FederatedCaseShareServiceTest extends TestCase {
 	 */
 	public function testCreateRecordsMintsAndActivates(): void {
 		$this->audit->expects($this->once())->method('emit')->with(
-			['action' => 'federated_case_share_created', 'actor' => 'ann', 'resource' => 'case-1', 'tenantId' => 'bob@partner.example']
+			['action' => 'federated_case_share_created', 'anchor' => 'case', 'actor' => 'ann', 'resource' => 'case-1', 'tenantId' => 'bob@partner.example']
 		);
 
 		$result = $this->service(objects: $this->objects(found: ['case-1' => $this->caseRow()]), federation: $this->federation())->createFederatedShare(
@@ -422,7 +422,7 @@ final class FederatedCaseShareServiceTest extends TestCase {
 	 */
 	public function testRevokeWithdrawsTheTokenAndMarksTheRecord(): void {
 		$this->audit->expects($this->once())->method('emit')->with(
-			['action' => 'federated_case_share_revoked', 'actor' => 'ann', 'resource' => 'case-1', 'tenantId' => 'bob@partner.example']
+			['action' => 'federated_case_share_revoked', 'anchor' => 'case', 'actor' => 'ann', 'resource' => 'case-1', 'tenantId' => 'bob@partner.example']
 		);
 
 		$result = $this->service(

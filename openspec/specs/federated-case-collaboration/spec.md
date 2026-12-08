@@ -180,6 +180,16 @@ Every federated-sharing, federated-activity and federated-transfer action that c
 
 @e2e exclude Audit emission is a same-process side effect verified by PHPUnit asserting the audit service is called with the expected payload.
 
+#### Scenario: A federation audit row is anchored on the case and lands
+
+- **GIVEN** a federation action on a case, whose `tenantId` names the other organisation's cloud id (or nothing, for a local activity post)
+- **WHEN** its audit entry is emitted
+- **THEN** the durable OpenRegister audit row SHALL be anchored on the case object named in `resource`, not on a tenant object
+- **AND** the other organisation's id SHALL stay a field of the row
+- **AND** an entry without a case SHALL report `persisted: false` and write no row
+
+@e2e exclude The anchor is chosen inside TenantAuditTrailService; PHPUnit asserts the anchored object, and the two-instance live run (dossiq#1296) checks the rows land.
+
 ---
 
 ### Requirement: The Case-Detail Sharing Surface Is Wired, Not Orphaned

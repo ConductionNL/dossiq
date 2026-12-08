@@ -289,6 +289,7 @@ class CaseTransferService implements CaseTransferServiceInterface {
 		$this->auditTrail->emit(
 			[
 				'action' => 'case_transfer_initiated',
+				'anchor' => TenantAuditTrailService::ANCHOR_CASE,
 				'actor' => $request['initiatedBy'],
 				'resource' => $request['caseId'],
 				'tenantId' => (string)($request['remoteCloudId'] ?? $request['targetOrganization']),
@@ -557,6 +558,7 @@ class CaseTransferService implements CaseTransferServiceInterface {
 		$this->auditTrail->emit(
 			[
 				'action' => 'case_transfer_' . $outcome['status'],
+				'anchor' => TenantAuditTrailService::ANCHOR_CASE,
 				'actor' => $outcome['actor'],
 				'role' => $this->resolveCustodyActorType(remoteCloudId: $outcome['remoteCloudId']),
 				'resource' => $caseId,

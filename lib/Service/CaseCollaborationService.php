@@ -299,6 +299,7 @@ class CaseCollaborationService implements CaseCollaborationServiceInterface {
 		$this->tenantAuditTrail->emit(
 			[
 				'action' => 'federated_case_activity_posted',
+				'anchor' => TenantAuditTrailService::ANCHOR_CASE,
 				'actor' => $entry['actor'],
 				'role' => $entry['actorType'],
 				'resource' => (string)($activity['caseId'] ?? ''),

@@ -71,6 +71,24 @@ class TenantAuditTrailService implements TenantAuditTrailServiceInterface {
 	private const SCHEMA_TENANT = 'tenant';
 
 	/**
+	 * Schema slug for case objects.
+	 */
+	private const SCHEMA_CASE = 'case';
+
+	/**
+	 * The `anchor` of a row that belongs to a case rather than to a tenant.
+	 *
+	 * A cross-organisation federation action names the case it is about in
+	 * `resource`, and its `tenantId` is the OTHER organisation's cloud id (or
+	 * nothing), which never names a tenant object here. Anchored on the
+	 * tenant, every such row was lost: live between two instances each one
+	 * logged "durable audit row NOT written" (dossiq#1296). Decided 8 Dec
+	 * 2026: these rows anchor on the case object, and `tenantId` stays a field
+	 * of the row.
+	 */
+	public const ANCHOR_CASE = 'case';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param LoggerInterface $logger Logger (SIEM stream; NOT the audit sink of record).
@@ -117,6 +135,7 @@ class TenantAuditTrailService implements TenantAuditTrailServiceInterface {
 			'ip' => (string)($payload['ip'] ?? ''),
 			'ua' => (string)($payload['ua'] ?? ''),
 			'bio' => $this->sanitiseBio(bio: (array)($payload['bio'] ?? [])),
+			'anchor' => (string)($payload['anchor'] ?? self::SCHEMA_TENANT),
 		];
 
 		$entry['persisted'] = $this->persist(entry: $entry);
@@ -127,21 +146,23 @@ class TenantAuditTrailService implements TenantAuditTrailServiceInterface {
 
 	/**
 	 * Write the entry to OpenRegister's hash-chained audit trail, anchored to
-	 * the tenant ObjectEntity named by the payload.
+	 * the tenant ObjectEntity named by the payload, or to the case it names
+	 * when its `anchor` is {@see self::ANCHOR_CASE}.
 	 *
 	 * @param array<string, mixed> $entry Normalised audit entry.
 	 *
 	 * @return bool True when a durable audit row was written.
+	 *
+	 * @spec openspec/specs/federated-case-collaboration/spec.md#every-cross-org-federation-action-is-audited
 	 */
 	private function persist(array $entry): bool {
-		$tenantId = (string)$entry['tenantId'];
-		if ($tenantId === '') {
-			$this->logger->error('Dossiq AUDIT: no tenantId — durable audit row NOT written', $entry);
+		$anchor = $this->anchorOf(entry: $entry);
+		if ($anchor === null) {
 			return false;
 		}
 
 		try {
-			return $this->writeRow(entry: $entry, tenantId: $tenantId);
+			return $this->writeRow(entry: $entry, anchor: $anchor);
 		} catch (Throwable $e) {
 			$this->logger->error('Dossiq AUDIT: durable audit row failed', ['exception' => $e->getMessage()] + $entry);
 			return false;
@@ -149,18 +170,45 @@ class TenantAuditTrailService implements TenantAuditTrailServiceInterface {
 	}//end persist()
 
 	/**
-	 * Record the entry on the tenant's ObjectEntity through the audit trail mapper.
+	 * The schema and id of the object the row anchors to, or null (logged) when the entry names none.
 	 *
-	 * @param array<string, mixed> $entry    Normalised audit entry.
-	 * @param string               $tenantId The tenant the row is anchored to.
+	 * @param array<string, mixed> $entry Normalised audit entry.
+	 *
+	 * @return array{schema: string, id: string}|null The anchor.
+	 *
+	 * @spec openspec/specs/federated-case-collaboration/spec.md#every-cross-org-federation-action-is-audited
+	 */
+	private function anchorOf(array $entry): ?array {
+		if ($entry['anchor'] === self::ANCHOR_CASE) {
+			if ($entry['resource'] === '') {
+				$this->logger->error('Dossiq AUDIT: no case to anchor on — durable audit row NOT written', $entry);
+				return null;
+			}
+
+			return ['schema' => self::SCHEMA_CASE, 'id' => (string)$entry['resource']];
+		}
+
+		if ($entry['tenantId'] === '') {
+			$this->logger->error('Dossiq AUDIT: no tenantId — durable audit row NOT written', $entry);
+			return null;
+		}
+
+		return ['schema' => self::SCHEMA_TENANT, 'id' => (string)$entry['tenantId']];
+	}//end anchorOf()
+
+	/**
+	 * Record the entry on the anchor's ObjectEntity through the audit trail mapper.
+	 *
+	 * @param array<string, mixed>              $entry  Normalised audit entry.
+	 * @param array{schema: string, id: string} $anchor The object the row is anchored to.
 	 *
 	 * @return bool True when a durable audit row was written.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
-	private function writeRow(array $entry, string $tenantId): bool {
+	private function writeRow(array $entry, array $anchor): bool {
 		$mapper = $this->getAuditTrailMapper();
-		$object = $this->resolveTenantEntity(tenantId: $tenantId);
+		$object = $this->resolveAnchorEntity(schema: $anchor['schema'], id: $anchor['id']);
 		if ($mapper === null || $object === null) {
 			$this->logger->error('Dossiq AUDIT: OpenRegister audit sink unavailable — durable audit row NOT written', $entry);
 			return false;
@@ -176,6 +224,7 @@ class TenantAuditTrailService implements TenantAuditTrailServiceInterface {
 			action: 'procest.tenant.' . $entry['action'],
 			context: $entry,
 		));
+
 		return true;
 	}//end writeRow()
 
@@ -245,34 +294,38 @@ class TenantAuditTrailService implements TenantAuditTrailServiceInterface {
 	}//end rowFilterEnabled()
 
 	/**
-	 * Resolve the tenant ObjectEntity an audit row anchors to.
+	 * Resolve the ObjectEntity an audit row anchors to: a tenant, or a case.
 	 *
 	 * The anchor is a system record (decision Q6), so it is read without RBAC
 	 * and without the caller's organisation filter: whoever's request writes
-	 * the entry, the anchor of the bound tenant must be found. No anchor means
-	 * no row, and the caller logs that.
+	 * the entry, the anchor must be found. That includes the other instance's
+	 * token call, which has no session. No anchor means no row, and the caller
+	 * logs that.
 	 *
-	 * @param string $tenantId Tenant UUID.
+	 * @param string $schema The anchor's schema slug.
+	 * @param string $id     The anchor's UUID.
 	 *
 	 * @return mixed The ObjectEntity, or null.
+	 *
+	 * @spec openspec/specs/federated-case-collaboration/spec.md#every-cross-org-federation-action-is-audited
 	 */
-	private function resolveTenantEntity(string $tenantId): mixed {
+	private function resolveAnchorEntity(string $schema, string $id): mixed {
 		try {
 			$objectService = $this->container->get('OCA\\OpenRegister\\Service\\ObjectService');
 			return $objectService->find(
-				$tenantId,
-				new ObjectFindOptions(register: self::REGISTER, schema: self::SCHEMA_TENANT),
+				$id,
+				new ObjectFindOptions(register: self::REGISTER, schema: $schema),
 				_rbac: false,
 				_multitenancy: false
 			);
 		} catch (Throwable $e) {
 			$this->logger->error(
-				'Dossiq AUDIT: could not resolve tenant ObjectEntity',
-				['tenantId' => $tenantId, 'exception' => $e->getMessage()]
+				'Dossiq AUDIT: could not resolve ' . $schema . ' ObjectEntity',
+				['schema' => $schema, 'id' => $id, 'exception' => $e->getMessage()]
 			);
 			return null;
 		}
-	}//end resolveTenantEntity()
+	}//end resolveAnchorEntity()
 
 	/**
 	 * Whitelist enterprise BIO context fields. Drops anything we don't
