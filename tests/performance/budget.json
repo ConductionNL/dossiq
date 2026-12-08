@@ -320,6 +320,24 @@
 			"budgetMs": 310,
 			"expires": "2027-03-01",
 			"reason": "Measured up to 576 ms (cov-newman-4 run 4, 8 Dec 2026, max of three dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6): the act reads the case and its type, binds the term and writes the case; needs its own speed pass."
+		},
+		{
+			"request": "POST /index.php/apps/dossiq/api/case/*/handover",
+			"budgetMs": 430,
+			"expires": "2027-03-01",
+			"reason": "Measured up to 789 ms (cov-newman-4 run 4, 8 Dec 2026, max of three dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6): the handover reads the case, resolves the team, writes the transfer record and moves the case; needs its own speed pass."
+		},
+		{
+			"request": "POST /index.php/apps/dossiq/api/case/*/handover/*/accept",
+			"budgetMs": 350,
+			"expires": "2027-03-01",
+			"reason": "Measured up to 654 ms (cov-newman-4 run 4, 8 Dec 2026, max of three dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6): settling reads the transfer and the case, checks the team and writes both; needs its own speed pass."
+		},
+		{
+			"request": "POST /index.php/apps/dossiq/api/case/*/handover/*/refuse",
+			"budgetMs": 340,
+			"expires": "2027-03-01",
+			"reason": "Measured up to 622 ms (cov-newman-4 run 4, 8 Dec 2026, max of three dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6): settling reads the transfer and the case, checks the team and writes both; needs its own speed pass."
 		}
 	]
 }
