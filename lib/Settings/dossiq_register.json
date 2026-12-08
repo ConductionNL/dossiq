@@ -3366,6 +3366,11 @@
                                     "caseType": "$value"
                                 }
                             },
+                            "section": {
+                                "heading": "Details of the {label}",
+                                "fallback": "Details of the case type",
+                                "note": "These fields come from the case type. Another case type asks other fields."
+                            },
                             "map": {
                                 "title": "name",
                                 "description": "description",

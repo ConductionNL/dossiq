@@ -43,6 +43,14 @@ When a case type is chosen, the form SHALL render one field per property definit
 
 This sentence used to require the opposite: `caseProperty` rows written AFTER the case exists, never on the case itself. `f7c9f87c` moved the declaration to `mode: array` once nextcloud-vue 2.35.0 shipped array mode, so the answers now save in the same write as the case instead of a second write that can be left behind. The `caseProperty` schema still exists and still holds the rows `FoldCasePropertiesOntoCase` projected, deliberately undeleted so the projection can be redone; nothing writes a new one. A case filed today SHALL therefore carry no `caseProperty` row.
 
+The case type's questions SHALL follow a heading of their own across the form, "Details of the <case type>" ("Gegevens van het <zaaktype>"), with the line "These fields come from the case type. Another case type asks other fields." under it, as the board DqNieuweZaak draws them; choosing another case type SHALL rename the heading (dossiq#5326).
+
+#### Scenario: The case type's questions have their own heading
+
+- **GIVEN** a handler has opened the New case dialog
+- **WHEN** they choose the case type Woo-verzoek
+- **THEN** its questions SHALL follow the heading "Details of the Woo-verzoek" and the line saying they come from the case type
+
 #### Scenario: Choosing a case type adds its questions
 
 - **GIVEN** the case type "Cultuursubsidie 2026" has property definitions `plafond` (number, default 800000) and `interimReportFrequency` (enum)
