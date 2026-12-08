@@ -7567,7 +7567,10 @@
 							"actDialogs": {
 								"archive": "case-archive",
 								"objection": "remedy-lodge"
-							}
+							},
+							"dialogLinks": [
+								{ "action": "assessment-decide", "label": "Record the decision" }
+							]
 						}
 					},
 					{

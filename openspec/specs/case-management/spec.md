@@ -5370,3 +5370,20 @@ Rows: `13.10` (dossiq matrix).
 - **GIVEN** an approved destruction list of three cases, one under a legal hold
 - **WHEN** the destruction runs
 - **THEN** two cases are gone and the held case remains
+
+### Requirement: Next step links to the decision dialog
+
+"Next step" SHALL keep opening the lifecycle menu (board DqVolgendeStap). A page MAY configure the menu with `dialogLinks` (`[{ action: <header action id>, label }]`); the menu SHALL show each link only once the case is read, only where that header action's `visibleWhen` holds for the case, and only when the page can open it, and pressing it SHALL close the menu and open that dialog. The decide stage's Next step and the lifecycle menu SHALL link "Record the decision" to the Woo decision dialog (`assessment-decide`) (Ruben's decision on dossiq#5390, 8 Dec 2026).
+
+#### Scenario: Recording the decision from Next step
+
+- **GIVEN** a Woo request at the decide stage
+- **WHEN** the handler presses Next step
+- **THEN** the lifecycle menu opens and offers "Record the decision"
+- **AND** pressing it closes the menu and opens the Woo decision dialog
+
+#### Scenario: Another case type
+
+- **GIVEN** a case that is not a Woo request
+- **WHEN** the handler opens the lifecycle menu
+- **THEN** it offers no "Record the decision" link

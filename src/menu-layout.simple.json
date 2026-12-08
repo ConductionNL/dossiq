@@ -1165,6 +1165,11 @@
 						"target": "CaseLifecycleMenuDialog",
 						"label": "Next step",
 						"id": "stage-next-step",
+						"props": {
+							"dialogLinks": [
+								{ "action": "assessment-decide", "label": "Record the decision" }
+							]
+						},
 						"notTabs": [
 							"ai-oversight"
 						]
