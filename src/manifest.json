@@ -12199,8 +12199,15 @@
 			"config": {
 				"register": "dossiq",
 				"schema": "lhsRecommendation",
+				"_columnsNote": "dossiq#6066: the case shows by its title and links to the case (`labelField` + `route`, the index page's reference labels); severity, behaviour and the interventions show their x-enum-labels. A recommendation is calculated from the matrix, never written by hand, so the list has no Add (`showAdd: false`).",
+				"showAdd": false,
 				"columns": [
-					"case",
+					{
+						"key": "case",
+						"label": "Case",
+						"labelField": "title",
+						"route": "CaseDetail"
+					},
 					"severity",
 					"behaviour",
 					"actorType",
@@ -12400,7 +12407,12 @@
 										"schema": "case",
 										"labelField": "title"
 									},
-									"route": "CaseDetail"
+									"route": {
+										"name": "CaseDetail",
+										"params": {
+											"id": "@source.case"
+										}
+									}
 								},
 								{
 									"label": "Inspection",
@@ -12499,8 +12511,9 @@
 						"id": "side-recommendation",
 						"type": "facts",
 						"title": "Recommendation",
-						"_note": "DqEnforcement Aanbeveling: the matrix inputs and the intervention it prescribes, as the side card the board draws. Deviating goes through the header's Deviate with a reason, so the card only reads.",
+						"_note": "DqEnforcement Aanbeveling: the matrix inputs and the intervention it prescribes, as the side card the board draws. Deviating goes through the header's Deviate with a reason, so the card only reads. The labels are long for a side card, so each stands above its value (`columns: 1`, dossiq#6063); severity and behaviour read as labels in sentence case, as the board writes them.",
 						"content": {
+							"columns": 1,
 							"fields": [
 								{
 									"label": "Actor type",
@@ -12516,10 +12529,10 @@
 									"label": "Behaviour",
 									"path": "behaviour",
 									"map": {
-										"goedwillend": "well-meaning",
-										"onverschillig": "indifferent",
-										"calculerend": "calculating",
-										"crimineel": "criminal"
+										"goedwillend": "Well-meaning",
+										"onverschillig": "Indifferent",
+										"calculerend": "Calculating",
+										"crimineel": "Criminal"
 									}
 								},
 								{
@@ -12530,7 +12543,12 @@
 										"schema": "case",
 										"labelField": "title"
 									},
-									"route": "CaseDetail"
+									"route": {
+										"name": "CaseDetail",
+										"params": {
+											"id": "@source.case"
+										}
+									}
 								},
 								{
 									"label": "Inspection",
@@ -12542,16 +12560,16 @@
 									}
 								},
 								{
-									"label": "Matrix Version",
+									"label": "Matrix version",
 									"path": "matrixVersion"
 								},
 								{
-									"label": "Recommended By",
+									"label": "Recommended by",
 									"path": "recommendedBy",
 									"format": "user"
 								},
 								{
-									"label": "Recommended Intervention",
+									"label": "Recommended intervention",
 									"path": "recommendedIntervention",
 									"map": {
 										"warning": "Warning",
@@ -12566,9 +12584,10 @@
 									"label": "Severity",
 									"path": "severity",
 									"map": {
-										"gering": "minor",
-										"aanzienlijk": "considerable",
-										"ernstig": "serious"
+										"gering": "Minor",
+										"aanzienlijk": "Considerable",
+										"ernstig": "Serious",
+										"zeer_ernstig": "Very serious"
 									}
 								},
 								{

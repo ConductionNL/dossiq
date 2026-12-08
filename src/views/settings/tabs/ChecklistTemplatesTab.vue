@@ -257,11 +257,17 @@ export default {
 			return { titleField: 'name', subtitleField: 'subtitle', badgeField: 'state', badgeVariantField: 'tone' }
 		},
 
-		/** @return {Array<object>} The row menu: Edit, then Delete. */
+		/**
+		 * The row menu: Edit, then Delete, each with its icon as the other row
+		 * menus in the app (dossiq#6032).
+		 *
+		 * @return {Array<object>} The row actions.
+		 * @spec openspec/changes/archive/2026-06-13-vth-module/tasks.md#task-5
+		 */
 		rowActions() {
 			return [
-				{ id: 'edit', label: t('dossiq', 'Edit'), handler: (checklist) => this.openEditor(checklist) },
-				{ id: 'delete', label: t('dossiq', 'Delete'), destructive: true, handler: (checklist) => this.confirmDelete(checklist) },
+				{ id: 'edit', label: t('dossiq', 'Edit'), icon: 'Pencil', handler: (checklist) => this.openEditor(checklist) },
+				{ id: 'delete', label: t('dossiq', 'Delete'), icon: 'DeleteOutline', destructive: true, handler: (checklist) => this.confirmDelete(checklist) },
 			]
 		},
 	},
@@ -423,5 +429,14 @@ export default {
 
 .checklists-tab__item + .checklists-tab__item {
 	border-top: 1px solid var(--color-border);
+}
+
+/* DqVthSettings wraps a checklist's name over two lines: in the narrow
+   card the part that tells "Bouwtoezicht fase 1 - Fundering" from fase 2
+   is the end, so the library's one-line ellipsis would hide it
+   (dossiq#6026). */
+.checklists-tab__item :deep(.cn-object-row__title) {
+	white-space: normal;
+	overflow-wrap: anywhere;
 }
 </style>

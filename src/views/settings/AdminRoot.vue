@@ -414,7 +414,7 @@
 				<template v-if="ownerApps.integriq" #actions>
 					<NcButton :href="integriqAdminUrl" variant="secondary">
 						<template #icon>
-							<Plus :size="20" />
+							<OpenInNew :size="20" />
 						</template>
 						{{ t('dossiq', 'Link activity') }}
 					</NcButton>
@@ -449,7 +449,7 @@
 				<template v-if="ownerApps.shillinq" #actions>
 					<NcButton :href="feeSchedulesUrl" variant="secondary">
 						<template #icon>
-							<Plus :size="20" />
+							<OpenInNew :size="20" />
 						</template>
 						{{ t('dossiq', 'Add rule') }}
 					</NcButton>
@@ -949,6 +949,7 @@ import { loadState } from '@nextcloud/initial-state'
 import { getCanonicalLocale } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcNoteCard } from '@nextcloud/vue'
+import OpenInNew from 'vue-material-design-icons/OpenInNew.vue'
 import Plus from 'vue-material-design-icons/Plus.vue'
 import SubstitutionAdmin from '../admin/SubstitutionAdmin.vue'
 import AdviceSettingsFacts from './components/AdviceSettingsFacts.vue'
@@ -1014,6 +1015,7 @@ import { roleActRows } from './roleActs.js'
 export default {
 	name: 'AdminRoot',
 	components: {
+		OpenInNew,
 		Plus,
 		FirstRunTab,
 		PrerequisitesTab,
@@ -1614,7 +1616,8 @@ export default {
 
 		/**
 		 * The active enforcement matrix as facts (DqVthSettings
-		 * Handhavingsstrategie): its name, version and last change.
+		 * Handhavingsstrategie): its name, version and last change, in the
+		 * reader's language (dossiq#6028).
 		 *
 		 * @return {object} The facts widget content.
 		 * @spec openspec/specs/admin-settings/spec.md
@@ -1623,12 +1626,12 @@ export default {
 			return {
 				source: { register: 'dossiq', schema: 'lhsMatrix', filter: { active: true } },
 				fields: [
-					{ label: 'Matrix', path: 'name' },
-					{ label: 'Version', path: 'version' },
-					{ label: 'Last changed', path: '@self.updated', format: 'date' },
+					{ label: this.t('dossiq', 'Matrix'), path: 'name' },
+					{ label: this.t('dossiq', 'Version'), path: 'version' },
+					{ label: this.t('dossiq', 'Last changed'), path: '@self.updated', format: 'date' },
 				],
 
-				emptyText: 'No active enforcement matrix yet',
+				emptyText: this.t('dossiq', 'No active enforcement matrix yet'),
 			}
 		},
 
