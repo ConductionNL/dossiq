@@ -18,9 +18,11 @@ const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8')
 const pages = expandedManifest().pages
 const nl = read('l10n/source/nl.json').translations
 const page = (id) => pages.find((candidate) => candidate.id === id).config
-const widgetIn = (config, id) => config.sideColumn
+function widgetIn (config, id) {
+  return config.sideColumn
 	.map((entry) => (typeof entry === 'string' ? (config.widgets || []).find((widget) => widget.id === entry) : entry))
 	.find((widget) => widget && widget.id === id)
+}
 
 describe.each([
 	['ContactDetail', 'side-source', 'brpPerson'],
