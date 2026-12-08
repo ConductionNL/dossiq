@@ -90,6 +90,18 @@ describe('SearchIndexFacts', () => {
 		expect(wrapper.vm.queueing).toBe(false)
 	})
 
+	it('says so when a run was already waiting (openregister answers 202 alreadyQueued)', async () => {
+		mockGet.mockResolvedValue({ data: status })
+		mockPost.mockResolvedValue({ data: { queued: false, alreadyQueued: true } })
+		const wrapper = shallowMount(SearchIndexFacts)
+		await flushPromises()
+
+		await wrapper.vm.queueRun()
+
+		expect(toasts.success).toEqual(['An update of the search index is already waiting to run.'])
+		expect(toasts.error).toEqual([])
+	})
+
 	it('reports a run that could not be queued', async () => {
 		mockGet.mockResolvedValue({ data: status })
 		mockPost.mockRejectedValue(new Error('busy'))

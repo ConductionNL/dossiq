@@ -192,6 +192,7 @@ class WooWritesMatchTheRealSchemasTest extends TestCase {
 	public function testTheAssembledDecisionFitsTheDecisionSchema(): void {
 		$assessments = $this->createMock(originalClassName: DisclosureDocumentAssessmentService::class);
 		$assessments->method('getOutstanding')->willReturn(['count' => 0, 'documents' => []]);
+		$assessments->method('getDocumentsUnderReview')->willReturn([['id' => 'io-1']]);
 		$this->store->seed(schema: 'case', uuid: self::CASE, row: ['title' => 'Parkeren', 'caseType' => WooRequestIntake::CASE_TYPE_ID]);
 		$this->store->seed(schema: 'wooDocumentAssessment', uuid: 'a-1', row: ['caseRef' => self::CASE, 'documentRef' => 'io-1', 'classification' => 'openbaar']);
 

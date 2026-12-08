@@ -27,8 +27,8 @@
 		<div class="bulk-document-dialog">
 			<p class="bulk-document-dialog__count">
 				{{
-					n('dossiq', '{count} document selected', '{count} documents selected', selectedIds.length, {
-						count: selectedIds.length,
+					n('dossiq', '{count} document selected', '{count} documents selected', selectedCount, {
+						count: selectedCount,
 					})
 				}}
 			</p>
@@ -93,7 +93,7 @@
 
 		<template #actions>
 			<NcButton :disabled="busy" @click="onClose">
-				{{ t('dossiq', busy ? 'Close' : 'Cancel') }}
+				{{ ranOrFailed ? t('dossiq', 'Close') : t('dossiq', 'Cancel') }}
 			</NcButton>
 			<NcButton
 				v-if="results.length === 0"
@@ -204,6 +204,26 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * How many documents the dialog acts on: the record ids a row menu hands
+		 * in, else the files ticked in the Files tab (dossiq #6603).
+		 *
+		 * @return {number} The number of documents.
+		 */
+		selectedCount() {
+			return this.selectedIds.length > 0 ? this.selectedIds.length : this.fileIds.length
+		},
+
+		/**
+		 * Whether the action has run (a result or an error shows), so the
+		 * button closes rather than cancels (dossiq #6604).
+		 *
+		 * @return {boolean} True once there is something to close.
+		 */
+		ranOrFailed() {
+			return this.results.length > 0 || this.error !== ''
+		},
+
 		/**
 		 * Confidentiality dropdown options for the `confidentiality` mode.
 		 *
