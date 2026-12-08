@@ -90,11 +90,11 @@ class ChecklistTemplateControllerCoverageTest extends TestCase {
 	 */
 	public function testCreateStripsIdentityAndAnswersCreated(): void {
 		$this->request->method('getParams')->willReturn(
-			['_route' => 'r', 'id' => 'x', 'uuid' => 'y', '@self' => ['id' => 'z'], 'name' => 'VTH']
+			['_route' => 'r', 'id' => 'x', 'uuid' => 'y', '@self' => ['id' => 'z'], 'name' => 'VTH', 'caseTypeRef' => 'ct-1']
 		);
 		$this->templates->expects($this->once())
 			->method('create')
-			->with(['name' => 'VTH'])
+			->with(['name' => 'VTH', 'caseTypeRef' => 'ct-1'])
 			->willReturn(['id' => 'new', 'name' => 'VTH']);
 
 		$response = $this->controller->createLegacyPath();
