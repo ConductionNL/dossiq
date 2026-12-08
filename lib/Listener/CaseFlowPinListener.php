@@ -75,9 +75,11 @@ class CaseFlowPinListener implements IEventListener {
 	}//end __construct()
 
 	/**
-	 * Pin a case about to be created that names no definition; a create is the only save it reads.
+	 * Pin a case about to be created that names no definition.
 	 *
-	 * @param Event $event The dispatched event.
+	 * An update keeps the pin the case was created with, or the lack of one.
+	 *
+	 * @param Event $event The event OpenRegister dispatched.
 	 *
 	 * @return void
 	 *
@@ -85,9 +87,11 @@ class CaseFlowPinListener implements IEventListener {
 	 */
 	#[Override]
 	public function handle(Event $event): void {
-		if ($event instanceof ObjectCreatingEvent) {
-			$this->pin(event: $event);
+		if (($event instanceof ObjectCreatingEvent) === false) {
+			return;
 		}
+
+		$this->pin(event: $event);
 	}//end handle()
 
 	/**
