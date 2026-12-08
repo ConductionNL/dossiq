@@ -378,6 +378,18 @@
             "Gemiddelde van {scored} van {count} beoordelaar, scores 0 tot 10 per criterium",
             "Gemiddelde van {scored} van {count} beoordelaars, scores 0 tot 10 per criterium"
         ],
+        "_Cannot delete result type '%1$s': referenced by %2$s case_::_Cannot delete result type '%1$s': referenced by %2$s cases_": [
+            "Resultaat '%1$s' kan niet worden verwijderd: %2$s zaak gebruikt het",
+            "Resultaat '%1$s' kan niet worden verwijderd: %2$s zaken gebruiken het"
+        ],
+        "_Cannot delete role type '%1$s': it is assigned to %2$s person on cases_::_Cannot delete role type '%1$s': it is assigned to %2$s people on cases_": [
+            "Roltype '%1$s' kan niet worden verwijderd: het is in gebruik bij %2$s betrokkene op zaken",
+            "Roltype '%1$s' kan niet worden verwijderd: het is in gebruik bij %2$s betrokkenen op zaken"
+        ],
+        "_Cannot delete status type '%1$s': %2$s case is currently at this status_::_Cannot delete status type '%1$s': %2$s cases are currently at this status_": [
+            "Status '%1$s' kan niet worden verwijderd: %2$s zaak staat op deze status",
+            "Status '%1$s' kan niet worden verwijderd: %2$s zaken staan op deze status"
+        ],
         "_deadline {days} day ago_::_deadline {days} days ago_": [
             "deadline {days} dag geleden",
             "deadline {days} dagen geleden"
@@ -12527,6 +12539,7 @@
         "This appeal originates from bezwaar case:": "Dit beroep is afkomstig van bezwaarzaak:",
         "This appointment link is invalid or has expired.": "Deze afspraaklink is ongeldig of verlopen.",
         "This bid names no price, and the scoring formula scores the price.": "Deze inschrijving noemt geen prijs, en de beoordelingsformule scoort de prijs.",
+        "This cannot be deleted now, because the cases that use it could not be checked. Try again later.": "Dit kan nu niet worden verwijderd, omdat de zaken die het gebruiken niet konden worden gecontroleerd. Probeer het later opnieuw.",
         "This case": "Deze zaak",
         "This case answers something else, so there is nothing to erase or export here.": "Deze zaak beantwoordt iets anders, dus hier valt niets te wissen of te exporteren.",
         "This case can still be recovered, so it is not destroyed yet.": "Deze zaak kun je nog terughalen, dus vernietigen we hem nog niet.",

@@ -378,6 +378,18 @@
             "Average of {scored} of {count} evaluator, scores 0 to 10 per criterion",
             "Average of {scored} of {count} evaluators, scores 0 to 10 per criterion"
         ],
+        "_Cannot delete result type '%1$s': referenced by %2$s case_::_Cannot delete result type '%1$s': referenced by %2$s cases_": [
+            "Cannot delete result type '%1$s': referenced by %2$s case",
+            "Cannot delete result type '%1$s': referenced by %2$s cases"
+        ],
+        "_Cannot delete role type '%1$s': it is assigned to %2$s person on cases_::_Cannot delete role type '%1$s': it is assigned to %2$s people on cases_": [
+            "Cannot delete role type '%1$s': it is assigned to %2$s person on cases",
+            "Cannot delete role type '%1$s': it is assigned to %2$s people on cases"
+        ],
+        "_Cannot delete status type '%1$s': %2$s case is currently at this status_::_Cannot delete status type '%1$s': %2$s cases are currently at this status_": [
+            "Cannot delete status type '%1$s': %2$s case is currently at this status",
+            "Cannot delete status type '%1$s': %2$s cases are currently at this status"
+        ],
         "_deadline {days} day ago_::_deadline {days} days ago_": [
             "deadline {days} day ago",
             "deadline {days} days ago"
@@ -12527,6 +12539,7 @@
         "This appeal originates from bezwaar case:": "This appeal originates from bezwaar case:",
         "This appointment link is invalid or has expired.": "This appointment link is invalid or has expired.",
         "This bid names no price, and the scoring formula scores the price.": "This bid names no price, and the scoring formula scores the price.",
+        "This cannot be deleted now, because the cases that use it could not be checked. Try again later.": "This cannot be deleted now, because the cases that use it could not be checked. Try again later.",
         "This case": "This case",
         "This case answers something else, so there is nothing to erase or export here.": "This case answers something else, so there is nothing to erase or export here.",
         "This case can still be recovered, so it is not destroyed yet.": "This case can still be recovered, so it is not destroyed yet.",

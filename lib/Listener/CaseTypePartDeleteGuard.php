@@ -163,8 +163,8 @@ class CaseTypePartDeleteGuard implements IEventListener {
 	private function inUseMessage(string $part, string $name, int $count): string {
 		if ($part === 'status') {
 			return $this->l10n->n(
-				"Cannot delete status type '%1\$s': %2\$s case is currently at this status",
-				"Cannot delete status type '%1\$s': %2\$s cases are currently at this status",
+				'Cannot delete status type \'%1$s\': %2$s case is currently at this status',
+				'Cannot delete status type \'%1$s\': %2$s cases are currently at this status',
 				$count,
 				[$name, $this->countText(count: $count)]
 			);
@@ -172,16 +172,16 @@ class CaseTypePartDeleteGuard implements IEventListener {
 
 		if ($part === 'result') {
 			return $this->l10n->n(
-				"Cannot delete result type '%1\$s': referenced by %2\$s case",
-				"Cannot delete result type '%1\$s': referenced by %2\$s cases",
+				'Cannot delete result type \'%1$s\': referenced by %2$s case',
+				'Cannot delete result type \'%1$s\': referenced by %2$s cases',
 				$count,
 				[$name, $this->countText(count: $count)]
 			);
 		}
 
 		return $this->l10n->n(
-			"Cannot delete role type '%1\$s': it is assigned to %2\$s person on cases",
-			"Cannot delete role type '%1\$s': it is assigned to %2\$s people on cases",
+			'Cannot delete role type \'%1$s\': it is assigned to %2$s person on cases',
+			'Cannot delete role type \'%1$s\': it is assigned to %2$s people on cases',
 			$count,
 			[$name, $this->countText(count: $count)]
 		);

@@ -177,6 +177,18 @@
             "Jaarplan voor toezicht: %n inspectie over %s",
             "Jaarplan voor toezicht: %n inspecties over %s"
         ],
+        "_Cannot delete result type '%1$s': referenced by %2$s case_::_Cannot delete result type '%1$s': referenced by %2$s cases_": [
+            "Resultaat '%1$s' kan niet worden verwijderd: %2$s zaak gebruikt het",
+            "Resultaat '%1$s' kan niet worden verwijderd: %2$s zaken gebruiken het"
+        ],
+        "_Cannot delete role type '%1$s': it is assigned to %2$s person on cases_::_Cannot delete role type '%1$s': it is assigned to %2$s people on cases_": [
+            "Roltype '%1$s' kan niet worden verwijderd: het is in gebruik bij %2$s betrokkene op zaken",
+            "Roltype '%1$s' kan niet worden verwijderd: het is in gebruik bij %2$s betrokkenen op zaken"
+        ],
+        "_Cannot delete status type '%1$s': %2$s case is currently at this status_::_Cannot delete status type '%1$s': %2$s cases are currently at this status_": [
+            "Status '%1$s' kan niet worden verwijderd: %2$s zaak staat op deze status",
+            "Status '%1$s' kan niet worden verwijderd: %2$s zaken staan op deze status"
+        ],
         "_lead time %n working day_::_lead time %n working days_": [
             "doorlooptijd %n werkdag",
             "doorlooptijd %n werkdagen"
@@ -920,6 +932,7 @@
         "This act needs an administrator.": "Voor deze handeling is een beheerder nodig.",
         "This act needs the %s group.": "Voor deze handeling is de groep %s nodig.",
         "This bid names no price, and the scoring formula scores the price.": "Deze inschrijving noemt geen prijs, en de beoordelingsformule scoort de prijs.",
+        "This cannot be deleted now, because the cases that use it could not be checked. Try again later.": "Dit kan nu niet worden verwijderd, omdat de zaken die het gebruiken niet konden worden gecontroleerd. Probeer het later opnieuw.",
         "This case cannot be opened.": "Deze zaak kan niet worden geopend.",
         "This case could not be found.": "Deze zaak kon niet worden gevonden.",
         "This case has more than one Woo decision. Publish one by its decision id.": "Deze zaak heeft meer dan één Woo-besluit. Publiceer er één via het besluit-id.",

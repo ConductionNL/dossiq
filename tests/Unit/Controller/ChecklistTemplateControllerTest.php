@@ -209,4 +209,51 @@ class ChecklistTemplateControllerTest extends TestCase {
 			message: 'A code fault is the server\'s fault and must stay a 500.'
 		);
 	}//end testCreateStillAnswersFiveHundredForAGenuineServerFault()
+
+	/**
+	 * A checklist must have a case type (Ruben's decision of 8 Dec 2026 on
+	 * dossiq#6025): a create without one, or an update that clears it, is
+	 * refused before anything is stored; an update that leaves it out keeps it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/inspection-checklists/spec.md
+	 */
+	public function testAChecklistWithoutACaseTypeIsRefused(): void {
+		$payloads = [['name' => 'VTH'], ['name' => 'VTH', 'caseTypeRef' => ''], ['name' => 'VTH', 'caseTypeRef' => '', 'caseType' => '  ']];
+		$this->request->method('getParams')->willReturnOnConsecutiveCalls(...$payloads, ['name' => 'VTH', 'caseTypeRef' => ''], ['name' => 'VTH', 'caseType' => null]);
+		$this->templates->expects($this->never())->method('create');
+		$this->templates->expects($this->never())->method('update');
+
+		foreach ($payloads as $ignored) {
+			$response = $this->controller->create();
+			$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+			$this->assertSame(['message' => 'A checklist must have a case type.'], $response->getData());
+		}
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $this->controller->update(id: 'c-1')->getStatus());
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $this->controller->update(id: 'c-1')->getStatus());
+	}//end testAChecklistWithoutACaseTypeIsRefused()
+
+	/**
+	 * The editor's `caseTypeRef` or the stored `caseType` both count, and an
+	 * update without either keeps the stored one.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/inspection-checklists/spec.md
+	 */
+	public function testACaseTypeInEitherFieldIsAccepted(): void {
+		$this->request->method('getParams')->willReturnOnConsecutiveCalls(
+			['name' => 'VTH', 'caseType' => 'ct-1'],
+			['name' => 'VTH', 'caseTypeRef' => '', 'caseType' => 'ct-1'],
+			['name' => 'VTH']
+		);
+		$this->templates->expects($this->exactly(2))->method('create')->willReturn(['id' => 'new']);
+		$this->templates->expects($this->once())->method('update')->willReturn(['id' => 'c-1']);
+
+		$this->assertSame(Http::STATUS_CREATED, $this->controller->create()->getStatus());
+		$this->assertSame(Http::STATUS_CREATED, $this->controller->create()->getStatus());
+		$this->assertSame(Http::STATUS_OK, $this->controller->update(id: 'c-1')->getStatus());
+	}//end testACaseTypeInEitherFieldIsAccepted()
 }//end class
