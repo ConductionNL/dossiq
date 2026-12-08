@@ -12877,13 +12877,64 @@
 						}
 					}
 				],
+				"_headerNote": "#6047: the third procurement tab has the header the other two have (title, count, a Download and an add button), so the header does not jump when the tab changes. The supplier is named by its legal name, as the Supplier column on Contracts; role and status read their x-enum-labels (register.d/99-procurement-names-labels-and-search.json).",
+				"showTitle": true,
+				"headerMeta": "{total} portal accounts",
+				"addLabel": "Add portal account",
+				"headerButtons": [
+					{
+						"action": "export",
+						"label": "Download",
+						"icon": "TrayArrowDown"
+					},
+					{
+						"action": "add",
+						"label": "Add portal account",
+						"variant": "primary",
+						"icon": "Plus"
+					}
+				],
 				"columns": [
-					"email",
-					"supplierRef",
-					"role",
-					"status",
-					"eherkenningLevel",
-					"lastLoginAt"
+					{
+						"key": "email",
+						"label": "Email"
+					},
+					{
+						"key": "supplierRef",
+						"label": "Supplier",
+						"widget": "fkResolve",
+						"widgetProps": {
+							"register": "dossiq",
+							"schema": "supplier",
+							"labelField": "legalName"
+						}
+					},
+					{
+						"key": "role",
+						"label": "Role",
+						"widget": "badge"
+					},
+					{
+						"key": "status",
+						"label": "Status",
+						"widget": "badge",
+						"widgetProps": {
+							"colorMap": {
+								"active": "success",
+								"invited": "warning",
+								"revoked": "error"
+							}
+						}
+					},
+					{
+						"key": "eherkenningLevel",
+						"label": "eHerkenning level"
+					},
+					{
+						"key": "lastLoginAt",
+						"label": "Last login",
+						"formatter": "date"
+					}
 				],
 				"showViewAction": true,
 				"sidebar": {
