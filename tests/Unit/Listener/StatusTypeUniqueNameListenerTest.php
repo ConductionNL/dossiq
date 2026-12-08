@@ -58,27 +58,31 @@ class StatusTypeUniqueNameListenerTest extends TestCase {
 	 * @return StatusTypeUniqueNameListener The listener.
 	 */
 	private function listener(bool $broken = false): StatusTypeUniqueNameListener {
-		$settings = $this->createMock(SettingsServiceInterface::class);
-		$settings->method('getConfigValue')->willReturnCallback(
-			static fn (string $key): string => $key === 'status_type_schema' ? 'status-type-schema-id' : ''
+		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings->method('getConfigValue')->willReturnMap([['status_type_schema', 'status-type-schema-id']]);
+
+		$store = $this->createMock(originalClassName: CaseTypeStore::class);
+		$store->method('rowsOfType')->willReturnCallback(
+			static function (string $schemaKey, string $caseTypeId) use ($broken): array {
+				if ($broken === true) {
+					throw new RuntimeException(message: 'store down: ' . $schemaKey);
+				}
+
+				return (self::STORED[$caseTypeId] ?? []);
+			}
 		);
-
-		$store = $this->createMock(CaseTypeStore::class);
-		if ($broken === true) {
-			$store->method('rowsOfType')->willThrowException(new RuntimeException('store down'));
-		} else {
-			$store->method('rowsOfType')->willReturnCallback(
-				static fn (string $schemaKey, string $caseTypeId): array => self::STORED[$caseTypeId] ?? []
-			);
-		}
-
 		$store->method('rowId')->willReturnCallback(static fn (array $row): string => (string)($row['id'] ?? ''));
-		$store->method('referenceId')->willReturnCallback(static fn (mixed $value): string => is_string($value) === true ? trim($value) : '');
+		$store->method('referenceId')->willReturnCallback(static fn (mixed $value): string => trim((string)$value));
 
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createMock(originalClassName: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $params = []): string => vsprintf($text, $params));
 
-		return new StatusTypeUniqueNameListener($settings, $store, $l10n, $this->createMock(LoggerInterface::class));
+		return new StatusTypeUniqueNameListener(
+			settingsService: $settings,
+			store: $store,
+			l10n: $l10n,
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
+		);
 	}//end listener()
 
 	/**
@@ -105,14 +109,14 @@ class StatusTypeUniqueNameListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testANewStatusWithANameTheCaseTypeHasIsRefused(): void {
-		$event = new ObjectCreatingEvent($this->entity('new', ['name' => ' ontvangen ', 'caseType' => 'ct-1']));
+		$event = new ObjectCreatingEvent(object: $this->entity(uuid: 'new', payload: ['name' => ' ontvangen ', 'caseType' => 'ct-1']));
 		$this->listener()->handle($event);
 
-		$this->assertTrue($event->isPropagationStopped());
+		$this->assertTrue(condition: $event->isPropagationStopped());
 		$errors = $event->getErrors();
-		$this->assertSame([StatusTypeUniqueNameListener::ERROR_CODE], $errors['codes']);
-		$this->assertSame(['message'], array_keys(array_filter($errors, 'is_string')));
-		$this->assertSame('This case type already has a status called ontvangen; choose another name.', $errors['message']);
+		$this->assertSame(expected: [StatusTypeUniqueNameListener::ERROR_CODE], actual: $errors['codes']);
+		$this->assertSame(expected: ['message'], actual: array_keys(array_filter($errors, 'is_string')));
+		$this->assertSame(expected: 'This case type already has a status called ontvangen; choose another name.', actual: $errors['message']);
 	}//end testANewStatusWithANameTheCaseTypeHasIsRefused()
 
 	/**
@@ -121,10 +125,10 @@ class StatusTypeUniqueNameListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testATranslatableNameClashesOnItsText(): void {
-		$event = new ObjectCreatingEvent($this->entity('new', ['name' => ['nl' => 'In behandeling'], 'caseType' => 'ct-1']));
+		$event = new ObjectCreatingEvent(object: $this->entity(uuid: 'new', payload: ['name' => ['nl' => 'In behandeling'], 'caseType' => 'ct-1']));
 		$this->listener()->handle($event);
 
-		$this->assertTrue($event->isPropagationStopped());
+		$this->assertTrue(condition: $event->isPropagationStopped());
 	}//end testATranslatableNameClashesOnItsText()
 
 	/**
@@ -134,12 +138,12 @@ class StatusTypeUniqueNameListenerTest extends TestCase {
 	 */
 	public function testRenamingAStatusToASiblingsNameIsRefused(): void {
 		$event = new ObjectUpdatingEvent(
-			$this->entity('s-2', ['name' => 'Ontvangen', 'caseType' => 'ct-1']),
-			$this->entity('s-2', self::STORED['ct-1'][1])
+			newObject: $this->entity(uuid: 's-2', payload: ['name' => 'Ontvangen', 'caseType' => 'ct-1']),
+			oldObject: $this->entity(uuid: 's-2', payload: self::STORED['ct-1'][1])
 		);
 		$this->listener()->handle($event);
 
-		$this->assertTrue($event->isPropagationStopped());
+		$this->assertTrue(condition: $event->isPropagationStopped());
 	}//end testRenamingAStatusToASiblingsNameIsRefused()
 
 	/**
@@ -150,17 +154,17 @@ class StatusTypeUniqueNameListenerTest extends TestCase {
 	 */
 	public function testOtherCaseTypesNewNamesAndItselfSave(): void {
 		$cases = [
-			new ObjectCreatingEvent($this->entity('new', ['name' => 'Ontvangen', 'caseType' => 'ct-3'])),
-			new ObjectCreatingEvent($this->entity('new', ['name' => 'Besluit', 'caseType' => 'ct-1'])),
+			new ObjectCreatingEvent(object: $this->entity(uuid: 'new', payload: ['name' => 'Ontvangen', 'caseType' => 'ct-3'])),
+			new ObjectCreatingEvent(object: $this->entity(uuid: 'new', payload: ['name' => 'Besluit', 'caseType' => 'ct-1'])),
 			new ObjectUpdatingEvent(
-				$this->entity('s-1', ['name' => 'Ontvangen', 'caseType' => 'ct-1', 'colour' => 'red']),
-				$this->entity('s-9-old', ['name' => 'Iets anders', 'caseType' => 'ct-1'])
+				newObject: $this->entity(uuid: 's-1', payload: ['name' => 'Ontvangen', 'caseType' => 'ct-1', 'colour' => 'red']),
+				oldObject: $this->entity(uuid: 's-9-old', payload: ['name' => 'Iets anders', 'caseType' => 'ct-1'])
 			),
 		];
 		foreach ($cases as $event) {
 			$this->listener()->handle($event);
-			$this->assertFalse($event->isPropagationStopped());
-			$this->assertSame([], $event->getErrors());
+			$this->assertFalse(condition: $event->isPropagationStopped());
+			$this->assertSame(expected: [], actual: $event->getErrors());
 		}
 	}//end testOtherCaseTypesNewNamesAndItselfSave()
 
@@ -171,12 +175,12 @@ class StatusTypeUniqueNameListenerTest extends TestCase {
 	 */
 	public function testAnUpdateThatKeepsTheStoredNameSaves(): void {
 		$event = new ObjectUpdatingEvent(
-			$this->entity('s-dup', ['name' => 'Ontvangen', 'caseType' => 'ct-1', 'order' => 4]),
-			$this->entity('s-dup', ['name' => 'Ontvangen', 'caseType' => 'ct-1', 'order' => 3])
+			newObject: $this->entity(uuid: 's-dup', payload: ['name' => 'Ontvangen', 'caseType' => 'ct-1', 'order' => 4]),
+			oldObject: $this->entity(uuid: 's-dup', payload: ['name' => 'Ontvangen', 'caseType' => 'ct-1', 'order' => 3])
 		);
 		$this->listener()->handle($event);
 
-		$this->assertFalse($event->isPropagationStopped());
+		$this->assertFalse(condition: $event->isPropagationStopped());
 	}//end testAnUpdateThatKeepsTheStoredNameSaves()
 
 	/**
@@ -185,12 +189,13 @@ class StatusTypeUniqueNameListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testOtherSchemasAndAnUnreadableStoreNeverBlock(): void {
-		$other = new ObjectCreatingEvent($this->entity('x', ['name' => 'Ontvangen', 'caseType' => 'ct-1'], 'case-schema-id'));
+		$case = $this->entity(uuid: 'x', payload: ['name' => 'Ontvangen', 'caseType' => 'ct-1'], schemaId: 'case-schema-id');
+		$other = new ObjectCreatingEvent(object: $case);
 		$this->listener()->handle($other);
-		$this->assertFalse($other->isPropagationStopped());
+		$this->assertFalse(condition: $other->isPropagationStopped());
 
-		$broken = new ObjectCreatingEvent($this->entity('new', ['name' => 'Ontvangen', 'caseType' => 'ct-1']));
+		$broken = new ObjectCreatingEvent(object: $this->entity(uuid: 'new', payload: ['name' => 'Ontvangen', 'caseType' => 'ct-1']));
 		$this->listener(broken: true)->handle($broken);
-		$this->assertFalse($broken->isPropagationStopped());
+		$this->assertFalse(condition: $broken->isPropagationStopped());
 	}//end testOtherSchemasAndAnUnreadableStoreNeverBlock()
 }//end class

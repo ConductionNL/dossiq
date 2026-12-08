@@ -17,10 +17,10 @@
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it, vi } from 'vitest'
+import CaseTypeRuleDialog from '../../src/modals/CaseTypeRuleDialog.vue'
 import { actionSentence, caseTypeRuleRow, ruleFields } from '../../src/services/caseTypeRules.js'
 import { buildCatalogue, catalogueEntry, folderOf } from '../../src/services/fieldCatalogue.js'
 import { fieldKind } from '../../src/utils/fieldDescription.js'
-import CaseTypeRuleDialog from '../../src/modals/CaseTypeRuleDialog.vue'
 
 // The suite aliases @nextcloud/l10n to a stub that never escapes; this file
 // needs the real one, whose escaping is the bug (#6417).

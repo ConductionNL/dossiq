@@ -300,6 +300,7 @@ function fieldCompareCondition(field, row) {
  * @param {object} action The action.
  * @param {object} names `{ templates, variants, documentTypes, fields }` id => name maps.
  * @return {string}
+ * @spec openspec/specs/case-types/spec.md#requirement-the-rules-tab-reads-and-writes-the-case-types-rules
  */
 export function actionSentence(action, names = {}) {
 	const name = (map, id) => (map && map[id]) || id || ''
@@ -323,6 +324,7 @@ export function actionSentence(action, names = {}) {
  * @param {Array<object>} fields The fields from `ruleFields`.
  * @param {object} names Name maps for `actionSentence` and statuses (`statuses`).
  * @return {{id: string, title: string, line: string, pill: string}}
+ * @spec openspec/specs/case-types/spec.md#requirement-the-rules-tab-reads-and-writes-the-case-types-rules
  */
 export function caseTypeRuleRow(rule, fields, names = {}) {
 	const clauses = []

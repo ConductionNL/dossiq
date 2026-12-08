@@ -32,22 +32,22 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Listener;
 
-use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
-use OCA\Dossiq\Listener\Support\PreSaveCheck;
-use OCA\Dossiq\Listener\Support\SchemaMembership;
-use OCA\Dossiq\Service\CaseTypeStore;
-use OCA\Dossiq\Service\Support\LanguageMapText;
-use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Event\ObjectCreatingEvent;
-use OCA\OpenRegister\Event\ObjectUpdatingEvent;
-use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use OCP\EventDispatcher\Event;
 use OCP\IL10N;
+use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use OCA\OpenRegister\Event\ObjectCreatingEvent;
+use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\Dossiq\Service\Support\LanguageMapText;
+use OCA\Dossiq\Service\CaseTypeStore;
+use OCA\Dossiq\Listener\Support\SchemaMembership;
+use OCA\Dossiq\Listener\Support\PreSaveCheck;
+use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
- * Refuse a status save whose name another status of the same case type has.
+ * Refuses a status whose name its case type already gives another status.
  *
  * @implements IEventListener<Event>
  *
@@ -56,41 +56,41 @@ use Throwable;
 class StatusTypeUniqueNameListener implements IEventListener {
 
 	/**
-	 * The error code a refused save carries back to the client.
+	 * The code a refused save carries in `errors.codes`.
 	 *
 	 * @var string
 	 */
 	public const ERROR_CODE = 'statusType.nameTaken';
 
 	/**
-	 * Constructor.
+	 * Wire the status schema, the store the siblings are read from, the
+	 * refusal's words and the log.
 	 *
-	 * @param SettingsServiceInterface $settingsService The status type schema.
-	 * @param CaseTypeStore            $store           The case type's other statuses.
-	 * @param IL10N                    $l10n            Translation service.
-	 * @param LoggerInterface          $logger          Structured logger.
-	 * @param LanguageMapText          $text            A translatable name as one string.
+	 * @param SettingsServiceInterface $settingsService Names the status type schema.
+	 * @param CaseTypeStore            $store           Reads the other statuses of the case type.
+	 * @param IL10N                    $l10n            Words the refusal.
+	 * @param LoggerInterface          $logger          Notes a refusal or an unreadable store.
 	 */
 	public function __construct(
 		private readonly SettingsServiceInterface $settingsService,
 		private readonly CaseTypeStore $store,
 		private readonly IL10N $l10n,
 		private readonly LoggerInterface $logger,
-		private readonly LanguageMapText $text = new LanguageMapText(),
 	) {
 	}//end __construct()
 
 	/**
-	 * Inspect a pre-persist status save and refuse a name the case type has.
+	 * Check a status on its way into the store, with the row it replaces.
 	 *
-	 * @param Event $event The dispatched event.
+	 * @param Event $event A pre-persist create or update; anything else passes.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function handle(Event $event): void {
-		(new PreSaveCheck(logger: $this->logger))->inspectWithPrevious(event: $event, inspect: $this->inspect(...));
+		$check = new PreSaveCheck(logger: $this->logger);
+		$check->inspectWithPrevious(event: $event, inspect: $this->inspect(...));
 	}//end handle()
 
 	/**
@@ -123,7 +123,7 @@ class StatusTypeUniqueNameListener implements IEventListener {
 		$self = (string)($entity->getUuid() ?? '');
 		foreach ($this->siblings(caseTypeId: $caseType) as $row) {
 			if ($this->store->rowId(row: $row) !== $self && $this->key(value: ($row['name'] ?? null)) === $name) {
-				$this->refuse(event: $event, name: $this->text->textOf(value: $payload['name']));
+				$this->refuse(event: $event, name: (new LanguageMapText())->textOf(value: $payload['name']));
 				$this->logger->info(
 					'Dossiq: refused a status save whose name the case type already has',
 					['caseType' => $caseType, 'status' => $self]
@@ -187,7 +187,7 @@ class StatusTypeUniqueNameListener implements IEventListener {
 	 * @spec openspec/specs/case-types/spec.md
 	 */
 	private function key(mixed $value): string {
-		return mb_strtolower($this->text->textOf(value: $value));
+		return mb_strtolower((new LanguageMapText())->textOf(value: $value));
 	}//end key()
 
 	/**
