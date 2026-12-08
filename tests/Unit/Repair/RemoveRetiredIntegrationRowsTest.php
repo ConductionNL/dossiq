@@ -76,6 +76,20 @@ class RemoveRetiredIntegrationRowsTest extends TestCase {
 			}
 
 			/**
+			 * The id search a numeric schema id takes.
+			 *
+			 * @param array<string, mixed> $query The query, register and schema under `@self`.
+			 * @return array<int, array<string, mixed>> One page of rows.
+			 */
+			public function searchObjects(array $query): array {
+				return $this->searchObjectsBySlug(
+					register: (string)$query['@self']['register'],
+					schema: (string)$query['@self']['schema'],
+					filters: $query,
+				);
+			}
+
+			/**
 			 * @param object $deletion The deletion command.
 			 * @return bool True.
 			 */
