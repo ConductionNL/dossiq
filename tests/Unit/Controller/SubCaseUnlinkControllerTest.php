@@ -27,10 +27,12 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
+use OCA\Dossiq\BackgroundJob\SubCaseUnlinkJob;
 use OCA\Dossiq\Controller\SubCaseController;
 use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\SubCaseService;
 use OCP\AppFramework\Http;
+use OCP\BackgroundJob\IJobList;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -186,4 +188,49 @@ class SubCaseUnlinkControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 		$this->assertSame(0, $response->getData()['total']);
 	}//end testNoSubCasesIsAClean200()
+	/**
+	 * A parent with more sub-cases than a request detaches itself is queued and answered 202 (#793).
+	 *
+	 * @return void
+	 */
+	public function testALargeUnlinkIsQueued(): void {
+		$this->service->method('listSubCases')->willReturn(array_fill(0, SubCaseUnlinkJob::SYNC_LIMIT + 1, ['id' => 'child']));
+		$this->service->expects($this->never())->method('unlinkSubCases');
+		$jobs = $this->createMock(IJobList::class);
+		$jobs->expects($this->once())->method('add')->with(
+			SubCaseUnlinkJob::class,
+			$this->callback(fn (array $argument): bool => $argument['parentCaseId'] === 'parent-1')
+		);
+
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('anna');
+		$this->userSession->method('getUser')->willReturn($user);
+		$controller = new SubCaseController($this->request, $this->service, $this->userSession, $this->caseAccessGuard, $jobs);
+
+		$response = $controller->unlink('parent-1');
+
+		$this->assertSame(Http::STATUS_ACCEPTED, $response->getStatus());
+		$this->assertTrue($response->getData()['queued']);
+		$this->assertSame(SubCaseUnlinkJob::SYNC_LIMIT + 1, $response->getData()['total']);
+		$this->assertFalse($response->getData()['complete']);
+	}//end testALargeUnlinkIsQueued()
+
+	/**
+	 * A parent with few sub-cases is still detached in the request, with the job list present.
+	 *
+	 * @return void
+	 */
+	public function testASmallUnlinkStaysInTheRequest(): void {
+		$this->service->method('listSubCases')->willReturn([['id' => 'child']]);
+		$this->service->method('unlinkSubCases')->willReturn(['unlinked' => 1, 'failed' => 0, 'total' => 1, 'complete' => true]);
+		$jobs = $this->createMock(IJobList::class);
+		$jobs->expects($this->never())->method('add');
+		$this->userSession->method('getUser')->willReturn($this->createMock(IUser::class));
+		$controller = new SubCaseController($this->request, $this->service, $this->userSession, $this->caseAccessGuard, $jobs);
+
+		$response = $controller->unlink('parent-1');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertTrue($response->getData()['complete']);
+	}//end testASmallUnlinkStaysInTheRequest()
 }//end class
