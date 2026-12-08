@@ -219,6 +219,35 @@ class ChecklistGuardTest extends TestCase {
 	}//end testACaseWithNoTasksPasses()
 
 	/**
+	 * A blank acting identity fails the case-wide check instead of reading as "no tasks" (#2406).
+	 *
+	 * The engine answers a blank uid with an empty page and no error. In
+	 * derive mode that empty list would have no unticked items and pass, so a
+	 * transition with no session behind it (occ, a background job) skipped
+	 * every checklist. The engine is not asked at all.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/status-transition-engine/spec.md
+	 */
+	public function testABlankIdentityFailsInsteadOfReadingNoTasks(): void {
+		$inbox = $this->getMockBuilder(EngineTaskInbox::class)
+			->disableOriginalConstructor()
+			->getMock();
+		$inbox->expects(self::never())->method('forCase');
+		$guard = new ChecklistGuard($inbox, $this->gateway(null), new NullLogger(), l10n: new SourceL10n());
+
+		foreach (['', '  '] as $userId) {
+			foreach ([[], ['requiredItems' => ['Ontvangst gecontroleerd']]] as $guardConfig) {
+				$result = $guard->evaluate(guardConfig: $guardConfig, case: ['id' => 'c'], userId: $userId);
+
+				self::assertFalse($result->passed);
+				self::assertSame('Tasks of the case not found', $result->failureMessage);
+			}
+		}
+	}//end testABlankIdentityFailsInsteadOfReadingNoTasks()
+
+	/**
 	 * A named task the engine cannot produce fails closed.
 	 *
 	 * @return void

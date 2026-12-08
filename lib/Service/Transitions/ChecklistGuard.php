@@ -123,12 +123,28 @@ class ChecklistGuard implements GuardEvaluatorInterface {
 	 *                                                           optional allow-list of required labels.
 	 *
 	 * @return GuardResult
+	 *
+	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
 	private function evaluateCaseTasks(array $case, array $check): GuardResult {
 		['userId' => $userId, 'requiredItems' => $requiredItems] = $check;
 		$caseId = (string)($case['id'] ?? ($case['uuid'] ?? ''));
 		if ($caseId === '') {
 			return new GuardResult(passed: false, failureMessage: $this->l10n->t('Case not recognised for the checklist check'));
+		}
+
+		// A blank identity (occ, a background job) is not a wide read: the
+		// engine answers it with an empty page and reports no failure, and in
+		// derive mode an empty task list has no unticked items, so the guard
+		// would pass a case whose checklist it never saw. Refuse it, as
+		// StatusChecklist::tasksFor() does (#2405, #2406).
+		if (trim($userId) === '') {
+			$this->logger->warning(
+				'ChecklistGuard: no acting identity, so the case tasks cannot be read',
+				['case' => $caseId]
+			);
+
+			return new GuardResult(passed: false, failureMessage: $this->l10n->t('Tasks of the case not found'));
 		}
 
 		$tasks = $this->engineTasks->forCase(caseId: $caseId, actor: $userId);
