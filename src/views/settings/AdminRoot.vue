@@ -522,6 +522,7 @@
 						<a
 							href="#section-enforcement-strategy"
 							role="button"
+							class="dq-text-link"
 							data-testid="enforcement-earlier-versions"
 							:aria-expanded="String(showEarlierMatrices)"
 							@click.prevent="showEarlierMatrices = !showEarlierMatrices">
@@ -1019,6 +1020,54 @@ import { roleActRows } from './roleActs.js'
  */
 const LHS_DECISION_TABLE = 'dossiq.lhs-intervention'
 
+/**
+ * The base an app-relative Nextcloud path goes after: the webroot, plus
+ * /index.php on an instance without pretty URLs.
+ *
+ * @return {string} The base, without a trailing slash.
+ */
+export function connectionUrlBase() {
+	return generateUrl('/').replace(/\/$/, '')
+}
+
+/**
+ * Where a connection's settings open. connections.json declares an
+ * app-relative path with its ?tab= query and #section- anchor; anything else
+ * (an absolute URL, an anchor) is used as it is (#5868).
+ *
+ * @param {string} url The row's settingsUrl.
+ * @return {string} The href.
+ */
+export function connectionSettingsHref(url) {
+	const value = String(url || '')
+	return value.startsWith('/') ? `${connectionUrlBase()}${value}` : value
+}
+
+/**
+ * integriq's generic status lines that tell an administrator nothing: the
+ * board shows no line on those rows (#5871).
+ *
+ * @type {Array<string>}
+ */
+const SILENT_CONNECTION_MESSAGES = ['Not checked yet.', 'Required settings are filled.']
+
+/**
+ * Why a connection row is in its state, in the reader's language: the
+ * messages dossiq declares are in its catalogue; another text shows as
+ * the source wrote it.
+ *
+ * @param {object} row The connection row.
+ * @param {(app: string, text: string) => string} t The app's translate.
+ * @return {string} The line, or '' when there is nothing to say.
+ */
+export function connectionMessage(row, t) {
+	const message = String(row?.statusMessage || '').trim()
+	if (message === '' || SILENT_CONNECTION_MESSAGES.includes(message)) {
+		return ''
+	}
+	return t('dossiq', message)
+}
+
 export default {
 	name: 'AdminRoot',
 	components: {
@@ -1260,7 +1309,7 @@ export default {
 					id: 'open-settings',
 					label: this.t('dossiq', 'Open settings'),
 					icon: 'CogOutline',
-					href: (row) => row.settingsUrl,
+					href: (row) => connectionSettingsHref(row.settingsUrl),
 					linkTarget: '_self',
 				},
 			]
@@ -1281,9 +1330,15 @@ export default {
 					formatter: 'translated',
 					// A row opens its settings card on this page.
 					widget: 'link',
-					widgetProps: { href: '{settingsUrl}', target: '_self' },
+					// settingsUrl is app-relative (connections.json); the base
+					// adds /index.php and a subfolder webroot where needed (#5868).
+					widgetProps: { href: `${connectionUrlBase()}{settingsUrl}`, target: '_self' },
+					// The description, then why the row is in its state (#5871).
 					secondary: (row) =>
-						row.description ? this.t('dossiq', row.description) : '',
+						[
+							row.description ? this.t('dossiq', row.description) : '',
+							connectionMessage(row, this.t.bind(this)),
+						].filter(Boolean).join(' '),
 				},
 				{
 					key: 'source',
@@ -1616,7 +1671,7 @@ export default {
 				// the calendar, not under the card title.
 				footnote: this.t(
 					'dossiq',
-					'Red: a holiday or closing day. Terms do not count these days. One calendar for the whole organisation.',
+					'Red: a holiday or closing day. A term in working days does not count these days, a term in calendar days does; you choose which per term at the case type. One calendar for the whole organisation.',
 				),
 			}
 		},
@@ -1975,6 +2030,25 @@ export default {
 </script>
 
 <style>
+/* A link inside a card's text, drawn as one (DqVthSettings "Eerdere versies",
+   #5881): primary colour and underline, with a focus ring, where Nextcloud's
+   server.css would otherwise draw an anchor as body text. */
+.dq-text-link {
+	color: var(--color-primary-element);
+	text-decoration: underline;
+	text-underline-offset: 2px;
+	border-radius: var(--border-radius-small, 4px);
+}
+
+.dq-text-link:hover {
+	text-decoration-thickness: 2px;
+}
+
+.dq-text-link:focus-visible {
+	outline: 2px solid var(--color-main-text);
+	outline-offset: 2px;
+}
+
 /* The roles card (REQ-CRS-14): a group per row, its acts as a list. */
 .dq-role-acts {
 	width: 100%;

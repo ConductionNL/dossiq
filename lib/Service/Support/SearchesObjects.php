@@ -151,8 +151,8 @@ trait SearchesObjects {
 	/**
 	 * The one bridge both entry points run through.
 	 *
-	 * Chooses the numeric-ID search path when both register and schema are
-	 * numeric identifiers, otherwise delegates to the slug-aware bridge.
+	 * Chooses the id search when the schema is a numeric id (the register may be
+	 * an id or a slug there), otherwise delegates to the slug-aware bridge.
 	 *
 	 * @param ObjectSearch $search Where to look, what to match and in which scope.
 	 *
@@ -161,11 +161,13 @@ trait SearchesObjects {
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException When a slug cannot be resolved.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-complaint-management/tasks.md#task-TASK-CM-02
+	 * @spec openspec/specs/or-object-search/spec.md#requirement-a-numeric-schema-id-takes-the-id-search-whatever-the-register-is-req-sst-002
 	 */
 	private function searchObjectsWithin(ObjectSearch $search): array {
-		// Slug path: when either identifier is a slug, delegate to the
-		// slug-aware bridge which resolves the slugs and merges `@self` itself.
-		if ($search->byNumericIds() === false) {
+		// Slug path: only for a schema slug. OpenRegister's slug search
+		// resolves the schema by slug alone, so a schema id must not go there
+		// (dossiq#1361: register 'dossiq' with the configured case schema id).
+		if ($search->bySchemaId() === false) {
 			return $this->normaliseObjectRows(
 				rows: $search->objectService->searchObjectsBySlug(
 					...self::slugSearchTarget(search: $search),
@@ -177,11 +179,12 @@ trait SearchesObjects {
 			);
 		}
 
-		// Numeric path: register/schema go into the `@self` metadata block,
-		// object-field filters stay at the top level.
+		// Id path: register/schema go into the `@self` metadata block,
+		// object-field filters stay at the top level. A register slug is
+		// passed as given; OpenRegister's id search resolves it.
 		$query = $search->filters;
 		$self = ($query['@self'] ?? []);
-		$self['register'] = (int)$search->register;
+		$self['register'] = $search->registerReference();
 		$self['schema'] = (int)$search->schema;
 		$query['@self'] = $self;
 
