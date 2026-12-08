@@ -145,7 +145,15 @@ API, then on those real cases:
   `already_suspended`), read back, resume; extend once (the answer's deadline is
   2027-02-23, the stored case has `statutoryExtension` P28D and plannedEndDate
   2027-02-23), a second extension is 409 `extension_limit_reached`. Non-admin
-  calls are refused, anonymous 401.
+  calls are refused, anonymous 401;
+- acts: on a handled case the act menu lists finish and abort and refuses archive
+  with its reason; a hold needs a reason (422 `reason_required`) and a readable
+  future wake date (422 `wake_date_required`, `wake_date_not_ahead`,
+  `wake_date_unreadable`); releasing a running case is 409 `case_not_held`; hold
+  until 2099-01-10 (stored as heldUntil and holdReason, shown by the act menu),
+  release; record the description as knowingly left empty (shown by the act
+  menu); promoting a non-draft is 409 `case_not_a_draft`; draft, promote (started
+  today), promote twice is 409. Non-admin calls are 403, anonymous 401.
 
 Every write is also refused for the non-admin `newman-reach-user` (403, or 404
 "case-not-readable") and for an anonymous caller (401). The goal, the finding, the hearings, the checklist template, the organisation role, the scoring formula,
