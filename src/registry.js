@@ -108,7 +108,6 @@ import { caseStatusTargets, moveCaseStatus } from './utils/caseStatusBoardMoves.
 import { restoreWithdrawnCaseType, withdrawCaseType } from './utils/caseTypeRetirement.js'
 import { markCaseRead, markCaseUnread } from './utils/caseUnread.js'
 import { openCaseOfDocument, openDocumentOfDispatch } from './utils/contactDocuments.js'
-import { openIntegriqConnections, openOpenRegisterConsumers } from './utils/integriqConnections.js'
 import { markMessageRead, markMessageUnread } from './utils/messageUnread.js'
 import { prepareNoticePayout } from './utils/noticePayout.js'
 import { deleteReusableStep } from './utils/reusableSteps.js'
@@ -1382,18 +1381,6 @@ const registry = {
 	extendTermSelection: {
 		kind: 'handler',
 		handler: extendTermSelection,
-	},
-	// @spec openspec/specs/admin-settings/spec.md
-	openIntegriqConnections: {
-		kind: 'handler',
-		handler: openIntegriqConnections,
-		_note: "The Integrations page's Add integration header action. A function because a header action's `navigate` keyword only pushes a route name inside this app's router, which cannot leave the app.",
-	},
-	// @spec openspec/specs/public-api-access/spec.md
-	openOpenRegisterConsumers: {
-		kind: 'handler',
-		handler: openOpenRegisterConsumers,
-		_note: "The Integrations page's Manage API keys header action: OpenRegister's Consumers screen is where keys are issued, dossiq offers no second place. A function for the same reason as openIntegriqConnections.",
 	},
 	// @spec openspec/specs/ingebrekestelling/spec.md#requirement-a-definitive-penalty-is-prepared-for-payout-from-its-notice-req-ing-case-02
 	prepareNoticePayout: {
