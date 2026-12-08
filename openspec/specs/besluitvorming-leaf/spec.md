@@ -4,8 +4,8 @@
 
 dossiq shows decidesk's Besluitvorming on the case page instead of building a
 second one. The surface arrives as an OpenRegister integration leaf. The
-standalone Besluitvorming navigation retires, and its pages stay routable so no
-link breaks.
+standalone Besluitvorming navigation and its pages retire (decidiq owns them);
+an advice request stays reachable on `/advice/:id`.
 
 ## Requirements
 
@@ -31,9 +31,11 @@ The dossiq `CaseDetail` page MUST surface decidesk's decision-making via the sha
 - WHEN the user opens the "Besluitvorming" tab on a case detail
 - THEN a quiet "Besluitvorming unavailable" notice is shown instead of a broken tab
 
-### Requirement: REQ-BVL-002 — The standalone Besluitvorming nav MUST be retired while its pages stay routable
+### Requirement: REQ-BVL-002 — The standalone Besluitvorming nav and its pages MUST be retired
 
-The `Voorstellen`, `Advies` (`Advice`) and `Agenda` (`BesluitvormingAgenda`) top-level navigation entries and the `BesluitvormingGroup` group MUST NOT appear in the dossiq left navigation. Their underlying pages (`/voorstellen`, `/voorstellen/:id`, `/advice`, `/advice/:id`, `/besluitvorming/agenda`, `/besluitvorming/vergaderingen/:id`) and the `voorstel` / `adviesAanvraag` schemas and data MUST remain intact and reachable as deep links (ADR-044).
+The `Voorstellen`, `Advies` (`Advice`) and `Agenda` (`BesluitvormingAgenda`) top-level navigation entries and the `BesluitvormingGroup` group MUST NOT appear in the dossiq left navigation. The standalone pages behind them (`/voorstellen`, `/voorstellen/:id`, `/advice`, `/besluitvorming/agenda`, `/besluitvorming/vergaderingen/:id`) MUST NOT be registered: decidiq owns agenda-building, meetings and proposals and surfaces them on the case through the leaf of REQ-BVL-001 (`decision-making-surface`, page-topology-cleanup D1, archived 2026-12-05). A retired route falls through to the app root. The `voorstel` / `adviesAanvraag` schemas and their data MUST remain intact, and an advice request stays reachable by deep link on `/advice/:id`.
+
+This replaces the earlier wording "while its pages stay routable", which page-topology-cleanup D1 superseded (dossiq#2577).
 
 #### Scenario: Besluitvorming nav entries are gone
 
@@ -41,11 +43,17 @@ The `Voorstellen`, `Advies` (`Advice`) and `Agenda` (`BesluitvormingAgenda`) top
 - WHEN the sidebar navigation renders
 - THEN no "Voorstellen", "Advies", "Agenda" or "Besluitvorming" group entries appear in the navigation
 
-#### Scenario: Former pages stay reachable by deep link
+#### Scenario: Former standalone pages no longer render
 
 - GIVEN the Besluitvorming nav has been retired
-- WHEN the user navigates directly to `/voorstellen` (or `/advice`, `/besluitvorming/agenda`)
-- THEN the corresponding page still renders (the route is registered)
+- WHEN the user navigates directly to `/besluitvorming/agenda` (or `/besluitvorming/vergaderingen/:id`)
+- THEN the former page does not render and the router falls through to the app root
+
+#### Scenario: An advice request stays reachable by deep link
+
+- GIVEN an `adviesAanvraag` record exists
+- WHEN the user navigates directly to `/advice/:id`
+- THEN the advice request detail page renders
 
 ### Requirement: REQ-BVL-003 — The voorstel → decidesk migration MUST reuse the existing delegation repair step
 

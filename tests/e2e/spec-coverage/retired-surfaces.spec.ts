@@ -102,25 +102,11 @@ test.describe('Retired: besluitvorming agenda pages (D1)', () => {
 	//
 	// @e2e openspec/specs/decision-making-surface/spec.md#procest-hosts-no-decision-making-pages
 	//
-	// 🔴 IT CITED A PROPOSAL AND NO REQUIREMENT. Same repair as the C2 test
-	// above, and the same limit: gate-19 parses `openspec/specs/**` only, so
-	// this resolves for a reader and not for the gate until
-	// `page-topology-cleanup` is archived.
+	// @e2e openspec/specs/besluitvorming-leaf/spec.md#former-standalone-pages-no-longer-render
 	//
-	// 🔴 AND THE NEAREST PUBLISHED REQUIREMENT SAYS THE OPPOSITE, SO DO NOT
-	// RE-ANCHOR ONTO IT. `besluitvorming-leaf` REQ-BVL-002 is titled "The
-	// standalone Besluitvorming nav MUST be retired while its pages stay
-	// routable", and its scenario `#former-pages-stay-reachable-by-deep-link`
-	// requires that `/besluitvorming/agenda` "still renders (the route is
-	// registered)". This test asserts it does NOT render and falls through to
-	// the app root. Citing it there would attach the test to a requirement it
-	// disproves, and it would read as coverage.
-	//
-	// The two are not both true, and the conflict is in the published set
-	// rather than in this file: REQ-BVL-002 was superseded by D1 of
-	// `page-topology-cleanup`, which has not been archived, so the retired
-	// requirement is still the published one. Reported with this change;
-	// resolving it belongs to that change's archive step, not to a test file.
+	// `besluitvorming-leaf` REQ-BVL-002 used to say the pages "stay routable",
+	// which this test disproves; page-topology-cleanup D1 retired them and the
+	// requirement now says so (dossiq#2577), so the test cites it as well.
 	//
 	// This scenario has three clauses and this test proves the first. The
 	// sibling below proves the second, and carries the same citation for that
