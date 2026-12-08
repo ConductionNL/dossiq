@@ -32,10 +32,12 @@ use OCA\Dossiq\Kernel\Contracts\TemplateLibraryServiceInterface;
 use OCA\Dossiq\Service\TemplateLibrary\TemplateActivation;
 use OCA\Dossiq\Service\TemplateLibrary\TemplateMetadata;
 use OCA\Dossiq\Service\TemplateLibrary\TemplateRows;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use Throwable;
 use OCA\Dossiq\Service\Transitions\TransitionLabel;
 use Override;
 
@@ -50,6 +52,13 @@ class TemplateLibraryService implements TemplateLibraryServiceInterface {
 	 * Path to the templates directory.
 	 */
 	private const TEMPLATES_DIR = __DIR__ . '/../Settings/templates';
+
+	/**
+	 * The uuids the running activation saved, in order, so a failure can undo them.
+	 *
+	 * @var array<int, string>
+	 */
+	private array $saved = [];
 
 	/**
 	 * The collections a template declares beside its case type, in the order
@@ -224,12 +233,18 @@ class TemplateLibraryService implements TemplateLibraryServiceInterface {
 			throw new RuntimeException('Dossiq register not configured');
 		}
 
-		$caseTypeId = $this->createCaseType(template: $template, store: [$objectService, $register]);
+		$this->saved = [];
+		try {
+			$caseTypeId = $this->createCaseType(template: $template, store: [$objectService, $register]);
 
-		$created = $this->createTemplateEntities(
-			activation: new TemplateActivation(objectService: $objectService, register: $register, caseTypeId: $caseTypeId),
-			template: $template,
-		);
+			$created = $this->createTemplateEntities(
+				activation: new TemplateActivation(objectService: $objectService, register: $register, caseTypeId: $caseTypeId),
+				template: $template,
+			);
+		} catch (Throwable $e) {
+			$this->rollBackActivation(objectService: $objectService, register: $register, templateId: $templateId);
+			throw $e;
+		}
 
 		$result = array_merge(['templateId' => $templateId, 'caseType' => $caseTypeId], $created);
 
@@ -240,6 +255,38 @@ class TemplateLibraryService implements TemplateLibraryServiceInterface {
 
 		return $result;
 	}//end activateTemplate()
+
+	/**
+	 * Delete what a failed activation already saved, newest first (#601 d).
+	 *
+	 * A half-activated template leaves a case type without its statuses or
+	 * roles, which a handler can pick and cannot work with. A failed delete
+	 * is logged; the activation's own failure is what the caller sees.
+	 *
+	 * @param object $objectService OpenRegister's ObjectService.
+	 * @param string $register      The register.
+	 * @param string $templateId    The template, for the log.
+	 *
+	 * @return void
+	 */
+	private function rollBackActivation(object $objectService, string $register, string $templateId): void {
+		foreach (array_reverse($this->saved) as $uuid) {
+			if ($uuid === '') {
+				continue;
+			}
+
+			try {
+				$objectService->deleteObject(new ObjectDeletion(uuid: $uuid, target: new ObjectFindTarget(register: $register)));
+			} catch (Throwable $e) {
+				$this->logger->error(
+					'Template activation {template} failed and object {id} could not be rolled back: {error}',
+					['app' => AppIdentity::APP_ID, 'template' => $templateId, 'id' => $uuid, 'error' => $e->getMessage()]
+				);
+			}
+		}
+
+		$this->saved = [];
+	}//end rollBackActivation()
 
 	/**
 	 * Create the template's case type and answer its id.
@@ -262,6 +309,7 @@ class TemplateLibraryService implements TemplateLibraryServiceInterface {
 			object: $caseTypeData,
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $caseTypeSchema))
 		);
+		$this->saved[] = $caseType->getUuid();
 
 		return $caseType->getUuid();
 	}//end createCaseType()
@@ -337,10 +385,12 @@ class TemplateLibraryService implements TemplateLibraryServiceInterface {
 		$uuids = [];
 		foreach ($rows->rows as $row) {
 			$row['caseType'] = $activation->caseTypeId;
-			$uuids[] = $activation->objectService->saveObject(
+			$uuid = $activation->objectService->saveObject(
 				object: $row,
 				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $activation->register, schema: $schema))
 			)->getUuid();
+			$uuids[] = $uuid;
+			$this->saved[] = $uuid;
 		}
 
 		return $uuids;
@@ -405,13 +455,16 @@ class TemplateLibraryService implements TemplateLibraryServiceInterface {
 		$workflow['caseType'] = $activation->caseTypeId;
 		$workflow['transitions'] = $transitions;
 
-		return $activation->objectService->saveObject(
+		$uuid = $activation->objectService->saveObject(
 			object: $workflow,
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(
 					register: $activation->register,
 					schema: $this->settingsService->getConfigValue('workflow_template_schema')
 				))
 		)->getUuid();
+		$this->saved[] = $uuid;
+
+		return $uuid;
 	}//end createWorkflowTemplate()
 
 	/**

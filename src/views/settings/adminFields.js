@@ -152,6 +152,7 @@ export function notificationTextFields(t) {
 		['dso_deadline_warning', t('dossiq', 'Permit deadline nearing')],
 		['dso_deadline_critical', t('dossiq', 'Permit deadline critical')],
 		['dso_deadline_overdue', t('dossiq', 'Permit deadline passed')],
+		['dso_triage', t('dossiq', 'A DSO request needs a case type')],
 		['term_nearing', t('dossiq', 'Term nearing')],
 		['term_exceeded', t('dossiq', 'Term exceeded')],
 		['applicant_responded', t('dossiq', 'The applicant responded')],

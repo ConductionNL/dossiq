@@ -233,6 +233,24 @@
             "Open the case and plan the decision."
         ]
     },
+    "dso_triage": {
+        "empty": [
+            "A DSO request needs a case type",
+            "Open the case and decide how to handle it."
+        ],
+        "filled": [
+            "A DSO request needs a case type",
+            "No case type handles these activities: Experimenteel gebruik 2025. Open the case and decide how to handle it."
+        ],
+        "one": [
+            "A DSO request needs a case type",
+            "Open the case and decide how to handle it."
+        ],
+        "negative": [
+            "A DSO request needs a case type",
+            "Open the case and decide how to handle it."
+        ]
+    },
     "milestone_bottleneck": {
         "empty": [
             "A case is stuck on a milestone",

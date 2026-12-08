@@ -669,10 +669,17 @@ class Notifier implements INotifier, NotifierInterface {
 	 */
 	private function dsoTriageText(NotificationText $text): array {
 		$l = $text->l;
+		$activities = trim((string)($text->parameters['activities'] ?? ''));
+		if ($activities === '') {
+			return [
+				$l->t('A DSO request needs a case type'),
+				$l->t('Open the case and decide how to handle it.'),
+			];
+		}
 
 		return [
 			$l->t('A DSO request needs a case type'),
-			$l->t('No case type handles these activities: %s. Open the case and decide how to handle it.', [(string)($text->parameters['activities'] ?? '')]),
+			$l->t('No case type handles these activities: %s. Open the case and decide how to handle it.', [$activities]),
 		];
 	}//end dsoTriageText()
 

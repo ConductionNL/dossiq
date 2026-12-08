@@ -45,6 +45,7 @@ use OCP\Http\Client\IClientService;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use Throwable;
 
 /**
  * Service for managing appointments linked to cases.
@@ -121,15 +122,50 @@ class AppointmentService implements AppointmentServiceInterface {
 
 		$appointmentData = $this->appointmentRecord(caseId: $caseId, data: $data, backendResult: $backendResult);
 
-		$result = $objectService->saveObject(
-			object: $appointmentData,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: (int)$register, schema: (int)$schema))
-		);
+		try {
+			$result = $objectService->saveObject(
+				object: $appointmentData,
+				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: (int)$register, schema: (int)$schema))
+			);
+		} catch (Throwable $e) {
+			$this->releaseBooking(externalId: (string)($backendResult['externalId'] ?? ''), caseId: $caseId);
+			throw $e;
+		}
 
 		$this->logBooked(caseId: $caseId, result: $result);
 
 		return $result->jsonSerialize();
 	}//end bookAppointment()
+
+	/**
+	 * Cancel a backend booking the record of which could not be stored.
+	 *
+	 * Without this the citizen holds a slot dossiq has no record of (#601 f).
+	 * A failed cancel is logged: the store failure is what the caller sees.
+	 *
+	 * @param string $externalId The backend's booking id, or '' when it gave none.
+	 * @param string $caseId     The case UUID, for the log.
+	 *
+	 * @return void
+	 */
+	private function releaseBooking(string $externalId, string $caseId): void {
+		if ($externalId === '') {
+			return;
+		}
+
+		try {
+			$released = $this->getBackend()->cancelAppointment($externalId);
+		} catch (Throwable $e) {
+			$released = false;
+		}
+
+		if ($released === false) {
+			$this->logger->error(
+				'Dossiq: an appointment was booked but not stored, and the backend booking could not be cancelled',
+				['caseId' => $caseId, 'externalId' => $externalId]
+			);
+		}
+	}//end releaseBooking()
 
 	/**
 	 * The appointment record to store: the submitted data, linked to the case and the backend booking.
