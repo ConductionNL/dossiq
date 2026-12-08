@@ -32,7 +32,7 @@ use OCP\EventDispatcher\Event;
 /**
  * Asks every registered consumer what one account still holds.
  *
- * @spec openspec/changes/directory-and-group-sync/specs/directory-sync/spec.md#requirement-a-leavers-open-work-is-reported-never-silently-dropped-req-ds-004
+ * @spec openspec/specs/people-on-the-case/spec.md#requirement-everything-a-leaver-holds-moves-in-one-act-req-hand-07
  */
 class OpenWorkQueryEvent extends Event {
 
@@ -48,7 +48,7 @@ class OpenWorkQueryEvent extends Event {
 	 *
 	 * @param string $userId The Nextcloud account id being asked about.
 	 *
-	 * @spec openspec/changes/directory-and-group-sync/specs/directory-sync/spec.md#requirement-a-leavers-open-work-is-reported-never-silently-dropped-req-ds-004
+	 * @spec openspec/specs/people-on-the-case/spec.md#requirement-everything-a-leaver-holds-moves-in-one-act-req-hand-07
 	 */
 	public function __construct(
 		private readonly string $userId,
@@ -62,7 +62,7 @@ class OpenWorkQueryEvent extends Event {
 	 *
 	 * @return string The account id.
 	 *
-	 * @spec openspec/changes/directory-and-group-sync/specs/directory-sync/spec.md#requirement-a-leavers-open-work-is-reported-never-silently-dropped-req-ds-004
+	 * @spec openspec/specs/people-on-the-case/spec.md#requirement-everything-a-leaver-holds-moves-in-one-act-req-hand-07
 	 */
 	public function getUserId(): string {
 		return $this->userId;
@@ -80,7 +80,7 @@ class OpenWorkQueryEvent extends Event {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/directory-and-group-sync/specs/directory-sync/spec.md#requirement-a-leavers-open-work-is-reported-never-silently-dropped-req-ds-004
+	 * @spec openspec/specs/people-on-the-case/spec.md#requirement-everything-a-leaver-holds-moves-in-one-act-req-hand-07
 	 */
 	public function answer(string $consumerId, int $count): void {
 		$this->answers[$consumerId] = $count;
@@ -92,7 +92,7 @@ class OpenWorkQueryEvent extends Event {
 	 *
 	 * @return array<string,integer> The answers.
 	 *
-	 * @spec openspec/changes/directory-and-group-sync/specs/directory-sync/spec.md#requirement-a-leavers-open-work-is-reported-never-silently-dropped-req-ds-004
+	 * @spec openspec/specs/people-on-the-case/spec.md#requirement-everything-a-leaver-holds-moves-in-one-act-req-hand-07
 	 */
 	public function getAnswers(): array {
 		return $this->answers;
