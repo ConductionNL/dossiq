@@ -19,8 +19,8 @@ vi.mock('@nextcloud/axios', () => ({ default: { get: vi.fn(() => Promise.resolve
 vi.mock('@nextcloud/router', () => ({ generateUrl: (u) => u }))
 vi.mock('@nextcloud/event-bus', () => ({ emit: () => {} }))
 function field (name) {
-  return defineComponent({ name, props: ['modelValue', 'label', 'inputLabel', 'options', 'type', 'min'], render() {
-	return h('div', { class: name, 'data-label': this.inputLabel || this.label }, this.$slots.default?.())
+  return defineComponent({ name, props: ['modelValue', 'label', 'ariaLabel', 'inputLabel', 'options', 'type', 'min'], render() {
+	return h('div', { class: name, 'data-label': this.inputLabel || this.label || this.ariaLabel }, this.$slots.default?.())
 } })
 }
 vi.mock('@nextcloud/vue/components/NcTextField', () => ({ default: field('NcTextField') }))
