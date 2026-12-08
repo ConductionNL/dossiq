@@ -58,7 +58,7 @@
                     "versionDate": {
                         "type": "string",
                         "format": "date",
-                        "title": "Versiedatum",
+                        "title": "Version date",
                         "description": "Date this version of the case type took effect. ZGW sends it as versiedatum on every zaaktype write."
                     },
                     "title": {

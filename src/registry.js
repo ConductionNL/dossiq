@@ -163,6 +163,7 @@ const CaseVersionMoveDialog = lazyComponent(() => import('./dialogs/CaseVersionM
 const ConsentRecordDialog = lazyComponent(() => import('./dialogs/ConsentRecordDialog.vue'), 'ConsentRecordDialog')
 const ContactMomentDetailDialog = lazyComponent(() => import('./dialogs/ContactMomentDetailDialog.vue'), 'ContactMomentDetailDialog')
 const CrossDomainLookupDialog = lazyComponent(() => import('./dialogs/CrossDomainLookupDialog.vue'), 'CrossDomainLookupDialog')
+const RecordDeviationDialog = lazyComponent(() => import('./dialogs/RecordDeviationDialog.vue'), 'RecordDeviationDialog')
 const DecisionTableAdviceDialog = lazyComponent(() => import('./dialogs/DecisionTableAdviceDialog.vue'), 'DecisionTableAdviceDialog')
 const DocumentAccessExceptionDialog = lazyComponent(() => import('./dialogs/DocumentAccessExceptionDialog.vue'), 'DocumentAccessExceptionDialog')
 const DocumentAssessDialog = lazyComponent(() => import('./dialogs/DocumentAssessDialog.vue'), 'DocumentAssessDialog')
@@ -446,6 +447,14 @@ const registry = {
 		component: SubCaseCreateModal,
 		propsSchema: {},
 		_note: "CaseDetail `case-sub-cases` list's create action. Creates the sub-case through /api/deelzaken (validate, then derive), so it inherits what case.parentCase declares; the list's own create form would save the case directly and inherit nothing. parentCase arrives as the resolved `@objectId`; the modal reads the parent and its case type itself and says why when the parent cannot take a sub-case.",
+	},
+
+	// @spec openspec/specs/enforcement-lhs/spec.md
+	RecordDeviationDialog: {
+		kind: 'modal',
+		component: RecordDeviationDialog,
+		propsSchema: {},
+		_note: "LhsRecommendationDetail `record-deviation` header action (#6061). The recommendation is an audit record, so the page's generic edit is off; this dialog posts only the chosen outcome and a reason of at least 20 characters to the endpoint the manifest names, and the server writes who deviated under which authority. Then it asks the page to refresh (cn:page:refresh).",
 	},
 
 	// @spec openspec/specs/enforcement-lhs/spec.md
