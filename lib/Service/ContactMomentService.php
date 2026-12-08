@@ -471,16 +471,35 @@ class ContactMomentService implements ContactMomentServiceInterface {
 	 * @param array<string, mixed>                                                           $case  The case.
 	 * @param array{type: string, interactionId: string, employee: string, summary: string} $entry The entry to append, without its time.
 	 *
-	 * @return array<int, mixed> The activity list.
+	 * @return string The activity list, JSON-encoded as the case schema declares it (#3453).
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-kcc-werkplek-zaaksysteem-bridge/tasks.md#T04
 	 */
-	private function activityWith(array $case, array $entry): array {
-		$activity = array_values((array)($case['activity'] ?? []));
+	private function activityWith(array $case, array $entry): string {
+		$activity = $this->decodedActivity(raw: ($case['activity'] ?? null));
 		$activity[] = $entry + ['timestamp' => $this->dates->nowAsMoment()];
 
-		return $activity;
+		return (string)json_encode($activity);
 	}//end activityWith()
+
+	/**
+	 * The stored activity list: the JSON string the schema declares, or an array an older writer left.
+	 *
+	 * @param mixed $raw The stored value.
+	 *
+	 * @return array<int, mixed>
+	 */
+	private function decodedActivity(mixed $raw): array {
+		if (is_string($raw) === true && $raw !== '') {
+			$raw = json_decode($raw, true);
+		}
+
+		if (is_array($raw) === false) {
+			return [];
+		}
+
+		return array_values($raw);
+	}//end decodedActivity()
 
 	/**
 	 * Link an unidentified contactmoment to an identified burger.
