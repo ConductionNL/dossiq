@@ -359,18 +359,18 @@ class DecisionDocumentTest extends TestCase {
 		$caseType = self::FIXTURE_CASE_TYPE;
 		$caseType['decisionActs'] = ['toekenning' => 'grant-act', 'afwijzing' => ' ', 'other' => 7];
 		$fromCaseType = DecisionDocumentDefinition::fromCaseType(caseType: $caseType, kind: 'notice');
-		self::assertNotNull($fromCaseType);
-		self::assertSame(['toekenning' => 'grant-act'], $fromCaseType->decisionActs);
-		self::assertSame('grant-act', $fromCaseType->actFor(document: ['decisionType' => 'toekenning']));
-		self::assertSame('fixture-act', $fromCaseType->actFor(document: ['decisionType' => 'afwijzing']));
-		self::assertSame('fixture-act', $fromCaseType->actFor(document: []));
+		self::assertNotNull(actual: $fromCaseType);
+		self::assertSame(expected: ['toekenning' => 'grant-act'], actual: $fromCaseType->decisionActs);
+		self::assertSame(expected: 'grant-act', actual: $fromCaseType->actFor(document: ['decisionType' => 'toekenning']));
+		self::assertSame(expected: 'fixture-act', actual: $fromCaseType->actFor(document: ['decisionType' => 'afwijzing']));
+		self::assertSame(expected: 'fixture-act', actual: $fromCaseType->actFor(document: []));
 
 		$caseType['decisionDocuments']['notice']['decisionActs'] = ['toekenning' => 'block-act'];
 		$fromBlock = DecisionDocumentDefinition::fromCaseType(caseType: $caseType, kind: 'notice');
-		self::assertNotNull($fromBlock);
-		self::assertSame('block-act', $fromBlock->actFor(document: ['decisionType' => 'toekenning']));
+		self::assertNotNull(actual: $fromBlock);
+		self::assertSame(expected: 'block-act', actual: $fromBlock->actFor(document: ['decisionType' => 'toekenning']));
 
-		self::assertSame([], $this->definition()->decisionActs);
+		self::assertSame(expected: [], actual: $this->definition()->decisionActs);
 	}//end testActPerDecisionType()
 
 	/**
@@ -382,9 +382,9 @@ class DecisionDocumentTest extends TestCase {
 		$caseType = self::FIXTURE_CASE_TYPE;
 		$caseType['decisionActs'] = ['afwijzing' => 'reject-act'];
 		$definition = DecisionDocumentDefinition::fromCaseType(caseType: $caseType, kind: 'notice');
-		self::assertNotNull($definition);
+		self::assertNotNull(actual: $definition);
 
-		$authority = $this->createMock(DecisionAuthority::class);
+		$authority = $this->createMock(originalClassName: DecisionAuthority::class);
 		$authority->expects(self::once())->method('assertMayDecide')
 			->with('case-1', 'reject-act', 'alice', self::anything());
 		$lifecycle = $this->lifecycle(container: $this->container(authority: $authority));
@@ -392,7 +392,7 @@ class DecisionDocumentTest extends TestCase {
 		$document = self::VALID;
 		$document['decisionType'] = 'afwijzing';
 		$changes = $lifecycle->transition(definition: $definition, document: $document, to: 'approved', actor: 'alice');
-		self::assertSame('approved', $changes['currentStatus']);
+		self::assertSame(expected: 'approved', actual: $changes['currentStatus']);
 	}//end testApprovalAsksTheDecisionTypeAct()
 
 	/**
