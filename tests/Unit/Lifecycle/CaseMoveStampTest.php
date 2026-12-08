@@ -148,4 +148,20 @@ class CaseMoveStampTest extends TestCase {
 			$this->assertSame(['code' => 'result-type-required', 'status' => 422], $stopped->getErrors());
 		}
 	}
+	/**
+	 * A case an ending act already closed with its result moves off the edges without being asked for the result again.
+	 */
+	public function testAnEndedCaseKeepsItsResultOnTheOffEdgeMove(): void {
+		$this->ledger->expects($this->never())->method('close');
+		$this->declarations->expects($this->once())->method('stamp')->willReturnArgument(0);
+
+		$before = ['id' => 'case-1', 'status' => 'st-ontvangen', 'endingAct' => 'finish', 'result' => 'res-1', 'endDate' => '2026-12-08'];
+		$after = ['status' => 'st-afgehandeld'] + $before;
+
+		$saved = (new CaseMoveStamp(ledger: $this->ledger, declarations: $this->declarations))
+			->execute(context: $this->context(after: $after, before: $before));
+
+		$this->assertSame('st-afgehandeld', $saved['status']);
+		$this->assertSame('res-1', $saved['result']);
+	}
 }
