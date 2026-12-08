@@ -10865,6 +10865,7 @@
 									"as": "pill",
 									"path": "colour",
 									"template": "{title}",
+									"iconPath": "icon",
 									"variantMap": {
 										"red": "error",
 										"red-light": "error",
