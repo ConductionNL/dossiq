@@ -116,6 +116,7 @@ import { readFileAsMessage } from './utils/savedMail.js'
 // the app: the entry bundle holds the registry, not the components.
 const CaseAiFeaturesPanel = lazyComponent(() => import('./components/case/CaseAiFeaturesPanel.vue'), 'CaseAiFeaturesPanel')
 const CaseCustodyPanel = lazyComponent(() => import('./components/case/CaseCustodyPanel.vue'), 'CaseCustodyPanel')
+const CaseFailedActionsPanel = lazyComponent(() => import('./components/case/CaseFailedActionsPanel.vue'), 'CaseFailedActionsPanel')
 const DocumentReviewPanel = lazyComponent(() => import('./components/case/DocumentReviewPanel.vue'), 'DocumentReviewPanel')
 const CaseTypeBlueprintWidget = lazyComponent(() => import('./components/caseType/CaseTypeBlueprintWidget.vue'), 'CaseTypeBlueprintWidget')
 const CaseTypeFieldRightsWidget = lazyComponent(() => import('./components/caseType/CaseTypeFieldRightsWidget.vue'), 'CaseTypeFieldRightsWidget')
@@ -753,6 +754,19 @@ const registry = {
 		component: CaseCustodyPanel,
 		...PANEL_WIDGET_META,
 		_note: 'CaseDetail Custody tab: every period this case was held, with both ends of each holding, and the takeover requests beside them with accept and refuse. Fails CLOSED on a refusal: a reader who may not open the case is told so, never shown an empty chain, because "this case never changed hands" and "you may not see this" look identical from an empty list. The panel writes no holding: an accept answers a REQUEST and the move opens the holding server-side.',
+	},
+
+	// --- What the app tried to do on its own on this case and could not (board DqZaakHistorie). ---
+	// Keyed by TYPE, like the custody pane: a tab child resolves through the registry by type.
+	// @spec openspec/specs/automatic-actions/spec.md
+	'case-failed-actions': {
+		// @custom-widget-ratchet exclude the library flow-runs widget lists every run and has no failed-only filter, no reason line (a run row carries no error; the reason sits in the run's log) and no retry, and the open Awb 4:3a duty is a field of the case, not a run. Deleted the day CnFlowRunsWidget takes a status filter, a reason line and a retry action
+		kind: 'widget',
+		// A card of its own at the end of the History tab stack, titled from the definition.
+		chrome: 'card',
+		component: CaseFailedActionsPanel,
+		...PANEL_WIDGET_META,
+		_note: 'CaseDetail History tab, board DqZaakHistorie "Mislukte automatische acties op de tijdlijn": the case\'s failed and dead-lettered flow runs with the rule, when and the reason from the run log, Try again (POST /api/flow-runs/{uuid}/retry), and an unmet acknowledgementDuty as an open duty. Says nothing failed when nothing did.',
 	},
 
 	// The compare dialog a file set's Compare row action opens (the library's

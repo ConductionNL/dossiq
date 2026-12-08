@@ -72,6 +72,15 @@ The system SHALL handle action execution failures gracefully without rolling bac
 - **THEN** the action SHALL be marked as failed in the audit trail
 - **AND** the transition SHALL still complete successfully
 
+#### Scenario: The History tab lists what failed on the case (board DqZaakHistorie, dossiq#5378)
+
+- **GIVEN** a case with a flow run that ended `failed` or `dead_letter`
+- **WHEN** the handler opens the case's History tab
+- **THEN** its last card "Failed automatic actions" SHALL list each such run with the rule, the time and the reason its run log gives, marked as a line the requester does not see
+- **AND** a failed run SHALL offer Try again, which queues a fresh run through OpenRegister's `POST /api/flow-runs/{uuid}/retry` and leaves the failed run as it was
+- **AND** an `acknowledgementDuty` with status `unmet` SHALL show as an open Awb 4:3a duty
+- **AND** a case where nothing failed SHALL say so
+
 <!-- BEGIN retrofit-2026-05-24-automatic-actions -->
 
 ### REQ-001: Action handlers SHALL implement a common contract
