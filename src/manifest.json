@@ -16670,7 +16670,15 @@
 								"propertySource": {
 									"order": 200,
 									"section": "More options",
-									"sectionCollapsed": true
+									"sectionCollapsed": true,
+									"_note": "dossiq#3188. The registers integriq can fill a field from (GET /apps/integriq/api/property-sources: id and label per provider, such as bag, brp, kvk), so a case type names a provider integriq has instead of typing one. Without integriq there is no list and the field stays empty.",
+									"optionsFrom": {
+										"url": "/apps/integriq/api/property-sources",
+										"responsePath": "results",
+										"valueField": "id",
+										"labelField": "label",
+										"requiresApp": "integriq"
+									}
 								},
 								"calculation": {
 									"order": 210,
