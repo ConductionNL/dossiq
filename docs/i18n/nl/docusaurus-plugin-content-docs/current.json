@@ -14,5 +14,13 @@
   "sidebar.tutorialSidebar.category.Integrations": {
     "message": "Koppelingen",
     "description": "The label for category 'Integrations' in sidebar 'tutorialSidebar'"
+  },
+  "sidebar.tutorialSidebar.category.User Guide": {
+    "message": "Handleiding",
+    "description": "The label for category 'User Guide' in sidebar 'tutorialSidebar'"
+  },
+  "sidebar.tutorialSidebar.category.User guide": {
+    "message": "Voor gebruikers",
+    "description": "The label for category 'User guide' in sidebar 'tutorialSidebar'"
   }
 }
