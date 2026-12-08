@@ -241,8 +241,10 @@ describe('the cases list', () => {
 		// The design draws the list without it: the case type is a column, a
 		// view (Woo requests) and the `?caseType=` the menu entry carries,
 		// which the library merges into the fetch with or without a pane.
+		// The scope stays, pane-less (dossiq#5321): one case type picked under
+		// Filter brings that type's columns and field filters (DqZaken).
 		expect(before.folderSidebar.filterField).toBe('caseType')
-		expect(simple.folderSidebar).toBeUndefined()
+		expect(simple.folderSidebar).toEqual({ ...before.folderSidebar, allLabel: undefined, pane: false })
 		expect(page(builtFull, 'Cases').config.folderSidebar).toEqual(
 			before.folderSidebar,
 		)
@@ -336,6 +338,7 @@ describe('the cases list', () => {
 			columns,
 			_columnWidthsNote,
 			folderSidebar,
+			_folderSidebarNote,
 			showTitle,
 			countSubtitle,
 			countText,
