@@ -245,6 +245,7 @@ class TenantAuditTrailServiceTest extends TestCase {
 		$this->assertSame(expected: 'case', actual: $row['object']->getSchema());
 		$this->assertSame(expected: 'procest.tenant.federated_case_share_created', actual: $row['action']);
 		$this->assertSame(expected: 'bob@partner.example', actual: $row['context']['tenantId']);
+		$this->assertSame(expected: 'bob@partner.example', actual: $row['context']['counterparty']);
 	}//end testAFederationRowAnchorsOnTheCase()
 
 	/**
@@ -274,7 +275,9 @@ class TenantAuditTrailServiceTest extends TestCase {
 	 * @spec openspec/specs/tenant-compliance/spec.md
 	 */
 	public function testARowWithoutAnAnchorStaysOnTheTenant(): void {
-		$this->svc->emit(payload: ['action' => 'tenant.provisioned', 'resource' => 'case-uuid-1', 'tenantId' => 'tenant-uuid-1']);
+		$entry = $this->svc->emit(payload: ['action' => 'tenant.provisioned', 'resource' => 'case-uuid-1', 'tenantId' => 'tenant-uuid-1']);
+
+		$this->assertArrayNotHasKey(key: 'counterparty', array: $entry);
 
 		$this->assertSame(expected: 'tenant', actual: $this->auditSink->rows[0]['object']->getSchema());
 		$this->assertSame(expected: 'tenant-uuid-1', actual: $this->auditSink->rows[0]['object']->getUuid());

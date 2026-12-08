@@ -52,7 +52,8 @@ interface TenantAuditTrailServiceInterface {
 	 * row is anchored to the case named in `resource` instead of the tenant,
 	 * and `tenantId` is kept as a field of the row: a cross-organisation
 	 * federation action names the other organisation there, which is no
-	 * tenant of this instance.
+	 * tenant of this instance. Such a row also carries that organisation as
+	 * `counterparty` (the payload's `counterparty`, else its `tenantId`).
 	 *
 	 * @param array<string, mixed> $payload Audit payload.
 	 *

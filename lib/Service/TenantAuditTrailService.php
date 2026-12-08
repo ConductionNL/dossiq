@@ -137,6 +137,12 @@ class TenantAuditTrailService implements TenantAuditTrailServiceInterface {
 			'bio' => $this->sanitiseBio(bio: (array)($payload['bio'] ?? [])),
 			'anchor' => (string)($payload['anchor'] ?? self::SCHEMA_TENANT),
 		];
+		if ($entry['anchor'] === self::ANCHOR_CASE) {
+			// The other organisation of a federation row, as a field of its
+			// own: the row belongs to the local organisation through its case
+			// (decided 8 Dec 2026, 16:21Z).
+			$entry['counterparty'] = (string)($payload['counterparty'] ?? $entry['tenantId']);
+		}
 
 		$entry['persisted'] = $this->persist(entry: $entry);
 
