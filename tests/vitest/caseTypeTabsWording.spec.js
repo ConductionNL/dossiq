@@ -98,7 +98,7 @@ describe('the attribute catalogue (#6397, #6398)', () => {
 	})
 })
 
-describe('the Fields and Statuses tab widgets (#6401, #6409)', () => {
+describe('the Fields and Statuses tab widgets (#6395, #6401, #6407, #6409)', () => {
 	const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'))
 	const find = (node, id) => {
 		if (!node || typeof node !== 'object') return null
@@ -112,6 +112,25 @@ describe('the Fields and Statuses tab widgets (#6401, #6409)', () => {
 
 	it('draws field names plain, not as links', () => {
 		expect(find(manifest, 'case-type-fields-editor').content.rowTitle).toBe('plain')
+	})
+
+	it.each(['case-type-statuses-editor', 'case-type-fields-editor'])('%s: the dialog follows formIncludeFields and each section shows once (#6395, #6407)', (id) => {
+		const content = find(manifest, id).content
+		const overrides = content.formFieldOverrides
+		const orders = content.formIncludeFields.map((key) => overrides[key]?.order)
+		expect(orders.every((o) => typeof o === 'number')).toBe(true)
+		expect([...orders].sort((a, b) => a - b)).toEqual(orders)
+		const sections = content.formIncludeFields.map((key) => overrides[key]?.section || '')
+		const runs = sections.filter((section, i) => section !== '' && section !== sections[i - 1])
+		expect(new Set(runs).size).toBe(runs.length)
+		expect(sections.indexOf('') === 0 && sections.lastIndexOf('') < sections.findIndex((x) => x !== '')).toBe(true)
+	})
+
+	it('names the inputs in words a person uses', () => {
+		expect(find(manifest, 'case-type-statuses-editor').content.formFieldOverrides.isFinal.label).toBe('Final status')
+		const fields = find(manifest, 'case-type-fields-editor').content.formFieldOverrides
+		expect(fields.propertyType.label).toBe('Kind')
+		expect(fields.isRequired.label).toBe('Required')
 	})
 
 	it('keeps a status name unique within its case type', () => {
