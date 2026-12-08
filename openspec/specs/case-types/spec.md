@@ -767,88 +767,33 @@ The system MUST enforce validation rules when creating or modifying case types.
 
 ### REQ-CT-15: Case Type Admin UI Tabs
 
-The case type edit page MUST be organized into tabs for managing the type and its sub-types. See wireframe 3.7 in DESIGN-REFERENCES.md.
+The case type page MUST be organised into the tabs board DqCaseType draws
+(dossiq#2591; the board replaced wireframe 3.7, whose General, Statuses,
+Results, Roles, Properties and Docs tabs the page no longer has):
+Overview, Fields, Statuses, Phases and tasks, Rules, Rights, Privacy,
+Translations, Versions and History. Tabs that do not fit the page width move
+into a More menu at the end of the tab row, and stay reachable there. Editing
+starts from the header's Edit button; a published version does not change in
+place (REQ-CT-10).
 
-**Feature tier**: MVP (General, Statuses), V1 (Results, Roles, Properties, Docs)
+**Feature tier**: MVP
 
 #### Scenario CT-15a: Tab layout
+@e2e tests/e2e/case-type-page-tabs.spec.ts
 
-- GIVEN the admin editing a case type "Omgevingsvergunning"
-- WHEN the edit page loads
-- THEN the page MUST display tabs: General, Statuses, Results, Roles, Properties, Docs
-- AND the "General" tab MUST be active by default
-- AND a "Save" button MUST be visible at the top
+- GIVEN the admin opening a case type
+- WHEN the page loads
+- THEN the tab row MUST offer Overview, Fields, Statuses, Phases and tasks, Rules, Rights, Privacy, Translations, Versions and History, each as a tab or in the More menu
+- AND Overview MUST be the active tab
+- AND the header MUST offer Edit and Download
 
-#### Scenario CT-15b: General tab content
+#### Scenario CT-15b: The Statuses tab lists the case type's statuses
+@e2e tests/e2e/case-type-page-tabs.spec.ts
 
-@e2e exclude Three of the fields this scenario enumerates cannot be honestly
-asserted today, and one of them is a defect rather than a gap. `serviceTarget`
-IS rendered by `GeneralTab.vue` and DOES take input, but it is declared in no
-schema, so OpenRegister discards it on save while the page reports success:
-measured 2026-09-12, a write of `serviceTarget: "P14D"` came back absent from a
-fresh read while `suspensionAllowed` on the same write survived. See #2592. A
-test asserting the field renders would pass and would certify data loss, which
-is worse than no test. `suspensionAllowed` is in the schema but `GeneralTab`
-renders no control for it, and `isDraft` (the published/draft status this
-scenario names) has no control on this tab either. The exclusion is protective,
-not stale: the rendered control a later reader will see is exactly the problem.
-
-- GIVEN the admin on the "General" tab
-- THEN the tab MUST display editable fields for: title, description, purpose, trigger, subject, processing deadline (with ISO 8601 helper), service target, extension allowed (with conditional period), suspension allowed, origin, confidentiality, publication required (with conditional text), valid from, valid until, status (published/draft)
-
-#### Scenario CT-15c: Statuses tab content
-
-@e2e exclude The ordered list, the drag handles, the order number, the name,
-the isFinal checkbox and the Add control all ship. `notifyInitiator`, with its
-conditional text field, does not exist: it is absent from the `statusType`
-schema and from `StatusesTab.vue`. Asserting only the clauses that happen to
-pass would be the shape this programme exists to remove, so the scenario is
-excluded whole until the field is built or the clause is dropped.
-
-- GIVEN the admin on the "Statuses" tab
-- THEN the tab MUST display an ordered list of status types with drag handles
-- AND each status type MUST show: order number, name, isFinal checkbox, notifyInitiator checkbox (with conditional text field)
-- AND an "Add" button MUST be available
-
-#### Scenario CT-15d: Results tab content (V1)
-
-- GIVEN the admin on the "Results" tab
-- THEN the tab MUST display a list of result types
-- AND each result type MUST show: name, archive action, retention period
-- AND an "Add" button MUST be available
-
-#### Scenario CT-15e: Roles tab content (V1)
-
-- GIVEN the admin on the "Roles" tab
-- THEN the tab MUST display a list of role types
-- AND each role type MUST show: name, generic role
-- AND an "Add" button MUST be available
-
-#### Scenario CT-15f: Properties tab content (V1)
-
-@e2e exclude Wording drift only, and recorded rather than repaired so nobody
-re-opens it: every clause ships. The scenario says "format" and
-`PropertiesTab.vue` labels the control Type while binding the `format` field,
-so the requirement holds and the label does not match it. Worth one rename in
-whichever direction the product prefers; not worth a test asserting a label.
-
-- GIVEN the admin on the "Properties" tab
-- THEN the tab MUST display a list of property definitions
-- AND each property MUST show: name, format, max length (if set), required at status (if set)
-- AND an "Add" button MUST be available
-
-#### Scenario CT-15g: Docs tab content (V1)
-
-@e2e exclude The Docs tab ships and lists document types with a name and an
-Add control, but `direction` (incoming/internal/outgoing) exists in neither the
-`documentType` schema nor `DocumentTypesTab.vue`. The tab instead shows
-Category and Confidentiality, which this scenario does not mention, so the
-requirement and the surface have drifted apart in both directions.
-
-- GIVEN the admin on the "Docs" tab
-- THEN the tab MUST display a list of document types
-- AND each document type MUST show: name, direction (incoming/internal/outgoing), required at status (if set)
-- AND an "Add" button MUST be available
+- GIVEN a case type with statuses
+- WHEN the admin opens its Statuses tab
+- THEN every status of the case type MUST be listed by name
+- AND the tab MUST carry the number of statuses
 
 ---
 
