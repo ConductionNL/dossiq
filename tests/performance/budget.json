@@ -110,6 +110,60 @@
 			"budgetMs": 160,
 			"expires": "2027-03-01",
 			"reason": "Measured up to 291 ms on a clean NC34+PG16 php -S stack (7 Dec 2026, max of three Newman runs as admin, non-admin and anonymous), near or over the 300 ms PR budget; the answer is built per call. Needs a speed pass."
+		},
+		{
+			"request": "POST /index.php/apps/openregister/api/objects/dossiq/case",
+			"budgetMs": 350,
+			"expires": "2027-03-01",
+			"reason": "Newman dossiq-api-flows (cov-newman-4, 8 Dec 2026): max of 3 runs on a sandbox NC34+PG16 behind php -S x1.6; seeding a case through the OpenRegister objects API (case schema hooks, identifier, deadlines); setup of the flow, not a dossiq page request."
+		},
+		{
+			"request": "POST /index.php/apps/openregister/api/objects/dossiq/caseType",
+			"budgetMs": 190,
+			"expires": "2027-03-01",
+			"reason": "Newman dossiq-api-flows (cov-newman-4, 8 Dec 2026): max of 3 runs on a sandbox NC34+PG16 behind php -S x1.6; seeding a case type through the OpenRegister objects API; setup of the flow."
+		},
+		{
+			"request": "DELETE /index.php/apps/dossiq/api/cases/*/relations/*/*",
+			"budgetMs": 330,
+			"expires": "2027-03-01",
+			"reason": "Newman dossiq-api-flows (cov-newman-4, 8 Dec 2026): max of 3 runs on a sandbox NC34+PG16 behind php -S x1.6; removing a case relation writes both cases (the inverse side too)."
+		},
+		{
+			"request": "POST /index.php/apps/dossiq/api/cases/*/relations",
+			"budgetMs": 260,
+			"expires": "2027-03-01",
+			"reason": "Newman dossiq-api-flows (cov-newman-4, 8 Dec 2026): max of 3 runs on a sandbox NC34+PG16 behind php -S x1.6; relating two cases writes both cases (the inverse side too)."
+		},
+		{
+			"request": "GET /index.php/apps/dossiq/api/cases/*/relations",
+			"budgetMs": 280,
+			"expires": "2027-03-01",
+			"reason": "Newman dossiq-api-flows (cov-newman-4, 8 Dec 2026): max of 3 runs on a sandbox NC34+PG16 behind php -S x1.6; the relation list resolves each related case's title, identifier and case type."
+		},
+		{
+			"request": "POST /index.php/apps/dossiq/api/cases/*/goals/*/close",
+			"budgetMs": 240,
+			"expires": "2027-03-01",
+			"reason": "Newman dossiq-api-flows (cov-newman-4, 8 Dec 2026): max of 3 runs on a sandbox NC34+PG16 behind php -S x1.6; closing a goal reads the case for access and writes the goal."
+		},
+		{
+			"request": "GET /index.php/apps/dossiq/api/cases/*/access-purpose",
+			"budgetMs": 230,
+			"expires": "2027-03-01",
+			"reason": "Newman dossiq-api-flows (cov-newman-4, 8 Dec 2026): max of 3 runs on a sandbox NC34+PG16 behind php -S x1.6; the access-purpose check resolves the case type's purpose rule."
+		},
+		{
+			"request": "POST /index.php/apps/dossiq/api/cases/*/goals",
+			"budgetMs": 180,
+			"expires": "2027-03-01",
+			"reason": "Newman dossiq-api-flows (cov-newman-4, 8 Dec 2026): max of 3 runs on a sandbox NC34+PG16 behind php -S x1.6; adding a goal reads the case for access and writes the goal object."
+		},
+		{
+			"request": "GET /index.php/apps/dossiq/api/cases/*/goals",
+			"budgetMs": 170,
+			"expires": "2027-03-01",
+			"reason": "Newman dossiq-api-flows (cov-newman-4, 8 Dec 2026): max of 3 runs on a sandbox NC34+PG16 behind php -S x1.6 (303 ms once); the goal list reads the case for access, then the case's goals."
 		}
 	]
 }
