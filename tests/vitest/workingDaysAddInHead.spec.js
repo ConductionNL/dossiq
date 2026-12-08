@@ -29,8 +29,8 @@ describe('the working days card head', () => {
 	it('says what the red days mean under the calendar, not under the title', () => {
 		const card = admin.slice(admin.indexOf('id="section-working-days"'), admin.indexOf('<CnWorkingCalendarWidget'))
 		expect(card).not.toContain(':description=')
-		const key = 'Red: a holiday or closing day. Terms do not count these days. One calendar for the whole organisation.'
-		expect(admin).toMatch(/workingCalendarContent\(\) \{[\s\S]*?footnote: this\.t\(\s*'dossiq',\s*'Red: a holiday or closing day\. Terms do not count these days\. One calendar for the whole organisation\.',?\s*\)/)
-		expect(nl[key]).toBe('Rood: feestdag of sluitingsdag. Termijnen tellen deze dagen niet mee. Een kalender voor de hele organisatie.')
+		const key = 'Red: a holiday or closing day. A term in working days does not count these days, a term in calendar days does; you choose which per term at the case type. One calendar for the whole organisation.'
+		expect(admin).toContain(`footnote: this.t(\n\t\t\t\t\t'dossiq',\n\t\t\t\t\t'${key}',`)
+		expect(nl[key]).toBe('Rood: feestdag of sluitingsdag. Een termijn in werkdagen telt deze dagen niet mee, een termijn in kalenderdagen wel; welke van de twee stel je per termijn in bij het zaaktype. Een kalender voor de hele organisatie.')
 	})
 })
