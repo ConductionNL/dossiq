@@ -30,11 +30,9 @@ namespace OCA\Dossiq\Controller;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\MilestoneBoardInterface;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use OCP\IUserSession;
 
 /**
  * The milestone figures over the reader's open cases.
@@ -45,13 +43,11 @@ class MilestoneBoardController extends Controller {
 	/**
 	 * Constructor.
 	 *
-	 * @param IRequest                $request     The request.
-	 * @param IUserSession            $userSession The reader.
-	 * @param MilestoneBoardInterface $board       The milestone figures.
+	 * @param IRequest                $request The request.
+	 * @param MilestoneBoardInterface $board   The milestone figures.
 	 */
 	public function __construct(
 		IRequest $request,
-		private readonly IUserSession $userSession,
 		private readonly MilestoneBoardInterface $board,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
@@ -60,16 +56,15 @@ class MilestoneBoardController extends Controller {
 	/**
 	 * The milestone figures, read as the reader: a case they may not read is not counted.
 	 *
-	 * @return JSONResponse The figures; 401 without a reader.
+	 * Not a public page: Nextcloud answers a caller without a session before
+	 * this runs.
+	 *
+	 * @return JSONResponse The figures.
 	 *
 	 * @spec openspec/specs/milestone-tracking/spec.md#requirement-dashboard-must-show-milestone-based-kpis
 	 */
 	#[NoAdminRequired]
 	public function index(): JSONResponse {
-		if ($this->userSession->getUser() === null) {
-			return new JSONResponse(['message' => 'unauthenticated'], Http::STATUS_UNAUTHORIZED);
-		}
-
 		return new JSONResponse($this->board->board());
 	}//end index()
 }//end class

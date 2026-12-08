@@ -30,8 +30,6 @@ use OCA\Dossiq\Service\Milestone\StalledCaseDetector;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
-use OCP\IUser;
-use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -57,7 +55,10 @@ class MilestoneBoardTest extends TestCase {
 			]
 		);
 
-		$this->assertSame(expected: [5, 2, 3, 40], actual: [$figures['cases'], $figures['onSchedule'], $figures['late'], $figures['onTimePercent']]);
+		$this->assertSame(
+			expected: [5, 2, 3, 40],
+			actual: [$figures['cases'], $figures['onSchedule'], $figures['late'], $figures['onTimePercent']]
+		);
 		$this->assertSame(expected: ['Ontvangen', 'Documenten compleet', 'Besluit'], actual: array_column($figures['milestones'], 'label'));
 		$this->assertSame(expected: [2, 2, 1], actual: array_column($figures['milestones'], 'count'));
 		$this->assertSame(expected: [1, 2, 0], actual: array_column($figures['milestones'], 'late'));
@@ -145,24 +146,19 @@ class MilestoneBoardTest extends TestCase {
 	}//end testWithoutTheObjectStoreTheBoardIsEmpty()
 
 	/**
-	 * The controller answers a reader and refuses a caller without a session.
+	 * The controller answers the figures.
 	 *
 	 * @return void
 	 */
-	public function testTheControllerAnswersAReaderOnly(): void {
+	public function testTheControllerAnswersTheFigures(): void {
 		$board = $this->createMock(originalClassName: MilestoneBoardInterface::class);
 		$board->method('board')->willReturn(['cases' => 3]);
 
-		$signedIn = $this->createMock(originalClassName: IUserSession::class);
-		$signedIn->method('getUser')->willReturn($this->createMock(originalClassName: IUser::class));
-		$answer = (new MilestoneBoardController(request: $this->createMock(originalClassName: IRequest::class), userSession: $signedIn, board: $board))->index();
-		$this->assertSame(expected: [Http::STATUS_OK, 3], actual: [$answer->getStatus(), $answer->getData()['cases']]);
+		$request = $this->createMock(originalClassName: IRequest::class);
+		$answer = (new MilestoneBoardController(request: $request, board: $board))->index();
 
-		$anonymous = $this->createMock(originalClassName: IUserSession::class);
-		$anonymous->method('getUser')->willReturn(null);
-		$refused = (new MilestoneBoardController(request: $this->createMock(originalClassName: IRequest::class), userSession: $anonymous, board: $board))->index();
-		$this->assertSame(expected: Http::STATUS_UNAUTHORIZED, actual: $refused->getStatus());
-	}//end testTheControllerAnswersAReaderOnly()
+		$this->assertSame(expected: [Http::STATUS_OK, 3], actual: [$answer->getStatus(), $answer->getData()['cases']]);
+	}//end testTheControllerAnswersTheFigures()
 
 	/**
 	 * What a case waits on, as the detector answers it.
@@ -174,6 +170,12 @@ class MilestoneBoardTest extends TestCase {
 	 * @return array<string, mixed> The row.
 	 */
 	private function waiting(string $identifier, string $label, int $daysOverdue): array {
-		return ['caseId' => 'c', 'milestoneIdentifier' => $identifier, 'milestoneLabel' => $label, 'deadline' => '2026-12-01', 'daysOverdue' => $daysOverdue];
+		return [
+			'caseId' => 'c',
+			'milestoneIdentifier' => $identifier,
+			'milestoneLabel' => $label,
+			'deadline' => '2026-12-01',
+			'daysOverdue' => $daysOverdue,
+		];
 	}//end waiting()
 }//end class
