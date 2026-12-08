@@ -10910,7 +10910,8 @@
 							"field": "enumValues",
 							"variant": "options",
 							"code": {
-								"field": "enumCodes"
+								"field": "enumCodes",
+								"editable": true
 							},
 							"add": {
 								"label": "Add option",
