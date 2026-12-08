@@ -230,6 +230,12 @@
 			"budgetMs": 270,
 			"expires": "2027-03-01",
 			"reason": "Measured 315 ms for a refused refusal (8 Dec 2026) and up to 500 ms for a refusal that succeeds and resolves the destination role's team (cov-newman-4 run 3, max of three dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6): the refusal reads the case, its type and the organisation role before it writes; needs its own speed pass."
+		},
+		{
+			"request": "POST /index.php/apps/dossiq/api/cases/*/scoring",
+			"budgetMs": 230,
+			"expires": "2027-03-01",
+			"reason": "Measured up to 417 ms scoring a bid (cov-newman-4 run 3, 8 Dec 2026, max of three dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6): the score reads the case, its formula, every scorable bid for the lowest price and the caller's evaluation before it writes; needs its own speed pass."
 		}
 	]
 }
