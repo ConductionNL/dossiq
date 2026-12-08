@@ -326,3 +326,223 @@ De indeling hieronder (MVP, V1, Enterprise) is geschreven vóór het doorlopen e
 | Openbaar intakeformulier (voor inwoners) | **Enterprise** | Zaken van buiten indienen |
 | Workflowontwerper (visueel) | **Enterprise** | Automatisering ingericht door beheerders |
 
+## 3. Gapanalyse
+
+Elke regel hier noemt een rij of een bestand. De volledige tabel per gebied staat op de [resultaatpagina](../research/competitor-parity-2026-09.md#the-shape-per-area).
+
+### Wat concurrenten goed doen, gemeten
+
+- **xxllnc Zaken** staat bovenaan in elk gebied waar een Nederlandse koper als eerste naar vraagt: documenten 18 van 23, partijen 11 van 13, zoeken 10 van 12, intake 9 van 13.
+- **GZAC** wint configuratie, 18 van 24, en taken, 14 van 19, op zijn BPMN-engine.
+- **OTOBO en Znuny** leveren een procesengine, een ACL-engine, eigen velden, negen werkkalenders, een generieke interface en een klantportaal, en scoren 8 van 12 op zoeken en 7 van 10 op rapportage. Geen van hun leverancierspakketten is geprijsd.
+- **Odoo** haalt 78 zonder zaaknummer, termijnengine of documentmodel, dankzij het platform onder de projectmodule: één chatter, één automatiseringsengine, één laag met recordregels, één formulierbouwer en getypeerde kenmerken per project.
+- **OpenProject** heeft de beste termijnengine van het corpus: een werkdagcalculator die in 1.675 berekeningen 0 keer een niet-werkdag teruggaf, en de enige die bestaande termijnen opnieuw berekent als de kalender verandert, met de reden in de historie.
+- **Redmine** wint nog altijd ruim op veldrechten per rol en zaakstatus, en berekent de datums van een afhankelijke taak opnieuw als een voorganger uitloopt.
+- **Deck** haalt zeven documentrijen omdat een bijlage een bestand in Files is.
+
+### Wat ze missen, gemeten
+
+| gap | bewijs |
+|---|---|
+| Besluiten | Hooguit 1 van 7 in elke niet-Nederlandse kolom, tweeëntwintig doorlopen en vier op documentatie, en 0 in vierentwintig van de zesentwintig. De ene rij die Tuleap en Huly halen, is een uitkomstenlijst per type. Het besluitobject dat er nog het dichtst bij komt, is `MeetingOutcome` van OpenProject met een soort `decision` en zonder goedkeurder, quorum, nummer, ingangsdatum of publicatie. |
+| Nederlandse wettelijke rijen | 26 rijen, zesentwintig niet-Nederlandse systemen, 676 cellen, nul `yes`. Elke catalogus is op naam doorzocht: 0 apps voor ZGW, en geen van de zeven namen op de 1.434 pagina's van Easy8. |
+| Documenten | Het zwakste gebied van het hele niet-Nederlandse corpus, met één uitzondering. Znuny en GitLab delen twee `yes`-antwoorden over 46 documentrijen; Kanboard en Vikunja net zo; Frappe Helpdesk, Request Tracker, Gitea en Taiga scoren er elk één van 23. Huly scoort 8 en Tuleap 7, allebei dankzij een eigen documentbeheer. |
+| Pasen | Niets in zesentwintig niet-Nederlandse kolommen berekent het. Frappe Helpdesk en Request Tracker waren het op een Nederlands jaar tot op de minuut eens en lieten allebei een termijn in 2027 op Tweede Paasdag vallen. dossiq berekent het, in `lib/Service/WorkingDayCalculator.php`. |
+| De editie die je kunt uitrollen | Rij 11.27, in behandeling. Veertien opencorevormen in het corpus; dossiq haalt de rij omdat er geen betaalde helft is. |
+| Lijsten met achterstallige zaken | OpenCase en GZAC kunnen helemaal geen achterstallige zaken tonen. |
+
+### Waar dossiq achterloopt, gemeten
+
+| rij | wat | wie het haalt |
+|---|---|---|
+| 13.18 | Volgers op een zaak, los van de toegewezen persoon | Acht van acht niet-Nederlandse systemen in de lezing van het register; dossiq is de enige `no` in het register. |
+| 6.15 | Intern of openbaar per tijdlijnitem | Zeven van acht; het portaal voor inwoners kan geen tijdlijn tonen totdat elk item zegt aan welke kant van de balie het staat. |
+| 8.11, 8.12, 8.17 | Een beheerde werkkalender, het doorschuiven volgens de Atw, opnieuw berekenen bij een wijziging | 30,4% van de opgeslagen termijnen valt op een niet-werkdag. |
+| 2.4 | Een zaak met één klik naar je toe trekken | Alle drie de Nederlandse concurrenten. |
+| Q10.14 | Een geweigerde schrijfactie antwoordt met een status | 47 `catch (\Throwable)`-plekken in 37 bestanden onder `lib/Service/` geven `null` of `[]` terug. |
+| 13.17 | Werk bij vervanging komt in Mijn werk terecht | `fetchSubstitutedWork()` wordt nergens aangeroepen. |
+| 13.23 | Een recht op een hoofdzaak geldt ook voor de deelzaken | Vikunja, gemeten tot drie niveaus diep; `CaseAccessGuard.php` leest `parentCase` nooit. |
+| 6.20 | Uitgaande webhooks zijn ondertekend | Vikunja; dossiq controleert inkomende handtekeningen en ondertekent niets wat uitgaat. |
+| 3.22 | Een fase heeft een capaciteit en weigert werk daarboven | Vikunja met een 412; geen enkel Nederlands systeem in het corpus. Taiga slaat een WIP-limiet op en handhaaft die alleen in een CSS-klasse. |
+| 8.22 | Elk schrijfpad naar een datumveld is het eens, en er wordt één datum getoond | Taiga, waarvan `due_date` een datum is en geen tijdstempel. Negen controllers van dossiq kunnen een zaakdatum zetten en de enige normalisator is privé voor één aanroeper. |
+| 8.23 | De termijnengine leest de kalender die de organisatie beheert | Nog niemand. dossiq is `partial`: 37 bestanden onder `lib/` rekenen met datums en vijf roepen `WorkingDayCalculator` aan, terwijl drie van de rest volgens hun naam termijnpaden zijn. |
+| secties 4, 9, 3, 11 | Documenten 7 van 23, zoeken 4 van 12, taken 6 van 19, configuratie 9 van 24 | xxllnc, GZAC, OTOBO, Odoo. |
+
+Het gap register zet deze en de rest om in **161 gaps** met elk één eigenaar, 34 bij dossiq en 69 bij openregister. 152 ervan noemen de OpenSpec-change die ze draagt, verdeeld over 85 changes in negen repositories, en de negen die dat niet doen, zeggen elk waarom: twee bewuste nee's op Microsoft-integratie, nog twee op openregister, vier platformfeiten die bij Nextcloud horen, en één voorstel dat wacht op een doorlopen `yes`. De [resultaatpagina](../research/competitor-parity-2026-09.md#the-gap-register-counted-by-owner) heeft de aantallen per eigenaar, en de paraplu de changes van dossiq, [eerst 33](https://github.com/ConductionNL/dossiq/pull/2643) en [nog vijf](https://github.com/ConductionNL/dossiq/pull/2684).
+
+Tot nu toe zijn er twaalf pull requests gemerged: dossiq [#2719](https://github.com/ConductionNL/dossiq/pull/2719), [#2721](https://github.com/ConductionNL/dossiq/pull/2721), [#2723](https://github.com/ConductionNL/dossiq/pull/2723), [#2729](https://github.com/ConductionNL/dossiq/pull/2729), [#2732](https://github.com/ConductionNL/dossiq/pull/2732), [#2744](https://github.com/ConductionNL/dossiq/pull/2744), [#2746](https://github.com/ConductionNL/dossiq/pull/2746) en [#2748](https://github.com/ConductionNL/dossiq/pull/2748); openregister [#3707](https://github.com/ConductionNL/openregister/pull/3707), [#3711](https://github.com/ConductionNL/openregister/pull/3711) en [#3714](https://github.com/ConductionNL/openregister/pull/3714); portaliq [#551](https://github.com/ConductionNL/portaliq/pull/551). Er zijn nog dertien lanes onderweg en geen daarvan is gemerged.
+
+### Voordelen van Nextcloud, gemeten en ongemeten
+
+| mogelijkheid | stand |
+|---|---|
+| Leaf-tabbladen van andere apps binnen de zaakpagina (mail, afspraken, besluiten, uren) | Gemeten in ronde 2: geen concurrent neemt een ander product op in de zaakpagina. |
+| Documentmogelijkheden via Files (versies, verlopende shares, vergrendeling, prullenbak, voorbeeldweergave, bestandsbeheer) | Gemeten via Deck: zes rijen die dossiq op dezelfde host krijgt; rij 4.23 zegt welke al volgen. |
+| Een zaak aanmaken in vier klikken | Gemeten: vijftien in xxllnc Zaken, twaalf in GZAC. |
+| De kalender als OpenRegister-schema, met berekening van Pasen | Gemeten tegen zesentwintig niet-Nederlandse kolommen. Drie van de eigen termijnpaden van dossiq roepen hem niet aan; dat is voorgestelde rij 8.23. |
+| Gefedereerde zaken over organisaties heen | Ontwerpclaim, geen matrixrij. Ongemeten. |
+| Talk-ruimte per zaak, air-gapped installatie, hergebruik van data tussen apps op OpenRegister | Ontwerpclaims. Ongemeten. |
+
+## 4. Strategische positionering
+
+### Positioneringsverklaring
+
+**dossiq is zaakbeheer dat leeft waar je team al werkt.** Ingebouwd in Nextcloud maakt het van de werkruimte die je al hebt een zaaksysteem, met bestanden, agenda, chat en activiteit al gekoppeld.
+
+### Onderscheidend vermogen
+
+1. **De wet, gemeten.** 13 wettelijke `yes`-antwoorden, 6 van 7 besluitrijen en 8 van 10 termijnrijen die geen enkele helpdesk, bord of forge scoort. Dat is de helft van de matrix waar een Nederlandse koper niet zonder kan, en de helft die de vergelijkbare score bewust weglaat.
+2. **Hefboom van het platform.** Documenten, tabbladen van andere apps en het bestandsbeheer komen van de host; Deck bewees dat de documentrijen dat doen, en dossiq krijgt ze voor dezelfde prijs.
+3. **Niets achtergehouden.** Geen betaalde editie, geen sleutel, geen poort: rij 11.27, in behandeling, wordt gehaald op een grep met nul treffers, wat twee van de drie systemen boven dossiq buiten de Nederlandse familie niet zonder voetnoot kunnen zeggen.
+
+### Doelsegmenten
+
+| segment | waarom dossiq | wat ze anders zouden gebruiken, gemeten waar dat kon |
+|---|---|---|
+| Kleine gemeenten | Eenvoudig, betaalbaar, voldoet aan Nederlandse eisen | Spreadsheets en gedeelde schijven, of xxllnc Zaken met 125 van 180 |
+| Overheidsteams | Klaar voor ZGW, soeverein, NL Design | Open Zaak met ZAC, dat zelf geen data heeft |
+| Bedrijfsvoering in het mkb | Licht, op de werkruimte die ze al hebben | Odoo met 78, OTOBO of Znuny met 78 en 73, Frappe Helpdesk met 72 |
+| Ngo's en non-profits | Gratis, self-hosted, samenwerking voorop | Kanboard of Vikunja met 37 en 35 |
+
+### Risico's, gemeten
+
+| risico | bewijs | mitigatie |
+|---|---|---|
+| Wettelijke termijnen vallen op niet-werkdagen | 30,4% van de opgeslagen termijnen, `_round4/compare/deadline-engines.md`; het doorschuiven volgens de Atw ontbreekt | De eerste van de vijf om te bouwen: de beheerde werkkalender met doorschuiven en opnieuw berekenen, `terms-on-the-engine-calendar` en openregister `working-calendar-admin` |
+| Niet-Nederlandse producten scoren hoger dan dossiq op de vergelijkbare helft | OTOBO 78, Odoo 78, Znuny 73 en Frappe Helpdesk 72 tegen 71; Easy Redmine 86 en JSM 83 als plafonds op basis van documentatie | Het gap register: 161 gaps, 103 daarvan van grootte S, 152 gedragen door een benoemde OpenSpec-change |
+| Rijen die alleen dossiq niet haalt | 13.18 volgers, 6.15 intern of openbaar | De tweede en derde van de vijf om te bouwen |
+| Weigeringen die eruitzien als afwezigheid | 47 plekken die vangen en null teruggeven | `refusals-carry-a-status`, de vierde van de vijf |
+| Schema's geregistreerd vóór de feature | 27 schema's zonder enig oppervlak in de boom | `no-schema-without-a-surface`, een structurele test |
+| Afhankelijkheid van OpenRegister | 69 van de 161 gaps, en 280 van de 636 kandidaten uit de verkenning, zijn eigendom van openregister, en elk daarvan wordt nu gedragen door een change | De [paraplu van openregister](https://github.com/ConductionNL/openregister/pull/3688) draagt ze; dossiq houdt van elk een helft |
+| Documenten zijn het grootste gebiedsgat tegenover de Nederlandse concurrenten, en nu ook tegenover één niet-Nederlandse kolom | 7 van 23 tegen 18 voor xxllnc, 13 voor OpenCase en 8 voor Huly | `documents-on-the-case` en de Files-rijen die Deck al haalt op dezelfde host |
+
+## 5. Aanbevolen featureset
+
+De lijsten MVP, V1 en Enterprise hieronder zijn de eigen kaart van het product van zijn reikwijdte, geschreven vóór het doorlopen en voor de continuïteit bewaard. Lees voor wat je hierna bouwt de [vijf om eerst te bouwen](../research/competitor-parity-2026-09.md#the-five-to-build-first).
+
+### MVP (27 features)
+
+Vervang spreadsheets en informeel zaken volgen voor kleine teams. Zaaktypen sturen het gedrag vanaf dag één.
+
+**Zaakbeheer**
+1. Zaak-CRUD met levenscyclus
+2. Zakenlijst met zoeken, sorteren, filters
+3. Detailweergave van de zaak met tijdlijn
+4. Visualisatie van de statustijdlijn op het zaakdetail
+5. Aftelling tot de termijn van de zaak (resterende dagen / te laat)
+6. Snelle statuswijziging vanuit de zakenlijst
+7. Zaakresultaat vastleggen
+
+**Zaaktypesysteem**
+8. Zaaktype-CRUD (beheer)
+9. Zaaktype bepaalt toegestane statussen (in volgorde)
+10. Zaaktype bepaalt behandeltermijn (automatisch berekend)
+11. Levenscyclus concept/gepubliceerd van het zaaktype
+12. Geldigheidsperioden van het zaaktype
+
+**Taakbeheer**
+13. Taak-CRUD gekoppeld aan zaken
+14. Takenlijst met statusfilters
+15. Taken toewijzen aan gebruikers
+16. Uiterste datums en prioriteiten van taken
+
+**Rollen en status**
+17. Behandelaar aan zaak toewijzen (rollen initiatiefnemer en behandelaar)
+18. Status volgen met historie
+
+**Mijn werk en dashboard**
+19. Weergave Mijn werk (persoonlijke werkvoorraad: mijn zaken, mijn taken)
+20. Achterstallige items markeren
+21. Dashboard met aantallen en statusverdeling
+
+**Beheerinstellingen**
+22. Beheerinstellingenpagina in Nextcloud
+23. Beheerscherm voor zaaktypen
+24. Beheer van statustypen per zaaktype
+25. Standaardzaaktype kiezen
+
+**Platform**
+26. RBAC via OpenRegister
+27. Volledige audittrail, WCAG AA, Engelse/Nederlandse lokalisatie
+
+### V1 (34 extra features)
+
+Concurreren met Open Zaak plus een frontend voor overheidsteams.
+
+**Uitbreidingen van het zaaktype**
+28. Zaaktype bepaalt toegestane rollen
+29. Zaaktype bepaalt resultaattypen (met archiefregels)
+30. Definities van eigen kenmerken per zaaktype
+31. Verplichte documenten per status in het zaaktype
+32. Definities van besluittypen in het zaaktype
+33. Standaardwaarden voor vertrouwelijkheid per zaaktype
+34. Regels voor opschorten en verlengen per zaaktype
+
+**Zaakbeheer**
+35. Deelzaken (hoofd- en deelzaak)
+36. Checklist voor volledigheid van documenten (verplicht tegenover aanwezig)
+37. Indicator voor volledigheid van kenmerken (% ingevulde verplichte velden)
+38. Indicator voor dagen in de huidige status
+39. Zaaksjablonen
+40. Vertrouwelijkheidsniveaus op zaken
+
+**Taakbeheer**
+41. Takenchecklist en afhankelijkheden
+42. Kanbanbord voor taken
+43. Taaksjablonen per zaaktype
+
+**Besluiten**
+44. Besluit-CRUD met ingangs- en vervaldatum
+
+**Beheerinstellingen**
+45. Beheer van resultaattypen per zaaktype
+46. Beheer van roltypen per zaaktype
+47. Beheer van kenmerk-, document- en besluittypen
+
+**Rapportage**
+48. Grafiek per zaaktype (dashboard)
+49. Gemiddelde doorlooptijd per zaaktype
+
+**Samenwerking**
+50. Talk-integratie (chat per zaak)
+51. Agenda-integratie (termijnen in de agenda)
+52. Publiceren in de activiteitenstroom
+53. Meldingen bij statuswijziging
+54. Bijlagen en gedeelde mappen
+
+**Integratie**
+55. Pipelinq-brug (van verzoek naar zaak)
+56. Mapping op de ZGW API (Zaken, Besluiten, Catalogi)
+57. Mijn werk over apps heen (inclusief leads/verzoeken uit Pipelinq)
+
+**Compliance en UX**
+58. AVG-export + verwijdering
+59. Theming met NL Design System
+60. Opgeslagen weergaven/filters
+61. Configureerbare lijstkolommen
+
+### Enterprise (21 extra features)
+
+Grote gemeenten, meerdere organisaties en installaties met zware compliance-eisen.
+
+62. Gefedereerd zaken delen
+63. Beperkingen op deelzaaktypen per zaaktype
+64. Versieketens van zaaktypen
+65. Zaaktypen importeren en exporteren
+66. CMMN-runtime (sentries, criteria)
+67. Automatisering met Nextcloud Flows
+68. Automatisch taken aanmaken bij statuswijziging
+69. SLA-nalevingsmeter (% zaken binnen termijn)
+70. Prestaties per zaaktype vergelijken
+71. Heatmap van werkdruk per behandelaar
+72. Analyse van werkdruk (items per gebruiker)
+73. DMN-beslistabellen
+74. Archiefbeheer (archiefwet)
+75. Bewaarbeleid
+76. Toegangsbeheer per veld
+77. Ondersteuning voor webhooks
+78. Openbaar intakeformulier
+79. Documentsjablonen
+80. Bulkbewerkingen op zaken
+81. Workflowontwerper (visueel)
+82. Eigen rapportbouwer
