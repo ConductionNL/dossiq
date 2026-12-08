@@ -20,7 +20,7 @@
  * `synchronization_contract` whose `targetId` is the person. Teardown removes
  * the contract first: integriq refuses the delete of a source-owned record.
  *
- * @spec openspec/changes/party-ownership-from-integriq/specs/party-pages/spec.md
+ * @spec openspec/specs/party-pages/spec.md#requirement-a-party-says-which-source-owns-it-and-a-source-owned-party-offers-no-plain-delete
  */
 
 import type { APIRequestContext, Page } from '@playwright/test'

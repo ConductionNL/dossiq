@@ -29,7 +29,7 @@ use RuntimeException;
  *
  * @covers \OCA\Dossiq\Service\Registry\PartyOwnership
  * @uses \OCA\Dossiq\Support\FleetAppId
- * @spec openspec/changes/party-ownership-from-integriq/specs/party-pages/spec.md
+ * @spec openspec/specs/party-pages/spec.md#requirement-a-party-says-which-source-owns-it-and-a-source-owned-party-offers-no-plain-delete
  */
 class PartyOwnershipTest extends TestCase {
 

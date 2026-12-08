@@ -13,7 +13,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link https://conduction.nl
  *
- * @spec openspec/changes/party-ownership-from-integriq/specs/party-pages/spec.md
+ * @spec openspec/specs/party-pages/spec.md#requirement-a-party-says-which-source-owns-it-and-a-source-owned-party-offers-no-plain-delete
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ use Psr\Container\ContainerInterface;
  * Asks integriq's ownership read for one object. The answer always carries
  * `mode` and `sourceOwned`, so a page can gate on it with or without integriq.
  *
- * @spec openspec/changes/party-ownership-from-integriq/specs/party-pages/spec.md
+ * @spec openspec/specs/party-pages/spec.md#requirement-a-party-says-which-source-owns-it-and-a-source-owned-party-offers-no-plain-delete
  */
 final class PartyOwnership {
 	/**
@@ -64,7 +64,7 @@ final class PartyOwnership {
 	 *
 	 * @return array<string, mixed> Integriq's answer with `sourceOwned`, or a local answer with a `reason`.
 	 *
-	 * @spec openspec/changes/party-ownership-from-integriq/specs/party-pages/spec.md
+	 * @spec openspec/specs/party-pages/spec.md#requirement-a-party-says-which-source-owns-it-and-a-source-owned-party-offers-no-plain-delete
 	 */
 	public function forObject(string $id): array {
 		if (Fleet::isInstalled(appManager: $this->appManager, canonical: 'integriq') === false) {
@@ -98,7 +98,7 @@ final class PartyOwnership {
 	 *
 	 * @return array<string, mixed> The local answer.
 	 *
-	 * @spec openspec/changes/party-ownership-from-integriq/specs/party-pages/spec.md
+	 * @spec openspec/specs/party-pages/spec.md#requirement-a-party-says-which-source-owns-it-and-a-source-owned-party-offers-no-plain-delete
 	 */
 	private static function local(string $reason): array {
 		return [
