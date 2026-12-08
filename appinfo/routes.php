@@ -1383,6 +1383,7 @@ $extra = [
     ['name' => 'starterContent#copyDomain',   'url' => '/api/starter/domains/{domainId}/copy',          'verb' => 'POST'],
     ['name' => 'starterContent#stepUsedBy',   'url' => '/api/starter/steps/{stepId}/used-by',           'verb' => 'GET'],
     ['name' => 'starterContent#deleteStep',   'url' => '/api/starter/steps/{stepId}',                   'verb' => 'DELETE'],
+    ['name' => 'starterContent#saveStep',     'url' => '/api/starter/case-types/{caseTypeId}/steps',    'verb' => 'POST'],
 
         // Starting from something somebody prepared earlier.
     ['name' => 'templateStart#caseTemplates',      'url' => '/api/case-templates',                      'verb' => 'GET'],

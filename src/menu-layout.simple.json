@@ -12135,6 +12135,26 @@
 									"label": "Edit in the flow",
 									"icon": "Pencil",
 									"target": "/settings/case-types/@objectId/flow"
+								},
+								{
+									"id": "case-type-task-save-as-reusable",
+									"type": "api-call",
+									"label": "Save as reusable",
+									"icon": "ShapeOutline",
+									"method": "POST",
+									"url": "/apps/dossiq/api/starter/case-types/@objectId/steps",
+									"payload": {
+										"name": "@item.title",
+										"description": "@item.description",
+										"leadTimeDays": "@item.leadTimeDays",
+										"assigneeRole": "@item.roleName"
+									},
+									"adminOnly": true,
+									"confirm": true,
+									"confirmTitle": "Save as reusable",
+									"confirmMessage": "The step is saved once and this case type refers to it. Other case types can use it too; a change to it reaches all of them.",
+									"successMessage": "The step is saved as reusable.",
+									"errorMessage": "The step was not saved as reusable."
 								}
 							],
 							"itemActionsMenu": true,
@@ -12431,6 +12451,7 @@
 								"variant": "default"
 							},
 							"limit": 50,
+							"footnote": "Save as reusable sits in every task's menu under Phases and tasks. Edit or delete a reusable step under Settings, Reusable steps; a step still in use is not deleted.",
 							"emptyText": "This case type uses no reusable steps"
 						}
 					},

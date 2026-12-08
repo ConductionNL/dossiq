@@ -185,4 +185,38 @@ final class ReusableProcessStepEdgesTest extends TestCase {
 		self::assertTrue(condition: $this->steps->attach(caseTypeId: 'ct-1', stepId: 'step-1'));
 		self::assertSame(expected: ['step-1'], actual: $this->harness->register->row(schema: 'caseType', uuid: 'ct-1')['reusableSteps']);
 	}//end testAttachReplacesAnOddListAndIsIdempotent()
+
+	/**
+	 * A step saved as reusable is written once and the case type it came from references it.
+	 *
+	 * @return void
+	 */
+	public function testAStepSavedAsReusableIsReferencedByItsCaseType(): void {
+		$this->harness->seed(schema: 'caseType', uuid: 'ct-1', row: ['id' => 'ct-1', 'title' => 'Bezwaar']);
+
+		$result = $this->steps->saveAsReusable(
+			caseTypeId: 'ct-1',
+			step: ['name' => ' Welstandsadvies vragen ', 'description' => '', 'leadTimeDays' => '10', 'assigneeRole' => 'Adviseur'],
+		);
+
+		self::assertTrue(condition: $result['ok']);
+		self::assertNotSame(expected: '', actual: $result['id']);
+		self::assertSame(expected: [$result['id']], actual: $this->harness->register->row(schema: 'caseType', uuid: 'ct-1')['reusableSteps']);
+	}//end testAStepSavedAsReusableIsReferencedByItsCaseType()
+
+	/**
+	 * A step without a name, or for a case type that is not there, is not saved.
+	 *
+	 * @return void
+	 */
+	public function testANamelessStepOrUnknownCaseTypeIsRefused(): void {
+		self::assertSame(
+			expected: ['ok' => false, 'reason' => 'invalid', 'id' => ''],
+			actual: $this->steps->saveAsReusable(caseTypeId: 'ct-1', step: ['name' => '  '])
+		);
+		self::assertSame(
+			expected: ['ok' => false, 'reason' => 'not_found', 'id' => ''],
+			actual: $this->steps->saveAsReusable(caseTypeId: 'ct-missing', step: ['name' => 'Advies'])
+		);
+	}//end testANamelessStepOrUnknownCaseTypeIsRefused()
 }//end class
