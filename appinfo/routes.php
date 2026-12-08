@@ -207,6 +207,9 @@ $extra = [
         // case type; the other two are keyed on a CASE, because moving one
         // running case along the chain is a handler's act on their own work and
         // not an administrator's act on the catalogue.
+        // #6041: a contract asks decidiq for its renewal or termination; the
+        // contract waits under 'Decision needed' until decidiq's outcome comes back.
+    ['name' => 'contractDecision#request',  'url' => '/api/contracts/{id}/decision-request', 'verb' => 'POST'],
     ['name' => 'caseVersion#chain',         'url' => '/api/case-types/{id}/chain',        'verb' => 'GET'],
         // Deprecate is a SERVER act, not a field write from the page: an
         // object-op merges its `values` verbatim, so the design's `@today`
