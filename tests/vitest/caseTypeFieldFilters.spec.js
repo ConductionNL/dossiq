@@ -111,7 +111,8 @@ describe('the bar is placed where it can be reached', () => {
 
 	it('is declared on the Cases page, scoped to the case type the route names', () => {
 		expect(cases.config.relatedFieldFilters).toEqual({
-			definitions: { register: 'dossiq', schema: 'propertyDefinition', filter: { caseType: '$route.query.caseType' } },
+			// dossiq#5321: a filter is labelled with the definition's words ("Soort ondersteuning"), not its internal name.
+			definitions: { register: 'dossiq', schema: 'propertyDefinition', filter: { caseType: '$route.query.caseType' }, labelKey: 'definition' },
 			related: { element: 'properties', definitionKey: 'propertyDefinition', valueKey: 'value' },
 		})
 	})

@@ -127,7 +127,7 @@
 				"type": "open-form",
 				"formEyebrow": "All cases",
 				"formTitle": "New case",
-				"formSubtitle": "Fields marked * are required. The case starts in the first status of its case type. The system fills in the receipt date and the start date itself, from the moment the request came in.",
+				"formSubtitle": "Fields are required unless marked (optional). The case starts in the first status of its case type. The system fills in the receipt date and the start date itself, from the moment the request came in.",
 				"formConfirmLabel": "Create case",
 				"size": "large",
 				"columns": 2,
@@ -3192,9 +3192,10 @@
 									"label": "History",
 									"widgetIds": [
 										"case-timeline-panel",
-										"case-note-card"
+										"case-note-card",
+										"case-failed-actions"
 									],
-									"_note": "DqCaseHistory: the history card, then \"Notitie toevoegen\" as a card of its own under it. The list keeps its Add note button, which brings the note card into view; a note saved there reloads the list.",
+									"_note": "DqCaseHistory: the history card, then \"Notitie toevoegen\" as a card of its own under it, then the failed automatic actions (DqZaakHistorie, dossiq#5378). The list keeps its Add note button, which brings the note card into view; a note saved there reloads the list.",
 									"countFrom": {
 										"endpoint": "/apps/openregister/api/objects/dossiq/case/@objectId/timeline",
 										"field": "total"
@@ -3940,6 +3941,13 @@
 								}
 							]
 						}
+					},
+					{
+						"id": "case-failed-actions",
+						"type": "case-failed-actions",
+						"title": "Failed automatic actions",
+						"subtitle": "What the app tried to do on its own and could not",
+						"_note": "DqZaakHistorie Mislukte automatische acties op de tijdlijn: the case's failed flow runs with their reason and Try again, and an unmet Awb 4:3a acknowledgement duty (registry widget case-failed-actions, dossiq#5378)."
 					},
 					{
 						"id": "case-note-card",
@@ -9016,6 +9024,30 @@
 						"sizeToContent": true
 					},
 					{
+						"id": "23",
+						"widgetId": "milestone-figures",
+						"gridX": 6,
+						"gridY": 28,
+						"gridWidth": 6,
+						"gridHeight": 2,
+						"showTitle": true,
+						"headerLink": {
+							"label": "Milestone analysis",
+							"route": "ProcessMiningDashboard",
+							"placement": "title"
+						}
+					},
+					{
+						"id": "24",
+						"widgetId": "milestone-progress",
+						"gridX": 6,
+						"gridY": 30,
+						"gridWidth": 6,
+						"gridHeight": 4,
+						"showTitle": false,
+						"sizeToContent": true
+					},
+					{
 						"id": "16",
 						"widgetId": "layout-note",
 						"gridX": 0,
@@ -9958,7 +9990,7 @@
 						"icon": "Plus",
 						"formEyebrow": "All cases",
 						"formTitle": "New case",
-						"formSubtitle": "Fields marked * are required. The case starts in the first status of its case type. The system fills in the receipt date and the start date itself, from the moment the request came in.",
+						"formSubtitle": "Fields are required unless marked (optional). The case starts in the first status of its case type. The system fills in the receipt date and the start date itself, from the moment the request came in.",
 						"formConfirmLabel": "Create case",
 						"size": "large",
 						"columns": 2,
@@ -11104,6 +11136,11 @@
 						"title": "Case type parts",
 						"icon": "ViewDashboard",
 						"content": {
+							"_actionsNote": "dossiq#6339: the strip's Actions menu holds the overflow tabs and the open panel's own items, without Refresh and the help links, the same choice as the page's More menu (actionsMenu.showHelpLinks false). showReportBug needs nextcloud-vue with CnTabsWidget showReportBug; before that it is ignored and Report a bug stays.",
+							"showRefresh": false,
+							"showRequestFeature": false,
+							"showDocumentation": false,
+							"showReportBug": false,
 							"ariaLabel": "Case type parts",
 							"tabs": [
 								{

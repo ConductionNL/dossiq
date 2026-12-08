@@ -643,7 +643,7 @@
 						"label": "New case",
 						"formTitle": "New case",
 						"formEyebrow": "All cases",
-						"formSubtitle": "Fields marked * are required. The case starts in the first status of its case type. The system fills in the receipt date and the start date itself, from the moment the request came in.",
+						"formSubtitle": "Fields are required unless marked (optional). The case starts in the first status of its case type. The system fills in the receipt date and the start date itself, from the moment the request came in.",
 						"formConfirmLabel": "Create case",
 						"size": "large",
 						"columns": 2,
@@ -1147,6 +1147,78 @@
 								}
 							}
 						}
+					},
+					{
+						"id": "milestone-figures",
+						"type": "stat-grid",
+						"title": "Milestone progress",
+						"icon": "FlagCheckered",
+						"_note": "Board DqDashboard \"Mijlpaalvoortgang\" (dossiq#5291, milestone-tracking \"Milestone completion rate KPI card\"). The open cases the reader may read, each at the milestone it waits on (the stalled-case detector's answer, so the widget and the daily bottleneck job agree): on schedule, with a late milestone, and the on-time share. The bars per milestone are the milestone-progress widget under it.",
+						"content": {
+							"columns": 3,
+							"endpointSource": {
+								"url": "/apps/dossiq/api/milestones/board"
+							},
+							"cells": [
+								{
+									"label": "On schedule",
+									"valueField": "onSchedule"
+								},
+								{
+									"label": "Late milestone",
+									"valueField": "late",
+									"variantWhen": [
+										{
+											"op": "gt",
+											"value": 0,
+											"variant": "error"
+										}
+									]
+								},
+								{
+									"label": "On time",
+									"valueField": "onTimePercent",
+									"format": {
+										"decimals": 0,
+										"suffix": "%"
+									}
+								}
+							]
+						}
+					},
+					{
+						"id": "milestone-progress",
+						"type": "record-list",
+						"title": "Cases per milestone",
+						"_note": "Board DqDashboard \"Mijlpaalvoortgang\" bars (milestone-tracking \"Milestone funnel visualization\"): one bar per milestone with the open cases waiting at it, in the case type's order; the milestone with the most late cases is marked as the pile-up. Empty on an instance without milestone definitions.",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/dossiq/api/milestones/board",
+								"responsePath": "milestones"
+							},
+							"presentation": "rows",
+							"chevron": false,
+							"title": "{label}",
+							"trailing": "{count}",
+							"bar": {
+								"valueField": "count",
+								"placement": "middle"
+							},
+							"pill": {
+								"cases": [
+									{
+										"when": {
+											"field": "pileUp",
+											"op": "eq",
+											"value": true
+										},
+										"label": "Pile-up",
+										"variant": "error"
+									}
+								]
+							},
+							"emptyText": "No open case waits at a milestone"
+						}
 					}
 				],
 				"layout": [
@@ -1254,6 +1326,30 @@
 						"gridHeight": 6,
 						"showTitle": true,
 						"sizeToContent": true
+					},
+					{
+						"id": "23",
+						"widgetId": "milestone-figures",
+						"gridX": 6,
+						"gridY": 10,
+						"gridWidth": 6,
+						"gridHeight": 2,
+						"showTitle": true,
+						"headerLink": {
+							"label": "Milestone analysis",
+							"route": "ProcessMiningDashboard",
+							"placement": "title"
+						}
+					},
+					{
+						"id": "24",
+						"widgetId": "milestone-progress",
+						"gridX": 6,
+						"gridY": 12,
+						"gridWidth": 6,
+						"gridHeight": 4,
+						"showTitle": false,
+						"sizeToContent": true
 					}
 				],
 				"documentationUrl": "https://dossiq.conduction.nl"
@@ -1281,7 +1377,7 @@
 						"label": "New case",
 						"formTitle": "New case",
 						"formEyebrow": "All cases",
-						"formSubtitle": "Fields marked * are required. The case starts in the first status of its case type. The system fills in the receipt date and the start date itself, from the moment the request came in.",
+						"formSubtitle": "Fields are required unless marked (optional). The case starts in the first status of its case type. The system fills in the receipt date and the start date itself, from the moment the request came in.",
 						"formConfirmLabel": "Create case",
 						"size": "large",
 						"columns": 2,
@@ -2106,7 +2202,7 @@
 				"_rowIndicatorsNote": "lifecycle-acts-on-the-case, REQ-LIFE-13 and REQ-LIFE-15. Incomplete, on hold (held until a later date) and draft ride the title cell as icons, each with its word as hidden text and tooltip (WCAG 2.2 SC 1.4.1), instead of a column that is empty on nine rows in ten. A row in none of the three states says nothing at all. An unreadable `heldUntil` reads as not held.",
 				"_allowExportNote": "case-list-export-via-or-export-leaf. The library's own Export menu (CSV and Excel) on the actions bar; it shows because the case schema is flagged `exportable` in lib/Settings/dossiq_register.json. A click sends the browser to OpenRegister's export leaf with the query the list itself sends (search, sort, facets, the active lens and the case-type folder, without paging), so the file holds the rows the table is filtered to and OpenRegister enforces access as the reader. dossiq serialises nothing (ADR-022).",
 				"relatedFieldFilters": {
-					"definitions": { "register": "dossiq", "schema": "propertyDefinition", "filter": { "caseType": "$route.query.caseType" } },
+					"definitions": { "register": "dossiq", "schema": "propertyDefinition", "filter": { "caseType": "$route.query.caseType" }, "labelKey": "definition" },
 					"related": { "element": "properties", "definitionKey": "propertyDefinition", "valueKey": "value" }
 				},
 				"_fieldFiltersNote": "case-type-fields-filter-the-case-list, row 9.2. The values a handler narrows by are the case's own answers in `properties[]` (`{ propertyDefinition, name, value }`, written by the case form), so the query is openregister's `_element[properties][…]` (array-element-filters): one element that is both the definition and passes the value test (DQ-REINT 23 Oct: the earlier `_related[caseProperty]` read rows nothing writes, 0 on :8080 against 14 cases with answers). The bar renders ONLY when the folder sidebar has narrowed to one case type, because the fields belong to one type: offering every type's fields at once offers a list nobody can read and a query that matches nothing, since two definitions from two case types can never both be satisfied by one case. The library's CnRelatedFieldFilters draws it beside the search (`relatedFieldFilters`, `related.element`), names a refused block's field under the bar, and feeds the list's fetch through `sidebarState.onFilterChange`, since the index page drops `_`-prefixed route keys.",
@@ -3334,6 +3430,11 @@
 							}
 						},
 						"_note": "The Status column reads the status's own colour. `statusTypeName` resolves the $ref to the status name, and the library `badge` with `resolve` reads the referenced status type's `colour` (an NL Design System hue) and draws the pill in that hue's tone, so five different statuses never read as one grey column. The name is always the text; the colour only repeats it."
+					},
+					{
+						"key": "milestoneProgress",
+						"label": "Milestones",
+						"_note": "Board DqZaken, Mijlpalen op de rij (dossiq#5322): reached/total and the last milestone reached, only \"n/n \u2713\" once all are reached, blank for a case type without milestones. The case carries the line itself (CaseMilestoneProgressListener writes it on every milestone record save or delete), so a page of cases needs no request per row."
 					},
 					{
 						"key": "priorityOrder",
@@ -13637,10 +13738,7 @@
 						"meta": "Grouping: retention period",
 						"icon": "ArchiveOutline",
 						"category": "process",
-						"_note": "A retention report is a later spec. Until it exists the card says so and opens nothing: the Cases list it used to open is a menu entry of its own (ADR-112 D2), and requiresApp names an app nothing answers to, so the panel draws missingText in place of a link.",
-						"href": "#",
-						"requiresApp": "dossiq-retention-report",
-						"missingText": "This report is not available yet."
+						"route": "RetentionReport"
 					},
 					{
 						"id": "KccVolume",
@@ -16796,7 +16894,9 @@
 						"formatter": "connectionSettingsLabel",
 						"widget": "link",
 						"widgetProps": {
-							"href": "{settingsUrl}"
+							"href": "{settingsUrl}",
+							"base": "nextcloud",
+							"_baseNote": "dossiq#5868: settingsUrl is a path inside Nextcloud (/settings/admin/dossiq?tab=advanced#section-kcc), which 404s on an instance without pretty URLs or under a subfolder. base nextcloud has the library put the web root and /index.php in front where needed (nextcloud-vue#3350); a library without it uses the path as written, as before."
 						}
 					}
 				],

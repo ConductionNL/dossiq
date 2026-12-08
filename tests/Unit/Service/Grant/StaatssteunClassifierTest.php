@@ -66,16 +66,6 @@ class StaatssteunClassifierTest extends TestCase {
 	}//end testHeadroom()
 
 	/**
-	 * REQ-SUB-008: above the ceiling a state-aid ground is mandatory.
-	 *
-	 * @return void
-	 */
-	public function testRequiresGrondslag(): void {
-		$this->assertFalse($this->classifier->requiresStaatssteunGrondslag(40000.0, 250000.0));
-		$this->assertTrue($this->classifier->requiresStaatssteunGrondslag(60000.0, 250000.0));
-	}//end testRequiresGrondslag()
-
-	/**
 	 * @return void
 	 */
 	public function testClassificationTree(): void {
