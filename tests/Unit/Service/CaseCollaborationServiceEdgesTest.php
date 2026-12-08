@@ -315,10 +315,15 @@ class CaseCollaborationServiceEdgesTest extends TestCase {
 		self::assertSame('Hallo', $objects->saved[0]['entries'][0]['message']);
 		self::assertSame('local', $objects->saved[0]['entries'][0]['actorType']);
 		self::assertSame($objects->saved[0]['entries'][0]['createdAt'], $objects->saved[0]['lastActivityAt']);
-		self::assertSame(
-			[['action' => 'federated_case_activity_posted', 'actor' => 'lars', 'role' => 'local', 'resource' => 'case-1', 'tenantId' => '']],
-			$this->audited
-		);
+		$posted = [
+			'action' => 'federated_case_activity_posted',
+			'anchor' => 'case',
+			'actor' => 'lars',
+			'role' => 'local',
+			'resource' => 'case-1',
+			'tenantId' => '',
+		];
+		self::assertSame(expected: [$posted], actual: $this->audited);
 	}//end testAFailingActivitySearchStartsANewActivity()
 
 	/**

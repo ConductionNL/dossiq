@@ -304,6 +304,7 @@ class FederatedCaseShareService {
 		$this->auditTrailService->emit(
 			[
 				'action' => 'federated_case_share_created',
+				'anchor' => TenantAuditTrailService::ANCHOR_CASE,
 				'actor' => $request->createdBy,
 				'resource' => $caseId,
 				'tenantId' => $remoteCloudId,
@@ -496,6 +497,7 @@ class FederatedCaseShareService {
 		$this->auditTrailService->emit(
 			[
 				'action' => 'federated_case_share_revoked',
+				'anchor' => TenantAuditTrailService::ANCHOR_CASE,
 				'actor' => $userId,
 				'resource' => (string)($shareData['caseId'] ?? ''),
 				'tenantId' => (string)($shareData['remoteCloudId'] ?? ''),

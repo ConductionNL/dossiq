@@ -1144,10 +1144,10 @@
     },
     {
       "file": "lib/Service/TenantAuditTrailService.php",
-      "method": "resolveTenantEntity",
+      "method": "resolveAnchorEntity",
       "occurrence": 1,
       "class": "read-miss",
-      "reason": "`resolveTenantEntity()` answers `return null` when the read fails; the catch logs at error (\"Dossiq AUDIT: could not resolve tenant ObjectEntity\"), so a failed read and an absent record are the same answer."
+      "reason": "`resolveAnchorEntity()` answers `return null` when the read of the anchor (a tenant, or for a federation row the case) fails; the catch logs at error (\"Dossiq AUDIT: could not resolve <schema> ObjectEntity\"), so a failed read and an absent record are the same answer."
     },
     {
       "file": "lib/Service/TenantBillingService.php",

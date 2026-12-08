@@ -48,7 +48,12 @@ interface TenantAuditTrailServiceInterface {
 	 *
 	 * Payload keys: action (string), actor (string), role (?string),
 	 * resource (?string), tenantId (string), ip (?string), ua (?string),
-	 * bio (?array<string, mixed>).
+	 * bio (?array<string, mixed>), anchor (?string). With anchor `case` the
+	 * row is anchored to the case named in `resource` instead of the tenant,
+	 * and `tenantId` is kept as a field of the row: a cross-organisation
+	 * federation action names the other organisation there, which is no
+	 * tenant of this instance. Such a row also carries that organisation as
+	 * `counterparty` (the payload's `counterparty`, else its `tenantId`).
 	 *
 	 * @param array<string, mixed> $payload Audit payload.
 	 *
