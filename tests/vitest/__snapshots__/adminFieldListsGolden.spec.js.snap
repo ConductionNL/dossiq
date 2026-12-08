@@ -441,7 +441,30 @@ exports[`The admin field lists > builds textsAndAccessFields exactly as pinned 1
     "default": "Europe/Amsterdam",
     "key": "timezone",
     "label": "[dossiq] Time zone",
-    "placeholder": "Europe/Amsterdam",
+    "options": [
+      {
+        "label": "Europe/Amsterdam",
+        "value": "Europe/Amsterdam",
+      },
+      {
+        "label": "Europe/Brussels",
+        "value": "Europe/Brussels",
+      },
+      {
+        "label": "Europe/Berlin",
+        "value": "Europe/Berlin",
+      },
+      {
+        "label": "Europe/Paris",
+        "value": "Europe/Paris",
+      },
+      {
+        "label": "UTC",
+        "value": "UTC",
+      },
+    ],
+    "required": true,
+    "type": "select",
   },
   {
     "default": "DD-MM-YYYY",
@@ -595,21 +618,6 @@ exports[`The admin field lists > builds workDigestFields exactly as pinned 1`] =
       "equals": true,
       "key": "enabled",
     },
-  },
-  {
-    "key": "source",
-    "textMap": {
-      "*": "[dossiq] This instance keeps the setting here rather than with your other notifications.",
-      "group-default": "[dossiq] Your team set this. You can decide for yourself.",
-      "schema-default": "[dossiq] Nobody has changed this, so it is on the setting it ships with.",
-      "user-override": "[dossiq] You set this.",
-    },
-    "type": "status",
-  },
-  {
-    "key": "nothing-waiting",
-    "text": "[dossiq] A day with nothing waiting sends nothing.",
-    "type": "status",
   },
 ]
 `;

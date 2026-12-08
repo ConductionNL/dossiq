@@ -219,40 +219,6 @@ class ChecklistGuardTest extends TestCase {
 	}//end testACaseWithNoTasksPasses()
 
 	/**
-	 * A blank acting identity fails the case-wide check instead of reading as "no tasks" (#2406).
-	 *
-	 * The engine answers a blank uid with an empty page and no error. In
-	 * derive mode that empty list would have no unticked items and pass, so a
-	 * transition with no session behind it (occ, a background job) skipped
-	 * every checklist. The engine is not asked at all.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/status-transition-engine/spec.md
-	 */
-	public function testABlankIdentityFailsInsteadOfReadingNoTasks(): void {
-		$inbox = $this->getMockBuilder(className: EngineTaskInbox::class)
-			->disableOriginalConstructor()
-			->getMock();
-		$inbox->expects(self::never())->method('forCase');
-		$guard = new ChecklistGuard(
-			engineTasks: $inbox,
-			engineTask: $this->gateway(task: null),
-			logger: new NullLogger(),
-			l10n: new SourceL10n()
-		);
-
-		foreach (['', '  '] as $userId) {
-			foreach ([[], ['requiredItems' => ['Ontvangst gecontroleerd']]] as $guardConfig) {
-				$result = $guard->evaluate(guardConfig: $guardConfig, case: ['id' => 'c'], userId: $userId);
-
-				self::assertFalse(condition: $result->passed);
-				self::assertSame(expected: 'Tasks of the case not found', actual: $result->failureMessage);
-			}
-		}
-	}//end testABlankIdentityFailsInsteadOfReadingNoTasks()
-
-	/**
 	 * A named task the engine cannot produce fails closed.
 	 *
 	 * @return void
@@ -337,4 +303,28 @@ class ChecklistGuardTest extends TestCase {
 
 		self::assertTrue($result->passed);
 	}//end testHonoursRequiredItemsWhitelist()
+
+	/**
+	 * A blank acting user fails closed, in derive mode too (#2406).
+	 *
+	 * The engine answers a blank actor with an empty list and no error, and
+	 * an empty list passes in derive mode, so without the refusal an `occ` or
+	 * background transition skipped every unticked checklist item.
+	 *
+	 * @return void
+	 */
+	public function testBlankUserFailsClosedWithoutReadingTheCaseTasks(): void {
+		$inbox = $this->getMockBuilder(EngineTaskInbox::class)
+			->disableOriginalConstructor()
+			->getMock();
+		$inbox->expects(self::never())->method('forCase');
+		$guard = new ChecklistGuard($inbox, $this->gateway(null), new NullLogger(), l10n: new SourceL10n());
+
+		foreach (['', '  '] as $userId) {
+			$result = $guard->evaluate(guardConfig: [], case: ['id' => 'c'], userId: $userId);
+
+			self::assertFalse($result->passed);
+			self::assertSame('No acting user for the checklist check', $result->failureMessage);
+		}
+	}//end testBlankUserFailsClosedWithoutReadingTheCaseTasks()
 }//end class

@@ -1991,6 +1991,8 @@
 				"addLabel": "New case",
 				"_addLabelNote": "Decision of 30 Nov 2026 (coordinator, option a): the add button says 'New case', the words the dashboard and queue header action and REQ-FCF-001 use for the same act, instead of the library's generic 'Add Case'. One act, one label.",
 				"searchPlaceholder": "Search by case, number or requester",
+				"searchRefusal": {},
+				"_searchRefusalNote": "#5320, board DqZaken: a search term OpenRegister cannot read (an unclosed bracket or quote) keeps the rows and says so in an alert under the search field, instead of replacing the whole list. The empty object takes nextcloud-vue's own words ('Search term not understood at position {position}:' / 'The list is not filtered; adjust the term.'), translated in its catalogue.",
 				"searchPlaceholderByView": { "board": "Search by case or requester", "map": "Filter by case or applicant" },
 				"savedViewDeleteStays": "The cases themselves stay.",
 				"_savedViewDeleteStaysNote": "saved-filters-manage-and-defaults REQ-SVM-02, board DqDeleteFilter: the delete-view confirm says what stays in this page's words ('De zaken zelf blijven staan.'); nextcloud-vue CnIndexPage savedViewDeleteStays.",
@@ -12245,14 +12247,14 @@
 				"_followNote": "An enforcement advice is a calculated record on a case, not work to follow: board DqEnforcement draws no Follow control. Whoever follows the case hears about it there.",
 				"follow": false,
 				"stageField": "finalIntervention",
-				"_primaryActionByStageNote": "DqEnforcement: the Wat nu? card's button is the act the advice asks for next. A penalty order or administrative enforcement starts with the pre-announcement, a warning or remedial action with the warning letter. Both are a letter for the case from the template library (generate-document's composer), so nothing here is procedure code.",
+				"_primaryActionByStageNote": "DqEnforcement: the Wat nu? card's button is the act the advice asks for next. A penalty order or administrative enforcement starts with the pre-announcement, a warning or remedial action with the warning letter. Both are a letter for the case from the template library (generate-document's composer), so nothing here is procedure code; each opens the composer on its letter (`template`: handhaving-waarschuwing or handhaving-vooraankondiging, dossiq#6062).",
 				"primaryActionByStage": {
-					"warning": { "id": "lhs-draft-warning", "type": "open-modal", "target": "GenerateDocumentDialog", "label": "Draft the warning", "props": { "caseId": "@object.case", "open": true } },
-					"herstelactie": { "id": "lhs-draft-warning", "type": "open-modal", "target": "GenerateDocumentDialog", "label": "Draft the warning", "props": { "caseId": "@object.case", "open": true } },
-					"last_under_penaltypayment": { "id": "lhs-draft-pre-announcement", "type": "open-modal", "target": "GenerateDocumentDialog", "label": "Draft the pre-announcement", "props": { "caseId": "@object.case", "open": true } },
-					"last_plus_pv": { "id": "lhs-draft-pre-announcement", "type": "open-modal", "target": "GenerateDocumentDialog", "label": "Draft the pre-announcement", "props": { "caseId": "@object.case", "open": true } },
-					"bestuursdwang": { "id": "lhs-draft-pre-announcement", "type": "open-modal", "target": "GenerateDocumentDialog", "label": "Draft the pre-announcement", "props": { "caseId": "@object.case", "open": true } },
-					"pv_plus_bestuursdwang": { "id": "lhs-draft-pre-announcement", "type": "open-modal", "target": "GenerateDocumentDialog", "label": "Draft the pre-announcement", "props": { "caseId": "@object.case", "open": true } }
+					"warning": { "id": "lhs-draft-warning", "type": "open-modal", "target": "GenerateDocumentDialog", "label": "Draft the warning", "props": { "caseId": "@object.case", "open": true, "template": "handhaving-waarschuwing" } },
+					"herstelactie": { "id": "lhs-draft-warning", "type": "open-modal", "target": "GenerateDocumentDialog", "label": "Draft the warning", "props": { "caseId": "@object.case", "open": true, "template": "handhaving-waarschuwing" } },
+					"last_under_penaltypayment": { "id": "lhs-draft-pre-announcement", "type": "open-modal", "target": "GenerateDocumentDialog", "label": "Draft the pre-announcement", "props": { "caseId": "@object.case", "open": true, "template": "handhaving-vooraankondiging" } },
+					"last_plus_pv": { "id": "lhs-draft-pre-announcement", "type": "open-modal", "target": "GenerateDocumentDialog", "label": "Draft the pre-announcement", "props": { "caseId": "@object.case", "open": true, "template": "handhaving-vooraankondiging" } },
+					"bestuursdwang": { "id": "lhs-draft-pre-announcement", "type": "open-modal", "target": "GenerateDocumentDialog", "label": "Draft the pre-announcement", "props": { "caseId": "@object.case", "open": true, "template": "handhaving-vooraankondiging" } },
+					"pv_plus_bestuursdwang": { "id": "lhs-draft-pre-announcement", "type": "open-modal", "target": "GenerateDocumentDialog", "label": "Draft the pre-announcement", "props": { "caseId": "@object.case", "open": true, "template": "handhaving-vooraankondiging" } }
 				},
 				"_nextStepNote": "DqEnforcement Wat nu?: the next act follows from the intervention the advice settles on (finalIntervention). A penalty order or administrative enforcement starts with a pre-announcement and a two-week period for a view; a warning or remedial action starts with the letter.",
 				"nextStep": {
@@ -15428,22 +15430,41 @@
 								"order",
 								"description",
 								"colour",
+								"isFinal",
 								"role",
 								"waitingOn",
 								"maximumDwell",
-								"isFinal",
 								"hiddenInLists",
+								"checklist",
+								"fieldRules",
+								"derivedWhen",
 								"publicLabel",
 								"publicDescription",
 								"capacity",
 								"phaseTermDays",
-								"phaseTermShare",
-								"checklist",
-								"fieldRules",
-								"derivedWhen"
+								"phaseTermShare"
 							],
 							"formFieldOverrides": {
+								"isFinal": {
+									"order": 50,
+									"label": "Final status"
+								},
+								"maximumDwell": {
+									"order": 80
+								},
+								"hiddenInLists": {
+									"order": 90
+								},
+								"name": {
+									"order": 10,
+									"unique": {
+										"filter": {
+											"caseType": "@objectId"
+										}
+									}
+								},
 								"order": {
+									"order": 20,
 									"unique": {
 										"filter": {
 											"caseType": "@objectId"
@@ -15451,9 +15472,11 @@
 									}
 								},
 								"description": {
+									"order": 30,
 									"widget": "textarea"
 								},
 								"colour": {
+									"order": 40,
 									"enumLabels": {
 										"blue": "Blue",
 										"blue-light": "Light blue",
@@ -15486,6 +15509,7 @@
 									}
 								},
 								"role": {
+									"order": 60,
 									"enumLabels": {
 										"intake": "Intake",
 										"pending-info": "Waiting for information",
@@ -15496,6 +15520,7 @@
 									}
 								},
 								"waitingOn": {
+									"order": 70,
 									"enumLabels": {
 										"us": "Us",
 										"applicant": "The applicant",
@@ -15503,26 +15528,32 @@
 									}
 								},
 								"publicLabel": {
+									"order": 130,
 									"placeholderFrom": "name",
 									"section": "For the applicant"
 								},
 								"publicDescription": {
+									"order": 140,
 									"widget": "textarea",
 									"section": "For the applicant"
 								},
 								"capacity": {
+									"order": 150,
 									"section": "Planning",
 									"sectionCollapsed": true
 								},
 								"phaseTermDays": {
+									"order": 160,
 									"section": "Planning",
 									"sectionCollapsed": true
 								},
 								"phaseTermShare": {
+									"order": 170,
 									"section": "Planning",
 									"sectionCollapsed": true
 								},
 								"checklist": {
+									"order": 100,
 									"widget": "sub-objects",
 									"section": "Checklist",
 									"itemLabel": "Checklist item",
@@ -15538,6 +15569,7 @@
 									}
 								},
 								"fieldRules": {
+									"order": 110,
 									"widget": "sub-objects",
 									"section": "Fields in this status",
 									"itemLabel": "Field rule",
@@ -15637,6 +15669,7 @@
 									}
 								},
 								"derivedWhen": {
+									"order": 120,
 									"widget": "sub-objects",
 									"section": "Fields in this status",
 									"itemLabel": "Condition",
@@ -15732,6 +15765,7 @@
 							"filter": {
 								"caseType": "@objectId"
 							},
+							"rowTitle": "plain",
 							"rowSelection": true,
 							"editable": true,
 							"sort": {
@@ -15798,6 +15832,7 @@
 							"formColumns": 2,
 							"formIncludeFields": [
 								"name",
+								"title",
 								"category",
 								"propertyType",
 								"format",
@@ -15814,16 +15849,39 @@
 								"isRequired",
 								"requiredAtStatus",
 								"hideOnCreate",
+								"filterable",
 								"defaultValue",
 								"ref",
 								"propertySource",
 								"calculation"
 							],
 							"formFieldOverrides": {
+								"title": {
+									"order": 15
+								},
+								"filterable": {
+									"order": 175
+								},
+								"name": {
+									"order": 10
+								},
+								"definition": {
+									"order": 140
+								},
+								"isRequired": {
+									"order": 150,
+									"label": "Required"
+								},
+								"hideOnCreate": {
+									"order": 170
+								},
 								"category": {
+									"order": 20,
 									"default": "Uncategorised"
 								},
 								"propertyType": {
+									"order": 30,
+									"label": "Kind",
 									"optionsFrom": {
 										"url": "/apps/openregister/api/schemas/property-vocabulary",
 										"responsePath": "types",
@@ -15833,6 +15891,7 @@
 									}
 								},
 								"format": {
+									"order": 40,
 									"optionsFrom": {
 										"url": "/apps/openregister/api/schemas/property-vocabulary",
 										"responsePath": "types",
@@ -15845,6 +15904,7 @@
 									"clearWhenHidden": true
 								},
 								"items": {
+									"order": 50,
 									"label": "Type of each entry",
 									"widget": "json",
 									"visibleWhen": {
@@ -15856,6 +15916,7 @@
 									"clearWhenHidden": true
 								},
 								"maxLength": {
+									"order": 60,
 									"visibleWhen": {
 										"field": "propertyType",
 										"in": [
@@ -15867,6 +15928,7 @@
 									"clearWhenHidden": true
 								},
 								"pattern": {
+									"order": 70,
 									"visibleWhen": {
 										"field": "propertyType",
 										"in": [
@@ -15878,6 +15940,7 @@
 									"clearWhenHidden": true
 								},
 								"minimum": {
+									"order": 80,
 									"visibleWhen": {
 										"field": "propertyType",
 										"in": [
@@ -15888,6 +15951,7 @@
 									"clearWhenHidden": true
 								},
 								"maximum": {
+									"order": 90,
 									"visibleWhen": {
 										"field": "propertyType",
 										"in": [
@@ -15898,6 +15962,7 @@
 									"clearWhenHidden": true
 								},
 								"choiceList": {
+									"order": 100,
 									"stored": false,
 									"label": "Choice list",
 									"widget": "switch",
@@ -15915,6 +15980,7 @@
 									}
 								},
 								"enumValues": {
+									"order": 110,
 									"label": "Choices",
 									"widget": "lines",
 									"visibleWhen": {
@@ -15951,15 +16017,18 @@
 									}
 								},
 								"conceptScheme": {
+									"order": 120,
 									"visibleWhen": {
 										"field": "choiceList",
 										"truthy": true
 									}
 								},
 								"description": {
+									"order": 130,
 									"label": "Help text"
 								},
 								"requiredAtStatus": {
+									"order": 160,
 									"optionsFrom": {
 										"register": "dossiq",
 										"schema": "statusType",
@@ -15970,18 +16039,22 @@
 									}
 								},
 								"defaultValue": {
+									"order": 180,
 									"section": "More options",
 									"sectionCollapsed": true
 								},
 								"ref": {
+									"order": 190,
 									"section": "More options",
 									"sectionCollapsed": true
 								},
 								"propertySource": {
+									"order": 200,
 									"section": "More options",
 									"sectionCollapsed": true
 								},
 								"calculation": {
+									"order": 210,
 									"widget": "json",
 									"section": "More options",
 									"sectionCollapsed": true

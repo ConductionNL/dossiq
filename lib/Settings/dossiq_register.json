@@ -475,19 +475,31 @@
                         "type": "boolean",
                         "default": false,
                         "description": "Whether cases of this type close themselves after the silence period below. Off is the default, and a period on its own does not switch it on: an upgrade must not start closing cases nobody decided to close. When it is on, the background service account aborts the silent case, and that account may abort only cases of a case type where this is on.",
-                        "title": "Close silent cases automatically"
+                        "title": "Close silent cases automatically",
+                        "x-openregister-readonly-when": {
+                            "field": "isDraft",
+                            "equals": false
+                        }
                     },
                     "autoCloseAfterSilenceDays": {
                         "type": "integer",
                         "minimum": 1,
                         "description": "How many days of no activity close a case of this type automatically, once closing silent cases is switched on. Empty is off, and off is the default: a case that closes itself in a gemeente without anybody deciding is a besluit nobody took. The applicant is told before it happens and the close records that the product did it.",
-                        "title": "Close after silence, in days"
+                        "title": "Close after silence, in days",
+                        "x-openregister-readonly-when": {
+                            "field": "isDraft",
+                            "equals": false
+                        }
                     },
                     "autoCloseWarningDays": {
                         "type": "integer",
                         "minimum": 1,
                         "description": "How many days before an automatic close the applicant is warned, through the declared automatic moments. A case type that declares a silence period and no warning gets the default of seven days, because closing without notice is the part that would be indefensible.",
-                        "title": "Warn this many days first"
+                        "title": "Warn this many days first",
+                        "x-openregister-readonly-when": {
+                            "field": "isDraft",
+                            "equals": false
+                        }
                     },
                     "recoveryWindowDays": {
                         "type": "integer",
@@ -3778,6 +3790,16 @@
                             "geheim",
                             "zeer_geheim"
                         ],
+                        "x-enum-labels": {
+                            "openbaar": "Public",
+                            "beperkt_openbaar": "Restricted public",
+                            "intern": "Internal",
+                            "zaakvertrouwelijk": "Case confidential",
+                            "vertrouwelijk": "Confidential",
+                            "confidentieel": "Highly confidential",
+                            "geheim": "Secret",
+                            "zeer_geheim": "Top secret"
+                        },
                         "description": "Confidentiality level",
                         "title": "Confidentiality",
                         "facetable": true,
@@ -4075,6 +4097,11 @@
                             "met",
                             "missed"
                         ],
+                        "x-enum-labels": {
+                            "pending": "Pending",
+                            "met": "Met",
+                            "missed": "Missed"
+                        },
                         "readOnly": true,
                         "facetable": true,
                         "title": "First response",
@@ -4254,6 +4281,10 @@
                             "blijvend_bewaren",
                             "vernietigen"
                         ],
+                        "x-enum-labels": {
+                            "blijvend_bewaren": "Keep permanently",
+                            "vernietigen": "Destroy"
+                        },
                         "description": "Whether the case should be permanently archived or destroyed",
                         "title": "Archive nomination"
                     },
@@ -4283,6 +4314,12 @@
                             "archived_retention_period_unknown",
                             "overgedragen"
                         ],
+                        "x-enum-labels": {
+                            "nog_te_archiveren": "Not yet archived",
+                            "archived": "Archived",
+                            "archived_retention_period_unknown": "Archived, retention period unknown",
+                            "overgedragen": "Transferred"
+                        },
                         "description": "Current archive status of the case",
                         "title": "Archive status"
                     },
@@ -4294,6 +4331,12 @@
                             "gedeeltelijk",
                             "geheel"
                         ],
+                        "x-enum-labels": {
+                            "nvt": "Not applicable",
+                            "not_yet": "Not yet paid",
+                            "gedeeltelijk": "Partly paid",
+                            "geheel": "Paid in full"
+                        },
                         "description": "Payment status indicator",
                         "title": "Payment indication"
                     },
@@ -4346,6 +4389,10 @@
                             "reguliere",
                             "uitgebreide"
                         ],
+                        "x-enum-labels": {
+                            "reguliere": "Regular",
+                            "uitgebreide": "Extended"
+                        },
                         "description": "DSO procedure type: reguliere (8 wk) or uitgebreide (26 wk)",
                         "title": "Procedure type",
                         "facetable": true
@@ -4387,6 +4434,11 @@
                             "fair",
                             "poor"
                         ],
+                        "x-enum-labels": {
+                            "good": "Good",
+                            "fair": "Fair",
+                            "poor": "Poor"
+                        },
                         "facetable": true,
                         "visible": false
                     },
@@ -10967,6 +11019,12 @@
                             "high",
                             "urgent"
                         ],
+                        "x-enum-labels": {
+                            "low": "Low",
+                            "normal": "Normal",
+                            "high": "High",
+                            "urgent": "Urgent"
+                        },
                         "default": "normal",
                         "description": "Priority level of the complaint",
                         "title": "Priority"

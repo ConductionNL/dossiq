@@ -35,6 +35,7 @@ use OCA\Dossiq\Listener\CasePlanProjectionListener;
 use OCA\Dossiq\Listener\CustodyCaseCreatedListener;
 use OCA\Dossiq\Listener\DeadlineCaseCreatedListener;
 use OCA\Dossiq\Listener\IntakeTermStartListener;
+use OCA\Dossiq\Listener\ContractDecisionOutcomeListener;
 use OCA\Dossiq\Listener\DecisionConcludedListener;
 use OCA\Dossiq\Listener\MandatoryAdviceOnReceiptListener;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
@@ -311,6 +312,8 @@ class WorkflowListenerRegistrar {
 			}
 
 			$context->registerEventListener(event: $event, listener: DecisionConcludedListener::class);
+			// #6041: a contract's renewal or termination outcome goes back onto the contract.
+			$context->registerEventListener(event: $event, listener: ContractDecisionOutcomeListener::class);
 		}
 	}//end registerDecisionListeners()
 }//end class

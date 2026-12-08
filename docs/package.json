@@ -4,7 +4,9 @@
   "private": true,
   "scripts": {
     "docusaurus": "docusaurus",
+    "prestart": "node scripts/sync-oas.mjs",
     "start": "docusaurus start",
+    "prebuild": "node scripts/sync-oas.mjs",
     "build": "docusaurus build",
     "postbuild": "validate-ai-baseline",
     "validate:ai-baseline": "validate-ai-baseline",
