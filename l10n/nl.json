@@ -288,6 +288,8 @@
         "Addressee": "Geadresseerde",
         "advice": "advies",
         "Advice asked of you": "Advies dat aan jou gevraagd is",
+        "Advice is piling up at %s": "Advies stapelt zich op bij %s",
+        "Advice is piling up at an advisory body": "Advies stapelt zich op bij een adviesinstantie",
         "Advice request": "Adviesverzoek",
         "Advice uitgebracht": "Advies uitgebracht",
         "advisor": "adviseur",
@@ -686,6 +688,7 @@
         "Over the package": "Boven het pakket",
         "Overdue": "Verlopen",
         "overdue": "te laat",
+        "Overdue advice requests: %1$s. Average response time in days: %2$s, the 30 days before: %3$s.": "Verlopen adviesaanvragen: %1$s. Gemiddelde doorlooptijd in dagen: %2$s, de 30 dagen ervoor: %3$s.",
         "Overview": "Overzicht",
         "Own team": "Eigen team",
         "Packs and unpacks a case type export.": "Pakt een zaaktype-export in en uit.",
@@ -1099,9 +1102,6 @@
         "ZGW API": "ZGW-API",
         "ZGW APIs": "ZGW API's",
         "ZIP export failed": "ZIP-export mislukt",
-        "{percent} of recorded transitions revisit a status the case had already left. A high rework rate usually means guard conditions or handler routing need a closer look.": "{percent} van de geregistreerde overgangen keert terug naar een status die de zaak al had verlaten. Een hoog herbewerkingspercentage duidt meestal op voorwaarden of routering die nader onderzoek verdienen.",
-        "Advice is piling up at an advisory body": "Advies stapelt zich op bij een adviesinstantie",
-        "Advice is piling up at %s": "Advies stapelt zich op bij %s",
-        "Overdue advice requests: %1$s. Average response time in days: %2$s, the 30 days before: %3$s.": "Verlopen adviesaanvragen: %1$s. Gemiddelde doorlooptijd in dagen: %2$s, de 30 dagen ervoor: %3$s."
+        "{percent} of recorded transitions revisit a status the case had already left. A high rework rate usually means guard conditions or handler routing need a closer look.": "{percent} van de geregistreerde overgangen keert terug naar een status die de zaak al had verlaten. Een hoog herbewerkingspercentage duidt meestal op voorwaarden of routering die nader onderzoek verdienen."
     }
 }
