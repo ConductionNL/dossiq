@@ -37,6 +37,40 @@ export function parcelOf(result) {
 }
 
 /**
+ * The BAG address designation of an address result, in either shape the
+ * search can emit: a raw PDOK Locatieserver document (`nummeraanduiding_id`)
+ * or integriq's normalised one (`bagAddressId`) (dossiq#6052).
+ *
+ * @param {object|null|undefined} result The address result.
+ * @return {string|null} The designation, or null.
+ * @spec openspec/specs/case-dashboard-view/spec.md
+ */
+export function designationOf(result) {
+	return result?.nummeraanduiding_id || result?.bagAddressId || null
+}
+
+/**
+ * The coordinates of a chosen address: what the search emitted, else the
+ * GeoJSON point integriq's normalised result carries (`[lng, lat]`).
+ *
+ * @param {{result?: object|null, coordinates?: object|null}|null|undefined} chosen What the address search emitted.
+ * @return {{lat: number, lng: number}|null} The coordinates, or null.
+ * @spec openspec/specs/case-dashboard-view/spec.md
+ */
+export function coordinatesOf(chosen) {
+	const emitted = chosen?.coordinates
+	if (emitted && Number.isFinite(emitted.lat) && Number.isFinite(emitted.lng)) {
+		return { lat: emitted.lat, lng: emitted.lng }
+	}
+	const point = chosen?.result?.location
+	const pair = point?.type === 'Point' ? point.coordinates : null
+	if (Array.isArray(pair) && Number.isFinite(pair[0]) && Number.isFinite(pair[1])) {
+		return { lat: pair[1], lng: pair[0] }
+	}
+	return null
+}
+
+/**
  * The `case-location` record for an address chosen from the PDOK search, or
  * typed in while the search does not answer. A chosen address carries its BAG
  * address designation, so it is saved as `bag` and the BAG check applies; a
@@ -49,7 +83,7 @@ export function parcelOf(result) {
  */
 export function caseLocationRecord(caseId, chosen) {
 	const result = chosen?.result || {}
-	const coordinates = chosen?.coordinates || {}
+	const coordinates = coordinatesOf(chosen) || {}
 	const address = addressText(chosen, result)
 	return {
 		case: caseId,
@@ -87,15 +121,16 @@ function finiteOrNull(value) {
  * The BAG fields of a location: its address designation and parcel, and
  * whether it is a BAG address at all.
  *
- * @param {object} result The PDOK lookup result.
+ * @param {object} result The PDOK lookup result, raw or as integriq normalises it.
  * @return {{addressDesignationId: string|null, parcelId: string|null, source: string}} The fields.
  */
 function bagFields(result) {
 	const parcel = parcelOf(result)
+	const designation = designationOf(result)
 	return {
-		addressDesignationId: result.nummeraanduiding_id || null,
+		addressDesignationId: designation,
 		parcelId: parcel ? parcel.label : null,
-		source: result.nummeraanduiding_id ? 'bag' : 'free',
+		source: designation ? 'bag' : 'free',
 	}
 }
 

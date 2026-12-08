@@ -15,7 +15,7 @@ import fs from 'fs'
 import path from 'path'
 import { describe, expect, it, vi } from 'vitest'
 import CaseLocationDialog from '../../src/dialogs/CaseLocationDialog.vue'
-import { caseLocationRecord, parcelOf } from '../../src/services/caseLocationApi.js'
+import { caseLocationRecord, coordinatesOf, designationOf, parcelOf } from '../../src/services/caseLocationApi.js'
 
 const ROOT = path.resolve(__dirname, '../..')
 
@@ -182,5 +182,95 @@ describe('CaseLocationDialog', () => {
 		const action = overlay.configAppend.headerActions.find((entry) => entry.id === 'add-location')
 		expect(action).toMatchObject({ type: 'open-modal', target: 'CaseLocationDialog', group: 'Case' })
 		expect(action.visibleWhen).toEqual({ field: '@self.archived', op: 'empty' })
+	})
+})
+
+describe('the chosen address stays in the search field (dossiq#6053)', () => {
+	const SEARCH = {
+		props: { modelValue: { type: String, default: null }, manualFallback: Boolean },
+		emits: ['update:modelValue', 'select'],
+		template: '<input class="search" :value="modelValue || \'\'">',
+	}
+
+	/**
+	 * Mount the dialog with a search stub that shows its modelValue.
+	 *
+	 * @return {Promise<object>} The wrapper.
+	 */
+	async function mountWithSearch() {
+		const axios = (await import('@nextcloud/axios')).default
+		axios.get.mockImplementation(() => Promise.resolve({ data: { results: [] } }))
+		return mount(CaseLocationDialog, {
+			props: { caseId: 'case-1' },
+			global: {
+				stubs: {
+					CnDialog: { template: '<div><slot /><slot name="actions" /></div>' },
+					CnMapWidget: { template: '<div class="map" />' },
+					CnAddressSearch: SEARCH,
+					NcButton: { props: { disabled: Boolean }, template: '<button :disabled="disabled" v-bind="$attrs" @click="$emit(\'click\')"><slot /></button>' },
+					NcCheckboxRadioSwitch: { template: '<label><slot /></label>' },
+				},
+				mocks: { $route: { params: {} } },
+			},
+		})
+	}
+
+	it('shows the picked address after the pick', async () => {
+		const wrapper = await mountWithSearch()
+		const search = wrapper.findComponent(SEARCH)
+		search.vm.$emit('update:modelValue', CHOSEN.address)
+		search.vm.$emit('select', CHOSEN)
+		await wrapper.vm.$nextTick()
+
+		expect(search.props('modelValue')).toBe(CHOSEN.address)
+		expect(wrapper.find('[data-testid="case-location-save"]').attributes('disabled')).toBeUndefined()
+	})
+
+	it('clears the chosen address and disables Save when the field is cleared', async () => {
+		const wrapper = await mountWithSearch()
+		const search = wrapper.findComponent(SEARCH)
+		search.vm.$emit('update:modelValue', CHOSEN.address)
+		search.vm.$emit('select', CHOSEN)
+		await wrapper.vm.$nextTick()
+		search.vm.$emit('update:modelValue', null)
+		search.vm.$emit('select', null)
+		await wrapper.vm.$nextTick()
+
+		expect(search.props('modelValue')).toBeNull()
+		expect(wrapper.find('[data-testid="case-location-save"]').attributes('disabled')).toBeDefined()
+	})
+})
+
+describe('an address in integriq\'s normalised shape (dossiq#6052)', () => {
+	const NORMALISED = {
+		result: {
+			pdokId: 'adr-2a8dc1af055da20b8bcdc8e4dbda1eaa',
+			bagAddressId: '0363200000218908',
+			location: { type: 'Point', coordinates: [4.8936, 52.3731] },
+		},
+		coordinates: null,
+		address: 'Dam 1, 1012JS Amsterdam',
+	}
+
+	it('reads the designation from bagAddressId as well as nummeraanduiding_id', () => {
+		expect(designationOf(NORMALISED.result)).toBe('0363200000218908')
+		expect(designationOf(CHOSEN.result)).toBe('0642200000012345')
+		expect(designationOf(null)).toBeNull()
+	})
+
+	it('reads the coordinates from the GeoJSON point when the search emitted none', () => {
+		expect(coordinatesOf(NORMALISED)).toEqual({ lat: 52.3731, lng: 4.8936 })
+		expect(coordinatesOf(CHOSEN)).toEqual({ lat: 51.8, lng: 4.67 })
+		expect(coordinatesOf({ result: { location: null }, coordinates: null })).toBeNull()
+	})
+
+	it('saves it as a BAG address with its designation and coordinates', () => {
+		expect(caseLocationRecord('case-1', NORMALISED)).toMatchObject({
+			source: 'bag',
+			addressDesignationId: '0363200000218908',
+			latitude: 52.3731,
+			longitude: 4.8936,
+			label: 'Dam 1, 1012JS Amsterdam',
+		})
 	})
 })

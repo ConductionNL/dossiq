@@ -28,7 +28,9 @@
 				manualFallback
 				:unavailableTitle="t('dossiq', 'Address search is not available right now')"
 				:unavailableText="t('dossiq', 'The link with the PDOK Locatieserver does not answer. Type the address yourself; the BAG details follow later.')"
+				:modelValue="address"
 				data-testid="case-location-search"
+				@update:modelValue="address = $event"
 				@select="onSelect" />
 			<p class="case-location-dialog__hint">
 				{{ t('dossiq', 'Searches the PDOK Locatieserver. Only addresses from the BAG can be saved.') }}
@@ -69,7 +71,7 @@
 					<h3>{{ t('dossiq', 'BAG') }}</h3>
 					<dl>
 						<dt>{{ t('dossiq', 'Address designation') }}</dt>
-						<dd>{{ chosen?.result?.nummeraanduiding_id || '—' }}</dd>
+						<dd>{{ designation || '—' }}</dd>
 						<dt>{{ t('dossiq', 'Intended use') }}</dt>
 						<dd>{{ useLabel || '—' }}</dd>
 					</dl>
@@ -121,7 +123,7 @@ import MapMarkerOutline from 'vue-material-design-icons/MapMarkerOutline.vue'
 import DialogNotice from '../components/dialog/DialogNotice.vue'
 import { caseDialogTokenAware } from '../mixins/caseDialog.js'
 import { lookupParcel } from '../services/brkApi.js'
-import { caseLocationRecord, parcelOf, saveCaseLocation } from '../services/caseLocationApi.js'
+import { caseLocationRecord, coordinatesOf, designationOf, parcelOf, saveCaseLocation } from '../services/caseLocationApi.js'
 import { fetchCaseSummary } from '../services/caseSummary.js'
 import { lookupWozValueByNummeraanduiding } from '../services/wozApi.js'
 import { dialogNoticeProps } from '../utils/dialogNotice.js'
@@ -152,6 +154,11 @@ export default {
 		return {
 			/** What the address search emitted for the chosen address, or null. */
 			chosen: null,
+			/**
+			 * The chosen address as text, held so the search field keeps showing
+			 * it after the pick (board DqZaakLocatie, dossiq#6053); null when cleared.
+			 */
+			address: null,
 			/** The configured WMS, WFS and ArcGIS layers, `{ id, title, type, url, layerName, isDefault }`. */
 			layers: [],
 			/** The ids of the layers drawn on the map. */
@@ -193,8 +200,17 @@ export default {
 		 * @spec openspec/specs/case-dashboard-view/spec.md
 		 */
 		center() {
-			const c = this.chosen?.coordinates
-			return c && Number.isFinite(c.lat) && Number.isFinite(c.lng) ? [c.lat, c.lng] : DEFAULT_CENTER
+			const c = coordinatesOf(this.chosen)
+			return c ? [c.lat, c.lng] : DEFAULT_CENTER
+		},
+
+		/**
+		 * @return {string|null} The BAG address designation of the chosen address, raw PDOK or integriq's shape (dossiq#6052).
+		 *
+		 * @spec openspec/specs/case-dashboard-view/spec.md
+		 */
+		designation() {
+			return designationOf(this.chosen?.result)
 		},
 
 		/**
@@ -323,7 +339,7 @@ export default {
 			this.notice = null
 			this.woz = null
 			this.parcel = null
-			const designation = chosen?.result?.nummeraanduiding_id
+			const designation = designationOf(chosen?.result)
 			const parcel = parcelOf(chosen?.result)
 			const [woz, brk] = await Promise.allSettled([
 				designation ? lookupWozValueByNummeraanduiding(designation) : Promise.resolve(null),
