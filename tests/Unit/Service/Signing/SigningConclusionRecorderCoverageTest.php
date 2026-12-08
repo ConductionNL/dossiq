@@ -212,8 +212,7 @@ class SigningConclusionRecorderCoverageTest extends TestCase {
 		$this->moves->expects($this->once())->method('logTransition')->with('decision-3', 'approved-mandate', 'signed', $this->anything());
 		$recorder = new SigningConclusionRecorder(repository: $repository, steps: $this->decisionDocumentSteps(moves: $this->moves));
 
-		$this->assertTrue(
-			condition: $recorder->record(conclusion: new SigningConclusion(decisionId: 'decision-3', requestId: 'req-3', status: 'signed', signedDocumentRef: '51'))
-		);
+		$conclusion = new SigningConclusion(decisionId: 'decision-3', requestId: 'req-3', status: 'signed', signedDocumentRef: '51');
+		$this->assertTrue(condition: $recorder->record(conclusion: $conclusion));
 	}//end testABeschikkingApprovedUnderMandateSigns()
 }//end class

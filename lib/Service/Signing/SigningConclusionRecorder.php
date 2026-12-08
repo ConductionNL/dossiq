@@ -112,14 +112,7 @@ class SigningConclusionRecorder {
 		$signatory = (string)($signing['signatory'] ?? '');
 		$fileId = (string)($decision['compositeContent']['fileId'] ?? '');
 		$signed = $decision;
-		$signed['signature'] = [
-			'tspProvider' => (string)($signing['tspProvider'] ?? ''),
-			'signatory' => $signatory,
-			'signingMoment' => (string)($signedAt ?? $signing['concludedAt']),
-			'kind' => self::SIGNATURE_KINDS[(string)($signing['level'] ?? '')] ?? self::SIGNATURE_KINDS['SES'],
-			'level' => (string)($signing['level'] ?? ''),
-			'signingRequestId' => $requestId,
-		];
+		$signed['signature'] = self::signatureOf(signing: $signing, requestId: $requestId, signedAt: $signedAt);
 		$stored = null;
 		if ($status === 'signed') {
 			$stored = $this->steps->signedStatus(decisionId: $decisionId, decision: $signed, signatory: $signatory);
@@ -158,6 +151,28 @@ class SigningConclusionRecorder {
 
 		return true;
 	}//end record()
+
+	/**
+	 * The signature a concluded request puts on the decision.
+	 *
+	 * @param array<string, mixed> $signing   The request as the decision records it, concluded.
+	 * @param string               $requestId Filinq's request id.
+	 * @param string|null          $signedAt  When filinq says it was signed; the conclusion's moment when null.
+	 *
+	 * @return array<string, string> The `signature` record.
+	 *
+	 * @spec openspec/changes/procedures-are-configuration-dossiq/tasks.md#T08
+	 */
+	private static function signatureOf(array $signing, string $requestId, ?string $signedAt): array {
+		return [
+			'tspProvider' => (string)($signing['tspProvider'] ?? ''),
+			'signatory' => (string)($signing['signatory'] ?? ''),
+			'signingMoment' => (string)($signedAt ?? $signing['concludedAt']),
+			'kind' => self::SIGNATURE_KINDS[(string)($signing['level'] ?? '')] ?? self::SIGNATURE_KINDS['SES'],
+			'level' => (string)($signing['level'] ?? ''),
+			'signingRequestId' => $requestId,
+		];
+	}//end signatureOf()
 
 	/**
 	 * The signed version of a document only some people may see is seen by the same people.
