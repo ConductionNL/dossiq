@@ -161,10 +161,6 @@
             "%n día de retraso",
             "%n días de retraso"
         ],
-        "_%n day left_::_%n days left_": [
-            "%n día restante",
-            "%n días restantes"
-        ],
         "_%n day remaining_::_%n days remaining_": [
             "%n día restante",
             "%n días restantes"

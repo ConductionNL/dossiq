@@ -168,10 +168,6 @@
             "%n dag for sent",
             "%n dage for sent"
         ],
-        "_%n day left_::_%n days left_": [
-            "%n dag tilbage",
-            "%n dage tilbage"
-        ],
         "_%n day remaining_::_%n days remaining_": [
             "%n dag tilbage",
             "%n dage tilbage"

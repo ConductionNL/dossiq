@@ -179,11 +179,6 @@
             "%n zile întârziere",
             "%n de zile întârziere"
         ],
-        "_%n day left_::_%n days left_": [
-            "%n zi rămasă",
-            "%n zile rămase",
-            "%n de zile rămase"
-        ],
         "_%n day remaining_::_%n days remaining_": [
             "%n zi rămasă",
             "%n zile rămase",

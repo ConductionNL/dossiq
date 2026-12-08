@@ -163,10 +163,6 @@
             "%n päivä myöhässä",
             "%n päivää myöhässä"
         ],
-        "_%n day left_::_%n days left_": [
-            "%n päivä jäljellä",
-            "%n päivää jäljellä"
-        ],
         "_%n day remaining_::_%n days remaining_": [
             "%n päivä jäljellä",
             "%n päivää jäljellä"

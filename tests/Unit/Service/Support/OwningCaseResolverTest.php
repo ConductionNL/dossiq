@@ -158,4 +158,24 @@ final class OwningCaseResolverTest extends TestCase {
 		$this->assertNull($resolver->resolveVia('step-2', 'step_schema', 'task', 'task_schema'));
 		$this->assertNull($resolver->resolveVia('unknown', 'step_schema', 'task', 'task_schema'));
 	}//end testABrokenLinkResolvesToNoCase()
+
+	public function testAChainOfAnyLengthReachesItsCase(): void {
+		$config = ['register' => '5', 'a_schema' => '30', 'b_schema' => '31', 'c_schema' => '32'];
+		$resolver = $this->resolver(
+			[
+				'a-1' => ['toB' => 'b-1'],
+				'b-1' => ['toC' => ['id' => 'c-1']],
+				'c-1' => ['case' => 'case-9'],
+				'a-2' => ['toB' => 'b-2'],
+				'b-2' => ['toC' => ''],
+			],
+			$config
+		);
+		$hops = [['schema' => 'a_schema', 'link' => 'toB'], ['schema' => 'b_schema', 'link' => 'toC']];
+
+		$this->assertSame('case-9', $resolver->resolveAlong('a-1', $hops, 'c_schema'));
+		$this->assertSame([['a-1', 5, 30], ['b-1', 5, 31], ['c-1', 5, 32]], $this->finds);
+		$this->assertNull($resolver->resolveAlong('a-2', $hops, 'c_schema'));
+		$this->assertNull($resolver->resolveAlong('missing', $hops, 'c_schema'));
+	}//end testAChainOfAnyLengthReachesItsCase()
 }//end class

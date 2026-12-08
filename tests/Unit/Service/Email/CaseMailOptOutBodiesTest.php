@@ -23,6 +23,7 @@ use OCA\OpenRegister\Notifications\Service\Notification\UnsubscribeHeaders;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IL10N;
+use OCP\L10N\IFactory;
 use OCP\Mail\IMessage;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -75,6 +76,31 @@ class CaseMailOptOutBodiesTest extends TestCase {
 			$bodies['plain']
 		);
 	}//end testBothBodiesCarryTheEscapedLink()
+
+	/**
+	 * #3459: the link line is worded in the instance's default language, not
+	 * in the signed-in handler's.
+	 *
+	 * @return void
+	 */
+	public function testTheLinkLineIsInTheInstanceLanguageNotTheHandlers(): void {
+		$handler = $this->createMock(IL10N::class);
+		$handler->method('t')->willReturnCallback(static fn (string $text): string => 'EN:' . $text);
+		$citizen = $this->createMock(IL10N::class);
+		$citizen->method('t')->willReturnCallback(static fn (string $text): string => 'NL:' . $text);
+		$factory = $this->createMock(IFactory::class);
+		$factory->method('findGenericLanguage')->with('dossiq')->willReturn('nl');
+		$factory->method('get')->with('dossiq', 'nl')->willReturn($citizen);
+
+		$optOut = new CaseMailOptOut(
+			gate: new OptOutGate($this->createMock(IEventDispatcher::class), $this->createMock(IAppConfig::class), new NullLogger()),
+			l10n: $handler,
+			l10nFactory: $factory,
+		);
+		$bodies = $optOut->bodies(body: 'x', unsubscribe: ['url' => 'https://u']);
+
+		self::assertSame("x\n\nNL:No longer want updates about this case? NL:Unsubscribe: https://u", $bodies['plain']);
+	}//end testTheLinkLineIsInTheInstanceLanguageNotTheHandlers()
 
 	public function testAGivenPlainBodyIsUsedInsteadOfStrippedHtml(): void {
 		$bodies = $this->optOut()->bodies(body: '<b>html</b>', unsubscribe: null, plain: 'eigen tekst');

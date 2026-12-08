@@ -174,10 +174,6 @@
             "%n päev hilinenud",
             "%n päeva hilinenud"
         ],
-        "_%n day left_::_%n days left_": [
-            "%n päev jäänud",
-            "%n päeva jäänud"
-        ],
         "_%n day remaining_::_%n days remaining_": [
             "%n päev jäänud",
             "%n päeva jäänud"

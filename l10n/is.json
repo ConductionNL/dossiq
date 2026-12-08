@@ -174,10 +174,6 @@
             "%n degi of seint",
             "%n dögum of seint"
         ],
-        "_%n day left_::_%n days left_": [
-            "%n dagur eftir",
-            "%n dagar eftir"
-        ],
         "_%n day remaining_::_%n days remaining_": [
             "%n dagur eftir",
             "%n dagar eftir"
