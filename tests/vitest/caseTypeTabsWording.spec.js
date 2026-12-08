@@ -178,3 +178,46 @@ describe('the Rules tab ends with Close after silence (#6418)', () => {
 		}
 	})
 })
+
+describe('the add dialogs on the Statuses tab (#6408)', () => {
+	const layout = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/menu-layout.simple.json'), 'utf8'))
+	const widgets = []
+	const walk = (node) => {
+		if (Array.isArray(node)) {
+			node.forEach(walk)
+		} else if (node && typeof node === 'object') {
+			if (typeof node.id === 'string' && node.content) widgets.push(node)
+			Object.values(node).forEach(walk)
+		}
+	}
+	walk(layout)
+	const content = (id) => widgets.find((w) => w.id === id).content
+
+	it.each([
+		['case-type-results', 'Add result'],
+		['case-type-roles', 'Add role type'],
+		['case-type-document-types', 'Add document type'],
+		['case-type-decision-types', 'Add decision type'],
+	])('%s asks only what an admin fills in, in order, never the case type', (id, addLabel) => {
+		const c = content(id)
+		expect(c.addLabel).toBe(addLabel)
+		expect(c.formIncludeFields[0]).toBe('name')
+		expect(c.formIncludeFields).not.toContain('caseType')
+		expect(c.formIncludeFields).not.toContain('catalogus')
+		const orders = c.formIncludeFields.map((key) => c.formFieldOverrides[key].order)
+		expect([...orders].sort((a, b) => a - b)).toEqual(orders)
+	})
+
+	it('asks a required generic role and the group as a picker', () => {
+		const o = content('case-type-roles').formFieldOverrides
+		expect(o.genericRole.required).toBe(true)
+		expect(o.genericRole.enumLabels.decision_maker).toBe('Decision maker')
+		expect(o.ncGroupId.widget).toBe('group')
+	})
+
+	it('asks the archival action in words and the period as a duration', () => {
+		const o = content('case-type-results').formFieldOverrides
+		expect(o.archivalAction.enumLabels.vernietigen).toBe('Destroy')
+		expect(o.archivalPeriod.widget).toBe('duration')
+	})
+})
