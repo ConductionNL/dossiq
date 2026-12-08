@@ -32,65 +32,118 @@ use RuntimeException;
  *
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDefinition
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentStatuses
  */
 class MandaatVerifierTest extends TestCase {
 
+	/**
+	 * The case store: case-1 has case type ct-1, every other case is unknown.
+	 *
+	 * @var CaseStatusStore&MockObject
+	 */
 	private CaseStatusStore&MockObject $cases;
 
+	/**
+	 * The case-type resolver.
+	 *
+	 * @var CaseTypeResolverInterface&MockObject
+	 */
 	private CaseTypeResolverInterface&MockObject $caseTypes;
 
+	/**
+	 * Build the doubles.
+	 *
+	 * @return void
+	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->cases     = $this->createMock(CaseStatusStore::class);
-		$this->caseTypes = $this->createMock(CaseTypeResolverInterface::class);
+		$this->cases     = $this->createMock(originalClassName: CaseStatusStore::class);
+		$this->caseTypes = $this->createMock(originalClassName: CaseTypeResolverInterface::class);
 		$this->cases->method('loadCase')->willReturnCallback(
-			static fn (string $id): ?array => ($id === 'case-1' ? ['caseType' => 'ct-1'] : null)
+			static function (string $id): ?array {
+				if ($id === 'case-1') {
+					return ['caseType' => 'ct-1'];
+				}
+
+				return null;
+			}
 		);
 	}//end setUp()
 
+	/**
+	 * The verifier under test.
+	 *
+	 * @return MandaatVerifier
+	 */
 	private function verifier(): MandaatVerifier {
-		return new MandaatVerifier(cases: $this->cases, caseTypes: $this->caseTypes, logger: $this->createMock(LoggerInterface::class));
+		return new MandaatVerifier(cases: $this->cases, caseTypes: $this->caseTypes, logger: $this->createMock(originalClassName: LoggerInterface::class));
 	}//end verifier()
 
 	/**
+	 * Let case type ct-1 declare these acts and properties.
+	 *
 	 * @param array<string, mixed> $acts  The case type's decisionActs.
 	 * @param array<string, mixed> $extra Further case-type properties.
+	 *
+	 * @return void
 	 */
 	private function caseTypeDeclares(array $acts, array $extra = []): void {
 		$this->caseTypes->method('effectiveCaseType')->with('ct-1')->willReturn($extra + ['title' => 'Vergunning', 'decisionActs' => $acts]);
 	}//end caseTypeDeclares()
 
 	/**
+	 * A toekenning on case-1 with a levy.
+	 *
+	 * @param array<string, mixed> $extra Overrides on the beschikking.
+	 *
 	 * @return array<string, mixed>
 	 */
 	private function decision(array $extra = []): array {
 		return $extra + ['caseId' => 'case-1', 'decisionType' => 'toekenning', 'feeAmount' => 12.34];
 	}//end decision()
 
+	/**
+	 * The act is the one the case type declares for the decision's kind, trimmed.
+	 *
+	 * @return void
+	 */
 	public function testTheActIsTheOneDeclaredForTheKindOfDecision(): void {
 		$this->caseTypeDeclares(acts: ['toekenning' => 'vergunning-toekennen', 'rejection' => ' vergunning-weigeren ']);
 
-		$this->assertSame('vergunning-toekennen', $this->verifier()->actFor(decision: $this->decision()));
-		$this->assertSame('vergunning-weigeren', $this->verifier()->actFor(decision: $this->decision(extra: ['decisionType' => 'rejection'])));
+		$this->assertSame(expected: 'vergunning-toekennen', actual: $this->verifier()->actFor(decision: $this->decision()));
+		$this->assertSame(
+			expected: 'vergunning-weigeren',
+			actual: $this->verifier()->actFor(decision: $this->decision(extra: ['decisionType' => 'rejection']))
+		);
 	}//end testTheActIsTheOneDeclaredForTheKindOfDecision()
 
+	/**
+	 * Without a block, the beschikking kind keeps the approval rules it had before the core.
+	 *
+	 * @return void
+	 */
 	public function testWithoutABlockTheBeschikkingKeepsItsApprovalRules(): void {
 		$this->caseTypeDeclares(acts: ['toekenning' => 'vergunning-toekennen']);
 
 		$definition = $this->verifier()->definitionFor(decision: $this->decision());
 
-		$this->assertSame('beschikking', $definition->kind);
-		$this->assertTrue($definition->authorityRequired, 'A beschikking is approved under mandate or not at all.');
-		$this->assertFalse($definition->remedyRequired);
-		$this->assertSame('approved-mandate', $definition->storedStatus(status: 'approved'));
-		$this->assertSame('approved', $definition->genericStatus(stored: 'approved-mandate'));
-		$this->assertSame('signed', $definition->storedStatus(status: 'signed'));
-		$this->assertSame('vergunning-toekennen', $definition->actFor(document: $this->decision()));
-		$this->assertSame('', $definition->actFor(document: $this->decision(extra: ['decisionType' => 'rejection'])));
-		$this->assertSame('beschikking', $definition->series);
-		$this->assertSame('B', $definition->defaultPrefix);
+		$this->assertSame(expected: 'beschikking', actual: $definition->kind);
+		$this->assertTrue(condition: $definition->authorityRequired, message: 'A beschikking is approved under mandate or not at all.');
+		$this->assertFalse(condition: $definition->remedyRequired);
+		$this->assertSame(expected: 'approved-mandate', actual: $definition->storedStatus(status: 'approved'));
+		$this->assertSame(expected: 'approved', actual: $definition->genericStatus(stored: 'approved-mandate'));
+		$this->assertSame(expected: 'signed', actual: $definition->storedStatus(status: 'signed'));
+		$this->assertSame(expected: 'vergunning-toekennen', actual: $definition->actFor(document: $this->decision()));
+		$this->assertSame(expected: '', actual: $definition->actFor(document: $this->decision(extra: ['decisionType' => 'rejection'])));
+		$this->assertSame(expected: 'beschikking', actual: $definition->series);
+		$this->assertSame(expected: 'B', actual: $definition->defaultPrefix);
 	}//end testWithoutABlockTheBeschikkingKeepsItsApprovalRules()
 
+	/**
+	 * The case type's own block wins key by key; what it does not name stays the default.
+	 *
+	 * @return void
+	 */
 	public function testTheCaseTypesBlockWinsKeyByKey(): void {
 		$this->caseTypeDeclares(
 			acts: ['toekenning' => 'vergunning-toekennen'],
@@ -99,24 +152,39 @@ class MandaatVerifierTest extends TestCase {
 
 		$definition = $this->verifier()->definitionFor(decision: $this->decision());
 
-		$this->assertSame('beschikken', $definition->actFor(document: $this->decision()), 'The block\'s own acts replace the case type\'s.');
-		$this->assertSame('weigeren', $definition->actFor(document: $this->decision(extra: ['decisionType' => 'rejection'])));
-		$this->assertSame('approved-mandate', $definition->storedStatus(status: 'approved'), 'Defaults the block does not name stay.');
+		$this->assertSame(
+			expected: 'beschikken',
+			actual: $definition->actFor(document: $this->decision()),
+			message: 'The block\'s own acts replace the case type\'s.'
+		);
+		$this->assertSame(expected: 'weigeren', actual: $definition->actFor(document: $this->decision(extra: ['decisionType' => 'rejection'])));
+		$this->assertSame(
+			expected: 'approved-mandate',
+			actual: $definition->storedStatus(status: 'approved'),
+			message: 'Defaults the block does not name stay.'
+		);
 	}//end testTheCaseTypesBlockWinsKeyByKey()
 
+	/**
+	 * A block that requires a remedy clause and names none refuses as misconfigured.
+	 *
+	 * @return void
+	 */
 	public function testAnIncompleteBlockRefusesAsMisconfigured(): void {
 		$this->caseTypeDeclares(acts: [], extra: ['decisionDocuments' => ['beschikking' => ['remedyRequired' => true]]]);
 
 		try {
 			$this->verifier()->definitionFor(decision: $this->decision());
-			$this->fail('An incomplete block was read.');
+			$this->fail(message: 'An incomplete block was read.');
 		} catch (RefusedException $e) {
-			$this->assertSame('decision-document-misconfigured', $e->getRule());
-			$this->assertSame(RefusedException::STATUS_REFUSED, $e->getStatus());
+			$this->assertSame(expected: 'decision-document-misconfigured', actual: $e->getRule());
+			$this->assertSame(expected: RefusedException::STATUS_REFUSED, actual: $e->getStatus());
 		}
 	}//end testAnIncompleteBlockRefusesAsMisconfigured()
 
 	/**
+	 * Case types and decisions that name no act.
+	 *
 	 * @return array<string, array{0: array<string, mixed>, 1: array<string, mixed>}>
 	 */
 	public static function undeclared(): array {
@@ -131,33 +199,46 @@ class MandaatVerifierTest extends TestCase {
 	}//end undeclared()
 
 	/**
-	 * @dataProvider undeclared
+	 * An act the case type does not declare refuses.
 	 *
 	 * @param array<string, mixed> $acts  The case type's decisionActs.
 	 * @param array<string, mixed> $extra Overrides on the beschikking.
+	 *
+	 * @return void
+	 *
+	 * @dataProvider undeclared
 	 */
 	public function testAnUndeclaredActRefuses(array $acts, array $extra): void {
 		$this->caseTypeDeclares(acts: $acts);
 
 		try {
 			$this->verifier()->actFor(decision: $this->decision(extra: $extra));
-			$this->fail('An undeclared act was answered.');
+			$this->fail(message: 'An undeclared act was answered.');
 		} catch (RefusedException $e) {
-			$this->assertSame('mandate-act-undeclared', $e->getRule());
-			$this->assertSame(RefusedException::STATUS_REFUSED, $e->getStatus());
+			$this->assertSame(expected: 'mandate-act-undeclared', actual: $e->getRule());
+			$this->assertSame(expected: RefusedException::STATUS_REFUSED, actual: $e->getStatus());
 		}
 	}//end testAnUndeclaredActRefuses()
 
+	/**
+	 * A case type that cannot be read refuses as undetermined, for the act and for the kind.
+	 *
+	 * @return void
+	 */
 	public function testAnUnreadableCaseTypeRefusesAsUndetermined(): void {
 		$this->caseTypes->method('effectiveCaseType')->willThrowException(new RuntimeException('index down'));
 
-		foreach (['actFor', 'definitionFor'] as $method) {
+		$reads = [
+			'actFor' => fn () => $this->verifier()->actFor(decision: $this->decision()),
+			'definitionFor' => fn () => $this->verifier()->definitionFor(decision: $this->decision()),
+		];
+		foreach ($reads as $method => $read) {
 			try {
-				$this->verifier()->$method(decision: $this->decision());
-				$this->fail('An unreadable case type answered ' . $method . '.');
+				$read();
+				$this->fail(message: 'An unreadable case type answered ' . $method . '.');
 			} catch (RefusedException $e) {
-				$this->assertSame('mandate-act-unreadable', $e->getRule());
-				$this->assertSame(RefusedException::STATUS_INDETERMINATE, $e->getStatus());
+				$this->assertSame(expected: 'mandate-act-unreadable', actual: $e->getRule());
+				$this->assertSame(expected: RefusedException::STATUS_INDETERMINATE, actual: $e->getStatus());
 			}
 		}
 	}//end testAnUnreadableCaseTypeRefusesAsUndetermined()

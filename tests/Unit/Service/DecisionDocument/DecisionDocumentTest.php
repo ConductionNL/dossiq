@@ -212,7 +212,7 @@ class DecisionDocumentTest extends TestCase {
 		self::assertSame('fixture-template', $definition->template);
 		self::assertSame(['decision', 'addressee'], $definition->requiredFields);
 		self::assertSame('notice', $definition->series);
-		self::assertSame(DecisionDocumentDefinition::DEFAULT_FROZEN_STATUSES, $definition->statuses->frozen);
+		self::assertSame(expected: DecisionDocumentDefinition::DEFAULT_FROZEN_STATUSES, actual: $definition->statuses->frozen);
 		self::assertNull(DecisionDocumentDefinition::fromCaseType(caseType: self::FIXTURE_CASE_TYPE, kind: 'other'));
 	}//end testDefinitionFromCaseType()
 
@@ -344,14 +344,14 @@ class DecisionDocumentTest extends TestCase {
 
 		$changes = $lifecycle->transition(definition: $this->definition(), document: self::VALID, to: 'approved', actor: 'alice', moment: $moment);
 		self::assertSame(
-			[
+			expected: [
 				'currentStatus' => 'approved',
 				'approvedBy' => 'alice',
 				'approvedAt' => '2026-10-10T09:00:00+00:00',
 				'approvedAct' => 'fixture-act',
 				'approvedUnder' => 'deleg-1',
 			],
-			$changes
+			actual: $changes
 		);
 
 		$this->refused(
@@ -434,9 +434,9 @@ class DecisionDocumentTest extends TestCase {
 		self::assertSame(expected: 'signed', actual: $signed['currentStatus']);
 
 		$this->refused(
-			fn () => $lifecycle->transition(definition: $definition, document: $stored, to: 'approved', actor: 'alice'),
-			'decision-document-transition',
-			RefusedException::STATUS_REFUSED
+			call: fn () => $lifecycle->transition(definition: $definition, document: $stored, to: 'approved', actor: 'alice'),
+			rule: 'decision-document-transition',
+			status: RefusedException::STATUS_REFUSED
 		);
 	}//end testAKindStoresAStatusUnderItsOwnName()
 
@@ -451,7 +451,7 @@ class DecisionDocumentTest extends TestCase {
 		foreach ([['received' => 'received-confirmation'], ['approved' => 'done', 'signed' => 'done']] as $names) {
 			try {
 				new DecisionDocumentDefinition(kind: 'notice', block: ['remedyRequired' => false, 'statusNames' => $names]);
-				self::fail('Status names ' . json_encode($names) . ' were accepted.');
+				self::fail(message: 'Status names ' . json_encode($names) . ' were accepted.');
 			} catch (InvalidArgumentException $e) {
 				self::assertStringContainsString(needle: 'renames a status', haystack: $e->getMessage());
 			}
@@ -476,9 +476,9 @@ class DecisionDocumentTest extends TestCase {
 
 		$required = new DecisionDocumentDefinition(kind: 'notice', block: ['remedyRequired' => false, 'authorityRequired' => true]);
 		$this->refused(
-			fn () => $lifecycle->transition(definition: $required, document: self::VALID, to: 'approved', actor: 'alice'),
-			'decision-authority-undeclared',
-			RefusedException::STATUS_REFUSED
+			call: fn () => $lifecycle->transition(definition: $required, document: self::VALID, to: 'approved', actor: 'alice'),
+			rule: 'decision-authority-undeclared',
+			status: RefusedException::STATUS_REFUSED
 		);
 	}//end testARequiredActThatIsMissingRefuses()
 

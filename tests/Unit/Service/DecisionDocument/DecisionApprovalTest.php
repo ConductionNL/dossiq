@@ -32,6 +32,11 @@ use PHPUnit\Framework\TestCase;
  */
 class DecisionApprovalTest extends TestCase {
 
+	/**
+	 * The core's grant is written back as `mandateGranted`, with the status the kind stores.
+	 *
+	 * @return void
+	 */
 	public function testTheCoresGrantIsWrittenBackWithTheStoredStatus(): void {
 		$stored = ['id' => 'dec-1', 'caseId' => 'case-1', 'currentStatus' => 'draft', 'legalRemediesClause' => 'Bezwaar binnen zes weken.'];
 		$definition = new DecisionDocumentDefinition(kind: 'beschikking', block: MandaatVerifier::DEFAULTS);
@@ -53,24 +58,33 @@ class DecisionApprovalTest extends TestCase {
 
 		$approved = (new DecisionApproval(kinds: $kinds, lifecycle: $lifecycle))->approve(decision: $stored, approvedBy: 'alice');
 
-		$this->assertSame('approved-mandate', $approved['currentStatus']);
+		$this->assertSame(expected: 'approved-mandate', actual: $approved['currentStatus']);
 		$this->assertSame(
-			['mandateSchemeId' => 'deleg-1', 'mandateLevel' => 'act-1', 'approvedBy' => 'alice', 'approvedDate' => '2026-12-08T09:00:00+00:00'],
-			$approved['mandateGranted']
+			expected: ['mandateSchemeId' => 'deleg-1', 'mandateLevel' => 'act-1', 'approvedBy' => 'alice', 'approvedDate' => '2026-12-08T09:00:00+00:00'],
+			actual: $approved['mandateGranted']
 		);
-		$this->assertArrayNotHasKey('remedyClause', $approved, 'The core\'s remedy field is read, never written onto the decision.');
-		$this->assertSame('Bezwaar binnen zes weken.', $approved['legalRemediesClause']);
+		$this->assertArrayNotHasKey(key: 'remedyClause', array: $approved, message: 'The core\'s remedy field is read, never written onto the decision.');
+		$this->assertSame(expected: 'Bezwaar binnen zes weken.', actual: $approved['legalRemediesClause']);
 	}//end testTheCoresGrantIsWrittenBackWithTheStoredStatus()
 
+	/**
+	 * A refusal of the core stands.
+	 *
+	 * @return void
+	 */
 	public function testARefusalOfTheCoreStandsAndNothingIsAnswered(): void {
 		$kinds = $this->createMock(originalClassName: MandaatVerifier::class);
 		$kinds->method('definitionFor')->willReturn(new DecisionDocumentDefinition(kind: 'beschikking', block: MandaatVerifier::DEFAULTS));
 		$lifecycle = $this->createMock(originalClassName: DecisionDocumentLifecycle::class);
 		$lifecycle->method('transition')->willThrowException(
-			new RefusedException(rule: 'decision-authority-refused', sentence: 'You do not hold the mandate for this decision.', status: RefusedException::STATUS_FORBIDDEN)
+			new RefusedException(
+				rule: 'decision-authority-refused',
+				sentence: 'You do not hold the mandate for this decision.',
+				status: RefusedException::STATUS_FORBIDDEN
+			)
 		);
 
-		$this->expectException(RefusedException::class);
+		$this->expectException(exception: RefusedException::class);
 		(new DecisionApproval(kinds: $kinds, lifecycle: $lifecycle))->approve(decision: ['caseId' => 'case-1'], approvedBy: 'mallory');
 	}//end testARefusalOfTheCoreStandsAndNothingIsAnswered()
 }//end class

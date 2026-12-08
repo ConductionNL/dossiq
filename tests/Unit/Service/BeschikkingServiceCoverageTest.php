@@ -179,7 +179,7 @@ class BeschikkingServiceCoverageTest extends TestCase {
 		$this->repository->expects($this->once())->method('save')->with(decision: $approved)->willReturnArgument(0);
 		$this->moves->expects($this->once())->method('logTransition')->with('dec-1', 'draft', 'approved-mandate', $this->anything());
 
-		$this->assertSame($approved, $this->service->akkoord(decisionId: 'dec-1', approvedBy: 'alice'));
+		$this->assertSame(expected: $approved, actual: $this->service->akkoord(decisionId: 'dec-1', approvedBy: 'alice'));
 	}//end testApprovalSavesWhatTheCoreApprovedAndLogsItsStatus()
 
 	/**

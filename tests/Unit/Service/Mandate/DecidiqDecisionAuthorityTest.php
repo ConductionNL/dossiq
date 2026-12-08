@@ -34,12 +34,16 @@ class DecidiqDecisionAuthorityTest extends TestCase {
 	}//end authority()
 
 	/**
+	 * An authorised actor passes, asked with the levy in cents, and the allocation is answered.
+	 *
+	 * @return void
+	 *
 	 * @spec openspec/changes/procedures-are-configuration-dossiq/tasks.md#T08
 	 */
 	public function testAnAuthorisedActorPassesWithTheLevyInCentsAndNamesTheAllocation(): void {
-		$allocation = $this->authority(['authorised' => true, 'allocation' => 'd-1', 'reason' => ''], 1250)
-			->assertMayDecide('case-1', 'vergunning-toekennen', 'jan', ['feeAmount' => 12.5]);
-		$this->assertSame('d-1', $allocation);
+		$allocation = $this->authority(answer: ['authorised' => true, 'allocation' => 'd-1', 'reason' => ''], expectedCents: 1250)
+			->assertMayDecide(caseId: 'case-1', act: 'vergunning-toekennen', actor: 'jan', document: ['feeAmount' => 12.5]);
+		$this->assertSame(expected: 'd-1', actual: $allocation);
 	}//end testAnAuthorisedActorPassesWithTheLevyInCentsAndNamesTheAllocation()
 
 	public function testARefusedActIsForbidden(): void {

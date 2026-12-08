@@ -499,7 +499,7 @@ class BeschikkingServiceTest extends TestCase {
 				}
 			},
 			$this->repository,
-			new DecisionApproval(kinds: $this->mandateVerifier($logger), lifecycle: $this->lifecycle($logger)),
+			new DecisionApproval(kinds: $this->mandateVerifier(logger: $logger), lifecycle: $this->lifecycle(logger: $logger)),
 			$this->remedy,
 			new DocumentSeriesNumberer(
 				$this->createMock(CaseStatusStore::class),
@@ -520,9 +520,9 @@ class BeschikkingServiceTest extends TestCase {
 	 * @return MandaatVerifier
 	 */
 	private function mandateVerifier(LoggerInterface $logger): MandaatVerifier {
-		$cases = $this->createMock(CaseStatusStore::class);
+		$cases = $this->createMock(originalClassName: CaseStatusStore::class);
 		$cases->method('loadCase')->willReturn(['caseType' => 'ct-wmo']);
-		$caseTypes = $this->createMock(CaseTypeResolver::class);
+		$caseTypes = $this->createMock(originalClassName: CaseTypeResolver::class);
 		$caseTypes->method('effectiveCaseType')->willReturn(
 			['decisionActs' => ['toekenning' => 'wmo-toekennen', 'rejection' => 'wmo-weigeren']]
 		);
@@ -561,15 +561,21 @@ class BeschikkingServiceTest extends TestCase {
 			}
 		};
 
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
 		$container->method('has')->willReturnCallback(static fn (string $id): bool => $id === DecisionAuthority::class);
 		$container->method('get')->willReturnCallback(
-			static fn (string $id): object => ($id === DecisionAuthority::class ? new DecidiqDecisionAuthority(mandates: $register) : throw new RuntimeException('not bound: ' . $id))
+			static function (string $id) use ($register): object {
+				if ($id === DecisionAuthority::class) {
+					return new DecidiqDecisionAuthority(mandates: $register);
+				}
+
+				throw new RuntimeException('not bound: ' . $id);
+			}
 		);
 
 		return new DecisionDocumentLifecycle(
 			validator: new DecisionDocumentValidator(container: $container),
-			numberer: $this->createMock(DocumentSeriesNumberer::class),
+			numberer: $this->createMock(originalClassName: DocumentSeriesNumberer::class),
 			container: $container,
 		);
 	}//end lifecycle()
@@ -1038,13 +1044,17 @@ class BeschikkingServiceTest extends TestCase {
 		// A consulent may only sign up to 5000: decidiq's answer, through the decision-document core.
 		try {
 			$this->service->akkoord($decision['id'], 'consulent-wmo-3');
-			$this->fail('An approval over the ceiling passed.');
+			$this->fail(message: 'An approval over the ceiling passed.');
 		} catch (RefusedException $e) {
-			$this->assertSame('decision-authority-refused', $e->getRule());
-			$this->assertSame(RefusedException::STATUS_FORBIDDEN, $e->getStatus());
+			$this->assertSame(expected: 'decision-authority-refused', actual: $e->getRule());
+			$this->assertSame(expected: RefusedException::STATUS_FORBIDDEN, actual: $e->getStatus());
 		}
 
-		$this->assertSame('draft', $this->service->find($decision['id'])['currentStatus'], 'A refused approval writes nothing.');
+		$this->assertSame(
+			expected: 'draft',
+			actual: $this->service->find($decision['id'])['currentStatus'],
+			message: 'A refused approval writes nothing.'
+		);
 	}//end testMandaatRejectedWhenOverLimit()
 
 	/**
