@@ -231,6 +231,7 @@ test.describe('REQ-CM-04: finding and narrowing cases on the Cases list', () => 
 			.getByRole('checkbox')
 			.check({ force: true })
 		await expectOnly(page, ['subsidie'])
+		await expect(row(page, 'subsidie'), 'the case the filter keeps stays on screen').toBeVisible()
 	})
 
 	// @e2e case-management::cm-04c-filter-by-status
@@ -240,6 +241,7 @@ test.describe('REQ-CM-04: finding and narrowing cases on the Cases list', () => 
 		await openFilterPanel(page)
 		await chooseFacet(page, 'status', 'Status', statusInProgressName)
 		await expectOnly(page, ['prinsen'])
+		await expect(row(page, 'prinsen'), 'the case the filter keeps stays on screen').toBeVisible()
 	})
 
 	// @e2e case-management::cm-04d-filter-by-handler
@@ -249,6 +251,7 @@ test.describe('REQ-CM-04: finding and narrowing cases on the Cases list', () => 
 		await openFilterPanel(page)
 		await chooseFacet(page, 'assignee', 'Assignee', ME)
 		await expectOnly(page, ['keizer'])
+		await expect(row(page, 'keizer'), 'the case the filter keeps stays on screen').toBeVisible()
 	})
 
 	// @e2e case-management::cm-04e-filter-by-priority
@@ -261,6 +264,7 @@ test.describe('REQ-CM-04: finding and narrowing cases on the Cases list', () => 
 			.getByRole('checkbox', { name: /^high\b/i })
 			.check({ force: true })
 		await expectOnly(page, ['keizer'])
+		await expect(row(page, 'keizer'), 'the case the filter keeps stays on screen').toBeVisible()
 	})
 
 	// @e2e case-management::cm-04f-filter-overdue-cases
@@ -271,6 +275,7 @@ test.describe('REQ-CM-04: finding and narrowing cases on the Cases list', () => 
 		await page.getByTestId('cn-saved-views-item').filter({ hasText: /^\s*Deadline passed/ }).first().click()
 		await search(page, RUN_PREFIX)
 		await expectOnly(page, ['subsidie'])
+		await expect(row(page, 'subsidie'), 'the case the filter keeps stays on screen').toBeVisible()
 	})
 
 	// @e2e case-management::cm-04g-search-cases-by-keyword
@@ -278,9 +283,11 @@ test.describe('REQ-CM-04: finding and narrowing cases on the Cases list', () => 
 		await openCases(page)
 		await search(page, `${RUN_PREFIX} Keizersgracht`)
 		await expectOnly(page, ['keizer'])
+		await expect(row(page, 'keizer'), 'the case the filter keeps stays on screen').toBeVisible()
 
 		await search(page, DESCRIPTION_WORD)
 		await expectOnly(page, ['subsidie'])
+		await expect(row(page, 'subsidie'), 'the case the filter keeps stays on screen').toBeVisible()
 	})
 
 	// @e2e case-management::cm-04h-sort-by-deadline-ascending
@@ -288,9 +295,12 @@ test.describe('REQ-CM-04: finding and narrowing cases on the Cases list', () => 
 		await openCases(page)
 		await narrowToThisRun(page)
 		// Beside the open side panel the table takes the auto layout and every
-		// header keeps its sort control on screen (DqZakenSorteren). With the
-		// panel shut the board look's fixed layout shares 612px among twelve
-		// columns, and the Deadline header is 34px wide with its control hidden.
+		// header keeps its sort control (DqZakenSorteren); below about 1400px
+		// that column stacks its rows as cards without a header row. With the
+		// panel shut the board look's fixed layout shares the card's width
+		// among twelve columns, and the Deadline header is too narrow to show
+		// its control (NOTE in the coordinator queue: the board has six).
+		await page.setViewportSize({ width: 1920, height: 1080 })
 		await openFilterPanel(page)
 		const deadline = page.getByTestId('cn-object-list-table').locator('th', { hasText: /^\s*Deadline/ }).first()
 		const sort = deadline.getByTestId('cn-table-header-sort')
@@ -311,9 +321,9 @@ test.describe('REQ-CM-04: finding and narrowing cases on the Cases list', () => 
 /**
  * Choose one value of a facet in the Filter side panel.
  *
- * The panel draws a facet with few values as a checklist (one checkbox per
- * value, with its count) and one with many as a select box, so which control
- * a handler meets depends on the instance's data. Both narrow the same way.
+ * The panel draws a facet whose counts it has as a checklist (one checkbox
+ * per value, with its count) and one without as a select box, so the helper
+ * takes whichever a handler meets. Both narrow the same way.
  *
  * @param page  The page.
  * @param field The facet's field (status, assignee).
@@ -322,7 +332,13 @@ test.describe('REQ-CM-04: finding and narrowing cases on the Cases list', () => 
  */
 async function chooseFacet(page: Page, field: string, label: string, value: string): Promise<void> {
 	const checklist = page.getByTestId(`cn-index-sidebar-checklist-${field}`)
-	if ((await checklist.count()) > 0) {
+	// The panel first draws an empty select and swaps in the checklist once the
+	// facet counts arrive, so the checklist is waited for, not counted at once.
+	const drawn = await checklist
+		.waitFor({ state: 'visible', timeout: 30_000 })
+		.then(() => true)
+		.catch(() => false)
+	if (drawn === true) {
 		await checklist
 			.getByTestId('cn-index-sidebar-checklist-row')
 			.filter({ has: page.locator('.cn-index-sidebar__checklist-label', { hasText: new RegExp(`^${escape(value)}$`) }) })
