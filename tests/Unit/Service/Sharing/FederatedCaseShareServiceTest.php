@@ -377,9 +377,13 @@ final class FederatedCaseShareServiceTest extends TestCase {
 	}
 
 	/**
-	 * When the token cannot be minted the share stays pending and the failure is named, without an audit event.
+	 * When the token cannot be minted the failure is named, without an audit event, and the
+	 * snapshot is closed as revoked by nobody, as OpenRegister closes its own share (dossiq#1296:
+	 * between two live instances every failed delivery left a pending snapshot behind).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/federated-case-collaboration/spec.md#federated-share-revocation-is-immediate-and-single-sourced
 	 */
 	public function testCreateNamesAFailedMint(): void {
 		$this->audit->expects($this->never())->method('emit');
@@ -401,7 +405,14 @@ final class FederatedCaseShareServiceTest extends TestCase {
 		);
 
 		$this->assertSame(['error' => 'Could not mint the federated share token'], $result);
-		$this->assertCount(1, $this->callsOf(kind: 'saveObject'));
+		$saves = $this->callsOf(kind: 'saveObject');
+		$this->assertCount(2, $saves);
+		$this->assertSame('pending', $saves[0][1]['status']);
+		$this->assertSame([5, 11], [$saves[1][2], $saves[1][3]]);
+		$this->assertSame('fshare-1', $saves[1][1]['id']);
+		$this->assertSame('revoked', $saves[1][1]['status']);
+		$this->assertNotEmpty($saves[1][1]['revokedAt']);
+		$this->assertArrayNotHasKey('revokedBy', $saves[1][1]);
 	}
 
 	/**

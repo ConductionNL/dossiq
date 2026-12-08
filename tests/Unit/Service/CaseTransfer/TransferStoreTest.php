@@ -16,6 +16,7 @@ use OCA\Dossiq\Service\CaseTransfer\TransferStore;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCP\AppFramework\Db\DoesNotExistException;
 
 /**
  * @covers \OCA\Dossiq\Service\CaseTransfer\TransferStore
@@ -72,6 +73,22 @@ class TransferStoreTest extends TestCase {
 		$this->assertSame(['id' => 'transfer-1', 'status' => 'pending'], (new TransferStore($service, 4, 9))->read('transfer-1'));
 		$this->assertSame([['find', 'transfer-1', 4, 9]], $service->calls);
 	}//end testAnObjectAnswerIsSerialised()
+
+	/**
+	 * OpenRegister throws for an id it does not hold; that reads as "not there", so the
+	 * caller answers "Transfer not found" instead of a 500 (dossiq#1296).
+	 *
+	 * @spec openspec/specs/federated-case-collaboration/spec.md
+	 */
+	public function testAnIdOpenRegisterDoesNotHoldIsNotThere(): void {
+		$service = new class {
+			public function find(string $id, ?ObjectFindOptions $options = null, bool $_rbac = true, bool $_multitenancy = true): mixed {
+				throw new DoesNotExistException('Object with identifier ' . $id . ' not found in the object index');
+			}
+		};
+
+		$this->assertNull((new TransferStore($service, 4, 9))->read('gone'));
+	}//end testAnIdOpenRegisterDoesNotHoldIsNotThere()
 
 	public function testAnArrayAnswerIsReturnedAsAnArray(): void {
 		$this->assertSame(['id' => 'transfer-2'], (new TransferStore($this->objectService(['id' => 'transfer-2']), 4, 9))->read('transfer-2'));

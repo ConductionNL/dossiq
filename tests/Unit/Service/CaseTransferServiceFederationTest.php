@@ -77,7 +77,33 @@ final class CtfFakeObjectService {
 	/** @var array<string, array<string, mixed>> */
 	public array $store = [];
 
+	/** How many operations ran in OpenRegister's system scope. */
+	public int $systemRuns = 0;
+
+	/** Whether an operation is running in the system scope right now. */
+	public bool $inSystemScope = false;
+
+	/** Whether find() and saveObject() ran inside the system scope, per call. */
+	public array $scopes = [];
+
 	private int $autoId = 1;
+
+	/**
+	 * OpenRegister's system scope, recorded.
+	 *
+	 * @param callable $operation
+	 *
+	 * @return mixed
+	 */
+	public function runAsSystem(callable $operation) {
+		$this->systemRuns++;
+		$this->inSystemScope = true;
+		try {
+			return $operation();
+		} finally {
+			$this->inSystemScope = false;
+		}
+	}//end runAsSystem()
 
 	/**
 	 * @param int|string $id
@@ -87,6 +113,7 @@ final class CtfFakeObjectService {
 	 */
 	public function find($id, ...$args) {
 		$args = LegacyObjectArgs::flatten(args: $args);
+		$this->scopes[] = ['find', $this->inSystemScope];
 		return $this->store[(string)$id] ?? null;
 	}//end find()
 
@@ -422,6 +449,46 @@ class CaseTransferServiceFederationTest extends TestCase {
 		self::assertSame('remote', end($trail)['actorType']);
 		self::assertSame('partner@remote.example', end($trail)['cloudId']);
 	}//end testRemoteAcceptsTransferViaValidScopedToken()
+
+	/**
+	 * The other instance calls with no session, only its token. Once the token is bound to
+	 * the transfer, the completion runs in OpenRegister's system scope, read and save both;
+	 * as the anonymous caller the transfer read failed with a 500 between two live
+	 * instances (dossiq#1296).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/federated-case-collaboration/spec.md#a-remote-org-accepts-a-transfer-addressed-to-it-via-its-scoped-token
+	 */
+	public function testARemoteAnswerCompletesInTheSystemScope(): void {
+		$transfer = $this->service->initiateTransfer('case-1', 'org-a', 'org-b', 'reason', '2026-08-01', 'alice', 'partner@remote.example');
+		$this->objects->scopes = [];
+
+		$result = $this->service->acceptTransfer((string)$transfer['id'], 'partner@remote.example');
+
+		self::assertSame('accepted', $result['status']);
+		self::assertSame(1, $this->objects->systemRuns);
+		self::assertSame([['find', true]], $this->objects->scopes);
+		self::assertFalse($this->objects->inSystemScope, 'the scope ends with the operation');
+	}//end testARemoteAnswerCompletesInTheSystemScope()
+
+	/**
+	 * A local answer keeps the session user's own rights: no system scope.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/federated-case-collaboration/spec.md#local-transfer-acceptreject-requires-case-access-pre-existing-gap-fix
+	 */
+	public function testALocalAnswerKeepsTheSessionRights(): void {
+		$transfer = $this->service->initiateTransfer('case-1', 'org-a', 'org-b', 'reason', '2026-08-01', 'alice', 'partner@remote.example');
+		$this->objects->scopes = [];
+
+		$result = $this->service->acceptTransfer(transferId: (string)$transfer['id'], actingUser: 'bob');
+
+		self::assertSame('accepted', $result['status']);
+		self::assertSame(0, $this->objects->systemRuns);
+		self::assertSame([['find', false]], $this->objects->scopes);
+	}//end testALocalAnswerKeepsTheSessionRights()
 
 	/**
 	 * @return void
