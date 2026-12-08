@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/specs/performance-hardening/spec.md
+ * @spec openspec/specs/performance-hardening/spec.md#substitution-index-is-bounded
  */
 
 declare(strict_types=1);
