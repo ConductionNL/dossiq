@@ -609,6 +609,7 @@ const registry = {
 	CalculationField: {
 		kind: 'form-field',
 		component: CalculationField,
+		appliesTo: ['object'],
 		_note: 'CaseTypeDetail Fields editor, the calculation key (dossiq#2751): the operators and result types come from OpenRegister\'s calculation-operators catalogue, an operator starts or wraps the expression, and Try evaluates the unsaved declaration against sample answers through calculation-evaluate. The JSON stays editable, also when the catalogue cannot be read.',
 	},
 
