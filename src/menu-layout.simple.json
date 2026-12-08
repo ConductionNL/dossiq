@@ -12284,14 +12284,13 @@
 						"type": "facts",
 						"title": "How a case is handled",
 						"subtitle": "The case type carries its own switches. Whoever acts on them reads them here; nobody keeps a copy of their own.",
-						"_note": "DqCaseType Fasen en taken, Afhandeling (case-type-phases-tab-cards): the handling block from GET /api/case-types/{id}/handling, read through CaseTypeHandling, the one reader, so a case type that still keeps the legacy defaultAssignee shows that handler, not an empty row.",
+						"_note": "DqCaseType Fasen en taken, Afhandeling (case-type-phases-tab-cards): the handling block from GET /api/case-types/{id}/handling, read through CaseTypeHandling, the one reader, so a case type that still keeps the legacy defaultAssignee shows that handler, not an empty row. Edit opens the page's Edit dialog, which carries the five handling fields (#5839). A switch nothing reads is listed with the publish refusal it causes (unreadSwitches, hidden while empty).",
 						"headerActions": [
 							{
 								"label": "Edit",
 								"icon": "Pencil",
 								"action": {
-									"type": "open-tab",
-									"tab": "properties"
+									"type": "edit-record"
 								}
 							}
 						],
@@ -12341,8 +12340,21 @@
 											}
 										]
 									}
+								},
+								{
+									"label": "Switches nothing reads",
+									"path": "unreadSwitches",
+									"format": "list"
 								}
 							],
+							"notice": {
+								"text": "Publishing is refused: nothing reads the switches named above. Remove them in Edit, or add the step that reads them.",
+								"variant": "error",
+								"visibleWhen": {
+									"field": "unreadSwitches",
+									"op": "notEmpty"
+								}
+							},
 							"emptyText": "This case type names no handling yet"
 						}
 					},
