@@ -138,7 +138,14 @@ API, then on those real cases:
   stored as the assignee) and released (an unassigned release is 409
   `not_assigned`); an incident is recorded (no date is 400), assigned
   (`in-behandeling`), settled with an outcome (none is 400) and listed. Non-admin
-  calls are 403 or 404 `case_not_found`, anonymous 401.
+  calls are 403 or 404 `case_not_found`, anonymous 401;
+- lifecycle: a case type allowing suspension and one 28-day extension, with a case
+  due 2027-01-26. A plain type refuses suspension (409); no reason is 400; resume
+  of a running case is 409 `not_suspended`; suspend (twice is 409
+  `already_suspended`), read back, resume; extend once (the answer's deadline is
+  2027-02-23, the stored case has `statutoryExtension` P28D and plannedEndDate
+  2027-02-23), a second extension is 409 `extension_limit_reached`. Non-admin
+  calls are refused, anonymous 401.
 
 Every write is also refused for the non-admin `newman-reach-user` (403, or 404
 "case-not-readable") and for an anonymous caller (401). The goal, the finding, the hearings, the checklist template, the organisation role, the scoring formula,
