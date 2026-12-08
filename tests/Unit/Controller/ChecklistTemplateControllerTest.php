@@ -221,7 +221,7 @@ class ChecklistTemplateControllerTest extends TestCase {
 	 */
 	public function testAChecklistWithoutACaseTypeIsRefused(): void {
 		$payloads = [['name' => 'VTH'], ['name' => 'VTH', 'caseTypeRef' => ''], ['name' => 'VTH', 'caseTypeRef' => '', 'caseType' => '  ']];
-		$this->request->method('getParams')->willReturnOnConsecutiveCalls(...$payloads, ['name' => 'VTH', 'caseTypeRef' => ''], ['name' => 'VTH', 'caseType' => null]);
+		$this->request->method('getParams')->willReturnOnConsecutiveCalls(...[...$payloads, ['name' => 'VTH', 'caseTypeRef' => ''], ['name' => 'VTH', 'caseType' => null]]);
 		$this->templates->expects($this->never())->method('create');
 		$this->templates->expects($this->never())->method('update');
 

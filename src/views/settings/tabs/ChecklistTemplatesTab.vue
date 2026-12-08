@@ -79,7 +79,6 @@ import { CnConfirmDialog, CnFormDialog, CnObjectRow, CnRowActions } from '@condu
 import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { generateUrl } from '@nextcloud/router'
-import { useObjectStore } from '../../../store/modules/object.js'
 import {
 	NcButton,
 	NcEmptyContent,
@@ -404,6 +403,9 @@ export default {
 		 */
 		async loadCaseTypes() {
 			try {
+				// Imported here, not at the top: the store pulls in the library's
+				// object store, which the tab's other callers do not need.
+				const { useObjectStore } = await import('../../../store/modules/object.js')
 				const results = await useObjectStore().fetchCollection('caseType', { _limit: 200 })
 				this.caseTypes = Array.isArray(results) ? results : []
 			} catch {

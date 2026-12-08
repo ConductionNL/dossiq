@@ -99,7 +99,7 @@ describe('the checklist template form', () => {
 		expect(dialog.exists()).toBe(true)
 		expect(dialog.props('item')).toMatchObject({ id: 'a' })
 		const schema = dialog.props('schema')
-		expect(Object.keys(schema.properties)).toEqual(['name', 'version', 'active', 'validFrom', 'items'])
+		expect(Object.keys(schema.properties)).toEqual(['name', 'caseTypeRef', 'version', 'active', 'validFrom', 'items'])
 		expect(schema.properties.items['x-widget']).toBe('sub-objects')
 		expect(Object.keys(schema.properties.items.items.properties)).toEqual(['question', 'type', 'choices', 'numericMin', 'numericMax', 'helpText', 'photoRequired', 'required', 'weight'])
 		// The template's own answer types (dossiq#6024), not the old checklistItem vocabulary.
