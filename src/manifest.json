@@ -13079,12 +13079,10 @@
 						"type": "facts",
 						"title": "The violation",
 						"icon": "AlertOutline",
-						"_note": "DqEnforcement De overtreding: what the inspection behind this advice established, read from that inspectieRapport (`inspection`). Behaviour and consequence are in the side card Violation class.",
+						"_note": "DqEnforcement De overtreding: what the inspection behind this advice established (its inspectieRapport, `inspection`) and whether the violation is legalised, read together from GET /api/lhs/recommendations/{id}/violation. Legalised is derived from a case linked to the enforcement case whose case type legalises violations (a permit application): open is pending, closed with a result type that grants the request is legalised, any other result refused (dossiq#6065). Behaviour and consequence are in the side card Violation class.",
 						"content": {
 							"source": {
-								"register": "dossiq",
-								"schema": "inspectieRapport",
-								"id": "@object.inspection"
+								"url": "/apps/dossiq/api/lhs/recommendations/@objectId/violation"
 							},
 							"columns": 2,
 							"fields": [
@@ -13111,6 +13109,26 @@
 								{
 									"path": "result",
 									"label": "Result"
+								},
+								{
+									"path": "legalisation",
+									"label": "Legalised",
+									"map": {
+										"none": "No, no application filed",
+										"pending": "No, an application is pending",
+										"refused": "No, the application was refused",
+										"legalised": "Yes, the permit was granted"
+									}
+								},
+								{
+									"path": "legalisationCase.identifier",
+									"label": "Application",
+									"route": {
+										"name": "CaseDetail",
+										"params": {
+											"id": "@source.legalisationCase.id"
+										}
+									}
 								}
 							],
 							"emptyText": "No inspection linked to this advice"

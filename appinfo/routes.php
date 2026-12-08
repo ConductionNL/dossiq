@@ -743,6 +743,10 @@ $extra = [
     ['name' => 'lhs#recommend', 'url' => '/api/lhs/recommend', 'verb' => 'POST'],
     ['name' => 'lhs#override',  'url' => '/api/lhs/override',  'verb' => 'POST'],
 
+        // The advice page's card "The violation": the inspection plus whether it is legalised (dossiq#6065).
+        // @spec openspec/changes/legalised-from-a-linked-permit-case/specs/enforcement-lhs/spec.md#requirement-the-violation-says-whether-it-is-legalised
+    ['name' => 'violationFacts#show', 'url' => '/api/lhs/recommendations/{id}/violation', 'verb' => 'GET'],
+
         // Advice from the decision table a case type names (REQ-LHS-CASE-01): ask on a case, then accept or deviate with a reason.
         // @spec openspec/specs/enforcement-lhs/spec.md
     ['name' => 'decisionAdvice#form',      'url' => '/api/decision-advice/case/{caseId}/form', 'verb' => 'GET'],
