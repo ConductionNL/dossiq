@@ -614,6 +614,10 @@ describe('the landing page', () => {
 			// DOSSIQ-FIXES #5291: the milestone tiles beside it.
 			'milestone-figures',
 			'milestone-progress',
+			// DOSSIQ-FIXES #5290: the open advice requests under them.
+			'advice-figures',
+			'advice-nearest',
+			'advice-bodies',
 			'layout-note',
 		])
 		expect(dashboard.config.showHeader).toBeUndefined()

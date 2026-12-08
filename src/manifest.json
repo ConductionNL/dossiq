@@ -1219,6 +1219,115 @@
 							},
 							"emptyText": "No open case waits at a milestone"
 						}
+					},
+					{
+						"id": "advice-figures",
+						"type": "stat-grid",
+						"title": "Open advice requests",
+						"icon": "CommentQuestionOutline",
+						"_note": "Board DqDashboard \"Openstaande adviesaanvragen\" (dossiq#5290, consultation-management \"My pending consultations widget\"). The waiting advice requests addressed to the reader's teams (the request's advisory body is one of the team's groups, or names the team) on cases the reader may read, from GET /api/consultations/board: how many are open and how many are past their deadline. The nearest deadlines are the advice-nearest tile under it. The header link opens the team queue, which groups the advice requests of the reader's team (DECISION live-a3, 8 Dec: option b of the batch 21 question; a dedicated department inbox is a follow-up).",
+						"content": {
+							"columns": 2,
+							"endpointSource": {
+								"url": "/apps/dossiq/api/consultations/board"
+							},
+							"cells": [
+								{
+									"label": "Open for your team",
+									"valueField": "open"
+								},
+								{
+									"label": "Overdue",
+									"valueField": "overdue",
+									"variantWhen": [
+										{
+											"op": "gt",
+											"value": 0,
+											"variant": "error"
+										}
+									]
+								}
+							]
+						}
+					},
+					{
+						"id": "advice-nearest",
+						"type": "record-list",
+						"title": "Nearest advice deadlines",
+						"_note": "Board DqDashboard \"Openstaande adviesaanvragen\": the three nearest deadlines of the reader's teams' open advice requests, each as subject and request number with the date on the right; one past its deadline in the late colour. A reader in no team, or with no open requests, sees the empty text.",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/dossiq/api/consultations/board",
+								"responsePath": "nearest"
+							},
+							"presentation": "rows",
+							"chevron": false,
+							"title": "{subject}",
+							"meta": {
+								"parts": [
+									"{consultationNumber}",
+									"{adviceAuthority}"
+								]
+							},
+							"trailing": "{deadline|date}",
+							"pill": {
+								"cases": [
+									{
+										"when": {
+											"field": "state",
+											"op": "eq",
+											"value": "late"
+										},
+										"label": "Overdue",
+										"variant": "error"
+									}
+								]
+							},
+							"emptyText": "No open advice requests for your team"
+						}
+					},
+					{
+						"id": "advice-bodies",
+						"type": "record-list",
+						"title": "Advice per advisory body",
+						"_note": "Board DqDashboard, advice figures per department (consultation-management \"Consultation performance metrics for coordinators\"): per advisory body over the last 30 days the requests, the late share, the average response time and the on-time share of the answered ones; a body past the bottleneck threshold (default 20%) carries the error pill and comes first. Only for coordinators: the server answers `coordinator` (administrators and the coordinators group, as the bottleneck report) and leaves `bodies` empty for anyone else. The outcome split (positive, negative, with conditions) is not in the figures yet.",
+						"visibleWhen": {
+							"endpoint": "/apps/dossiq/api/consultations/board",
+							"field": "coordinator",
+							"op": "eq",
+							"value": true
+						},
+						"content": {
+							"endpointSource": {
+								"url": "/apps/dossiq/api/consultations/board",
+								"responsePath": "bodies"
+							},
+							"presentation": "rows",
+							"chevron": false,
+							"title": "{adviceAuthority}",
+							"meta": {
+								"parts": [
+									"{total} requests",
+									"{lateSharePercent}% late",
+									"{averageDays} days on average",
+									"{onTimePercent}% on time"
+								]
+							},
+							"pill": {
+								"cases": [
+									{
+										"when": {
+											"field": "flagged",
+											"op": "eq",
+											"value": true
+										},
+										"label": "Bottleneck",
+										"variant": "error"
+									}
+								]
+							},
+							"emptyText": "No advice requests in the last 30 days"
+						}
 					}
 				],
 				"layout": [
@@ -1349,6 +1458,43 @@
 						"gridWidth": 6,
 						"gridHeight": 4,
 						"showTitle": false,
+						"sizeToContent": true
+					},
+					{
+						"id": "25",
+						"widgetId": "advice-figures",
+						"gridX": 0,
+						"gridY": 16,
+						"gridWidth": 6,
+						"gridHeight": 2,
+						"showTitle": true,
+						"headerLink": {
+							"label": "To the advice inbox",
+							"route": "Cases",
+							"query": {
+								"savedView": "default:team-queue"
+							},
+							"placement": "title"
+						}
+					},
+					{
+						"id": "26",
+						"widgetId": "advice-nearest",
+						"gridX": 0,
+						"gridY": 18,
+						"gridWidth": 6,
+						"gridHeight": 4,
+						"showTitle": false,
+						"sizeToContent": true
+					},
+					{
+						"id": "27",
+						"widgetId": "advice-bodies",
+						"gridX": 6,
+						"gridY": 16,
+						"gridWidth": 6,
+						"gridHeight": 6,
+						"showTitle": true,
 						"sizeToContent": true
 					}
 				],
