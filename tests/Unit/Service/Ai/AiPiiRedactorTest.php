@@ -2,7 +2,7 @@
 
 /**
  * Unit tests for AiPiiRedactor: BSNs, IBANs, Dutch phone numbers and postcodes
- * are found with their byte offsets in text order, and stripped from a prompt
+ * are found with their character offsets in text order, and stripped from a prompt
  * as a typed placeholder.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -35,11 +35,21 @@ class AiPiiRedactorTest extends TestCase {
 		);
 	}//end testSpansAreFoundWithOffsetsInTextOrder()
 
-	public function testOffsetsAreBytesAfterMultibyteText(): void {
-		$spans = (new AiPiiRedactor())->detectSpans('Café 1234AB');
+	public function testOffsetsAreCharactersAfterMultibyteText(): void {
+		$text  = 'Café 1234AB';
+		$spans = (new AiPiiRedactor())->detectSpans($text);
 
-		$this->assertSame([['start' => 6, 'end' => 12, 'category' => 'postcode', 'text' => '1234AB']], $spans);
-	}//end testOffsetsAreBytesAfterMultibyteText()
+		$this->assertSame([['start' => 5, 'end' => 11, 'category' => 'postcode', 'text' => '1234AB']], $spans);
+		$this->assertSame('1234AB', mb_substr($text, 5, 6));
+	}//end testOffsetsAreCharactersAfterMultibyteText()
+
+	public function testOffsetsCountCharactersAcrossSeveralMultibyteNames(): void {
+		$text  = 'Zoë Müller-Çelik, tel 0612345678';
+		$spans = (new AiPiiRedactor())->detectSpans($text);
+
+		$this->assertSame(22, $spans[0]['start']);
+		$this->assertSame('0612345678', mb_substr($text, $spans[0]['start'], ($spans[0]['end'] - $spans[0]['start'])));
+	}//end testOffsetsCountCharactersAcrossSeveralMultibyteNames()
 
 	public function testLongerDigitRunsAndLowercasePostcodesAreNothing(): void {
 		$this->assertSame([], (new AiPiiRedactor())->detectSpans('Zaaknummer 12345678901234 en 1234 ab'));
