@@ -983,7 +983,8 @@
 								"gridHeight": 2,
 								"sizeToContent": true,
 								"showTitle": false,
-								"dateChip": false
+								"dateChip": false,
+								"sameHeight": true
 							},
 							{
 								"id": "s4",
@@ -994,7 +995,8 @@
 								"gridHeight": 2,
 								"sizeToContent": true,
 								"showTitle": false,
-								"dateChip": false
+								"dateChip": false,
+								"sameHeight": true
 							},
 							{
 								"id": "s5",
@@ -1005,7 +1007,8 @@
 								"gridHeight": 2,
 								"sizeToContent": true,
 								"showTitle": false,
-								"dateChip": false
+								"dateChip": false,
+								"sameHeight": true
 							},
 							{
 								"id": "s6",
@@ -1016,7 +1019,8 @@
 								"gridHeight": 2,
 								"sizeToContent": true,
 								"showTitle": false,
-								"dateChip": false
+								"dateChip": false,
+								"sameHeight": true
 							},
 							{
 								"id": "s7",
@@ -9852,7 +9856,19 @@
 					{
 						"action": "export",
 						"label": "Download",
-						"icon": "TrayArrowDown"
+						"icon": "TrayArrowDown",
+						"menu": [
+							{
+								"format": "csv",
+								"label": "CSV",
+								"description": "The cases as filtered, for any spreadsheet or import"
+							},
+							{
+								"format": "excel",
+								"label": "Excel",
+								"description": "The cases as filtered, as a workbook"
+							}
+						]
 					},
 					{
 						"action": "actions-menu",

@@ -11152,6 +11152,8 @@
         "The case was not rebound.": "The case was not rebound.",
         "The case's fields. You change the status and the term through Next step.": "The case's fields. You change the status and the term through Next step.",
         "The case-plan tree: stages (nestable via parentId), human tasks, and milestones. Each item's lifecycle is tracked at runtime as a plan-item row in OpenRegister's case layer: the definition here is immutable data.": "The case-plan tree: stages (nestable via parentId), human tasks, and milestones. Each item's lifecycle is tracked at runtime as a plan-item row in OpenRegister's case layer: the definition here is immutable data.",
+        "The cases as filtered, as a workbook": "The cases as filtered, as a workbook",
+        "The cases as filtered, for any spreadsheet or import": "The cases as filtered, for any spreadsheet or import",
         "The cases could not be moved.": "The cases could not be moved.",
         "The cases now stand at {status}. Each case page shows the new status and the reason in the history.": "The cases now stand at {status}. Each case page shows the new status and the reason in the history.",
         "The cases of dossiq itself are complete.": "The cases of dossiq itself are complete.",

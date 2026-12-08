@@ -11152,6 +11152,8 @@
         "The case was not rebound.": "De zaak is niet omgezet.",
         "The case's fields. You change the status and the term through Next step.": "De velden van de zaak. Status en termijn wijzigt u via Volgende stap.",
         "The case-plan tree: stages (nestable via parentId), human tasks, and milestones. Each item's lifecycle is tracked at runtime as a plan-item row in OpenRegister's case layer: the definition here is immutable data.": "De boom van het zaakplan: stages (die via parentId genest kunnen worden), taken voor mensen en mijlpalen. De levensloop van elk item wordt tijdens de uitvoering bijgehouden als rij met een planitem in de zaaklaag van OpenRegister: de definitie hier is onveranderlijke data.",
+        "The cases as filtered, as a workbook": "De zaken zoals gefilterd, als werkmap",
+        "The cases as filtered, for any spreadsheet or import": "De zaken zoals gefilterd, voor elk rekenblad of elke import",
         "The cases could not be moved.": "De zaken konden niet verplaatst worden.",
         "The cases now stand at {status}. Each case page shows the new status and the reason in the history.": "De zaken staan nu op {status}. Elke zaakpagina toont de nieuwe status en de reden in de historie.",
         "The cases of dossiq itself are complete.": "De zaken van dossiq zelf zijn compleet.",
