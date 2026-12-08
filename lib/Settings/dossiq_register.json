@@ -3,7 +3,7 @@
     "info": {
         "title": "Dossiq Case Management Register",
         "description": "Register containing all schemas for the Dossiq case management application. Defines case types, status types, role types, result types, decision types, document types, property definitions, automaticAction, and their instance counterparts. v0.19.2 marks `caseType` shareable (`configuration.x-openregister-shareable`), so OpenRegister's federated configuration sharing offers case types as a shareable type with no dossiq code. The number moves on purpose: OpenRegister's ImportHandler skips an app import when `version_compare(new, existing, '<=')` holds, so a schema change with this number left alone reaches a fresh CI install and no existing instance at all.",
-        "version": "0.20.126"
+        "version": "0.20.127"
     },
     "x-openregister": {
         "type": "application",
@@ -3778,6 +3778,16 @@
                             "geheim",
                             "zeer_geheim"
                         ],
+                        "x-enum-labels": {
+                            "openbaar": "Public",
+                            "beperkt_openbaar": "Restricted public",
+                            "intern": "Internal",
+                            "zaakvertrouwelijk": "Case confidential",
+                            "vertrouwelijk": "Confidential",
+                            "confidentieel": "Highly confidential",
+                            "geheim": "Secret",
+                            "zeer_geheim": "Top secret"
+                        },
                         "description": "Confidentiality level",
                         "title": "Confidentiality",
                         "facetable": true,
@@ -4075,6 +4085,11 @@
                             "met",
                             "missed"
                         ],
+                        "x-enum-labels": {
+                            "pending": "Pending",
+                            "met": "Met",
+                            "missed": "Missed"
+                        },
                         "readOnly": true,
                         "facetable": true,
                         "title": "First response",
@@ -4254,6 +4269,10 @@
                             "blijvend_bewaren",
                             "vernietigen"
                         ],
+                        "x-enum-labels": {
+                            "blijvend_bewaren": "Keep permanently",
+                            "vernietigen": "Destroy"
+                        },
                         "description": "Whether the case should be permanently archived or destroyed",
                         "title": "Archive nomination"
                     },
@@ -4283,6 +4302,12 @@
                             "archived_retention_period_unknown",
                             "overgedragen"
                         ],
+                        "x-enum-labels": {
+                            "nog_te_archiveren": "Not yet archived",
+                            "archived": "Archived",
+                            "archived_retention_period_unknown": "Archived, retention period unknown",
+                            "overgedragen": "Transferred"
+                        },
                         "description": "Current archive status of the case",
                         "title": "Archive status"
                     },
@@ -4294,6 +4319,12 @@
                             "gedeeltelijk",
                             "geheel"
                         ],
+                        "x-enum-labels": {
+                            "nvt": "Not applicable",
+                            "not_yet": "Not yet paid",
+                            "gedeeltelijk": "Partly paid",
+                            "geheel": "Paid in full"
+                        },
                         "description": "Payment status indicator",
                         "title": "Payment indication"
                     },
@@ -4346,6 +4377,10 @@
                             "reguliere",
                             "uitgebreide"
                         ],
+                        "x-enum-labels": {
+                            "reguliere": "Regular",
+                            "uitgebreide": "Extended"
+                        },
                         "description": "DSO procedure type: reguliere (8 wk) or uitgebreide (26 wk)",
                         "title": "Procedure type",
                         "facetable": true
@@ -4387,6 +4422,11 @@
                             "fair",
                             "poor"
                         ],
+                        "x-enum-labels": {
+                            "good": "Good",
+                            "fair": "Fair",
+                            "poor": "Poor"
+                        },
                         "facetable": true,
                         "visible": false
                     },
@@ -4688,6 +4728,13 @@
                             "waived",
                             "stale"
                         ],
+                        "x-enum-labels": {
+                            "notRequired": "Not required",
+                            "outstanding": "Outstanding",
+                            "paid": "Paid",
+                            "waived": "Waived",
+                            "stale": "Out of date"
+                        },
                         "description": "What shillinq reports about the money on this case, held as a projection so the list can be filtered on it. dossiq stores the word and nothing else: no amount received, no ledger line and no payment date, because those are shillinq's and a second copy of money is a second set of books. `stale` means shillinq could not be asked, which is not the same fact as unpaid and is never read as paid.",
                         "title": "Payment state",
                         "facetable": true,
@@ -10967,6 +11014,12 @@
                             "high",
                             "urgent"
                         ],
+                        "x-enum-labels": {
+                            "low": "Low",
+                            "normal": "Normal",
+                            "high": "High",
+                            "urgent": "Urgent"
+                        },
                         "default": "normal",
                         "description": "Priority level of the complaint",
                         "title": "Priority"
