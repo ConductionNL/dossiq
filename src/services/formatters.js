@@ -240,6 +240,26 @@ function lookupRelatedName(type, uuid) {
 }
 
 /**
+ * `lookupRelatedName` for a formatter that serves both table cells and row
+ * templates. A cell is formatted with the row and its property (five
+ * arguments) and keeps the '-' placeholder for an empty reference; a row
+ * template (`{status|statusTypeName}`) calls with the value and the row only,
+ * and there an empty reference is '' so the template drops the part with its
+ * separator instead of printing "· - ·" (#5310).
+ *
+ * @param {string} type Registered object type.
+ * @param {Array} args The formatter's own arguments.
+ * @return {string}
+ */
+function relatedNameFor(type, args) {
+	const [uuid] = args
+	if (!uuid && args.length <= 2) {
+		return ''
+	}
+	return lookupRelatedName(type, uuid)
+}
+
+/**
  * The title or name of the row the shared collection holds for a uuid.
  *
  * @param {Array<object>|undefined} collection The store's collection for the type.
@@ -753,7 +773,7 @@ export default {
 	 * @param {string} value The caseType UUID.
 	 * @return {string}
 	 */
-	caseTypeName: (value) => lookupRelatedName('caseType', value),
+	caseTypeName: (...args) => relatedNameFor('caseType', args),
 
 	/**
 	 * A case's address, from its first `case-location` ('' while it loads or
@@ -884,7 +904,7 @@ export default {
 	 * @return {string}
 	 * @spec openspec/specs/case-management/spec.md
 	 */
-	caseTitle: (value) => lookupRelatedName('case', value),
+	caseTitle: (...args) => relatedNameFor('case', args),
 
 	/**
 	 * Who asked for a case, by name.
@@ -961,7 +981,7 @@ export default {
 	 * @param {string} value The statusType UUID.
 	 * @return {string}
 	 */
-	statusTypeName: (value) => lookupRelatedName('statusType', value),
+	statusTypeName: (...args) => relatedNameFor('statusType', args),
 
 	/**
 	 * A case's priority as a phrase for a list line ("prioriteit hoog",
