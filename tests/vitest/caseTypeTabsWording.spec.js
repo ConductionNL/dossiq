@@ -134,6 +134,12 @@ describe('the Fields and Statuses tab widgets (#6395, #6401, #6407, #6409)', () 
 		expect(fields.isRequired.label).toBe('Required')
 	})
 
+	it('lets a field be given a title and offered as a filter (#6394)', () => {
+		const include = find(manifest, 'case-type-fields-editor').content.formIncludeFields
+		expect(include.slice(0, 2)).toEqual(['name', 'title'])
+		expect(include).toContain('filterable')
+	})
+
 	it('keeps a status name unique within its case type', () => {
 		expect(find(manifest, 'case-type-statuses-editor').content.formFieldOverrides.name.unique).toEqual({ filter: { caseType: '@objectId' } })
 	})
