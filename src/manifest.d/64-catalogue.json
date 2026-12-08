@@ -33,8 +33,7 @@
 			"permission": "admin",
 			"config": {
 				"breadcrumb": {
-					"label": "Settings",
-					"href": "/index.php/settings/admin/dossiq"
+					"label": "Settings"
 				},
 				"allowEdit": false,
 				"gridFloat": false,

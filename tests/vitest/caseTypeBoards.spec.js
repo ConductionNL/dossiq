@@ -174,7 +174,7 @@ describe('card header actions (nextcloud-vue widget-header-actions)', () => {
 		['case-type-terms-written', 'Edit', 'properties'],
 	])('%s carries %s, opening the %s tab', (id, label, tabId) => {
 		expect(widget(id).headerActions).toEqual([
-			expect.objectContaining({ label, action: { type: 'navigate', target: `/settings/case-types/@objectId#${tabId}` } }),
+			expect.objectContaining({ label, action: { type: 'open-tab', tab: tabId } }),
 		])
 		expect(tab(tabId)).toBeTruthy()
 	})

@@ -167,6 +167,10 @@ describe('the case type list formatters', () => {
 		expect(formatters.draftState(true)).toBe('Draft')
 		expect(formatters.draftState(false)).toBe('Published')
 		expect(formatters.draftState(undefined)).toBe('Published')
+		// A replaced version, listed under All versions, is not Published (#5833).
+		expect(formatters.draftState(false, { supersededBy: 'ct-v2' })).toBe('Replaced')
+		expect(formatters.draftState(false, { supersededBy: null })).toBe('Published')
+		expect(formatters.draftState(true, { supersededBy: 'ct-v2' })).toBe('Draft')
 	})
 })
 
