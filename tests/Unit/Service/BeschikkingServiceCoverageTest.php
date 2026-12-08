@@ -31,7 +31,7 @@ use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentArchive;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSending;
 use OCA\Dossiq\Service\DecisionDocument\DecisionSignatureRequest;
-use OCA\Dossiq\Service\DecisionDocument\MandaatVerifier;
+use OCA\Dossiq\Service\DecisionDocument\DecisionApproval;
 use OCA\Dossiq\Service\DecisionDocument\TemplateEngineAdapterInterface;
 use OCA\Dossiq\Service\DecisionMoves;
 use OCA\Dossiq\Service\DocumentSeries\DocumentSeriesNumberer;
@@ -70,11 +70,12 @@ class BeschikkingServiceCoverageTest extends TestCase {
 	private DecisionDocumentRepository $repository;
 
 	/**
-	 * The mandate verifier.
+	 * The approval on the decision-document core.
 	 *
-	 * @var MandaatVerifier&MockObject
+	 * @var DecisionApproval&MockObject
 	 */
-	private MandaatVerifier $mandates;
+	private DecisionApproval $approval;
+
 
 	/**
 	 * The service under test.
@@ -92,7 +93,7 @@ class BeschikkingServiceCoverageTest extends TestCase {
 		$this->moves = $this->createMock(originalClassName: DecisionMoves::class);
 		$this->templates = $this->createMock(originalClassName: TemplateEngineAdapterInterface::class);
 		$this->repository = $this->createMock(originalClassName: DecisionDocumentRepository::class);
-		$this->mandates = $this->createMock(originalClassName: MandaatVerifier::class);
+		$this->approval = $this->createMock(originalClassName: DecisionApproval::class);
 
 		$this->service = new BeschikkingService(
 			stateMachine: $this->moves,
@@ -101,7 +102,7 @@ class BeschikkingServiceCoverageTest extends TestCase {
 			archive: $this->createMock(originalClassName: DecisionDocumentArchive::class),
 			templateAdapter: $this->templates,
 			repository: $this->repository,
-			mandateVerifier: $this->mandates,
+			approval: $this->approval,
 			remedy: $this->createMock(originalClassName: CaseRemedy::class),
 			numberer: $this->createMock(originalClassName: DocumentSeriesNumberer::class),
 		);
@@ -161,6 +162,25 @@ class BeschikkingServiceCoverageTest extends TestCase {
 
 		$this->service->akkoord(decisionId: 'dec-1', approvedBy: 'alice');
 	}//end testAnApprovalTheLifecycleRefusesIsAnInvalidTransition()
+
+	/**
+	 * Approval is the core's: what it answers is saved and the stored status is logged.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/procedures-are-configuration-dossiq/tasks.md#T08
+	 */
+	public function testApprovalSavesWhatTheCoreApprovedAndLogsItsStatus(): void {
+		$stored = ['id' => 'dec-1', 'caseId' => 'case-1', 'currentStatus' => 'draft'];
+		$approved = ['currentStatus' => 'approved-mandate', 'mandateGranted' => ['mandateSchemeId' => 'deleg-1']] + $stored;
+		$this->repository->method('requireBeschikking')->willReturn($stored);
+		$this->moves->method('allowsMove')->willReturn(true);
+		$this->approval->expects($this->once())->method('approve')->with(decision: $stored, approvedBy: 'alice')->willReturn($approved);
+		$this->repository->expects($this->once())->method('save')->with(decision: $approved)->willReturnArgument(0);
+		$this->moves->expects($this->once())->method('logTransition')->with('dec-1', 'draft', 'approved-mandate', $this->anything());
+
+		$this->assertSame(expected: $approved, actual: $this->service->akkoord(decisionId: 'dec-1', approvedBy: 'alice'));
+	}//end testApprovalSavesWhatTheCoreApprovedAndLogsItsStatus()
 
 	/**
 	 * A second successor whose successor carries no number names the successor's id.

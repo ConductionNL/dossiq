@@ -168,11 +168,18 @@ final class DecisionDocumentDefinition {
 	public readonly string $defaultPrefix;
 
 	/**
-	 * The statuses from which it is frozen.
+	 * Where it freezes and the names it stores statuses under.
 	 *
-	 * @var array<int, string>
+	 * @var DecisionDocumentStatuses
 	 */
-	public readonly array $frozenStatuses;
+	public readonly DecisionDocumentStatuses $statuses;
+
+	/**
+	 * Whether approval needs an act: a document whose act is '' is then refused, not approved unchecked.
+	 *
+	 * @var bool
+	 */
+	public readonly bool $authorityRequired;
 
 	/**
 	 * Read and validate one `decisionDocuments.<kind>` block.
@@ -196,11 +203,16 @@ final class DecisionDocumentDefinition {
 		$this->remedyRequired = (bool)($block['remedyRequired'] ?? true);
 		$this->signed         = (bool)($block['signed'] ?? true);
 		$this->authorityAct   = trim((string)($block['authorityAct'] ?? ''));
-		$this->decisionActs   = self::actsOf(acts: (array)($block['decisionActs'] ?? []));
+		$this->decisionActs   = self::stringMapOf(map: (array)($block['decisionActs'] ?? []));
 		$this->decisionKind   = trim((string)($block['decisionKind'] ?? ''));
 		$this->series         = trim((string)($series['name'] ?? ''));
 		$this->defaultPrefix  = trim((string)($series['defaultPrefix'] ?? ''));
-		$this->frozenStatuses = array_values(array_filter((array)($block['frozenStatuses'] ?? self::DEFAULT_FROZEN_STATUSES), 'is_string'));
+		$this->authorityRequired = (bool)($block['authorityRequired'] ?? false);
+		$this->statuses       = new DecisionDocumentStatuses(
+			kind: $kind,
+			frozen: array_values(array_filter((array)($block['frozenStatuses'] ?? self::DEFAULT_FROZEN_STATUSES), 'is_string')),
+			names: self::stringMapOf(map: (array)($block['statusNames'] ?? [])),
+		);
 
 		$this->assertComplete();
 	}//end __construct()
@@ -249,22 +261,48 @@ final class DecisionDocumentDefinition {
 	}//end actFor()
 
 	/**
-	 * The non-empty string acts of a `decisionActs` map, trimmed.
+	 * The non-empty string values of a string-keyed map (`decisionActs`, `statusNames`), trimmed.
 	 *
-	 * @param array<mixed, mixed> $acts The map as configured.
+	 * @param array<mixed, mixed> $map The map as configured.
 	 *
 	 * @return array<string, string>
 	 */
-	private static function actsOf(array $acts): array {
+	private static function stringMapOf(array $map): array {
 		$clean = [];
-		foreach ($acts as $type => $act) {
-			if (is_string($type) === true && is_string($act) === true && trim($act) !== '') {
-				$clean[$type] = trim($act);
+		foreach ($map as $key => $value) {
+			if (is_string($key) === true && is_string($value) === true && trim($value) !== '') {
+				$clean[$key] = trim($value);
 			}
 		}
 
 		return $clean;
-	}//end actsOf()
+	}//end stringMapOf()
+
+	/**
+	 * The name a generic status is stored under for this kind.
+	 *
+	 * @param string $status A generic status (one of STATUSES).
+	 *
+	 * @return string The stored name; the generic one when the kind renames none.
+	 *
+	 * @spec openspec/specs/decision-document/spec.md
+	 */
+	public function storedStatus(string $status): string {
+		return $this->statuses->stored(status: $status);
+	}//end storedStatus()
+
+	/**
+	 * The generic status a stored status stands for.
+	 *
+	 * @param string $stored The status as stored on the document.
+	 *
+	 * @return string The generic status; the stored one when the kind renames none.
+	 *
+	 * @spec openspec/specs/decision-document/spec.md
+	 */
+	public function genericStatus(string $stored): string {
+		return $this->statuses->generic(stored: $stored);
+	}//end genericStatus()
 
 	/**
 	 * The frozen-record entry (C04) for documents of this kind stored in a schema.
@@ -290,7 +328,7 @@ final class DecisionDocumentDefinition {
 		return new FreezeDefinition(
 			entry: [
 				'schema' => $schema,
-				'frozenStatuses' => $this->frozenStatuses,
+				'frozenStatuses' => $this->statuses->frozen,
 				'fields' => array_values(array_unique(array_merge(self::CONTENT_FIELDS, $this->requiredFields))),
 				'writeOnce' => ['signature', 'sentAt'],
 				'sealFields' => array_values(array_unique(array_merge(self::CONTENT_FIELDS, $this->requiredFields, ['reference']))),
@@ -347,10 +385,6 @@ final class DecisionDocumentDefinition {
 			if ($rule['id'] === '' || array_key_exists('when', $rule) === false) {
 				throw new InvalidArgumentException(sprintf('Decision document %s declares a rule without an id or a condition.', $this->kind));
 			}
-		}
-
-		if (array_diff($this->frozenStatuses, self::STATUSES) !== [] || $this->frozenStatuses === []) {
-			throw new InvalidArgumentException(sprintf('Decision document %s freezes at a status that is not a decision document status.', $this->kind));
 		}
 	}//end assertComplete()
 }//end class

@@ -84,6 +84,14 @@ Lane order, waits and file coordination: hydra `openspec/changes/procedures-are-
        `authorityAct`, and the lifecycle's approval asks that act (REQ-DDC-003). Left of path 1: the beschikking's
        stored statuses (`approved-mandate`, `received-confirmation`) next to the core's generic ones, then
        `akkoord`/`onderteken`/`verzend`/`archive` onto `transition()`.
+       8 Dec 2026 (helper-dossiq-1): `akkoord` is on the core. A kind may store a generic status under its
+       own name (`statusNames`; the beschikking stores `approved` as `approved-mandate`) and may require an
+       act (`authorityRequired`); `DecisionAuthority` answers decidiq's allocation, so the core's approval
+       records `approvedAct` and `approvedUnder` and `akkoord` writes `mandateGranted` from them.
+       `MandaatVerifier::definitionFor()` gives the beschikking kind (defaults under the case type's
+       `decisionDocuments.beschikking`) and no longer asks decidiq itself. Left of path 1: `onderteken`
+       (filinq's signing request, then the core's `signed`), `verzend` and `archive` onto `transition()`;
+       `received-confirmation` has no generic status and stays the beschikking's extra edge.
     2. **Grant** (`Grant/GrantDecisionService`) has no approval step and stores `status` draft/granted/withdrawn on
        `subsidieBeschikking`, not `currentStatus`. Moving it adds an approval step the grant board DqGrant does not
        draw and migrates stored grant decisions, so it follows the board answer of question Q1 (design.md, Screens).

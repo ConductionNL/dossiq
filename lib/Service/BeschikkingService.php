@@ -12,7 +12,7 @@
  * All state changes go through DecisionMoves, which enforces the formal
  * transition rules and writes an immutable stateMachineLog record. This class
  * owns the transitions themselves and nothing else: persistence lives in
- * {@see DecisionDocumentRepository}, the authority rules in {@see MandaatVerifier},
+ * {@see DecisionDocumentRepository}, approval in {@see DecisionApproval},
  * the export in {@see \OCA\Dossiq\Service\DecisionDocument\AuditPacketBuilder}, and the Awb 6:7 objection period in
  * {@see ObjectionTermDates}.
  *
@@ -42,12 +42,12 @@ namespace OCA\Dossiq\Service;
 use DateTimeImmutable;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\BeschikkingServiceInterface;
+use OCA\Dossiq\Service\DecisionDocument\DecisionApproval;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentArchive;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSending;
 use OCA\Dossiq\Service\DecisionDocument\DecisionSignatureRequest;
 use OCA\Dossiq\Service\DecisionDocument\CaseRemedy;
-use OCA\Dossiq\Service\DecisionDocument\MandaatVerifier;
 use OCA\Dossiq\Service\DecisionDocument\SuccessorRequest;
 use OCA\Dossiq\Service\DecisionDocument\TemplateEngineAdapterInterface;
 use OCA\Dossiq\Service\DocumentSeries\DocumentSeriesNumberer;
@@ -110,7 +110,7 @@ class BeschikkingService implements BeschikkingServiceInterface {
 	 * @param DecisionDocumentArchive $archive Archives the beschikking and assembles its audit packet.
 	 * @param TemplateEngineAdapterInterface $templateAdapter The Docudesk template adapter.
 	 * @param DecisionDocumentRepository $repository Beschikking persistence.
-	 * @param MandaatVerifier $mandateVerifier Asks decidiq whether the approver holds the mandate.
+	 * @param DecisionApproval $approval Approves through the decision-document lifecycle (T08).
 	 * @param CaseRemedy $remedy The remedy clause this case's decisions carry.
 	 * @param DocumentSeriesNumberer $numberer Issues the beschikking's number from its document series (decision 167).
 	 *
@@ -125,7 +125,7 @@ class BeschikkingService implements BeschikkingServiceInterface {
 		private readonly DecisionDocumentArchive $archive,
 		private readonly TemplateEngineAdapterInterface $templateAdapter,
 		private readonly DecisionDocumentRepository $repository,
-		private readonly MandaatVerifier $mandateVerifier,
+		private readonly DecisionApproval $approval,
 		private readonly CaseRemedy $remedy,
 		private readonly DocumentSeriesNumberer $numberer,
 	) {
@@ -303,17 +303,24 @@ class BeschikkingService implements BeschikkingServiceInterface {
 	}//end find()
 
 	/**
-	 * Grant mandaat-approval and transition to akkoord-mandaat. [T07]
+	 * Approve the beschikking under mandate, through the decision-document lifecycle. [T07]
+	 *
+	 * The declared lifecycle still guards the move (and writes the state-machine
+	 * log); the approval itself is the core's ({@see DecisionApproval}): the act for
+	 * the beschikking's kind of decision, decidiq's check, and the status the
+	 * beschikking kind stores it under, `approved-mandate`.
 	 *
 	 * @param string $decisionId The beschikking UUID.
 	 * @param string $approvedBy The approver's Nextcloud UID.
 	 *
 	 * @return array<string, mixed> The updated beschikking.
 	 *
-	 * @throws RuntimeException On a missing beschikking, invalid transition, or insufficient mandaat.
-	 * @throws RefusedException When the case type names no mandate act for the decision, or decidiq could not be asked.
+	 * @throws RuntimeException On a missing beschikking or an invalid transition.
+	 * @throws RefusedException 409 when the case type names no mandate act for the decision; 403 when the
+	 *                          approver does not hold it; 503 when decidiq or the case type could not be asked.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T07
+	 * @spec openspec/changes/procedures-are-configuration-dossiq/tasks.md#T08
 	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function akkoord(string $decisionId, string $approvedBy): array {
@@ -322,14 +329,13 @@ class BeschikkingService implements BeschikkingServiceInterface {
 
 		$this->requireTransition(decisionId: $decisionId, target: 'approved-mandate');
 
-		$decision['mandateGranted'] = $this->grantedMandate(decision: $decision, approvedBy: $approvedBy);
-		$decision['currentStatus'] = 'approved-mandate';
+		$decision = $this->approval->approve(decision: $decision, approvedBy: $approvedBy);
 
 		$saved = $this->repository->save(decision: $decision);
 		$this->stateMachine->logTransition(
 			$decisionId,
 			$current,
-			'approved-mandate',
+			$decision['currentStatus'],
 			['actor' => $approvedBy, 'actorType' => 'employee', 'trigger' => 'manual'],
 		);
 
@@ -353,30 +359,6 @@ class BeschikkingService implements BeschikkingServiceInterface {
 			throw new RuntimeException('invalid_transition');
 		}
 	}//end requireTransition()
-
-	/**
-	 * The mandate the approver holds for this beschikking.
-	 *
-	 * @param array<string, mixed> $decision   The beschikking.
-	 * @param string               $approvedBy The approver's Nextcloud UID.
-	 *
-	 * @return array<string, mixed> The `mandateGranted` record.
-	 *
-	 * @throws RuntimeException When the approver's mandaat is insufficient.
-	 * @throws RefusedException When the case type names no mandate act for the decision, or decidiq could not be asked.
-	 *
-	 * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T07
-	 */
-	private function grantedMandate(array $decision, string $approvedBy): array {
-		$grant = $this->mandateVerifier->grantFor(decision: $decision, approvedBy: $approvedBy);
-
-		return [
-			'mandateSchemeId' => $grant['allocation'],
-			'mandateLevel' => $grant['act'],
-			'approvedBy' => $approvedBy,
-			'approvedDate' => (new DateTimeImmutable())->format('c'),
-		];
-	}//end grantedMandate()
 
 	/**
 	 * Ask filinq to have the beschikking signed. [T08]

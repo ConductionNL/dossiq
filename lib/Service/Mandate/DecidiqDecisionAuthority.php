@@ -63,14 +63,14 @@ class DecidiqDecisionAuthority implements DecisionAuthority {
 	 * @param string               $actor    The deciding user.
 	 * @param array<string, mixed> $document The decision document.
 	 *
-	 * @return void
+	 * @return string The allocation that authorised the actor; '' when decidiq names none.
 	 *
 	 * @throws RefusedException 403 when decidiq does not authorise; 503 when it cannot answer.
 	 *
 	 * @spec openspec/specs/decision-document/spec.md
 	 */
 	#[Override]
-	public function assertMayDecide(string $caseId, string $act, string $actor, array $document): void {
+	public function assertMayDecide(string $caseId, string $act, string $actor, array $document): string {
 		$answer = $this->mandates->check(actor: $actor, act: $act, amountCents: $this->amountCents(document: $document));
 		if ($answer === null) {
 			throw new RefusedException(
@@ -87,6 +87,8 @@ class DecidiqDecisionAuthority implements DecisionAuthority {
 				status: RefusedException::STATUS_FORBIDDEN,
 			);
 		}
+
+		return $answer['allocation'];
 	}//end assertMayDecide()
 
 	/**

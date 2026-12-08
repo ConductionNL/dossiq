@@ -40,7 +40,12 @@ use OCA\Dossiq\Service\DecisionDocument\DecisionSignatureRequest;
 use OCA\Dossiq\Service\DecisionDocument\ObjectionTermDates;
 use OCA\Dossiq\Service\DecisionDocument\CaseRemedy;
 use OCA\Dossiq\Service\People\CoordinatorRequirement;
+use OCA\Dossiq\Service\DecisionDocument\DecisionApproval;
+use OCA\Dossiq\Service\DecisionDocument\DecisionAuthority;
+use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentLifecycle;
+use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentValidator;
 use OCA\Dossiq\Service\DecisionDocument\MandaatVerifier;
+use OCA\Dossiq\Service\Mandate\DecidiqDecisionAuthority;
 use OCA\Dossiq\Service\Mandate\DecidiqMandates;
 use OCA\Dossiq\Service\DecisionDocument\MockTemplateEngineAdapter;
 use OCA\Dossiq\Service\DecisionDocument\OpenRegisterArchivalAdapter;
@@ -221,6 +226,13 @@ class FakeObjectService {
  * @uses \OCA\Dossiq\Service\DecisionDocument\ObjectionTermDates
  * @uses \OCA\Dossiq\Service\DecisionDocument\MandaatVerifier
  * @uses \OCA\Dossiq\Service\Mandate\DecidiqMandates
+ * @uses \OCA\Dossiq\Service\Mandate\DecidiqDecisionAuthority
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentLifecycle
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionApproval
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentStatuses
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDefinition
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentValidator
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentMove
  * @uses \OCA\Dossiq\Service\Signing\DocumentSigningRequester
  * @uses \OCA\Dossiq\Service\Signing\SigningConclusionRecorder
  * @uses \OCA\Dossiq\Service\Signing\SigningConclusion
@@ -487,7 +499,7 @@ class BeschikkingServiceTest extends TestCase {
 				}
 			},
 			$this->repository,
-			$this->mandateVerifier($logger),
+			new DecisionApproval(kinds: $this->mandateVerifier(logger: $logger), lifecycle: $this->lifecycle(logger: $logger)),
 			$this->remedy,
 			new DocumentSeriesNumberer(
 				$this->createMock(CaseStatusStore::class),
@@ -501,14 +513,34 @@ class BeschikkingServiceTest extends TestCase {
 	}//end setUp()
 
 	/**
-	 * The real verifier over a fake decidiq register: the case type declares an act per kind
-	 * of decision, an afdelingsmanager holds both up to 25000 euro, a consulent toekenning up to 5000.
+	 * The real verifier: the case type declares an act per kind of decision.
 	 *
 	 * @param LoggerInterface $logger The logger.
 	 *
 	 * @return MandaatVerifier
 	 */
 	private function mandateVerifier(LoggerInterface $logger): MandaatVerifier {
+		$cases = $this->createMock(originalClassName: CaseStatusStore::class);
+		$cases->method('loadCase')->willReturn(['caseType' => 'ct-wmo']);
+		$caseTypes = $this->createMock(originalClassName: CaseTypeResolver::class);
+		$caseTypes->method('effectiveCaseType')->willReturn(
+			['decisionActs' => ['toekenning' => 'wmo-toekennen', 'rejection' => 'wmo-weigeren']]
+		);
+
+		return new MandaatVerifier(cases: $cases, caseTypes: $caseTypes, logger: $logger);
+	}//end mandateVerifier()
+
+	/**
+	 * The real decision-document lifecycle, with decidiq's authority over a fake register:
+	 * an afdelingsmanager holds both acts up to 25000 euro, a consulent toekenning up to 5000.
+	 *
+	 * @param LoggerInterface $logger The logger.
+	 *
+	 * @return DecisionDocumentLifecycle
+	 *
+	 * @spec openspec/changes/procedures-are-configuration-dossiq/tasks.md#T08
+	 */
+	private function lifecycle(LoggerInterface $logger): DecisionDocumentLifecycle {
 		$register = new class ($this->createMock(ContainerInterface::class), $logger) extends DecidiqMandates {
 			/**
 			 * @return array{authorised: bool, allocation: string, reason: string}|null
@@ -529,15 +561,24 @@ class BeschikkingServiceTest extends TestCase {
 			}
 		};
 
-		$cases = $this->createMock(CaseStatusStore::class);
-		$cases->method('loadCase')->willReturn(['caseType' => 'ct-wmo']);
-		$caseTypes = $this->createMock(CaseTypeResolver::class);
-		$caseTypes->method('effectiveCaseType')->willReturn(
-			['decisionActs' => ['toekenning' => 'wmo-toekennen', 'rejection' => 'wmo-weigeren']]
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->method('has')->willReturnCallback(static fn (string $id): bool => $id === DecisionAuthority::class);
+		$container->method('get')->willReturnCallback(
+			static function (string $id) use ($register): object {
+				if ($id === DecisionAuthority::class) {
+					return new DecidiqDecisionAuthority(mandates: $register);
+				}
+
+				throw new RuntimeException('not bound: ' . $id);
+			}
 		);
 
-		return new MandaatVerifier($register, $cases, $caseTypes, $logger);
-	}//end mandateVerifier()
+		return new DecisionDocumentLifecycle(
+			validator: new DecisionDocumentValidator(container: $container),
+			numberer: $this->createMock(originalClassName: DocumentSeriesNumberer::class),
+			container: $container,
+		);
+	}//end lifecycle()
 
 	/**
 	 * A container answering OpenRegister's SequenceService with an in-memory counter.
@@ -1000,11 +1041,20 @@ class BeschikkingServiceTest extends TestCase {
 		// Raise the bedrag above the consulent limit while still ontwerp.
 		$decision = $this->service->updateFields($decision['id'], ['feeAmount' => 9000]);
 
-		$this->expectException(RuntimeException::class);
-		$this->expectExceptionMessage('mandaat_insufficient');
+		// A consulent may only sign up to 5000: decidiq's answer, through the decision-document core.
+		try {
+			$this->service->akkoord($decision['id'], 'consulent-wmo-3');
+			$this->fail(message: 'An approval over the ceiling passed.');
+		} catch (RefusedException $e) {
+			$this->assertSame(expected: 'decision-authority-refused', actual: $e->getRule());
+			$this->assertSame(expected: RefusedException::STATUS_FORBIDDEN, actual: $e->getStatus());
+		}
 
-		// A consulent may only sign up to 5000.
-		$this->service->akkoord($decision['id'], 'consulent-wmo-3');
+		$this->assertSame(
+			expected: 'draft',
+			actual: $this->service->find($decision['id'])['currentStatus'],
+			message: 'A refused approval writes nothing.'
+		);
 	}//end testMandaatRejectedWhenOverLimit()
 
 	/**
