@@ -3731,7 +3731,10 @@
 					"idField": "@self.id",
 					"nameField": "title",
 					"filterField": "caseType",
-					"allLabel": "All cases"
+					"allLabel": "All cases",
+					"fieldColumns": {
+						"element": "properties"
+					}
 				},
 				"documentationUrl": "https://dossiq.conduction.nl"
 			}
@@ -16283,7 +16286,15 @@
 								{
 									"key": "caseType",
 									"label": "In the list",
-									"formatter": "fieldInCaseList"
+									"formatter": "fieldShownInCaseList",
+									"toggle": {
+										"url": "/apps/dossiq/api/case-types/@objectId/list-columns/{name}",
+										"bodyKey": "shown",
+										"ariaLabel": "Show {label} in the case list",
+										"labelFormatter": "fieldTitle",
+										"updatesRecord": true
+									},
+									"_toggleNote": "Ruben, 8 Dec (dossiq#6402): 'In the list' is editable, as board DqZaaktypeVelden draws it. Ticking a field adds its name to the case type's x-index.columns (a case type without columns of its own starts from the shared ones) and the Cases list, scoped to this case type, shows it from the case's properties (folderSidebar.fieldColumns). Read only while the case type cannot be edited."
 								}
 							],
 							"readOnlyRows": {
