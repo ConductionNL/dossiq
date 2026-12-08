@@ -1186,6 +1186,8 @@
         "Advice given": "Advies",
         "Advice given by the aangezochte bevoegd gezag": "Advies van het aangezochte bevoegd gezag",
         "Advice inbox": "Adviesinbox",
+        "Advice is piling up at %s": "Advies stapelt zich op bij %s",
+        "Advice is piling up at an advisory body": "Advies stapelt zich op bij een adviesinstantie",
         "Advice issued": "Advies uitgebracht",
         "Advice Issued At": "Advies uitgebracht op",
         "Advice not requested": "Advies niet gevraagd",
@@ -3413,6 +3415,7 @@
         "Decision kind": "Soort besluit",
         "Decision letter": "Beschikking",
         "Decision letter {decisionReference}": "Beschikking {decisionReference}",
+        "Decision letters": "Beschikkingen",
         "Decision letters on this case": "Beschikkingen van deze zaak",
         "Decision made": "Besluit genomen",
         "Decision maker": "Besluitvormer",
@@ -7952,6 +7955,7 @@
         "Overall rework rate": "Algeheel herbewerkingspercentage",
         "Overdue": "Verlopen",
         "overdue": "te laat",
+        "Overdue advice requests: %1$s. Average response time in days: %2$s, the 30 days before: %3$s.": "Verlopen adviesaanvragen: %1$s. Gemiddelde doorlooptijd in dagen: %2$s, de 30 dagen ervoor: %3$s.",
         "Overdue Cases": "Zaken over termijn",
         "Overdue escalation": "Escalatie na de termijn",
         "Overgeslagen": "Overgeslagen",
@@ -15310,9 +15314,6 @@
         "{who} changed them afterwards, on {date}.": "{who} heeft ze daarna gewijzigd, op {date}.",
         "{who} set these rights.": "{who} heeft deze rechten ingesteld.",
         "{years} years": "{years} jaar",
-        "{year}": "{year}",
-        "Advice is piling up at an advisory body": "Advies stapelt zich op bij een adviesinstantie",
-        "Advice is piling up at %s": "Advies stapelt zich op bij %s",
-        "Overdue advice requests: %1$s. Average response time in days: %2$s, the 30 days before: %3$s.": "Verlopen adviesaanvragen: %1$s. Gemiddelde doorlooptijd in dagen: %2$s, de 30 dagen ervoor: %3$s."
+        "{year}": "{year}"
     }
 }
