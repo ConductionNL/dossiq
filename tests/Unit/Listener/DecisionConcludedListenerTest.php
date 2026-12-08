@@ -72,6 +72,9 @@ interface ConcludedObjectServiceStub {
  * @uses \OCA\Dossiq\Service\Flow\WaitingRunResumer
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\Support\ObjectAuditEvents
+ * @uses \OCA\Dossiq\Service\Advice\AdviceTransitionGuards
+ * @uses \OCA\Dossiq\Service\Advice\AdviceTransitionWriter
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class DecisionConcludedListenerTest extends TestCase {
 	use MakesBezwaarAuditTrail;
@@ -674,7 +677,7 @@ class DecisionConcludedListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-nodes-to-their-owners/specs/flow-nodes-to-their-owners/spec.md
+	 * @spec openspec/specs/flow-nodes-to-their-owners/spec.md
 	 */
 	public function testAFlowDecisionOnADossiqCaseIsMaterialisedOnItsSubject(): void {
 		$objectService = $this->createMock(ConcludedObjectServiceStub::class);
@@ -710,7 +713,7 @@ class DecisionConcludedListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-nodes-to-their-owners/specs/flow-nodes-to-their-owners/spec.md
+	 * @spec openspec/specs/flow-nodes-to-their-owners/spec.md
 	 */
 	public function testAFlowDecisionOnAnotherAppsObjectIsIgnored(): void {
 		$materialiser = $this->createMock(BesluitMaterialisationService::class);

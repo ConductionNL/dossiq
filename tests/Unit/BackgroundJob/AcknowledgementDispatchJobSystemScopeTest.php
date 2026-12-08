@@ -101,6 +101,13 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\Dossiq\Service\Support\ReadableDay
  * @uses \OCA\Dossiq\Service\Term\TermNotice
  * @uses \OCA\Dossiq\Service\Term\TermNoticeRun
+ * @uses \OCA\Dossiq\Portal\OverviewWords
+ * @uses \OCA\Dossiq\Portal\PortalPages
+ * @uses \OCA\Dossiq\Service\Notification\EmailNoticeChannel
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
+ * @uses \OCA\Dossiq\Service\Term\NoticeTemplates
+ * @uses \OCA\Dossiq\Service\Term\TermStarts
+ * @uses \OCA\Dossiq\Service\OptOutQuestion
  */
 class AcknowledgementDispatchJobSystemScopeTest extends TestCase {
 	use MakesBackgroundServiceAccount;

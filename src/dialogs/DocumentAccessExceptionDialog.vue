@@ -10,7 +10,7 @@
 	save it (whoever may change every case of the document) and restricts the
 	file in OpenRegister in the same act.
 
-	Spec: openspec/changes/document-access-exception/specs/document-access-exception/spec.md
+	Spec: openspec/specs/document-access-exception/spec.md
 -->
 <template>
 	<CnDialog
@@ -158,7 +158,7 @@ export default {
 		 * Find the document behind the file, and the exception it carries now.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-the-who-can-see-this-card-shows-the-exception-and-changes-it
+		 * @spec openspec/specs/document-access-exception/spec.md#requirement-the-who-can-see-this-card-shows-the-exception-and-changes-it
 		 */
 		async load() {
 			this.loading = true
@@ -275,7 +275,7 @@ export default {
 		 * Save the exception.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-the-who-can-see-this-card-shows-the-exception-and-changes-it
+		 * @spec openspec/specs/document-access-exception/spec.md#requirement-the-who-can-see-this-card-shows-the-exception-and-changes-it
 		 */
 		async onSave() {
 			await this.send('put', {
@@ -289,7 +289,7 @@ export default {
 		 * Remove the exception.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-the-who-can-see-this-card-shows-the-exception-and-changes-it
+		 * @spec openspec/specs/document-access-exception/spec.md#requirement-the-who-can-see-this-card-shows-the-exception-and-changes-it
 		 */
 		async onRemove() {
 			await this.send('delete', { reason: this.reason.trim() }, t('dossiq', 'Everyone on the case sees this document again'))

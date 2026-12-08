@@ -80,6 +80,7 @@ class ObligationRegister extends InMemoryRegister {
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
  *
  * @spec openspec/specs/consultation-management/spec.md
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class ObligationServiceBehaviourTest extends TestCase {
 

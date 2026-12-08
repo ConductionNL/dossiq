@@ -416,7 +416,7 @@ describe('the tabs', () => {
 		// Besluiten, Historie, Meer).
 		expect(
 			strip.tabs.filter((tab) => tab.overflow).map((tab) => tab.label),
-		).toEqual(['Advances', 'Notes', 'Parties', 'Decisions', 'Related', 'Fees and payments', 'Merge into one PDF', 'Archiving', 'Knowledge', 'Publication', 'Review'])
+		).toEqual(['Advances', 'Notes', 'Parties involved', 'Decisions', 'Related', 'Fees and payments', 'Merge into one PDF', 'Archiving', 'Knowledge', 'Publication', 'Review'])
 		// Proposals is not a fixed overflow tab: it shows while proposals wait
 		// (feat/case-proposals-tab), checked in caseProposalsTabInStrip.spec.js.
 		expect(strip.tabs.find((tab) => tab.label === 'Proposals').visibleWhen.appInstalled).toBe('portaliq')
@@ -451,7 +451,7 @@ describe('the tabs', () => {
 		expect(advice.content.endpointSource).toEqual({ url: '/apps/dossiq/api/cases/@objectId/advice-requests' })
 		// The Betrokkenen tab holds the people panel's sections as cards (DqCaseParties).
 		const peopleSections = find(original, 'case-people-panel').content.sections.map((section) => section.widget.id)
-		const peopleTab = strip.tabs.find((tab) => tab.label === 'Parties')
+		const peopleTab = strip.tabs.find((tab) => tab.label === 'Parties involved')
 		// Toegang, the case's access links, and the shares outside the organisation are the simple page's own cards after them.
 		expect(peopleTab.widgetIds.slice(-2)).toEqual(['case-access-card', 'case-shares-card'])
 		expect(peopleTab.widgetIds.slice(0, -2).map((id) => id.replace(/-card$/, '')).sort()).toEqual([...peopleSections].sort())

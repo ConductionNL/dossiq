@@ -37,7 +37,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-one-seam-names-pipelinq-and-an-absent-pipelinq-is-a-different-answer-from-an-empty-one-req-plq-01
+ * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-one-seam-names-pipelinq-and-an-absent-pipelinq-is-a-different-answer-from-an-empty-one-req-plq-01
  */
 
 declare(strict_types=1);
@@ -62,7 +62,7 @@ use OCP\IUserSession;
 /**
  * Read and act through pipelinq on a case, over the consumers.
  *
- * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-one-seam-names-pipelinq-and-an-absent-pipelinq-is-a-different-answer-from-an-empty-one-req-plq-01
+ * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-one-seam-names-pipelinq-and-an-absent-pipelinq-is-a-different-answer-from-an-empty-one-req-plq-01
  */
 class PipelinqCaseController extends Controller {
 
@@ -102,7 +102,7 @@ class PipelinqCaseController extends Controller {
 	 *
 	 * @return JSONResponse `{source, kinds, available}`.
 	 *
-	 * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-case-type-declares-which-party-kinds-it-accepts-and-dossiq-ships-no-vocabulary-of-its-own-once-pipelinq-answers-req-plq-04
+	 * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-case-type-declares-which-party-kinds-it-accepts-and-dossiq-ships-no-vocabulary-of-its-own-once-pipelinq-answers-req-plq-04
 	 */
 	#[NoAdminRequired]
 	public function partyKinds(string $caseId): JSONResponse {
@@ -128,7 +128,7 @@ class PipelinqCaseController extends Controller {
 	 *
 	 * @return JSONResponse `{available, language, rule, stated, sentence}`.
 	 *
-	 * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-the-language-to-write-to-a-party-in-comes-from-the-resolver-with-its-reason-req-plq-06
+	 * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-the-language-to-write-to-a-party-in-comes-from-the-resolver-with-its-reason-req-plq-06
 	 */
 	#[NoAdminRequired]
 	public function partyLanguage(string $caseId, string $partyId): JSONResponse {
@@ -153,7 +153,7 @@ class PipelinqCaseController extends Controller {
 	 *
 	 * @no-admin-idor-exempt Reads one case type's declared party kinds: configuration every
 	 * signed-in user already reads to fill in a case form, with no case or party data in it.
-	 * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-case-type-declares-which-party-kinds-it-accepts-and-dossiq-ships-no-vocabulary-of-its-own-once-pipelinq-answers-req-plq-04
+	 * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-case-type-declares-which-party-kinds-it-accepts-and-dossiq-ships-no-vocabulary-of-its-own-once-pipelinq-answers-req-plq-04
 	 */
 	#[NoAdminRequired]
 	public function caseTypePartyKinds(string $caseTypeId): JSONResponse {
@@ -181,7 +181,7 @@ class PipelinqCaseController extends Controller {
 	 *
 	 * @return JSONResponse `{declared: true}`, or the reason it was not written.
 	 *
-	 * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-case-type-declares-which-party-kinds-it-accepts-and-dossiq-ships-no-vocabulary-of-its-own-once-pipelinq-answers-req-plq-04
+	 * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-case-type-declares-which-party-kinds-it-accepts-and-dossiq-ships-no-vocabulary-of-its-own-once-pipelinq-answers-req-plq-04
 	 */
 	#[AuthorizedAdminSetting(AdminSettings::class)]
 	public function declarePartyKinds(string $caseTypeId, array $kinds = []): JSONResponse {

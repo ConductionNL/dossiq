@@ -7,7 +7,7 @@
  * as label-left facts rows, the line on how it is set, and the override kept
  * on the card.
  *
- * @spec openspec/changes/priority-card-reads-like-the-board/specs/case-page/spec.md
+ * @spec openspec/specs/case-page/spec.md
  */
 import { buildManifest } from '@conduction/nextcloud-vue/src/utils/buildManifest.js'
 import fs from 'fs'

@@ -48,7 +48,7 @@ interface DocumentAccessExceptionRuleInterface {
 	 *
 	 * @return bool True for the handler of one of its cases and for administrators.
 	 *
-	 * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-a-document-with-an-exception-is-readable-only-by-its-listed-people-the-cases-handler-and-administrators
+	 * @spec openspec/specs/document-access-exception/spec.md#requirement-a-document-with-an-exception-is-readable-only-by-its-listed-people-the-cases-handler-and-administrators
 	 */
 	public function handlesACaseOf(IUser $user, string $documentId): bool;
 }//end interface

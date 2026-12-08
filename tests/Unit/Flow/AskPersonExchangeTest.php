@@ -33,6 +33,7 @@ use RuntimeException;
  * @covers \OCA\Dossiq\Flow\AskPersonExchange
  * @uses   \OCA\Dossiq\Flow\AskPersonTaskStore
  * @uses   \OCA\Dossiq\Flow\AskPersonRun
+ * @uses \OCA\Dossiq\Service\AssigneeResolver
  */
 class AskPersonExchangeTest extends TestCase {
 

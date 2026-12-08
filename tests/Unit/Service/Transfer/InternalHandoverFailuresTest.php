@@ -43,6 +43,9 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Dossiq\Service\Custody\DossierRegister
  * @uses   \OCA\Dossiq\Service\Transfer\HandoverSettlement
  * @uses   \OCA\Dossiq\Service\Routing\RoutingNote
+ * @uses \OCA\Dossiq\Service\Transfer\CaseSeatReconciler
+ * @uses \OCA\Dossiq\Service\Transfer\TeamDirectory
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class InternalHandoverFailuresTest extends TestCase {
 

@@ -193,6 +193,7 @@ test.describe('Unread state on the case', () => {
 	/**
 	 * @e2e REQ-URS-01 the unread lens narrows the list to what moved
 	 */
+	// @e2e case-management::what-moved-overnight-is-visible-from-the-list
 	test('the Unread chip shows the case that changed and not the one that did not', async ({
 		page,
 	}) => {
@@ -217,6 +218,7 @@ test.describe('Unread state on the case', () => {
 	/**
 	 * @e2e REQ-URS-01 a handler puts a case back to unread
 	 */
+	// @e2e case-management::a-handler-puts-a-case-back-to-unread
 	test('marking a case unread from its row puts it back on the lens', async ({
 		page,
 	}) => {
@@ -241,6 +243,16 @@ test.describe('Unread state on the case', () => {
 				timeout: 15_000,
 			})
 			.toBe(true)
+
+		// And it reads unread in the list again: the Unread lens holds it.
+		await page.goto(CASES_URL, PAGE_LOAD)
+		await dismissSupportDialog(page)
+		await page.getByRole('button', { name: /^(Unread|Ongelezen)$/ }).click()
+		await narrowToThisRun(page)
+		await expect(
+			page.getByText(`${RUN_PREFIX} unread seen`),
+			'the case is back among the unread',
+		).toBeVisible(PAGE_LOAD)
 	})
 
 	/**

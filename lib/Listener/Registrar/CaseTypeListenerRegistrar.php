@@ -31,6 +31,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Listener\Registrar;
 
 use OCA\Dossiq\Listener\CaseInheritedDeadlineListener;
+use OCA\Dossiq\Listener\CaseGovernanceBodyListener;
 use OCA\Dossiq\Listener\CasePortalThemeListener;
 use OCA\Dossiq\Listener\CaseTypeParentCycleListener;
 use OCA\Dossiq\Listener\CaseTypeStatusActionKeysListener;
@@ -76,6 +77,15 @@ class CaseTypeListenerRegistrar {
 	 * before them would have its value replaced by the calculated one.
 	 */
 	public const TERM_DEADLINE_PRIORITY = -110;
+
+	/**
+	 * Where a new case's empty planned end date is filled from its deadline.
+	 *
+	 * BELOW the statutory term's deadline, so it plans on the deadline the
+	 * save will store, and ABOVE the applicant's term note, which reads the
+	 * planned end date as the day the handler plans to decide.
+	 */
+	public const PLANNED_END_PRIORITY = -115;
 
 	/**
 	 * Where the applicant's term note is put into a case save.
@@ -129,6 +139,9 @@ class CaseTypeListenerRegistrar {
 	private function registerSavingListeners(IRegistrationContext $context): void {
 		foreach ([ObjectCreatingEvent::class, ObjectUpdatingEvent::class] as $event) {
 			$context->registerEventListener(event: $event, listener: CaseTypeParentCycleListener::class);
+			// Two statuses of one case type cannot share a name (#6409). Named
+			// by string so this registrar stays within its coupling budget.
+			$context->registerEventListener(event: $event, listener: 'OCA\\Dossiq\\Listener\\StatusTypeUniqueNameListener');
 			// A withdrawal the portal offers must be one the workflow can
 			// write, and a joint filing must have a co-applicant role type to
 			// seat the partner on, so the save that declares either is the
@@ -144,6 +157,9 @@ class CaseTypeListenerRegistrar {
 			// A case carries its case type's portal theme, the field the
 			// portal's theme page reads it by.
 			$context->registerEventListener(event: $event, listener: CasePortalThemeListener::class);
+			// A case carries its case type's governance body, the body a
+			// decision a flow raises about it in decidiq is decided under.
+			$context->registerEventListener(event: $event, listener: CaseGovernanceBodyListener::class);
 			$context->registerEventListener(
 				event: $event,
 				listener: CaseInheritedDeadlineListener::class,

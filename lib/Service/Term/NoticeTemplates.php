@@ -27,7 +27,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/one-term-capability/tasks.md#5-term-notices-as-templates-d5
+ * @spec openspec/changes/archive/2026-12-07-one-term-capability/tasks.md#5-term-notices-as-templates-d5
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use OCA\Dossiq\Service\Support\SearchesObjects;
 /**
  * Finds the wording of a notice by key and language.
  *
- * @spec openspec/changes/one-term-capability/tasks.md#5-term-notices-as-templates-d5
+ * @spec openspec/changes/archive/2026-12-07-one-term-capability/tasks.md#5-term-notices-as-templates-d5
  */
 final class NoticeTemplates {
 
@@ -81,7 +81,7 @@ final class NoticeTemplates {
 	 *
 	 * @return array{subject: string, body: string}|null The wording.
 	 *
-	 * @spec openspec/changes/one-term-capability/tasks.md#5-term-notices-as-templates-d5
+	 * @spec openspec/changes/archive/2026-12-07-one-term-capability/tasks.md#5-term-notices-as-templates-d5
 	 */
 	public function find(string $key, string $language): ?array {
 		$rows = $this->rows();
@@ -121,13 +121,24 @@ final class NoticeTemplates {
 	 *
 	 * @return array<int, array<string, mixed>> The rows.
 	 *
-	 * @spec openspec/changes/one-term-capability/tasks.md#5-term-notices-as-templates-d5
+	 * @spec openspec/changes/archive/2026-12-07-one-term-capability/tasks.md#5-term-notices-as-templates-d5
 	 */
 	public static function shipped(): array {
 		$fragment = json_decode((string)file_get_contents(self::SHIPPED), true);
 
 		return array_values((array)($fragment['components']['objects'] ?? []));
 	}//end shipped()
+
+	/**
+	 * The shipped rows, for a caller that holds an instance (the admin card's standard wording).
+	 *
+	 * @return array<int, array<string, mixed>> The rows.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-resident-notice-req-ntx-001
+	 */
+	public function shippedRows(): array {
+		return self::shipped();
+	}//end shippedRows()
 
 	/**
 	 * The rows in the register, or none when it is not configured.

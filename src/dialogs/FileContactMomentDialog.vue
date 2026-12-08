@@ -12,7 +12,7 @@
 	is already on that case" and "you may not change that case" ask for
 	different next steps.
 
-	@spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-case-shows-every-contact-moment-it-is-a-member-of-and-says-when-one-is-shared-req-plq-03
+	@spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-case-shows-every-contact-moment-it-is-a-member-of-and-says-when-one-is-shared-req-plq-03
 -->
 <template>
 	<CnDialog
@@ -138,13 +138,13 @@ export default {
 		 * The moment this dialog files, from either prop.
 		 *
 		 * @return {object|null}
-		 * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-case-shows-every-contact-moment-it-is-a-member-of-and-says-when-one-is-shared-req-plq-03
+		 * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-case-shows-every-contact-moment-it-is-a-member-of-and-says-when-one-is-shared-req-plq-03
 		 */
 		item() {
 			return this.moment || this.row
 		},
 
-		/** @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-case-shows-every-contact-moment-it-is-a-member-of-and-says-when-one-is-shared-req-plq-03 */
+		/** @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-case-shows-every-contact-moment-it-is-a-member-of-and-says-when-one-is-shared-req-plq-03 */
 		momentLabel() {
 			return [
 				this.item?.channel,
@@ -162,7 +162,7 @@ export default {
 		 * Find the cases the handler may mean, leaving out the one it is on.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-case-shows-every-contact-moment-it-is-a-member-of-and-says-when-one-is-shared-req-plq-03
+		 * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-case-shows-every-contact-moment-it-is-a-member-of-and-says-when-one-is-shared-req-plq-03
 		 */
 		async search() {
 			const term = this.query.trim()
@@ -201,7 +201,7 @@ export default {
 		 * Ask pipelinq, through dossiq, to file the moment onto the chosen case.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-case-shows-every-contact-moment-it-is-a-member-of-and-says-when-one-is-shared-req-plq-03
+		 * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-case-shows-every-contact-moment-it-is-a-member-of-and-says-when-one-is-shared-req-plq-03
 		 */
 		async confirm() {
 			this.busy = true

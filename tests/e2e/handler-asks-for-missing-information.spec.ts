@@ -31,9 +31,11 @@ import {
 	createObject,
 	getRequestToken,
 	objectId,
+	pinAppConfig,
 	REGISTER,
 	RUN_PREFIX,
 	seedCase,
+	SENDER_KEY,
 } from './helpers/fixtures.ts'
 import {
 	clickHeaderAction,
@@ -44,6 +46,9 @@ import {
 
 /** The case type every seeded case takes, with a term to suspend. */
 let caseType = ''
+
+/** The sender address this spec found, put back after it. */
+let sender: string | null = null
 
 /** One case per scenario, so no test depends on another's writes. */
 const cases: Record<string, string> = {}
@@ -72,6 +77,10 @@ test.describe('The handler asks for missing information from the case page', () 
 	test.beforeAll(async ({ playwright, baseURL }) => {
 		const api = await playwright.request.newContext({ baseURL })
 		const token = await getRequestToken(api)
+
+		// The colleague's ask has to go out: a letter leaves through Nextcloud's
+		// mailer only from a configured sender address.
+		sender = await pinAppConfig(api, token, SENDER_KEY, 'zaken@gemeente.test')
 
 		caseType = objectId(
 			await createObject(api, token, 'caseType', {
@@ -119,6 +128,7 @@ test.describe('The handler asks for missing information from the case page', () 
 	test.afterAll(async ({ playwright, baseURL }) => {
 		const api = await playwright.request.newContext({ baseURL })
 		const token = await getRequestToken(api)
+		await pinAppConfig(api, token, SENDER_KEY, sender)
 		await cleanupRunObjects(api, token)
 		await api.dispose()
 	})
@@ -188,13 +198,15 @@ test.describe('The handler asks for missing information from the case page', () 
 				},
 			},
 		)
-		expect(first.ok(), 'the colleague’s ask must succeed').toBeTruthy()
+		expect(first.ok(), `the colleague’s ask must succeed, got ${first.status()} ${await first.text()}`).toBeTruthy()
 
-		// The test ids sit on the textarea and input elements themselves
-		// (NcTextArea / NcTextField pass them through), not on a wrapper.
-		await form.getByTestId('aanvulling-vragen-items').fill('Huurcontract')
+		// The missing items are a list: each is typed and added. The test ids
+		// of the text fields sit on the input elements themselves (NcTextArea /
+		// NcTextField pass them through); the term keeps the form's default.
+		await form.getByTestId('aanvulling-vragen-item-new').fill('Huurcontract')
+		await form.getByTestId('aanvulling-vragen-item-add').click()
+		await expect(form.getByTestId('aanvulling-vragen-item')).toHaveCount(1)
 		await form.getByTestId('aanvulling-vragen-recipient').fill('aanvrager@example.org')
-		await form.getByTestId('aanvulling-vragen-days').fill('14')
 		await form
 			.getByTestId('aanvulling-vragen-rationale')
 			.fill(`${RUN_PREFIX} de tweede vraag`)

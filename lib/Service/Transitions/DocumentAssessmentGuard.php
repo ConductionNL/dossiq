@@ -53,7 +53,7 @@ use Override;
  * 🔴 FAILS CLOSED. A register that cannot be read is a refusal naming that,
  * never a pass: the move it guards is the one that says the work is done.
  *
- * @spec openspec/changes/woo-stages-are-guarded-by-their-flow/specs/status-transition-engine/spec.md
+ * @spec openspec/specs/status-transition-engine/spec.md
  * @spec openspec/specs/status-transition-engine/spec.md
  */
 class DocumentAssessmentGuard implements GuardEvaluatorInterface {
@@ -97,7 +97,7 @@ class DocumentAssessmentGuard implements GuardEvaluatorInterface {
 	 *
 	 * @return GuardResult
 	 *
-	 * @spec openspec/changes/woo-stages-are-guarded-by-their-flow/specs/status-transition-engine/spec.md
+	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
 	#[Override]
 	public function evaluate(array $guardConfig, array $case, string $userId): GuardResult {
@@ -127,7 +127,7 @@ class DocumentAssessmentGuard implements GuardEvaluatorInterface {
 	 *
 	 * @return GuardResult
 	 *
-	 * @spec openspec/changes/woo-stages-are-guarded-by-their-flow/specs/status-transition-engine/spec.md
+	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
 	private function verdictFor(string $require, string $caseId): GuardResult {
 		if ($caseId === '') {
@@ -149,7 +149,7 @@ class DocumentAssessmentGuard implements GuardEvaluatorInterface {
 	 *
 	 * @return GuardResult
 	 *
-	 * @spec openspec/changes/woo-stages-are-guarded-by-their-flow/specs/status-transition-engine/spec.md
+	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
 	private function assessmentVerdict(string $require, string $caseId): GuardResult {
 		try {

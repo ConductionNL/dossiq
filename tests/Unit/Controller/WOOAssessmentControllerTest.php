@@ -75,6 +75,10 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Review\DisclosureAssessmentValidator
  * @uses \OCA\Dossiq\Review\DocumentRelevance
  * @uses \OCA\Dossiq\Review\PagesSeen
+ * @uses \OCA\Dossiq\Review\CaseDocumentScope
+ * @uses \OCA\Dossiq\Service\Assessment\AssessmentBatchWriter
+ * @uses \OCA\Dossiq\Service\Assessment\AssessmentRecords
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class WOOAssessmentControllerTest extends TestCase {
 
@@ -624,7 +628,7 @@ class WOOAssessmentControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-publication-via-opencatalogi/specs/woo-publication-via-opencatalogi/spec.md
+	 * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md
 	 */
 	public function testPublishDecisionReturns401WhenNotAuthenticated(): void {
 		$this->userSession->method('getUser')->willReturn(null);
@@ -740,7 +744,7 @@ class WOOAssessmentControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-publication-via-opencatalogi/specs/woo-publication-via-opencatalogi/spec.md
+	 * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md
 	 */
 	public function testPublishDecisionReturnsResultWhenAuthenticated(): void {
 		$user = $this->createMock(IUser::class);
@@ -852,7 +856,7 @@ class WOOAssessmentControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-publication-via-opencatalogi/specs/woo-publication-via-opencatalogi/spec.md
+	 * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md
 	 */
 	public function testWithdrawPublicationReturns401WhenNotAuthenticated(): void {
 		$this->userSession->method('getUser')->willReturn(null);
@@ -867,7 +871,7 @@ class WOOAssessmentControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-publication-via-opencatalogi/specs/woo-publication-via-opencatalogi/spec.md
+	 * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md
 	 */
 	public function testWithdrawPublicationReturnsResultWhenAuthenticated(): void {
 		$user = $this->createMock(IUser::class);
@@ -893,7 +897,7 @@ class WOOAssessmentControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-llm-anonymisation/tasks.md#task-2-4
+	 * @spec openspec/changes/archive/2026-07-16-woo-llm-anonymisation/tasks.md#task-2-4
 	 */
 	public function testProposeRedactionReturns401WhenNotAuthenticated(): void {
 		$this->userSession->method('getUser')->willReturn(null);
@@ -910,7 +914,7 @@ class WOOAssessmentControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-llm-anonymisation/tasks.md#task-2-4
+	 * @spec openspec/changes/archive/2026-07-16-woo-llm-anonymisation/tasks.md#task-2-4
 	 */
 	public function testProposeRedactionEnforcesCaseMutationAuthorization(): void {
 		$user = $this->createMock(IUser::class);
@@ -935,7 +939,7 @@ class WOOAssessmentControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-llm-anonymisation/tasks.md#task-2-4
+	 * @spec openspec/changes/archive/2026-07-16-woo-llm-anonymisation/tasks.md#task-2-4
 	 */
 	public function testProposeRedactionReturnsResultWhenAuthenticated(): void {
 		$user = $this->createMock(IUser::class);
@@ -971,7 +975,7 @@ class WOOAssessmentControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-llm-anonymisation/tasks.md#task-2-4
+	 * @spec openspec/changes/archive/2026-07-16-woo-llm-anonymisation/tasks.md#task-2-4
 	 */
 	public function testProposeRedactionMapsValidationFailureTo400(): void {
 		$user = $this->createMock(IUser::class);
@@ -995,7 +999,7 @@ class WOOAssessmentControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-llm-anonymisation/tasks.md#task-2-4
+	 * @spec openspec/changes/archive/2026-07-16-woo-llm-anonymisation/tasks.md#task-2-4
 	 */
 	public function testReviewRedactionProposalReturns401WhenNotAuthenticated(): void {
 		$this->userSession->method('getUser')->willReturn(null);
@@ -1011,7 +1015,7 @@ class WOOAssessmentControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-llm-anonymisation/tasks.md#task-2-4
+	 * @spec openspec/changes/archive/2026-07-16-woo-llm-anonymisation/tasks.md#task-2-4
 	 */
 	public function testReviewRedactionProposalReturnsResultWhenAuthenticated(): void {
 		$user = $this->createMock(IUser::class);
@@ -1044,7 +1048,7 @@ class WOOAssessmentControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-llm-anonymisation/tasks.md#task-2-4
+	 * @spec openspec/changes/archive/2026-07-16-woo-llm-anonymisation/tasks.md#task-2-4
 	 */
 	public function testReviewRedactionProposalMapsRuntimeFailureTo400(): void {
 		$user = $this->createMock(IUser::class);

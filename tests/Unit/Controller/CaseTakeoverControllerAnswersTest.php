@@ -28,9 +28,12 @@ use OCA\Dossiq\Controller\CaseTakeoverController;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseTakeoverRequestInterface;
+use OCA\Dossiq\Service\Custody\CustodyNames;
 use OCP\AppFramework\Http;
+use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
+use OCP\IUserManager;
 use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -40,6 +43,7 @@ use Psr\Log\LoggerInterface;
  * The branches the access-focused CaseTakeoverControllerTest leaves out.
  *
  * @covers \OCA\Dossiq\Controller\CaseTakeoverController
+ * @uses   \OCA\Dossiq\Service\Custody\CustodyNames
  * @uses   \OCA\Dossiq\Controller\Support\CaseCaller
  * @uses   \OCA\Dossiq\Exception\RefusedException
  */
@@ -103,6 +107,7 @@ class CaseTakeoverControllerAnswersTest extends TestCase {
 			accessGuard: $this->guard,
 			userSession: $session,
 			logger: $this->logger,
+			names: new CustodyNames(userManager: $this->createMock(IUserManager::class), groupManager: $this->createMock(IGroupManager::class)),
 		);
 	}//end setUp()
 

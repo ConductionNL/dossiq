@@ -7,7 +7,7 @@
  * as the receipt, carries `automatic: true` and stays in the thread and the
  * history, not in the log.
  *
- * @spec openspec/changes/contact-log-skips-automatic/specs/contact-log-skips-automatic/spec.md
+ * @spec openspec/specs/contact-log-skips-automatic/spec.md
  */
 
 import fs from 'fs'

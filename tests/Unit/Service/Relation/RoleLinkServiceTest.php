@@ -47,6 +47,10 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Dossiq\Service\Relation\RoleLinkDefinitionReader
  * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
  * @uses \OCA\Dossiq\Service\Support\CaseRegisterReads
+ * @uses \OCA\Dossiq\Service\Relation\RoleLinkRegister
+ * @uses \OCA\Dossiq\Service\Relation\RoleLinkRequest
+ * @uses \OCA\Dossiq\Service\Relation\RoleLinkScope
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class RoleLinkServiceTest extends TestCase {
 

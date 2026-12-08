@@ -9,7 +9,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/opt-out-before-send/specs/case-message-opt-out/spec.md#requirement-every-non-exempt-case-mail-carries-the-unsubscribe-link-req-coo-003
+ * @spec openspec/specs/case-message-opt-out/spec.md#requirement-every-non-exempt-case-mail-carries-the-unsubscribe-link-req-coo-003
  */
 
 declare(strict_types=1);
@@ -23,6 +23,7 @@ use OCA\OpenRegister\Notifications\Service\Notification\UnsubscribeHeaders;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IL10N;
+use OCP\L10N\IFactory;
 use OCP\Mail\IMessage;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -75,6 +76,35 @@ class CaseMailOptOutBodiesTest extends TestCase {
 			$bodies['plain']
 		);
 	}//end testBothBodiesCarryTheEscapedLink()
+
+	/**
+	 * #3459: the link line is worded in the instance's default language, not
+	 * in the signed-in handler's.
+	 *
+	 * @return void
+	 */
+	public function testTheLinkLineIsInTheInstanceLanguageNotTheHandlers(): void {
+		$handler = $this->createMock(originalClassName: IL10N::class);
+		$handler->method('t')->willReturnCallback(static fn (string $text): string => 'EN:' . $text);
+		$citizen = $this->createMock(originalClassName: IL10N::class);
+		$citizen->method('t')->willReturnCallback(static fn (string $text): string => 'NL:' . $text);
+		$factory = $this->createMock(originalClassName: IFactory::class);
+		$factory->method('findGenericLanguage')->with('dossiq')->willReturn('nl');
+		$factory->method('get')->with('dossiq', 'nl')->willReturn($citizen);
+
+		$optOut = new CaseMailOptOut(
+			gate: new OptOutGate(
+				dispatcher: $this->createMock(originalClassName: IEventDispatcher::class),
+				appConfig: $this->createMock(originalClassName: IAppConfig::class),
+				logger: new NullLogger(),
+			),
+			l10n: $handler,
+			l10nFactory: $factory,
+		);
+		$bodies = $optOut->bodies(body: 'x', unsubscribe: ['url' => 'https://u']);
+
+		self::assertSame(expected: "x\n\nNL:No longer want updates about this case? NL:Unsubscribe: https://u", actual: $bodies['plain']);
+	}//end testTheLinkLineIsInTheInstanceLanguageNotTheHandlers()
 
 	public function testAGivenPlainBodyIsUsedInsteadOfStrippedHtml(): void {
 		$bodies = $this->optOut()->bodies(body: '<b>html</b>', unsubscribe: null, plain: 'eigen tekst');

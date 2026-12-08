@@ -194,3 +194,15 @@ The case detail page SHALL offer sharing with another organisation as the dialog
 - **AND** no "Sharing" sidebar tab SHALL be present
 
 @e2e exclude Verifying the dialog renders end-to-end requires a running Nextcloud UI session; this change verifies the wiring statically (registry.js/manifest.json entries + Vitest coverage of the container component's API calls), consistent with how other sidebar-tab leaves in this codebase are verified (see `case-share-via-shares-leaf` spec precedent).
+
+### Requirement: A transfer hands the case over, and the sender follows its activity (REQ-CRS-42)
+
+Choosing Overdragen SHALL make the other organisation the owner of the case. The sending organisation SHALL keep reading the case and SHALL see each act the receiver records on it.
+
+Rows: `12.28` (dossiq matrix).
+
+#### Scenario: The receiver adds a document
+@e2e exclude needs two organisations and an accepted transfer; covered by tests/Unit/Service/Transfer/TransferredCaseFollowTest.php and tests/Unit/Listener/TransferredCaseActListenerTest.php
+- **GIVEN** a case transferred to another organisation
+- **WHEN** the receiver adds a document
+- **THEN** the sender sees "document added" on the case

@@ -35,6 +35,7 @@ use RuntimeException;
  * @uses   \OCA\Dossiq\Service\Substitution\SubstitutionWorkRun
  *
  * @spec openspec/specs/handler-vervanging-waarneming/spec.md
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 final class SubstitutedWorkResolverTest extends TestCase {
 	/**

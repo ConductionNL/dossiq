@@ -1475,13 +1475,21 @@
             "avgIncident": {
                 "slug": "avgIncident",
                 "icon": "AlertOutline",
-                "version": "1.1.1",
+                "version": "1.2.0",
                 "searchable": false,
                 "title": "GDPR incident",
                 "description": "Datalek-incident registratie met AP-meldbeoordeling (AVG art. 33, 72-uurs meldplicht). OpenRegister-backed.",
                 "type": "object",
+                "configuration": {"exportable": true},
                 "required": ["incidentDate", "cause"],
                 "properties": {
+                    "identifier": {
+                        "title": "Number",
+                        "type": "string",
+                        "readOnly": true,
+                        "x-openregister-generated": {"sequence": "avgIncident", "format": "DL-{year}-{seq:3}", "resetOn": "year"},
+                        "description": "The breach number, for example DL-2026-007. OpenRegister issues it from the register's own counter, so two breaches never share a number."
+                    },
                     "incidentDate": {
                         "title": "Incident Date",
                         "type": "string",
@@ -1497,6 +1505,12 @@
                         "title": "Data Impact",
                         "type": "string",
                         "description": "The impact on the data: its scope, the number of people affected, and whether it was encrypted"
+                    },
+                    "affectedCount": {
+                        "title": "People affected",
+                        "type": "integer",
+                        "minimum": 0,
+                        "description": "How many people the breach concerns, as far as known."
                     },
                     "reportAp": {
                         "title": "AP Notification Required",
@@ -1520,6 +1534,18 @@
                         "type": "array",
                         "items": {"type": "string"},
                         "description": "The remediating actions taken"
+                    },
+                    "status": {
+                        "title": "Status",
+                        "type": "string",
+                        "enum": ["assessing", "closed-no-notification", "reported-to-ap"],
+                        "default": "assessing",
+                        "x-enum-labels": {
+                            "assessing": "Being assessed",
+                            "closed-no-notification": "Closed, no notification needed",
+                            "reported-to-ap": "Reported to the AP"
+                        },
+                        "description": "Where the breach stands: being assessed, closed without a notification to the Autoriteit Persoonsgegevens, or reported to it."
                     }
                 }
             }

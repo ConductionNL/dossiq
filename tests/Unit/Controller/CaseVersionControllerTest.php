@@ -34,7 +34,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/case-type-version-chain/specs/zaaktype-versioning/spec.md
+ * @spec openspec/specs/zaaktype-versioning/spec.md
  */
 
 declare(strict_types=1);
@@ -64,7 +64,8 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Controller\Support\CaseCaller
  *
- * @spec openspec/changes/case-type-version-chain/specs/zaaktype-versioning/spec.md
+ * @spec openspec/specs/zaaktype-versioning/spec.md
+ * @uses \OCA\Dossiq\Controller\Support\CaseVersionMoves
  */
 class CaseVersionControllerTest extends TestCase {
 
@@ -171,7 +172,7 @@ class CaseVersionControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-type-version-chain/specs/zaaktype-versioning/spec.md#requirement-the-case-type-page-shows-its-version-chain-req-zv-04
+	 * @spec openspec/specs/zaaktype-versioning/spec.md#requirement-the-case-type-page-shows-its-version-chain-req-zv-04
 	 */
 	public function testTheChainAnswersTheVersions(): void {
 		$this->chain->method('versionsOf')->willReturn(
@@ -192,7 +193,7 @@ class CaseVersionControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-type-version-chain/specs/zaaktype-versioning/spec.md#requirement-the-case-type-page-shows-its-version-chain-req-zv-04
+	 * @spec openspec/specs/zaaktype-versioning/spec.md#requirement-the-case-type-page-shows-its-version-chain-req-zv-04
 	 */
 	public function testAnUnreadableCaseTypeAnswersNotFound(): void {
 		$this->chain->method('versionsOf')->willReturn([]);
@@ -205,7 +206,7 @@ class CaseVersionControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-type-version-chain/specs/zaaktype-versioning/spec.md#requirement-a-running-case-moves-to-another-version-only-as-a-named-act-req-zv-09
+	 * @spec openspec/specs/zaaktype-versioning/spec.md#requirement-a-running-case-moves-to-another-version-only-as-a-named-act-req-zv-09
 	 */
 	public function testACallerWithoutCaseAccessCannotMoveTheCase(): void {
 		$this->guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
@@ -227,7 +228,7 @@ class CaseVersionControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-type-version-chain/specs/zaaktype-versioning/spec.md#requirement-a-running-case-moves-to-another-version-only-as-a-named-act-req-zv-09
+	 * @spec openspec/specs/zaaktype-versioning/spec.md#requirement-a-running-case-moves-to-another-version-only-as-a-named-act-req-zv-09
 	 */
 	public function testACallerWithoutCaseAccessCannotReadTheOptions(): void {
 		$this->guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
@@ -242,7 +243,7 @@ class CaseVersionControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-type-version-chain/specs/zaaktype-versioning/spec.md#requirement-a-running-case-moves-to-another-version-only-as-a-named-act-req-zv-09
+	 * @spec openspec/specs/zaaktype-versioning/spec.md#requirement-a-running-case-moves-to-another-version-only-as-a-named-act-req-zv-09
 	 */
 	public function testAnAnonymousCallerIsRefused(): void {
 		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
@@ -264,7 +265,7 @@ class CaseVersionControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-type-version-chain/specs/zaaktype-versioning/spec.md#requirement-a-running-case-moves-to-another-version-only-as-a-named-act-req-zv-09
+	 * @spec openspec/specs/zaaktype-versioning/spec.md#requirement-a-running-case-moves-to-another-version-only-as-a-named-act-req-zv-09
 	 */
 	public function testThePreviewIsOnlyAskedForWhenATargetIsNamed(): void {
 		$this->move->method('options')->willReturn(['current' => [], 'targets' => []]);
@@ -278,7 +279,7 @@ class CaseVersionControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-type-version-chain/specs/zaaktype-versioning/spec.md#requirement-a-running-case-moves-to-another-version-only-as-a-named-act-req-zv-09
+	 * @spec openspec/specs/zaaktype-versioning/spec.md#requirement-a-running-case-moves-to-another-version-only-as-a-named-act-req-zv-09
 	 */
 	public function testANamedTargetBringsItsPreview(): void {
 		$this->move->method('options')->willReturn(['current' => [], 'targets' => []]);
@@ -301,7 +302,7 @@ class CaseVersionControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-type-version-chain/specs/zaaktype-versioning/spec.md#requirement-a-running-case-moves-to-another-version-only-as-a-named-act-req-zv-09
+	 * @spec openspec/specs/zaaktype-versioning/spec.md#requirement-a-running-case-moves-to-another-version-only-as-a-named-act-req-zv-09
 	 */
 	public function testARefusalKeepsItsSentenceAndItsStatus(): void {
 		$this->move->method('move')->willThrowException(
@@ -324,7 +325,7 @@ class CaseVersionControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-type-version-chain/specs/zaaktype-versioning/spec.md#requirement-a-running-case-moves-to-another-version-only-as-a-named-act-req-zv-09
+	 * @spec openspec/specs/zaaktype-versioning/spec.md#requirement-a-running-case-moves-to-another-version-only-as-a-named-act-req-zv-09
 	 */
 	public function testTheActReachesTheServiceUnchanged(): void {
 		$this->move->expects(self::once())
@@ -346,7 +347,7 @@ class CaseVersionControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-type-version-chain/specs/zaaktype-versioning/spec.md#requirement-new-version-and-deprecate-are-actions-on-the-page-req-zv-05
+	 * @spec openspec/specs/zaaktype-versioning/spec.md#requirement-new-version-and-deprecate-are-actions-on-the-page-req-zv-05
 	 */
 	public function testARefusedDeprecateCarriesItsFinding(): void {
 		$this->window->method('deprecate')->willReturn(
@@ -368,7 +369,7 @@ class CaseVersionControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-type-version-chain/specs/zaaktype-versioning/spec.md#requirement-new-version-and-deprecate-are-actions-on-the-page-req-zv-05
+	 * @spec openspec/specs/zaaktype-versioning/spec.md#requirement-new-version-and-deprecate-are-actions-on-the-page-req-zv-05
 	 */
 	public function testADeprecateThatRanAnswersTheClosingDay(): void {
 		$this->window->method('deprecate')->willReturn(

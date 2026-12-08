@@ -43,9 +43,7 @@ use Throwable;
 /**
  * Hands a case move to OpenRegister and answers the saved case.
  *
- * @psalm-suppress UnusedClass
- *
- * @spec openspec/changes/case-status-on-the-openregister-edges-lifecycle/design.md
+ * @spec openspec/changes/archive/2026-12-07-case-status-on-the-openregister-edges-lifecycle/design.md
  */
 final class OpenRegisterCaseMoves implements OpenRegisterCaseMovesInterface {
 
@@ -90,7 +88,7 @@ final class OpenRegisterCaseMoves implements OpenRegisterCaseMovesInterface {
 	 * @throws RuntimeException When OpenRegister cannot move cases, the user is unknown,
 	 *                          or OpenRegister refuses the move.
 	 *
-	 * @spec openspec/changes/case-status-on-the-openregister-edges-lifecycle/design.md
+	 * @spec openspec/changes/archive/2026-12-07-case-status-on-the-openregister-edges-lifecycle/design.md
 	 */
 	#[Override]
 	public function move(string $caseId, string $edgeId, array $inputs = [], ?string $userId = null): array {
@@ -117,7 +115,7 @@ final class OpenRegisterCaseMoves implements OpenRegisterCaseMovesInterface {
 	 *
 	 * @throws RuntimeException When OpenRegister cannot move cases, or refuses the move.
 	 *
-	 * @spec openspec/changes/case-status-on-the-openregister-edges-lifecycle/design.md
+	 * @spec openspec/changes/archive/2026-12-07-case-status-on-the-openregister-edges-lifecycle/design.md
 	 */
 	#[Override]
 	public function moveAsSystem(string $caseId, string $edgeId, array $inputs = []): array {
@@ -137,7 +135,7 @@ final class OpenRegisterCaseMoves implements OpenRegisterCaseMovesInterface {
 	 *
 	 * @throws RuntimeException When OpenRegister cannot move cases, or refuses the move.
 	 *
-	 * @spec openspec/changes/case-status-on-the-openregister-edges-lifecycle/design.md
+	 * @spec openspec/changes/archive/2026-12-07-case-status-on-the-openregister-edges-lifecycle/design.md
 	 */
 	#[Override]
 	public function moveOffTheEdges(string $caseId, string $toStatus, string $reason): array {
@@ -153,7 +151,7 @@ final class OpenRegisterCaseMoves implements OpenRegisterCaseMovesInterface {
 	 *
 	 * @return array<int|string, mixed>|null OpenRegister's answer, verbatim.
 	 *
-	 * @spec openspec/changes/case-status-on-the-openregister-edges-lifecycle/design.md
+	 * @spec openspec/changes/archive/2026-12-07-case-status-on-the-openregister-edges-lifecycle/design.md
 	 */
 	#[Override]
 	public function offeredMoves(string $caseId): ?array {

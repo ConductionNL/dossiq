@@ -68,6 +68,9 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Email\AuthenticationVerdict
  *
  * @spec openspec/specs/inbound-mail-filters/spec.md
+ * @uses \OCA\Dossiq\Service\Email\InboundMessageRow
+ * @uses \OCA\Dossiq\Service\Email\MailAddress
+ * @uses \OCA\Dossiq\Service\Email\ScreenedMessage
  */
 final class InboundMailIntakeTest extends TestCase {
 

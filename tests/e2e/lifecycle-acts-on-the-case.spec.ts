@@ -154,6 +154,16 @@ test.describe('Lifecycle acts on the case', () => {
 			hiddenInLists: true,
 		})
 		hiddenStatus = objectId(hidden)
+		// Status moves run on OpenRegister's edges: a status no transition
+		// reaches is a state the lifecycle refuses to enter. Give the hidden
+		// status its edge from In progress, where the cases below are parked.
+		await updateObject(request, token, 'workflowTemplate', machine.workflowTemplateId, {
+			transitions: JSON.stringify([
+				{ id: 't1', label: 'Start behandeling', fromStatus: machine.statusReceived, toStatus: machine.statusInProgress, guards: [] },
+				{ id: 't2', label: 'Afhandelen', fromStatus: machine.statusInProgress, toStatus: machine.statusDone, guards: [{ type: 'requiredField', field: 'description' }] },
+				{ id: 't3', label: 'Afsluiten en verbergen', fromStatus: machine.statusInProgress, toStatus: hiddenStatus, guards: [] },
+			]),
+		})
 
 		for (const key of [
 			'hidden',
@@ -189,10 +199,11 @@ test.describe('Lifecycle acts on the case', () => {
 	}) => {
 		// Move the case into the hidden status through the register, because
 		// what is under test is the CALCULATION, not the act that moved it.
-		await request.post(
+		const moved = await request.post(
 			`/index.php/apps/openregister/api/objects/${REGISTER}/case/${cases.hidden}`,
 			{ headers: writeHeaders(), data: { status: hiddenStatus } },
 		)
+		expect(moved.ok(), `moving into the hidden status: ${moved.status()} ${await moved.text()}`).toBeTruthy()
 
 		// The mirror has to materialise, or every assertion below is about a
 		// property that does not exist and would pass for the wrong reason.

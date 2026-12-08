@@ -46,6 +46,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses   \OCA\Dossiq\Service\ServiceAccount\ServiceAccount
  * @uses   \OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount
  * @uses   \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
+ * @uses \OCA\Dossiq\Service\Cases\ConnectedDocumentUpload
+ * @uses \OCA\Dossiq\Service\Cases\ConnectedSystemWrite
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class ConnectedSystemCaseWriterTest extends TestCase {
 

@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-email-integration/spec.md
+ * @spec openspec/specs/case-email-integration/spec.md
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use RuntimeException;
 /**
  * A case's draft, with its picked documents, into the handler's Mail.
  *
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-email-integration/spec.md
+ * @spec openspec/specs/case-email-integration/spec.md
  */
 class CaseMailDraft {
 
@@ -83,7 +83,7 @@ class CaseMailDraft {
 	 * @throws RuntimeException When a document is not the case's, the handler has no Mail account,
 	 *                          or Nextcloud Mail cannot take a draft (code MAIL_UNAVAILABLE).
 	 *
-	* @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-email-integration/spec.md#requirement-a-handler-attaches-case-documents-to-a-mail-from-the-case-req-crs-33
+	* @spec openspec/specs/case-email-integration/spec.md#requirement-a-handler-attaches-case-documents-to-a-mail-from-the-case-req-crs-33
 	 */
 	public function open(string $userId, array $draft, array $fileIds): array {
 		if (empty($draft['unresolved']) === false) {

@@ -25,7 +25,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/one-term-capability/specs/termijn-binding/spec.md#requirement-what-happens-when-a-remedy-term-expires-is-declared-req-term-one-02
+ * @spec openspec/changes/archive/2026-12-07-one-term-capability/specs/termijn-binding/spec.md#requirement-what-happens-when-a-remedy-term-expires-is-declared-req-term-one-02
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use Override;
 /**
  * Runs a remedy term's declared expiry acts on its breach.
  *
- * @spec openspec/changes/one-term-capability/specs/termijn-binding/spec.md#requirement-what-happens-when-a-remedy-term-expires-is-declared-req-term-one-02
+ * @spec openspec/changes/archive/2026-12-07-one-term-capability/specs/termijn-binding/spec.md#requirement-what-happens-when-a-remedy-term-expires-is-declared-req-term-one-02
  */
 class RemedyExpiryActs implements TermExpiryActsInterface {
 	/**
@@ -79,7 +79,7 @@ class RemedyExpiryActs implements TermExpiryActsInterface {
 	 *
 	 * @return array<int, string> The acts that ran.
 	 *
-	 * @spec openspec/changes/one-term-capability/specs/termijn-binding/spec.md#requirement-what-happens-when-a-remedy-term-expires-is-declared-req-term-one-02
+	 * @spec openspec/changes/archive/2026-12-07-one-term-capability/specs/termijn-binding/spec.md#requirement-what-happens-when-a-remedy-term-expires-is-declared-req-term-one-02
 	 */
 	#[Override]
 	public function onBreach(array $instance): array {

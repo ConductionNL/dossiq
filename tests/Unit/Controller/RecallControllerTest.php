@@ -64,6 +64,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  *
  * @spec openspec/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class RecallControllerTest extends TestCase {
 
@@ -120,6 +121,9 @@ class RecallControllerTest extends TestCase {
 		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default));
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $parameters = []): string => vsprintf($text, $parameters));
+		$l10n->method('n')->willReturnCallback(
+			static fn (string $one, string $many, int $count, array $parameters = []): string => vsprintf(str_replace('%n', (string)$count, ($count === 1 ? $one : $many)), $parameters)
+		);
 		$tasks = $this->createMock(EngineTaskGateway::class);
 		$tasks->method('mirrorImport')->willReturn('engine-task-1');
 		$userManager = $this->createMock(IUserManager::class);

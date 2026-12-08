@@ -701,7 +701,7 @@ block as open and fails an unnamed action closed once the block exists.
 
 - **GIVEN** the Integrations page
 - **WHEN** the admin chooses Open settings on the StUF card
-- **THEN** the browser SHALL be at `/settings/admin/dossiq#section-stuf`
+- **THEN** the browser SHALL be at `/settings/admin/dossiq?tab=advanced#section-stuf`
 - **AND** the StUF-ZKN Endpoints section SHALL be in view
 
 #### Scenario: A regular user does not reach the page
@@ -778,11 +778,12 @@ making.
 #### Scenario: A mock adapter reads Simulated, and says the word
 @e2e tests/e2e/integrations-page.spec.ts
 
-- **GIVEN** an instance with no `berichtenbox_adapter` and no `beschikking_template_adapter` configured
+- **GIVEN** an instance with no `berichtenbox_adapter` and no `beschikking_template_adapter` configured, and Filinq not installed
 - **WHEN** the admin opens the Integrations page
-- **THEN** the Berichtenbox and Document templates cards SHALL read Simulated
-- **AND** each message SHALL name the mock, on the row itself, without the reader opening a settings page
-- **AND** neither SHALL read Configured or Not available
+- **THEN** the Document templates card SHALL read Simulated
+- **AND** its message SHALL name the mock, on the row itself, without the reader opening a settings page
+- **AND** it SHALL NOT read Configured or Not available
+- **AND** the Berichtenbox card SHALL read Not configured rather than Simulated: with no adapter named, integriq sends the letters and refuses until a source is set
 
 #### Scenario: Naming a real adapter class flips the card
 @e2e exclude Substituting an adapter means installing a class this repo does not ship, which no browser flow can do; AdapterHonestyTest asserts the resolution and IntegrationProbesRecordTest the save-to-card seam.
@@ -945,7 +946,7 @@ Add integration action SHALL open integriq's Connections overview with
 
 - **GIVEN** dossiq and integriq are installed and integriq has synced dossiq's declaration
 - **WHEN** an admin opens the gear and chooses Integrations
-- **THEN** the page SHALL list the twelve declared connections in declared order
+- **THEN** the page SHALL list every connection dossiq declares in `lib/Settings/connections.json`, in declared order
 - **AND** every listed row SHALL have `app` equal to `dossiq`
 
 #### Scenario: A connection that works in part reads Limited
@@ -997,17 +998,18 @@ promise holds on the registry.
 
 - **GIVEN** the declaration integriq synced
 - **WHEN** the admin reads the Integrations page
-- **THEN** the twelve rows SHALL carry the titles and order the seed carried
-- **AND** the StUF row's settings link SHALL open `/settings/admin/dossiq#section-stuf`
+- **THEN** the declared rows SHALL carry the titles and order the seed carried
+- **AND** the StUF row's settings link SHALL open `/settings/admin/dossiq?tab=advanced#section-stuf`
 - **AND** BRP, KvK, PDOK, Berichtenbox and Document templates SHALL offer no settings link
 
 #### Scenario: A mock adapter still reads Simulated
 @e2e tests/e2e/integrations-page.spec.ts
 
-- **GIVEN** no `berichtenbox_adapter` and no `beschikking_template_adapter` configured
+- **GIVEN** no `berichtenbox_adapter` and no `beschikking_template_adapter` configured, and Filinq not installed
 - **WHEN** the admin opens the Integrations page
-- **THEN** the Berichtenbox and Document templates rows SHALL read Simulated
-- **AND** each message SHALL say a mock adapter answers
+- **THEN** the Document templates row SHALL read Simulated
+- **AND** its message SHALL say a mock adapter answers
+- **AND** the Berichtenbox row SHALL NOT read Simulated, because its default adapter is integriq's
 
 #### Scenario: Naming the mock class still reads Simulated
 @e2e exclude Rule 3 runs in integriq, and the CI instance cannot set berichtenbox_adapter without occ; tests/Unit/Settings/ConnectionsDeclarationTest.php::testMockBackedSeamsNameTheirMockAsSimulated asserts both lists and that each class implements its seam.
@@ -1537,6 +1539,39 @@ An admin settings card SHALL NOT show text saying a later delivery will fill it,
 - GIVEN the Geavanceerd tab
 - THEN there is no "Mandaatmatrix: systeeminstellingen" card, and no card reads "Dit paneel zal … bevatten"
 
+### Requirement: An administrator edits the text of each resident notice (REQ-NTX-001)
+
+The General tab of the admin settings SHALL show a card with one row per resident notice: the acknowledgement of
+receipt, the status change, the reminder for missing information and the decision. Each row SHALL show the notice,
+its subject, its text and the channels it goes out through. Editing a row SHALL open an inline editor with the subject,
+the text and the keys the text may use, each named in words. Saving SHALL store the instance-wide wording that the next
+notice of that kind uses. Restoring SHALL put the standard wording back. A preview SHALL show the text filled in for a
+case number the administrator gives. Only an administrator SHALL read or change these texts.
+
+#### Scenario: an administrator changes the status-change text
+
+- **GIVEN** an administrator on the General tab
+- **WHEN** they edit the status-change row, change its subject and save
+- **THEN** the row shows the new subject
+- **AND** the next instance-text status-change notice uses it
+
+#### Scenario: restoring the standard text
+
+- **GIVEN** a notice whose text was changed
+- **WHEN** the administrator restores the standard text
+- **THEN** the row shows the shipped wording again
+
+#### Scenario: a preview with a case
+
+- **GIVEN** the editor of a row is open
+- **WHEN** the administrator previews it with case number 2026-0110
+- **THEN** the subject and text show 2026-0110 where `{reference}` stands
+
+#### Scenario: a non-administrator
+
+- **WHEN** a user who is not an administrator asks for the texts
+- **THEN** the request is refused
+
 ## Non-Functional Requirements
 
 - **Performance**: Case type list MUST load within 1 second for up to 50 case types. Case type detail view (including all linked type definitions) MUST load within 2 seconds.
@@ -1601,3 +1636,81 @@ This spec is highly specific and implementation-ready. Requirements are well-str
 1. Should the admin settings enforce backend validation (server-side) or is frontend validation sufficient for MVP?
 2. How should the system handle case type versioning -- can a published case type be edited, or must it be unpublished first?
 3. Should delete of status types cascade to status records on existing cases?
+
+### Requirement: An administrator keeps the advisory bodies on the Advanced tab
+
+The Advanced tab of dossiq's admin settings SHALL carry the card 'Advisory bodies' between 'Mandate matrix:
+administration' and 'Archiving', as board DqAdminAdvanced draws it. The card SHALL list every `advisoryBody` object of
+the dossiq register, active or not, five at a time, with Name, Kind, Contact group, E-mail address and Specialisations,
+an empty cell read as a dash, and SHALL say under the table how many of how many it shows. A search on name or
+specialisation SHALL put the bodies whose specialisation matches first, then those whose name matches, and SHALL leave
+no body out. 'Add advisory body' and 'Edit' SHALL open one form that saves the object in OpenRegister; a body without a
+name, or with an e-mail address that is not one, SHALL NOT be saved, and a refusal from OpenRegister SHALL be shown in
+the form.
+
+#### Scenario: A search on a specialisation brings its bodies up
+
+- **GIVEN** 15 advisory bodies, three of which carry the specialisation 'brandveiligheid'
+- **WHEN** the administrator searches 'brand'
+- **THEN** those three are the first rows, and the card says the three are on top and all 15 stay to choose
+
+#### Scenario: An administrator adds an outside body
+
+- **GIVEN** the Advanced tab
+- **WHEN** the administrator chooses 'Add advisory body', names it, leaves the kind on external organisation, gives an
+  e-mail address and the specialisations 'milieu, bodem', and saves
+- **THEN** an `advisoryBody` object is created with type `external`, the address and the specialisations `milieu` and
+  `bodem`, and the card lists it
+
+#### Scenario: A body without a name is not saved
+
+- **WHEN** the form's name is empty
+- **THEN** Save is not available and the form says the body needs a name
+
+### Requirement: An administrator exports the filtered audit log (REQ-CRS-09)
+
+An administrator SHALL be able to export the audit log as a file, holding the rows the current filters show. The export SHALL be refused to a user who may not read the audit log.
+
+Rows: `10.5` (dossiq matrix).
+
+#### Scenario: An export holds the filtered rows
+@e2e exclude provided by OpenRegister's audit trail export, not a dossiq screen; verified live 2 Dec 2026 (tasks.md 1.2): filtered by user and dates, 403 for a non-administrator
+- **GIVEN** an audit log filtered to one user and one week
+- **WHEN** an administrator exports it
+- **THEN** the file holds only that user's entries of that week
+
+### Requirement: An administrator creates and edits an object type (REQ-CRS-12)
+
+An administrator SHALL be able to create a new object type and change the properties of an existing one. A new object type SHALL be offered when a handler links an object to a case.
+
+Rows: `11.17` (dossiq matrix).
+
+#### Scenario: A new object type is offered on the case
+@e2e tests/e2e/case-objects.spec.ts
+- **GIVEN** an administrator who creates the object type "Tree"
+- **WHEN** a handler links an object to a case
+- **THEN** Tree is offered as the object type
+
+### Requirement: An administrator edits the text of each notification (REQ-CRS-13)
+
+The admin settings SHALL let an administrator change the text of each notification dossiq sends. Saving SHALL store the text, and the next notification of that kind SHALL carry it.
+
+Rows: `11.24` (dossiq matrix).
+
+#### Scenario: A changed assignment notice
+@e2e exclude a notification has no stable browser surface on the e2e instance (it needs the notifications app and a second session); covered by tests/Unit/Notification/NotifierCustomTextTest.php and tests/vitest/notificationTextFields.spec.js
+- **GIVEN** an administrator who changes the text of the case assigned notification
+- **WHEN** a case is assigned to a handler
+- **THEN** the handler's notification reads the new text
+
+### Requirement: An administrator manages departments and assigns users to roles in the app (REQ-CRS-22)
+
+The admin settings SHALL let an administrator create and edit departments and assign a Nextcloud user to a role within a department. An assignment SHALL take effect on that user's next request.
+
+Rows: `11.19` (dossiq matrix).
+
+#### Scenario: A user joins a department role
+@e2e exclude adds a user to a role group, which changes rights the other suites rely on; the screens are src/manifest.d/68-departments.json with RoleTreeManager.vue and RoleAssignmentsTable.vue, the grants by role in tests/Unit/Service/CaseType/CaseTypeRightsByRoleTest.php
+- **GIVEN** a department "Vergunningen" and the user bea
+- **WHEN** an administrator assigns bea the role handler in Vergunningen
+- **THEN** bea is listed under that role

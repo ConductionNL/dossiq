@@ -43,6 +43,9 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
  * @covers \OCA\Dossiq\Controller\Support\ZrcDocumentLinkSync
  * @uses   \OCA\Dossiq\Service\Zgw\ZgwSearchScope
  * @uses   \OCA\Dossiq\Service\Zgw\ZgwSearchScopes
+ * @uses \OCA\Dossiq\Service\Zgw\MappedObjectCalls
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwFieldMapping
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwInboundMapping
  */
 class ZrcDocumentLinkSyncTest extends TestCase {
 

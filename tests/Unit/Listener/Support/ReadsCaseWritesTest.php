@@ -22,6 +22,8 @@ use Psr\Log\LoggerInterface;
  * The trait, through a minimal host class.
  *
  * @covers \OCA\Dossiq\Listener\Support\ReadsCaseWrites
+ * @uses \OCA\Dossiq\Listener\Support\PreSaveCheck
+ * @uses \OCA\Dossiq\Listener\Support\SchemaMembership
  */
 final class ReadsCaseWritesTest extends TestCase {
 

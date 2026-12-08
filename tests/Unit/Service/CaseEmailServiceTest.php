@@ -79,6 +79,8 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\CaseMailSend
  * @uses \OCA\Dossiq\Service\Email\SentCaseMail
  * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
+ * @uses \OCA\Dossiq\Service\Email\SentMailRecorder
+ * @uses \OCA\Dossiq\Service\OptOutQuestion
  */
 class CaseEmailServiceTest extends TestCase {
 
@@ -829,7 +831,7 @@ class CaseEmailServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/opt-out-before-send/specs/case-message-opt-out/spec.md#requirement-case-mail-asks-integriq-before-it-is-sent-req-coo-001
+	 * @spec openspec/specs/case-message-opt-out/spec.md#requirement-case-mail-asks-integriq-before-it-is-sent-req-coo-001
 	 */
 	public function testARecipientWhoStoppedThisCaseGetsNoMailAndNoSentRecord(): void {
 		$service = $this->serviceWithCase(fromAddress: 'zaken@gemeente.nl', allowlist: '*');
@@ -857,7 +859,7 @@ class CaseEmailServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/opt-out-before-send/specs/case-message-opt-out/spec.md#requirement-every-non-exempt-case-mail-carries-the-unsubscribe-link-req-coo-003
+	 * @spec openspec/specs/case-message-opt-out/spec.md#requirement-every-non-exempt-case-mail-carries-the-unsubscribe-link-req-coo-003
 	 */
 	public function testACaseUpdateCarriesTheLinkInTheBody(): void {
 		$service = $this->serviceWithCase(fromAddress: 'zaken@gemeente.nl', allowlist: '*');
@@ -879,7 +881,7 @@ class CaseEmailServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/opt-out-before-send/specs/case-message-opt-out/spec.md#requirement-a-handler-can-send-a-besluit-that-is-always-delivered-req-coo-002
+	 * @spec openspec/specs/case-message-opt-out/spec.md#requirement-a-handler-can-send-a-besluit-that-is-always-delivered-req-coo-002
 	 */
 	public function testABesluitReachesAnOptedOutRecipientWithoutALink(): void {
 		$service = $this->serviceWithCase(fromAddress: 'zaken@gemeente.nl', allowlist: '*');
@@ -903,7 +905,7 @@ class CaseEmailServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/opt-out-before-send/specs/case-message-opt-out/spec.md#requirement-a-handler-can-send-a-besluit-that-is-always-delivered-req-coo-002
+	 * @spec openspec/specs/case-message-opt-out/spec.md#requirement-a-handler-can-send-a-besluit-that-is-always-delivered-req-coo-002
 	 */
 	public function testAnUnknownCategoryIsRefused(): void {
 		$service = $this->serviceWithCase(fromAddress: 'zaken@gemeente.nl', allowlist: '*');
@@ -919,7 +921,7 @@ class CaseEmailServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/opt-out-before-send/specs/case-message-opt-out/spec.md#requirement-a-handler-can-send-a-besluit-that-is-always-delivered-req-coo-002
+	 * @spec openspec/specs/case-message-opt-out/spec.md#requirement-a-handler-can-send-a-besluit-that-is-always-delivered-req-coo-002
 	 */
 	public function testATemplateMarkedBesluitIsSentToAnOptedOutRecipient(): void {
 		$service = $this->serviceWithCase(
@@ -962,7 +964,7 @@ class CaseEmailServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/opt-out-before-send/specs/case-message-opt-out/spec.md#requirement-case-mail-asks-integriq-before-it-is-sent-req-coo-001
+	 * @spec openspec/specs/case-message-opt-out/spec.md#requirement-case-mail-asks-integriq-before-it-is-sent-req-coo-001
 	 */
 	public function testATemplateWithoutACategoryRespectsTheOptOut(): void {
 		$service = $this->serviceWithCase(

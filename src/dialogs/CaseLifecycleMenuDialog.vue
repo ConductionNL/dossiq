@@ -218,6 +218,32 @@ function actId(entry) {
 }
 
 // The explainer per entry kind; read before the act's own explainer.
+// The dialog each act opens unless the opener names another. Every opener of
+// this menu (Next step, More, Suspend the term, the Mine view) shows the same
+// entries, so the remedy's dialog is known here rather than per opener. A case
+// type that declares no remedy id gets its kind as id (CaseRemedyChoices), so
+// `bezwaar` maps to the same dialog as `objection` (dossiq #5386).
+const DEFAULT_ACT_DIALOGS = Object.freeze({
+	archive: 'case-archive',
+	objection: 'remedy-lodge',
+	bezwaar: 'remedy-lodge',
+})
+
+/**
+ * The header action an act opens as its own dialog, or ''.
+ *
+ * @param {object|undefined} actDialogs The opener's own `{ act: headerActionId }`.
+ * @param {string} act The act id.
+ * @return {string} The header action id, or '' when the act folds open in the menu.
+ */
+function dialogFor(actDialogs, act) {
+	const id = String(act ?? '')
+	if (actDialogs && Object.hasOwn(actDialogs, id)) {
+		return String(actDialogs[id] ?? '')
+	}
+	return String(DEFAULT_ACT_DIALOGS[id] ?? '')
+}
+
 // A transition is explained in general, a remedy carries its own words.
 const KIND_EXPLAINERS = new Map([
 	['transition', () => t(
@@ -300,7 +326,7 @@ const ACT_EXPLAINERS = new Map([
  * the menu. A refused or empty read answers no transitions, or null.
  *
  * @param {string} caseId The case.
- * @return {Promise<{transitions: Array, state: object|null, acts: object|null}>} The menu's input.
+ * @return {Promise<{transitions: Array, withheld: Array, state: object|null, acts: object|null}>} The menu's input.
  */
 async function readLifecycleMenu(caseId) {
 	const id = encodeURIComponent(caseId)
@@ -314,6 +340,7 @@ async function readLifecycleMenu(caseId) {
 	const actsBody = settledData(acts)
 	return {
 		transitions: settledData(moves)?.transitions ?? [],
+		withheld: settledData(moves)?.withheld ?? [],
 		state: settledData(state),
 		acts: actsBody,
 		objectActions: namesDeclaredActions(actsBody) ? await readObjectActions(caseId) : null,
@@ -677,6 +704,10 @@ export default {
 			if (entry.reason === ACTION_UNREAD_REASON) {
 				return t('dossiq', 'Could not check whether you may do this now.')
 			}
+			// A withheld move names what it still waits for, in the server's words.
+			if (entry.withheld === true) {
+				return t('dossiq', 'Waits for {reasons}.', { reasons: entry.reason })
+			}
 
 			return entry.kind === 'gesture'
 				? t('dossiq', entry.reason)
@@ -783,7 +814,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/remedy-lodging/spec.md#requirement-a-remedy-is-lodged-from-the-case-page-req-rml-003
 		 */
 		withOwnDialogs(entries) {
-			return entries.filter((entry) => entry.kind !== 'remedy' || String(this.actDialogs?.[entry.id] ?? '') !== '')
+			return entries.filter((entry) => entry.kind !== 'remedy' || dialogFor(this.actDialogs, entry.id) !== '')
 		},
 
 		heading(entry) {
@@ -869,7 +900,7 @@ export default {
 		 * @spec openspec/specs/case-management/spec.md
 		 */
 		openOwnDialog(entry) {
-			const named = String(this.actDialogs?.[String(entry?.id ?? '')] ?? '')
+			const named = dialogFor(this.actDialogs, entry?.id)
 			const dispatch = this.ownDialogDispatcher()
 			if (named === '' || dispatch === null) {
 				return false

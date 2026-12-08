@@ -1,7 +1,9 @@
 {
     "translations": {
         "Address": "Адрес",
+        "Email": "Имейл",
         "No": "Не",
+        "Phone": "Телефон",
         "My cases": "Моите дела",
         "Send a message": "Изпращане на съобщение",
         "Add": "Добавяне",
@@ -36,6 +38,7 @@
         "Throughput (cases closed per week)": "Производителност (затворени дела на седмица)",
         "Title": "Заглавие",
         "Unknown": "Неизвестно",
+        "Urgent": "Спешно",
         "Verzonden": "Изпратено",
         "When heeftAlleAutorisaties is false, autorisaties must be specified.": "Когато heeftAlleAutorisaties е false, трябва да бъдат указани autorisaties.",
         "When heeftAlleAutorisaties is true, autorisaties must not be specified. When heeftAlleAutorisaties is false, autorisaties must be specified.": "Когато heeftAlleAutorisaties е true, не трябва да бъдат указани autorisaties. Когато heeftAlleAutorisaties е false, трябва да бъдат указани autorisaties.",
@@ -70,6 +73,7 @@
         "Category": "Категория",
         "Completed": "Завършено",
         "Compliance by Case Type": "Съответствие по тип дело",
+        "Counter": "Гише",
         "Create sub-case": "Създаване на под-дело",
         "Create task": "Създаване на задача",
         "Decision": "Решение",
@@ -81,15 +85,22 @@
         "End date": "Крайна дата",
         "Failed to delete checklist": "Изтриването на контролния списък е неуспешно",
         "high": "висок",
+        "High": "Висок",
         "In progress": "В процес на изпълнение",
         "Inadmissible": "Недопустимо",
+        "Letter": "Писмо",
         "Link": "Връзка",
         "Location": "Местоположение",
         "low": "нисък",
+        "Low": "Нисък",
+        "Manual": "Ръководство",
         "max": "макс.",
         "medium": "среден",
         "Monthly SLA Trend": "Месечна тенденция на SLA",
+        "Name": "Име",
+        "Normal": "Нормален",
         "Onderwerp is verplicht": "Темата е задължителна",
+        "Other": "Друго",
         "Outcome": "Резултат",
         "pending": "в изчакване",
         "Person": "Лице",
@@ -98,13 +109,147 @@
         "Read": "Четене",
         "Reason": "Причина",
         "Received": "Получен",
+        "Result": "Резултат",
         "retain": "запазване",
         "Role": "Роля",
         "SLA Compliance %%": "Спазване на SLA %%",
         "SLA Target: {days}d": "Цел по SLA: {days}д",
         "unknown": "неизвестно",
+        "Website": "Уебсайт",
         "weeks": "седмици",
         "Withdrawn": "Оттеглено",
-        "Workflow": "Работен процес"
+        "Workflow": "Работен процес",
+        "_%1$s (%n complaint, from %2$s to %n)_::_%1$s (%n complaints, from %2$s to %n)_": [
+            "%1$s (%n оплакване, от %2$s до %n)",
+            "%1$s (%n оплаквания, от %2$s до %n)"
+        ],
+        "_%n advice request is past the date it was asked for._::_%n advice requests are past the date they were asked for._": [
+            "%n искане за становище е просрочило датата, за която е поискано.",
+            "%n искания за становище са просрочили датата, за която са поискани."
+        ],
+        "_%n as substitute_::_%n as substitute_": [
+            "%n като заместник",
+            "%n като заместници"
+        ],
+        "_%n at %s_::_%n at %s_": [
+            "%n в %s",
+            "%n в %s"
+        ],
+        "_%n case %s_::_%n cases %s_": [
+            "%n дело %s",
+            "%n дела %s"
+        ],
+        "_%n case closed %s_::_%n cases closed %s_": [
+            "%n дело приключено %s",
+            "%n дела приключени %s"
+        ],
+        "_%n case per month_::_%n cases per month_": [
+            "%n дело на месец",
+            "%n дела на месец"
+        ],
+        "_%n case type_::_%n case types_": [
+            "%n тип дело",
+            "%n типа дела"
+        ],
+        "_%n case, day %1$s of %2$s_::_%n cases, the longest at day %1$s of %2$s_": [
+            "%n дело, ден %1$s от %2$s",
+            "%n дела, най-дългото на ден %1$s от %2$s"
+        ],
+        "_%n case, day %s_::_%n cases, the longest at day %s_": [
+            "%n дело, ден %s",
+            "%n дела, най-дългото на ден %s"
+        ],
+        "_%n category rose by more than half in the %s_::_%n categories rose by more than half in the %s_": [
+            "%n категория нарасна с повече от половината през %s",
+            "%n категории нараснаха с повече от половината през %s"
+        ],
+        "_%n day late_::_%n days late_": [
+            "%n ден закъснение",
+            "%n дни закъснение"
+        ],
+        "_%n day remaining_::_%n days remaining_": [
+            "%n ден оставащ",
+            "%n дни оставащи"
+        ],
+        "_%n day_::_%n days_": [
+            "%n ден",
+            "%n дни"
+        ],
+        "_%n document to review in the batch \"%s\"._::_%n documents to review in the batch \"%s\"._": [
+            "%n документ за преглед в партидата „%s“.",
+            "%n документа за преглед в партидата „%s“."
+        ],
+        "_%n inspection_::_%n inspections_": [
+            "%n проверка",
+            "%n проверки"
+        ],
+        "_%n inspector_::_%n inspectors_": [
+            "%n инспектор",
+            "%n инспектори"
+        ],
+        "_%n month_::_%n months_": [
+            "%n месец",
+            "%n месеца"
+        ],
+        "_%n object_::_%n objects_": [
+            "%n обект",
+            "%n обекта"
+        ],
+        "_%n open case on your name_::_%n open cases on your name_": [
+            "%n отворено дело на ваше име",
+            "%n отворени дела на ваше име"
+        ],
+        "_%n open task_::_%n open tasks_": [
+            "%n отворена задача",
+            "%n отворени задачи"
+        ],
+        "_%n property_::_%n properties_": [
+            "%n свойство",
+            "%n свойства"
+        ],
+        "_%n report in this group_::_%n reports in this group_": [
+            "%n отчет в тази група",
+            "%n отчета в тази група"
+        ],
+        "_%n user %s_::_%n users %s_": [
+            "%n потребител %s",
+            "%n потребители %s"
+        ],
+        "_%n user_::_%n users_": [
+            "%n потребител",
+            "%n потребители"
+        ],
+        "_%n week_::_%n weeks_": [
+            "%n седмица",
+            "%n седмици"
+        ],
+        "_%n year_::_%n years_": [
+            "%n година",
+            "%n години"
+        ],
+        "_%s, %n day overdue_::_%s, %n days overdue_": [
+            "%s, %n ден просрочие",
+            "%s, %n дни просрочие"
+        ],
+        "_%s, deadline in %n day_::_%s, deadline in %n days_": [
+            "%s, срок след %n ден",
+            "%s, срок след %n дни"
+        ],
+        "_Annual supervision plan: %n inspection across %s_::_Annual supervision plan: %n inspections across %s_": [
+            "Годишен план за надзор: %n проверка в %s",
+            "Годишен план за надзор: %n проверки в %s"
+        ],
+        "_Link to %n document_::_Link to %n documents_": [
+            "Връзка към %n документ",
+            "Връзка към %n документа"
+        ],
+        "_Recall sample of %n document_::_Recall sample of %n documents_": [
+            "Контролна извадка от %n документ",
+            "Контролна извадка от %n документа"
+        ],
+        "_This case type names a change nobody recognises as a reason to mark a case unread: %s. Nothing watches it, so the case type behaves as if it had named nothing._::_This case type names %n changes nobody recognises as a reason to mark a case unread: %s. Nothing watches them, so the case type behaves as if it had named nothing._": [
+            "Този тип дело посочва промяна, която никой не разпознава като причина да маркира дело като непрочетено: %s. Нищо не я следи, така че типът дело се държи, сякаш не е посочил нищо.",
+            "Този тип дело посочва %n промени, които никой не разпознава като причина да маркира дело като непрочетено: %s. Нищо не ги следи, така че типът дело се държи, сякаш не е посочил нищо."
+        ]
     }
 }

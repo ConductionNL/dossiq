@@ -53,6 +53,7 @@ class ArmRefusingTimerEngine extends FlowTimerEngineFake {
  * @covers \OCA\Dossiq\Service\Routing\TakeBackWindow
  *
  * @spec openspec/specs/role-based-step-routing/spec.md#requirement-work-not-taken-up-returns-to-the-pool-req-rtp-03
+ * @uses \OCA\Dossiq\Service\Routing\RoutedCase
  */
 class TakeBackWindowArmRefusedTest extends TestCase {
 

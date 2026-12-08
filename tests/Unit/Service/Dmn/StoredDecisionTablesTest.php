@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/decision-tables-live-in-openregister/specs/decision-tables/spec.md
+ * @spec openspec/specs/decision-tables/spec.md
  */
 
 declare(strict_types=1);
@@ -34,6 +34,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * @covers \OCA\Dossiq\Service\Dmn\StoredDecisionTables
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class StoredDecisionTablesTest extends TestCase {
 

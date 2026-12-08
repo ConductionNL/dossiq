@@ -24,7 +24,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-integration/spec.md#requirement-req-mcp-201-first-imcpscannableservices-opt-in-exact-enumeration
+ * @spec openspec/specs/mcp-integration/spec.md#requirement-req-mcp-201-first-imcpscannableservices-opt-in-exact-enumeration
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use OCA\OpenRegister\Mcp\IMcpScannableServices;
 /**
  * Exactly the dossiq classes that carry #[McpTool] methods.
  *
- * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-integration/spec.md#requirement-req-mcp-201-first-imcpscannableservices-opt-in-exact-enumeration
+ * @spec openspec/specs/mcp-integration/spec.md#requirement-req-mcp-201-first-imcpscannableservices-opt-in-exact-enumeration
  */
 class DossiqScannableServices implements IMcpScannableServices {
 
@@ -75,7 +75,7 @@ class DossiqScannableServices implements IMcpScannableServices {
 	 *
 	 * @return list<class-string>
 	 *
-	 * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-integration/spec.md#requirement-req-mcp-201-first-imcpscannableservices-opt-in-exact-enumeration
+	 * @spec openspec/specs/mcp-integration/spec.md#requirement-req-mcp-201-first-imcpscannableservices-opt-in-exact-enumeration
 	 */
 	public function getScannableServiceClasses(): array {
 		return self::CLASSES;

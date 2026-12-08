@@ -5,7 +5,7 @@
  * Board DqCaseParties "Rollen": a party that acts for another ends its row
  * with "Machtiging tot 31 dec", the end of its link.
  *
- * @spec openspec/changes/case-roles-representation-end/specs/case-roles-representation-end/spec.md#requirement-a-representative-on-a-case-shows-when-the-representation-ends
+ * @spec openspec/specs/case-roles-representation-end/spec.md#requirement-a-representative-on-a-case-shows-when-the-representation-ends
  */
 import fs from 'node:fs'
 import path from 'node:path'

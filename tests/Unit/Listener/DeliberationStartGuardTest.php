@@ -15,9 +15,9 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/every-move-into-deliberation-runs-the-panel-check/specs/bezwaar-advisory-committee/spec.md
- * @spec openspec/changes/creating-into-deliberation-runs-the-panel-check/specs/bezwaar-advisory-committee/spec.md
- * @spec openspec/changes/only-the-advice-transition-sets-the-outcome/specs/bezwaar-advisory-committee/spec.md
+ * @spec openspec/specs/bezwaar-advisory-committee/spec.md
+ * @spec openspec/specs/bezwaar-advisory-committee/spec.md
+ * @spec openspec/specs/bezwaar-advisory-committee/spec.md
  */
 
 declare(strict_types=1);
@@ -60,6 +60,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\Dossiq\Listener\Support\SchemaMembership
  * @uses \OCA\Dossiq\Service\Support\ObjectAuditEvents
  * @uses \OCA\Dossiq\Service\Objection\ObjectionEntryCommand
+ * @uses \OCA\Dossiq\Service\Advice\AdviceTransitionGuards
+ * @uses \OCA\Dossiq\Service\Advice\AdviceTransitionWriter
  */
 class DeliberationStartGuardTest extends TestCase {
 	use MakesBezwaarAuditTrail;

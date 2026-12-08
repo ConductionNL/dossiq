@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/package-examples/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use OCA\Dossiq\Tests\Support\AuthoredText;
 /**
  * No lookup of the Zuiddrecht set depends on an on-request package.
  *
- * @spec openspec/changes/package-examples/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 class ZuiddrechtSetNeedsNoOnRequestPackageTest extends TestCase {
 
@@ -117,7 +117,7 @@ class ZuiddrechtSetNeedsNoOnRequestPackageTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/package-examples/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function testNoLookupNeedsAnOnRequestPackage(): void {
 		$onRequest = $this->onRequestOnly();

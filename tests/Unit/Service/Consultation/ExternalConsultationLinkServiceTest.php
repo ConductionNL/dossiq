@@ -65,6 +65,7 @@ final class EclFakeNoteService {
  *
  * @uses \OCA\Dossiq\Service\Sharing\OpenRegisterSharingGateway
  * @uses \OCA\Dossiq\Service\Consultation\ConsultationTerms
+ * @uses \OCA\Dossiq\Service\Consultation\LinkCommentCursor
  */
 class ExternalConsultationLinkServiceTest extends TestCase {
 	/**

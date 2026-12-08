@@ -49,6 +49,19 @@ class RecordValuesTest extends TestCase {
 		$this->assertNull($values->number(''));
 	}//end testANumberIsReadOnlyFromNumericText()
 
+	/**
+	 * A number reads as PHP's own arithmetic reads it: whole numbers as int, the rest as float.
+	 *
+	 * @return void
+	 */
+	public function testANumberReadsAsPhpArithmeticDoes(): void {
+		$values = new RecordValues();
+
+		foreach (['42', ' 7', '7 ', '+5', '-0', '007', '1.5', '1e3', '.5', '-2.25', '123456789012345678', '12345678901234567890123'] as $text) {
+			$this->assertSame(expected: $text + 0, actual: $values->number(text: $text), message: $text);
+		}
+	}//end testANumberReadsAsPhpArithmeticDoes()
+
 	public function testAnAnswerKeepsScalarsAsTextAndEncodesTheRest(): void {
 		$values = new RecordValues();
 		$property = ['definition' => 'pd-1', 'name' => 'oppervlakte'];
@@ -59,6 +72,26 @@ class RecordValuesTest extends TestCase {
 		$this->assertSame('Café', $values->answer($property, 'Café')['value']);
 		$this->assertSame('["a","b/c"]', $values->answer($property, ['a', 'b/c'])['value']);
 		$this->assertSame('null', $values->answer($property, null)['value']);
-		$this->assertSame(['propertyDefinition' => '', 'name' => '', 'value' => 'x'], $values->answer([], 'x'));
+		$this->assertSame(expected: ['name' => '', 'value' => 'x'], actual: $values->answer([], 'x'));
 	}//end testAnAnswerKeepsScalarsAsTextAndEncodesTheRest()
+
+	/**
+	 * A field that names no definition answers by name alone.
+	 *
+	 * @spec openspec/changes/archive/2026-12-07-complaint-patterns-read-complaint-cases/tasks.md#task-2.1
+	 *
+	 * @return void
+	 */
+	public function testAnAnswerWithoutADefinitionAnswersByNameAlone(): void {
+		$values = new RecordValues();
+
+		$this->assertSame(
+			expected: ['name' => 'afdeling', 'value' => 'Burgerzaken'],
+			actual: $values->answer(property: ['name' => 'afdeling'], value: 'Burgerzaken')
+		);
+		$this->assertSame(
+			expected: ['name' => 'afdeling', 'value' => 'Burgerzaken'],
+			actual: $values->answer(property: ['definition' => ' ', 'name' => 'afdeling'], value: 'Burgerzaken')
+		);
+	}//end testAnAnswerWithoutADefinitionAnswersByNameAlone()
 }//end class

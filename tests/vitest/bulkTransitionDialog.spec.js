@@ -30,7 +30,7 @@
  * Nextcloud runtime. The stubs still render slots and still emit, so the
  * bindings under test are exercised rather than skipped.
  *
- * @spec openspec/changes/bulk-actions-report-progress/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import { mount } from '@vue/test-utils'
@@ -310,7 +310,7 @@ describe('BulkTransitionDialog, the rehearsal is not the act', () => {
 			wrapper.get('[data-testid="bulk-job-progress"]').attributes('data-props'),
 		)
 		expect(handed.job.state).toBe('previewed')
-		expect(handed.labels.commit).toBe('Apply to {total} cases')
+		expect(handed.labels.commit).toBe('Apply to {total} {total|case|cases}')
 	})
 
 	it('the rehearsed job replaces the form, so the counts are what is read next', async () => {

@@ -76,6 +76,7 @@
                     "waitingOnApplicant",
                     "waitingOn",
                     "assignedGroupPublicName",
+                    "assigneePublicName",
                     "organisationPublicName",
                     "isFinalStatus",
                     "receivedAt",
@@ -200,6 +201,10 @@
                 "steps": {
                     "label": "Waar staat uw aanvraag?",
                     "provider": "caseSteps"
+                },
+                "appointments": {
+                    "label": "Afspraak",
+                    "provider": "caseAppointments"
                 },
                 "turnField": "portalTurn",
                 "dueField": "deadline",
@@ -406,6 +411,7 @@
                     "waitingOnApplicant",
                     "waitingOn",
                     "assignedGroupPublicName",
+                    "assigneePublicName",
                     "organisationPublicName",
                     "isFinalStatus",
                     "receivedAt",
@@ -530,6 +536,10 @@
                 "steps": {
                     "label": "Waar staat uw aanvraag?",
                     "provider": "caseSteps"
+                },
+                "appointments": {
+                    "label": "Afspraak",
+                    "provider": "caseAppointments"
                 },
                 "turnField": "portalTurn",
                 "dueField": "deadline",
@@ -657,26 +667,6 @@
                 }
             },
             {
-                "id": "verzoeken",
-                "register": "dossiq",
-                "schema": "portaalVerzoek",
-                "scopeField": "submitterRef",
-                "label": "Mijn verzoeken",
-                "listable": true,
-                "minTrust": "low",
-                "fields": [
-                    "kind",
-                    "category",
-                    "subject",
-                    "rationale",
-                    "reference",
-                    "status",
-                    "submittedAt",
-                    "deadline",
-                    "withinTerm"
-                ]
-            },
-            {
                 "id": "mijnVergunningen",
                 "register": "dossiq",
                 "schema": "permit",
@@ -781,6 +771,7 @@
                     "waitingOnApplicant",
                     "waitingOn",
                     "assignedGroupPublicName",
+                    "assigneePublicName",
                     "organisationPublicName",
                     "isFinalStatus",
                     "receivedAt",
@@ -903,6 +894,7 @@
                     "waitingOnApplicant",
                     "waitingOn",
                     "assignedGroupPublicName",
+                    "assigneePublicName",
                     "organisationPublicName",
                     "isFinalStatus",
                     "receivedAt",
@@ -1027,6 +1019,10 @@
                 "steps": {
                     "label": "Waar staat uw aanvraag?",
                     "provider": "caseSteps"
+                },
+                "appointments": {
+                    "label": "Afspraak",
+                    "provider": "caseAppointments"
                 },
                 "turnField": "portalTurn",
                 "dueField": "deadline",
@@ -1876,22 +1872,6 @@
                     {
                         "type": "detail",
                         "collection": "berichten"
-                    }
-                ]
-            },
-            {
-                "id": "verzoeken",
-                "label": "Mijn verzoeken",
-                "group": "Mijn zaken en verzoeken",
-                "menu": false,
-                "blocks": [
-                    {
-                        "type": "collection",
-                        "collection": "verzoeken"
-                    },
-                    {
-                        "type": "detail",
-                        "collection": "verzoeken"
                     }
                 ]
             },
@@ -1997,6 +1977,7 @@
                     "waitingOnApplicant",
                     "waitingOn",
                     "assignedGroupPublicName",
+                    "assigneePublicName",
                     "organisationPublicName",
                     "isFinalStatus",
                     "receivedAt",
@@ -2121,6 +2102,10 @@
                 "steps": {
                     "label": "Waar staat uw aanvraag?",
                     "provider": "caseSteps"
+                },
+                "appointments": {
+                    "label": "Afspraak",
+                    "provider": "caseAppointments"
                 },
                 "turnField": "portalTurn",
                 "dueField": "deadline",
@@ -2248,26 +2233,6 @@
                 }
             },
             {
-                "id": "verzoeken",
-                "register": "dossiq",
-                "schema": "portaalVerzoek",
-                "scopeField": "submitterRef",
-                "label": "Mijn verzoeken",
-                "listable": true,
-                "minTrust": "low",
-                "fields": [
-                    "kind",
-                    "category",
-                    "subject",
-                    "rationale",
-                    "reference",
-                    "status",
-                    "submittedAt",
-                    "deadline",
-                    "withinTerm"
-                ]
-            },
-            {
                 "id": "mijnVergunningen",
                 "register": "dossiq",
                 "schema": "permit",
@@ -2372,6 +2337,7 @@
                     "waitingOnApplicant",
                     "waitingOn",
                     "assignedGroupPublicName",
+                    "assigneePublicName",
                     "organisationPublicName",
                     "isFinalStatus",
                     "receivedAt",
@@ -2494,6 +2460,7 @@
                     "waitingOnApplicant",
                     "waitingOn",
                     "assignedGroupPublicName",
+                    "assigneePublicName",
                     "organisationPublicName",
                     "isFinalStatus",
                     "receivedAt",
@@ -2618,6 +2585,10 @@
                 "steps": {
                     "label": "Waar staat uw aanvraag?",
                     "provider": "caseSteps"
+                },
+                "appointments": {
+                    "label": "Afspraak",
+                    "provider": "caseAppointments"
                 },
                 "turnField": "portalTurn",
                 "dueField": "deadline",
@@ -3471,22 +3442,6 @@
                 ]
             },
             {
-                "id": "verzoeken",
-                "label": "Mijn verzoeken",
-                "group": "Mijn zaken en verzoeken",
-                "menu": false,
-                "blocks": [
-                    {
-                        "type": "collection",
-                        "collection": "verzoeken"
-                    },
-                    {
-                        "type": "detail",
-                        "collection": "verzoeken"
-                    }
-                ]
-            },
-            {
                 "id": "sharedCases",
                 "label": "Gedeelde zaken",
                 "group": "Mijn zaken en verzoeken",
@@ -3588,6 +3543,7 @@
                     "waitingOnApplicant",
                     "waitingOn",
                     "assignedGroupPublicName",
+                    "assigneePublicName",
                     "organisationPublicName",
                     "isFinalStatus",
                     "receivedAt",
@@ -3712,6 +3668,10 @@
                 "steps": {
                     "label": "Waar staat uw aanvraag?",
                     "provider": "caseSteps"
+                },
+                "appointments": {
+                    "label": "Afspraak",
+                    "provider": "caseAppointments"
                 },
                 "turnField": "portalTurn",
                 "dueField": "deadline",
@@ -3839,26 +3799,6 @@
                 }
             },
             {
-                "id": "verzoeken",
-                "register": "dossiq",
-                "schema": "portaalVerzoek",
-                "scopeField": "submitterRef",
-                "label": "Mijn verzoeken",
-                "listable": true,
-                "minTrust": "low",
-                "fields": [
-                    "kind",
-                    "category",
-                    "subject",
-                    "rationale",
-                    "reference",
-                    "status",
-                    "submittedAt",
-                    "deadline",
-                    "withinTerm"
-                ]
-            },
-            {
                 "id": "mijnVergunningen",
                 "register": "dossiq",
                 "schema": "permit",
@@ -3963,6 +3903,7 @@
                     "waitingOnApplicant",
                     "waitingOn",
                     "assignedGroupPublicName",
+                    "assigneePublicName",
                     "organisationPublicName",
                     "isFinalStatus",
                     "receivedAt",
@@ -4085,6 +4026,7 @@
                     "waitingOnApplicant",
                     "waitingOn",
                     "assignedGroupPublicName",
+                    "assigneePublicName",
                     "organisationPublicName",
                     "isFinalStatus",
                     "receivedAt",
@@ -4209,6 +4151,10 @@
                 "steps": {
                     "label": "Waar staat uw aanvraag?",
                     "provider": "caseSteps"
+                },
+                "appointments": {
+                    "label": "Afspraak",
+                    "provider": "caseAppointments"
                 },
                 "turnField": "portalTurn",
                 "dueField": "deadline",
@@ -5058,22 +5004,6 @@
                     {
                         "type": "detail",
                         "collection": "berichten"
-                    }
-                ]
-            },
-            {
-                "id": "verzoeken",
-                "label": "Verzoeken van uw bedrijf",
-                "group": "Uw bedrijf",
-                "menu": false,
-                "blocks": [
-                    {
-                        "type": "collection",
-                        "collection": "verzoeken"
-                    },
-                    {
-                        "type": "detail",
-                        "collection": "verzoeken"
                     }
                 ]
             },

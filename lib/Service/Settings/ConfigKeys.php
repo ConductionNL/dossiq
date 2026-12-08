@@ -138,7 +138,6 @@ class ConfigKeys {
 		// Beschikking lifecycle (beschikking-generatie spec) — Awb besluit.
 		'beschikking_schema',
 		'state_machine_log_schema',
-		'bezwaar_trigger_schema',
 		'mandaat_regeling_schema',
 		// KCC klantcontact-integratie (kcc-klantcontact-integratie spec).
 		// contactMoment reuses the existing customer_contact_schema; only the
@@ -225,7 +224,6 @@ class ConfigKeys {
 		'complaint_category_schema',
 		// Zaakportaal "Mijn gemeente" citizen portal (zaakportaal-mijngemeente).
 		'portaal_bericht_schema',
-		'portaal_verzoek_schema',
 		'portaal_notificatie_voorkeur_schema',
 		// Termijnbewaking + dwangsom engine (AWB 4:13/4:14/4:17).
 		'termijn_definitie_schema',
@@ -449,7 +447,7 @@ class ConfigKeys {
 	 *
 	 * @var string[]
 	 *
-	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-notification-req-crs-13
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-notification-req-crs-13
 	 */
 	public const NOTIFICATION_TEXT_KEYS = [
 		'notification_text_note_mention',
@@ -465,6 +463,7 @@ class ConfigKeys {
 		'notification_text_dso_deadline_warning',
 		'notification_text_dso_deadline_critical',
 		'notification_text_dso_deadline_overdue',
+		'notification_text_dso_triage',
 		'notification_text_term_nearing',
 		'notification_text_term_exceeded',
 		'notification_text_applicant_responded',

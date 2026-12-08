@@ -6,7 +6,7 @@
  * object-level sharing keeps them: where they live, which of them the case
  * page lists, and the permissions a grant asks for.
  *
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-access-control/spec.md
+ * @spec openspec/specs/case-access-control/spec.md
  */
 
 /** Nextcloud share permission bits a case grant uses. */

@@ -49,6 +49,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\Transitions\GuardFailedException
  * @uses \OCA\Dossiq\Service\InternalWriteMarker
+ * @uses \OCA\Dossiq\Service\Advice\AdviceTransitionGuards
+ * @uses \OCA\Dossiq\Service\Advice\AdviceTransitionWriter
+ * @uses \OCA\Dossiq\Service\Objection\ReadsPanelMembers
  */
 class AdvisoryCommitteeServiceGoldenTest extends TestCase {
 	use MatchesGoldenFiles;

@@ -31,6 +31,7 @@ use Psr\Log\LoggerInterface;
 /**
  * @covers \OCA\Dossiq\Service\Intake\CollectionCaseLinks
  * @uses   \OCA\Dossiq\Service\Support\UnscopedObjectReader
+ * @uses \OCA\Dossiq\Service\Intake\CollectionLink
  */
 class CollectionCaseLinksTest extends TestCase {
 

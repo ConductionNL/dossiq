@@ -204,12 +204,14 @@ describe('the cases list', () => {
 		const byKey = Object.fromEntries(simple.columns.map((column) => [column.key, column]))
 		// The board's widths, except that Type holds a one-word case type
 		// ("Omgevingsvergunning") without breaking it and Deadline holds its
-		// English head with the sort and filter icons; Case gives the room.
+		// English head with the sort and filter icons, Status holds the
+		// "In behandeling" pill and Case handler holds its head and a full
+		// name; Case gives the room, and the six still add up to 992px.
 		expect(Object.fromEntries(simple.columns.map((column) => [column.key, column.width]))).toEqual({
-			title: '248px',
+			title: '232px',
 			caseType: '172px',
-			status: '133px',
-			assignee: '157px',
+			status: '145px',
+			assignee: '161px',
 			assignedGroup: '141px',
 			deadline: '141px',
 		})
@@ -332,6 +334,7 @@ describe('the cases list', () => {
 			quickFilterMaxVisible,
 			_quickFilterMaxVisibleNote,
 			columns,
+			_columnWidthsNote,
 			folderSidebar,
 			showTitle,
 			countSubtitle,
@@ -468,7 +471,13 @@ describe('the landing page', () => {
 		// The stalled-cases and team-queue rows are held in landingViews.spec.js;
 		// the rest of the view is the manifest's.
 		const rest = (view) => ({ ...view, widgets: withoutNotes(view.widgets.filter((w) => !['stalled-cases', 'your-teams-queue'].includes(w.id))) })
-		expect(rest(team(builtSimple))).toEqual(rest(team(builtFull)))
+		// The overdue tile is the dashboard's, which carries DqDashboard's and
+		// DqMyTeam's word Te laat (Late) in the simple structure.
+		const late = (view) => ({
+			...view,
+			widgets: view.widgets.map((w) => (w.id === 'kpi-overdue' ? { ...w, title: 'Late', content: { ...w.content, label: 'Late' } } : w)),
+		})
+		expect(rest(team(builtSimple))).toEqual(rest(late(team(builtFull))))
 		expect(simple.config.views.map((view) => view.id)).toEqual(['mine', 'team'])
 	})
 
@@ -555,10 +564,10 @@ describe('the landing page', () => {
 		// Every widget is the full structure's (both structures draw the two
 		// charts as the board's bar lists), and the five KPI tiles leave the
 		// grid for the KPI row above it.
-		// Two KPI tiles carry the board's own words: Overdue (Te laat) and Within
+		// Two KPI tiles carry the board's own words: Late (Te laat) and Within
 		// deadline (Binnen termijn).
 		const boardWords = {
-			'kpi-overdue': 'Overdue',
+			'kpi-overdue': 'Late',
 			'kpi-sla-compliance': 'Within deadline',
 		}
 		// The two charts carry the board's subtitle, "Lopende zaken".

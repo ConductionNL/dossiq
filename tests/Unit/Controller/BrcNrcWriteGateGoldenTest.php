@@ -51,6 +51,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Zgw\BrcCrossRegisterSync
  * @uses \OCA\Dossiq\Service\Zgw\BrcDocumentLinkHandler
  * @uses \OCA\Dossiq\Service\Zgw\BrcDecisionDeletion
+ * @uses \OCA\Dossiq\Service\Zgw\BrcHelperFactory
  */
 class BrcNrcWriteGateGoldenTest extends TestCase {
 

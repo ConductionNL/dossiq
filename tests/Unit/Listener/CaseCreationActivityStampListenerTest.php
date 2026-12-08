@@ -34,6 +34,8 @@ use Psr\Log\LoggerInterface;
  * A case being created gets `lastActivityAt` in the same save; other objects and a case that has one are left alone.
  *
  * @covers \OCA\Dossiq\Listener\CaseCreationActivityStampListener
+ * @uses \OCA\Dossiq\Listener\Support\PreSaveCheck
+ * @uses \OCA\Dossiq\Listener\Support\SchemaMembership
  */
 class CaseCreationActivityStampListenerTest extends TestCase {
 

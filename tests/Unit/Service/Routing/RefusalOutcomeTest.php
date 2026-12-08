@@ -27,7 +27,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/intake-triage-and-refusal/specs/kcc-routing/spec.md
+ * @spec openspec/specs/kcc-routing/spec.md
  */
 
 declare(strict_types=1);
@@ -142,6 +142,7 @@ class RefusalCaseStore {
  * @uses \OCA\Dossiq\Service\CaseFieldWriter
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Exception\RefusedException
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class RefusalOutcomeTest extends TestCase {
 
@@ -249,7 +250,7 @@ class RefusalOutcomeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/kcc-routing/spec.md#requirement-a-refused-intake-goes-to-a-named-department-and-role-req-triage-04
+	 * @spec openspec/specs/kcc-routing/spec.md#requirement-a-refused-intake-goes-to-a-named-department-and-role-req-triage-04
 	 */
 	public function testARefusedCaseLandsAtItsDeclaredDestination(): void {
 		$caseId = $this->seedCase();
@@ -282,7 +283,7 @@ class RefusalOutcomeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/kcc-routing/spec.md#requirement-a-refused-intake-goes-to-a-named-department-and-role-req-triage-04
+	 * @spec openspec/specs/kcc-routing/spec.md#requirement-a-refused-intake-goes-to-a-named-department-and-role-req-triage-04
 	 */
 	public function testADestinationNoTeamAnswersToStillRefusesTheCase(): void {
 		$this->store->teams = [];
@@ -331,7 +332,7 @@ class RefusalOutcomeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/kcc-routing/spec.md#requirement-a-refused-intake-goes-to-a-named-department-and-role-req-triage-04
+	 * @spec openspec/specs/kcc-routing/spec.md#requirement-a-refused-intake-goes-to-a-named-department-and-role-req-triage-04
 	 */
 	public function testTheReasonAndTheRefuserAreRecorded(): void {
 		$caseId = $this->seedCase();
@@ -357,7 +358,7 @@ class RefusalOutcomeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/kcc-routing/spec.md#requirement-a-refused-intake-goes-to-a-named-department-and-role-req-triage-04
+	 * @spec openspec/specs/kcc-routing/spec.md#requirement-a-refused-intake-goes-to-a-named-department-and-role-req-triage-04
 	 */
 	public function testARefusedCaseStaysFindable(): void {
 		$caseId = $this->seedCase();
@@ -374,7 +375,7 @@ class RefusalOutcomeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/kcc-routing/spec.md#requirement-a-refused-intake-goes-to-a-named-department-and-role-req-triage-04
+	 * @spec openspec/specs/kcc-routing/spec.md#requirement-a-refused-intake-goes-to-a-named-department-and-role-req-triage-04
 	 */
 	public function testRefusalWithNoDestinationIsItselfRefused(): void {
 		$this->caseType = ['title' => 'Melding'];
@@ -399,7 +400,7 @@ class RefusalOutcomeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/kcc-routing/spec.md#requirement-a-refused-intake-goes-to-a-named-department-and-role-req-triage-04
+	 * @spec openspec/specs/kcc-routing/spec.md#requirement-a-refused-intake-goes-to-a-named-department-and-role-req-triage-04
 	 */
 	public function testAHalfDeclaredDestinationCannotRefuse(): void {
 		$this->caseType = ['refusalDestination' => ['department' => 'Juridische Zaken', 'role' => '']];
@@ -419,7 +420,7 @@ class RefusalOutcomeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/kcc-routing/spec.md#requirement-a-refused-intake-goes-to-a-named-department-and-role-req-triage-04
+	 * @spec openspec/specs/kcc-routing/spec.md#requirement-a-refused-intake-goes-to-a-named-department-and-role-req-triage-04
 	 */
 	public function testARefusalWithoutAReasonIsRefused(): void {
 		$caseId = $this->seedCase();
@@ -443,7 +444,7 @@ class RefusalOutcomeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/kcc-routing/spec.md#requirement-a-refused-intake-goes-to-a-named-department-and-role-req-triage-04
+	 * @spec openspec/specs/kcc-routing/spec.md#requirement-a-refused-intake-goes-to-a-named-department-and-role-req-triage-04
 	 */
 	public function testAnUnconfiguredRegisterRefusesRatherThanReportingSuccess(): void {
 		$this->seedCase();
@@ -465,7 +466,7 @@ class RefusalOutcomeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/kcc-routing/spec.md
+	 * @spec openspec/specs/kcc-routing/spec.md
 	 */
 	public function testACaseThatCannotBeReadIsNotRefused(): void {
 		try {
@@ -483,7 +484,7 @@ class RefusalOutcomeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/kcc-routing/spec.md
+	 * @spec openspec/specs/kcc-routing/spec.md
 	 */
 	public function testACaseThatWasNeverRefusedReadsEmpty(): void {
 		$this->assertSame([], $this->outcome()->refusalOn(case: ['title' => 'Melding']));

@@ -4,8 +4,19 @@
 		"spdx-copyright": "2026 Conduction B.V.",
 		"change": "screens-round12-domain-lists",
 		"boards": "DqContracts",
-		"why": "The contracts and suppliers lists the board draws. Contracts are `supplierContract` rows and suppliers are `supplier` rows, both already in the register. The data subject requests list that sat here is a view of the Cases page now (`data-subject-requests`, Ruben, 19 October 2026); /privacy/requests redirects there."
+		"why": "The contracts and suppliers lists the board draws. Contracts are `supplierContract` rows and suppliers are `supplier` rows, both already in the register. The data subject requests list that sat here is a view of the Cases page now (`data-subject-requests`, Ruben, 19 October 2026); /privacy/requests redirects there.",
+		"menuNote": "#6039: Contracts and Suppliers had no menu entry; only an admin reached them through Supplier portal accounts. A Procurement entry for everyone (no permission) opens Contracts, whose tabs lead to Suppliers (REQ-CLM-008, REQ-SUP-008). It sits in the settings foldout beside Case types, not in the main navigation, because the main navigation is the one boards DqSidebar and the example sets draw entry by entry. #6049: the 'Procurement' crumb pointed at Contracts, so on Contracts it went nowhere and on Suppliers sideways to a sibling tab; there is no Procurement level above the tabs, so the list pages carry no parent crumb and the tab strip is the way between them. #6040: a contract could not be opened; ContractDetail is the supplierContract detail page, so a row and View open it (CnPageRenderer finds it by register and schema)."
 	},
+	"menu": [
+		{
+			"id": "ProcurementMenu",
+			"label": "Procurement",
+			"icon": "HandshakeOutline",
+			"route": "Contracts",
+			"section": "settings",
+			"order": 34
+		}
+	],
 	"pages": [
 		{
 			"id": "Contracts",
@@ -16,10 +27,6 @@
 				"showTitle": true,
 				"register": "dossiq",
 				"schema": "supplierContract",
-				"breadcrumb": {
-					"label": "Procurement",
-					"route": "Contracts"
-				},
 				"pageTabs": [
 					{
 						"label": "Contracts",
@@ -236,6 +243,24 @@
 					"suppliers": { "register": "dossiq", "schema": "supplier" }
 				},
 				"addLabel": "New contract",
+				"_formNote": "#6044: New contract and Edit asked the bare schema form, its fields in alphabetical order with what the contract is about and who it is with last. The form follows the work: the supplier (picked by legal name, x-label-field on supplierRef), the subject (required), the number, the term, the value, the renewal, the account manager (a Nextcloud user picker, referenceType nextcloud-user) and the status, two columns. The schema's title is Contract, so the dialog reads Create Contract / Edit Contract. termMonths is the register's calculation and supplierName its copy of the supplier's name for search; neither is asked.",
+				"includeFields": ["supplierRef", "subject", "number", "startDate", "endDate", "value", "renewalOption", "renewalWarning", "termReason", "accountManager", "status", "caseRef"],
+				"formSize": "large",
+				"formColumns": 2,
+				"fieldOverrides": {
+					"supplierRef": { "order": 1, "label": "Supplier" },
+					"subject": { "order": 2 },
+					"number": { "order": 3, "label": "Contract number" },
+					"startDate": { "order": 4 },
+					"endDate": { "order": 5 },
+					"value": { "order": 6, "label": "Value (euro)" },
+					"renewalOption": { "order": 7, "label": "Renewal option" },
+					"renewalWarning": { "order": 8, "label": "Renewal warning" },
+					"termReason": { "order": 9 },
+					"accountManager": { "order": 10, "label": "Account manager" },
+					"status": { "order": 11 },
+					"caseRef": { "order": 12, "label": "Procurement case" }
+				},
 				"headerButtons": [
 					{
 						"action": "export",
@@ -247,6 +272,55 @@
 						"label": "New contract",
 						"variant": "primary",
 						"icon": "Plus"
+					}
+				],
+				"_actionsNote": "#6041: a contract in force or running out asks decidiq for a renewal or a termination from its row. The endpoint raises the decision (DecisionRequestedEvent) and only then marks the contract as waiting (renewal-decision / termination-decision, so it shows under Decision needed); decidiq's outcome comes back onto the contract (ContractDecisionOutcomeListener). Without decidiq the actions are not offered, and the endpoint refuses with 503 rather than deciding anything itself.",
+				"actions": [
+					{
+						"id": "contract-request-renewal",
+						"type": "api-call",
+						"label": "Request renewal",
+						"icon": "Autorenew",
+						"url": "/apps/dossiq/api/contracts/@objectId/decision-request",
+						"method": "POST",
+						"payload": {
+							"kind": "renewal"
+						},
+						"confirm": true,
+						"confirmTitle": "Request renewal",
+						"confirmMessage": "Decidiq is asked to decide on renewing this contract. The contract shows under Decision needed until the decision is taken.",
+						"confirmLabel": "Request renewal",
+						"successMessage": "The renewal decision is requested in decidiq.",
+						"errorMessage": "The renewal could not be requested.",
+						"visibleWhen": {
+							"appInstalled": "decidiq",
+							"field": "status",
+							"op": "in",
+							"value": ["active", "ending"]
+						}
+					},
+					{
+						"id": "contract-request-termination",
+						"type": "api-call",
+						"label": "Request termination",
+						"icon": "FileCancelOutline",
+						"url": "/apps/dossiq/api/contracts/@objectId/decision-request",
+						"method": "POST",
+						"payload": {
+							"kind": "termination"
+						},
+						"confirm": true,
+						"confirmTitle": "Request termination",
+						"confirmMessage": "Decidiq is asked to decide on terminating this contract. The contract shows under Decision needed until the decision is taken.",
+						"confirmLabel": "Request termination",
+						"successMessage": "The termination decision is requested in decidiq.",
+						"errorMessage": "The termination could not be requested.",
+						"visibleWhen": {
+							"appInstalled": "decidiq",
+							"field": "status",
+							"op": "in",
+							"value": ["active", "ending"]
+						}
 					}
 				],
 				"searchPlaceholder": "Search a contract or supplier",
@@ -301,15 +375,18 @@
 						}
 					}
 				],
+				"_columnsWidthNote": "DqContracts: the columns take the board's widths (contract 313, supplier 225, end date 150, status 175), the contract 16 px less because the live table is 1102 px against the board's 1119; value takes the rest (about 129). Split evenly, both names, the status pill and the End date head were cut.",
 				"columns": [
 					{
 						"key": "subject",
 						"label": "Contract",
-						"secondary": "{number}"
+						"secondary": "{number}",
+						"width": "297px"
 					},
 					{
 						"key": "supplierRef",
 						"label": "Supplier",
+						"width": "225px",
 						"widget": "fkResolve",
 						"widgetProps": {
 							"register": "dossiq",
@@ -326,11 +403,13 @@
 					{
 						"key": "endDate",
 						"label": "End date",
-						"formatter": "date"
+						"formatter": "date",
+						"width": "150px"
 					},
 					{
 						"key": "status",
 						"label": "Status",
+						"width": "175px",
 						"widget": "badge",
 						"widgetProps": {
 							"colorMap": {
@@ -365,10 +444,6 @@
 				"showTitle": true,
 				"register": "dossiq",
 				"schema": "supplier",
-				"breadcrumb": {
-					"label": "Procurement",
-					"route": "Contracts"
-				},
 				"pageTabs": [
 					{
 						"label": "Contracts",
@@ -421,12 +496,27 @@
 					{
 						"key": "status",
 						"label": "Status",
-						"widget": "badge"
+						"widget": "badge",
+						"widgetProps": {
+							"colorMap": {
+								"active": "success",
+								"inactive": "default",
+								"suspended": "error",
+								"blacklisted": "error"
+							}
+						}
 					},
 					{
 						"key": "qualityStatus",
 						"label": "Quality",
-						"widget": "badge"
+						"widget": "badge",
+						"widgetProps": {
+							"colorMap": {
+								"good": "success",
+								"fair": "warning",
+								"poor": "error"
+							}
+						}
 					}
 				],
 				"defaultSort": [
@@ -454,10 +544,6 @@
 				"showTitle": true,
 				"register": "dossiq",
 				"schema": "qualificationQuestionnaire",
-				"breadcrumb": {
-					"label": "Procurement",
-					"route": "Contracts"
-				},
 				"pageTabs": [
 					{
 						"label": "Contracts",
@@ -508,6 +594,66 @@
 					"showMetadata": true
 				},
 				"documentationUrl": "https://dossiq.conduction.nl"
+			}
+		},
+		{
+			"id": "ContractDetail",
+			"route": "/procurement/contracts/:id",
+			"type": "detail",
+			"title": "Contract",
+			"config": {
+				"register": "dossiq",
+				"schema": "supplierContract",
+				"_note": "#6040, REQ-CLM-008: one contract, with its supplier, term, value and status, the case it belongs to, and its documents in the sidebar's Files tab.",
+				"breadcrumb": {
+					"label": "Contracts",
+					"route": "Contracts"
+				},
+				"titleField": "subject",
+				"documentationUrl": "https://dossiq.conduction.nl",
+				"widgets": [
+					{
+						"id": "contract-data",
+						"type": "data",
+						"title": "Contract",
+						"icon": "FileSign",
+						"content": {
+							"title": "Contract",
+							"columns": 2,
+							"include": ["subject", "number", "status", "value", "startDate", "endDate", "termMonths", "termReason", "renewalOption", "renewalWarning", "accountManager"]
+						}
+					},
+					{
+						"id": "contract-links",
+						"type": "facts",
+						"title": "Supplier and case",
+						"icon": "OfficeBuildingOutline",
+						"content": {
+							"fields": [
+								{
+									"label": "Supplier",
+									"path": "supplierRef",
+									"resolve": { "register": "dossiq", "schema": "supplier", "labelField": "legalName" },
+									"route": "SupplierDetail"
+								},
+								{
+									"label": "Case",
+									"path": "caseRef",
+									"resolve": { "register": "dossiq", "schema": "case", "labelField": "title" },
+									"route": "CaseDetail"
+								}
+							]
+						}
+					}
+				],
+				"layout": [
+					{ "id": "1", "widgetId": "contract-data", "gridX": 0, "gridY": 0, "gridWidth": 8, "gridHeight": 5, "showTitle": false },
+					{ "id": "2", "widgetId": "contract-links", "gridX": 8, "gridY": 0, "gridWidth": 4, "gridHeight": 3 }
+				],
+				"sidebar": {
+					"enabled": true,
+					"showMetadata": true
+				}
 			}
 		},
 		{

@@ -92,9 +92,13 @@ function recordListAnswers(page: Page): ListAnswer[] {
 	const answers: ListAnswer[] = []
 	page.on('response', async (response) => {
 		const url = decodeURIComponent(response.url())
+		// A facet query (`_facets=`, `_limit=1`) asks the same filter for its
+		// counts, not for the rows: recorded as the list, it became "the
+		// narrowed answer" holding one row while the table drew sixteen.
 		if (
 			/\/api\/(v1\/)?objects\/dossiq\/case\?/.test(url) === false
 			|| url.includes('_page=') === false
+			|| url.includes('_facets=')
 			|| response.request().method() !== 'GET'
 		) {
 			return
@@ -189,7 +193,7 @@ test.describe('Queue', () => {
 		)
 
 		await expect(
-			page.getByRole('heading', { name: /^(Queue|Werkvoorraad)$/i }).first(),
+			page.getByRole('heading', { name: /^(Queue|Wachtrij)$/i }).first(),
 			'the deep link must land on the QUEUE page, not the shell default',
 		).toBeVisible({ timeout: 30_000 })
 

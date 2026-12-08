@@ -32,6 +32,7 @@ use RuntimeException;
  * the configuration it needs.
  *
  * @covers \OCA\Dossiq\BulkAction\SetCaseAttributeAction
+ * @uses \OCA\Dossiq\BulkAction\BulkOutcome
  */
 class SetCaseAttributeActionTest extends TestCase {
 

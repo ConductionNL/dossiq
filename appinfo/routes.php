@@ -141,7 +141,12 @@ $extra = [
     ['name' => 'caseType#blueprint',       'url' => '/api/case-types/{id}/blueprint',        'verb' => 'GET'],
     ['name' => 'caseTypePhases#index',     'url' => '/api/case-types/{id}/phases',           'verb' => 'GET'],
     ['name' => 'caseTypeTerms#index',      'url' => '/api/case-types/{id}/terms',            'verb' => 'GET'],
+    // Board DqCaseType Fasen en taken: the Handling and Reusable steps cards (case-type-phases-tab-cards).
+    ['name' => 'caseTypePhaseCards#handling',      'url' => '/api/case-types/{id}/handling',       'verb' => 'GET'],
+    ['name' => 'caseTypePhaseCards#reusableSteps', 'url' => '/api/case-types/{id}/reusable-steps', 'verb' => 'GET'],
+    ['name' => 'caseTypePhaseCards#boundForms',    'url' => '/api/case-types/{id}/bound-forms',    'verb' => 'GET'],
     ['name' => 'caseTypeRules#index',      'url' => '/api/case-types/{id}/rules',            'verb' => 'GET'],
+    ['name' => 'priorityRaiseRule#index',  'url' => '/api/priority/raise-rule',              'verb' => 'GET'],
     ['name' => 'caseTypeRights#index',     'url' => '/api/case-types/{id}/rights-by-role',   'verb' => 'GET'],
     ['name' => 'caseType#validatePublish', 'url' => '/api/case-types/{id}/publish/validate', 'verb' => 'GET'],
     ['name' => 'caseType#publish',         'url' => '/api/case-types/{id}/publish',          'verb' => 'POST'],
@@ -165,6 +170,9 @@ $extra = [
     // Record a finding on a case: a verdict its case type declares and the motivation (case-type-declares-its-header-actions 2, record-finding).
     ['name' => 'caseFinding#index', 'url' => '/api/cases/{caseId}/findings', 'verb' => 'GET'],
     ['name' => 'caseFinding#create', 'url' => '/api/cases/{caseId}/findings', 'verb' => 'POST'],
+    // What follows a finding when its case type declares it: approval by the named role, then the letter (complaint-reply-letter).
+    ['name' => 'caseFindingFollowUp#approve', 'url' => '/api/cases/{caseId}/findings/{findingId}/approve', 'verb' => 'POST'],
+    ['name' => 'caseFindingFollowUp#letter', 'url' => '/api/cases/{caseId}/findings/{findingId}/letter', 'verb' => 'POST'],
     // The settlements of a case, reached through its applications and their executions (overview-cards-per-case-type).
     ['name' => 'settlement#forCase', 'url' => '/api/cases/{caseId}/settlements', 'verb' => 'GET'],
     // The executions of a case's grants with what the grant header actions need (grant-cases-from-application-to-settlement 1.2).
@@ -199,6 +207,9 @@ $extra = [
         // case type; the other two are keyed on a CASE, because moving one
         // running case along the chain is a handler's act on their own work and
         // not an administrator's act on the catalogue.
+        // #6041: a contract asks decidiq for its renewal or termination; the
+        // contract waits under 'Decision needed' until decidiq's outcome comes back.
+    ['name' => 'contractDecision#request',  'url' => '/api/contracts/{id}/decision-request', 'verb' => 'POST'],
     ['name' => 'caseVersion#chain',         'url' => '/api/case-types/{id}/chain',        'verb' => 'GET'],
         // Deprecate is a SERVER act, not a field write from the page: an
         // object-op merges its `values` verbatim, so the design's `@today`
@@ -356,7 +367,7 @@ $extra = [
         // ── BRK (Basisregistratie Kadaster) lookup (brk-woz-register-adapters) ──
         // Authoritative parcel/ownership-reference lookup, dormant by default
         // (integration.brk.mode) — see
-        // openspec/changes/brk-woz-register-adapters/design.md.
+        // openspec/changes/archive/2026-07-14-brk-woz-register-adapters/design.md.
     ['name' => 'brk#parcel', 'url' => '/api/external/brk/parcel', 'verb' => 'GET'],
     ['name' => 'brk#object', 'url' => '/api/external/brk/parcel/{id}', 'verb' => 'GET'],
 
@@ -364,7 +375,7 @@ $extra = [
         // Authoritative property-valuation lookup, dormant by default
         // (integration.woz.mode). Deliberately NOT bound to the public
         // WOZ-waardeloket, which has no programmatic API — see
-        // openspec/changes/brk-woz-register-adapters/design.md Decision 2.
+        // openspec/changes/archive/2026-07-14-brk-woz-register-adapters/design.md Decision 2.
     ['name' => 'woz#value', 'url' => '/api/external/woz/value', 'verb' => 'GET'],
     ['name' => 'woz#object', 'url' => '/api/external/woz/value/{wozobjectnummer}', 'verb' => 'GET'],
 
@@ -520,14 +531,10 @@ $extra = [
     ['name' => 'caseActs#promote',        'url' => '/api/case/{caseId}/promote',        'verb' => 'POST'],
     ['name' => 'caseActs#incompleteness', 'url' => '/api/case/{caseId}/incompleteness', 'verb' => 'POST'],
 
-    // The deleted side of a case (case-recycle-window). Deleting puts the case
-    // in OpenRegister's recycle state; restoring and destroying are two
-    // separate acts, and destroying needs the role the case type declares.
-    ['name' => 'caseRecycle#deleted',            'url' => '/api/cases/deleted',                     'verb' => 'GET'],
+    // Cases are archival (REQ-CM-90): the deleted lens, the restore and the
+    // destroy left with cases-are-archival-no-delete task 4.1, once no instance
+    // held a soft-deleted case. The two retention clocks read a live case.
     ['name' => 'caseChanges#index',              'url' => '/api/cases/changes',                     'verb' => 'GET'],
-    ['name' => 'caseRecycle#restore',            'url' => '/api/case/{caseId}/restore',             'verb' => 'POST'],
-    ['name' => 'caseRecycle#destructionPreview', 'url' => '/api/case/{caseId}/destruction-preview', 'verb' => 'GET'],
-    ['name' => 'caseRecycle#destroy',            'url' => '/api/case/{caseId}/destroy',             'verb' => 'POST'],
     ['name' => 'retentionClocks#clocks',         'url' => '/api/case/{caseId}/retention-clocks',    'verb' => 'GET'],
 
         // Claim and release (case-claim-action, row 2.4). Who holds a case is
@@ -735,7 +742,7 @@ $extra = [
     ['name' => 'lhs#override',  'url' => '/api/lhs/override',  'verb' => 'POST'],
 
         // Advice from the decision table a case type names (REQ-LHS-CASE-01): ask on a case, then accept or deviate with a reason.
-        // @spec openspec/changes/enforcement-intervention-from-the-case/specs/enforcement-lhs/spec.md
+        // @spec openspec/specs/enforcement-lhs/spec.md
     ['name' => 'decisionAdvice#form',      'url' => '/api/decision-advice/case/{caseId}/form', 'verb' => 'GET'],
     ['name' => 'decisionAdvice#recommend', 'url' => '/api/decision-advice/recommend', 'verb' => 'POST'],
     ['name' => 'decisionAdvice#override',  'url' => '/api/decision-advice/override',  'verb' => 'POST'],
@@ -841,6 +848,11 @@ $extra = [
     // Which groups may see each contributed dashboard widget. Admin only.
     ['name' => 'widgetAudience#show', 'url' => '/api/settings/widget-audience', 'verb' => 'GET'],
     ['name' => 'widgetAudience#save', 'url' => '/api/settings/widget-audience', 'verb' => 'PUT'],
+    // The resident notice texts on the General tab ('Tekst per melding', instance-notice-texts). Admin only.
+    ['name' => 'residentNoticeTexts#index',   'url' => '/api/settings/notice-texts',               'verb' => 'GET'],
+    ['name' => 'residentNoticeTexts#save',    'url' => '/api/settings/notice-texts/{key}',         'verb' => 'PUT'],
+    ['name' => 'residentNoticeTexts#restore', 'url' => '/api/settings/notice-texts/{key}/restore', 'verb' => 'POST'],
+    ['name' => 'residentNoticeTexts#preview', 'url' => '/api/settings/notice-texts/{key}/preview', 'verb' => 'POST'],
     ['name' => 'emailSettings#getSettings',    'url' => '/api/settings/email',                                          'verb' => 'GET'],
     ['name' => 'emailSettings#saveSettings',   'url' => '/api/settings/email',                                          'verb' => 'PUT'],
     ['name' => 'emailSettings#mailAccounts',    'url' => '/api/settings/email/mail-accounts',                             'verb' => 'GET'],

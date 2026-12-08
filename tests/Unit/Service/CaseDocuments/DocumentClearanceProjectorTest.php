@@ -295,10 +295,6 @@ class DocumentClearanceProjectorTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheShippedBaselineRecordsTheBlock(): void {
-		if (class_exists('OCA\\OpenRegister\\Service\\ShippedBaseline\\ShippedDefinition') === false) {
-			$this->markTestSkipped(message: 'OpenRegister is not on the autoload path');
-		}
-
 		$baselines = new class {
 			/**
 			 * @var array<string, mixed>|null

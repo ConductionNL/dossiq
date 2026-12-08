@@ -20,7 +20,12 @@ import type { APIRequestContext, Page } from '@playwright/test'
  *
  * The journey does not need the flow enabled. `enabled` decides only whether
  * the flow's triggers are subscribed; a run asked for by hand does not consult
- * it. So where the flow is disabled, the spec starts the shipped flow on its
+ * it, but it does need an OWNER: openregister refuses any run of an ownerless
+ * flow (403 'no-owner'), so beforeAll adopts the flow as the admin when nobody
+ * has, without enabling it. Adoption cannot be undone and survives a re-import,
+ * so afterwards case-flow-human-steps' 'arrives with no owner' cannot pass on
+ * this instance: another reason this project is for a disposable one.
+ * So where the flow is disabled, the spec starts the shipped flow on its
  * own case through `POST /api/flows/{uuid}/run` with the case as subject, the
  * call CaseStartFlowDialog makes, and no other case is touched. The run enters
  * at the trigger node exactly as a trigger-started run does, and the rest of
@@ -118,6 +123,8 @@ const WORKER_CMD = process.env.FLOW_WORKER_CMD ?? ''
 const ADMIN_USER = process.env.ADMIN_USER ?? process.env.NC_ADMIN_USER ?? 'admin'
 const ADMIN_PASS = process.env.ADMIN_PASSWORD ?? process.env.NC_ADMIN_PASS ?? 'admin'
 const OR = '/index.php/apps/openregister/api'
+/** The group the shipped flow hands the preparation step to. */
+const HANDLER_GROUP = 'behandelaars'
 
 /**
  * The case header's status badge, the one place the CURRENT status is shown.
@@ -484,6 +491,15 @@ test.describe('Case flow, live: the shipped flow walked on cases this spec files
 	/** Whether decidiq is enabled, which the three decision journeys need. */
 	let decidiqInstalled = false
 	/**
+	 * The operations-domain governance body this spec seeds in decidiq and
+	 * declares on the flow's case type, and the body the type declared before.
+	 * See `declareDecidingBody`.
+	 */
+	let decidingBody = ''
+	let priorDecidingBody: string | null = null
+	/** Whether beforeAll seated the admin in the handlers' group, so teardown unseats them. */
+	let seatedHandler = false
+	/**
 	 * CSRF request-token for the engine's verbs.
 	 *
 	 * The OpenRegister object writes in this spec need none — `OCS-APIRequest`
@@ -516,6 +532,29 @@ test.describe('Case flow, live: the shipped flow walked on cases this spec files
 		flowUuid = String(flow?.uuid ?? '')
 		adopted = flow !== null && flow.enabled === true
 		decidiqInstalled = await appEnabled(api, 'decidiq')
+		if (decidiqInstalled) {
+			await declareDecidingBody()
+		}
+		await seatHandler()
+
+		// A run asked for by hand needs an owner as well: openregister's
+		// FlowRunAuthorization refuses an ownerless flow with 403 'no-owner'
+		// ("Adopt it first"). Adoption is what an operator does first
+		// (`occ dossiq:flows:adopt --user <uid>`); without `--enable` it only
+		// names the owner and arms no trigger, so the flow stays disabled and
+		// no other spec's case starts a run. The admin adopts it here through
+		// the endpoint that command's service uses. A 409 means someone else
+		// already owns it, which an administrator may run as well.
+		if (flow !== null && !adopted && String(flow.owner ?? '') === '') {
+			const res = await api.post(`${OR}/flows/${flowUuid}/adopt`, {
+				headers: { requesttoken: token },
+				data: {},
+			})
+			expect(
+				[200, 409],
+				`Adopting "${FLOW_NAME}" answered ${res.status()}: ${await res.text()}`,
+			).toContain(res.status())
+		}
 	})
 
 	test.afterAll(async () => {
@@ -550,6 +589,31 @@ test.describe('Case flow, live: the shipped flow walked on cases this spec files
 					leaks.push(`case ${caseId}`)
 				}
 			}
+			if (seatedHandler) {
+				const res = await api
+					.delete(`/ocs/v2.php/cloud/users/${encodeURIComponent(ADMIN_USER)}/groups?format=json`, {
+						headers: { 'OCS-APIRequest': 'true' },
+						form: { groupid: HANDLER_GROUP },
+					})
+					.catch(() => null)
+				if (res === null || !res.ok()) {
+					leaks.push(`${ADMIN_USER} in group ${HANDLER_GROUP}`)
+				}
+			}
+
+			// The case type gets back the body it declared before, and the
+			// body this spec seeded goes.
+			if (decidingBody !== '') {
+				await updateObject(api, 'caseType', caseType, {
+					governanceBody: priorDecidingBody,
+				}).catch(() => leaks.push(`caseType ${caseType} governanceBody`))
+				const res = await api
+					.delete(`${OR}/objects/decidiq/governance-body/${decidingBody}`)
+					.catch(() => null)
+				if (res === null || !res.ok()) {
+					leaks.push(`governance-body ${decidingBody}`)
+				}
+			}
 		} finally {
 			await api.dispose()
 		}
@@ -561,6 +625,71 @@ test.describe('Case flow, live: the shipped flow walked on cases this spec files
 			)
 		}
 	})
+
+	/**
+	 * Seat the admin in the group the flow's preparation task asks.
+	 *
+	 * The shipped flow hands the preparation step to `group:behandelaars`,
+	 * and openregister's user-task step refuses to raise a task for a group
+	 * nobody holds ("nobody currently holds any of them"). Dossiq provisions
+	 * the group (a repair step) but puts nobody in it: who handles cases is
+	 * the instance's to decide. On a fresh instance it is empty, so the admin,
+	 * who completes that task in the journey below, is seated here and
+	 * unseated in teardown. Already a member: nothing changes either way.
+	 */
+	async function seatHandler(): Promise<void> {
+		const groups = await api.get(
+			`/ocs/v2.php/cloud/users/${encodeURIComponent(ADMIN_USER)}/groups?format=json`,
+			{ headers: { 'OCS-APIRequest': 'true' } },
+		)
+		const held = ((await groups.json())?.ocs?.data?.groups ?? []) as string[]
+		if (held.includes(HANDLER_GROUP)) {
+			return
+		}
+		const res = await api.post(
+			`/ocs/v2.php/cloud/users/${encodeURIComponent(ADMIN_USER)}/groups?format=json`,
+			{ headers: { 'OCS-APIRequest': 'true' }, form: { groupid: HANDLER_GROUP } },
+		)
+		const status = Number((await res.json().catch(() => ({})))?.ocs?.meta?.statuscode ?? -1)
+		expect(
+			status,
+			`Seating ${ADMIN_USER} in "${HANDLER_GROUP}" answered OCS status ${status}; `
+				+ 'the group is provisioned by dossiq\'s repair step, run `occ maintenance:repair`.',
+		).toBe(200)
+		seatedHandler = true
+	}
+
+	/**
+	 * Seed the body that decides, and declare it on the flow's case type.
+	 *
+	 * A decision a flow raises in decidiq is decided under a governance body;
+	 * with none it stays in decidiq's fail-closed `restricted` domain and
+	 * every move past `deliberating` is refused ("The decision names no
+	 * governance body"). The shipped flow is generic and names none, so the
+	 * case type declares it and dossiq stamps it on every case
+	 * (CaseGovernanceBodyListener), where decidiq's step reads it (decision
+	 * 30 Nov 2026, option a: "the e2e seeds an operations-domain body on its
+	 * case type"). The operations domain lets the clerk decide without a
+	 * meeting chair. Set BEFORE the cases are filed: the stamp happens on the
+	 * case's save.
+	 */
+	async function declareDecidingBody(): Promise<void> {
+		const res = await api.post(`${OR}/objects/decidiq/governance-body`, {
+			data: {
+				name: `E2E operations body ${Date.now()}`,
+				bodyType: 'operational',
+				domain: 'operations',
+			},
+		})
+		expect(
+			res.ok(),
+			`Seeding an operations-domain governance body in decidiq answered ${res.status()}: ${await res.text()}`,
+		).toBeTruthy()
+		decidingBody = String(((await res.json()) as Json).id ?? '')
+		const type = await getJson(api, `${OR}/objects/dossiq/caseType/${caseType}`)
+		priorDecidingBody = (type.governanceBody as string | null | undefined) ?? null
+		await updateObject(api, 'caseType', caseType, { governanceBody: decidingBody })
+	}
 
 	/**
 	 * Start the case's run the way this instance starts one, and return it.
@@ -618,17 +747,14 @@ test.describe('Case flow, live: the shipped flow walked on cases this spec files
 			`The flow "${FLOW_NAME}" is not in the flow store; the register import did not run.`,
 		).toBeTruthy()
 
-		// Only an ADOPTED flow is started by its trigger, and a trigger firing
+		// Only an ENABLED flow is started by its trigger, and a trigger firing
 		// with nobody present needs an owner to run as. A run asked for by hand
-		// runs as the person who asked (FlowService::run), so a disabled,
-		// ownerless flow is the correct shipped state and not a defect.
-		if (adopted) {
-			expect(
-				String(flow!.owner ?? ''),
-				'The flow is enabled but has no owner. openregister refuses to dispatch an '
-					+ 'ownerless flow (Flow::canDispatch), so no case would ever start a run.',
-			).not.toBe('')
-		}
+		// needs an owner too (beforeAll adopts the flow when it has none), so
+		// the flow is owned here; enabled or not is the instance's choice.
+		expect(
+			String(flow!.owner ?? ''),
+			'The flow has no owner, so openregister refuses every run of it (403 no-owner).',
+		).not.toBe('')
 
 		// The same flow, read through the browser session a person has. The
 		// two views must agree, or the editor shows an operator a flow that
@@ -699,8 +825,10 @@ test.describe('Case flow, live: the shipped flow walked on cases this spec files
 		expect(String(task.runUuid ?? '')).toBe(incompleteRun)
 		expect(String(task.nodeId ?? '')).toBe('ask-aanvulling')
 		// The flow names `{{ case.assignee }}`; the task must carry the PERSON,
-		// not the placeholder, or nobody is allowed to answer it.
-		expect(String(task.assignee ?? '')).toBe(ADMIN_USER)
+		// not the placeholder, or nobody is allowed to answer it. The node
+		// names a typed principal ({type: user}), which openregister stores as
+		// `user:<uid>` (flow-typed-principals); a bare uid means the same.
+		expect([ADMIN_USER, `user:${ADMIN_USER}`]).toContain(String(task.assignee ?? ''))
 
 		const status = names.get(
 			String(
@@ -761,8 +889,7 @@ test.describe('Case flow, live: the shipped flow walked on cases this spec files
 			return
 		}
 
-		// Without decidiq the decision step FAILS CLOSED, which is its own
-		// contract (DossiqRequestDecisionNode): the run stops there rather than
+		// Without decidiq the decision step FAILS CLOSED: the run stops there rather than
 		// carrying on past a decision nobody made. Asserted rather than skipped,
 		// because it still proves what this test is about, that the run the
 		// answered ask woke is the one that walked on to the decision, and it
@@ -774,10 +901,13 @@ test.describe('Case flow, live: the shipped flow walked on cases this spec files
 				String(s.transition) === 'decide-register-b'
 				&& s.status === 'failed',
 		)
+		// The node type is decidiq's own (`decidiq.request-decision`), so with
+		// decidiq absent openregister's engine refuses it as a node type no app
+		// provides; dossiq's older bridge answered `decision_could_not_be_raised`.
 		expect(
 			String(stoppedAt?.error ?? ''),
 			`The run must stop on the first decision, refused for want of decidiq. ${await describeRun(api, incompleteRun)}`,
-		).toContain('decision_could_not_be_raised')
+		).toMatch(/decision_could_not_be_raised|No app provides the flow node type "decidiq\.request-decision"/)
 	})
 
 	test('When a complete case is filed, it is not asked for anything and goes straight to handling', async ({
@@ -829,10 +959,11 @@ test.describe('Case flow, live: the shipped flow walked on cases this spec files
 		test.skip(!decidiqInstalled, DECIDIQ_ABSENT)
 
 		// decidiq keeps decisions as objects in its own register; a delegated
-		// decision carries the case as externalReference.
+		// decision carries the case as its subject (`subjectId`), and the run
+		// and node that raised it as `externalReference` (flow-run:<run>:<node>).
 		const decisions = await results(
 			api,
-			`${OR}/objects/decidiq/decision?_limit=50&externalReference=${completeCase}`,
+			`${OR}/objects/decidiq/decision?_limit=50&subjectId=${completeCase}`,
 		)
 		expect(
 			decisions.length,
@@ -846,7 +977,7 @@ test.describe('Case flow, live: the shipped flow walked on cases this spec files
 			const open = (
 				await results(
 					api,
-					`${OR}/objects/decidiq/decision?_limit=50&externalReference=${completeCase}`,
+					`${OR}/objects/decidiq/decision?_limit=50&subjectId=${completeCase}`,
 				)
 			).filter(
 				(d) =>
@@ -859,6 +990,11 @@ test.describe('Case flow, live: the shipped flow walked on cases this spec files
 				`Expected an open decision for "${question}".`,
 			).toBeGreaterThanOrEqual(1)
 			const decision = open[0]
+			expect(
+				String(decision.governanceBody?.id ?? decision.governanceBody ?? ''),
+				'The decision is decided under the body the case type declares; '
+					+ 'without it decidiq refuses every move past deliberating.',
+			).toBe(decidingBody)
 
 			// Record the outcome, then walk the lifecycle to `decided` through
 			// decidiq's own transition endpoint: that is what emits the
@@ -928,7 +1064,7 @@ test.describe('Case flow, live: the shipped flow walked on cases this spec files
 			tasks,
 			`The employee task must exist after both decisions. ${await describeRun(api, completeRun)}`,
 		).toHaveLength(1)
-		expect(String(tasks[0].assignee)).toBe('behandelaars')
+		expect(['behandelaars', 'group:behandelaars']).toContain(String(tasks[0].assignee))
 
 		await page.goto(`/index.php/apps/dossiq/tasks/${tasks[0].uuid}`, {
 			...PAGE_LOAD,
@@ -964,7 +1100,7 @@ test.describe('Case flow, live: the shipped flow walked on cases this spec files
 		const open = (
 			await results(
 				api,
-				`${OR}/objects/decidiq/decision?_limit=50&externalReference=${completeCase}`,
+				`${OR}/objects/decidiq/decision?_limit=50&subjectId=${completeCase}`,
 			)
 		).filter(
 			(d) =>
@@ -1042,11 +1178,15 @@ test.describe('Case flow, live: the shipped flow walked on cases this spec files
 		).toBeGreaterThan(0)
 
 		// The status step names the CASE it updated, so the case's history can
-		// say which node moved each status.
-		const statusNode = nodes.find((n) => String(n.node) === 'status-ontvangen')
+		// say which node moved each status. A case opens in its type's initial
+		// status, so `status-ontvangen` finds it there and moves nothing; the
+		// first step that MOVES it is the supplement status (incomplete case)
+		// or handling (complete case).
+		const movingNode = incompleteRun ? 'status-wacht' : 'status-behandeling'
+		const statusNode = nodes.find((n) => String(n.node) === movingNode)
 		expect(
 			statusNode,
-			'The first status step must appear in the traceability read.',
+			`The first status step that moves the case (${movingNode}) must appear in the traceability read.`,
 		).toBeTruthy()
 		const updates = ((statusNode!.objects ?? []) as Json[]).filter(
 			(o) => String(o.action) === 'update',

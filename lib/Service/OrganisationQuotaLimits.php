@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/tenancy-onto-openregister-organisation/tasks.md
+ * @spec openspec/changes/archive/2026-12-07-tenancy-onto-openregister-organisation/tasks.md
  */
 
 declare(strict_types=1);
@@ -50,7 +50,7 @@ use Override;
  * service was already at the complexity ceiling, and because the mapping is a
  * fact about the two data models rather than about quota arithmetic.
  *
- * @spec openspec/changes/tenancy-onto-openregister-organisation/tasks.md
+ * @spec openspec/changes/archive/2026-12-07-tenancy-onto-openregister-organisation/tasks.md
  */
 class OrganisationQuotaLimits implements OrganisationQuotaLimitsInterface {
 	/**

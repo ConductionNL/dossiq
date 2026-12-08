@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/one-term-capability/specs/termijn-binding/spec.md#requirement-what-happens-when-a-remedy-term-expires-is-declared-req-term-one-02
+ * @spec openspec/changes/archive/2026-12-07-one-term-capability/specs/termijn-binding/spec.md#requirement-what-happens-when-a-remedy-term-expires-is-declared-req-term-one-02
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use OCA\Dossiq\Service\TermTimerService;
 /**
  * Arms a remedy term's timer and stores its id on the instance.
  *
- * @spec openspec/changes/one-term-capability/specs/termijn-binding/spec.md#requirement-what-happens-when-a-remedy-term-expires-is-declared-req-term-one-02
+ * @spec openspec/changes/archive/2026-12-07-one-term-capability/specs/termijn-binding/spec.md#requirement-what-happens-when-a-remedy-term-expires-is-declared-req-term-one-02
  */
 class RemedyTermTimer {
 	/**
@@ -58,7 +58,7 @@ class RemedyTermTimer {
 	 *
 	 * @return array<string, mixed> The instance, with `engineTimerId` when a timer was armed.
 	 *
-	 * @spec openspec/changes/one-term-capability/specs/termijn-binding/spec.md#requirement-what-happens-when-a-remedy-term-expires-is-declared-req-term-one-02
+	 * @spec openspec/changes/archive/2026-12-07-one-term-capability/specs/termijn-binding/spec.md#requirement-what-happens-when-a-remedy-term-expires-is-declared-req-term-one-02
 	 */
 	public function arm(array $instance, int $days): array {
 		$timerId = $this->timers->armRemedy(instance: $instance, days: $days);

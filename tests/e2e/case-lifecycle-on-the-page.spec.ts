@@ -257,7 +257,8 @@ test.describe('Case lifecycle on the case page', () => {
 			// Created in its lifecycle's initial state, THEN moved to this run's
 			// status: OpenRegister refuses a create that sets any other state
 			// ("A new object starts in <initial>; <status> cannot be set when it
-			// is created", 422).
+			// is created", 422), and a plain save may only follow an edge, so
+			// seedCase moves it the administrator's way.
 			const row = await seedCase(api, token, {
 				title: `${RUN_PREFIX} ${key}`,
 				caseType: caseTypeId,
@@ -265,11 +266,9 @@ test.describe('Case lifecycle on the case page', () => {
 				plannedEndDate: new Date(Date.now() + 30 * DAY)
 					.toISOString()
 					.slice(0, 10),
+				status,
 			})
 			cases[key] = objectId(row)
-			if (status !== statusReceived) {
-				await updateObject(api, token, 'case', cases[key], { status })
-			}
 		}
 		await seed('advance', statusReceived)
 		await seed('guard', statusReceived)
@@ -350,7 +349,7 @@ test.describe('Case lifecycle on the case page', () => {
 	 * @param name   The end of the result type's name.
 	 */
 	const pickResult = async (page: any, dialog: any, name: string) => {
-		await dialog.getByTestId('cn-transition-input-resultTypeId').locator('input, .vs__dropdown-toggle').first().click()
+		await dialog.getByTestId('cn-transition-input-resultType').locator('input, .vs__dropdown-toggle').first().click()
 		await page.locator('[role="option"]').filter({ hasText: name }).first().click()
 	}
 
@@ -560,18 +559,11 @@ test.describe('Case lifecycle on the case page', () => {
 		await openCase(page, 'close')
 		await stageControl(page, statusDone).click()
 
-		// A closing move declares `resultTypeId` as a required input, which
-		// CaseActionProvider publishes, so the library's shared transition
-		// dialog asks for it before it posts.
-		//
-		// ⚠️ IT ASKS AS A TEXT BOX, NOT AS A PICKER. CnTransitionInputDialog
-		// derives each input's widget from the RECORD'S schema, and
-		// `resultTypeId` is not a property of `case`: it is an argument to the
-		// move. So an undeclared field falls back to a plain text input and a
-		// handler is asked to type a uuid, where the strip offered the case
-		// type's result types in a select. That is the sharpest thing this
-		// change gives up, and it is written into the PR body rather than left
-		// for the next reader to find.
+		// A closing edge asks for `resultType` as a required input: OpenRegister
+		// lists the edge and asks its guard (CaseEdgeGuard, as a
+		// LifecycleInputsInterface) what the move asks for, which answers the
+		// case type's results as options. So the library's shared transition
+		// dialog offers them in a picker before it posts.
 		const dialog = transitionDialog(page)
 		await expect(dialog).toBeVisible({ timeout: 15_000 })
 		await pickResult(page, dialog, 'Verleend')
@@ -598,7 +590,7 @@ test.describe('Case lifecycle on the case page', () => {
 			timeout: 15_000,
 		})
 		await expect(
-			page.getByTestId('cn-transition-input-resultTypeId'),
+			page.getByTestId('cn-transition-input-resultType'),
 		).toBeVisible({ timeout: 15_000 })
 		// The input is declared `required: true`, so the dialog's own confirm
 		// stays disabled. The question is asked before the post rather than the

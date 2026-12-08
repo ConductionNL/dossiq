@@ -27,6 +27,7 @@
         "Completed": "Lokið",
         "Compliance by Case Type": "Reglufylgni eftir máltegund",
         "Contact moment not found": "Tengiliðatilvik fannst ekki",
+        "Counter": "Afgreiðsla",
         "Create sub-case": "Stofna undirmál",
         "Create task": "Stofna verkefni",
         "Critical": "Áríðandi",
@@ -36,35 +37,45 @@
         "Documents": "Skjöl",
         "Due today": "Á gjalddaga í dag",
         "E-mail": "Tölvupóstur",
+        "Email": "Tölvupóstur",
         "End date": "Lokadagsetning",
         "Failed to delete checklist": "Ekki tókst að eyða gátlista",
         "Gearchiveerd": "Skjalfært",
         "Gemeente": "Sveitarfélag",
         "Geweigerd": "Hafnað",
         "Hersteltermijn": "Úrbótafrestur",
+        "High": "Hátt",
         "In behandeling": "Í vinnslu",
         "In progress": "Í vinnslu",
         "Inadmissible": "Vísað frá",
         "Ingetrokken": "Afturkallað",
+        "Letter": "Bréf",
         "Link": "Tengill",
         "Location": "Staðsetning",
+        "Low": "Lágt",
+        "Manual": "Handvirkt",
         "Monthly SLA Trend": "Mánaðarleg SLA-þróun",
         "My cases": "Málin mín",
+        "Name": "Nafn",
         "No": "Nei",
+        "Normal": "Eðlilegt",
         "On track": "Á réttri leið",
         "Onderwerp": "Efni",
         "Onderwerp is verplicht": "Efni er skyldubundið",
         "Ontvangstbevestiging": "Móttökustaðfesting",
         "OpenRegister is not available": "OpenRegister er ekki aðgengilegt",
         "Opstellen": "Semja",
+        "Other": "Annað",
         "Outcome": "Niðurstaða",
         "Overdue": "Fram yfir frest",
         "Person": "Einstaklingur",
+        "Phone": "Sími",
         "Point": "Punktur",
         "Processing Time Distribution": "Dreifing vinnslutíma",
         "Read": "Lesa",
         "Reason": "Ástæða",
         "Received": "Móttekið",
+        "Result": "Niðurstaða",
         "Role": "Hlutverk",
         "SLA Compliance %%": "SLA-reglufylgni %%",
         "SLA Target: {days}d": "SLA-markmið: {days}d",
@@ -81,9 +92,11 @@
         "Throughput (cases closed per week)": "Afköst (mál lokuð á viku)",
         "Title": "Titill",
         "Unknown": "Óþekkt",
+        "Urgent": "Áríðandi",
         "Vastgesteld": "Samþykkt",
         "Vergadering": "Fundur",
         "Verzonden": "Sent",
+        "Website": "Vefsíða",
         "When heeftAlleAutorisaties is false, autorisaties must be specified.": "Þegar heeftAlleAutorisaties er false verður að tilgreina autorisaties.",
         "When heeftAlleAutorisaties is true, autorisaties must not be specified. When heeftAlleAutorisaties is false, autorisaties must be specified.": "Þegar heeftAlleAutorisaties er true má ekki tilgreina autorisaties. Þegar heeftAlleAutorisaties er false verður að tilgreina autorisaties.",
         "Withdrawn": "Afturkallað",
@@ -112,7 +125,139 @@
         "van": "frá",
         "weeks": "vikur",
         "yesterday": "í gær",
-        "zaaktype is required when a scope related to zaken is specified.": "zaaktype er nauðsynlegt þegar umfang tengt zaken er tilgreint."
+        "zaaktype is required when a scope related to zaken is specified.": "zaaktype er nauðsynlegt þegar umfang tengt zaken er tilgreint.",
+        "_%1$s (%n complaint, from %2$s to %n)_::_%1$s (%n complaints, from %2$s to %n)_": [
+            "%1$s (%n kvörtun, frá %2$s til %n)",
+            "%1$s (%n kvartanir, frá %2$s til %n)"
+        ],
+        "_%n advice request is past the date it was asked for._::_%n advice requests are past the date they were asked for._": [
+            "%n umsagnarbeiðni er komin fram yfir dagsetninguna sem hún var beðin um.",
+            "%n umsagnarbeiðnir eru komnar fram yfir dagsetninguna sem þær voru beðnar um."
+        ],
+        "_%n as substitute_::_%n as substitute_": [
+            "%n sem staðgengill",
+            "%n sem staðgenglar"
+        ],
+        "_%n at %s_::_%n at %s_": [
+            "%n kl. %s",
+            "%n kl. %s"
+        ],
+        "_%n case %s_::_%n cases %s_": [
+            "%n mál %s",
+            "%n mál %s"
+        ],
+        "_%n case closed %s_::_%n cases closed %s_": [
+            "%n máli lokað %s",
+            "%n málum lokað %s"
+        ],
+        "_%n case per month_::_%n cases per month_": [
+            "%n mál á mánuði",
+            "%n mál á mánuði"
+        ],
+        "_%n case type_::_%n case types_": [
+            "%n málategund",
+            "%n málategundir"
+        ],
+        "_%n case, day %1$s of %2$s_::_%n cases, the longest at day %1$s of %2$s_": [
+            "%n mál, dagur %1$s af %2$s",
+            "%n mál, það lengsta á degi %1$s af %2$s"
+        ],
+        "_%n case, day %s_::_%n cases, the longest at day %s_": [
+            "%n mál, dagur %s",
+            "%n mál, það lengsta á degi %s"
+        ],
+        "_%n category rose by more than half in the %s_::_%n categories rose by more than half in the %s_": [
+            "%n flokkur jókst um meira en helming á %s",
+            "%n flokkar jukust um meira en helming á %s"
+        ],
+        "_%n day late_::_%n days late_": [
+            "%n degi of seint",
+            "%n dögum of seint"
+        ],
+        "_%n day remaining_::_%n days remaining_": [
+            "%n dagur eftir",
+            "%n dagar eftir"
+        ],
+        "_%n day_::_%n days_": [
+            "%n dagur",
+            "%n dagar"
+        ],
+        "_%n document to review in the batch \"%s\"._::_%n documents to review in the batch \"%s\"._": [
+            "%n skjal til yfirferðar í bunkanum „%s“.",
+            "%n skjöl til yfirferðar í bunkanum „%s“."
+        ],
+        "_%n inspection_::_%n inspections_": [
+            "%n skoðun",
+            "%n skoðanir"
+        ],
+        "_%n inspector_::_%n inspectors_": [
+            "%n eftirlitsmaður",
+            "%n eftirlitsmenn"
+        ],
+        "_%n month_::_%n months_": [
+            "%n mánuður",
+            "%n mánuðir"
+        ],
+        "_%n object_::_%n objects_": [
+            "%n hlutur",
+            "%n hlutir"
+        ],
+        "_%n open case on your name_::_%n open cases on your name_": [
+            "%n opið mál á þínu nafni",
+            "%n opin mál á þínu nafni"
+        ],
+        "_%n open task_::_%n open tasks_": [
+            "%n opið verkefni",
+            "%n opin verkefni"
+        ],
+        "_%n property_::_%n properties_": [
+            "%n eiginleiki",
+            "%n eiginleikar"
+        ],
+        "_%n report in this group_::_%n reports in this group_": [
+            "%n skýrsla í þessum hópi",
+            "%n skýrslur í þessum hópi"
+        ],
+        "_%n user %s_::_%n users %s_": [
+            "%n notandi %s",
+            "%n notendur %s"
+        ],
+        "_%n user_::_%n users_": [
+            "%n notandi",
+            "%n notendur"
+        ],
+        "_%n week_::_%n weeks_": [
+            "%n vika",
+            "%n vikur"
+        ],
+        "_%n year_::_%n years_": [
+            "%n ár",
+            "%n ár"
+        ],
+        "_%s, %n day overdue_::_%s, %n days overdue_": [
+            "%s, %n degi fram yfir",
+            "%s, %n dögum fram yfir"
+        ],
+        "_%s, deadline in %n day_::_%s, deadline in %n days_": [
+            "%s, frestur eftir %n dag",
+            "%s, frestur eftir %n daga"
+        ],
+        "_Annual supervision plan: %n inspection across %s_::_Annual supervision plan: %n inspections across %s_": [
+            "Árleg eftirlitsáætlun: %n skoðun á %s",
+            "Árleg eftirlitsáætlun: %n skoðanir á %s"
+        ],
+        "_Link to %n document_::_Link to %n documents_": [
+            "Tengill á %n skjal",
+            "Tengill á %n skjöl"
+        ],
+        "_Recall sample of %n document_::_Recall sample of %n documents_": [
+            "Eftirlitsúrtak úr %n skjali",
+            "Eftirlitsúrtak úr %n skjölum"
+        ],
+        "_This case type names a change nobody recognises as a reason to mark a case unread: %s. Nothing watches it, so the case type behaves as if it had named nothing._::_This case type names %n changes nobody recognises as a reason to mark a case unread: %s. Nothing watches them, so the case type behaves as if it had named nothing._": [
+            "Þessi málategund nefnir breytingu sem enginn þekkir sem ástæðu til að merkja mál ólesið: %s. Ekkert fylgist með henni, svo málategundin hegðar sér eins og hún hefði ekkert nefnt.",
+            "Þessi málategund nefnir %n breytingar sem enginn þekkir sem ástæðu til að merkja mál ólesið: %s. Ekkert fylgist með þeim, svo málategundin hegðar sér eins og hún hefði ekkert nefnt."
+        ]
     },
     "plurals": ""
 }

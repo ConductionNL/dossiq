@@ -3,7 +3,7 @@
     "info": {
         "title": "Dossiq Case Management Register",
         "description": "Register containing all schemas for the Dossiq case management application. Defines case types, status types, role types, result types, decision types, document types, property definitions, automaticAction, and their instance counterparts. v0.19.2 marks `caseType` shareable (`configuration.x-openregister-shareable`), so OpenRegister's federated configuration sharing offers case types as a shareable type with no dossiq code. The number moves on purpose: OpenRegister's ImportHandler skips an app import when `version_compare(new, existing, '<=')` holds, so a schema change with this number left alone reaches a fresh CI install and no existing instance at all.",
-        "version": "0.20.124"
+        "version": "0.20.126"
     },
     "x-openregister": {
         "type": "application",
@@ -17,7 +17,7 @@
             "caseType": {
                 "slug": "caseType",
                 "icon": "FolderCogOutline",
-                "version": "1.46.0",
+                "version": "1.47.0",
                 "x-schema-org": "schema:Project",
                 "x-zgw-equivalent": "ZaakType",
                 "title": "Case Type",
@@ -58,7 +58,7 @@
                     "versionDate": {
                         "type": "string",
                         "format": "date",
-                        "title": "Versiedatum",
+                        "title": "Version date",
                         "description": "Date this version of the case type took effect. ZGW sends it as versiedatum on every zaaktype write."
                     },
                     "title": {
@@ -185,7 +185,7 @@
                         ],
                         "default": "bpmn",
                         "title": "Handling Model",
-                        "description": "Which process-handling engine drives cases of this type. 'bpmn' (default) uses the structured workflow template. 'cmmn' uses the adaptive case model. A case type is driven by exactly one of the two."
+                        "description": "Which process-handling engine drives cases of this type. 'bpmn' (default) uses the structured workflow template. 'cmmn' runs the case on OpenRegister's case layer: the published case model is projected onto plan-item rows when a case starts. A case type is driven by exactly one of the two."
                     },
                     "defaultImpact": {
                         "type": "string",
@@ -397,7 +397,7 @@
                                 "fields": {
                                     "title": "Fields",
                                     "type": "array",
-                                    "description": "Each {to, from | value, as, maxLength, values, default, required}. from @id reads the record's uuid; as is text, date, dateTime or integer.",
+                                    "description": "Each {to, from | value, as, maxLength, values, default, required, property, lookup}. from @id reads the record's uuid; as is text, date, dateTime or integer. property {definition?, name} adds the value to the answers at to (without a definition the answer is kept by name alone); lookup {schema, field, register?} reads from as a reference and takes that object's field (register defaults to the source register).",
                                     "items": {
                                         "type": "object",
                                         "required": [
@@ -475,19 +475,31 @@
                         "type": "boolean",
                         "default": false,
                         "description": "Whether cases of this type close themselves after the silence period below. Off is the default, and a period on its own does not switch it on: an upgrade must not start closing cases nobody decided to close. When it is on, the background service account aborts the silent case, and that account may abort only cases of a case type where this is on.",
-                        "title": "Close silent cases automatically"
+                        "title": "Close silent cases automatically",
+                        "x-openregister-readonly-when": {
+                            "field": "isDraft",
+                            "equals": false
+                        }
                     },
                     "autoCloseAfterSilenceDays": {
                         "type": "integer",
                         "minimum": 1,
                         "description": "How many days of no activity close a case of this type automatically, once closing silent cases is switched on. Empty is off, and off is the default: a case that closes itself in a gemeente without anybody deciding is a besluit nobody took. The applicant is told before it happens and the close records that the product did it.",
-                        "title": "Close after silence, in days"
+                        "title": "Close after silence, in days",
+                        "x-openregister-readonly-when": {
+                            "field": "isDraft",
+                            "equals": false
+                        }
                     },
                     "autoCloseWarningDays": {
                         "type": "integer",
                         "minimum": 1,
                         "description": "How many days before an automatic close the applicant is warned, through the declared automatic moments. A case type that declares a silence period and no warning gets the default of seven days, because closing without notice is the part that would be indefensible.",
-                        "title": "Warn this many days first"
+                        "title": "Warn this many days first",
+                        "x-openregister-readonly-when": {
+                            "field": "isDraft",
+                            "equals": false
+                        }
                     },
                     "recoveryWindowDays": {
                         "type": "integer",
@@ -600,6 +612,14 @@
                         },
                         "description": "References to decision types (besluittypen) linked to this case type",
                         "title": "Decision Types"
+                    },
+                    "decisionActs": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "string"
+                        },
+                        "title": "Mandate acts per kind of decision",
+                        "description": "The act key decidiq's mandate register checks when a decision of this kind (toekenning, rejection, amendment, withdrawal) is approved under mandate. A kind of decision without an act cannot be approved under mandate."
                     },
                     "defaultAssignee": {
                         "type": "string",
@@ -1944,7 +1964,7 @@
                     }
                 },
                 "icon": "FolderAccountOutline",
-                "version": "1.54.7",
+                "version": "1.56.0",
                 "x-schema-org": "schema:Project",
                 "x-zgw-equivalent": "Zaak",
                 "x-openregister-archival": {
@@ -2464,6 +2484,62 @@
                                                 ]
                                             },
                                             ""
+                                        ]
+                                    }
+                                ]
+                            }
+                        },
+                        "assignedGroupPublishesHandlerName": {
+                            "type": "boolean",
+                            "materialise": true,
+                            "description": "Whether the handling team lets a resident read the name of the colleague who handles the case (`organisatieRol.publishesHandlerName`). Found the way assignedGroupPublicName finds the team, by its `ncGroupId`. False when no role is bound to the group or the role does not opt in; dossiq then writes no assigneePublicName.",
+                            "expression": {
+                                "if": [
+                                    {
+                                        "eq": [
+                                            {
+                                                "coalesce": [
+                                                    {
+                                                        "prop": "assignedGroup"
+                                                    },
+                                                    ""
+                                                ]
+                                            },
+                                            ""
+                                        ]
+                                    },
+                                    false,
+                                    {
+                                        "if": [
+                                            {
+                                                "eq": [
+                                                    {
+                                                        "coalesce": [
+                                                            {
+                                                                "prop": "@ref.team.ncGroupId"
+                                                            },
+                                                            "-none-"
+                                                        ]
+                                                    },
+                                                    {
+                                                        "prop": "assignedGroup"
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "eq": [
+                                                    {
+                                                        "coalesce": [
+                                                            {
+                                                                "prop": "@ref.team.publishesHandlerName"
+                                                            },
+                                                            false
+                                                        ]
+                                                    },
+                                                    true
+                                                ]
+                                            },
+                                            false
                                         ]
                                     }
                                 ]
@@ -3276,7 +3352,11 @@
                             "fields": {
                                 "title": "title",
                                 "status": "initialStatus",
-                                "assignee": "defaultAssignee"
+                                "assignee": "defaultAssignee",
+                                "plannedEndDate": {
+                                    "from": "processingDeadline",
+                                    "as": "dateAfter"
+                                }
                             }
                         },
                         "x-openregister-extends-form": {
@@ -3285,6 +3365,11 @@
                                 "filter": {
                                     "caseType": "$value"
                                 }
+                            },
+                            "section": {
+                                "heading": "Details of the {label}",
+                                "fallback": "Details of the case type",
+                                "note": "These fields come from the case type. Another case type asks other fields."
                             },
                             "map": {
                                 "title": "name",
@@ -3368,6 +3453,21 @@
                         "visible": false,
                         "title": "Team the resident reads",
                         "description": "The handling team's public name, kept on the case so the portal can show it. It is empty while the team has no public name, and it never falls back to the team's internal name. It is calculated, so after you rename a team run occ openregister:rematerialise-calculations."
+                    },
+                    "assignedGroupPublishesHandlerName": {
+                        "type": "boolean",
+                        "readOnly": true,
+                        "visible": false,
+                        "default": false,
+                        "title": "Team names its handler to the resident",
+                        "description": "Whether the handling team lets a resident read who handles the case. Calculated from the team's publishesHandlerName."
+                    },
+                    "assigneePublicName": {
+                        "type": "string",
+                        "readOnly": true,
+                        "visible": false,
+                        "title": "Handler the resident reads",
+                        "description": "The display name of the colleague who handles the case, written by dossiq on every save, and only when the handling team opts in (publishesHandlerName). Empty otherwise: the default keeps the handler internal."
                     },
                     "isFinalStatus": {
                         "type": "boolean",
@@ -4115,12 +4215,6 @@
                         "description": "History of status changes (JSON-encoded array)",
                         "visible": false,
                         "title": "Status history"
-                    },
-                    "casePlanState": {
-                        "type": "string",
-                        "description": "CMMN runtime plan-item state, holding planItemStates, milestones, caseFile and eventLog. Only the case model engine writes it. It is present when the case type's handlingModel is 'cmmn', and empty for cases handled by BPMN.",
-                        "visible": false,
-                        "title": "Case Plan State"
                     },
                     "activity": {
                         "type": "string",
@@ -8371,7 +8465,7 @@
             "adviesAanvraag": {
                 "slug": "adviesAanvraag",
                 "icon": "CommentQuestionOutline",
-                "version": "1.2.0",
+                "version": "1.3.0",
                 "x-schema-org": "schema:AskAction",
                 "title": "Advice request",
                 "description": "A request for internal or external advice on a case, with deadline tracking",
@@ -8453,16 +8547,16 @@
                         "field": "status",
                         "initial": "requested",
                         "final": [
-                            "received",
-                            "expired"
+                            "received"
                         ],
                         "transitions": {
                             "receive": {
                                 "from": [
-                                    "requested"
+                                    "requested",
+                                    "expired"
                                 ],
                                 "to": "received",
-                                "description": "Mark the advice as received."
+                                "description": "Mark the advice as received; a late answer also receives an expired request."
                             },
                             "expire": {
                                 "from": [
@@ -13190,7 +13284,7 @@
                 "@self": {
                     "register": "dossiq",
                     "schema": "caseType",
-                    "version": "1.12.0",
+                    "version": "1.16.0",
                     "slug": "klacht-behandeling"
                 },
                 "title": {"nl": "Klacht behandeling", "en": "Complaint handling"},
@@ -13259,6 +13353,7 @@
                     "id": "oordeel",
                     "title": {"nl": "Oordeel", "en": "Verdict"},
                     "record": "finding",
+                    "choice": {"from": "findingVerdicts"},
                     "intro": {"nl": "Na het hoorgesprek kies je een oordeel. Het gaat eerst ter goedkeuring naar de klachtencoördinator, de termijn loopt intussen door. Daarna maak je de antwoordbrief voor de klager.", "en": "After the hearing you choose a verdict. It first goes to the complaints coordinator for approval; the deadline keeps running meanwhile. Then you write the reply letter to the complainant."},
                     "rows": [
                       {
@@ -13272,6 +13367,34 @@
                       {
                         "label": {"nl": "Vastgelegd", "en": "Recorded"},
                         "field": "recordedAt"
+                      },
+                      {
+                        "label": {"nl": "Goedgekeurd door", "en": "Approved by"},
+                        "field": "approvedByName"
+                      },
+                      {
+                        "label": {"nl": "Brief gemaakt", "en": "Letter made"},
+                        "field": "letterAt"
+                      },
+                      {
+                        "label": {"nl": "Antwoordbrief", "en": "Reply letter"},
+                        "value": {"nl": "Wordt gemaakt uit de sjabloon Antwoord op klacht (filinq) zodra het oordeel is goedgekeurd: klachtnummer, onderwerp, oordeel en toelichting", "en": "Made from the template Reply to a complaint (filinq) once the verdict is approved: complaint number, subject, verdict and explanation"},
+                        "muted": true
+                      }
+                    ],
+                    "actions": [
+                      {
+                        "id": "approve-verdict",
+                        "label": {"nl": "Oordeel goedkeuren", "en": "Approve verdict"},
+                        "path": "/api/cases/{caseId}/findings/{recordId}/approve",
+                        "showWhen": {"set": "recordedAt", "unset": "approvedAt"}
+                      },
+                      {
+                        "id": "reply-letter",
+                        "label": {"nl": "Antwoordbrief maken", "en": "Write reply letter"},
+                        "path": "/api/cases/{caseId}/findings/{recordId}/letter",
+                        "showWhen": {"unset": "letterAt"},
+                        "enabledWhen": {"set": "approvedAt"}
                       }
                     ]
                   }
@@ -13377,10 +13500,22 @@
                 ],
                 "headerActions": ["session-schedule", "record-finding"],
                 "primaryAction": "record-finding",
+                "findingApproval": {"genericRole": "coordinator"},
+                "findingLetter": {
+                  "template": {"slug": "antwoord-op-klacht", "namespace": "dossiq"},
+                  "block": "complaint",
+                  "fields": {
+                    "number": ["identifier"],
+                    "subject": ["klachtOnderwerp", "title"],
+                    "receivedAt": ["receivedAt", "startDate"],
+                    "complainantName": ["initiatorDisplayName", "klager"]
+                  }
+                },
                 "findingVerdicts": [
-                  {"key": "upheld", "label": {"nl": "Gegrond", "en": "Upheld"}},
-                  {"key": "partly-upheld", "label": {"nl": "Deels gegrond", "en": "Partly upheld"}},
-                  {"key": "dismissed", "label": {"nl": "Ongegrond", "en": "Dismissed"}}
+                  {"key": "upheld", "label": {"nl": "Gegrond", "en": "Upheld"}, "hint": {"nl": "De klacht klopt. De afdeling krijgt een verbeterpunt.", "en": "The complaint is right. The department gets a point to improve."}},
+                  {"key": "partly-upheld", "label": {"nl": "Deels gegrond", "en": "Partly upheld"}, "hint": {"nl": "Een deel van de klacht klopt.", "en": "Part of the complaint is right."}},
+                  {"key": "dismissed", "label": {"nl": "Ongegrond", "en": "Dismissed"}, "hint": {"nl": "De klacht klopt niet. Leg uit waarom.", "en": "The complaint is not right. Explain why."}},
+                  {"key": "inadmissible", "label": {"nl": "Niet-ontvankelijk", "en": "Inadmissible"}, "hint": {"nl": "De klacht valt niet onder hoofdstuk 9 van de Awb.", "en": "The complaint does not fall under chapter 9 of the Awb."}}
                 ],
                 "colour": "orange",
                 "icon": "MessageAlertOutline",
@@ -13583,6 +13718,24 @@
                             {
                                 "to": "externalReference",
                                 "from": "@id"
+                            },
+                            {
+                                "to": "properties",
+                                "from": "involvedDepartment",
+                                "property": {
+                                    "name": "afdeling"
+                                }
+                            },
+                            {
+                                "to": "properties",
+                                "from": "category",
+                                "lookup": {
+                                    "schema": "complaintCategory",
+                                    "field": "name"
+                                },
+                                "property": {
+                                    "name": "klachtCategorie"
+                                }
                             }
                         ],
                         "matchField": "externalReference",

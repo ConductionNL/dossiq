@@ -49,7 +49,7 @@ class EmailTemplateService implements EmailTemplateServiceInterface {
 	/**
 	 * The template id the case E-mail tab sends for an empty draft.
 	 *
-	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-email-integration/spec.md
+	 * @spec openspec/specs/case-email-integration/spec.md
 	 */
 	public const BLANK_TEMPLATE_ID = 'blank';
 
@@ -257,8 +257,6 @@ class EmailTemplateService implements EmailTemplateServiceInterface {
 	 * @return array<string, array<int, string>>
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-case-email-integration/tasks.md#T04
-	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 */
 	#[Override]
 	public function getAvailableVariables(string $caseTypeId): array {

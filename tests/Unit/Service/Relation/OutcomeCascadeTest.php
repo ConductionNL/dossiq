@@ -30,13 +30,14 @@ use InvalidArgumentException;
 use RuntimeException;
 use OCA\Dossiq\Service\Relation\OutcomeCascade;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\StatusTransitionService;
+use OCA\Dossiq\Service\Transitions\GuardedMove;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\Dossiq\Service\Relation\OutcomeCascade
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class OutcomeCascadeTest extends TestCase {
 
@@ -50,9 +51,9 @@ class OutcomeCascadeTest extends TestCase {
 	/**
 	 * The transition engine.
 	 *
-	 * @var StatusTransitionService&MockObject
+	 * @var GuardedMove&MockObject
 	 */
-	private StatusTransitionService $transitions;
+	private GuardedMove $transitions;
 
 	/**
 	 * The service under test.
@@ -129,7 +130,7 @@ class OutcomeCascadeTest extends TestCase {
 			}
 		);
 
-		$this->transitions = $this->createMock(StatusTransitionService::class);
+		$this->transitions = $this->createMock(GuardedMove::class);
 		$this->cascade     = new OutcomeCascade(settingsService: $settings, transitions: $this->transitions);
 	}//end setUp()
 

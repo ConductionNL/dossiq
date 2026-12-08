@@ -109,13 +109,14 @@ function indexedOf(indexed) {
 /**
  * Ask openregister to run index maintenance as a background job.
  *
- * @return {Promise<void>}
+ * @return {Promise<{queued: boolean, alreadyQueued: boolean}>} Whether this call queued a run, or one was already waiting.
  * @throws {Error} When openregister refuses or does not offer the run.
  *
  * @spec openspec/specs/admin-settings/spec.md
  */
 export async function queueSearchIndexRun() {
-	await axios.post(generateUrl(SEARCH_INDEX_RUN_URL))
+	const { data } = await axios.post(generateUrl(SEARCH_INDEX_RUN_URL))
+	return { queued: data?.queued === true, alreadyQueued: data?.alreadyQueued === true }
 }
 
 /**

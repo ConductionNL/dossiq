@@ -38,6 +38,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\Dossiq\Service\Consultation\ConsultationAccessGuard
  * @uses   \OCA\Dossiq\Service\Consultation\ConsultationAccess
+ * @uses \OCA\Dossiq\Service\Support\SessionUid
  */
 class ConsultationAccessGuardTest extends TestCase {
 	/**

@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-integration/spec.md#requirement-req-mcp-204-guard-enforcing-write-tools-one-per-action-on-the-owning-service
+ * @spec openspec/specs/mcp-integration/spec.md#requirement-req-mcp-204-guard-enforcing-write-tools-one-per-action-on-the-owning-service
  */
 
 declare(strict_types=1);
@@ -44,7 +44,7 @@ use RuntimeException;
 /**
  * Tools on a term: extend (verdaging), pause (opschorting) and resume.
  *
- * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-integration/spec.md#requirement-req-mcp-204-guard-enforcing-write-tools-one-per-action-on-the-owning-service
+ * @spec openspec/specs/mcp-integration/spec.md#requirement-req-mcp-204-guard-enforcing-write-tools-one-per-action-on-the-owning-service
  */
 class TermTools implements TermToolsInterface {
 
@@ -80,7 +80,7 @@ class TermTools implements TermToolsInterface {
 	 *
 	 * @return array<string, mixed> The extended term, or an error envelope.
 	 *
-	 * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-integration/spec.md#requirement-req-mcp-204-guard-enforcing-write-tools-one-per-action-on-the-owning-service
+	 * @spec openspec/specs/mcp-integration/spec.md#requirement-req-mcp-204-guard-enforcing-write-tools-one-per-action-on-the-owning-service
 	 */
 	#[McpTool(
 		name: 'extendDeadline',
@@ -135,7 +135,7 @@ class TermTools implements TermToolsInterface {
 	 *
 	 * @return array<string, mixed> The paused term, or an error envelope.
 	 *
-	 * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-integration/spec.md#requirement-req-mcp-204-guard-enforcing-write-tools-one-per-action-on-the-owning-service
+	 * @spec openspec/specs/mcp-integration/spec.md#requirement-req-mcp-204-guard-enforcing-write-tools-one-per-action-on-the-owning-service
 	 */
 	#[McpTool(
 		name: 'pauseDeadline',
@@ -174,7 +174,7 @@ class TermTools implements TermToolsInterface {
 	 *
 	 * @return array<string, mixed> The running term, or an error envelope.
 	 *
-	 * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-integration/spec.md#requirement-req-mcp-204-guard-enforcing-write-tools-one-per-action-on-the-owning-service
+	 * @spec openspec/specs/mcp-integration/spec.md#requirement-req-mcp-204-guard-enforcing-write-tools-one-per-action-on-the-owning-service
 	 */
 	#[McpTool(
 		name: 'resumeDeadline',

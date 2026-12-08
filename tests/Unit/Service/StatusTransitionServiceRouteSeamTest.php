@@ -29,7 +29,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\CaseTypeStore;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\StatusTransitionService;
+use OCA\Dossiq\Tests\Support\ComposedCaseMoves;
 use OCA\Dossiq\Service\Transitions\CaseDeclarations;
 use OCA\Dossiq\Service\Transitions\CaseMoveLedger;
 use OCA\Dossiq\Service\Archival\ArchivalBaseDateResolver;
@@ -72,7 +72,10 @@ interface RouteSeamObjectServiceStub {
 /**
  * The engine resolves the workflow through the case.
  *
- * @covers \OCA\Dossiq\Service\StatusTransitionService
+ * @covers \OCA\Dossiq\Service\Transitions\GuardedMove
+ * @covers \OCA\Dossiq\Service\Transitions\MoveOutcome
+ * @covers \OCA\Dossiq\Service\Transitions\FreeFormMove
+ * @covers \OCA\Dossiq\Service\Transitions\CaseStatusPanel
  * @uses \OCA\Dossiq\Service\Transitions\TransitionAsk
  * @uses \OCA\Dossiq\Service\Transitions\TransitionStep
  * @uses \OCA\Dossiq\Service\Transitions\CaseDeclarations
@@ -91,6 +94,15 @@ interface RouteSeamObjectServiceStub {
  * @uses \OCA\Dossiq\Service\Support\TranslatedText
  * @uses \OCA\Dossiq\Service\Queue\QueueCaseFacts
  * @uses \OCA\Dossiq\Service\Support\SerialisedResult
+ * @uses \OCA\Dossiq\Lifecycle\CaseEdgeGuard
+ * @uses \OCA\Dossiq\Lifecycle\CaseMoveAftermath
+ * @uses \OCA\Dossiq\Lifecycle\CaseMoveNotes
+ * @uses \OCA\Dossiq\Lifecycle\CaseMoveStamp
+ * @uses \OCA\Dossiq\Lifecycle\EdgeJudgement
+ * @uses \OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff
+ * @uses \OCA\Dossiq\Service\Support\JsonEncodedStringProperties
+ * @uses \OCA\Dossiq\Service\Transitions\ActingUser
+ * @uses \OCA\Dossiq\Service\Transitions\TransitionLabel
  */
 class StatusTransitionServiceRouteSeamTest extends TestCase {
 
@@ -112,9 +124,9 @@ class StatusTransitionServiceRouteSeamTest extends TestCase {
 	/**
 	 * The service under test.
 	 *
-	 * @var StatusTransitionService
+	 * @var ComposedCaseMoves
 	 */
-	private StatusTransitionService $service;
+	private ComposedCaseMoves $service;
 
 	/**
 	 * @var SideEffectDispatcher&MockObject
@@ -195,7 +207,7 @@ class StatusTransitionServiceRouteSeamTest extends TestCase {
 		$this->statusChecklist = $this->createMock(StatusChecklist::class);
 		$this->groupManager = $this->createMock(IGroupManager::class);
 
-		$this->service = $this->fakeOpenRegister()->bindTo(new StatusTransitionService(
+		$this->service = $this->fakeOpenRegister()->bindTo(new ComposedCaseMoves(
 			templateLoader: $this->templateLoader,
 			guardRegistry: $this->guardRegistry,
 			authorizer: new TransitionAuthorizer($this->groupManager, $logger),

@@ -111,6 +111,90 @@ class ProjectedFlow {
 }//end class
 
 /**
+ * A refusal shaped like OpenRegister's FlowLifecycleRefused.
+ */
+class LifecycleRefusal extends RuntimeException {
+
+	/**
+	 * @param string $reason The refusal reason.
+	 */
+	public function __construct(private string $reason) {
+		parent::__construct('This version of the flow is published and cannot be edited.');
+	}//end __construct()
+
+	/**
+	 * @return string The reason.
+	 */
+	public function getReason(): string {
+		return $this->reason;
+	}//end getReason()
+}//end class
+
+/**
+ * A FlowService whose head is published until a draft is opened.
+ */
+class PublishedHeadFlowService {
+
+	/** @var array<int, string|null> */
+	public array $saveCalls = [];
+
+	/** @var bool Whether the head is a draft. */
+	public bool $draft = false;
+
+	/**
+	 * @param string $reason What a save on the published head is refused with.
+	 */
+	public function __construct(private string $reason = 'version-immutable') {
+	}//end __construct()
+
+	/**
+	 * @param array<string, mixed> $document The document.
+	 * @param string|null          $uuid     The uuid.
+	 * @return ProjectedFlow The flow.
+	 */
+	public function save(array $document, ?string $uuid): ProjectedFlow {
+		$this->saveCalls[] = $uuid;
+		if ($this->draft === false) {
+			throw new LifecycleRefusal(reason: $this->reason);
+		}
+
+		return new ProjectedFlow(notes: null, uuid: (string)$uuid);
+	}//end save()
+
+	/**
+	 * @param string $uuid The uuid.
+	 * @return ProjectedFlow The flow.
+	 */
+	public function find(string $uuid): ProjectedFlow {
+		return new ProjectedFlow(notes: null, uuid: $uuid);
+	}//end find()
+}//end class
+
+/**
+ * A FlowVersionService fake: opening a draft turns the service's head into one.
+ */
+class DraftingVersions {
+
+	/** @var array<int, string> */
+	public array $drafted = [];
+
+	/**
+	 * @param PublishedHeadFlowService $flows The flow service whose head it drafts.
+	 */
+	public function __construct(private PublishedHeadFlowService $flows) {
+	}//end __construct()
+
+	/**
+	 * @param ProjectedFlow $flow The flow.
+	 * @return void
+	 */
+	public function createDraft(ProjectedFlow $flow): void {
+		$this->drafted[] = $flow->getUuid();
+		$this->flows->draft = true;
+	}//end createDraft()
+}//end class
+
+/**
  * A FlowService fake that pages through fixed flows and records its calls.
  */
 class PagingFlowService {
@@ -295,6 +379,44 @@ class ProjectsOntoFlowsTest extends TestCase {
 			$host->write(flowService: $service, document: [], marker: 'dossiq:test:a', uuid: 'x')
 		);
 	}//end testAFailingWriteIsReportedNotThrown()
+
+	/**
+	 * A re-projection that meets a published head is written to a new draft.
+	 * @return void
+	 */
+	public function testAPublishedHeadGetsADraftAndTheProjectionGoesThere(): void {
+		$service   = new PublishedHeadFlowService();
+		$versions  = new DraftingVersions(flows: $service);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')
+			->with('OCA\\OpenRegister\\Service\\Flow\\FlowVersionService')
+			->willReturn($versions);
+		$host = new FlowProjectionHost(container: $container, logger: $this->createMock(LoggerInterface::class));
+
+		$row = $host->write(flowService: $service, document: ['name' => 'B'], marker: 'dossiq:test:b', uuid: 'uuid-b');
+
+		self::assertSame('updated', $row['outcome']);
+		self::assertStringStartsWith('flow uuid-b (written to a new draft', $row['detail']);
+		self::assertSame(['uuid-b'], $versions->drafted);
+		self::assertSame(['uuid-b', 'uuid-b'], $service->saveCalls);
+	}//end testAPublishedHeadGetsADraftAndTheProjectionGoesThere()
+
+	/**
+	 * Another lifecycle refusal, or a create, opens no draft and stays a failure.
+	 * @return void
+	 */
+	public function testOtherRefusalsOpenNoDraft(): void {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->expects(self::never())->method('get');
+		$host = new FlowProjectionHost(container: $container, logger: $this->createMock(LoggerInterface::class));
+
+		$other = new PublishedHeadFlowService(reason: 'runs-in-flight');
+		self::assertSame('failed', $host->write(flowService: $other, document: [], marker: 'dossiq:test:a', uuid: 'uuid-a')['outcome']);
+		self::assertSame(['uuid-a'], $other->saveCalls);
+
+		$create = new PublishedHeadFlowService();
+		self::assertSame('failed', $host->write(flowService: $create, document: [], marker: 'dossiq:test:c', uuid: null)['outcome']);
+	}//end testOtherRefusalsOpenNoDraft()
 
 	/**
 	 * A JSON-encoded list and a native list decode to the same rows.

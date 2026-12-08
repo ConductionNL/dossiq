@@ -41,7 +41,7 @@ use RuntimeException;
  * Moved unchanged out of BeschikkingService (method-decomposition slice 8fp),
  * which delegates `onderteken()` here.
  *
- * @spec openspec/changes/signing-through-filinq/specs/libresign-besluit-signing/spec.md#requirement-a-document-is-signed-through-filinq
+ * @spec openspec/specs/libresign-besluit-signing/spec.md#requirement-a-document-is-signed-through-filinq
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class DecisionSignatureRequest {
@@ -91,7 +91,7 @@ class DecisionSignatureRequest {
 	 * @throws RuntimeException invalid_transition; signing_in_progress while a request is open;
 	 *                          signing_unavailable when filinq is absent or did not take the request.
 	 *
-	 * @spec openspec/changes/signing-through-filinq/specs/libresign-besluit-signing/spec.md#requirement-a-document-is-signed-through-filinq
+	 * @spec openspec/specs/libresign-besluit-signing/spec.md#requirement-a-document-is-signed-through-filinq
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function request(string $decisionId, string $tspProvider, string $signatory): array {

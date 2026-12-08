@@ -45,6 +45,8 @@ interface PartnerMigrationObjectServiceStub {
  *
  * @covers \OCA\Dossiq\Service\PartnerMigrationService
  * @uses \OCA\Dossiq\Service\OrganisationLookup
+ * @uses \OCA\Dossiq\Service\PartnerRow
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class PartnerMigrationServiceTest extends TestCase {
 
@@ -199,7 +201,7 @@ class PartnerMigrationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/partners-are-organisations/specs/partner-organisations/spec.md
+	 * @spec openspec/specs/partner-organisations/spec.md
 	 */
 	public function testTheCaseSharingFieldsSurvive(): void {
 		$summary = $this->service([$this->partner()])->migrate();
@@ -219,7 +221,7 @@ class PartnerMigrationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/partners-are-organisations/specs/partner-organisations/spec.md
+	 * @spec openspec/specs/partner-organisations/spec.md
 	 */
 	public function testTheRemainingPropertiesArriveAsWell(): void {
 		$this->service([$this->partner()])->migrate();
@@ -242,7 +244,7 @@ class PartnerMigrationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/partners-are-organisations/specs/partner-organisations/spec.md
+	 * @spec openspec/specs/partner-organisations/spec.md
 	 */
 	public function testThePartnersUuidIsPreserved(): void {
 		$this->service([$this->partner()])->migrate();
@@ -256,7 +258,7 @@ class PartnerMigrationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/partners-are-organisations/specs/partner-organisations/spec.md
+	 * @spec openspec/specs/partner-organisations/spec.md
 	 */
 	public function testAMigratedPartnerIsNotALocalTenant(): void {
 		$this->service([$this->partner()])->migrate();
@@ -272,7 +274,7 @@ class PartnerMigrationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/partners-are-organisations/specs/partner-organisations/spec.md
+	 * @spec openspec/specs/partner-organisations/spec.md
 	 */
 	public function testASecondRunCreatesNothing(): void {
 		$this->existingUuids = ['partner-uuid-1'];
@@ -294,7 +296,7 @@ class PartnerMigrationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/partners-are-organisations/specs/partner-organisations/spec.md
+	 * @spec openspec/specs/partner-organisations/spec.md
 	 */
 	public function testAPartnerWithNoSlugStillMigrates(): void {
 		$summary = $this->service([$this->partner(['slug' => '  '])])->migrate();
@@ -311,7 +313,7 @@ class PartnerMigrationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/partners-are-organisations/specs/partner-organisations/spec.md
+	 * @spec openspec/specs/partner-organisations/spec.md
 	 */
 	public function testARowWithNoIdIsRefused(): void {
 		$summary = $this->service([$this->partner(['id' => '  '])])->migrate();
@@ -327,7 +329,7 @@ class PartnerMigrationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/partners-are-organisations/specs/partner-organisations/spec.md
+	 * @spec openspec/specs/partner-organisations/spec.md
 	 */
 	public function testAnInactivePartnerArrivesSuspended(): void {
 		$this->service([$this->partner(['isActive' => false])])->migrate();
@@ -347,7 +349,7 @@ class PartnerMigrationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/partners-are-organisations/specs/partner-organisations/spec.md
+	 * @spec openspec/specs/partner-organisations/spec.md
 	 */
 	public function testEveryPartnerPropertyHasADestination(): void {
 		$register = json_decode(

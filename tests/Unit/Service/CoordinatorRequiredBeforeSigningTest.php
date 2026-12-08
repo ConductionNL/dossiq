@@ -20,7 +20,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/handing-a-case-over/specs/people-on-the-case/spec.md
+ * @spec openspec/specs/people-on-the-case/spec.md
  */
 
 declare(strict_types=1);
@@ -44,7 +44,8 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\People\CaseSeats
  * @uses \OCA\Dossiq\Service\Custody\DossierRegister
  *
- * @spec openspec/changes/handing-a-case-over/specs/people-on-the-case/spec.md
+ * @spec openspec/specs/people-on-the-case/spec.md
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class CoordinatorRequiredBeforeSigningTest extends TestCase {
 
@@ -72,7 +73,7 @@ class CoordinatorRequiredBeforeSigningTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/handing-a-case-over/specs/people-on-the-case/spec.md#requirement-a-case-type-may-require-a-coordinator-before-signing-req-hand-06
+	 * @spec openspec/specs/people-on-the-case/spec.md#requirement-a-case-type-may-require-a-coordinator-before-signing-req-hand-06
 	 */
 	public function testAnEmptySeatRefusesTheSigning(): void {
 		$requirement = $this->requirement(declarations: ['ct-bezwaar' => true]);
@@ -94,7 +95,7 @@ class CoordinatorRequiredBeforeSigningTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/handing-a-case-over/specs/people-on-the-case/spec.md#requirement-a-case-type-may-require-a-coordinator-before-signing-req-hand-06
+	 * @spec openspec/specs/people-on-the-case/spec.md#requirement-a-case-type-may-require-a-coordinator-before-signing-req-hand-06
 	 */
 	public function testWithTheSeatFilledItSigns(): void {
 		$this->store->seed(schema: 'role', uuid: 'role-1', row: [
@@ -113,7 +114,7 @@ class CoordinatorRequiredBeforeSigningTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/handing-a-case-over/specs/people-on-the-case/spec.md#requirement-a-case-type-may-require-a-coordinator-before-signing-req-hand-06
+	 * @spec openspec/specs/people-on-the-case/spec.md#requirement-a-case-type-may-require-a-coordinator-before-signing-req-hand-06
 	 */
 	public function testACaseTypeThatDeclaresNothingAsksForNobody(): void {
 		$requirement = $this->requirement(declarations: ['ct-bezwaar' => true]);
@@ -134,7 +135,7 @@ class CoordinatorRequiredBeforeSigningTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/handing-a-case-over/specs/people-on-the-case/spec.md#requirement-a-case-type-may-require-a-coordinator-before-signing-req-hand-06
+	 * @spec openspec/specs/people-on-the-case/spec.md#requirement-a-case-type-may-require-a-coordinator-before-signing-req-hand-06
 	 */
 	public function testAnUnreadableCaseTypeDoesNotBlockEverySigning(): void {
 		$resolver = $this->createMock(originalClassName: CaseTypeResolver::class);

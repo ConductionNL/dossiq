@@ -1,7 +1,9 @@
 {
     "translations": {
         "Address": "Adresă",
+        "Email": "E-mail",
         "No": "Nu",
+        "Phone": "Telefon",
         "My cases": "Cazurile mele",
         "Send a message": "Trimiteți un mesaj",
         "Add": "Adăugați",
@@ -70,6 +72,7 @@
         "Category": "Categorie",
         "Completed": "Finalizat",
         "Compliance by Case Type": "Conformitate după tipul de caz",
+        "Counter": "Ghișeu",
         "Create sub-case": "Creați subcaz",
         "Create task": "Creați sarcină",
         "Decision": "Decizie",
@@ -82,14 +85,19 @@
         "Geweigerd": "Refuzat",
         "Hersteltermijn": "Termen de remediere",
         "high": "ridicat",
+        "High": "Ridicat",
         "In progress": "În curs",
         "Inadmissible": "Inadmisibil",
         "Ingetrokken": "Retras",
+        "Letter": "Scrisoare",
         "Location": "Locație",
         "low": "scăzut",
+        "Low": "Scăzut",
         "medium": "mediu",
         "Monthly SLA Trend": "Tendință SLA lunară",
+        "Name": "Nume",
         "Onderwerp is verplicht": "Subiectul este obligatoriu",
+        "Other": "Altul",
         "Outcome": "Rezultat",
         "pending": "în așteptare",
         "Person": "Persoană",
@@ -98,6 +106,7 @@
         "Read": "Citiți",
         "Reason": "Motiv",
         "Received": "Primit",
+        "Result": "Rezultat",
         "retain": "păstrați",
         "Role": "Rol",
         "SLA Compliance %%": "Conformitate SLA %%",
@@ -105,9 +114,176 @@
         "Teamleider": "Lider de echipă",
         "unknown": "necunoscut",
         "van": "din",
+        "Website": "Site web",
         "weeks": "săptămâni",
         "Withdrawn": "Retras",
         "Workflow": "Flux de lucru",
-        "Zaak": "Caz"
-    }
+        "Zaak": "Caz",
+        "_%1$s (%n complaint, from %2$s to %n)_::_%1$s (%n complaints, from %2$s to %n)_": [
+            "%1$s (%n reclamație, de la %2$s la %n)",
+            "%1$s (%n reclamații, de la %2$s la %n)",
+            "%1$s (%n de reclamații, de la %2$s la %n)"
+        ],
+        "_%n advice request is past the date it was asked for._::_%n advice requests are past the date they were asked for._": [
+            "%n cerere de aviz a depășit data pentru care a fost cerută.",
+            "%n cereri de aviz au depășit data pentru care au fost cerute.",
+            "%n de cereri de aviz au depășit data pentru care au fost cerute."
+        ],
+        "_%n as substitute_::_%n as substitute_": [
+            "%n ca înlocuitor",
+            "%n ca înlocuitori",
+            "%n ca înlocuitori"
+        ],
+        "_%n at %s_::_%n at %s_": [
+            "%n la %s",
+            "%n la %s",
+            "%n la %s"
+        ],
+        "_%n case %s_::_%n cases %s_": [
+            "%n caz %s",
+            "%n cazuri %s",
+            "%n de cazuri %s"
+        ],
+        "_%n case closed %s_::_%n cases closed %s_": [
+            "%n caz închis %s",
+            "%n cazuri închise %s",
+            "%n de cazuri închise %s"
+        ],
+        "_%n case per month_::_%n cases per month_": [
+            "%n caz pe lună",
+            "%n cazuri pe lună",
+            "%n de cazuri pe lună"
+        ],
+        "_%n case type_::_%n case types_": [
+            "%n tip de caz",
+            "%n tipuri de caz",
+            "%n de tipuri de caz"
+        ],
+        "_%n case, day %1$s of %2$s_::_%n cases, the longest at day %1$s of %2$s_": [
+            "%n caz, ziua %1$s din %2$s",
+            "%n cazuri, cel mai lung în ziua %1$s din %2$s",
+            "%n de cazuri, cel mai lung în ziua %1$s din %2$s"
+        ],
+        "_%n case, day %s_::_%n cases, the longest at day %s_": [
+            "%n caz, ziua %s",
+            "%n cazuri, cel mai lung în ziua %s",
+            "%n de cazuri, cel mai lung în ziua %s"
+        ],
+        "_%n category rose by more than half in the %s_::_%n categories rose by more than half in the %s_": [
+            "%n categorie a crescut cu peste jumătate în %s",
+            "%n categorii au crescut cu peste jumătate în %s",
+            "%n de categorii au crescut cu peste jumătate în %s"
+        ],
+        "_%n day late_::_%n days late_": [
+            "%n zi întârziere",
+            "%n zile întârziere",
+            "%n de zile întârziere"
+        ],
+        "_%n day remaining_::_%n days remaining_": [
+            "%n zi rămasă",
+            "%n zile rămase",
+            "%n de zile rămase"
+        ],
+        "_%n day_::_%n days_": [
+            "%n zi",
+            "%n zile",
+            "%n de zile"
+        ],
+        "_%n document to review in the batch \"%s\"._::_%n documents to review in the batch \"%s\"._": [
+            "%n document de verificat în lotul „%s”.",
+            "%n documente de verificat în lotul „%s”.",
+            "%n de documente de verificat în lotul „%s”."
+        ],
+        "_%n inspection_::_%n inspections_": [
+            "%n inspecție",
+            "%n inspecții",
+            "%n de inspecții"
+        ],
+        "_%n inspector_::_%n inspectors_": [
+            "%n inspector",
+            "%n inspectori",
+            "%n de inspectori"
+        ],
+        "_%n month_::_%n months_": [
+            "%n lună",
+            "%n luni",
+            "%n de luni"
+        ],
+        "_%n object_::_%n objects_": [
+            "%n obiect",
+            "%n obiecte",
+            "%n de obiecte"
+        ],
+        "_%n open case on your name_::_%n open cases on your name_": [
+            "%n caz deschis pe numele dvs.",
+            "%n cazuri deschise pe numele dvs.",
+            "%n de cazuri deschise pe numele dvs."
+        ],
+        "_%n open task_::_%n open tasks_": [
+            "%n sarcină deschisă",
+            "%n sarcini deschise",
+            "%n de sarcini deschise"
+        ],
+        "_%n property_::_%n properties_": [
+            "%n proprietate",
+            "%n proprietăți",
+            "%n de proprietăți"
+        ],
+        "_%n report in this group_::_%n reports in this group_": [
+            "%n raport în acest grup",
+            "%n rapoarte în acest grup",
+            "%n de rapoarte în acest grup"
+        ],
+        "_%n user %s_::_%n users %s_": [
+            "%n utilizator %s",
+            "%n utilizatori %s",
+            "%n de utilizatori %s"
+        ],
+        "_%n user_::_%n users_": [
+            "%n utilizator",
+            "%n utilizatori",
+            "%n de utilizatori"
+        ],
+        "_%n week_::_%n weeks_": [
+            "%n săptămână",
+            "%n săptămâni",
+            "%n de săptămâni"
+        ],
+        "_%n year_::_%n years_": [
+            "%n an",
+            "%n ani",
+            "%n de ani"
+        ],
+        "_%s, %n day overdue_::_%s, %n days overdue_": [
+            "%s, %n zi întârziere",
+            "%s, %n zile întârziere",
+            "%s, %n de zile întârziere"
+        ],
+        "_%s, deadline in %n day_::_%s, deadline in %n days_": [
+            "%s, termen în %n zi",
+            "%s, termen în %n zile",
+            "%s, termen în %n de zile"
+        ],
+        "_Annual supervision plan: %n inspection across %s_::_Annual supervision plan: %n inspections across %s_": [
+            "Plan anual de supraveghere: %n inspecție în %s",
+            "Plan anual de supraveghere: %n inspecții în %s",
+            "Plan anual de supraveghere: %n de inspecții în %s"
+        ],
+        "_Link to %n document_::_Link to %n documents_": [
+            "Link către %n document",
+            "Link către %n documente",
+            "Link către %n de documente"
+        ],
+        "_Recall sample of %n document_::_Recall sample of %n documents_": [
+            "Eșantion de control din %n document",
+            "Eșantion de control din %n documente",
+            "Eșantion de control din %n de documente"
+        ],
+        "_This case type names a change nobody recognises as a reason to mark a case unread: %s. Nothing watches it, so the case type behaves as if it had named nothing._::_This case type names %n changes nobody recognises as a reason to mark a case unread: %s. Nothing watches them, so the case type behaves as if it had named nothing._": [
+            "Acest tip de caz indică o modificare pe care nimeni nu o recunoaște drept motiv pentru a marca un caz ca necitit: %s. Nimic nu o urmărește, așa că tipul de caz se comportă ca și cum n-ar fi indicat nimic.",
+            "Acest tip de caz indică %n modificări pe care nimeni nu le recunoaște drept motiv pentru a marca un caz ca necitit: %s. Nimic nu le urmărește, așa că tipul de caz se comportă ca și cum n-ar fi indicat nimic.",
+            "Acest tip de caz indică %n de modificări pe care nimeni nu le recunoaște drept motiv pentru a marca un caz ca necitit: %s. Nimic nu le urmărește, așa că tipul de caz se comportă ca și cum n-ar fi indicat nimic."
+        ]
+    },
+    "pluralForm": "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100 > 0 && n%100 < 20)) ? 1 : 2);"
 }

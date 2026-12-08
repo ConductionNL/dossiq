@@ -42,15 +42,20 @@ use OCA\Dossiq\Service\Transitions\TransitionSpecReader;
 use OCA\Dossiq\Service\WorkflowTemplateLoader;
 use OCA\OpenRegister\Lifecycle\GuardResult;
 use OCA\OpenRegister\Lifecycle\LifecycleGuardContext;
+use OCA\OpenRegister\Lifecycle\LifecycleInputsInterface;
 use OCA\OpenRegister\Lifecycle\LifecycleTransitionGuardInterface;
 use Override;
 
 /**
  * Allows a case's status edge only when every check dossiq declares for it holds.
  *
+ * As OpenRegister's inputs source it also says what a listed closing move asks
+ * for: the result, picked from the case type's own results.
+ *
  * @spec openspec/specs/status-transition-engine/spec.md
  */
-class CaseEdgeGuard implements LifecycleTransitionGuardInterface {
+class CaseEdgeGuard implements LifecycleTransitionGuardInterface, LifecycleInputsInterface {
+
 
 	/**
 	 * The refusal for an edge the case's template does not list.
@@ -86,6 +91,7 @@ class CaseEdgeGuard implements LifecycleTransitionGuardInterface {
 	 * @param GuardRegistry          $guardRegistry Evaluates the typed guards
 	 * @param TransitionSpecReader   $specReader    The edge's guards with the implicit ones
 	 * @param GuardVerdict           $verdict       Builds OpenRegister's allow and deny results
+	 * @param ClosingEdgeInputs|null $inputs        What a closing edge asks for; null keeps the declared inputs
 	 */
 	public function __construct(
 		private readonly WorkflowTemplateLoader $templates,
@@ -94,6 +100,7 @@ class CaseEdgeGuard implements LifecycleTransitionGuardInterface {
 		private readonly GuardRegistry $guardRegistry,
 		private readonly TransitionSpecReader $specReader,
 		private readonly GuardVerdict $verdict = new GuardVerdict(),
+		private readonly ?ClosingEdgeInputs $inputs = null,
 	) {
 	}//end __construct()
 
@@ -119,6 +126,34 @@ class CaseEdgeGuard implements LifecycleTransitionGuardInterface {
 	}//end check()
 
 	/**
+	 * What a listed move asks for: a closing edge asks for the result, out of the case type's results.
+	 *
+	 * Any other edge asks for nothing, and so does an edge the case's template
+	 * does not list. Without the inputs reader the declared inputs stay.
+	 *
+	 * @param array<string, mixed> $object The case as OpenRegister holds it
+	 * @param string               $action The edge id
+	 * @param string               $userId The reader
+	 *
+	 * @return list<array{field: string, required?: bool, label?: string, options?: list<array{value: string, label: string}>}>|null
+	 *
+	 * @spec openspec/specs/status-transition-engine/spec.md
+	 */
+	#[Override]
+	public function inputsFor(array $object, string $action, string $userId): ?array {
+		if ($this->inputs === null) {
+			return null;
+		}
+
+		$transition = $this->templates->getTransitionForCase(case: $object, transitionId: $action);
+		if ($transition === null) {
+			return [];
+		}
+
+		return $this->inputs->asked(transition: $transition, case: $object);
+	}//end inputsFor()
+
+	/**
 	 * Decide one edge on the case as it is stored, before the move.
 	 *
 	 * OpenRegister hands a plain guard the INCOMING data, which already
@@ -132,7 +167,7 @@ class CaseEdgeGuard implements LifecycleTransitionGuardInterface {
 	 *
 	 * @return GuardResult
 	 *
-	 * @spec openspec/changes/case-status-on-the-openregister-edges-lifecycle/specs/case-status-machinery/spec.md
+	 * @spec openspec/changes/archive/2026-12-07-case-status-on-the-openregister-edges-lifecycle/specs/case-status-machinery/spec.md
 	 */
 	#[Override]
 	public function checkTransition(LifecycleGuardContext $context): GuardResult {

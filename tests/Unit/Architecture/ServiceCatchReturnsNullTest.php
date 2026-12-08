@@ -34,7 +34,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/refusals-carry-a-status/specs/quality-gates/spec.md
+ * @spec openspec/specs/quality-gates/spec.md
  */
 
 declare(strict_types=1);
@@ -82,7 +82,7 @@ class ServiceCatchReturnsNullTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/refusals-carry-a-status/specs/quality-gates/spec.md
+	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function testEverySwallowingCatchIsAllowlisted(): void {
 		$result = CatchReturnNullScanner::compare(
@@ -110,7 +110,7 @@ class ServiceCatchReturnsNullTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/refusals-carry-a-status/specs/quality-gates/spec.md
+	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function testEveryAllowlistEntryNamesALiveSite(): void {
 		$result = CatchReturnNullScanner::compare(
@@ -131,7 +131,7 @@ class ServiceCatchReturnsNullTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/refusals-carry-a-status/specs/quality-gates/spec.md
+	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function testTheCeilingOnlyGoesDown(): void {
 		$allowlist = $this->allowlist();
@@ -160,7 +160,7 @@ class ServiceCatchReturnsNullTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/refusals-carry-a-status/specs/quality-gates/spec.md
+	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function testNoRefusalIsAllowlisted(): void {
 		$refusals = [];
@@ -186,7 +186,7 @@ class ServiceCatchReturnsNullTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/refusals-carry-a-status/specs/quality-gates/spec.md
+	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function testEveryEntryCarriesAClassAndAReason(): void {
 		foreach ((array)$this->allowlist()['sites'] as $entry) {
@@ -211,7 +211,7 @@ class ServiceCatchReturnsNullTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/refusals-carry-a-status/specs/quality-gates/spec.md
+	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function testANewSwallowingCatchFailsTheBuild(): void {
 		$sites = CatchReturnNullScanner::scanFile(
@@ -240,7 +240,7 @@ class ServiceCatchReturnsNullTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/refusals-carry-a-status/specs/quality-gates/spec.md
+	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function testTheOtherShapesAreNotFindings(): void {
 		$sites = CatchReturnNullScanner::scanFile(
@@ -256,7 +256,7 @@ class ServiceCatchReturnsNullTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/refusals-carry-a-status/specs/quality-gates/spec.md
+	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function testExceedingTheCeilingFails(): void {
 		$sites = CatchReturnNullScanner::scanFile(

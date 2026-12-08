@@ -4,7 +4,7 @@
  * Dossiq Process Mining Service
  *
  * Computes bottleneck-analysis metrics from the `statusRecord` chain that
- * {@see StatusTransitionService} already writes on every case transition
+ * {@see Transitions\CaseMoveLedger} already writes on every case transition
  * (ADR-Leaf-First: dossiq ships the data provider, nc-vue leaves render
  * it — no bespoke chart components here). Four metric families, all
  * derived from the same single read path via OpenRegister's ObjectService:
@@ -22,7 +22,7 @@
  * assembly: resolving the reporting period, grouping the loaded cases per
  * case type, and handing each group to the calculators.
  *
- * See openspec/changes/process-mining-bottlenecks/design.md for why the
+ * See openspec/changes/archive/2026-07-14-process-mining-bottlenecks/design.md for why the
  * `statusRecord` register (rather than a new event log) is the source of
  * truth.
  *

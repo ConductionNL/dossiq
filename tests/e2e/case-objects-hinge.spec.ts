@@ -135,6 +135,7 @@ test.describe('Objects as the hinge between cases', () => {
 		await cleanupRunObjects(request, token)
 	})
 
+	// @e2e case-management::the-object-is-renamed-in-its-own-register
 	test('shows the linked object title on the case, and follows a rename', async ({
 		request,
 		page,

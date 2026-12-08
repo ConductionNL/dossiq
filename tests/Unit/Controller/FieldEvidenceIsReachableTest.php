@@ -44,7 +44,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/mobiel-inspectie-offline/tasks.md#task-8
+ * @spec openspec/changes/archive/2026-06-13-mobiel-inspectie-offline/tasks.md#task-8
  */
 
 declare(strict_types=1);
@@ -74,7 +74,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\Access\CaseAccessQuestion
  * @uses \OCA\Dossiq\Service\SettingsService
  *
- * @spec openspec/changes/mobiel-inspectie-offline/tasks.md#task-8
+ * @spec openspec/changes/archive/2026-06-13-mobiel-inspectie-offline/tasks.md#task-8
  */
 class FieldEvidenceIsReachableTest extends TestCase {
 
@@ -110,7 +110,7 @@ class FieldEvidenceIsReachableTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/mobiel-inspectie-offline/tasks.md#task-8
+	 * @spec openspec/changes/archive/2026-06-13-mobiel-inspectie-offline/tasks.md#task-8
 	 */
 	public function testAPhotoLandsOnTheInspection(): void {
 		$response = $this->controller(
@@ -140,7 +140,7 @@ class FieldEvidenceIsReachableTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/mobiel-inspectie-offline/tasks.md#task-8
+	 * @spec openspec/changes/archive/2026-06-13-mobiel-inspectie-offline/tasks.md#task-8
 	 */
 	public function testAPhotoOverTheTargetIsRefused(): void {
 		$response = $this->controller(
@@ -161,7 +161,7 @@ class FieldEvidenceIsReachableTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/mobiel-inspectie-offline/tasks.md#Task-9
+	 * @spec openspec/changes/archive/2026-06-13-mobiel-inspectie-offline/tasks.md#Task-9
 	 */
 	public function testAVoiceMemoIsQueuedForTranscription(): void {
 		$response = $this->controller(
@@ -206,7 +206,7 @@ class FieldEvidenceIsReachableTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/mobiel-inspectie-offline/tasks.md#Task-9
+	 * @spec openspec/changes/archive/2026-06-13-mobiel-inspectie-offline/tasks.md#Task-9
 	 */
 	public function testTheSchemaDeclaresEveryStatusTheServiceWrites(): void {
 		$declared = json_decode(
@@ -253,7 +253,7 @@ class FieldEvidenceIsReachableTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/mobiel-inspectie-offline/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-13-mobiel-inspectie-offline/tasks.md#task-7
 	 */
 	public function testACaptureWithNoPositionCarriesNone(): void {
 		$this->store->seed(
@@ -276,7 +276,7 @@ class FieldEvidenceIsReachableTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/mobiel-inspectie-offline/tasks.md#task-8
+	 * @spec openspec/changes/archive/2026-06-13-mobiel-inspectie-offline/tasks.md#task-8
 	 */
 	public function testSomebodyElsesInspectionIsRefused(): void {
 		$response = $this->controller(
@@ -295,7 +295,7 @@ class FieldEvidenceIsReachableTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/mobiel-inspectie-offline/tasks.md#task-8
+	 * @spec openspec/changes/archive/2026-06-13-mobiel-inspectie-offline/tasks.md#task-8
 	 */
 	public function testAnUnknownInspectionIsRefusedTheSameWay(): void {
 		$response = $this->controller(params: ['type' => 'photo'])->capture(inspectionRef: 'nope');
@@ -308,7 +308,7 @@ class FieldEvidenceIsReachableTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/mobiel-inspectie-offline/tasks.md#task-8
+	 * @spec openspec/changes/archive/2026-06-13-mobiel-inspectie-offline/tasks.md#task-8
 	 */
 	public function testAnUnauthenticatedCallerIsToldToSignIn(): void {
 		$response = $this->controller(params: ['type' => 'photo'], signedIn: false)
@@ -341,7 +341,7 @@ class FieldEvidenceIsReachableTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/mobiel-inspectie-offline/tasks.md#task-8
+	 * @spec openspec/changes/archive/2026-06-13-mobiel-inspectie-offline/tasks.md#task-8
 	 */
 	public function testAnUnconfiguredInstanceSaysSo(): void {
 		$response = $this->controller(params: ['type' => 'photo'], configured: false)

@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use Override;
 /**
  * Installs the shipped packages that install on every instance.
  *
- * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 class InstallShippedPackages implements IRepairStep {
 
@@ -67,7 +67,7 @@ class InstallShippedPackages implements IRepairStep {
 	 *
 	 * @return string The name.
 	 *
-	 * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	#[Override]
 	public function getName(): string {
@@ -107,7 +107,7 @@ class InstallShippedPackages implements IRepairStep {
 	 * @return void
 	 *
 	 * @spec openspec/specs/case-types/spec.md
-	 * @spec openspec/changes/repair-updates-installed-packages/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	#[Override]
 	public function run(IOutput $output): void {

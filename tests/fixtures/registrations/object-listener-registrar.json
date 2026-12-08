@@ -445,6 +445,18 @@
     ],
     [
         "registerEventListener",
+        "OCA\\OpenRegister\\Event\\ObjectCreatingEvent",
+        "OCA\\Dossiq\\Listener\\RoleHolderUidStampListener",
+        0
+    ],
+    [
+        "registerEventListener",
+        "OCA\\OpenRegister\\Event\\ObjectUpdatingEvent",
+        "OCA\\Dossiq\\Listener\\RoleHolderUidStampListener",
+        0
+    ],
+    [
+        "registerEventListener",
         "OCA\\OpenRegister\\Event\\ObjectCreatedEvent",
         "OCA\\Dossiq\\Listener\\CoApplicantSeatListener",
         0
@@ -531,6 +543,12 @@
         "registerEventListener",
         "OCA\\OpenRegister\\Event\\ObjectDeletedEvent",
         "OCA\\Dossiq\\Listener\\CaseTypeRightsSourcesListener",
+        0
+    ],
+    [
+        "registerEventListener",
+        "OCA\\OpenRegister\\Event\\ObjectDeletedEvent",
+        "OCA\\Dossiq\\Listener\\CaseTypeFieldRolesWithdrawListener",
         0
     ],
     [

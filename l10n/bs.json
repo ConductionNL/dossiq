@@ -24,6 +24,7 @@
         "Completed": "Završeno",
         "Compliance by Case Type": "Usklađenost po tipu predmeta",
         "Contact moment not found": "Kontakt trenutak nije pronađen",
+        "Counter": "Šalter",
         "Create sub-case": "Kreiraj podpredmet",
         "Create task": "Kreiraj zadatak",
         "Critical": "Kritično",
@@ -32,30 +33,40 @@
         "Document": "Dokument",
         "Documents": "Dokumenti",
         "Due today": "Rok danas",
+        "Email": "E-pošta",
         "End date": "Datum završetka",
         "Failed to delete checklist": "Brisanje kontrolne liste nije uspjelo",
         "Gearchiveerd": "Arhivirano",
+        "High": "Visoko",
         "In behandeling": "U obradi",
         "In progress": "U toku",
         "Inadmissible": "Nedopustivo",
+        "Letter": "Pismo",
         "Link": "Veza",
         "Location": "Lokacija",
+        "Low": "Nisko",
+        "Manual": "Ručno",
         "Monthly SLA Trend": "Mjesečni SLA trend",
         "My cases": "Moji predmeti",
+        "Name": "Naziv",
         "No": "Ne",
+        "Normal": "Normalno",
         "On track": "Na pravom putu",
         "Onderwerp": "Predmet",
         "Ontvangstbevestiging": "Potvrda prijema",
         "OpenRegister is not available": "OpenRegister nije dostupan",
         "Opstellen": "Sastavi",
+        "Other": "Ostalo",
         "Outcome": "Ishod",
         "Overdue": "Probijen rok",
         "Person": "Osoba",
+        "Phone": "Telefon",
         "Point": "Tačka",
         "Processing Time Distribution": "Raspodjela vremena obrade",
         "Read": "Čitanje",
         "Reason": "Razlog",
         "Received": "Primljeno",
+        "Result": "Rezultat",
         "Role": "Uloga",
         "SLA Compliance %%": "SLA usklađenost %%",
         "SLA Target: {days}d": "SLA cilj: {days}d",
@@ -70,8 +81,10 @@
         "Throughput (cases closed per week)": "Propusnost (predmeti zatvoreni sedmično)",
         "Title": "Naslov",
         "Unknown": "Nepoznato",
+        "Urgent": "Hitno",
         "Vastgesteld": "Utvrđeno",
         "Verzonden": "Poslano",
+        "Website": "Web stranica",
         "When heeftAlleAutorisaties is false, autorisaties must be specified.": "Kada je heeftAlleAutorisaties false, autorisaties mora biti naveden.",
         "When heeftAlleAutorisaties is true, autorisaties must not be specified. When heeftAlleAutorisaties is false, autorisaties must be specified.": "Kada je heeftAlleAutorisaties true, autorisaties ne smije biti naveden. Kada je heeftAlleAutorisaties false, autorisaties mora biti naveden.",
         "Withdrawn": "Povučeno",
@@ -100,7 +113,173 @@
         "weeks": "sedmice",
         "yesterday": "jučer",
         "zaaktype is required when a scope related to zaken is specified.": "zaaktype je obavezan kada je naveden opseg vezan za zaken.",
-        "Vergadering": "Sjednica"
+        "Vergadering": "Sjednica",
+        "_%1$s (%n complaint, from %2$s to %n)_::_%1$s (%n complaints, from %2$s to %n)_": [
+            "%1$s (%n pritužba, od %2$s do %n)",
+            "%1$s (%n pritužbe, od %2$s do %n)",
+            "%1$s (%n pritužbi, od %2$s do %n)"
+        ],
+        "_%n advice request is past the date it was asked for._::_%n advice requests are past the date they were asked for._": [
+            "%n zahtjev za mišljenje prešao je datum za koji je zatražen.",
+            "%n zahtjeva za mišljenje prešla su datum za koji su zatražena.",
+            "%n zahtjeva za mišljenje prešlo je datum za koji su zatraženi."
+        ],
+        "_%n as substitute_::_%n as substitute_": [
+            "%n kao zamjenik",
+            "%n kao zamjenici",
+            "%n kao zamjenici"
+        ],
+        "_%n at %s_::_%n at %s_": [
+            "%n u %s",
+            "%n u %s",
+            "%n u %s"
+        ],
+        "_%n case %s_::_%n cases %s_": [
+            "%n predmet %s",
+            "%n predmeta %s",
+            "%n predmeta %s"
+        ],
+        "_%n case closed %s_::_%n cases closed %s_": [
+            "%n predmet zatvoren %s",
+            "%n predmeta zatvorena %s",
+            "%n predmeta zatvoreno %s"
+        ],
+        "_%n case per month_::_%n cases per month_": [
+            "%n predmet mjesečno",
+            "%n predmeta mjesečno",
+            "%n predmeta mjesečno"
+        ],
+        "_%n case type_::_%n case types_": [
+            "%n tip predmeta",
+            "%n tipa predmeta",
+            "%n tipova predmeta"
+        ],
+        "_%n case, day %1$s of %2$s_::_%n cases, the longest at day %1$s of %2$s_": [
+            "%n predmet, dan %1$s od %2$s",
+            "%n predmeta, najduži na dan %1$s od %2$s",
+            "%n predmeta, najduži na dan %1$s od %2$s"
+        ],
+        "_%n case, day %s_::_%n cases, the longest at day %s_": [
+            "%n predmet, dan %s",
+            "%n predmeta, najduži na dan %s",
+            "%n predmeta, najduži na dan %s"
+        ],
+        "_%n category rose by more than half in the %s_::_%n categories rose by more than half in the %s_": [
+            "%n kategorija porasla je za više od polovine u %s",
+            "%n kategorije porasle su za više od polovine u %s",
+            "%n kategorija poraslo je za više od polovine u %s"
+        ],
+        "_%n day late_::_%n days late_": [
+            "%n dan kašnjenja",
+            "%n dana kašnjenja",
+            "%n dana kašnjenja"
+        ],
+        "_%n day remaining_::_%n days remaining_": [
+            "Preostao je %n dan",
+            "Preostala su %n dana",
+            "Preostalo je %n dana"
+        ],
+        "_%n day_::_%n days_": [
+            "%n dan",
+            "%n dana",
+            "%n dana"
+        ],
+        "_%n document to review in the batch \"%s\"._::_%n documents to review in the batch \"%s\"._": [
+            "%n dokument za pregled u grupi „%s”.",
+            "%n dokumenta za pregled u grupi „%s”.",
+            "%n dokumenata za pregled u grupi „%s”."
+        ],
+        "_%n inspection_::_%n inspections_": [
+            "%n inspekcija",
+            "%n inspekcije",
+            "%n inspekcija"
+        ],
+        "_%n inspector_::_%n inspectors_": [
+            "%n inspektor",
+            "%n inspektora",
+            "%n inspektora"
+        ],
+        "_%n month_::_%n months_": [
+            "%n mjesec",
+            "%n mjeseca",
+            "%n mjeseci"
+        ],
+        "_%n object_::_%n objects_": [
+            "%n objekt",
+            "%n objekta",
+            "%n objekata"
+        ],
+        "_%n open case on your name_::_%n open cases on your name_": [
+            "%n otvoren predmet na vaše ime",
+            "%n otvorena predmeta na vaše ime",
+            "%n otvorenih predmeta na vaše ime"
+        ],
+        "_%n open task_::_%n open tasks_": [
+            "%n otvoren zadatak",
+            "%n otvorena zadatka",
+            "%n otvorenih zadataka"
+        ],
+        "_%n property_::_%n properties_": [
+            "%n svojstvo",
+            "%n svojstva",
+            "%n svojstava"
+        ],
+        "_%n report in this group_::_%n reports in this group_": [
+            "%n izvještaj u ovoj grupi",
+            "%n izvještaja u ovoj grupi",
+            "%n izvještaja u ovoj grupi"
+        ],
+        "_%n user %s_::_%n users %s_": [
+            "%n korisnik %s",
+            "%n korisnika %s",
+            "%n korisnika %s"
+        ],
+        "_%n user_::_%n users_": [
+            "%n korisnik",
+            "%n korisnika",
+            "%n korisnika"
+        ],
+        "_%n week_::_%n weeks_": [
+            "%n sedmica",
+            "%n sedmice",
+            "%n sedmica"
+        ],
+        "_%n year_::_%n years_": [
+            "%n godina",
+            "%n godine",
+            "%n godina"
+        ],
+        "_%s, %n day overdue_::_%s, %n days overdue_": [
+            "%s, %n dan kašnjenja",
+            "%s, %n dana kašnjenja",
+            "%s, %n dana kašnjenja"
+        ],
+        "_%s, deadline in %n day_::_%s, deadline in %n days_": [
+            "%s, rok za %n dan",
+            "%s, rok za %n dana",
+            "%s, rok za %n dana"
+        ],
+        "_Annual supervision plan: %n inspection across %s_::_Annual supervision plan: %n inspections across %s_": [
+            "Godišnji plan nadzora: %n inspekcija u %s",
+            "Godišnji plan nadzora: %n inspekcije u %s",
+            "Godišnji plan nadzora: %n inspekcija u %s"
+        ],
+        "_Link to %n document_::_Link to %n documents_": [
+            "Link na %n dokument",
+            "Link na %n dokumenta",
+            "Link na %n dokumenata"
+        ],
+        "_Recall sample of %n document_::_Recall sample of %n documents_": [
+            "Kontrolni uzorak od %n dokumenta",
+            "Kontrolni uzorak od %n dokumenta",
+            "Kontrolni uzorak od %n dokumenata"
+        ],
+        "_This case type names a change nobody recognises as a reason to mark a case unread: %s. Nothing watches it, so the case type behaves as if it had named nothing._::_This case type names %n changes nobody recognises as a reason to mark a case unread: %s. Nothing watches them, so the case type behaves as if it had named nothing._": [
+            "Ovaj tip predmeta navodi promjenu koju niko ne prepoznaje kao razlog da se predmet označi nepročitanim: %s. Ništa je ne prati, pa se tip predmeta ponaša kao da ništa nije naveo.",
+            "Ovaj tip predmeta navodi %n promjene koje niko ne prepoznaje kao razlog da se predmet označi nepročitanim: %s. Ništa ih ne prati, pa se tip predmeta ponaša kao da ništa nije naveo.",
+            "Ovaj tip predmeta navodi %n promjena koje niko ne prepoznaje kao razlog da se predmet označi nepročitanim: %s. Ništa ih ne prati, pa se tip predmeta ponaša kao da ništa nije naveo."
+        ]
     },
-    "plurals": ""
+    "plurals": "",
+    "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 }

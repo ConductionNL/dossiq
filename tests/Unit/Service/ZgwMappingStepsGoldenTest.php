@@ -38,6 +38,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Dossiq\Service\ZgwService
  * @uses \OCA\Dossiq\Service\Zgw\ZgwInboundMapping
  * @uses \OCA\Dossiq\Service\Zgw\ZgwOutboundMapping
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwFieldMapping
  */
 class ZgwMappingStepsGoldenTest extends TestCase {
 

@@ -135,7 +135,7 @@ class InstallShippedPackagesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/repair-updates-installed-packages/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function testTheUpgradeUpdatesEveryInstalledPackage(): void {
 		$installer = $this->createMock(originalClassName: PackageInstaller::class);

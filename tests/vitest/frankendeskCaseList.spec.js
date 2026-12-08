@@ -7,7 +7,7 @@
  * configuration over the simple structure profile.
  *
  * @spec openspec/changes/frankendesk-my-cases-list/specs/example-set-case-list/spec.md
- * @spec openspec/changes/frankendesk-my-cases-no-row-actions/specs/example-set-case-list/spec.md
+ * @spec openspec/specs/example-set-case-list/spec.md
  */
 
 import { buildManifest } from '@conduction/nextcloud-vue/src/utils/buildManifest.js'

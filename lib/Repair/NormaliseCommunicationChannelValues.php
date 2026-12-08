@@ -42,7 +42,7 @@ use Override;
  * It replaces ReportCommunicationChannelValues, which only listed the values
  * and was never registered.
  *
- * @spec openspec/changes/archive/2026-11-29-portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md
+ * @spec openspec/specs/portal-contribution/spec.md
  */
 class NormaliseCommunicationChannelValues implements IRepairStep {
 	use RunsUnderSystemIdentity;
@@ -98,7 +98,7 @@ class NormaliseCommunicationChannelValues implements IRepairStep {
 	 *
 	 * @return string The name.
 	 *
-	 * @spec openspec/changes/portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	#[Override]
 	public function getName(): string {
@@ -112,7 +112,7 @@ class NormaliseCommunicationChannelValues implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-29-portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	#[Override]
 	public function run(IOutput $output): void {

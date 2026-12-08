@@ -35,6 +35,8 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Dossiq\Repair\LoadDefaultZgwMappings
  *
  * @spec openspec/specs/zgw-api-mapping/spec.md
+ * @uses \OCA\Dossiq\Repair\Support\ZgwDefaultMappings
+ * @uses \OCA\Dossiq\Repair\Support\ZgwMappingFiles
  */
 class LoadDefaultZgwMappingsGoldenTest extends TestCase {
 	use MatchesGoldenFiles;

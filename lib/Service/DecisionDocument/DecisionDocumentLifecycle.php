@@ -103,7 +103,7 @@ class DecisionDocumentLifecycle {
 	 *
 	 * @param DecisionDocumentDefinition $definition The kind's definition.
 	 * @param array<string, mixed> $document The document as stored.
-	 * @param string $to The target status.
+	 * @param string $to The target status, generic; the changes carry the name the kind stores it under.
 	 * @param string $actor The acting user.
 	 * @param DateTimeImmutable|null $moment The moment; now when null.
 	 *
@@ -122,12 +122,15 @@ class DecisionDocumentLifecycle {
 		string $actor,
 		?DateTimeImmutable $moment = null,
 	): array {
-		self::assertMove(document: $document, to: $to);
+		self::assertMove(definition: $definition, document: $document, to: $to);
 
-		return $this->changesTo(
+		$changes = $this->changesTo(
 			to: $to,
 			move: new DecisionDocumentMove(definition: $definition, document: $document, actor: $actor, moment: ($moment ?? new DateTimeImmutable()))
 		);
+		$changes['currentStatus'] = $definition->storedStatus(status: (string)$changes['currentStatus']);
+
+		return $changes;
 	}//end transition()
 
 	/**
@@ -156,15 +159,16 @@ class DecisionDocumentLifecycle {
 	/**
 	 * Refuse a move the lifecycle does not allow from the document's current status.
 	 *
-	 * @param array<string, mixed> $document The document, with its `currentStatus` (draft when absent).
-	 * @param string               $to       The status it would move to.
+	 * @param DecisionDocumentDefinition $definition The kind's definition, which reads a stored status as a generic one.
+	 * @param array<string, mixed>       $document   The document, with its `currentStatus` (draft when absent).
+	 * @param string                     $to         The generic status it would move to.
 	 *
 	 * @return void
 	 *
 	 * @throws RefusedException When the move is not allowed.
 	 */
-	private static function assertMove(array $document, string $to): void {
-		$from = (string)($document['currentStatus'] ?? 'draft');
+	private static function assertMove(DecisionDocumentDefinition $definition, array $document, string $to): void {
+		$from = $definition->genericStatus(stored: (string)($document['currentStatus'] ?? 'draft'));
 		if (in_array($to, (self::TRANSITIONS[$from] ?? []), true) === false) {
 			throw new RefusedException(
 				rule: 'decision-document-transition',
@@ -179,9 +183,9 @@ class DecisionDocumentLifecycle {
 	 *
 	 * @param DecisionDocumentMove $move The kind's definition, the document, the approving user and the moment.
 	 *
-	 * @return array<string, mixed> The changes.
+	 * @return array<string, mixed> The changes; with an act, also the act (`approvedAct`) and what authorised it (`approvedUnder`).
 	 *
-	 * @throws RefusedException 422 when invalid; 403 or 503 from the authority.
+	 * @throws RefusedException 422 when invalid; 409 when the kind requires an act and has none; 403 or 503 from the authority.
 	 */
 	private function approve(DecisionDocumentMove $move): array {
 		$definition = $move->definition;
@@ -196,17 +200,41 @@ class DecisionDocumentLifecycle {
 			);
 		}
 
-		if ($definition->authorityAct !== '') {
-			$this->authority()->assertMayDecide(
-				caseId: (string)($document['caseId'] ?? ''),
-				act: $definition->authorityAct,
-				actor: $actor,
-				document: $document,
-			);
+		$changes = ['currentStatus' => 'approved', 'approvedBy' => $actor, 'approvedAt' => $move->moment->format(DateTimeInterface::ATOM)];
+		$act = $definition->actFor(document: $document);
+		if ($act === '') {
+			self::refuseAnUndeclaredAct(definition: $definition);
+			return $changes;
 		}
 
-		return ['currentStatus' => 'approved', 'approvedBy' => $actor, 'approvedAt' => $move->moment->format(DateTimeInterface::ATOM)];
+		$changes['approvedAct'] = $act;
+		$changes['approvedUnder'] = $this->authority()->assertMayDecide(
+			caseId: (string)($document['caseId'] ?? ''),
+			act: $act,
+			actor: $actor,
+			document: $document,
+		);
+
+		return $changes;
 	}//end approve()
+
+	/**
+	 * Refuse approving a document without an act when the kind requires one.
+	 *
+	 * @param DecisionDocumentDefinition $definition The kind's definition.
+	 *
+	 * @return void
+	 *
+	 * @throws RefusedException 409 when the kind requires an act and names none for this document.
+	 */
+	private static function refuseAnUndeclaredAct(DecisionDocumentDefinition $definition): void {
+		if ($definition->authorityRequired === true) {
+			throw new RefusedException(
+				rule: 'decision-authority-undeclared',
+				sentence: 'The case type names no mandate act for this kind of decision, so it cannot be approved under mandate.',
+			);
+		}
+	}//end refuseAnUndeclaredAct()
 
 	/**
 	 * Signing: the signature is present, and the document takes its number.

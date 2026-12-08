@@ -1,7 +1,9 @@
 {
     "translations": {
         "Address": "Naslov",
+        "Email": "E-pošta",
         "No": "Ne",
+        "Phone": "Telefon",
         "My cases": "Moje zadeve",
         "Send a message": "Pošlji sporočilo",
         "Add": "Dodaj",
@@ -36,6 +38,7 @@
         "Throughput (cases closed per week)": "Prepustnost (zaprtih zadev na teden)",
         "Title": "Naslov",
         "Unknown": "Neznano",
+        "Urgent": "Nujno",
         "Verzonden": "Poslano",
         "When heeftAlleAutorisaties is false, autorisaties must be specified.": "Ko je heeftAlleAutorisaties false, mora biti določen autorisaties.",
         "When heeftAlleAutorisaties is true, autorisaties must not be specified. When heeftAlleAutorisaties is false, autorisaties must be specified.": "Ko je heeftAlleAutorisaties true, autorisaties ne sme biti določen. Ko je heeftAlleAutorisaties false, mora biti autorisaties določen.",
@@ -70,6 +73,7 @@
         "Category": "Kategorija",
         "Completed": "Dokončano",
         "Compliance by Case Type": "Skladnost po vrsti zadeve",
+        "Counter": "Šalter",
         "Create sub-case": "Ustvari podzadevo",
         "Create task": "Ustvari nalogo",
         "Decision": "Odločitev",
@@ -84,16 +88,23 @@
         "Geweigerd": "Zavrnjeno",
         "Hersteltermijn": "Rok za odpravo",
         "high": "visoko",
+        "High": "Visoko",
         "In progress": "V teku",
         "Inadmissible": "Nedopustno",
         "Ingetrokken": "Umaknjeno",
+        "Letter": "Pismo",
         "Link": "Povezava",
         "Location": "Lokacija",
         "low": "nizko",
+        "Low": "Nizko",
+        "Manual": "Ročno",
         "max": "največ",
         "medium": "srednje",
         "Monthly SLA Trend": "Mesečni trend SLA",
+        "Name": "Ime",
+        "Normal": "Običajno",
         "Onderwerp is verplicht": "Zadeva je obvezna",
+        "Other": "Drugo",
         "Outcome": "Izid",
         "pending": "v čakanju",
         "Person": "Oseba",
@@ -102,6 +113,7 @@
         "Read": "Beri",
         "Reason": "Razlog",
         "Received": "Prejeto",
+        "Result": "Rezultat",
         "retain": "hrani",
         "Role": "Vloga",
         "SLA Compliance %%": "Skladnost s SLA %%",
@@ -110,9 +122,209 @@
         "unknown": "neznano",
         "van": "od",
         "Vergunningen": "Dovoljenja",
+        "Website": "Spletno mesto",
         "weeks": "tedni",
         "Withdrawn": "Umaknjeno",
         "Workflow": "Potek dela",
-        "Zaak": "Zadeva"
-    }
+        "Zaak": "Zadeva",
+        "_%1$s (%n complaint, from %2$s to %n)_::_%1$s (%n complaints, from %2$s to %n)_": [
+            "%1$s (%n pritožba, od %2$s do %n)",
+            "%1$s (%n pritožbi, od %2$s do %n)",
+            "%1$s (%n pritožbe, od %2$s do %n)",
+            "%1$s (%n pritožb, od %2$s do %n)"
+        ],
+        "_%n advice request is past the date it was asked for._::_%n advice requests are past the date they were asked for._": [
+            "%n zahteva za mnenje je prekoračila datum, za katerega je bila zaprošena.",
+            "%n zahtevi za mnenje sta prekoračili datum, za katerega sta bili zaprošeni.",
+            "%n zahteve za mnenje so prekoračile datum, za katerega so bile zaprošene.",
+            "%n zahtev za mnenje je prekoračilo datum, za katerega so bile zaprošene."
+        ],
+        "_%n as substitute_::_%n as substitute_": [
+            "%n kot nadomestni",
+            "%n kot nadomestni",
+            "%n kot nadomestni",
+            "%n kot nadomestni"
+        ],
+        "_%n at %s_::_%n at %s_": [
+            "%n, %s",
+            "%n, %s",
+            "%n, %s",
+            "%n, %s"
+        ],
+        "_%n case %s_::_%n cases %s_": [
+            "%n zadeva %s",
+            "%n zadevi %s",
+            "%n zadeve %s",
+            "%n zadev %s"
+        ],
+        "_%n case closed %s_::_%n cases closed %s_": [
+            "%n zadeva zaprta %s",
+            "%n zadevi zaprti %s",
+            "%n zadeve zaprte %s",
+            "%n zadev zaprtih %s"
+        ],
+        "_%n case per month_::_%n cases per month_": [
+            "%n zadeva na mesec",
+            "%n zadevi na mesec",
+            "%n zadeve na mesec",
+            "%n zadev na mesec"
+        ],
+        "_%n case type_::_%n case types_": [
+            "%n vrsta zadeve",
+            "%n vrsti zadev",
+            "%n vrste zadev",
+            "%n vrst zadev"
+        ],
+        "_%n case, day %1$s of %2$s_::_%n cases, the longest at day %1$s of %2$s_": [
+            "%n zadeva, dan %1$s od %2$s",
+            "%n zadevi, najdaljša na dnevu %1$s od %2$s",
+            "%n zadeve, najdaljša na dnevu %1$s od %2$s",
+            "%n zadev, najdaljša na dnevu %1$s od %2$s"
+        ],
+        "_%n case, day %s_::_%n cases, the longest at day %s_": [
+            "%n zadeva, dan %s",
+            "%n zadevi, najdaljša na dnevu %s",
+            "%n zadeve, najdaljša na dnevu %s",
+            "%n zadev, najdaljša na dnevu %s"
+        ],
+        "_%n category rose by more than half in the %s_::_%n categories rose by more than half in the %s_": [
+            "%n kategorija je v %s narasla za več kot polovico",
+            "%n kategoriji sta v %s narasli za več kot polovico",
+            "%n kategorije so v %s narasle za več kot polovico",
+            "%n kategorij je v %s naraslo za več kot polovico"
+        ],
+        "_%n day late_::_%n days late_": [
+            "%n dan zamude",
+            "%n dneva zamude",
+            "%n dni zamude",
+            "%n dni zamude"
+        ],
+        "_%n day remaining_::_%n days remaining_": [
+            "Še %n dan",
+            "Še %n dneva",
+            "Še %n dni",
+            "Še %n dni"
+        ],
+        "_%n day_::_%n days_": [
+            "%n dan",
+            "%n dneva",
+            "%n dni",
+            "%n dni"
+        ],
+        "_%n document to review in the batch \"%s\"._::_%n documents to review in the batch \"%s\"._": [
+            "V paketu »%s« je za pregled še %n dokument.",
+            "V paketu »%s« je za pregled še %n dokumenta.",
+            "V paketu »%s« je za pregled še %n dokumenti.",
+            "V paketu »%s« je za pregled še %n dokumentov."
+        ],
+        "_%n inspection_::_%n inspections_": [
+            "%n inšpekcija",
+            "%n inšpekciji",
+            "%n inšpekcije",
+            "%n inšpekcij"
+        ],
+        "_%n inspector_::_%n inspectors_": [
+            "%n inšpektor",
+            "%n inšpektorja",
+            "%n inšpektorji",
+            "%n inšpektorjev"
+        ],
+        "_%n month_::_%n months_": [
+            "%n mesec",
+            "%n meseca",
+            "%n meseci",
+            "%n mesecev"
+        ],
+        "_%n object_::_%n objects_": [
+            "%n objekt",
+            "%n objekta",
+            "%n objekti",
+            "%n objektov"
+        ],
+        "_%n open case on your name_::_%n open cases on your name_": [
+            "%n odprta zadeva na vaše ime",
+            "%n odprti zadevi na vaše ime",
+            "%n odprte zadeve na vaše ime",
+            "%n odprtih zadev na vaše ime"
+        ],
+        "_%n open task_::_%n open tasks_": [
+            "%n odprta naloga",
+            "%n odprti nalogi",
+            "%n odprte naloge",
+            "%n odprtih nalog"
+        ],
+        "_%n property_::_%n properties_": [
+            "%n lastnost",
+            "%n lastnosti",
+            "%n lastnosti",
+            "%n lastnosti"
+        ],
+        "_%n report in this group_::_%n reports in this group_": [
+            "%n poročilo v tej skupini",
+            "%n poročili v tej skupini",
+            "%n poročila v tej skupini",
+            "%n poročil v tej skupini"
+        ],
+        "_%n user %s_::_%n users %s_": [
+            "%n uporabnik %s",
+            "%n uporabnika %s",
+            "%n uporabniki %s",
+            "%n uporabnikov %s"
+        ],
+        "_%n user_::_%n users_": [
+            "%n uporabnik",
+            "%n uporabnika",
+            "%n uporabniki",
+            "%n uporabnikov"
+        ],
+        "_%n week_::_%n weeks_": [
+            "%n teden",
+            "%n tedna",
+            "%n tedni",
+            "%n tednov"
+        ],
+        "_%n year_::_%n years_": [
+            "%n leto",
+            "%n leti",
+            "%n leta",
+            "%n let"
+        ],
+        "_%s, %n day overdue_::_%s, %n days overdue_": [
+            "%s, %n dan zamude",
+            "%s, %n dneva zamude",
+            "%s, %n dni zamude",
+            "%s, %n dni zamude"
+        ],
+        "_%s, deadline in %n day_::_%s, deadline in %n days_": [
+            "%s, rok čez %n dan",
+            "%s, rok čez %n dneva",
+            "%s, rok čez %n dni",
+            "%s, rok čez %n dni"
+        ],
+        "_Annual supervision plan: %n inspection across %s_::_Annual supervision plan: %n inspections across %s_": [
+            "Letni načrt nadzora: %n inšpekcija v %s",
+            "Letni načrt nadzora: %n inšpekciji v %s",
+            "Letni načrt nadzora: %n inšpekcije v %s",
+            "Letni načrt nadzora: %n inšpekcij v %s"
+        ],
+        "_Link to %n document_::_Link to %n documents_": [
+            "Poveži z %n dokumentom",
+            "Poveži z %n dokumentoma",
+            "Poveži z %n dokumenti",
+            "Poveži z %n dokumenti"
+        ],
+        "_Recall sample of %n document_::_Recall sample of %n documents_": [
+            "Vzorec za preverjanje priklica: %n dokument",
+            "Vzorec za preverjanje priklica: %n dokumenta",
+            "Vzorec za preverjanje priklica: %n dokumenti",
+            "Vzorec za preverjanje priklica: %n dokumentov"
+        ],
+        "_This case type names a change nobody recognises as a reason to mark a case unread: %s. Nothing watches it, so the case type behaves as if it had named nothing._::_This case type names %n changes nobody recognises as a reason to mark a case unread: %s. Nothing watches them, so the case type behaves as if it had named nothing._": [
+            "Ta vrsta zadeve navaja %n spremembo, ki je nihče ne prepozna kot razlog za označitev zadeve kot neprebrane: %s. Nihče je ne spremlja, zato se vrsta zadeve obnaša, kot da ne bi navedla ničesar.",
+            "Ta vrsta zadeve navaja %n spremembi, ki ju nihče ne prepozna kot razlog za označitev zadeve kot neprebrane: %s. Nihče ju ne spremlja, zato se vrsta zadeve obnaša, kot da ne bi navedla ničesar.",
+            "Ta vrsta zadeve navaja %n spremembe, ki jih nihče ne prepozna kot razlog za označitev zadeve kot neprebrane: %s. Nihče jih ne spremlja, zato se vrsta zadeve obnaša, kot da ne bi navedla ničesar.",
+            "Ta vrsta zadeve navaja %n sprememb, ki jih nihče ne prepozna kot razlog za označitev zadeve kot neprebrane: %s. Nihče jih ne spremlja, zato se vrsta zadeve obnaša, kot da ne bi navedla ničesar."
+        ]
+    },
+    "pluralForm": "nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);"
 }

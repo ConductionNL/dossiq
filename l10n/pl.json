@@ -1,7 +1,9 @@
 {
     "translations": {
         "Address": "Adres",
+        "Email": "E-mail",
         "No": "Nie",
+        "Phone": "Telefon",
         "My cases": "Moje sprawy",
         "Send a message": "Wyślij wiadomość",
         "Add": "Dodaj",
@@ -35,6 +37,7 @@
         "Throughput (cases closed per week)": "Przepustowość (spraw zamkniętych tygodniowo)",
         "Title": "Tytuł",
         "Unknown": "Nieznane",
+        "Urgent": "Pilne",
         "Verzonden": "Wysłano",
         "When heeftAlleAutorisaties is false, autorisaties must be specified.": "Gdy heeftAlleAutorisaties ma wartość false, należy określić autorisaties.",
         "When heeftAlleAutorisaties is true, autorisaties must not be specified. When heeftAlleAutorisaties is false, autorisaties must be specified.": "Gdy heeftAlleAutorisaties ma wartość true, nie należy określać autorisaties. Gdy heeftAlleAutorisaties ma wartość false, należy określić autorisaties.",
@@ -66,6 +69,7 @@
         "Category": "Kategoria",
         "Completed": "Ukończono",
         "Compliance by Case Type": "Zgodność według typu sprawy",
+        "Counter": "Stanowisko obsługi",
         "Create sub-case": "Utwórz podsprawę",
         "Create task": "Utwórz zadanie",
         "Decision": "Decyzja",
@@ -76,14 +80,21 @@
         "End date": "Data zakończenia",
         "Failed to delete checklist": "Nie udało się usunąć listy kontrolnej",
         "high": "wysoki",
+        "High": "Wysoki",
         "In progress": "W toku",
         "Inadmissible": "Niedopuszczalne",
+        "Letter": "Pismo",
         "Link": "Łącze",
         "Location": "Lokalizacja",
         "low": "niski",
+        "Low": "Niski",
+        "Manual": "Ręczny",
         "max": "maks.",
         "medium": "średni",
         "Monthly SLA Trend": "Miesięczny trend SLA",
+        "Name": "Nazwa",
+        "Normal": "Normalny",
+        "Other": "Inne",
         "Outcome": "Wynik",
         "pending": "oczekujące",
         "Person": "Osoba",
@@ -92,13 +103,181 @@
         "Read": "Odczyt",
         "Reason": "Powód",
         "Received": "Otrzymano",
+        "Result": "Wynik",
         "retain": "zachowaj",
         "Role": "Rola",
         "SLA Compliance %%": "Zgodność z SLA %%",
         "SLA Target: {days}d": "Cel SLA: {days}d",
         "unknown": "nieznane",
+        "Website": "Strona internetowa",
         "weeks": "tygodni",
         "Withdrawn": "Wycofano",
-        "Workflow": "Przepływ pracy"
-    }
+        "Workflow": "Przepływ pracy",
+        "_%1$s (%n complaint, from %2$s to %n)_::_%1$s (%n complaints, from %2$s to %n)_": [
+            "%1$s (%n skarga, od %2$s do %n)",
+            "%1$s (%n skargi, od %2$s do %n)",
+            "%1$s (%n skarg, od %2$s do %n)"
+        ],
+        "_%n advice request is past the date it was asked for._::_%n advice requests are past the date they were asked for._": [
+            "%n prośba o opinię przekroczyła datę, na którą o nią poproszono.",
+            "%n prośby o opinię przekroczyły datę, na którą o nie poproszono.",
+            "%n próśb o opinię przekroczyło datę, na którą o nie poproszono."
+        ],
+        "_%n as substitute_::_%n as substitute_": [
+            "%n jako zastępca",
+            "%n jako zastępcy",
+            "%n jako zastępców"
+        ],
+        "_%n at %s_::_%n at %s_": [
+            "%n o %s",
+            "%n o %s",
+            "%n o %s"
+        ],
+        "_%n case %s_::_%n cases %s_": [
+            "%n sprawa %s",
+            "%n sprawy %s",
+            "%n spraw %s"
+        ],
+        "_%n case closed %s_::_%n cases closed %s_": [
+            "%n sprawa zamknięta %s",
+            "%n sprawy zamknięte %s",
+            "%n spraw zamkniętych %s"
+        ],
+        "_%n case per month_::_%n cases per month_": [
+            "%n sprawa miesięcznie",
+            "%n sprawy miesięcznie",
+            "%n spraw miesięcznie"
+        ],
+        "_%n case type_::_%n case types_": [
+            "%n typ sprawy",
+            "%n typy spraw",
+            "%n typów spraw"
+        ],
+        "_%n case, day %1$s of %2$s_::_%n cases, the longest at day %1$s of %2$s_": [
+            "%n sprawa, dzień %1$s z %2$s",
+            "%n sprawy, najdłuższa w dniu %1$s z %2$s",
+            "%n spraw, najdłuższa w dniu %1$s z %2$s"
+        ],
+        "_%n case, day %s_::_%n cases, the longest at day %s_": [
+            "%n sprawa, dzień %s",
+            "%n sprawy, najdłuższa w dniu %s",
+            "%n spraw, najdłuższa w dniu %s"
+        ],
+        "_%n category rose by more than half in the %s_::_%n categories rose by more than half in the %s_": [
+            "%n kategoria wzrosła o ponad połowę w %s",
+            "%n kategorie wzrosły o ponad połowę w %s",
+            "%n kategorii wzrosło o ponad połowę w %s"
+        ],
+        "_%n day late_::_%n days late_": [
+            "%n dzień opóźnienia",
+            "%n dni opóźnienia",
+            "%n dni opóźnienia"
+        ],
+        "_%n day remaining_::_%n days remaining_": [
+            "Pozostał %n dzień",
+            "Pozostały %n dni",
+            "Pozostało %n dni"
+        ],
+        "_%n day_::_%n days_": [
+            "%n dzień",
+            "%n dni",
+            "%n dni"
+        ],
+        "_%n document to review in the batch \"%s\"._::_%n documents to review in the batch \"%s\"._": [
+            "%n dokument do przejrzenia w partii „%s”.",
+            "%n dokumenty do przejrzenia w partii „%s”.",
+            "%n dokumentów do przejrzenia w partii „%s”."
+        ],
+        "_%n inspection_::_%n inspections_": [
+            "%n inspekcja",
+            "%n inspekcje",
+            "%n inspekcji"
+        ],
+        "_%n inspector_::_%n inspectors_": [
+            "%n inspektor",
+            "%n inspektorów",
+            "%n inspektorów"
+        ],
+        "_%n month_::_%n months_": [
+            "%n miesiąc",
+            "%n miesiące",
+            "%n miesięcy"
+        ],
+        "_%n object_::_%n objects_": [
+            "%n obiekt",
+            "%n obiekty",
+            "%n obiektów"
+        ],
+        "_%n open case on your name_::_%n open cases on your name_": [
+            "%n otwarta sprawa na Twoje nazwisko",
+            "%n otwarte sprawy na Twoje nazwisko",
+            "%n otwartych spraw na Twoje nazwisko"
+        ],
+        "_%n open task_::_%n open tasks_": [
+            "%n otwarte zadanie",
+            "%n otwarte zadania",
+            "%n otwartych zadań"
+        ],
+        "_%n property_::_%n properties_": [
+            "%n właściwość",
+            "%n właściwości",
+            "%n właściwości"
+        ],
+        "_%n report in this group_::_%n reports in this group_": [
+            "%n raport w tej grupie",
+            "%n raporty w tej grupie",
+            "%n raportów w tej grupie"
+        ],
+        "_%n user %s_::_%n users %s_": [
+            "%n użytkownik %s",
+            "%n użytkowników %s",
+            "%n użytkowników %s"
+        ],
+        "_%n user_::_%n users_": [
+            "%n użytkownik",
+            "%n użytkowników",
+            "%n użytkowników"
+        ],
+        "_%n week_::_%n weeks_": [
+            "%n tydzień",
+            "%n tygodnie",
+            "%n tygodni"
+        ],
+        "_%n year_::_%n years_": [
+            "%n rok",
+            "%n lata",
+            "%n lat"
+        ],
+        "_%s, %n day overdue_::_%s, %n days overdue_": [
+            "%s, %n dzień po terminie",
+            "%s, %n dni po terminie",
+            "%s, %n dni po terminie"
+        ],
+        "_%s, deadline in %n day_::_%s, deadline in %n days_": [
+            "%s, termin za %n dzień",
+            "%s, termin za %n dni",
+            "%s, termin za %n dni"
+        ],
+        "_Annual supervision plan: %n inspection across %s_::_Annual supervision plan: %n inspections across %s_": [
+            "Roczny plan nadzoru: %n inspekcja w %s",
+            "Roczny plan nadzoru: %n inspekcje w %s",
+            "Roczny plan nadzoru: %n inspekcji w %s"
+        ],
+        "_Link to %n document_::_Link to %n documents_": [
+            "Link do %n dokumentu",
+            "Link do %n dokumentów",
+            "Link do %n dokumentów"
+        ],
+        "_Recall sample of %n document_::_Recall sample of %n documents_": [
+            "Próba kontrolna z %n dokumentu",
+            "Próba kontrolna z %n dokumentów",
+            "Próba kontrolna z %n dokumentów"
+        ],
+        "_This case type names a change nobody recognises as a reason to mark a case unread: %s. Nothing watches it, so the case type behaves as if it had named nothing._::_This case type names %n changes nobody recognises as a reason to mark a case unread: %s. Nothing watches them, so the case type behaves as if it had named nothing._": [
+            "Ten typ sprawy wskazuje zmianę, której nikt nie rozpoznaje jako powodu do oznaczenia sprawy jako nieprzeczytanej: %s. Nic jej nie obserwuje, więc typ sprawy zachowuje się, jakby nic nie wskazał.",
+            "Ten typ sprawy wskazuje %n zmiany, których nikt nie rozpoznaje jako powodu do oznaczenia sprawy jako nieprzeczytanej: %s. Nic ich nie obserwuje, więc typ sprawy zachowuje się, jakby nic nie wskazał.",
+            "Ten typ sprawy wskazuje %n zmian, których nikt nie rozpoznaje jako powodu do oznaczenia sprawy jako nieprzeczytanej: %s. Nic ich nie obserwuje, więc typ sprawy zachowuje się, jakby nic nie wskazał."
+        ]
+    },
+    "pluralForm": "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);"
 }

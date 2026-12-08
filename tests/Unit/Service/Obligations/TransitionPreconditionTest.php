@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/what-a-transition-declares/specs/status-transition-engine/spec.md
+ * @spec openspec/specs/status-transition-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -45,7 +45,8 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Service\Support\TranslatedText
  * @uses \OCA\Dossiq\Service\Support\FilledValue
  *
- * @spec openspec/changes/what-a-transition-declares/specs/status-transition-engine/spec.md
+ * @spec openspec/specs/status-transition-engine/spec.md
+ * @uses \OCA\Dossiq\Service\Transitions\TransitionDestination
  */
 class TransitionPreconditionTest extends TestCase {
 
@@ -74,7 +75,7 @@ class TransitionPreconditionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/what-a-transition-declares/specs/status-transition-engine/spec.md
+	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
 	public function testAnOpenAdviceRequestWithholdsTheClosingTransition(): void {
 		$reasons = $this->preconditions(
@@ -96,7 +97,7 @@ class TransitionPreconditionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/what-a-transition-declares/specs/status-transition-engine/spec.md
+	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
 	public function testSettlingTheDependencyRestoresTheTransition(): void {
 		$reasons = $this->preconditions(blocking: [])->withheldReasons(
@@ -120,7 +121,7 @@ class TransitionPreconditionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/what-a-transition-declares/specs/status-transition-engine/spec.md
+	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
 	public function testASecondKindOfDependencyNeedsNoNewService(): void {
 		$preconditions = $this->preconditions(
@@ -149,7 +150,7 @@ class TransitionPreconditionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/what-a-transition-declares/specs/status-transition-engine/spec.md
+	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
 	public function testAnotherKindsObligationDoesNotWithholdThisTransition(): void {
 		$reasons = $this->preconditions(
@@ -174,7 +175,7 @@ class TransitionPreconditionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/what-a-transition-declares/specs/status-transition-engine/spec.md
+	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
 	public function testAFieldDependencyReadsTheCaseTheWayADerivationDoes(): void {
 		$transition = [
@@ -209,7 +210,7 @@ class TransitionPreconditionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/what-a-transition-declares/specs/status-transition-engine/spec.md
+	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
 	public function testATransitionDeclaringNothingIsNeverWithheld(): void {
 		$preconditions = $this->preconditions(
@@ -235,7 +236,7 @@ class TransitionPreconditionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/what-a-transition-declares/specs/status-transition-engine/spec.md
+	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
 	public function testAnUnknownDependencyKindIsDropped(): void {
 		$declared = $this->preconditions()->declaredFor(

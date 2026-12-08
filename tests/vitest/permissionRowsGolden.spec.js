@@ -6,7 +6,7 @@
  * the grant constraints (src/services/caseAccessApi.js): granted and refused
  * rules, enforced and staged refusals, answered and unanswered history.
  *
- * @spec openspec/changes/case-grants-name-their-source/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import { describe, expect, it } from 'vitest'

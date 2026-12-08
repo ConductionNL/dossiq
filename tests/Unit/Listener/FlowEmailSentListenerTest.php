@@ -11,7 +11,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/flow-nodes-to-their-owners/specs/flow-nodes-to-their-owners/spec.md
+ * @spec openspec/specs/flow-nodes-to-their-owners/spec.md
  */
 
 declare(strict_types=1);
@@ -48,6 +48,7 @@ use OCA\OpenRegister\Event\FlowEmailOrigin;
  * @uses \OCA\Dossiq\Service\CaseEmailService
  * @uses \OCA\Dossiq\Service\Support\CaseObjectReference
  * @uses \OCA\Dossiq\Service\Email\SentCaseMail
+ * @uses \OCA\Dossiq\Service\Email\SentMailRecorder
  */
 class FlowEmailSentListenerTest extends TestCase {
 

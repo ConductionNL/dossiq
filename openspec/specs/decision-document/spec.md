@@ -49,7 +49,35 @@ problem, when a required field is empty, when a required remedy clause is empty,
 not hold. A rule that cannot be evaluated SHALL count as not holding and say so. When the kind
 names an authority act, the delegated-authority check SHALL decide whether the actor may approve,
 and its refusal SHALL stand; when no authority check is available, approval SHALL be refused with
-HTTP 503 and the rule `decision-authority-unavailable`.
+HTTP 503 and the rule `decision-authority-unavailable`. The act asked is the one the kind's
+`decisionActs` (else the case type's `decisionActs`) names for the decision's `decisionType`, and
+the kind's own authority act when neither names one, so a grant and a rejection of the same kind can
+sit under different mandates. An approval that was checked SHALL record the act asked (`approvedAct`)
+and what authorised the actor (`approvedUnder`, decidiq's allocation). A kind that sets
+`authorityRequired` SHALL refuse approval with HTTP 409 and the rule `decision-authority-undeclared`
+when no act is named for the decision, without asking the check. A kind MAY store a status under its
+own name (`statusNames`, for example `approved` as `approved-mandate`): the lifecycle SHALL read the
+stored name as the generic status and write the stored name back, and a name SHALL rename one of the
+five statuses and no two statuses to one name. A kind MAY declare stored statuses that act as a generic
+one (`statusAliases`, for example `received-confirmation` as `sent`): a document stored under one SHALL
+move on as from that generic status, the lifecycle SHALL never write an alias, and an alias SHALL be
+neither one of the five statuses nor a stored name.
+
+#### Scenario: A rejection is checked against the rejection's act
+
+- **GIVEN** a case type whose `decisionActs` maps `afwijzing` to its own act
+- **WHEN** a decision of type `afwijzing` is approved
+- **THEN** the delegated-authority check SHALL be asked for that act, not the kind's authority act
+
+#### Scenario: A beschikking is approved under mandate or not at all
+
+- **GIVEN** the beschikking kind (`authorityRequired`, `approved` stored as `approved-mandate`) and a
+  case type that names an act for `toekenning` only
+- **WHEN** a `toekenning` is approved by someone decidiq authorises
+- **THEN** it SHALL be stored as `approved-mandate`, with the act and decidiq's allocation recorded
+- **AND WHEN** a decision type without an act is approved
+- **THEN** approval SHALL be refused with HTTP 409 `decision-authority-undeclared`, and decidiq SHALL
+  not be asked
 
 #### Scenario: An unevaluable rule does not pass
 

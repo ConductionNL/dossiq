@@ -29,6 +29,7 @@ namespace OCA\Dossiq\Service;
 
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\TemplateLibraryServiceInterface;
+use OCA\Dossiq\Service\CaseDefinition\WritesPackageRows;
 use OCA\Dossiq\Service\TemplateLibrary\TemplateActivation;
 use OCA\Dossiq\Service\TemplateLibrary\TemplateMetadata;
 use OCA\Dossiq\Service\TemplateLibrary\TemplateRows;
@@ -45,11 +46,20 @@ use Override;
  * @spec openspec/specs/template-library/spec.md
  */
 class TemplateLibraryService implements TemplateLibraryServiceInterface {
+	use WritesPackageRows;
+
 
 	/**
 	 * Path to the templates directory.
 	 */
 	private const TEMPLATES_DIR = __DIR__ . '/../Settings/templates';
+
+	/**
+	 * The uuids the running activation saved, in order, so a failure can undo them.
+	 *
+	 * @var array<int, string>
+	 */
+	private array $saved = [];
 
 	/**
 	 * The collections a template declares beside its case type, in the order
@@ -224,12 +234,24 @@ class TemplateLibraryService implements TemplateLibraryServiceInterface {
 			throw new RuntimeException('Dossiq register not configured');
 		}
 
-		$caseTypeId = $this->createCaseType(template: $template, store: [$objectService, $register]);
+		// A save that throws takes back what this activation saved; the throw goes on to the caller.
+		$this->saved = [];
+		$activated = false;
+		try {
+			$caseTypeId = $this->createCaseType(template: $template, store: [$objectService, $register]);
 
-		$created = $this->createTemplateEntities(
-			activation: new TemplateActivation(objectService: $objectService, register: $register, caseTypeId: $caseTypeId),
-			template: $template,
-		);
+			$created = $this->createTemplateEntities(
+				activation: new TemplateActivation(objectService: $objectService, register: $register, caseTypeId: $caseTypeId),
+				template: $template,
+			);
+			$activated = true;
+		} finally {
+			if ($activated === false) {
+				$this->rollBack(objectService: $objectService, register: $register, ids: array_reverse($this->saved));
+			}
+
+			$this->saved = [];
+		}
 
 		$result = array_merge(['templateId' => $templateId, 'caseType' => $caseTypeId], $created);
 
@@ -262,6 +284,7 @@ class TemplateLibraryService implements TemplateLibraryServiceInterface {
 			object: $caseTypeData,
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $caseTypeSchema))
 		);
+		$this->saved[] = $caseType->getUuid();
 
 		return $caseType->getUuid();
 	}//end createCaseType()
@@ -337,10 +360,12 @@ class TemplateLibraryService implements TemplateLibraryServiceInterface {
 		$uuids = [];
 		foreach ($rows->rows as $row) {
 			$row['caseType'] = $activation->caseTypeId;
-			$uuids[] = $activation->objectService->saveObject(
+			$uuid = $activation->objectService->saveObject(
 				object: $row,
 				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $activation->register, schema: $schema))
 			)->getUuid();
+			$uuids[] = $uuid;
+			$this->saved[] = $uuid;
 		}
 
 		return $uuids;
@@ -405,13 +430,16 @@ class TemplateLibraryService implements TemplateLibraryServiceInterface {
 		$workflow['caseType'] = $activation->caseTypeId;
 		$workflow['transitions'] = $transitions;
 
-		return $activation->objectService->saveObject(
+		$uuid = $activation->objectService->saveObject(
 			object: $workflow,
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(
 					register: $activation->register,
 					schema: $this->settingsService->getConfigValue('workflow_template_schema')
 				))
 		)->getUuid();
+		$this->saved[] = $uuid;
+
+		return $uuid;
 	}//end createWorkflowTemplate()
 
 	/**

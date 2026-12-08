@@ -21,7 +21,7 @@
  * here rather than the (correct) production literal being reverted.
  *
  * @spec openspec/changes/deelzaak-support/tasks.md#T10
- * @spec openspec/changes/case-delete-guard/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import { describe, expect, it } from 'vitest'
@@ -32,9 +32,9 @@ import {
 } from '../../src/utils/subCaseHelpers.js'
 
 describe('subCaseCountBadge', () => {
-	it('renders "N sub-cases" for a positive count', () => {
+	it('renders "N sub-cases" for a positive count, "1 sub-case" for one', () => {
 		expect(subCaseCountBadge(2)).toBe('2 sub-cases')
-		expect(subCaseCountBadge(1)).toBe('1 sub-cases')
+		expect(subCaseCountBadge(1)).toBe('1 sub-case')
 		expect(subCaseCountBadge(25)).toBe('25 sub-cases')
 	})
 

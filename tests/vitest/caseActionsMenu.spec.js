@@ -16,7 +16,7 @@
  *
  * @spec openspec/specs/case-management/spec.md
  * @spec openspec/specs/workflow-definition-engine/spec.md
- * @spec openspec/changes/planned-case-series/specs/workflow-definition-engine/spec.md
+ * @spec openspec/specs/workflow-definition-engine/spec.md
  */
 
 import fs from 'fs'

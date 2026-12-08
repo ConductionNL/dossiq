@@ -7,7 +7,7 @@
  * GET /api/cases/{id}/shares) and Cancel on the Tasks card through dossiq's
  * cancel route (DqCaseTasks).
  *
- * @spec openspec/changes/case-page-answers-in-card-notices/specs/case-share-via-shares-leaf/spec.md
+ * @spec openspec/specs/case-share-via-shares-leaf/spec.md
  */
 
 import fs from 'fs'
@@ -25,7 +25,7 @@ describe('sharing outside the organisation (DqCaseParties)', () => {
 	const card = widget('case-shares-card')
 
 	it('sits on the People tab after Access', () => {
-		const people = tabs.find((entry) => entry.label === 'Parties')
+		const people = tabs.find((entry) => entry.label === 'Parties involved')
 		expect(people.widgetIds.slice(-2)).toEqual(['case-access-card', 'case-shares-card'])
 	})
 

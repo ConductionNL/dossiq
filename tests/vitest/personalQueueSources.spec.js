@@ -16,7 +16,7 @@
  *   2. the declared sources are the eight the design names, by name
  *   3. what a reader may do to an item cannot remove live work
  *
- * @spec openspec/changes/one-personal-queue/specs/add-work-queue/spec.md
+ * @spec openspec/specs/add-work-queue/spec.md
  */
 import { readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'

@@ -62,14 +62,14 @@ describe('BulkReassignModal mounted', () => {
 
 	it('previews the work of the departing handler for the chosen case type, then reassigns it and lists the results', async () => {
 		const wrapper = await mountModal()
-		expect(wrapper.find('.nc-frame__name').text()).toBe('Bulk reassign workload')
-		expect(wrapper.find('.nc-select').findAll('li').map((li) => li.text())).toEqual(['Omgevingsvergunning', 'Bezwaar'])
+		expect(wrapper.find('.nc-frame__name').text()).toBe('Hand over work')
+		expect(wrapper.findAll('.nc-select')[2].findAll('li').map((li) => li.text())).toEqual(['Omgevingsvergunning', 'Bezwaar'])
 		expect(button(wrapper, 'Preview affected work').attributes('disabled')).toBeDefined()
 		expect(button(wrapper, 'Reassign all').attributes('disabled')).toBeDefined()
 
-		const [from, to] = wrapper.findAllComponents({ name: 'NcTextField' })
-		from.vm.$emit('update:modelValue', 'ann')
-		wrapper.findComponent({ name: 'NcSelect' }).vm.$emit('update:modelValue', { id: 'ct-omg', title: 'Omgevingsvergunning' })
+		const [from, to, caseType] = wrapper.findAllComponents({ name: 'NcSelect' })
+		from.vm.$emit('update:modelValue', { id: 'ann', label: 'Ann de Wit' })
+		caseType.vm.$emit('update:modelValue', { id: 'ct-omg', title: 'Omgevingsvergunning' })
 		await flushPromises()
 
 		substitution.previewReassignment.mockResolvedValueOnce(PREVIEW)
@@ -78,14 +78,15 @@ describe('BulkReassignModal mounted', () => {
 
 		expect(substitution.previewReassignment).toHaveBeenCalledWith('ann', 'ct-omg')
 		const preview = wrapper.find('[data-testid="reassign-preview"]')
-		expect(preview.find('h4').text()).toBe('Affected open work (2)')
+		expect(preview.find('h4').text()).toBe('What moves: 1 open case and 1 open task')
+		expect(preview.find('.bulk-reassign__note').text()).toBe('See first, then execute. This preview changes nothing.')
 		expect(preview.findAll('tbody tr').map((tr) => tr.findAll('td').map((td) => td.text()))).toEqual([
-			['Case', 'Dakkapel Kerkstraat 4', 'Omgevingsvergunning', 'in behandeling', '2026-12-01'],
+			['Case', 'Dakkapel Kerkstraat 4', 'Omgevingsvergunning', 'in behandeling', 'Dec 1'],
 			['Task', 'Advies welstand', '', 'open', '—'],
 		])
 		expect(button(wrapper, 'Reassign all').attributes('disabled')).toBeDefined()
 
-		to.vm.$emit('update:modelValue', 'bob')
+		to.vm.$emit('update:modelValue', { id: 'bob', label: 'Bob Jansen' })
 		await flushPromises()
 		substitution.executeReassignment.mockResolvedValueOnce({
 			succeeded: 1,
@@ -109,7 +110,7 @@ describe('BulkReassignModal mounted', () => {
 
 	it('says when there is no open work, and shows a failed preview', async () => {
 		const wrapper = await mountModal()
-		wrapper.findAllComponents({ name: 'NcTextField' })[0].vm.$emit('update:modelValue', 'ann')
+		wrapper.findAllComponents({ name: 'NcSelect' })[0].vm.$emit('update:modelValue', { id: 'ann', label: 'Ann de Wit' })
 		await flushPromises()
 
 		substitution.previewReassignment.mockResolvedValueOnce({ cases: [], tasks: [] })

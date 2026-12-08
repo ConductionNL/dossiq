@@ -279,10 +279,6 @@ class EngineTaskKeyedGatewayTest extends TestCase {
 			}
 		};
 
-		if (class_exists(\OCA\OpenRegister\Service\Task\TaskAnswer::class) === false) {
-			$this->markTestSkipped(message: 'OpenRegister is not loadable in this run.');
-		}
-
 		$gateway = $this->gatewayWith(service: $engine);
 		$this->assertTrue(condition: $gateway->completeWithResult(taskId: ' task-1 ', outcome: 'received', resultText: 'Akkoord', actor: 'welstand'));
 		$this->assertSame(

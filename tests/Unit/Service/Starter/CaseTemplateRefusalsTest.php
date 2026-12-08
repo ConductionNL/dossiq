@@ -33,6 +33,7 @@ use Psr\Log\NullLogger;
  */
 #[CoversClass(CaseTemplateService::class)]
 #[UsesClass(StarterStore::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 final class CaseTemplateRefusalsTest extends TestCase {
 
 	/**

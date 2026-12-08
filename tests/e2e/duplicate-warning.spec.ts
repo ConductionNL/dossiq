@@ -21,6 +21,7 @@
 import type { APIRequestContext } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
+import { confirmSessionPassword } from './helpers/auth.ts'
 import {
 	cleanupRunObjects,
 	createObject,
@@ -38,7 +39,14 @@ const DASHBOARD_URL = '/apps/dossiq/'
 /** The group the `case` schema names in its `overrideGroups`. */
 const COORDINATORS = 'dossiq-coordinators'
 
-const CASE_TYPE_TITLE = `${RUN_PREFIX} Kapvergunning`
+/**
+ * The throwaway case type's title, named for this spec alone. The picker
+ * option is found by `hasText`, which is case-insensitive substring matching,
+ * and every spec of one run shares RUN_PREFIX: case-type-rebind seeds
+ * "<prefix> kapvergunning", so a plain "<prefix> Kapvergunning" matched both
+ * options in a batch run (strict mode violation) while passing alone.
+ */
+const CASE_TYPE_TITLE = `${RUN_PREFIX} Kapvergunning duplicaatcontrole`
 const START_STATUS = `${RUN_PREFIX} Ontvangen`
 
 /**
@@ -57,6 +65,9 @@ let token: string
 let caseTypeId: string
 let existingCaseId: string
 let currentUser: string
+/** Whether `dossiq-coordinators` existed before this run, and the session was in it. */
+let coordinatorsExisted = false
+let wasCoordinator = false
 
 /**
  * Call the provisioning API, which is the only way to make an account a
@@ -82,6 +93,35 @@ async function ocs(
 	return response.status()
 }
 
+/**
+ * Whether the group exists on the instance.
+ *
+ * @param groupId The group.
+ */
+async function groupExists(groupId: string): Promise<boolean> {
+	const response = await api.get(`/ocs/v2.php/cloud/groups?search=${encodeURIComponent(groupId)}&format=json`, {
+		headers: { 'OCS-APIRequest': 'true' },
+	})
+	expect(response.ok(), `group search -> ${response.status()}`).toBeTruthy()
+	const groups = ((await response.json())?.ocs?.data?.groups ?? []) as string[]
+	return groups.includes(groupId)
+}
+
+/**
+ * Whether the user is a member of the group.
+ *
+ * @param userId  The user.
+ * @param groupId The group.
+ */
+async function isMember(userId: string, groupId: string): Promise<boolean> {
+	const response = await api.get(`/ocs/v2.php/cloud/users/${encodeURIComponent(userId)}/groups?format=json`, {
+		headers: { 'OCS-APIRequest': 'true' },
+	})
+	expect(response.ok(), `group membership -> ${response.status()}`).toBeTruthy()
+	const groups = ((await response.json())?.ocs?.data?.groups ?? []) as string[]
+	return groups.includes(groupId)
+}
+
 test.describe.configure({ mode: 'serial' })
 
 test.describe('The duplicate warning at intake', () => {
@@ -103,10 +143,20 @@ test.describe('The duplicate warning at intake', () => {
 		currentUser = String((await whoami.json())?.ocs?.data?.id ?? '')
 		expect(currentUser, 'the session must resolve to a user id').not.toBe('')
 
-		// The group must NOT exist yet: the first test asserts what a handler
-		// sees, and a leftover group from an earlier run would make the session
-		// a coordinator and turn that assertion green for the wrong reason.
-		await ocs('delete', `/ocs/v2.php/cloud/groups/${COORDINATORS}`)
+		// The session must NOT be a coordinator yet: the first test asserts what
+		// a handler sees, and a membership would turn that assertion green for
+		// the wrong reason. Only the membership is taken away, never the group:
+		// `dossiq-coordinators` is provisioned by the app (ProvisionAssignedGroups,
+		// seeded with the administrators) and other surfaces declare it, so
+		// deleting it hid every Procesanalyse widget from everyone for the rest
+		// of the run (WidgetRoles: a role no group answers to is unresolvable).
+		// afterAll puts back exactly what was there.
+		await confirmSessionPassword(api)
+		coordinatorsExisted = await groupExists(COORDINATORS)
+		wasCoordinator = coordinatorsExisted && await isMember(currentUser, COORDINATORS)
+		if (wasCoordinator) {
+			await ocs('delete', `/ocs/v2.php/cloud/users/${currentUser}/groups`, { groupid: COORDINATORS })
+		}
 
 		const caseType = await createObject(api, token, 'caseType', {
 			title: CASE_TYPE_TITLE,
@@ -141,7 +191,17 @@ test.describe('The duplicate warning at intake', () => {
 
 	test.afterAll(async () => {
 		if (!api) return
-		await ocs('delete', `/ocs/v2.php/cloud/groups/${COORDINATORS}`)
+		await confirmSessionPassword(api).catch(() => undefined)
+		if (currentUser && !wasCoordinator) {
+			await ocs('delete', `/ocs/v2.php/cloud/users/${currentUser}/groups`, { groupid: COORDINATORS })
+		}
+		if (wasCoordinator) {
+			await ocs('post', `/ocs/v2.php/cloud/users/${currentUser}/groups`, { groupid: COORDINATORS })
+		}
+		if (!coordinatorsExisted) {
+			// Only a group this run created goes again.
+			await ocs('delete', `/ocs/v2.php/cloud/groups/${COORDINATORS}`)
+		}
 		await cleanupRunObjects(api, token)
 		await api.dispose()
 	})
@@ -236,12 +296,15 @@ test.describe('The duplicate warning at intake', () => {
 
 	// @e2e openspec/specs/friendly-case-create-form/spec.md#block-stops-a-handler-not-a-coordinator
 	test('offers a coordinator a way past, once they say why', async ({ page }) => {
-		expect(
-			await ocs('post', '/ocs/v2.php/cloud/groups', {
-				groupid: COORDINATORS,
-			}),
-			'the coordinators group should have been created',
-		).toBeLessThan(300)
+		await confirmSessionPassword(api)
+		if (!(await groupExists(COORDINATORS))) {
+			expect(
+				await ocs('post', '/ocs/v2.php/cloud/groups', {
+					groupid: COORDINATORS,
+				}),
+				'the coordinators group should have been created',
+			).toBeLessThan(300)
+		}
 		expect(
 			await ocs('post', `/ocs/v2.php/cloud/users/${currentUser}/groups`, {
 				groupid: COORDINATORS,

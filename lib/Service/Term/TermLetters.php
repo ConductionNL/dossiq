@@ -34,7 +34,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-08-burger-notifications/tasks.md
- * @spec openspec/changes/one-term-capability/tasks.md#5-term-notices-as-templates-d5
+ * @spec openspec/changes/archive/2026-12-07-one-term-capability/tasks.md#5-term-notices-as-templates-d5
  */
 
 declare(strict_types=1);
@@ -49,7 +49,7 @@ use OCA\Dossiq\Service\Term\TermLetter;
  * Writes every term notification from its notice templates.
  *
  * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-08-burger-notifications/tasks.md
- * @spec openspec/changes/one-term-capability/tasks.md#5-term-notices-as-templates-d5
+ * @spec openspec/changes/archive/2026-12-07-one-term-capability/tasks.md#5-term-notices-as-templates-d5
  */
 class TermLetters {
 
@@ -136,6 +136,8 @@ class TermLetters {
 			'doorzending' => fn (TermLetter $letter): array => $this->doorzending(letter: $letter),
 			'niet-ontvankelijk' => fn (TermLetter $letter): array => $this->inadmissible(letter: $letter),
 			'dwangsom-payment' => fn (TermLetter $letter): array => $this->penaltyPayment(letter: $letter),
+			'status-changed' => fn (TermLetter $letter): array => $this->statusChanged(letter: $letter),
+			'decision-made' => fn (TermLetter $letter): array => $this->decisionMade(letter: $letter),
 		];
 	}//end letterWriters()
 
@@ -464,4 +466,62 @@ class TermLetters {
 			values: ['reference' => $letter->reference, 'reason' => $reason]
 		);
 	}//end inadmissible()
+
+	/**
+	 * The instance text for a status change, sent when the case type declares
+	 * the moment and has no template of its own on it.
+	 *
+	 * @param TermLetter $letter The case, the language and the render context: `subject`, `status`.
+	 *
+	 * @return array{subject:string, body:string} The rendered message.
+	 *
+	 * @spec openspec/specs/burger-notifications/spec.md#requirement-a-declared-moment-without-a-case-type-template-gets-the-instance-text-req-ntx-002
+	 */
+	private function statusChanged(TermLetter $letter): array {
+		$status = $letter->text(key: 'status');
+		if ($status === '') {
+			$status = '–';
+		}
+
+		return $this->letter(
+			key: 'status-changed',
+			locale: $letter->locale,
+			values: [
+				'reference' => $letter->reference,
+				'subjectPhrase' => $this->subjectPhrase(letter: $letter),
+				'status' => $status,
+			]
+		);
+	}//end statusChanged()
+
+	/**
+	 * The instance text for a decision, sent when the case type declares
+	 * case-decided and has no template of its own on decision-made.
+	 *
+	 * @param TermLetter $letter The case, the language and the render context: `subject`.
+	 *
+	 * @return array{subject:string, body:string} The rendered message.
+	 *
+	 * @spec openspec/specs/burger-notifications/spec.md#requirement-a-declared-moment-without-a-case-type-template-gets-the-instance-text-req-ntx-002
+	 */
+	private function decisionMade(TermLetter $letter): array {
+		return $this->letter(
+			key: 'decision-made',
+			locale: $letter->locale,
+			values: ['reference' => $letter->reference, 'subjectPhrase' => $this->subjectPhrase(letter: $letter)]
+		);
+	}//end decisionMade()
+
+	/**
+	 * ' over <subject>' when the context names the case's subject, else ''.
+	 *
+	 * @param TermLetter $letter The letter.
+	 *
+	 * @return string The phrase.
+	 */
+	private function subjectPhrase(TermLetter $letter): string {
+		$subject = $letter->text(key: 'subject');
+
+		return $this->part(applies: $subject !== '', key: 'ontvangstbevestiging.subject', locale: $letter->locale, values: ['subject' => $subject]);
+	}//end subjectPhrase()
 }//end class

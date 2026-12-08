@@ -25,7 +25,8 @@ use OCA\Dossiq\Listener\BulkActionRegistrationListener;
 use OCA\Dossiq\Service\CaseLifecycleService;
 use OCA\Dossiq\Service\CaseType\CaseVersionMove;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\StatusTransitionService;
+use OCA\Dossiq\Service\Transitions\CaseStatusPanel;
+use OCA\Dossiq\Service\Transitions\GuardedMove;
 use OCA\Dossiq\Service\Support\CaseAssigneeWriter;
 use OCA\Dossiq\Tests\Support\RecordingBulkActionRegistrationEvent;
 use OCP\IL10N;
@@ -41,7 +42,7 @@ use RuntimeException;
  * caller, and looks identical to one that works right up until somebody selects
  * four hundred cases and finds nothing on offer.
  *
- * @spec openspec/changes/bulk-actions-report-progress/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 class BulkActionRegistrationListenerTest extends TestCase {
 
@@ -65,8 +66,9 @@ class BulkActionRegistrationListenerTest extends TestCase {
 
 				return match ($class) {
 					TransitionCasesAction::class => new TransitionCasesAction(
-						engine: $this->createMock(originalClassName: StatusTransitionService::class),
+						engine: $this->createMock(originalClassName: GuardedMove::class),
 						l10n: $l10n,
+						panel: $this->createMock(originalClassName: CaseStatusPanel::class),
 					),
 					LifecycleCasesAction::class => new LifecycleCasesAction(
 						lifecycle: $this->createMock(originalClassName: CaseLifecycleService::class),
@@ -96,7 +98,7 @@ class BulkActionRegistrationListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bulk-actions-report-progress/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAllFiveCaseActionsAreRegistered(): void {
 		$event = new RecordingBulkActionRegistrationEvent();
@@ -129,7 +131,7 @@ class BulkActionRegistrationListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bulk-actions-report-progress/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testOneUnbuildableActionDoesNotTakeTheOthersWithIt(): void {
 		$logger = $this->createMock(originalClassName: LoggerInterface::class);
@@ -165,7 +167,7 @@ class BulkActionRegistrationListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bulk-actions-report-progress/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testTheCatalogueSaysWhichActsNeedAReasonAndWhichIsGuarded(): void {
 		$event = new RecordingBulkActionRegistrationEvent();

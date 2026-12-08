@@ -36,6 +36,23 @@ namespace OCA\Dossiq\Kernel\Contracts;
 interface CaseTypeHandlingInterface {
 
 	/**
+	 * The declared handling block of a case type, with the legacy fallbacks applied.
+	 *
+	 * @param array<string, mixed> $caseType The case type row.
+	 *
+	 * @return array{
+	 *     defaultGroup: string,
+	 *     teams: array<int, string>,
+	 *     defaultHandler: string,
+	 *     automaticMessages: array<int, string>,
+	 *     intakeScreen: string
+	 * }
+	 *
+	 * @spec openspec/specs/case-types/spec.md
+	 */
+	public function block(array $caseType): array;
+
+	/**
 	 * The group a new case of this type goes to.
 	 *
 	 * @param array<string, mixed> $caseType The case type row.

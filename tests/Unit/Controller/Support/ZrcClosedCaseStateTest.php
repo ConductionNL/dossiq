@@ -38,6 +38,8 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
  * @covers \OCA\Dossiq\Controller\Support\ZrcClosedCaseState
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+ * @uses \OCA\Dossiq\Service\Zgw\MappedObjectCalls
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwParentStateResolver
  */
 final class ZrcClosedCaseStateTest extends TestCase {
 

@@ -41,6 +41,7 @@ namespace OCA\Dossiq\Service\Consultation;
 
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Service\Advice\ConsultationTaskReader;
+use OCA\Dossiq\Service\Obligations\DeclaredObligationBlocks;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\ConfiguredSchemaRows;
 use OCA\Dossiq\Service\Support\SearchesObjects;
@@ -72,15 +73,31 @@ class ConsultationRepository {
 	 *
 	 * @param SettingsService             $settingsService Settings service
 	 * @param LoggerInterface             $logger          Logger
-	 * @param ConsultationTaskReader|null $taskReader      The case's consultations from their tasks (advice-onto-task 4.3).
+	 * @param ConsultationTaskReader|null   $taskReader      The case's consultations from their tasks (advice-onto-task 4.3).
+	 * @param DeclaredObligationBlocks|null $declaredBlocks  What the case type declares an obligation blocks (case-type-advice-types 4.1).
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
 		private readonly LoggerInterface $logger,
 		private readonly ?ConsultationTaskReader $taskReader = null,
+		private readonly ?DeclaredObligationBlocks $declaredBlocks = null,
 	) {
 		$this->rows = new ConfiguredSchemaRows(settingsService: $settingsService);
 	}//end __construct()
+
+	/**
+	 * What the case's type declares an obligation of this kind blocks, or [] when it declares nothing.
+	 *
+	 * @param string $caseId The case the advice request is on.
+	 * @param string $kind   The obligation kind.
+	 *
+	 * @return array<int, string> Status ids, or the token `closing`.
+	 *
+	 * @spec openspec/specs/consultation-management/spec.md
+	 */
+	public function declaredObligationBlocks(string $caseId, string $kind): array {
+		return ($this->declaredBlocks?->forCase(caseId: $caseId, kind: $kind) ?? []);
+	}//end declaredObligationBlocks()
 
 	/**
 	 * Get all consultations for a case.

@@ -73,7 +73,9 @@
 			},
 			"event": [
 				{"listen": "test", "script": {"type": "text/javascript", "exec": [
-					"pm.test('201 Created or 503 when register not imported', function () { pm.expect(pm.response.code).to.be.oneOf([201, 400, 503]) })",
+					"// The case id is made up, so the case access check refuses it (403) before any upload: the",
+					"// refusal does not say whether the case exists. A real case answers 201, or 503 without the register.",
+					"pm.test('201 Created, 503 when register not imported, or 403 for a case the caller may not read', function () { pm.expect(pm.response.code).to.be.oneOf([201, 400, 403, 503]) })",
 					"if (pm.response.code === 201) {",
 					"  var b = pm.response.json()",
 					"  pm.test('per-file results returned', function () { pm.expect(b).to.have.property('results') })",

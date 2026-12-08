@@ -41,6 +41,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\Dossiq\Controller\CaseLinkController
  * @uses \OCA\Dossiq\Exception\RefusedException
+ * @uses \OCA\Dossiq\Controller\Support\CaseAccessRefusal
  */
 class CaseLinkControllerTest extends TestCase {
 

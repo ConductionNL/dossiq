@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/email-case-matching/specs/email-case-matching/spec.md
+ * @spec openspec/specs/email-case-matching/spec.md
  */
 
 declare(strict_types=1);
@@ -72,6 +72,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * @uses \OCA\Dossiq\Service\CaseEmailMatchRun
  * @uses \OCA\Dossiq\Service\Email\MatchRunReadiness
  * @uses \OCA\Dossiq\Service\Support\ReferencedUuid
+ * @uses \OCA\Dossiq\Service\Email\CaseSearchScope
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class CaseEmailMatchServiceTest extends TestCase {
 
@@ -851,7 +853,7 @@ class CaseEmailMatchServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-merge/specs/case-management/spec.md#requirement-the-old-number-still-finds-the-case-req-cm-38
+	 * @spec openspec/specs/case-management/spec.md#requirement-the-old-number-still-finds-the-case-req-cm-38
 	 */
 	public function testMergedResolvesToSurvivor(): void {
 		$this->mergedCases = ['case-43' => ['id' => 'case-43', 'mergedInto' => 'case-42']];
@@ -867,7 +869,7 @@ class CaseEmailMatchServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-merge/specs/case-management/spec.md#requirement-the-old-number-still-finds-the-case-req-cm-38
+	 * @spec openspec/specs/case-management/spec.md#requirement-the-old-number-still-finds-the-case-req-cm-38
 	 */
 	public function testAMailNamingBothHalvesOfAMergeLinksOnce(): void {
 		$this->mergedCases = ['case-43' => ['id' => 'case-43', 'mergedInto' => 'case-42']];

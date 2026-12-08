@@ -24,6 +24,7 @@
         "Completed": "Completat",
         "Compliance by Case Type": "Compliment per tipus de cas",
         "Contact moment not found": "No s'ha trobat el moment de contacte",
+        "Counter": "Taulell",
         "Create sub-case": "Crea un subcàs",
         "Create task": "Crea una tasca",
         "Critical": "Crític",
@@ -31,28 +32,36 @@
         "Decision on objection": "Decisió sobre l'objecció",
         "Due today": "Venç avui",
         "E-mail": "Correu electrònic",
+        "Email": "Correu electrònic",
         "End date": "Data de finalització",
         "Failed to delete checklist": "No s'ha pogut suprimir la llista de verificació",
         "Gearchiveerd": "Arxivat",
+        "High": "Alt",
         "In behandeling": "En tramitació",
         "In progress": "En curs",
+        "Letter": "Carta",
         "Link": "Enllaç",
         "Location": "Ubicació",
+        "Low": "Baix",
         "Monthly SLA Trend": "Tendència mensual de l'SLA",
         "My cases": "Els meus casos",
+        "Name": "Nom",
         "On track": "En bon camí",
         "Onderwerp": "Assumpte",
         "Ontvangstbevestiging": "Confirmació de recepció",
         "OpenRegister is not available": "OpenRegister no està disponible",
         "Opstellen": "Redacta",
+        "Other": "Altre",
         "Outcome": "Resultat",
         "Overdue": "Endarrerit",
         "Person": "Persona",
+        "Phone": "Telèfon",
         "Point": "Punt",
         "Processing Time Distribution": "Distribució del temps de tramitació",
         "Read": "Llegeix",
         "Reason": "Motiu",
         "Received": "Rebut",
+        "Result": "Resultat",
         "Role": "Rol",
         "SLA Compliance %%": "%% de compliment de l'SLA",
         "SLA Target: {days}d": "Objectiu d'SLA: {days}d",
@@ -71,6 +80,7 @@
         "Vastgesteld": "Adoptat",
         "Vergadering": "Reunió",
         "Verzonden": "Enviat",
+        "Website": "Lloc web",
         "When heeftAlleAutorisaties is false, autorisaties must be specified.": "Quan heeftAlleAutorisaties és fals, cal especificar autorisaties.",
         "When heeftAlleAutorisaties is true, autorisaties must not be specified. When heeftAlleAutorisaties is false, autorisaties must be specified.": "Quan heeftAlleAutorisaties és cert, no s'han d'especificar autorisaties. Quan heeftAlleAutorisaties és fals, cal especificar autorisaties.",
         "Withdrawn": "Retirat",
@@ -98,7 +108,135 @@
         "unknown": "desconegut",
         "weeks": "setmanes",
         "yesterday": "ahir",
-        "zaaktype is required when a scope related to zaken is specified.": "zaaktype és obligatori quan s'especifica un àmbit relacionat amb zaken."
+        "zaaktype is required when a scope related to zaken is specified.": "zaaktype és obligatori quan s'especifica un àmbit relacionat amb zaken.",
+        "_%1$s (%n complaint, from %2$s to %n)_::_%1$s (%n complaints, from %2$s to %n)_": [
+            "%1$s (%n queixa, del %2$s al %n)",
+            "%1$s (%n queixes, del %2$s al %n)"
+        ],
+        "_%n advice request is past the date it was asked for._::_%n advice requests are past the date they were asked for._": [
+            "%n sol·licitud d'informe ha superat la data per a la qual es va demanar.",
+            "%n sol·licituds d'informe han superat la data per a la qual es van demanar."
+        ],
+        "_%n as substitute_::_%n as substitute_": [
+            "%n com a suplent",
+            "%n com a suplent"
+        ],
+        "_%n at %s_::_%n at %s_": [
+            "%n a les %s",
+            "%n a les %s"
+        ],
+        "_%n case %s_::_%n cases %s_": [
+            "%n cas %s",
+            "%n casos %s"
+        ],
+        "_%n case closed %s_::_%n cases closed %s_": [
+            "%n cas tancat %s",
+            "%n casos tancats %s"
+        ],
+        "_%n case per month_::_%n cases per month_": [
+            "%n cas al mes",
+            "%n casos al mes"
+        ],
+        "_%n case type_::_%n case types_": [
+            "%n tipus de cas",
+            "%n tipus de cas"
+        ],
+        "_%n case, day %1$s of %2$s_::_%n cases, the longest at day %1$s of %2$s_": [
+            "%n cas, dia %1$s de %2$s",
+            "%n casos, el més llarg al dia %1$s de %2$s"
+        ],
+        "_%n case, day %s_::_%n cases, the longest at day %s_": [
+            "%n cas, dia %s",
+            "%n casos, el més llarg al dia %s"
+        ],
+        "_%n category rose by more than half in the %s_::_%n categories rose by more than half in the %s_": [
+            "%n categoria ha pujat més de la meitat al %s",
+            "%n categories han pujat més de la meitat al %s"
+        ],
+        "_%n day late_::_%n days late_": [
+            "%n dia de retard",
+            "%n dies de retard"
+        ],
+        "_%n day remaining_::_%n days remaining_": [
+            "%n dia restant",
+            "%n dies restants"
+        ],
+        "_%n day_::_%n days_": [
+            "%n dia",
+            "%n dies"
+        ],
+        "_%n document to review in the batch \"%s\"._::_%n documents to review in the batch \"%s\"._": [
+            "%n document per revisar al lot «%s».",
+            "%n documents per revisar al lot «%s»."
+        ],
+        "_%n inspection_::_%n inspections_": [
+            "%n inspecció",
+            "%n inspeccions"
+        ],
+        "_%n month_::_%n months_": [
+            "%n mes",
+            "%n mesos"
+        ],
+        "_%n object_::_%n objects_": [
+            "%n objecte",
+            "%n objectes"
+        ],
+        "_%n open case on your name_::_%n open cases on your name_": [
+            "%n cas obert al vostre nom",
+            "%n casos oberts al vostre nom"
+        ],
+        "_%n open task_::_%n open tasks_": [
+            "%n tasca oberta",
+            "%n tasques obertes"
+        ],
+        "_%n property_::_%n properties_": [
+            "%n propietat",
+            "%n propietats"
+        ],
+        "_%n report in this group_::_%n reports in this group_": [
+            "%n informe en aquest grup",
+            "%n informes en aquest grup"
+        ],
+        "_%n user %s_::_%n users %s_": [
+            "%n usuari %s",
+            "%n usuaris %s"
+        ],
+        "_%n user_::_%n users_": [
+            "%n usuari",
+            "%n usuaris"
+        ],
+        "_%n week_::_%n weeks_": [
+            "%n setmana",
+            "%n setmanes"
+        ],
+        "_%n year_::_%n years_": [
+            "%n any",
+            "%n anys"
+        ],
+        "_%s, %n day overdue_::_%s, %n days overdue_": [
+            "%s, %n dia de retard",
+            "%s, %n dies de retard"
+        ],
+        "_%s, deadline in %n day_::_%s, deadline in %n days_": [
+            "%s, termini en %n dia",
+            "%s, termini en %n dies"
+        ],
+        "_Annual supervision plan: %n inspection across %s_::_Annual supervision plan: %n inspections across %s_": [
+            "Pla anual de supervisió: %n inspecció a %s",
+            "Pla anual de supervisió: %n inspeccions a %s"
+        ],
+        "_Link to %n document_::_Link to %n documents_": [
+            "Enllaç a %n document",
+            "Enllaç a %n documents"
+        ],
+        "_Recall sample of %n document_::_Recall sample of %n documents_": [
+            "Mostra de control de %n document",
+            "Mostra de control de %n documents"
+        ],
+        "_This case type names a change nobody recognises as a reason to mark a case unread: %s. Nothing watches it, so the case type behaves as if it had named nothing._::_This case type names %n changes nobody recognises as a reason to mark a case unread: %s. Nothing watches them, so the case type behaves as if it had named nothing._": [
+            "Aquest tipus de cas indica un canvi que ningú reconeix com a motiu per marcar un cas com a no llegit: %s. Res no el vigila, així que el tipus de cas es comporta com si no hagués indicat res.",
+            "Aquest tipus de cas indica %n canvis que ningú reconeix com a motiu per marcar un cas com a no llegit: %s. Res no els vigila, així que el tipus de cas es comporta com si no hagués indicat res."
+        ]
     },
     "plurals": ""
 }

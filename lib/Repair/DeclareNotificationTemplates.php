@@ -36,7 +36,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md#requirement-dossiq-fills-the-platforms-dutch-template-gaps-req-urs-07
+ * @spec openspec/specs/case-management/spec.md#requirement-dossiq-fills-the-platforms-dutch-template-gaps-req-urs-07
  */
 
 declare(strict_types=1);
@@ -57,7 +57,7 @@ use Override;
  *
  * @psalm-suppress UnusedClass
  *
- * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md#requirement-dossiq-fills-the-platforms-dutch-template-gaps-req-urs-07
+ * @spec openspec/specs/case-management/spec.md#requirement-dossiq-fills-the-platforms-dutch-template-gaps-req-urs-07
  */
 class DeclareNotificationTemplates implements IRepairStep {
 
@@ -88,7 +88,7 @@ class DeclareNotificationTemplates implements IRepairStep {
 	 *
 	 * @return string The name.
 	 *
-	 * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md#requirement-dossiq-fills-the-platforms-dutch-template-gaps-req-urs-07
+	 * @spec openspec/specs/case-management/spec.md#requirement-dossiq-fills-the-platforms-dutch-template-gaps-req-urs-07
 	 */
 	#[Override]
 	public function getName(): string {
@@ -102,7 +102,7 @@ class DeclareNotificationTemplates implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md#requirement-dossiq-fills-the-platforms-dutch-template-gaps-req-urs-07
+	 * @spec openspec/specs/case-management/spec.md#requirement-dossiq-fills-the-platforms-dutch-template-gaps-req-urs-07
 	 */
 	#[Override]
 	public function run(IOutput $output): void {

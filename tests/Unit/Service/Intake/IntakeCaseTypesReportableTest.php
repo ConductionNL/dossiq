@@ -24,6 +24,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Intake\JointFilingDeclarations
  * @uses \OCA\Dossiq\Service\Support\ReferenceId
  * @uses \OCA\Dossiq\Service\Support\LanguageMapText
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class IntakeCaseTypesReportableTest extends TestCase {
 

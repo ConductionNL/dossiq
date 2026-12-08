@@ -13,7 +13,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 declare(strict_types=1);
@@ -36,6 +36,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Service\Lifecycle\CaseJournal
  * @uses \OCA\Dossiq\Service\Support\RowList
+ * @uses \OCA\Dossiq\Service\Support\SessionUid
  */
 class CaseIncompletenessTest extends TestCase {
 
@@ -93,7 +94,7 @@ class CaseIncompletenessTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAPhoneIntakeIsKeptAndNamesWhatIsMissing(): void {
 		$answer = $this->incompleteness->record(caseId: 'case-1', missing: ['applicantAddress']);
@@ -109,7 +110,7 @@ class CaseIncompletenessTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testACompleteCaseReadsComplete(): void {
 		$answer = $this->incompleteness->record(caseId: 'case-1', missing: []);
@@ -126,7 +127,7 @@ class CaseIncompletenessTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testTheNamedFieldsAreCleanedUp(): void {
 		$answer = $this->incompleteness->record(
@@ -142,7 +143,7 @@ class CaseIncompletenessTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnActThatNeedsTheFieldIsRefusedByName(): void {
 		$this->incompleteness->record(caseId: 'case-1', missing: ['applicantAddress']);
@@ -164,7 +165,7 @@ class CaseIncompletenessTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnActThatNeedsSomethingElseStillRuns(): void {
 		$this->incompleteness->record(caseId: 'case-1', missing: ['applicantAddress']);
@@ -203,7 +204,7 @@ class CaseIncompletenessTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnUnreadableRecordIsNotAnAccusation(): void {
 		$this->assertSame(expected: [], actual: $this->incompleteness->missingOn(case: ['missingFields' => 'not json']));

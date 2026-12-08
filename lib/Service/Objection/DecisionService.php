@@ -28,7 +28,7 @@
  *                          status-transition-engine.
  *  - applyToBezwaar()    — write the decision back onto the linked
  *                          bezwaar by invoking the
- *                          StatusTransitionService — no bespoke
+ *                          GuardedMove — no bespoke
  *                          transition logic lives here.
  *
  * Identity for the publication actor is ALWAYS derived from
@@ -57,7 +57,7 @@ namespace OCA\Dossiq\Service\Objection;
 use OCA\Dossiq\Kernel\Contracts\DecisionServiceInterface;
 use OCA\Dossiq\Service\BezwaarDecisionDelegationService;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\StatusTransitionService;
+use OCA\Dossiq\Service\Transitions\GuardedMove;
 use OCA\Dossiq\Service\Support\CallerIdentity;
 use OCA\Dossiq\Service\Support\ReadsObjectionCase;
 use OCA\Dossiq\Service\Support\SearchesObjects;
@@ -119,15 +119,7 @@ class DecisionService implements DecisionServiceInterface {
 	 *
 	 * @param SettingsService $settingsService Schema/register bridge.
 	 * @param IUserSession $userSession Acting identity source.
-	 * @param StatusTransitionService $transitions Engine used by
-	 *                                             applyToBezwaar()
-	 *                                             to transition
-	 *                                             the linked
-	 *                                             bezwaar
-	 *                                             without
-	 *                                             bespoke
-	 *                                             transition
-	 *                                             logic.
+	 * @param GuardedMove $transitions Moves the linked bezwaar through applyToBezwaar(), without bespoke transition logic.
 	 * @param LoggerInterface $logger Logger.
 	 * @param BezwaarDecisionDelegationService $decisionDelegation Decision delegation to decidesk (event dispatch).
 	 * @param DecisionValidator $validator The Awb validity matrix (REQ-PDRD-004).
@@ -135,7 +127,7 @@ class DecisionService implements DecisionServiceInterface {
 	public function __construct(
 		private readonly SettingsService $settingsService,
 		private readonly IUserSession $userSession,
-		private readonly StatusTransitionService $transitions,
+		private readonly GuardedMove $transitions,
 		private readonly LoggerInterface $logger,
 		private readonly BezwaarDecisionDelegationService $decisionDelegation,
 		private readonly DecisionValidator $validator,

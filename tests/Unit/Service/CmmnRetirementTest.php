@@ -11,13 +11,12 @@
  * the `casePlanState` blob, outside a closed allowlist in which every entry
  * says why it is still there.
  *
- * The allowlist is the drain and the schema declaration it reads, and the two
- * leave together. OpenRegister drops a property the schema does not declare
- * on the next save, so removing the declaration while a blob remains destroys
- * that blob. `testTheSchemaKeepsTheBlobForAsLongAsTheDrainShips` ties the two
- * mechanically: the property may only go in the commit that removes the drain,
- * and the drain may only go once its report shows zero blobs (design.md
- * section 4).
+ * The allowlist is empty. It held the drain and the schema declaration the
+ * drain read, and the two left together (retire-cmmn-caseplanstate 3.2, 7 Dec
+ * 2026) once the drain report showed zero blobs and zero unmappable cases.
+ * `testTheRetiredCodeIsGone` now also asserts the drain is gone, and
+ * `testTheSchemaKeepsTheBlobForAsLongAsTheDrainShips` that the case schema no
+ * longer declares the blob.
  *
  * @category Tests
  * @package  OCA\Dossiq\Tests\Unit\Service
@@ -31,7 +30,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/retire-cmmn-caseplanstate/specs/retire-cmmn-caseplanstate/spec.md#requirement-req-rcmn-003-no-cmmn-runtime-remains
+ * @spec openspec/specs/retire-cmmn-caseplanstate/spec.md#requirement-req-rcmn-003-no-cmmn-runtime-remains
  */
 
 declare(strict_types=1);
@@ -74,29 +73,20 @@ final class CmmnRetirementTest extends TestCase {
 	];
 
 	/**
-	 * The drain: the only code that may still read the blob.
+	 * The drain: the only code that may read the blob. Empty since it left
+	 * with the declaration.
 	 *
 	 * @var array<string, string> Path => why it is still here.
 	 */
-	private const DRAIN = [
-		'lib/Service/CasePlanDrain/CasePlanMigrationService.php' => 'the drain reads each blob, hands it to OpenRegister and clears it once the rows are verified',
-		'lib/Service/CasePlanDrain/CasePlanBlob.php' => 'the drain decodes the blob; docblocks name the property',
-		'lib/Command/MigrateCasePlansCommand.php' => 'the occ entry of the drain; its help text names the property',
-		'lib/Repair/MigrateCmmnCasePlans.php' => 'the upgrade entry of the drain; its docblock names the property',
-	];
+	private const DRAIN = [];
 
 	/**
-	 * The schema files that still declare or describe the blob.
+	 * The schema files that declare or describe the blob. Empty since the
+	 * declaration left with the drain.
 	 *
 	 * @var array<string, string> Path => why it is still here.
 	 */
-	private const DECLARATION = [
-		'lib/Settings/dossiq_register.json' => 'declares case.casePlanState so no save strips a blob the drain has not moved yet',
-		'lib/Settings/dossiq_mock_register.json' => 'mirrors the declaration and carries three seeded example values',
-		'lib/Settings/register.d/39-search-declarations.json' => 'its note lists the property among the JSON blobs that declare no match type',
-		'lib/Settings/register.d/70-cmmn-case-model.json' => 'the caseModel description names where the runtime state used to live; reworded with the declaration',
-		'appinfo/info.xml' => 'the comment on the drain repair step names the property',
-	];
+	private const DECLARATION = [];
 
 	/**
 	 * Every file under one directory, relative to the root.
@@ -199,6 +189,8 @@ final class CmmnRetirementTest extends TestCase {
 		foreach (array_intersect_key($this->references(), $allowed) as $path => $labels) {
 			$this->assertSame('the casePlanState blob', $labels, $path.' names more than the blob. '.self::DOOR);
 		}
+
+		$this->assertSame(expected: [], actual: $allowed, message: 'The allowlist emptied when the drain left with the declaration (REQ-RCMN-003).');
 	}//end testTheAllowlistCoversBlobAccessOnly()
 
 	/**
@@ -211,13 +203,19 @@ final class CmmnRetirementTest extends TestCase {
 		$this->assertFileDoesNotExist(self::ROOT.'/lib/Controller/CmmnCaseController.php');
 		$this->assertFileDoesNotExist(self::ROOT.'/lib/Command/RollbackCasePlansCommand.php');
 		$this->assertFileDoesNotExist(self::ROOT.'/lib/Service/CasePlanRollbackService.php');
+		$this->assertDirectoryDoesNotExist(directory: self::ROOT.'/lib/Service/CasePlanDrain');
+		$this->assertFileDoesNotExist(filename: self::ROOT.'/lib/Command/MigrateCasePlansCommand.php');
+		$this->assertFileDoesNotExist(filename: self::ROOT.'/lib/Repair/MigrateCmmnCasePlans.php');
 		$this->assertFileDoesNotExist(self::ROOT.'/src/services/cmmnApi.js');
 		$this->assertFileDoesNotExist(self::ROOT.'/src/views/cases/components/CmmnCasePlanPanel.vue');
 		$this->assertFileDoesNotExist(self::ROOT.'/src/views/cases/components/CmmnPlanItemNode.vue');
 
 		$routes = (string) file_get_contents(self::ROOT.'/appinfo/routes.php');
 		$this->assertStringNotContainsString('cmmn-plan', $routes);
-		$this->assertStringNotContainsString('rollback-case-plans', (string) file_get_contents(self::ROOT.'/appinfo/info.xml'));
+		$info = (string) file_get_contents(filename: self::ROOT.'/appinfo/info.xml');
+		$this->assertStringNotContainsString(needle: 'rollback-case-plans', haystack: $info);
+		$this->assertStringNotContainsString(needle: 'MigrateCmmnCasePlans', haystack: $info);
+		$this->assertStringNotContainsString(needle: 'MigrateCasePlansCommand', haystack: $info);
 	}//end testTheRetiredCodeIsGone()
 
 	/**
@@ -276,7 +274,7 @@ final class CmmnRetirementTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheStatusTransitionPathNeverReachesTheCaseLayer(): void {
-		$paths = array_merge(['lib/Service/StatusTransitionService.php'], $this->filesUnder(directory: 'lib/Service/Transitions'));
+		$paths = $this->filesUnder(directory: 'lib/Service/Transitions');
 		foreach ($paths as $path) {
 			$source = (string) file_get_contents(self::ROOT.'/'.$path);
 			$this->assertDoesNotMatchRegularExpression('/CasePlan|caseModel|handlingModel/', $source, $path);

@@ -270,8 +270,54 @@ class DocumentRelevance implements DocumentRelevanceInterface {
 			$review['overturnedRule'] = (string)$review['rule'];
 		}
 
-		return $this->save(review: $this->stamped(review: $review, mark: ['relevance' => $relevance, 'userId' => $userId]));
+		$fields = $this->stamped(review: [], mark: ['relevance' => $relevance, 'userId' => $userId]);
+		if (isset($review['overturnedRule']) === true) {
+			$fields['overturnedRule'] = $review['overturnedRule'];
+		}
+
+		return $this->saveFields(review: $review, fields: $fields);
 	}//end mark()
+
+	/**
+	 * Write these fields of a review: patched onto a stored review, or a new review created with them.
+	 *
+	 * A marking and a pages-seen report each change their own fields. Saving
+	 * the whole row would put back the other fields as this caller read them,
+	 * so a write that landed between the read and this save would be lost.
+	 *
+	 * @param array<string, mixed> $review The review as read, or a fresh one without an id.
+	 * @param array<string, mixed> $fields The fields this write changes.
+	 *
+	 * @return array<string, mixed> The saved review.
+	 *
+	 * @throws RefusedException When the review cannot be written.
+	 *
+	 * @spec openspec/specs/document-review/spec.md#requirement-relevance-is-marked-apart-from-the-verdict-and-reported-req-wrt-001
+	 */
+	public function saveFields(array $review, array $fields): array {
+		$uuid = $this->reviewUuid(review: $review);
+		if ($uuid === null) {
+			return $this->save(review: array_merge($review, $fields));
+		}
+
+		if ($this->isAvailable() === false) {
+			throw $this->unstored(previous: null);
+		}
+
+		try {
+			$saved = $this->patchObjectAsArray(
+				objectService: $this->settingsService->getObjectService(),
+				register: $this->settingsService->getConfigValue('register'),
+				schema: $this->settingsService->getConfigValue(self::SCHEMA_KEY),
+				id: $uuid,
+				changes: $fields,
+			);
+		} catch (Throwable $e) {
+			throw $this->failedWrite(review: $review, error: $e);
+		}
+
+		return ($saved ?? array_merge($review, $fields));
+	}//end saveFields()
 
 	/**
 	 * The review carrying a reviewer's mark: the relevance, who marked it and when.
@@ -304,7 +350,7 @@ class DocumentRelevance implements DocumentRelevanceInterface {
 	 *
 	 * @throws RefusedException When a review cannot be written.
 	 *
-	 * @spec openspec/changes/a-verdict-marks-its-document-in-scope/specs/document-review/spec.md#requirement-a-verdict-on-an-unmarked-document-marks-it-in-scope-req-wrt-006
+	 * @spec openspec/specs/document-review/spec.md#requirement-a-verdict-on-an-unmarked-document-marks-it-in-scope-req-wrt-006
 	 */
 	#[Override]
 	public function markInScopeWhereUnmarked(string $caseId, array $documentRefs, string $userId): int {
@@ -321,7 +367,7 @@ class DocumentRelevance implements DocumentRelevanceInterface {
 			}
 
 			$review = ($reviews[$documentRef] ?? ['case' => $caseId, 'documentRef' => $documentRef]);
-			$this->save(review: $this->stamped(review: $review, mark: ['relevance' => self::IN_SCOPE, 'userId' => $userId]));
+			$this->saveFields(review: $review, fields: $this->stamped(review: [], mark: ['relevance' => self::IN_SCOPE, 'userId' => $userId]));
 			$marked++;
 		}
 

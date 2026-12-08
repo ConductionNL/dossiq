@@ -17,7 +17,7 @@
  * is a case with no file on it yet. One sentence over both sent the second
  * handler to the first handler's meeting, which is what this change fixes.
  *
- * @spec openspec/changes/split-picker-asks-the-policy/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import fs from 'fs'

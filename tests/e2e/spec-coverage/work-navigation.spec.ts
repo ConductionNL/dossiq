@@ -79,7 +79,7 @@ test.describe('Work navigation', () => {
 		)
 		const canonical: Array<[RegExp, string]> = [
 			[/^(Your queue|Uw wachtrij)$/i, 'Your queue'],
-			[/^(Queue|Werkvoorraad)$/i, 'Queue'],
+			[/^(Queue|Wachtrij)$/i, 'Queue'],
 			[/^(Assigned to me|Aan mij toegewezen)$/i, 'Assigned to me'],
 			[/^(All cases|Alle zaken)$/i, 'All cases'],
 			[/^(Objects|Objecten)$/i, 'Objects'],

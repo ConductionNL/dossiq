@@ -35,6 +35,7 @@ use RuntimeException;
  * @covers \OCA\Dossiq\Service\Objection\ObjectionAuditTrail
  * @uses \OCA\Dossiq\Service\Objection\ObjectionEntryCommand
  * @uses \OCA\Dossiq\Service\Support\ObjectAuditEvents
+ * @uses \OCA\Dossiq\Service\Objection\ObjectionEntryNotWrittenException
  */
 class BezwaarRecordThenApplyGoldenTest extends TestCase {
 	use MakesBezwaarAuditTrail;

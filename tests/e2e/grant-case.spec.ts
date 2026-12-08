@@ -34,6 +34,7 @@ import type { APIRequestContext } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 import { IS_SHARED_INSTANCE } from './base-url.ts'
+import { openCaseTab } from './helpers/case-panels.ts'
 import {
 	cleanupRunObjects,
 	createObject,
@@ -274,18 +275,22 @@ test.describe('A handler runs a grant from its case page', () => {
 		// the report back with its assessment. The case page mounts a card when its
 		// slot scrolls into view, so scroll to it first.
 		await page.reload(PAGE_LOAD)
-		// DqGrant: the reports stand on their own tab, "Rapportages 1".
-		await page.getByRole('tab', { name: /^Reports/ }).first().click()
+		// DqGrant: the reports stand on their own tab, "Rapportages 1". The board
+		// strip folds tabs that do not fit under More (CnTabs fitWidth), so the
+		// shared helper opens it wherever it sits.
+		await openCaseTab(page, /^Reports\b/)
 		const cardTitle = page.getByText('Interim reports', { exact: true }).filter({ visible: true }).first()
 		await cardTitle.scrollIntoViewIfNeeded()
 		const row = page.getByRole('row').filter({ hasText: number })
 		await expect(row).toBeVisible({ timeout: 20_000 })
 		await expect(row).toContainText(/voldoende/i)
-		await expect(row).toContainText('Approved')
+		// The card's pill reads the board's word for an approved report (DqGrant
+		// 'Akkoord', manifest case-grant-interim-reports pill labels).
+		await expect(row).toContainText(/Agreed|Akkoord/)
 		await page.screenshot({ path: test.info().outputPath('interim-card.png') })
 
 		// The history shows both steps, as Documenten entries naming the report.
-		await page.getByRole('tab', { name: /History/ }).first().click()
+		await openCaseTab(page, /^History\b/)
 		await expect(page.getByText('Interim report received', { exact: false }).first()).toBeVisible({ timeout: 20_000 })
 		await expect(page.getByText(/Interim report assessed as voldoende/).first()).toBeVisible()
 		await expect(page.getByText(number).filter({ visible: true }).first()).toBeVisible()
@@ -364,7 +369,7 @@ test.describe('A handler runs a grant from its case page', () => {
 		// The Settlement and Recovery cards (DqGrant, Verantwoording en
 		// vaststelling) read the settled amount and the proposed recovery back.
 		await page.reload(PAGE_LOAD)
-		await page.getByRole('tab', { name: /^Reports/ }).first().click()
+		await openCaseTab(page, /^Reports\b/)
 		await page.getByText('Settlement', { exact: true }).filter({ visible: true }).first().scrollIntoViewIfNeeded()
 		const settled = page.getByRole('row').filter({ hasText: '€35,000.00' }).filter({ hasText: 'Settled' })
 		await expect(settled, 'the settlement reads settled at 35.000').toBeVisible({ timeout: 20_000 })
@@ -383,7 +388,7 @@ test.describe('A handler runs a grant from its case page', () => {
 		await recover.getByTestId('grant-recover-submit').click()
 		await expect(recover).toBeHidden({ timeout: 20_000 })
 		await page.reload(PAGE_LOAD)
-		await page.getByRole('tab', { name: /^Reports/ }).first().click()
+		await openCaseTab(page, /^Reports\b/)
 		await page.getByText('Recovery', { exact: true }).filter({ visible: true }).first().scrollIntoViewIfNeeded()
 		const imposed = page.getByRole('row').filter({ hasText: '€5,000.00' })
 		await expect(imposed).toBeVisible({ timeout: 20_000 })

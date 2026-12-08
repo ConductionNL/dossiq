@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/enforcement-intervention-from-the-case/specs/enforcement-lhs/spec.md
+ * @spec openspec/specs/enforcement-lhs/spec.md
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
@@ -34,7 +34,7 @@ use OCP\AppFramework\Http;
 /**
  * Reads one stored decision table: its inputs, its outcomes and its answer.
  *
- * @spec openspec/changes/enforcement-intervention-from-the-case/specs/enforcement-lhs/spec.md
+ * @spec openspec/specs/enforcement-lhs/spec.md
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class AdviceTable {
@@ -60,7 +60,7 @@ final class AdviceTable {
 	 *
 	 * @return list<array{name: string, type: string, options: list<string>}>
 	 *
-	 * @spec openspec/changes/enforcement-intervention-from-the-case/specs/enforcement-lhs/spec.md
+	 * @spec openspec/specs/enforcement-lhs/spec.md
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function offeredInputs(): array {
@@ -92,7 +92,7 @@ final class AdviceTable {
 	 *
 	 * @return list<string>
 	 *
-	 * @spec openspec/changes/enforcement-intervention-from-the-case/specs/enforcement-lhs/spec.md
+	 * @spec openspec/specs/enforcement-lhs/spec.md
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function outcomes(): array {
@@ -148,7 +148,7 @@ final class AdviceTable {
 	 *
 	 * @throws DecisionAdviceRefusal When the table declares no input, or an input has no value.
 	 *
-	 * @spec openspec/changes/enforcement-intervention-from-the-case/specs/enforcement-lhs/spec.md
+	 * @spec openspec/specs/enforcement-lhs/spec.md
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function declaredValues(array $inputs): array {
@@ -212,7 +212,7 @@ final class AdviceTable {
 	 *
 	 * @throws DecisionAdviceRefusal When that output has no value.
 	 *
-	 * @spec openspec/changes/enforcement-intervention-from-the-case/specs/enforcement-lhs/spec.md
+	 * @spec openspec/specs/enforcement-lhs/spec.md
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function recommendation(array $outputs): string {

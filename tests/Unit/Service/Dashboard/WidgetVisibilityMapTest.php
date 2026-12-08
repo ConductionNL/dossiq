@@ -20,7 +20,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/widget-roles-declared/specs/dashboard/spec.md
+ * @spec openspec/specs/dashboard/spec.md
  */
 
 declare(strict_types=1);
@@ -96,7 +96,7 @@ class WidgetVisibilityMapTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/widget-roles-declared/specs/dashboard/spec.md#requirement-a-widget-answers-nothing-to-a-reader-who-may-not-see-it-req-wrd-02
+	 * @spec openspec/specs/dashboard/spec.md#requirement-a-widget-answers-nothing-to-a-reader-who-may-not-see-it-req-wrd-02
 	 */
 	public function testAMemberIsShownTheDeclaredTiles(): void {
 		$map = $this->scope(exists: ['controllers', 'beheerders', 'admin'], held: ['controllers'])
@@ -115,7 +115,7 @@ class WidgetVisibilityMapTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/widget-roles-declared/specs/dashboard/spec.md#requirement-a-widget-answers-nothing-to-a-reader-who-may-not-see-it-req-wrd-02
+	 * @spec openspec/specs/dashboard/spec.md#requirement-a-widget-answers-nothing-to-a-reader-who-may-not-see-it-req-wrd-02
 	 */
 	public function testACaseHandlerIsNotShownThem(): void {
 		$map = $this->scope(exists: ['controllers', 'beheerders', 'admin', 'behandelaars'], held: ['behandelaars'])
@@ -139,7 +139,7 @@ class WidgetVisibilityMapTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/widget-roles-declared/specs/dashboard/spec.md#requirement-a-role-that-resolves-to-nothing-hides-the-widget-req-wrd-03
+	 * @spec openspec/specs/dashboard/spec.md#requirement-a-role-that-resolves-to-nothing-hides-the-widget-req-wrd-03
 	 */
 	public function testARenamedGroupHidesTheTile(): void {
 		$map = $this->scope(exists: ['behandelaars'], held: ['controllers'])
@@ -156,7 +156,7 @@ class WidgetVisibilityMapTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/widget-roles-declared/specs/dashboard/spec.md#requirement-a-widget-answers-nothing-to-a-reader-who-may-not-see-it-req-wrd-02
+	 * @spec openspec/specs/dashboard/spec.md#requirement-a-widget-answers-nothing-to-a-reader-who-may-not-see-it-req-wrd-02
 	 */
 	public function testTheMapCoversExactlyTheDeclaredTiles(): void {
 		$scope = $this->scope(exists: ['controllers'], held: ['controllers']);

@@ -54,7 +54,7 @@ class MailCreateDialogListener implements IEventListener {
 	 * @param IInitialState|null $initialState Carries the case section's title to the page.
 	 * @param IL10N|null         $l10n         dossiq's translations, for that title.
 	 *
-	 * @spec openspec/changes/dashboard-widgets-translations-on-demand/specs/dashboard-widgets-on-demand/spec.md
+	 * @spec openspec/specs/dashboard-widgets-on-demand/spec.md
 	 */
 	public function __construct(
 		private readonly ?IInitialState $initialState=null,
@@ -73,7 +73,7 @@ class MailCreateDialogListener implements IEventListener {
 	 * @return void
 	 *
 	 * @spec openspec/specs/friendly-case-create-form/spec.md#requirement-req-fcf-011-the-same-new-case-dialog-from-a-mail
-	 * @spec openspec/changes/dashboard-widgets-translations-on-demand/specs/dashboard-widgets-on-demand/spec.md
+	 * @spec openspec/specs/dashboard-widgets-on-demand/spec.md
 	 */
 	#[Override]
 	public function handle(Event $event): void {

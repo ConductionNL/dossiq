@@ -265,8 +265,9 @@ export default {
 		 */
 		async caseToShow(data) {
 			const obj = data.object || {}
-			// The survivor is looked up by case token; an access link names one case.
-			if (!obj.mergedInto || this.source === 'link') {
+			// The survivor is looked up by the token the page holds, a case token
+			// or an access link alike (REQ-CM-38).
+			if (!obj.mergedInto) {
 				return obj
 			}
 			return this.survivorOf(data, obj)

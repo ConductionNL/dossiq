@@ -200,7 +200,10 @@ describe('My team in the simple structure', () => {
 	it('keeps every other team widget as the full structure declares it', () => {
 		expect(team.widgets.map((widget) => widget.id)).toEqual(fullTeam.widgets.map((widget) => widget.id))
 		for (const widget of team.widgets.filter((item) => !['stalled-cases', 'your-teams-queue'].includes(item.id))) {
-			expect(withoutNotes(widget), widget.id).toEqual(withoutNotes(fullTeam.widgets.find((item) => item.id === widget.id)))
+			const full = withoutNotes(fullTeam.widgets.find((item) => item.id === widget.id))
+			// The overdue tile reads DqMyTeam's Te laat (Late) in the simple structure.
+			const expected = widget.id === 'kpi-overdue' ? { ...full, title: 'Late', content: { ...full.content, label: 'Late' } } : full
+			expect(withoutNotes(widget), widget.id).toEqual(expected)
 		}
 		expect(team.layout).toEqual(fullTeam.layout)
 	})

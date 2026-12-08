@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
  * Tests for {@see InspectionTemplateMapper}.
  *
  * @covers \OCA\Dossiq\Service\Inspection\InspectionTemplateMapper
+ * @uses \OCA\Dossiq\Service\Inspection\TemplateIdentity
  */
 final class InspectionTemplateMapperTest extends TestCase {
 
@@ -140,9 +141,73 @@ final class InspectionTemplateMapperTest extends TestCase {
 		$this->assertTrue($flat['active']);
 		$this->assertSame('Afwerking ok?', $flat['items'][0]['question']);
 		$this->assertSame('yes_no_na', $flat['items'][0]['type']);
-		$this->assertTrue($flat['items'][0]['photoRequired']);
+		$this->assertSame(expected: 'if_no', actual: $flat['items'][0]['photoRequired']);
 		$this->assertSame('item-1', $flat['items'][0]['id']);
 	}//end testTheEditorsFlatViewRoundTrips()
+
+	/**
+	 * A seeded item saved through the editor without changes keeps its type,
+	 * choices, help text, photo gate, range and follow-up (dossiq#6024).
+	 *
+	 * @return void
+	 */
+	public function testASeededItemSurvivesTheEditorUnchanged(): void {
+		$items = [
+			[
+				'id' => 'maat',
+				'order' => 1,
+				'label' => 'Maatvoering gecontroleerd',
+				'responseType' => 'getal',
+				'required' => true,
+				'photoRequired' => 'altijd',
+				'helpText' => 'In mm',
+				'numericRange' => ['min' => 0.0, 'max' => 50.0],
+				'failureAction' => ['type' => 'herinspectie'],
+			],
+			['id' => 'soort', 'label' => 'Soort fundering', 'responseType' => 'meerkeuze', 'photoRequired' => 'nooit', 'choices' => ['Staal', 'Beton']],
+			['id' => 'drukte', 'label' => 'Wapening', 'responseType' => 'meting', 'photoRequired' => 'if_no', 'numericRange' => ['max' => 12.5]],
+		];
+		$template = [
+			'name' => 'Fundering',
+			'version' => 1,
+			'status' => 'active',
+			'sections' => [['name' => 'Fundering', 'items' => $items]],
+			'@self' => ['id' => 't-9'],
+		];
+
+		$flat = $this->mapper->toFlat(template: $template);
+		$this->assertSame(expected: 'altijd', actual: $flat['items'][0]['photoRequired']);
+		$this->assertSame(expected: 0.0, actual: $flat['items'][0]['numericMin']);
+		$this->assertSame(expected: 50.0, actual: $flat['items'][0]['numericMax']);
+		$this->assertSame(expected: 'meerkeuze', actual: $flat['items'][1]['type']);
+		$this->assertArrayNotHasKey(key: 'numericMin', array: $flat['items'][2]);
+		$this->assertSame(expected: 12.5, actual: $flat['items'][2]['numericMax']);
+
+		$saved = $this->mapper->fromFlat(flat: $flat)['sections'][0]['items'];
+
+		$this->assertSame(expected: ['getal', 'meerkeuze', 'meting'], actual: array_column(array: $saved, column_key: 'responseType'));
+		$this->assertSame(expected: ['altijd', 'nooit', 'if_no'], actual: array_column(array: $saved, column_key: 'photoRequired'));
+		$this->assertSame(expected: ['maat', 'soort', 'drukte'], actual: array_column(array: $saved, column_key: 'id'));
+		$this->assertSame(expected: 'In mm', actual: $saved[0]['helpText']);
+		$this->assertSame(expected: ['min' => 0.0, 'max' => 50.0], actual: $saved[0]['numericRange']);
+		$this->assertSame(expected: ['type' => 'herinspectie'], actual: $saved[0]['failureAction']);
+		$this->assertSame(expected: ['Staal', 'Beton'], actual: $saved[1]['choices']);
+		$this->assertArrayNotHasKey(key: 'numericRange', array: $saved[1]);
+		$this->assertSame(expected: ['max' => 12.5], actual: $saved[2]['numericRange']);
+	}//end testASeededItemSurvivesTheEditorUnchanged()
+
+	/**
+	 * The editor's range fields become the template's range; a bound that is not a number is left out.
+	 *
+	 * @return void
+	 */
+	public function testTheEditorsRangeFieldsBecomeTheRange(): void {
+		$flat = ['name' => 'Meting', 'items' => [['question' => 'Hoogte', 'type' => 'meting', 'numericMin' => '1.5', 'numericMax' => '']]];
+		$saved = $this->mapper->fromFlat(flat: $flat)['sections'][0]['items'][0];
+
+		$this->assertSame(expected: 'meting', actual: $saved['responseType']);
+		$this->assertSame(expected: ['min' => 1.5], actual: $saved['numericRange']);
+	}//end testTheEditorsRangeFieldsBecomeTheRange()
 
 	/**
 	 * An unknown older type becomes text rather than a value the schema refuses.

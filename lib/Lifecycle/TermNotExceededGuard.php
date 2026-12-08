@@ -27,7 +27,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/one-term-capability/specs/termijn-binding/spec.md#requirement-a-transition-can-refuse-once-a-term-ran-out-req-term-one-03
+ * @spec openspec/changes/archive/2026-12-07-one-term-capability/specs/termijn-binding/spec.md#requirement-a-transition-can-refuse-once-a-term-ran-out-req-term-one-03
  */
 
 declare(strict_types=1);
@@ -45,7 +45,7 @@ use Override;
 /**
  * Allows a transition while the case's term of one kind has not run out.
  *
- * @spec openspec/changes/one-term-capability/specs/termijn-binding/spec.md#requirement-a-transition-can-refuse-once-a-term-ran-out-req-term-one-03
+ * @spec openspec/changes/archive/2026-12-07-one-term-capability/specs/termijn-binding/spec.md#requirement-a-transition-can-refuse-once-a-term-ran-out-req-term-one-03
  */
 class TermNotExceededGuard implements LifecycleGuardInterface {
 	/**
@@ -78,7 +78,7 @@ class TermNotExceededGuard implements LifecycleGuardInterface {
 	 *
 	 * @return GuardResult Deny when a term of this kind ran out and was not extended; allow otherwise.
 	 *
-	 * @spec openspec/changes/one-term-capability/specs/termijn-binding/spec.md#requirement-a-transition-can-refuse-once-a-term-ran-out-req-term-one-03
+	 * @spec openspec/changes/archive/2026-12-07-one-term-capability/specs/termijn-binding/spec.md#requirement-a-transition-can-refuse-once-a-term-ran-out-req-term-one-03
 	 */
 	#[Override]
 	public function check(array $object, string $action, string $userId): GuardResult {

@@ -400,7 +400,7 @@ class RetiredNodeTranslator {
 	 *
 	 * @return array<int, array{type: string, config: array<string, mixed>}> The steps.
 	 *
-	 * @spec openspec/changes/decision-tables-live-in-openregister/specs/decision-tables/spec.md
+	 * @spec openspec/specs/decision-tables/spec.md
 	 */
 	private function decision(array $config): array {
 		$key = trim((string)($config['decisionKey'] ?? ''));
@@ -429,7 +429,7 @@ class RetiredNodeTranslator {
 	 *
 	 * @throws UnmappableStep When the table declares no outputs.
 	 *
-	 * @spec openspec/changes/decision-tables-live-in-openregister/specs/decision-tables/spec.md
+	 * @spec openspec/specs/decision-tables/spec.md
 	 */
 	private function decisionOutputFields(array $table, array $step): array {
 		$outputMapping = (array)($step['config']['outputMapping'] ?? []);
@@ -456,7 +456,7 @@ class RetiredNodeTranslator {
 	 *
 	 * @return array<string, mixed> The step configuration.
 	 *
-	 * @spec openspec/changes/decision-tables-live-in-openregister/specs/decision-tables/spec.md
+	 * @spec openspec/specs/decision-tables/spec.md
 	 */
 	private function decisionStep(string $storedKey, array $config): array {
 		$step = ['tableRef' => $storedKey];
@@ -478,7 +478,7 @@ class RetiredNodeTranslator {
 	 *
 	 * @throws UnmappableStep When the table is not in the register, or the store is absent.
 	 *
-	 * @spec openspec/changes/decision-tables-live-in-openregister/specs/decision-tables/spec.md
+	 * @spec openspec/specs/decision-tables/spec.md
 	 */
 	private function decisionTable(string $key): array {
 		try {

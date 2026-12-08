@@ -116,7 +116,7 @@ function logoField(t) {
  *
  * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
  * @return {Array<object>} The fields.
- * @spec openspec/changes/admin-message-and-portal-texts/specs/admin-settings/spec.md#requirement-an-administrator-shall-set-the-message-and-portal-texts-in-the-admin-settings
+ * @spec openspec/specs/admin-settings/spec.md#requirement-an-administrator-shall-set-the-message-and-portal-texts-in-the-admin-settings
  */
 export function textsAndAccessFields(t) {
 	return [
@@ -135,7 +135,7 @@ export function textsAndAccessFields(t) {
  *
  * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
  * @return {Array<object>} The fields.
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-notification-req-crs-13
+ * @spec openspec/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-notification-req-crs-13
  */
 export function notificationTextFields(t) {
 	const kinds = [
@@ -152,6 +152,7 @@ export function notificationTextFields(t) {
 		['dso_deadline_warning', t('dossiq', 'Permit deadline nearing')],
 		['dso_deadline_critical', t('dossiq', 'Permit deadline critical')],
 		['dso_deadline_overdue', t('dossiq', 'Permit deadline passed')],
+		['dso_triage', t('dossiq', 'A DSO request needs a case type')],
 		['term_nearing', t('dossiq', 'Term nearing')],
 		['term_exceeded', t('dossiq', 'Term exceeded')],
 		['applicant_responded', t('dossiq', 'The applicant responded')],
@@ -186,7 +187,7 @@ export function notificationTextFields(t) {
  *
  * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
  * @return {Array<object>} The fields.
- * @spec openspec/changes/admin-message-and-portal-texts/specs/admin-settings/spec.md#requirement-an-administrator-shall-set-the-message-and-portal-texts-in-the-admin-settings
+ * @spec openspec/specs/admin-settings/spec.md#requirement-an-administrator-shall-set-the-message-and-portal-texts-in-the-admin-settings
  */
 function messageTextFields(t) {
 	return [
@@ -1031,7 +1032,7 @@ function aiConnectionTestFields(t, on) {
 }
 
 /**
- * The daily digest a person gets: on or off, the hour, and who decided it.
+ * The daily digest a person gets: on or off, and the hour (DqPersoonlijkeInstellingen "Dagoverzicht", #5348).
  *
  * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
  * @return {Array<object>} The fields.
@@ -1046,12 +1047,6 @@ export function workDigestFields(t) {
 			default: true,
 		},
 		digestHourField(t),
-		digestSourceField(t),
-		{
-			key: 'nothing-waiting',
-			type: 'status',
-			text: t('dossiq', 'A day with nothing waiting sends nothing.'),
-		},
 	]
 }
 
@@ -1072,25 +1067,6 @@ function digestHourField(t) {
 		})),
 		default: 8,
 		visibleWhen: { key: 'enabled', equals: true },
-	}
-}
-
-/**
- * Who decided the digest setting: the person, their team, or nobody yet.
- *
- * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
- * @return {object} The field.
- */
-function digestSourceField(t) {
-	return {
-		key: 'source',
-		type: 'status',
-		textMap: {
-			'user-override': t('dossiq', 'You set this.'),
-			'group-default': t('dossiq', 'Your team set this. You can decide for yourself.'),
-			'schema-default': t('dossiq', 'Nobody has changed this, so it is on the setting it ships with.'),
-			'*': t('dossiq', 'This instance keeps the setting here rather than with your other notifications.'),
-		},
 	}
 }
 

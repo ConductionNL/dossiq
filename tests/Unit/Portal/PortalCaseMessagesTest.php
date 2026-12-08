@@ -37,6 +37,10 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Portal\DeclaredRows
  * @uses   \OCA\Dossiq\Portal\CitizenManifest
  * @uses   \OCA\Dossiq\Portal\PortalConversation
+ * @uses \OCA\Dossiq\Portal\OverviewWords
+ * @uses \OCA\Dossiq\Portal\PortalCaseReaders
+ * @uses \OCA\Dossiq\Portal\PortalCaseScope
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class PortalCaseMessagesTest extends TestCase {
 	private const CASE_ID = '22222222-2222-4222-8222-222222222222';

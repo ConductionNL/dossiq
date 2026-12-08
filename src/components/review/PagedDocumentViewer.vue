@@ -28,7 +28,7 @@
 				role="status"
 				data-testid="paged-document-progress">
 				{{
-					t('dossiq', 'Seen {seen} of {total} pages', {
+					n('dossiq', 'Seen {seen} of {total} page', 'Seen {seen} of {total} pages', pageCount, {
 						seen: seenCount,
 						total: pageCount,
 					})
@@ -104,7 +104,7 @@
 </template>
 
 <script>
-import { translate as t } from '@nextcloud/l10n'
+import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { markRaw } from 'vue'
 import {
 	documentFileUrl,
@@ -213,6 +213,7 @@ export default {
 	},
 
 	methods: {
+		n,
 		t,
 
 		/**
@@ -362,6 +363,16 @@ export default {
 		 * @return {void}
 		 * @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
 		 */
+		/**
+		 * Wait until the pages seen so far are recorded, before another write about this document.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
+		 */
+		async settle() {
+			await this.reporter?.settle()
+		},
+
 		onSeen(page) {
 			if (!this.seen.includes(page)) {
 				this.seen = [...this.seen, page]

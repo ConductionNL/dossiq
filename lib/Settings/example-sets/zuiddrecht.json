@@ -48,7 +48,8 @@
 			"displayName": "Dossiq gevoelige gegevens",
 			"members": [
 				"thomas",
-				"pieter"
+				"pieter",
+				"fatma"
 			]
 		},
 		{
@@ -190,6 +191,10 @@
 		{
 			"key": "email_transport",
 			"value": "zaken@zuiddrecht.nl"
+		},
+		{
+			"key": "email_intake_role",
+			"value": "dossiq-coordinators"
 		}
 	],
 	"userPreferences": [
@@ -300,6 +305,7 @@
 				"citizenServiceNumber": "{{cast:sanne.bsn}}",
 				"name": {
 					"givenNames": "{{cast:sanne.firstNames}}",
+					"namePrefix": "{{cast:sanne.prefix}}",
 					"surname": "{{cast:sanne.familyName}}"
 				},
 				"birth": {
@@ -479,6 +485,7 @@
 				"citizenServiceNumber": "{{cast:jvanwijk.bsn}}",
 				"name": {
 					"givenNames": "{{cast:jvanwijk.givenName}}",
+					"namePrefix": "{{cast:jvanwijk.prefix}}",
 					"surname": "{{cast:jvanwijk.familyName}}"
 				},
 				"birth": {
@@ -2181,6 +2188,46 @@
 				"identifier": "advies_ontvangen",
 				"label": "Adviezen ontvangen",
 				"order": 4
+			}
+		},
+		{
+			"key": "notitiesjabloon-eerste-contact",
+			"register": "dossiq",
+			"schema": "contentTemplate",
+			"data": {
+				"name": "Eerste contact",
+				"kind": "note",
+				"body": "Eerste contact met deze persoon.\nVraag: \nAfgesproken: "
+			}
+		},
+		{
+			"key": "notitiesjabloon-terugbelgesprek",
+			"register": "dossiq",
+			"schema": "contentTemplate",
+			"data": {
+				"name": "Terugbelgesprek",
+				"kind": "note",
+				"body": "Teruggebeld over: \nUitkomst: \nVervolg: "
+			}
+		},
+		{
+			"key": "notitiesjabloon-klachtafhandeling",
+			"register": "dossiq",
+			"schema": "contentTemplate",
+			"data": {
+				"name": "Klachtafhandeling",
+				"kind": "note",
+				"body": "Klacht: \nBesproken met de klager: \nAfspraak: "
+			}
+		},
+		{
+			"key": "notitiesjabloon-afspraak-gemaakt",
+			"register": "dossiq",
+			"schema": "contentTemplate",
+			"data": {
+				"name": "Afspraak gemaakt",
+				"kind": "note",
+				"body": "Afspraak op: \nWaar: \nWaarover: "
 			}
 		},
 		{

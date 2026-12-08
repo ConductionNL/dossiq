@@ -84,6 +84,7 @@ class ReusableProcessStepService implements ReusableProcessStepServiceInterface 
 	 *
 	 * @spec openspec/changes/starter-content-and-templates/specs/template-library/spec.md
 	 */
+	#[Override]
 	public function stepsOf(string $caseTypeId): ?array {
 		$caseType = $this->store->row(configKey: self::CASE_TYPES, id: $caseTypeId);
 		if ($caseType === null) {
@@ -145,6 +146,48 @@ class ReusableProcessStepService implements ReusableProcessStepServiceInterface 
 
 		return $users;
 	}//end usedBy()
+
+	/**
+	 * The case types using each of several reusable steps, read in one pass.
+	 *
+	 * The case type page lists every step its type uses with who else uses it;
+	 * asking `usedBy()` once per step would read every case type once per step.
+	 *
+	 * @param array<int, string> $stepIds The steps' ids.
+	 *
+	 * @return array<string, array<int, string>>|null The titles of the case
+	 *         types using each step, by step id, or null when unreachable.
+	 *
+	 * @spec openspec/specs/case-types/spec.md
+	 */
+	#[Override]
+	public function usersOfSteps(array $stepIds): ?array {
+		$users = array_fill_keys(array_map('strval', $stepIds), []);
+		if ($users === []) {
+			return [];
+		}
+
+		$caseTypes = $this->store->rows(configKey: self::CASE_TYPES);
+		if ($caseTypes === null) {
+			return null;
+		}
+
+		foreach ($caseTypes as $caseType) {
+			$ids = ($caseType[self::PROPERTY] ?? []);
+			if (is_array($ids) === false) {
+				continue;
+			}
+
+			$title = $this->text->textOf(value: ($caseType['title'] ?? null));
+			foreach (array_unique(array_map('strval', $ids)) as $id) {
+				if (array_key_exists($id, $users) === true) {
+					$users[$id][] = $title;
+				}
+			}
+		}
+
+		return $users;
+	}//end usersOfSteps()
 
 	/**
 	 * Point a case type at a reusable step.

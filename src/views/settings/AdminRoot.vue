@@ -4,7 +4,7 @@
 		appName="Dossiq"
 		look="board"
 		:title="pageTitle"
-		docUrl="https://dossiq.conduction.nl/docs/intro"
+		docUrl="https://dossiq.conduction.nl/docs/category/admin-guide/"
 		:breadcrumbs="breadcrumbs"
 		:breadcrumbNote="breadcrumbNote"
 		:tabs="adminTabs"
@@ -39,14 +39,6 @@
 			:fields="textsAndAccessFields">
 		</CnSettingsFieldsSection>
 
-		<CnSettingsFieldsSection
-			id="section-notification-texts"
-			appId="dossiq"
-			:name="t('dossiq', 'Notification texts')"
-			:columns="1"
-			valuesPath="config"
-			:fields="notificationTextFields" />
-
 		<CnSettingsSection
 			id="section-working-days"
 			:actionsInTitle="true"
@@ -62,6 +54,29 @@
 			<CnWorkingCalendarWidget ref="workingCalendar" :content="workingCalendarContent" />
 		</CnSettingsSection>
 
+		<!-- DqSettingsGeneral: the working calendar sits beside Texts and access; the long list of
+		     notification texts follows across the whole width, two fields a row. -->
+		<CnSettingsFieldsSection
+			id="section-notification-texts"
+			appId="dossiq"
+			:name="t('dossiq', 'Notification texts')"
+			:columns="2"
+			:wide="true"
+			valuesPath="config"
+			:fields="notificationTextFields" />
+
+		<!-- DqSettingsGeneral 'Tekst per melding': the instance-wide text of each resident notice
+		     (instance-notice-texts), full width under the notification texts. -->
+		<CnSettingsSection
+			id="section-resident-notice-texts"
+			:wide="true"
+			:name="t('dossiq', 'Resident notice texts')"
+			:description="t('dossiq', 'The text a resident receives for each notice from the case. Keys in braces are filled in from the case; an unknown key is refused on save, with its name. A case type with its own message template on a moment keeps its template.')">
+			<WhenNearView data-section="section-resident-notice-texts" placeholderHeight="360px">
+				<ResidentNoticeTexts />
+			</WhenNearView>
+		</CnSettingsSection>
+
 		<template #tab-system>
 			<CnRegisterMapping
 				id="section-configuration"
@@ -72,7 +87,7 @@
 						'Which register Dossiq stores cases in, and with which schemas.',
 					)
 				"
-				docUrl="https://dossiq.conduction.nl/docs/intro"
+				docUrl="https://dossiq.conduction.nl/docs/category/admin-guide/"
 				boardLayout="selects"
 				:groups="registerGroups"
 				:configuration="registerConfiguration"
@@ -399,7 +414,7 @@
 				<template v-if="ownerApps.integriq" #actions>
 					<NcButton :href="integriqAdminUrl" variant="secondary">
 						<template #icon>
-							<Plus :size="20" />
+							<OpenInNew :size="20" />
 						</template>
 						{{ t('dossiq', 'Link activity') }}
 					</NcButton>
@@ -434,7 +449,7 @@
 				<template v-if="ownerApps.shillinq" #actions>
 					<NcButton :href="feeSchedulesUrl" variant="secondary">
 						<template #icon>
-							<Plus :size="20" />
+							<OpenInNew :size="20" />
 						</template>
 						{{ t('dossiq', 'Add rule') }}
 					</NcButton>
@@ -502,6 +517,7 @@
 					id="section-enforcement-strategy"
 					:name="t('dossiq', 'Enforcement strategy')">
 					<CnFactsWidget :content="enforcementMatrixFacts" />
+					<CnFactsWidget data-testid="enforcement-decision-table" :content="enforcementDecisionTableFacts" />
 					<p>
 						<a
 							href="#section-enforcement-strategy"
@@ -824,6 +840,23 @@
 				</WhenNearView>
 			</CnSettingsSection>
 
+			<!-- Board DqAdminAdvanced 'Adviesinstanties': the advisory bodies as
+			     OpenRegister objects, searched on name or specialisation, added and
+			     edited here (advisory-bodies-in-the-admin-settings). -->
+			<CnSettingsSection
+				id="section-advisory-bodies"
+				:name="t('dossiq', 'Advisory bodies')"
+				:description="
+					t(
+						'dossiq',
+						'Departments and outside bodies that can receive an advice request. Each body is an object in OpenRegister; when asking for advice, a handler searches here by name or specialisation.',
+					)
+				">
+				<WhenNearView>
+					<AdvisoryBodiesTable />
+				</WhenNearView>
+			</CnSettingsSection>
+
 			<!-- Below the fold: reads its settings when the reader scrolls towards it (2.3). -->
 			<WhenNearView data-section="section-archival" placeholderHeight="200px">
 				<CnSettingsFieldsSection
@@ -858,6 +891,43 @@
 				"
 				valuesPath="config"
 				:fields="reviewReportFields" />
+
+			<!-- DqAdminAdvanced 'Privacy: datalekken' (admin-privacy-breaches, DECISIONS 2026-12-07T05:35:51Z (a)):
+			     the register itself lives on the in-app page the privacy role reads; the admin tab links to it. -->
+			<CnSettingsSection
+				id="section-privacy-breaches"
+				:name="t('dossiq', 'Privacy: data breaches')"
+				:description="t('dossiq', 'The data breach register is kept in Dossiq itself, where people with the privacy permission record, follow and export breaches.')">
+				<NcButton :href="breachRegisterUrl" variant="secondary" data-testid="dossiq-breach-register-link">
+					{{ t('dossiq', 'Open the data breach register') }}
+				</NcButton>
+			</CnSettingsSection>
+
+			<!-- DqAdminAdvanced 'Verwerkingen (FG)' (admin-processing-register, DECISIONS 2026-12-07T05:35:51Z (a)):
+			     the overview lives on the in-app page the DPO reads; the admin tab links to it. -->
+			<CnSettingsSection
+				id="section-processing-register"
+				:name="t('dossiq', 'Processing (DPO)')"
+				:description="t('dossiq', 'The processing overview for the data protection officer is kept in Dossiq itself, where the DPO role reads the catalogue, classifies processing and exports a subject access request.')">
+				<NcButton :href="processingRegisterUrl" variant="secondary" data-testid="dossiq-processing-register-link">
+					{{ t('dossiq', 'Open the processing register') }}
+				</NcButton>
+			</CnSettingsSection>
+
+			<!-- Board DqAdminAdvanced, last card: 'Rolset van de gemeente'. -->
+			<CnSettingsSection
+				id="section-role-set"
+				:name="t('dossiq', 'The municipal role set')"
+				:description="
+					t(
+						'dossiq',
+						'A shipped set of role types: handler, coordinator, team lead, intake, archive and reader. Dormant until an administrator takes it into use; one act, recorded with who and when.',
+					)
+				">
+				<WhenNearView>
+					<MunicipalRoleSetCard />
+				</WhenNearView>
+			</CnSettingsSection>
 		</template>
 	</CnAdminSettingsShell>
 </template>
@@ -880,12 +950,16 @@ import { loadState } from '@nextcloud/initial-state'
 import { getCanonicalLocale } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcNoteCard } from '@nextcloud/vue'
+import OpenInNew from 'vue-material-design-icons/OpenInNew.vue'
 import Plus from 'vue-material-design-icons/Plus.vue'
 import SubstitutionAdmin from '../admin/SubstitutionAdmin.vue'
 import AdviceSettingsFacts from './components/AdviceSettingsFacts.vue'
+import AdvisoryBodiesTable from './components/AdvisoryBodiesTable.vue'
 import DependencyAppsList from './components/DependencyAppsList.vue'
+import MunicipalRoleSetCard from './components/MunicipalRoleSetCard.vue'
 import PackageAdminTab from './components/PackageAdminTab.vue'
 import PackageWorkflowsBand from './components/PackageWorkflowsBand.vue'
+import ResidentNoticeTexts from './components/ResidentNoticeTexts.vue'
 import SearchIndexFacts from './components/SearchIndexFacts.vue'
 import SettingsFactsList from './components/SettingsFactsList.vue'
 import WhenNearView from './components/WhenNearView.vue'
@@ -939,9 +1013,16 @@ import {
 } from './adminSettingsBlocks.js'
 import { roleActRows } from './roleActs.js'
 
+/**
+ * The key of the stored decision table the enforcement recommendation reads
+ * (LhsLookupService::DECISION_TABLE, seeded by the lhs-intervention package).
+ */
+const LHS_DECISION_TABLE = 'dossiq.lhs-intervention'
+
 export default {
 	name: 'AdminRoot',
 	components: {
+		OpenInNew,
 		Plus,
 		FirstRunTab,
 		PrerequisitesTab,
@@ -967,9 +1048,12 @@ export default {
 		NcNoteCard,
 		SubstitutionAdmin,
 		AdviceSettingsFacts,
+		AdvisoryBodiesTable,
 		DependencyAppsList,
+		MunicipalRoleSetCard,
 		PackageAdminTab,
 		PackageWorkflowsBand,
+		ResidentNoticeTexts,
 		SearchIndexFacts,
 		SettingsFactsList,
 		WhenNearView,
@@ -1031,7 +1115,7 @@ export default {
 		 * The roles card's rows: each provisioned group with its acts in words.
 		 *
 		 * @return {Array<{group: string, acts: Array<string>}>} The rows.
-		 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-access-control/spec.md#requirement-each-application-role-states-what-its-members-may-do-req-crs-14
+		 * @spec openspec/specs/case-access-control/spec.md#requirement-each-application-role-states-what-its-members-may-do-req-crs-14
 		 */
 		roleActRows() {
 			return roleActRows(this.t, this.roleActs)
@@ -1361,7 +1445,7 @@ export default {
 		 * The administrator's own text per notification kind (REQ-CRS-13).
 		 *
 		 * @return {Array<object>} The fields.
-		 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-notification-req-crs-13
+		 * @spec openspec/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-notification-req-crs-13
 		 */
 		notificationTextFields() {
 			return notificationTextFields(this.t.bind(this))
@@ -1515,7 +1599,7 @@ export default {
 		 *
 		 * @return {object} The widget content.
 		 * @spec openspec/specs/admin-settings/spec.md
-		 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/termijnbewaking-schemas/spec.md
+		 * @spec openspec/specs/termijnbewaking-schemas/spec.md
 		 */
 		workingCalendarContent() {
 			return {
@@ -1539,7 +1623,8 @@ export default {
 
 		/**
 		 * The active enforcement matrix as facts (DqVthSettings
-		 * Handhavingsstrategie): its name, version and last change.
+		 * Handhavingsstrategie): its name, version and last change, in the
+		 * reader's language (dossiq#6028).
 		 *
 		 * @return {object} The facts widget content.
 		 * @spec openspec/specs/admin-settings/spec.md
@@ -1548,12 +1633,41 @@ export default {
 			return {
 				source: { register: 'dossiq', schema: 'lhsMatrix', filter: { active: true } },
 				fields: [
-					{ label: 'Matrix', path: 'name' },
-					{ label: 'Version', path: 'version' },
-					{ label: 'Last changed', path: '@self.updated', format: 'date' },
+					{ label: this.t('dossiq', 'Matrix'), path: 'name' },
+					{ label: this.t('dossiq', 'Version'), path: 'version' },
+					{ label: this.t('dossiq', 'Last changed'), path: '@self.updated', format: 'date' },
 				],
 
-				emptyText: 'No active enforcement matrix yet',
+				emptyText: this.t('dossiq', 'No active enforcement matrix yet'),
+			}
+		},
+
+		/**
+		 * The decision table the enforcement recommendation is answered from
+		 * (DqVthSettings Handhavingsstrategie, "Beslistabel"): the stored table
+		 * `dossiq.lhs-intervention` (LhsLookupService::DECISION_TABLE) in
+		 * OpenRegister's decision-tables register, with its version and a link
+		 * that opens it in OpenRegister. Without the table the card says so
+		 * (dossiq#6027).
+		 *
+		 * @return {object} The facts widget content.
+		 * @spec openspec/specs/admin-settings/spec.md
+		 */
+		enforcementDecisionTableFacts() {
+			return {
+				source: { register: 'decision-tables', schema: 'decision-table', filter: { key: LHS_DECISION_TABLE } },
+				fields: [
+					{ label: this.t('dossiq', 'Decision table'), path: 'name' },
+					{ label: this.t('dossiq', 'Table version'), path: '@self.version' },
+				],
+
+				link: {
+					label: this.t('dossiq', 'Open the decision table in OpenRegister'),
+					href: 'objects/decision-tables/decision-table/{@self.id}',
+					hrefBase: '/apps/openregister',
+				},
+
+				emptyText: this.t('dossiq', 'No decision table yet. The recommendation reads the matrix.'),
 			}
 		},
 
@@ -1598,6 +1712,26 @@ export default {
 		 */
 		mailIntakeLogUrl() {
 			return generateUrl('/apps/dossiq/mail-intake-log')
+		},
+
+		/**
+		 * The in-app data breach register (board DqAdminAdvanced 'Privacy: datalekken').
+		 *
+		 * @return {string} The address.
+		 * @spec openspec/specs/admin-data-access/spec.md#requirement-the-data-breach-register-shows-the-boards-columns-req-dlk-001
+		 */
+		breachRegisterUrl() {
+			return generateUrl('/apps/dossiq/settings/avg-incidents')
+		},
+
+		/**
+		 * The in-app processing register for the DPO (board DqAdminAdvanced 'Verwerkingen (FG)').
+		 *
+		 * @return {string} The address.
+		 * @spec openspec/specs/admin-data-access/spec.md#requirement-the-processing-register-shows-the-dpos-three-rows-req-fg-001
+		 */
+		processingRegisterUrl() {
+			return generateUrl('/apps/dossiq/settings/processing-register')
 		},
 
 		/**
@@ -1803,13 +1937,27 @@ export default {
 		},
 
 		/**
-		 * Remember which tab is open, for the title and the path.
+		 * Remember which tab is open, for the title and the path, and show the
+		 * new tab from its top. A link inside the page (the First run card's
+		 * items, Back) switches the tab while the reader is scrolled far down
+		 * the previous one; the new tab would open at that offset, mid-page,
+		 * with neither its tab strip nor its first card in view.
 		 *
 		 * @param {string} id The open tab's id.
 		 * @spec openspec/specs/admin-settings/spec.md
+		 * @spec openspec/specs/first-time-setup/spec.md
 		 */
 		onTabChange(id) {
 			this.activeTab = id
+			this.$nextTick(() => {
+				const shell = this.$el
+				if (typeof shell?.getBoundingClientRect !== 'function') {
+					return
+				}
+				if (shell.getBoundingClientRect().top < 0) {
+					shell.scrollIntoView({ block: 'start' })
+				}
+			})
 		},
 
 		/**

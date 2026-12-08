@@ -7,7 +7,7 @@
  * schemas and mirrors lifecycle-relevant signals onto the linked dossiq case
  * via the status-transition-engine. Pure observer — does NOT bypass the engine
  * with bespoke case-mutation logic. All side effects route through:
- *   - OCA\Dossiq\Service\StatusTransitionService (transitions)
+ *   - OCA\Dossiq\Service\Transitions\GuardedMove (transitions)
  *   - OpenRegister object events (sister-capability hooks per REQ-BL-8)
  *
  * Guards on legal-posture transitions are declared on the seeded
@@ -109,7 +109,7 @@ class ObjectionLifecycleListener implements IEventListener {
 		}
 
 		// Log only — actual state machine work happens inside
-		// StatusTransitionService.execute(), driven by user-initiated
+		// GuardedMove::execute(), driven by user-initiated
 		// transitions via the controller layer. This listener exists
 		// so the wiring is observable; sister capabilities trigger
 		// their own engine calls via their own listeners. Per ADR

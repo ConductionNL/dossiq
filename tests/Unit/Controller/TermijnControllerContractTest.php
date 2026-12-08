@@ -78,6 +78,10 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Term\ThresholdShares
  * @uses \OCA\Dossiq\Service\Term\TermEndAsk
  * @uses \OCA\Dossiq\Service\ExtensionRun
+ * @uses \OCA\Dossiq\Service\ExtensionLimits
+ * @uses \OCA\Dossiq\Service\Term\DayCount
+ * @uses \OCA\Dossiq\Service\Term\EngineTimerCalls
+ * @uses \OCA\Dossiq\Service\Term\TermTimerConfigs
  */
 class TermijnControllerContractTest extends TestCase {
 	use MakesCaseDateNormaliser;

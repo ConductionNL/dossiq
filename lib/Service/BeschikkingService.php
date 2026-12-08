@@ -12,9 +12,9 @@
  * All state changes go through DecisionMoves, which enforces the formal
  * transition rules and writes an immutable stateMachineLog record. This class
  * owns the transitions themselves and nothing else: persistence lives in
- * {@see DecisionDocumentRepository}, the authority rules in {@see MandaatVerifier},
+ * {@see DecisionDocumentRepository}, approval in {@see DecisionDocumentSteps},
  * the export in {@see \OCA\Dossiq\Service\DecisionDocument\AuditPacketBuilder}, and the Awb 6:7 objection period in
- * {@see ObjectionTermScheduler}.
+ * {@see ObjectionTermDates}.
  *
  * Special-category identifiers (BSN) are never logged raw; only masked.
  *
@@ -42,12 +42,12 @@ namespace OCA\Dossiq\Service;
 use DateTimeImmutable;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\BeschikkingServiceInterface;
+use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSteps;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentArchive;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSending;
 use OCA\Dossiq\Service\DecisionDocument\DecisionSignatureRequest;
 use OCA\Dossiq\Service\DecisionDocument\CaseRemedy;
-use OCA\Dossiq\Service\DecisionDocument\MandaatVerifier;
 use OCA\Dossiq\Service\DecisionDocument\SuccessorRequest;
 use OCA\Dossiq\Service\DecisionDocument\TemplateEngineAdapterInterface;
 use OCA\Dossiq\Service\DocumentSeries\DocumentSeriesNumberer;
@@ -110,7 +110,7 @@ class BeschikkingService implements BeschikkingServiceInterface {
 	 * @param DecisionDocumentArchive $archive Archives the beschikking and assembles its audit packet.
 	 * @param TemplateEngineAdapterInterface $templateAdapter The Docudesk template adapter.
 	 * @param DecisionDocumentRepository $repository Beschikking persistence.
-	 * @param MandaatVerifier $mandateVerifier Mandaat resolution + verification.
+	 * @param DecisionDocumentSteps $approval Approves through the decision-document lifecycle (T08).
 	 * @param CaseRemedy $remedy The remedy clause this case's decisions carry.
 	 * @param DocumentSeriesNumberer $numberer Issues the beschikking's number from its document series (decision 167).
 	 *
@@ -125,7 +125,7 @@ class BeschikkingService implements BeschikkingServiceInterface {
 		private readonly DecisionDocumentArchive $archive,
 		private readonly TemplateEngineAdapterInterface $templateAdapter,
 		private readonly DecisionDocumentRepository $repository,
-		private readonly MandaatVerifier $mandateVerifier,
+		private readonly DecisionDocumentSteps $approval,
 		private readonly CaseRemedy $remedy,
 		private readonly DocumentSeriesNumberer $numberer,
 	) {
@@ -152,7 +152,7 @@ class BeschikkingService implements BeschikkingServiceInterface {
 
 		$effectiveDate = (new DateTimeImmutable())->format('Y-m-d');
 		$resolvedTemplate = ($templateId ?? 'tpl-default');
-		$version = $this->templateAdapter->resolveVersion($resolvedTemplate, $effectiveDate);
+		$version = $this->versionOf(templateId: $resolvedTemplate, effectiveDate: $effectiveDate);
 
 		$decision = $this->newDecision(caseId: $caseId, version: $version, overrides: $overrides);
 		$decision = $this->withOverrideFields(decision: $decision, overrides: $overrides);
@@ -160,6 +160,44 @@ class BeschikkingService implements BeschikkingServiceInterface {
 		$saved = $this->repository->save(decision: $decision);
 		return $this->markRequiredFields(decision: $saved);
 	}//end compose()
+
+	/**
+	 * The template version in force, or a refusal naming a template the renderer does not hold.
+	 *
+	 * Filinq renders when it is installed, and a fresh filinq holds no
+	 * `tpl-default`: every beschikking that names no template asked for it and
+	 * came back as a bare 500. A template the renderer does not know is the
+	 * caller's choice to correct, so it is refused with a sentence instead;
+	 * every other renderer failure stays what it was.
+	 *
+	 * @param string $templateId    The template asked for.
+	 * @param string $effectiveDate The ISO date the beschikking is effective.
+	 *
+	 * @return array<string, mixed> The resolved version.
+	 *
+	 * @throws RefusedException 422 when the renderer does not know the template.
+	 *
+	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 */
+	private function versionOf(string $templateId, string $effectiveDate): array {
+		try {
+			return $this->templateAdapter->resolveVersion($templateId, $effectiveDate);
+		} catch (RuntimeException $e) {
+			if (str_starts_with($e->getMessage(), 'filinq_template_unknown') === false) {
+				throw $e;
+			}
+
+			throw new RefusedException(
+				rule: 'decision-template-unknown',
+				sentence: sprintf(
+					'Filinq has no decision template "%s". Choose a decision template that exists in Filinq, or add one there.',
+					$templateId
+				),
+				status: RefusedException::STATUS_UNPROCESSABLE,
+				previous: $e
+			);
+		}//end try
+	}//end versionOf()
 
 	/**
 	 * Render the chosen template version and build the beschikking draft around it.
@@ -265,17 +303,24 @@ class BeschikkingService implements BeschikkingServiceInterface {
 	}//end find()
 
 	/**
-	 * Grant mandaat-approval and transition to akkoord-mandaat. [T07]
+	 * Approve the beschikking under mandate, through the decision-document lifecycle. [T07]
+	 *
+	 * The declared lifecycle still guards the move (and writes the state-machine
+	 * log); the approval itself is the core's ({@see DecisionDocumentSteps}): the act for
+	 * the beschikking's kind of decision, decidiq's check, and the status the
+	 * beschikking kind stores it under, `approved-mandate`.
 	 *
 	 * @param string $decisionId The beschikking UUID.
 	 * @param string $approvedBy The approver's Nextcloud UID.
 	 *
 	 * @return array<string, mixed> The updated beschikking.
 	 *
-	 * @throws RuntimeException On a missing beschikking, invalid transition, or insufficient mandaat.
-	 * @throws RefusedException When the mandate scheme could not be read, so the mandate cannot be checked.
+	 * @throws RuntimeException On a missing beschikking or an invalid transition.
+	 * @throws RefusedException 409 when the case type names no mandate act for the decision; 403 when the
+	 *                          approver does not hold it; 503 when decidiq or the case type could not be asked.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T07
+	 * @spec openspec/changes/procedures-are-configuration-dossiq/tasks.md#T08
 	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function akkoord(string $decisionId, string $approvedBy): array {
@@ -284,14 +329,13 @@ class BeschikkingService implements BeschikkingServiceInterface {
 
 		$this->requireTransition(decisionId: $decisionId, target: 'approved-mandate');
 
-		$decision['mandateGranted'] = $this->grantedMandate(decision: $decision, approvedBy: $approvedBy);
-		$decision['currentStatus'] = 'approved-mandate';
+		$decision = $this->approval->approve(decision: $decision, approvedBy: $approvedBy);
 
 		$saved = $this->repository->save(decision: $decision);
 		$this->stateMachine->logTransition(
 			$decisionId,
 			$current,
-			'approved-mandate',
+			$decision['currentStatus'],
 			['actor' => $approvedBy, 'actorType' => 'employee', 'trigger' => 'manual'],
 		);
 
@@ -317,35 +361,6 @@ class BeschikkingService implements BeschikkingServiceInterface {
 	}//end requireTransition()
 
 	/**
-	 * The mandate the approver holds for this beschikking.
-	 *
-	 * @param array<string, mixed> $decision   The beschikking.
-	 * @param string               $approvedBy The approver's Nextcloud UID.
-	 *
-	 * @return array<string, mixed> The `mandateGranted` record.
-	 *
-	 * @throws RuntimeException When the approver's mandaat is insufficient.
-	 * @throws RefusedException When the mandate scheme could not be read, so the mandate cannot be checked.
-	 *
-	 * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T07
-	 */
-	private function grantedMandate(array $decision, string $approvedBy): array {
-		$regeling = $this->mandateVerifier->resolveMandaatRegeling(caseType: (string)($decision['caseType'] ?? ''));
-		$level = $this->mandateVerifier->resolveNiveauForUser(regeling: $regeling, decision: $decision, approvedBy: $approvedBy);
-
-		if ($level === null) {
-			throw new RuntimeException('mandaat_insufficient');
-		}
-
-		return [
-			'mandateSchemeId' => (string)($regeling['id'] ?? ($regeling['@self']['slug'] ?? '')),
-			'mandateLevel' => $level,
-			'approvedBy' => $approvedBy,
-			'approvedDate' => (new DateTimeImmutable())->format('c'),
-		];
-	}//end grantedMandate()
-
-	/**
 	 * Ask filinq to have the beschikking signed. [T08]
 	 *
 	 * Nothing is signed here. Filinq takes the request, the signer signs in
@@ -365,7 +380,7 @@ class BeschikkingService implements BeschikkingServiceInterface {
 	 * @throws RuntimeException invalid_transition; signing_in_progress while a request is open;
 	 *                          signing_unavailable when filinq is absent or did not take the request.
 	 *
-	 * @spec openspec/changes/signing-through-filinq/specs/libresign-besluit-signing/spec.md#requirement-a-document-is-signed-through-filinq
+	 * @spec openspec/specs/libresign-besluit-signing/spec.md#requirement-a-document-is-signed-through-filinq
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function onderteken(string $decisionId, string $tspProvider, string $signatory): array {
@@ -422,37 +437,6 @@ class BeschikkingService implements BeschikkingServiceInterface {
 
 		return $this->repository->save(decision: $decision);
 	}//end updateFields()
-
-	/**
-	 * Verify whether a mandaat covers a decision. [T14 verifyMandaat]
-	 *
-	 * Delegates to {@see MandaatVerifier::verifyMandaat()}.
-	 *
-	 * @param array<string, mixed> $regeling The mandaatRegeling object.
-	 * @param string $level The proposed approver level.
-	 * @param float $amount The decision bedrag.
-	 * @param string $decisionType The decision type.
-	 * @param string $caseType The case type.
-	 *
-	 * @return bool True when the level may sign this decision within its limit.
-	 *
-	 * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T14
-	 */
-	public function verifyMandaat(
-		array $regeling,
-		string $level,
-		float $amount,
-		string $decisionType,
-		string $caseType,
-	): bool {
-		return $this->mandateVerifier->verifyMandaat(
-			regeling: $regeling,
-			level: $level,
-			amount: $amount,
-			decisionType: $decisionType,
-			caseType: $caseType,
-		);
-	}//end verifyMandaat()
 
 	/**
 	 * Assemble and PKCS#7-sign the verifiable audit-pakket ZIP. [T10]

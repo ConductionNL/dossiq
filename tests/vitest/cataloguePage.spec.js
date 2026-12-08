@@ -5,7 +5,7 @@
  * The Object types page (DqCatalogue without its folder level): what only the
  * catalogue page offered, the object types table and its actions, admin-only.
  *
- * @spec openspec/changes/advanced-holds-the-catalogue-folders/specs/settings-navigation/spec.md
+ * @spec openspec/specs/settings-navigation/spec.md
  */
 
 import fs from 'fs'
@@ -63,7 +63,7 @@ describe('the Object types page', () => {
 
 	it('offers Add object type in the object types card, opening OpenRegister\'s schemas', () => {
 		expect(widget('catalogue-object-types').headerActions).toEqual([
-			{ label: 'Add object type', icon: 'Plus', action: { type: 'navigate', target: '/index.php/apps/openregister/schemas' } },
+			{ label: 'Add object type', icon: 'OpenInNew', action: { type: 'navigate', target: '/index.php/apps/openregister/schemas' } },
 		])
 	})
 })

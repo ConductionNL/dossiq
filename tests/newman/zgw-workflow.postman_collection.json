@@ -2,7 +2,7 @@
 	"info": {
 		"_postman_id": "c7a4d2e1-1f3d-4c4a-9c0e-procestzgw0001",
 		"name": "Dossiq ZGW Workflow",
-		"description": "End-to-end CRUD workflow over dossiq's ZGW REST API. Drives the catalogi (ZTC), zaken (ZRC), and besluiten (BRC) registers through a single happy-path scenario:\n\n1. Create a `zaaktype` in /catalogi/v1/zaaktypen.\n2. Create a `zaak` (referencing that zaaktype) in /zaken/v1/zaken.\n3. List + show the zaak — verify it round-trips.\n4. Create a `besluit` linked to the zaak in /besluiten/v1/besluiten.\n5. List besluiten — verify the new one appears.\n6. Cleanup: DELETE besluit, zaak, zaaktype.\n\nThe controller stack (ZtcController, ZrcController, BrcController → ZgwService) is exercised end-to-end; this collection is the runtime companion to the missing ZtcControllerTest / ZrcControllerTest / BrcControllerTest unit tests called out by openspec/changes/unit-test-coverage-75/tasks.md (task 7.1).\n\nAuth is HTTP Basic + OCS-APIRequest. Defaults to admin:admin against http://localhost:8080.\n\n@newman exclude Not dead: the /api/zgw catalogi, zaken and besluiten routes are live in appinfo/routes.php, and the collection runs locally through tests/newman/run-all.sh. It has never run in CI because it sits outside newman-collection-path 'data' and the caller sets enable-newman false. See the comment on enable-newman in .github/workflows/code-quality.yml.",
+		"description": "End-to-end CRUD workflow over dossiq's ZGW REST API. Drives the catalogi (ZTC), zaken (ZRC), and besluiten (BRC) registers through a single happy-path scenario:\n\n1. Create a `zaaktype` in /catalogi/v1/zaaktypen.\n2. Create a `zaak` (referencing that zaaktype) in /zaken/v1/zaken.\n3. List + show the zaak — verify it round-trips.\n4. Create a `besluit` linked to the zaak in /besluiten/v1/besluiten.\n5. List besluiten — verify the new one appears.\n6. Cleanup: DELETE besluit, zaak, zaaktype.\n\nThe controller stack (ZtcController, ZrcController, BrcController → ZgwService) is exercised end-to-end; this collection is the runtime companion to the missing ZtcControllerTest / ZrcControllerTest / BrcControllerTest unit tests called out by openspec/changes/archive/2026-06-13-unit-test-coverage-75/tasks.md (task 7.1).\n\nAuth is HTTP Basic + OCS-APIRequest. Defaults to admin:admin against http://localhost:8080.\n\n@newman exclude Not dead: the /api/zgw catalogi, zaken and besluiten routes are live in appinfo/routes.php, and the collection runs locally through tests/newman/run-all.sh. It has never run in CI because it sits outside newman-collection-path 'data' and the caller sets enable-newman false. See the comment on enable-newman in .github/workflows/code-quality.yml.",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
 	},
 	"auth": {
@@ -69,6 +69,53 @@
 					"pm.collectionVariables.set('zaaktype_uuid', b.uuid || (b.url || '').split('/').pop())"
 				]}}
 			]
+		},
+		{
+			"name": "Catalogi — Publish zaaktype",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"// A zaak may only be created on a published zaaktype (ZGW refuses a concept one: code not-published).",
+							"pm.test('zaaktype published', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]) })"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{}"
+				},
+				"url": {
+					"raw": "{{base_url}}/api/zgw/catalogi/v1/zaaktypen/{{zaaktype_uuid}}/publish",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"zgw",
+						"catalogi",
+						"v1",
+						"zaaktypen",
+						"{{zaaktype_uuid}}",
+						"publish"
+					]
+				}
+			}
 		},
 		{
 			"name": "Zaken — Create zaak (references zaaktype)",
@@ -263,7 +310,7 @@
 			},
 			"event": [
 				{"listen": "test", "script": {"type": "text/javascript", "exec": [
-					"pm.test('the zaaktype stays while its case does (destroy_blocked_active_cases), or is deleted', function () { pm.expect(pm.response.code).to.be.oneOf([200, 204, 409]) })"
+					"pm.test('the zaaktype stays while its case does (destroy_blocked_active_cases), stays because it is published (ZGW non-concept-object, 400), or is deleted', function () { pm.expect(pm.response.code).to.be.oneOf([200, 204, 400, 409]) })"
 				]}}
 			]
 		}

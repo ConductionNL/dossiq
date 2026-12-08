@@ -254,7 +254,7 @@ class DemoDataServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/first-time-setup/specs/first-time-setup/spec.md
+	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	public function testAnImportThatOnlyFoundExistingObjectsIsStillASuccess(): void {
 		$this->shipDescriptor(objects: 4);

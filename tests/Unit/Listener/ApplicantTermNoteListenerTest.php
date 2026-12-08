@@ -55,6 +55,10 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Dossiq\Service\Support\LanguageMapText
  * @uses \OCA\Dossiq\Listener\Support\SchemaMembership
  * @uses \OCA\Dossiq\Service\Support\SerialisedResult
+ * @uses \OCA\Dossiq\Listener\Registrar\CaseFactsListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\CaseTermListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\CaseTypePortalGuardRegistrar
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class ApplicantTermNoteListenerTest extends TestCase {
 
@@ -255,7 +259,7 @@ class ApplicantTermNoteListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-case-page-next-step/tasks.md#t02
+	 * @spec openspec/changes/archive/2026-11-30-portal-case-page-next-step/tasks.md#t02
 	 */
 	public function testThePlannedEndDateBecomesThePlannedDecisionDate(): void {
 		$modified = $this->update(payload: [
@@ -274,7 +278,7 @@ class ApplicantTermNoteListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-case-page-next-step/tasks.md#t02
+	 * @spec openspec/changes/archive/2026-11-30-portal-case-page-next-step/tasks.md#t02
 	 */
 	public function testNoPlannedEndDateClearsThePlannedDecisionDate(): void {
 		$cleared = $this->update(payload: [

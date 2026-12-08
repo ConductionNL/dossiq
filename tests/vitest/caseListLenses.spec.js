@@ -24,11 +24,11 @@
  * receives the literal string `{"lt":"@today"}` and matches nothing, with no
  * error anywhere. The shape assertion is the only place that shows.
  *
- * @spec openspec/changes/one-case-list/specs/my-work/spec.md
- * @spec openspec/changes/one-case-list/specs/task-management/spec.md
- * @spec openspec/changes/one-case-list/specs/case-management/spec.md
- * @spec openspec/changes/one-case-list/specs/signalering-widgets/spec.md
- * @spec openspec/changes/one-case-list/specs/case-bulk-status-transition/spec.md
+ * @spec openspec/specs/my-work/spec.md
+ * @spec openspec/specs/task-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
+ * @spec openspec/specs/signalering-widgets/spec.md
+ * @spec openspec/specs/case-bulk-status-transition/spec.md
  */
 
 import { TODAY_DELTA_RE } from '@conduction/nextcloud-vue/src/utils/sentinelTokens.js'

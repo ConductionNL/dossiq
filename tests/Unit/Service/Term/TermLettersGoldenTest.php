@@ -35,7 +35,9 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Dossiq\Service\Term\TermLetter
  * @uses   \OCA\Dossiq\Service\Support\LetterDays
  *
- * @spec openspec/changes/one-term-capability/tasks.md
+ * @spec openspec/changes/archive/2026-12-07-one-term-capability/tasks.md
+ * @uses \OCA\Dossiq\Service\Support\ReadableDay
+ * @uses \OCA\Dossiq\Service\Term\NoticeTemplates
  */
 final class TermLettersGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__ . '/../../../fixtures/golden/term-letters.json';
@@ -78,8 +80,8 @@ final class TermLettersGoldenTest extends TestCase {
 
 		$json = json_encode(value: $rendered, flags: (JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) . "\n";
 		if (getenv('GOLDEN_RECORD') === '1') {
+			// A recording run writes the file, then compares against what it wrote.
 			file_put_contents(self::GOLDEN, $json);
-			$this->markTestSkipped('Recorded the golden file; run again without GOLDEN_RECORD to compare.');
 		}
 
 		self::assertFileExists(self::GOLDEN);

@@ -30,12 +30,15 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Listener\Registrar;
 
+use OCA\Dossiq\Listener\CaseFlowPinListener;
 use OCA\Dossiq\Listener\CaseOpeningDefaultsListener;
 use OCA\Dossiq\Listener\CaseTeamAccessListener;
+use OCA\Dossiq\Listener\HandlerPublicNameListener;
 use OCA\Dossiq\Listener\RequestCaseFactsListener;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
+use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 
 /**
@@ -44,6 +47,11 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
  * @spec openspec/specs/case-types/spec.md
  */
 class CaseFactsListenerRegistrar {
+	/**
+	 * After OpenRegister's calculations (priority 0), so the team's opt-in is read as stored.
+	 */
+	public const HANDLER_NAME_PRIORITY = -130;
+
 
 	/**
 	 * Register the case facts listeners, in the order they run at the same priority.
@@ -53,6 +61,7 @@ class CaseFactsListenerRegistrar {
 	 * @return void
 	 *
 	 * @spec openspec/specs/case-types/spec.md
+	 * @spec openspec/specs/workflow-variants/spec.md
 	 * @spec openspec/specs/case-access-control/spec.md
 	 */
 	public function register(IRegistrationContext $context): void {
@@ -61,10 +70,26 @@ class CaseFactsListenerRegistrar {
 		// where the writer gave none (CaseOpeningDefaults).
 		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: CaseOpeningDefaultsListener::class);
 
+		// A new case is pinned to the workflow definition dossiq resolves for
+		// it, so OpenRegister moves it on the same edges dossiq offers, also
+		// where its case type carries two active definitions on one route.
+		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: CaseFlowPinListener::class);
+
 		// A request written without the send (an example set, an import)
 		// carries its case's portal account, title and theme as a sent one
 		// does, the fields the portal reads it by.
 		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: RequestCaseFactsListener::class);
+
+		// The handler's name for the resident, only where the handling team
+		// opts in (handler-public-name). Below OpenRegister's calculation
+		// listener, so it reads the team's opt-in as the save stores it.
+		foreach ([ObjectCreatingEvent::class, ObjectUpdatingEvent::class] as $event) {
+			$context->registerEventListener(
+				event: $event,
+				listener: HandlerPublicNameListener::class,
+				priority: self::HANDLER_NAME_PRIORITY
+			);
+		}
 
 		// A saved case type writes its handling teams onto the case schema's
 		// access rules (case-access-by-handling-team). After the save, so the

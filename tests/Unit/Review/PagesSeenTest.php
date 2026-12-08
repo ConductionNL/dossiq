@@ -40,6 +40,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Listener\Support\ReadsEventObjects
  * @uses \OCA\Dossiq\Review\DocumentRelevance
  * @uses \OCA\Dossiq\Review\ReviewDepth
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class PagesSeenTest extends TestCase {
 
@@ -56,11 +57,22 @@ class PagesSeenTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->store = new InMemoryRegister();
+		$this->seeded(store: new InMemoryRegister());
+	}//end setUp()
+
+	/**
+	 * Seed the three reviews into this store and use it.
+	 *
+	 * @param InMemoryRegister $store The store.
+	 *
+	 * @return void
+	 */
+	private function seeded(InMemoryRegister $store): void {
+		$this->store = $store;
 		$this->store->seed(schema: 'documentReview', uuid: 'r-1', row: ['case' => 'case-x', 'documentRef' => 'doc-1', 'relevance' => 'in-scope', 'pagesRequired' => [6, 7], 'pagesSeen' => [['page' => 6, 'by' => 'a']]]);
 		$this->store->seed(schema: 'documentReview', uuid: 'r-2', row: ['case' => 'case-x', 'documentRef' => 'doc-2', 'relevance' => 'in-scope', 'pagesRequired' => [1], 'pagesSeen' => [['page' => 1, 'by' => 'b']]]);
 		$this->store->seed(schema: 'documentReview', uuid: 'r-3', row: ['case' => 'case-x', 'documentRef' => 'doc-3', 'relevance' => 'out-of-scope', 'pagesRequired' => [1, 2]]);
-	}//end setUp()
+	}//end seeded()
 
 	/**
 	 * The service on the store, or without a review schema.
@@ -75,12 +87,23 @@ class PagesSeenTest extends TestCase {
 			$config['document_review_schema'] = 'documentReview';
 		}
 
+		return new PagesSeen(reviews: new DocumentRelevance(settingsService: $this->settingsFor(config: $config), logger: $this->createMock(LoggerInterface::class)), depth: new ReviewDepth());
+	}//end pagesSeen()
+
+	/**
+	 * Settings on the store.
+	 *
+	 * @param array<string, string> $config The config values.
+	 *
+	 * @return SettingsService The settings.
+	 */
+	private function settingsFor(array $config = ['register' => 'dossiq', 'document_review_schema' => 'documentReview']): SettingsService {
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->store);
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key, string $default = ''): string => ($config[$key] ?? $default));
 
-		return new PagesSeen(reviews: new DocumentRelevance(settingsService: $settings, logger: $this->createMock(LoggerInterface::class)), depth: new ReviewDepth());
-	}//end pagesSeen()
+		return $settings;
+	}//end settingsFor()
 
 	/**
 	 * Only in-scope documents with unseen required pages are named, with those pages.
@@ -132,6 +155,49 @@ class PagesSeenTest extends TestCase {
 		$this->expectException(RefusedException::class);
 		$pagesSeen->record(caseId: 'case-x', documentRef: 'doc-1', pages: [0], pageCount: null, userId: 'a');
 	}//end testRecordingAppendsOncePerReviewerAndPage()
+
+	/**
+	 * A pages-seen report read before a marking does not put the old relevance back (dossiq#8642's race, two writers).
+	 *
+	 * @return void
+	 */
+	public function testAReportReadBeforeAMarkingKeepsTheMarking(): void {
+		$this->seeded(store: new class extends InMemoryRegister {
+			/**
+			 * The rows every search answers while set: a read taken before the other write.
+			 *
+			 * @var array<int, array<string, mixed>>|null
+			 */
+			public ?array $stale = null;
+
+			/**
+			 * The stale rows while set, else the store's own search.
+			 *
+			 * @param string               $register      Ignored.
+			 * @param string               $schema        The schema slug.
+			 * @param array<string, mixed> $filters       Equality filters.
+			 * @param bool                 $_rbac         Ignored.
+			 * @param bool                 $_multitenancy Ignored.
+			 *
+			 * @return array<int, array<string, mixed>> The rows.
+			 */
+			public function searchObjectsBySlug(string $register, string $schema, array $filters = [], bool $_rbac = true, bool $_multitenancy = true): array {
+				return ($this->stale ?? parent::searchObjectsBySlug($register, $schema, $filters, $_rbac, $_multitenancy));
+			}//end searchObjectsBySlug()
+		});
+		$pagesSeen = $this->pagesSeen();
+		$reviews   = new DocumentRelevance(settingsService: $this->settingsFor(), logger: $this->createMock(LoggerInterface::class));
+
+		$this->store->stale = $this->store->searchObjectsBySlug('dossiq', 'documentReview', ['case' => 'case-x']);
+		$reviews->mark(caseId: 'case-x', documentRef: 'doc-1', relevance: 'out-of-scope', userId: 'a');
+		$pagesSeen->record(caseId: 'case-x', documentRef: 'doc-1', pages: [7], pageCount: null, userId: 'a');
+		$this->store->stale = null;
+
+		$row = $this->store->row(schema: 'documentReview', uuid: 'r-1');
+		$this->assertSame('out-of-scope', $row['relevance']);
+		$this->assertSame('a', $row['markedBy']);
+		$this->assertSame([6, 7], array_column($row['pagesSeen'], 'page'));
+	}//end testAReportReadBeforeAMarkingKeepsTheMarking()
 
 	/**
 	 * The decision guard refuses with 409 while page 7 is unseen, and passes once it is seen.

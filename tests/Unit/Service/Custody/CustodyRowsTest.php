@@ -27,6 +27,7 @@ use RuntimeException;
  * @covers \OCA\Dossiq\Service\Custody\CustodyRows
  * @covers \OCA\Dossiq\Service\Custody\DossierRegister
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class CustodyRowsTest extends TestCase {
 

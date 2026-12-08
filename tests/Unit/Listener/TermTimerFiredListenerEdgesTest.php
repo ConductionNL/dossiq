@@ -45,6 +45,7 @@ use RuntimeException;
  * @uses   \OCA\Dossiq\Listener\Support\TimerFire
  * @uses   \OCA\Dossiq\Listener\Support\TermRungActions
  * @uses   \OCA\Dossiq\Listener\Support\TermPauseFollowUp
+ * @uses \OCA\Dossiq\Listener\TermRungFire
  */
 class TermTimerFiredListenerEdgesTest extends TestCase {
 

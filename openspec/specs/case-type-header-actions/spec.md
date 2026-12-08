@@ -63,3 +63,31 @@ The complaint case type and the grant case type in the shipped register SHALL de
 - **AND** the Verdict card SHALL show the newest finding
 - **AND** the case SHALL stay open, its result picked when it is closed
 - **AND** a verdict the case type does not declare, or an empty motivation, SHALL be refused
+
+#### Scenario: The complaint's Verdict card names the reply letter that waits on the verdict
+
+- **GIVEN** a complaint without a finding (board DqComplaints, Oordeel)
+- **WHEN** a handler opens it
+- **THEN** the card SHALL offer the verdicts inline and SHALL NOT show the finding's empty facts
+- **AND** it SHALL show the muted Antwoordbrief line (made from the template Antwoord op klacht once the verdict is approved) and a disabled Antwoordbrief maken button
+
+### Requirement: A case type's transition actions are edges of its active flow
+
+Every `transitionActions` entry a shipped case type declares with a `to` SHALL be the target of
+an edge in the one active workflow definition the case schema's `edges` block selects for that
+case type on its default route. A shipped case type whose actions no edge reaches SHALL fail
+the unit suite, because OpenRegister never offers such a move and the button never appears.
+
+#### Scenario: A registration case in Beoordeling shows its three actions
+
+- **GIVEN** the registration case type of a sole proprietorship with its shipped flow
+- **AND** a case in the status Beoordeling, read by its handler
+- **WHEN** the edges block selects the case type's flow
+- **THEN** the status SHALL have exactly three outgoing edges
+- **AND** their targets SHALL be those of Aanvulling vragen, Weigeren and Inschrijving bevestigen
+
+#### Scenario: An action no edge reaches fails the suite
+
+- **GIVEN** a shipped case type whose transition action moves to a status no edge of its flow reaches
+- **WHEN** the unit suite runs
+- **THEN** it SHALL fail and name the case type and the action

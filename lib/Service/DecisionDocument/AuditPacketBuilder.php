@@ -112,7 +112,7 @@ class AuditPacketBuilder {
 	 *
 	 * @return array<string, mixed> Empty when the decision carries no signature.
 	 *
-	 * @spec openspec/changes/signing-through-filinq/specs/libresign-besluit-signing/spec.md#requirement-the-audit-packet-says-when-no-validation-report-is-available
+	 * @spec openspec/specs/libresign-besluit-signing/spec.md#requirement-the-audit-packet-says-when-no-validation-report-is-available
 	 */
 	private static function validationReport(array $decision): array {
 		$signature = (array)($decision['signature'] ?? []);

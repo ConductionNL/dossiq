@@ -98,6 +98,10 @@ test.afterAll(async () => {
 test.describe('An always-available act that names a declared action', () => {
 	test.setTimeout(120_000)
 
+	// Anchorless on purpose: REQ-TASK-041's scenarios cover the two halves of the
+	// menu, not an act that runs a declared action. That behaviour is OpenRegister's
+	// object-actions-declared-and-run, so no dossiq scenario describes it.
+	//
 	// @e2e openspec/specs/process-step-configuration/spec.md
 	test('runs through OpenRegister with the inputs its schema names', async ({ page }) => {
 		const errors = trackDossiqErrors(page)

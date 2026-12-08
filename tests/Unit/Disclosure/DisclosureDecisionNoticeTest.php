@@ -19,7 +19,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/portal-pages-in-resident-groups/specs/portal-contribution/spec.md#requirement-the-decision-notice-says-what-happened
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-the-decision-notice-says-what-happened
  */
 
 declare(strict_types=1);
@@ -40,6 +40,7 @@ use RuntimeException;
 /**
  * @covers \OCA\Dossiq\Disclosure\DisclosureDecisionNotice
  * @uses   \OCA\Dossiq\Portal\PortalContributionProvider
+ * @uses \OCA\Dossiq\Disclosure\PublishedDecision
  */
 class DisclosureDecisionNoticeTest extends TestCase {
 

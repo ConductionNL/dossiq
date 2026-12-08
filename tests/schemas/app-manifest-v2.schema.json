@@ -3,7 +3,7 @@
 	"$id": "https://raw.githubusercontent.com/ConductionNL/nextcloud-vue/main/src/schemas/app-manifest-v2.schema.json",
 	"title": "Conduction App Manifest v2",
 	"description": "v2 schema for the JSON-driven page and navigation manifest consumed by @conduction/nextcloud-vue. Introduces a uniform widgets[] array on every page type with a per-slot grid coordinate system, a typed actions[] discriminator, and the required $schema field for version detection. v1 manifests continue to validate against app-manifest.schema.json (unchanged).",
-	"version": "2.238.0",
+	"version": "2.243.0",
 	"type": "object",
 	"required": ["$schema", "version"],
 	"allOf": [
@@ -375,6 +375,11 @@
 					"type": "string",
 					"minLength": 1,
 					"description": "i18n key / text for the line on the search field in Nextcloud's header (screens-board-top-bar-search, 2.118.0), naming what the app's search finds, for example \"Search cases, documents or contacts\". Applied by CnAppRoot under `look: \"board\"` on a page with `#header`; it replaces only the text of the resting field. Omitted, the field keeps Nextcloud's own line."
+				},
+				"pageSearch": {
+					"type": "boolean",
+					"default": false,
+					"description": "Show a 'Find a page' search at the top of the navigation that finds every menu entry by its name, entries inside groups included: a second way to each page beside the menu (WCAG 2.1 SC 2.4.5). CnAppNav's pageSearch prop overrides it."
 				},
 				"featureRequestRepo": {
 					"type": "string",
@@ -1679,6 +1684,11 @@
 					"type": "string",
 					"minLength": 1,
 					"description": "Dot-path to the value on the record."
+				},
+				"fallbackField": {
+					"type": "string",
+					"minLength": 1,
+					"description": "With `field`: the dot-path read while `field` is empty, through the same `labels`, `colorMap` and `values` (an organisation shows its legal form, a resident its type)."
 				},
 				"values": {
 					"type": "array",
@@ -3611,6 +3621,26 @@
 					"type": "string",
 					"description": "confirm: true: a CnIcon name drawn on the confirm button, e.g. 'Check'. Absent: no icon."
 				},
+				"confirmCounts": {
+					"type": "object",
+					"additionalProperties": {
+						"type": "object",
+						"properties": {
+							"register": { "type": "string" },
+							"schema": { "type": "string" },
+							"filter": { "type": "object", "additionalProperties": true },
+							"url": { "type": "string" },
+							"params": { "type": "object", "additionalProperties": true },
+							"zeroWhenMissing": { "type": "boolean", "default": false, "description": "Count an unresolved filter token or a 404 answer as 0: nothing can point to a record that has no such key." }
+						},
+						"additionalProperties": false
+					},
+					"description": "confirm: true: what the act touches, counted when the confirmation opens. Key to an OpenRegister list ({ register, schema, filter }) or an endpoint ({ url, params }); filter and params run the action token grammar. Each count fills {count.<key>} in confirmMessage; {object.<path>} fills from the page's record."
+				},
+				"confirmMessageWithoutCounts": {
+					"type": "string",
+					"description": "confirm: true with confirmCounts: the message shown when a count cannot be known, so the reader never sees a raw token or a guessed number. Through the host translate."
+				},
 				"target": {
 					"type": "string",
 					"description": "Destination for open-modal (modal id), open-page (route name), or navigate (URL). Ignored for handler type."
@@ -3872,7 +3902,7 @@
 					"description": "open-form / agent / run-node: OpenRegister schema slug. open-form: the create dialog fetches this schema and saves the new object against it. agent / run-node: the schema the subject object belongs to — falls back to the page object context's @schema."
 				},
 				"onSuccessRoute": {
-					"description": "open-form only: optional post-save navigation target (#91). A bare route NAME (string) navigates with the saved object's id merged into the route params under `id` (harmless when the route has no `:id` segment — backward compatible). The object form { name, paramField?, objectParam? } names the id param (`paramField`, default `id`) and, when `objectParam` is set, also passes the whole saved object under that param key (for a props:true detail route to render without a refetch). The id is read from saved.id, then saved.uuid, then saved['@self'].id.",
+					"description": "open-form, and api-call: optional post-save navigation target (#91). An api-call (for example a DELETE that ends the page's record) navigates there instead of refreshing the page. A bare route NAME (string) navigates with the saved object's id merged into the route params under `id` (harmless when the route has no `:id` segment — backward compatible). The object form { name, paramField?, objectParam? } names the id param (`paramField`, default `id`) and, when `objectParam` is set, also passes the whole saved object under that param key (for a props:true detail route to render without a refetch). The id is read from saved.id, then saved.uuid, then saved['@self'].id.",
 					"oneOf": [
 						{ "type": "string" },
 						{
@@ -4014,6 +4044,7 @@
 				"$ref": "#/$defs/actionFields",
 				"properties": {
 					"children": { "items": { "$ref": "#/$defs/headerAction" } },
+					"placement": { "type": "string", "enum": ["menu"], "description": "Dashboard pages: `menu` makes this action an item of the page's Actions menu at every width instead of a header button (board PqMyWork: New ticket and New contact under Acties). A link (`href`) takes `placement` too." },
 					"tabs": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "As a `primaryActionByStage` entry: the body tabs beside which its header button shows (2.155.0)." },
 					"notTabs": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "As a `primaryActionByStage` entry: the body tabs beside which its header button stands aside; it stays in the Actions menu (2.155.0)." },
 					"labelFrom": { "type": "string", "minLength": 1, "description": "On a detail page: a path in the record's context (`@context.caseType.sessions.0.actionLabel`, `@object.kind`) whose value, a string or a language map read in the user's language, the action shows as its label; `label` stays the fallback when the path answers nothing (header-action-label-from)." }
@@ -4043,7 +4074,7 @@
 				"visibleWhen": { "$ref": "#/$defs/visibleWhen", "description": "An optional predicate gating whether the link renders, as on any action." },
 				"children": { "type": "array", "description": "Sub-actions in the link's own chevron dropdown, as on any action.", "items": { "$ref": "#/$defs/headerAction" } },
 				"childrenLabel": { "type": "string", "description": "Name of the sub-action chevron, as on any action." },
-				"placement": { "type": "string", "enum": ["description"], "description": "Dashboard pages: `description` ends the page's description line with this link instead of putting it among the header actions (supervision-plan-board-gaps, board DqSupervisionPlan \"Categorieën en capaciteit instellen\")." }
+				"placement": { "type": "string", "enum": ["description", "menu"], "description": "Dashboard pages: `description` ends the page's description line with this link instead of putting it among the header actions (supervision-plan-board-gaps, board DqSupervisionPlan \"Categorieën en capaciteit instellen\"). `menu` makes it an item of the page's Actions menu at every width instead of a header button (board PqMyWork: New ticket and New contact under Acties)." }
 			}
 		},
 		"fieldValidation": {
@@ -5238,7 +5269,13 @@
 													"widget": { "type": "string", "minLength": 1 },
 													"register": { "type": "string" },
 													"schema": { "type": "string" },
-													"when": { "type": "object", "additionalProperties": true }
+													"when": {
+														"oneOf": [
+															{ "type": "object", "additionalProperties": true },
+															{ "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": true } }
+														],
+														"description": "The condition a row must meet, read like `visibleWhen`. A list holds when any of its conditions holds (nextcloud-vue#3180)."
+													}
 												}
 											}
 										}
@@ -6193,6 +6230,12 @@
 							"default": false,
 							"description": "type='dashboard': an \"Arrange page\" header button that opens a side panel where the user shows, hides and reorders the page's sections, with \"Back to default\" and \"Save layout\" (dashboard-layout-panel, 2.189.0). Stored per user in the app's preferences, as `userLayout`, which this turns on. Maps to CnDashboardPage `layoutPanel`."
 						},
+						"layoutPanelPlacement": {
+							"type": "string",
+							"enum": ["header", "menu"],
+							"default": "header",
+							"description": "type='dashboard': where Arrange page sits, a header button (`header`) or an item of the page's Actions menu at every width (`menu`, board PqMyWork). Maps to CnDashboardPage `layoutPanelPlacement`."
+						},
 						"notificationsBadge": {
 							"oneOf": [
 								{ "type": "boolean" },
@@ -6475,6 +6518,8 @@
 									"variant": { "type": "string", "enum": ["primary", "secondary"], "default": "secondary" },
 									"icon": { "type": "string", "minLength": 1, "description": "MDI icon name." },
 									"format": { "type": "string", "enum": ["csv", "excel"], "default": "csv", "description": "For `export`." },
+									"menu": { "type": "array", "minItems": 1, "description": "For `export`: the button opens a menu with one entry per format instead of exporting in `format` at once (index-export-menu). Each entry's label is bold, its description muted; both are i18n keys.", "items": { "type": "object", "additionalProperties": false, "required": ["format", "label"], "properties": { "format": { "type": "string", "enum": ["csv", "excel"] }, "label": { "type": "string", "minLength": 1 }, "description": { "type": "string" } } } },
+									"note": { "type": "string", "minLength": 1, "description": "For an `export` with `menu`: a muted line after the formats (i18n key)." },
 									"run": { "type": "string", "minLength": 1, "description": "For `export`: the id of a `headerActions` entry the button runs instead of the export dialog. On a named or endpoint source an Export without `run` (and without a mass-export listener) is not drawn (2.127.0)." },
 									"placement": { "type": "string", "enum": ["header", "tabs"], "default": "header", "description": "For `actions-menu`: `tabs` draws the menu at the end of the page tabs' row instead of in the header, as PqBiExport and PqFlows draw \"Acties\" beside their tabs; a page without page tabs keeps it in the header (index-actions-menu-beside-tabs)." },
 									"items": { "type": "array", "minItems": 1, "items": { "anyOf": [ { "type": "string", "minLength": 1 }, { "type": "object", "additionalProperties": false, "required": ["heading"], "properties": { "heading": { "type": "string", "minLength": 1, "description": "i18n key of a group heading." } } } ] }, "description": "For `actions-menu`: the menu's entries, in order. Each is `header-actions` (every header action), the id of one `headerActions` entry, or a built-in of the actions bar's own menu, which the bar drops while header buttons show: `import`, `export`, `refresh`, `copy-selected`, `delete-selected` (disabled until a row is selected) or `documentation` (a link to the page's documentationUrl, left out without one). An unknown name is left out. Absent: the header actions only (screens-index-header-actions-menu, 2.90.0). Entries can be grouped: `{ \"heading\": \"<i18n key>\" }` draws a group heading and `\"separator\"` a rule, each only when an entry follows it, so a group whose entries are all left out leaves no empty heading (screens-index-header-menu-headings, 2.93.0)." }

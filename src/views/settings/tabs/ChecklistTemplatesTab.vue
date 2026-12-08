@@ -111,6 +111,91 @@ import {
 const COLLECTION_URL = '/apps/dossiq/api/checklists'
 
 /**
+ * The answer types a checklist item can have: the template's `responseType`
+ * vocabulary (inspectionChecklistTemplate), in the order the editor offers them.
+ *
+ * @type {Array<string>}
+ */
+const ANSWER_TYPES = ['yes_no_na', 'text', 'getal', 'meerkeuze', 'photo', 'meting']
+
+/**
+ * One checklist item in the editor: its question, the template's answer type
+ * with a label for each, the choices of a multiple-choice item, the range of
+ * a number or measurement item, help text, the photo requirement, whether it
+ * must be answered and its weight (dossiq#6024). `InspectionTemplateMapper`
+ * reads these back onto the template's items.
+ *
+ * @return {object} The JSON schema of one item.
+ * @spec openspec/specs/inspection-checklists/spec.md#inspection-checklist-admin-ui
+ */
+function checklistItemSchema() {
+	return {
+		type: 'object',
+		title: t('dossiq', 'Item'),
+		required: ['question'],
+		properties: {
+			question: { type: 'string', title: t('dossiq', 'Question or instruction'), order: 1 },
+			type: {
+				type: 'string',
+				title: t('dossiq', 'Answer type'),
+				enum: ANSWER_TYPES,
+				'x-enum-labels': {
+					yes_no_na: t('dossiq', 'Yes/No/N.a.'),
+					text: t('dossiq', 'Text'),
+					getal: t('dossiq', 'Number'),
+					meerkeuze: t('dossiq', 'Multiple choice'),
+					photo: t('dossiq', 'Photo'),
+					meting: t('dossiq', 'Measurement'),
+				},
+
+				default: 'yes_no_na',
+				order: 2,
+			},
+
+			choices: {
+				type: 'array',
+				items: { type: 'string' },
+				title: t('dossiq', 'Choices'),
+				'x-openregister-visible-when': { field: 'type', equals: 'meerkeuze' },
+				order: 3,
+			},
+
+			numericMin: {
+				type: 'number',
+				title: t('dossiq', 'Lowest value'),
+				'x-openregister-visible-when': { field: 'type', in: ['getal', 'meting'] },
+				order: 4,
+			},
+
+			numericMax: {
+				type: 'number',
+				title: t('dossiq', 'Highest value'),
+				'x-openregister-visible-when': { field: 'type', in: ['getal', 'meting'] },
+				order: 5,
+			},
+
+			helpText: { type: 'string', title: t('dossiq', 'Help text'), order: 6 },
+			photoRequired: {
+				type: 'string',
+				title: t('dossiq', 'Photo required'),
+				enum: ['nooit', 'if_no', 'altijd'],
+				'x-enum-labels': {
+					nooit: t('dossiq', 'Never'),
+					if_no: t('dossiq', 'If the answer is no'),
+					altijd: t('dossiq', 'Always'),
+				},
+
+				default: 'nooit',
+				order: 7,
+			},
+
+			required: { type: 'boolean', title: t('dossiq', 'Required'), default: false, order: 8 },
+			weight: { type: 'integer', title: t('dossiq', 'Weight'), minimum: 0, maximum: 100, default: 1, order: 9 },
+		},
+	}
+}
+
+/**
  * Coerce an API response into the checklist array the template iterates.
  *
  * This guard is load-bearing, not defensive padding. `v-for` over a STRING
@@ -176,13 +261,17 @@ export default {
 	computed: {
 		/**
 		 * The checklists as list rows: the name, its version and size, and its
-		 * state as a status pill (success when active, neutral when not).
+		 * state as a status pill (success when active, neutral when not). The
+		 * active ones come first, then the inactive ones, each by name, as
+		 * DqVthSettings lists them (Asbest, inactive, last).
 		 *
 		 * @return {Array<object>} One row per checklist.
 		 * @spec openspec/specs/vth-checklists-as-rows/spec.md#requirement-the-vth-checklists-are-library-rows-with-a-status-pill
 		 */
 		rows() {
-			return this.checklists.map((checklist) => {
+			const ordered = [...this.checklists].sort((a, b) => (Boolean(b.active) - Boolean(a.active))
+				|| String(a.name || '').localeCompare(String(b.name || ''), undefined, { numeric: true, sensitivity: 'base' }))
+			return ordered.map((checklist) => {
 				const items = Array.isArray(checklist.items) ? checklist.items.length : 0
 				return {
 					id: checklist.id,
@@ -198,7 +287,12 @@ export default {
 
 		/**
 		 * The template as a form: its own fields, and `items` as an editable
-		 * table of sub-objects (question, answer type, required, weight).
+		 * table of sub-objects (question, answer type, required, weight). The
+		 * answer types are the template's own (`responseType`), each with its
+		 * label; a multiple-choice item gets its choices, a number or
+		 * measurement item its range, and every item its help text and photo
+		 * requirement (dossiq#6024). `InspectionTemplateMapper` reads these
+		 * back onto the template.
 		 *
 		 * @return {object} A JSON schema for CnFormDialog.
 		 * @spec openspec/specs/inspection-checklists/spec.md#inspection-checklist-admin-ui
@@ -218,31 +312,7 @@ export default {
 						title: t('dossiq', 'Checklist items'),
 						'x-widget': 'sub-objects',
 						order: 5,
-						items: {
-							type: 'object',
-							title: t('dossiq', 'Item'),
-							required: ['question'],
-							properties: {
-								question: { type: 'string', title: t('dossiq', 'Question or instruction'), order: 1 },
-								type: {
-									type: 'string',
-									title: t('dossiq', 'Answer type'),
-									enum: ['boolean', 'text', 'enum', 'photo'],
-									'x-enum-labels': {
-										boolean: t('dossiq', 'Yes/No'),
-										text: t('dossiq', 'Text'),
-										enum: t('dossiq', 'Multiple choice'),
-										photo: t('dossiq', 'Photo'),
-									},
-
-									default: 'boolean',
-									order: 2,
-								},
-
-								required: { type: 'boolean', title: t('dossiq', 'Required'), default: false, order: 3 },
-								weight: { type: 'integer', title: t('dossiq', 'Weight'), minimum: 0, maximum: 100, default: 1, order: 4 },
-							},
-						},
+						items: checklistItemSchema(),
 					},
 				},
 			}
@@ -253,11 +323,17 @@ export default {
 			return { titleField: 'name', subtitleField: 'subtitle', badgeField: 'state', badgeVariantField: 'tone' }
 		},
 
-		/** @return {Array<object>} The row menu: Edit, then Delete. */
+		/**
+		 * The row menu: Edit, then Delete, each with its icon as the other row
+		 * menus in the app (dossiq#6032).
+		 *
+		 * @return {Array<object>} The row actions.
+		 * @spec openspec/changes/archive/2026-06-13-vth-module/tasks.md#task-5
+		 */
 		rowActions() {
 			return [
-				{ id: 'edit', label: t('dossiq', 'Edit'), handler: (checklist) => this.openEditor(checklist) },
-				{ id: 'delete', label: t('dossiq', 'Delete'), destructive: true, handler: (checklist) => this.confirmDelete(checklist) },
+				{ id: 'edit', label: t('dossiq', 'Edit'), icon: 'Pencil', handler: (checklist) => this.openEditor(checklist) },
+				{ id: 'delete', label: t('dossiq', 'Delete'), icon: 'DeleteOutline', destructive: true, handler: (checklist) => this.confirmDelete(checklist) },
 			]
 		},
 	},
@@ -419,5 +495,14 @@ export default {
 
 .checklists-tab__item + .checklists-tab__item {
 	border-top: 1px solid var(--color-border);
+}
+
+/* DqVthSettings wraps a checklist's name over two lines: in the narrow
+   card the part that tells "Bouwtoezicht fase 1 - Fundering" from fase 2
+   is the end, so the library's one-line ellipsis would hide it
+   (dossiq#6026). */
+.checklists-tab__item :deep(.cn-object-row__title) {
+	white-space: normal;
+	overflow-wrap: anywhere;
 }
 </style>

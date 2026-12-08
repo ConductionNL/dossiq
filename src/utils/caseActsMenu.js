@@ -204,6 +204,38 @@ function transitionEntries(transitions) {
 }
 
 /**
+ * The transitions the engine withholds, as disabled entries with why.
+ *
+ * `/available-transitions` answers them apart from the offered ones, each
+ * with the things it still waits for (`reasons`, written by the server). The
+ * menu shows them grey with those reasons, as board DqNextStep draws "Naar
+ * Publiceren": a hidden move teaches nobody what it waits for.
+ *
+ * @param {Array<object>} withheld The `/available-transitions` answer's `withheld`.
+ * @return {Array<object>} The entries.
+ * @spec openspec/specs/status-transition-engine/spec.md
+ */
+function withheldEntries(withheld) {
+	return (Array.isArray(withheld) ? withheld : [])
+		.filter((row) => row && typeof row === 'object' && String(row.id ?? '') !== '')
+		.map((row) => ({
+			kind: 'transition',
+			id: String(row.id),
+			label: String(row.label ?? row.name ?? ''),
+			disabled: true,
+			withheld: true,
+			reason: (Array.isArray(row.reasons) ? row.reasons : [])
+				.map((reason) => String(reason ?? '').trim())
+				.filter((reason) => reason !== '')
+				.join(', '),
+			toStatus: String(row.toStatus ?? ''),
+			toStatusName: '',
+			closesCase: false,
+			resultTypes: [],
+		}))
+}
+
+/**
  * The result types a closing move offers, as id and name.
  *
  * @param {Array<object>|undefined} rows The engine's `resultTypes`.
@@ -442,6 +474,7 @@ export function iconFor(entry) {
  *
  * @param {object} answers The three server answers.
  * @param {Array<object>} [answers.transitions] The `/available-transitions` list.
+ * @param {Array<object>} [answers.withheld] The moves it withholds, with their reasons.
  * @param {object|null} [answers.state] The `/lifecycle` answer.
  * @param {object|null} [answers.acts] The `/acts` answer, carrying both the
  *   role-gated ending acts and the case type's always-available ones.
@@ -450,7 +483,7 @@ export function iconFor(entry) {
  * @return {Array<object>} The menu entries.
  * @spec openspec/specs/case-management/spec.md
  */
-export function buildActsMenu({ transitions, state, acts, objectActions } = {}) {
+export function buildActsMenu({ transitions, withheld, state, acts, objectActions } = {}) {
 	const rank = (entry) => {
 		const at = ACT_ORDER.indexOf(entry.id)
 		return at === -1 ? ACT_ORDER.length : at
@@ -470,6 +503,7 @@ export function buildActsMenu({ transitions, state, acts, objectActions } = {}) 
 
 	return [
 		...transitionEntries(transitions),
+		...withheldEntries(withheld),
 		...alwaysAvailableEntries(acts, objectActions),
 		...acting,
 		...remedyEntries(acts),

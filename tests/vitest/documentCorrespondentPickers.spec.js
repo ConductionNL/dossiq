@@ -12,7 +12,7 @@
  * the People tab cannot resolve and the dossier filter cannot match. So this
  * reads the body of the PATCH rather than the options on screen.
  *
- * @spec openspec/changes/document-correspondents/specs/document-zaakdossier/spec.md
+ * @spec openspec/specs/document-zaakdossier/spec.md
  */
 
 import axios from '@nextcloud/axios'

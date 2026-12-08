@@ -28,6 +28,7 @@ use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\DsoCaseServiceInterface;
 use OCA\Dossiq\Service\Intake\IntakeSourceRecords;
 use OCA\Dossiq\Service\Dso\DsoCaseSteps;
+use OCA\Dossiq\Service\Dso\DsoTriageNotice;
 use OCA\Dossiq\Service\Support\AssigneeOrAdminGuard;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
@@ -143,7 +144,11 @@ class DsoCaseService implements DsoCaseServiceInterface {
 
 		// No deadline of its own: the case binds the statutory term of its case
 		// type on create, and its procedureType chooses the definition.
-		$case = $this->steps->intakeCases->payloadFor(permitApplicationId: $permitApplicationId, permitApplication: $permitApplication);
+		$case = $this->steps->intakeCases->payloadFor(
+			permitApplicationId: $permitApplicationId,
+			permitApplication: $permitApplication,
+			triageCaseType: $this->config(key: DsoTriageNotice::CASE_TYPE_KEY)
+		);
 
 		// The saveObject() call returns an ObjectEntityInterface (ADR-084); this
 		// method declares `: array`. Normalise, exactly as findObjectAsArray()
@@ -155,9 +160,33 @@ class DsoCaseService implements DsoCaseServiceInterface {
 			object: $case
 		) ?? [];
 		$this->logCreated(permitApplicationId: $permitApplicationId, case: $case);
+		$this->tellTriage(permitApplicationId: $permitApplicationId, permitApplication: $permitApplication, created: $created);
 
 		return $created;
 	}//end createZaakFromVergunningaanvraag()
+
+	/**
+	 * Tell the DSO triage desk when the verzoek carries activities no case type answers to.
+	 *
+	 * The case is made either way (on the mapped type, or on the triage type
+	 * when nothing maps); this makes sure a person sees the activities that
+	 * found no case type (REQ-DSO-013, #3457).
+	 *
+	 * @param string               $permitApplicationId The UUID of the intake record.
+	 * @param array<string, mixed> $permitApplication   The intake record.
+	 * @param array<string, mixed> $created             The case as stored.
+	 *
+	 * @return void
+	 */
+	private function tellTriage(string $permitApplicationId, array $permitApplication, array $created): void {
+		$unmapped = $this->steps->intakeCases->unmappedActivities(permitApplication: $permitApplication);
+		if ($unmapped === [] || $this->steps->triage === null) {
+			return;
+		}
+
+		$caseId = (string)($created['id'] ?? ($created['uuid'] ?? ($created['@self']['id'] ?? '')));
+		$this->steps->triage->tell(caseId: $caseId, verzoekId: $permitApplicationId, activities: $unmapped);
+	}//end tellTriage()
 
 	/**
 	 * Log a case made from an intake record.
@@ -185,7 +214,7 @@ class DsoCaseService implements DsoCaseServiceInterface {
 	 * `newStatus` is a DSO-LV value (submitted, in_handling, granted, refused,
 	 * withdrawn), and it lands on `dsoStatus`, the field the schema declares
 	 * for it. The case's own `status` is the uuid of a status type and moves
-	 * through StatusTransitionService, never through a DSO value. The write is
+	 * through `GuardedMove`, never through a DSO value. The write is
 	 * a patch of the fields this act owns, so the case's computed fields are
 	 * not sent back. The linked vergunningaanvraag is synced and a
 	 * VergunningStatusChangedEvent is dispatched for downstream listeners.

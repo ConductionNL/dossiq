@@ -121,6 +121,11 @@ class Notifier implements INotifier, NotifierInterface {
 	public const SUBJECT_DSO_DEADLINE_OVERDUE = 'dso_deadline_overdue';
 
 	/**
+	 * A DSO verzoek carries an activity no case type answers to (REQ-DSO-013).
+	 */
+	public const SUBJECT_DSO_TRIAGE = 'dso_triage';
+
+	/**
 	 * Every subject key this notifier can render.
 	 *
 	 * A subject that is not on this list is refused in `prepare()`, and
@@ -162,6 +167,7 @@ class Notifier implements INotifier, NotifierInterface {
 		self::SUBJECT_DSO_DEADLINE_WARNING,
 		self::SUBJECT_DSO_DEADLINE_CRITICAL,
 		self::SUBJECT_DSO_DEADLINE_OVERDUE,
+		self::SUBJECT_DSO_TRIAGE,
 		self::SUBJECT_TERM_NEARING,
 		self::SUBJECT_TERM_EXCEEDED,
 		self::SUBJECT_STUF_CIRCUIT_OPEN,
@@ -228,7 +234,7 @@ class Notifier implements INotifier, NotifierInterface {
 	 *
 	 * @return string The text, or '' to keep the shipped wording.
 	 *
-	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-notification-req-crs-13
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-notification-req-crs-13
 	 */
 	private function customText(NotificationText $text): string {
 		if ($this->appConfig === null) {
@@ -341,6 +347,7 @@ class Notifier implements INotifier, NotifierInterface {
 			self::SUBJECT_DSO_DEADLINE_WARNING,
 			self::SUBJECT_DSO_DEADLINE_CRITICAL,
 			self::SUBJECT_DSO_DEADLINE_OVERDUE => $this->permitDeadlineText(subjectKey: $text->subjectKey, l: $l),
+			self::SUBJECT_DSO_TRIAGE => $this->dsoTriageText(text: $text),
 			default => $this->systemWording(text: $text),
 		};
 	}//end deadlineWording()
@@ -652,6 +659,31 @@ class Notifier implements INotifier, NotifierInterface {
 	}//end permitDeadlineText()
 
 	/**
+	 * The wording of a DSO verzoek whose activity no case type answers to.
+	 *
+	 * @param NotificationText $text The notification being worded (`activities`).
+	 *
+	 * @return array{0:string,1:string} The [subject, message] pair.
+	 *
+	 * @spec openspec/specs/vth-dso-integration/spec.md
+	 */
+	private function dsoTriageText(NotificationText $text): array {
+		$l = $text->l;
+		$activities = trim((string)($text->parameters['activities'] ?? ''));
+		if ($activities === '') {
+			return [
+				$l->t('A DSO request needs a case type'),
+				$l->t('Open the case and decide how to handle it.'),
+			];
+		}
+
+		return [
+			$l->t('A DSO request needs a case type'),
+			$l->t('No case type handles these activities: %s. Open the case and decide how to handle it.', [$activities]),
+		];
+	}//end dsoTriageText()
+
+	/**
 	 * The text for an admin while the background jobs have no service account.
 	 *
 	 * @param \OCP\IL10N $l The recipient's localisation.
@@ -673,7 +705,7 @@ class Notifier implements INotifier, NotifierInterface {
 	 *
 	 * @return array{0:string,1:string} The [subject, message] pair.
 	 *
-	 * @spec openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas/spec.md#requirement-a-tenant-past-its-hard-quota-cannot-create-more-req-tq-enf-01
+	 * @spec openspec/specs/tenant-quotas/spec.md#requirement-a-tenant-past-its-hard-quota-cannot-create-more-req-tq-enf-01
 	 */
 	private function quotaSoftLimitText(array $subjectRaw, \OCP\IL10N $l): array {
 		$label = $this->quotaLabels->label(

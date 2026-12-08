@@ -247,6 +247,7 @@ final class GoldenPackageObjects {
  * @uses \OCA\Dossiq\Service\CaseDefinition\PackageSeedRules
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\CaseDefinition\RowMatchRun
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class PackageWriterGoldenTest extends TestCase {
 	use MatchesGoldenFiles;

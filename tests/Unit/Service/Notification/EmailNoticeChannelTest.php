@@ -22,6 +22,8 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\Dossiq\Service\Notification\EmailNoticeChannel
+ * @uses \OCA\Dossiq\Service\Email\CaseContactDirectory
+ * @uses \OCA\Dossiq\Exception\NoticeNotSentException
  */
 class EmailNoticeChannelTest extends TestCase {
 

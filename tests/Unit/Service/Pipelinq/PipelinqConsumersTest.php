@@ -26,7 +26,7 @@ use RuntimeException;
 /**
  * The kinds, the joined refusal, the language and the programme.
  *
- * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-case-type-declares-which-party-kinds-it-accepts-and-dossiq-ships-no-vocabulary-of-its-own-once-pipelinq-answers-req-plq-04
+ * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-case-type-declares-which-party-kinds-it-accepts-and-dossiq-ships-no-vocabulary-of-its-own-once-pipelinq-answers-req-plq-04
  */
 class PipelinqConsumersTest extends TestCase {
 
@@ -168,7 +168,7 @@ class PipelinqConsumersTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-dossiq-asks-before-it-sends-and-before-it-publishes-and-either-refusal-stops-it-req-plq-05
+	 * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-dossiq-asks-before-it-sends-and-before-it-publishes-and-either-refusal-stops-it-req-plq-05
 	 */
 	public function testEitherSourceRefusing(): void {
 		// OpenRegister refuses, pipelinq is absent.
@@ -285,7 +285,7 @@ class PipelinqConsumersTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-the-language-to-write-to-a-party-in-comes-from-the-resolver-with-its-reason-req-plq-06
+	 * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-the-language-to-write-to-a-party-in-comes-from-the-resolver-with-its-reason-req-plq-06
 	 */
 	public function testAnUnsetPreferenceIsSaid(): void {
 		$this->services[PipelinqGateway::CORRESPONDENCE_LANGUAGE] = new class {
@@ -342,7 +342,7 @@ class PipelinqConsumersTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-the-language-to-write-to-a-party-in-comes-from-the-resolver-with-its-reason-req-plq-06
+	 * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-the-language-to-write-to-a-party-in-comes-from-the-resolver-with-its-reason-req-plq-06
 	 */
 	public function testNoCallerReadsThePropertyDirectly(): void {
 		$root = dirname(__DIR__, 4) . '/lib';
@@ -377,7 +377,7 @@ class PipelinqConsumersTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-case-hangs-under-a-programme-by-reference-and-the-progress-figure-names-its-mode-req-plq-08
+	 * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-case-hangs-under-a-programme-by-reference-and-the-progress-figure-names-its-mode-req-plq-08
 	 */
 	public function testACaseAlreadyInAProgrammeIsRefused(): void {
 		$linked = [];
@@ -437,7 +437,7 @@ class PipelinqConsumersTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-case-hangs-under-a-programme-by-reference-and-the-progress-figure-names-its-mode-req-plq-08
+	 * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-case-hangs-under-a-programme-by-reference-and-the-progress-figure-names-its-mode-req-plq-08
 	 */
 	public function testAnUncomputableProgressIsSaid(): void {
 		$this->services[PipelinqGateway::PROGRAMMES] = new class {
@@ -497,7 +497,7 @@ class PipelinqConsumersTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-closing-case-asks-pipelinq-for-the-satisfaction-survey-and-holds-no-survey-engine-req-plq-07
+	 * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-closing-case-asks-pipelinq-for-the-satisfaction-survey-and-holds-no-survey-engine-req-plq-07
 	 */
 	public function testAClosingCaseHandsOff(): void {
 		$told = [];
@@ -560,7 +560,7 @@ class PipelinqConsumersTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-closing-case-asks-pipelinq-for-the-satisfaction-survey-and-holds-no-survey-engine-req-plq-07
+	 * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-closing-case-asks-pipelinq-for-the-satisfaction-survey-and-holds-no-survey-engine-req-plq-07
 	 */
 	public function testDossiqHoldsNoSurveyEngine(): void {
 		$root = dirname(__DIR__, 4) . '/lib';

@@ -188,7 +188,7 @@ function unexplainedPauseSentence(term, t) {
 	const chases = chasesOf(term)
 	return chases === 0
 		? t('dossiq', 'Suspended')
-		: t('dossiq', 'Suspended, {chases} reminders sent', { chases })
+		: n('dossiq', 'Suspended, {chases} reminder sent', 'Suspended, {chases} reminders sent', chases, { chases })
 }
 
 /**
@@ -256,7 +256,7 @@ export function termRows(terms, t) {
  * @param {(app: string, text: string, vars?: object) => string} t The `t` binding.
  *
  * @return {string} The line.
- * @spec openspec/changes/one-term-capability/specs/termijn-binding/spec.md
+ * @spec openspec/changes/archive/2026-12-07-one-term-capability/specs/termijn-binding/spec.md
  */
 export function conditionLine(term, t) {
 	const chosenBy = term?.chosenBy

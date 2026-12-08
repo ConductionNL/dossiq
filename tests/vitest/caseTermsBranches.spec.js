@@ -5,9 +5,9 @@
  * Every branch of the case-terms sentences: the tone, the days-left count,
  * the pause sentence and the move lines.
  *
- * @spec openspec/changes/phase-terms-and-the-internal-target/specs/termijn-reporting/spec.md
- * @spec openspec/changes/pause-reason-with-chasing/specs/termijn-pause-extension/spec.md
- * @spec openspec/changes/terms-on-the-engine-calendar/specs/termijnbewaking-schemas/spec.md
+ * @spec openspec/specs/termijn-reporting/spec.md
+ * @spec openspec/specs/termijn-pause-extension/spec.md
+ * @spec openspec/specs/termijnbewaking-schemas/spec.md
  */
 
 import { describe, expect, it } from 'vitest'
@@ -73,8 +73,8 @@ describe('pauseSentence', () => {
 		[null, ''],
 		[{ status: 'running', pauseReason: 'x' }, ''],
 		[{ status: 'paused' }, 'dossiq|Suspended'],
-		[{ status: 'paused', chasesSent: 2 }, 'dossiq|Suspended, {chases} reminders sent|{"chases":2}'],
-		[{ status: 'paused', chasesSent: 1, pauseReason: '' }, 'dossiq|Suspended, {chases} reminders sent|{"chases":1}'],
+		[{ status: 'paused', chasesSent: 2 }, 'Suspended, 2 reminders sent'],
+		[{ status: 'paused', chasesSent: 1, pauseReason: '' }, 'Suspended, 1 reminder sent'],
 		[{ status: 'paused', chasesSent: NaN, pauseReason: 'docs' }, 'dossiq|Suspended: {reason}. No reminder sent yet.|{"reason":"docs"}'],
 		[{ status: 'paused', chasesSent: '3', pauseReason: 'docs' }, 'dossiq|Suspended: {reason}. No reminder sent yet.|{"reason":"docs"}'],
 		[{ status: 'paused', chasesSent: 1, pauseReason: 'docs' }, 'dossiq|Suspended: {reason}. One reminder sent.|{"reason":"docs"}'],

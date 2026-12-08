@@ -37,7 +37,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/task-management/spec.md
+ * @spec openspec/specs/task-management/spec.md
  */
 
 declare(strict_types=1);
@@ -50,7 +50,7 @@ use OCA\Dossiq\Service\WorkingDayCalculator;
 /**
  * Decides which action follows a completed one, and when.
  *
- * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/task-management/spec.md
+ * @spec openspec/specs/task-management/spec.md
  */
 class PlannedActionChain {
 
@@ -87,7 +87,7 @@ class PlannedActionChain {
 	 *
 	 * @return array<string, mixed>|null The action to write, or null.
 	 *
-	 * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/task-management/spec.md
+	 * @spec openspec/specs/task-management/spec.md
 	 */
 	public function next(array $completed, array $types, DateTimeImmutable $completedOn, array $roleHolders = []): ?array {
 		if ((string)($completed['state'] ?? 'planned') === 'cancelled') {
@@ -136,7 +136,7 @@ class PlannedActionChain {
 	 *
 	 * @return array{case: string, actionType: string, label: string, owner: mixed} The leading fields.
 	 *
-	 * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/task-management/spec.md
+	 * @spec openspec/specs/task-management/spec.md
 	 */
 	private function successorHead(array $completed, array $successor): array {
 		$successorIdentifier = $successor['identifier'];
@@ -157,7 +157,7 @@ class PlannedActionChain {
 	 *
 	 * @return string The date, Y-m-d.
 	 *
-	 * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/task-management/spec.md
+	 * @spec openspec/specs/task-management/spec.md
 	 */
 	private function plannedFor(array $type, DateTimeImmutable $completedOn): string {
 		$offset = max(0, (int)($type['successorOffsetWorkingDays'] ?? 0));
@@ -209,7 +209,7 @@ class PlannedActionChain {
 	 *
 	 * @return string The owner's user id, or ''.
 	 *
-	 * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/task-management/spec.md
+	 * @spec openspec/specs/task-management/spec.md
 	 */
 	public function ownerOf(array $type, array $roleHolders): string {
 		$role = trim((string)($type['ownerRole'] ?? ''));
@@ -227,7 +227,7 @@ class PlannedActionChain {
 	 *
 	 * @return string[] The identifiers on the loop, or [].
 	 *
-	 * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/task-management/spec.md
+	 * @spec openspec/specs/task-management/spec.md
 	 */
 	public function isCyclic(array $types): array {
 		foreach (array_keys($types) as $start) {

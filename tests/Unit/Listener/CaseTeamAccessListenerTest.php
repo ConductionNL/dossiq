@@ -42,6 +42,9 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Dossiq\Listener\Registrar\CaseTypeListenerRegistrar
  *
  * @spec openspec/specs/case-access-control/spec.md
+ * @uses \OCA\Dossiq\Listener\Registrar\CaseFactsListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\CaseTermListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\CaseTypePortalGuardRegistrar
  */
 class CaseTeamAccessListenerTest extends TestCase {
 

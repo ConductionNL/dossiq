@@ -39,6 +39,9 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\Dossiq\Controller\DashboardController
  * @uses   \OCA\Dossiq\Service\Settings\MenuStructure
+ * @uses \OCA\Dossiq\Controller\Support\SurfaceLoadEvents
+ * @uses \OCA\Dossiq\Service\Settings\MenuLayout
+ * @uses \OCA\Dossiq\Service\Settings\MenuOverlay
  */
 final class DashboardControllerInstalledVersionTest extends TestCase {
 

@@ -182,6 +182,40 @@ describe('the review document dialog', () => {
 		expect(wrapper.emitted('marked')[0][0]).toEqual({ relevance: 'in-scope', overturnedRule: 'Nieuwsbrieven' })
 	})
 
+	it('waits for the pages seen to be recorded before it marks the document', async () => {
+		const order = []
+		let reportDone
+		const settle = () => new Promise((resolve) => {
+			reportDone = () => {
+				order.push('pages-seen')
+				resolve()
+			}
+		})
+		axios.post.mockImplementation(() => {
+			order.push('relevance')
+			return Promise.resolve({ data: { relevance: 'in-scope' } })
+		})
+		const wrapper = mount(ReviewDocumentDialog, {
+			props: { caseId: 'case-x', documentRef: 'd7', title: 'Nieuwsbrief oktober', ruleName: 'Nieuwsbrieven' },
+			global: {
+				stubs: {
+					CnDialog: { template: '<div><slot /><slot name="actions" /></div>' },
+					NcButton: { template: '<button v-bind="$attrs"><slot /></button>' },
+					PagedDocumentViewer: { template: '<div />', methods: { settle } },
+				},
+			},
+		})
+
+		await wrapper.find('[data-testid="review-document-in"]').trigger('click')
+		await flushPromises()
+		expect(order).toEqual([])
+
+		reportDone()
+		await flushPromises()
+		expect(order).toEqual(['pages-seen', 'relevance'])
+		expect(wrapper.emitted('marked')).toHaveLength(1)
+	})
+
 	it('shows a refusal as the server said it and stays open', async () => {
 		axios.post.mockRejectedValue({ response: { data: { message: 'Only a reviewer of this case can mark it.' } } })
 		const wrapper = mountDialog()

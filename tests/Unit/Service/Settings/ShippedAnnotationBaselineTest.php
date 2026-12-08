@@ -139,10 +139,6 @@ class ShippedAnnotationBaselineTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheAnnotationIsRecordedNestedOnce(): void {
-		if (class_exists('OCA\\OpenRegister\\Service\\ShippedBaseline\\ShippedDefinition') === false) {
-			$this->markTestSkipped(message: 'OpenRegister is not on the autoload path');
-		}
-
 		$baseline = new ShippedAnnotationBaseline();
 		$store    = $this->store(definition: ['x' => ['old' => true], 'properties' => ['p' => []], 'configuration' => ['a' => 1]]);
 		$target   = ['slug' => 's', 'annotation' => 'x', 'block' => ['b' => 2]];

@@ -30,6 +30,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Portal\DeclaredRows
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
+ * @uses \OCA\Dossiq\Portal\OverviewWords
  */
 class CollectionPagesTest extends TestCase {
 

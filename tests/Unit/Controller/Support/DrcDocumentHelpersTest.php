@@ -54,6 +54,9 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Dossiq\Controller\Support\DrcDocumentDownload
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+ * @uses \OCA\Dossiq\Service\ZgwWriteCheck
+ * @uses \OCA\Dossiq\Controller\Support\DocumentReferenceRules
+ * @uses \OCA\Dossiq\Service\Zgw\DocumentReferences
  */
 class DrcDocumentHelpersTest extends TestCase {
 

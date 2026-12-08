@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/woo-five-steps/specs/case-type-version-chain/spec.md#requirement-a-chosen-case-type-follows-its-version-chain
+ * @spec openspec/specs/case-type-version-chain/spec.md#requirement-a-chosen-case-type-follows-its-version-chain
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ namespace OCA\Dossiq\Service\CaseType;
 /**
  * Follows a case type version's `supersededBy` links.
  *
- * @spec openspec/changes/woo-five-steps/specs/case-type-version-chain/spec.md#requirement-a-chosen-case-type-follows-its-version-chain
+ * @spec openspec/specs/case-type-version-chain/spec.md#requirement-a-chosen-case-type-follows-its-version-chain
  */
 class SupersededCaseTypes {
 	/**
@@ -48,7 +48,7 @@ class SupersededCaseTypes {
 	 *
 	 * @return string The uuid of the version that is not superseded, or where a cycle stopped.
 	 *
-	 * @spec openspec/changes/woo-five-steps/specs/case-type-version-chain/spec.md#requirement-a-chosen-case-type-follows-its-version-chain
+	 * @spec openspec/specs/case-type-version-chain/spec.md#requirement-a-chosen-case-type-follows-its-version-chain
 	 */
 	public function currentVersionOf(string $uuid, array $supersededBy): string {
 		$hops = 0;

@@ -30,6 +30,7 @@
 import type { APIRequestContext } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
+import { confirmSessionPassword } from './helpers/auth.ts'
 import {
 	cleanupRunObjects,
 	createObject,
@@ -141,6 +142,8 @@ test.describe('Review reports', () => {
 			previous[key] = String(config[key] ?? '')
 		}
 
+		// Group writes need a recent password confirmation on the session.
+		await confirmSessionPassword(api)
 		const group = await api.post(GROUPS, {
 			headers: writeHeaders(),
 			data: { groupid: READERS },
@@ -200,6 +203,7 @@ test.describe('Review reports', () => {
 		if (previous.reviewerThroughputReport === 'true') {
 			await saveSettings({ reviewerThroughputReport: 'true' })
 		}
+		await confirmSessionPassword(api).catch(() => undefined)
 		await api.delete(`${GROUPS}/${READERS}`, { headers: writeHeaders() })
 		await cleanupRunObjects(api, token)
 		await api.dispose()
@@ -309,6 +313,7 @@ test.describe('Review reports', () => {
 		expect(errors).toEqual([])
 	})
 
+	// @e2e woo-review-reports::by-sender-recipient-and-domain
 	test('the parties report lists the collected mail by sender, recipient and domain (REQ-WRR-003, REQ-WRR-004)', async ({
 		page,
 	}) => {

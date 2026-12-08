@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/document-zaakdossier/tasks.md#T04
+ * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T04
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -39,6 +39,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Dossiq\Service\ZipManifestBuilder
  *
  * @uses \OCA\Dossiq\Service\DossierZipRun
+ * @uses \OCA\Dossiq\Service\Support\OwnedFileFinder
  */
 class ZipManifestBuilderTest extends TestCase {
 

@@ -49,6 +49,8 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Repair\FlowRewrite
  * @uses \OCA\Dossiq\Repair\FlowRewriteRun
  * @uses \OCA\Dossiq\Repair\RetiredActionReport
+ * @uses \OCA\Dossiq\Service\Flow\RemovedStep
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class RewriteRetiredFlowNodesTest extends TestCase {
 

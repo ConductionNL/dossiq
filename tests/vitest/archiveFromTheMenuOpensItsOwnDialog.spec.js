@@ -10,7 +10,7 @@
  * folding a form open inside the menu. Which acts do that is configuration:
  * the menu's `actDialogs` names, per act, the header action to open.
  *
- * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import axios from '@nextcloud/axios'

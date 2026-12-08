@@ -876,6 +876,14 @@ The system MUST handle error scenarios gracefully for case type operations.
 - WHEN the admin adds a new status type "Intake" also at order 1
 - THEN the system MUST reject with error: "A status type with order 1 already exists. Each status type must have a unique order."
 
+#### Scenario CT-16e: Duplicate status name on one case type
+
+- GIVEN a case type with a status "Ontvangen"
+- WHEN the admin adds a status "ontvangen", or renames another status of the same case type to "Ontvangen", through the form, the API or an import
+- THEN the save MUST be refused with a message on the name field that the case type already has a status with that name
+- AND the same name on a different case type MUST still be accepted
+- AND an update that keeps a status's stored name (a reorder or a recolour) MUST NOT be refused
+
 #### Scenario CT-16d: Delete case type with closed cases
 
 - GIVEN a case type "Subsidieaanvraag" with 5 closed cases and 0 active cases
@@ -1942,6 +1950,17 @@ period in words.
 - **THEN** Statuses reads "Volgorde, kleur en wat de aanvrager ziet" under its title with "Status toevoegen", and a
   result kept ten years reads "10 jaar"
 
+#### Scenario: Role types read as the board
+
+- **GIVEN** the Statuses tab of a case type with a role type "Aanvrager" whose generic role is `initiator`
+- **THEN** Roltypen draws "Aanvrager" in bold text (not a link) and its generic role as the plain word "Initiator"
+  (not a pill), and clicking the row still opens the role type
+
+#### Scenario: Role types say how often they are used
+
+- **GIVEN** a role type "Aanvrager" named by the roles of three cases, and a role type no case uses
+- **THEN** Roltypen's "In gebruik" column reads 3 for "Aanvrager" and "Geen" for the other
+
 ### Requirement: The blueprint reads as a summary card
 
 The case type blueprint SHALL render as a titled card that states the number of statuses with how many are final, the
@@ -2715,6 +2734,8 @@ document types and message templates.
 
 - **GIVEN** the Omgevingsvergunning case type with three rules
 - **THEN** the Rules tab reads "Als Bouwkosten groter is dan € 100.000 / dan taak Toets door constructeur toevoegen" with "Aan"
+- **AND** the rules and the calculated fields stand in one card, "Regels op de zaak", as the board draws it; no second
+  list repeats the rules
 
 ### Requirement: A rule's effect happens once per rule, case and trigger version
 
@@ -2827,8 +2848,9 @@ SHALL keep the moment, channel and message category its edit does not name, and 
 ### Requirement: The case type page lists its messages
 
 The Phases and tasks tab SHALL list the case type's active message templates as a table of moment, channel and
-message, with a note that an opted-out applicant only receives what the law requires. The template editor SHALL stay
-reachable on a Message templates tab under the tab strip's Actions menu, opened by "Add a message".
+message, with a note that an opted-out applicant only receives what the law requires and that a failed send still
+creates the case, the duty standing on the case as not met until it is sent or recorded otherwise. The template editor
+SHALL stay reachable on a Message templates tab under the tab strip's Actions menu, opened by "Add a message".
 
 #### Scenario: A permit case type
 
@@ -2935,3 +2957,66 @@ This is a comprehensive, highly detailed spec that is implementation-ready for b
 - No specification of case type search/filter in the admin list.
 
 <!-- Synced from openspec/changes/archive/2026-11-25-case-type-conditional-rules (25 Nov 2026) -->
+
+### Requirement: The case type page shows how a case of the type is handled (REQ-CTPT-01)
+
+The Phases and tasks tab of the case type page SHALL show the case type's handling switches: the group a new case goes to, who it falls to, the messages that go out by themselves and the intake screen. The values SHALL be read through the one reader of the handling block, so a case type that still keeps a legacy default handler shows that handler.
+
+#### Scenario: a case type with a handling group and no handler
+
+- **GIVEN** case type Omgevingsvergunning regulier with handling group Toezicht and no default handler
+- **WHEN** an administrator opens its Phases and tasks tab
+- **THEN** the Handling card reads Handling group Toezicht
+- **AND** Falls to reads "Nobody: the group picks it up from the queue"
+
+#### Scenario: a legacy handler is shown
+
+- **GIVEN** a case type with `defaultAssignee` pieter and no `handling.defaultHandler`
+- **WHEN** `GET /api/case-types/{id}/handling` is called
+- **THEN** `defaultHandler` is pieter
+
+### Requirement: The case type page says how the portal reaches its cases (REQ-CTPT-02)
+
+The Phases and tasks tab SHALL say who reaches cases of the type in the portal: with DigiD the applicant with the BSN on the case, with eHerkenning the organisation with the KvK number on the case, and with a case number and an e-mail address only when the type's `portalIdentityKind` holds `reference`.
+
+#### Scenario: a type without reference access
+
+- **GIVEN** a case type whose `portalIdentityKind` is empty
+- **WHEN** an administrator opens its Phases and tasks tab
+- **THEN** the row With a case number and an e-mail address reads "Available once the portal checks the address against the case."
+
+### Requirement: The case type page lists its reusable steps with their users (REQ-CTPT-03)
+
+The Phases and tasks tab SHALL list the reusable steps the case type references, each with its lead time and the case types that use it: one or two named, more counted, and the number of case types as a pill. `GET /api/case-types/{id}/reusable-steps` SHALL read the users of all listed steps in one pass over the case types, and SHALL answer 404 for a case type the caller may not read.
+
+#### Scenario: a step used by two case types
+
+- **GIVEN** reusable step Welstandsadvies vragen with lead time 10, referenced by Omgevingsvergunning regulier and Omgevingsvergunning uitgebreid
+- **WHEN** the reusable steps of Omgevingsvergunning regulier are read
+- **THEN** the step's line reads "Reusable · lead time 10 working days · used by Omgevingsvergunning regulier and Omgevingsvergunning uitgebreid"
+- **AND** its pill reads "2 case types"
+
+#### Scenario: an unreadable case type
+
+- **GIVEN** a case type the caller may not read
+- **WHEN** its reusable steps are asked for
+- **THEN** the answer is 404, the same as for a missing case type
+
+<!-- Synced from openspec/changes/archive/2026-12-07-case-type-bound-forms (7 Dec 2026) -->
+
+### Requirement: The case type page lists the forms that open it (REQ-CTBF-01)
+
+The Fields tab of the case type page SHALL list every form of another app that opens a case of the type. Each form is listed with its owning app, and either how many fields it maps or its first finding. Its state is shown as "Mapping fits", or as the finding's code when the mapping no longer fits the case schema or the case type's intake requirements. The list SHALL be judged the way publishing judges it (`BoundFormsCheck`), fitting forms included. `GET /api/case-types/{id}/bound-forms` SHALL answer 404 for a case type the caller may not read.
+
+#### Scenario: a fitting and a broken form
+
+- **GIVEN** portaliq forms Aanvraag omgevingsvergunning (12 fields mapped, fits) and Melding sloop (required field soortBouwwerk unmapped), both bound to case type Omgevingsvergunning
+- **WHEN** an administrator opens the Fields tab of Omgevingsvergunning
+- **THEN** Aanvraag omgevingsvergunning reads "portaliq · 12 fields mapped" with "Mapping fits"
+- **AND** Melding sloop reads its finding with `required-unmapped`
+
+#### Scenario: no forms
+
+- **GIVEN** a case type no form of another app opens
+- **WHEN** its Fields tab is opened
+- **THEN** the card reads "No form of another app opens this case type"

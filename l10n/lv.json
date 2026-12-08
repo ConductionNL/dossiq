@@ -1,7 +1,9 @@
 {
     "translations": {
         "Address": "Adrese",
+        "Email": "E-pasts",
         "No": "Nē",
+        "Phone": "Tālrunis",
         "My cases": "Manas lietas",
         "Send a message": "Sūtīt ziņojumu",
         "Add": "Pievienot",
@@ -36,6 +38,7 @@
         "Throughput (cases closed per week)": "Caurlaidspēja (slēgtās lietas nedēļā)",
         "Title": "Nosaukums",
         "Unknown": "Nezināms",
+        "Urgent": "Steidzams",
         "Verzonden": "Nosūtīts",
         "When heeftAlleAutorisaties is false, autorisaties must be specified.": "Kad heeftAlleAutorisaties ir false, autorisaties ir jānorāda.",
         "When heeftAlleAutorisaties is true, autorisaties must not be specified. When heeftAlleAutorisaties is false, autorisaties must be specified.": "Kad heeftAlleAutorisaties ir true, autorisaties nedrīkst norādīt. Kad heeftAlleAutorisaties ir false, autorisaties ir jānorāda.",
@@ -67,6 +70,7 @@
         "Category": "Kategorija",
         "Completed": "Pabeigts",
         "Compliance by Case Type": "Atbilstība pēc lietas tipa",
+        "Counter": "Letes",
         "Create sub-case": "Izveidot apakšlietu",
         "Create task": "Izveidot uzdevumu",
         "Decision": "Lēmums",
@@ -78,14 +82,21 @@
         "End date": "Beigu datums",
         "Failed to delete checklist": "Neizdevās dzēst kontrolsarakstu",
         "high": "augsts",
+        "High": "Augsts",
         "In progress": "Norisinās",
         "Inadmissible": "Nepieņemams",
+        "Letter": "Vēstule",
         "Link": "Saite",
         "Location": "Atrašanās vieta",
         "low": "zems",
+        "Low": "Zems",
+        "Manual": "Manuāls",
         "max": "maks.",
         "medium": "vidējs",
         "Monthly SLA Trend": "Mēneša SLA tendence",
+        "Name": "Nosaukums",
+        "Normal": "Normāls",
+        "Other": "Cits",
         "Outcome": "Iznākums",
         "pending": "gaida",
         "Person": "Persona",
@@ -94,13 +105,181 @@
         "Read": "Lasīt",
         "Reason": "Iemesls",
         "Received": "Saņemts",
+        "Result": "Rezultāts",
         "retain": "saglabāt",
         "Role": "Loma",
         "SLA Compliance %%": "SLA atbilstība %%",
         "SLA Target: {days}d": "SLA mērķis: {days}d",
         "unknown": "nezināms",
+        "Website": "Vietne",
         "weeks": "nedēļas",
         "Withdrawn": "Atsaukts",
-        "Workflow": "Darbplūsma"
-    }
+        "Workflow": "Darbplūsma",
+        "_%1$s (%n complaint, from %2$s to %n)_::_%1$s (%n complaints, from %2$s to %n)_": [
+            "%1$s (%n sūdzības, no %2$s līdz %n)",
+            "%1$s (%n sūdzība, no %2$s līdz %n)",
+            "%1$s (%n sūdzības, no %2$s līdz %n)"
+        ],
+        "_%n advice request is past the date it was asked for._::_%n advice requests are past the date they were asked for._": [
+            "%n atzinuma pieprasījumiem ir pagājis datums, uz kuru tie tika lūgti.",
+            "%n atzinuma pieprasījumam ir pagājis datums, uz kuru tas tika lūgts.",
+            "%n atzinuma pieprasījumiem ir pagājis datums, uz kuru tie tika lūgti."
+        ],
+        "_%n as substitute_::_%n as substitute_": [
+            "%n kā aizvietotāji",
+            "%n kā aizvietotājs",
+            "%n kā aizvietotāji"
+        ],
+        "_%n at %s_::_%n at %s_": [
+            "%n, %s",
+            "%n, %s",
+            "%n, %s"
+        ],
+        "_%n case %s_::_%n cases %s_": [
+            "%n lietas %s",
+            "%n lieta %s",
+            "%n lietas %s"
+        ],
+        "_%n case closed %s_::_%n cases closed %s_": [
+            "%n lietas slēgtas %s",
+            "%n lieta slēgta %s",
+            "%n lietas slēgtas %s"
+        ],
+        "_%n case per month_::_%n cases per month_": [
+            "%n lietas mēnesī",
+            "%n lieta mēnesī",
+            "%n lietas mēnesī"
+        ],
+        "_%n case type_::_%n case types_": [
+            "%n lietu tipi",
+            "%n lietas tips",
+            "%n lietu tipi"
+        ],
+        "_%n case, day %1$s of %2$s_::_%n cases, the longest at day %1$s of %2$s_": [
+            "%n lietas, ilgākā ir %1$s. dienā no %2$s",
+            "%n lieta, %1$s. diena no %2$s",
+            "%n lietas, ilgākā ir %1$s. dienā no %2$s"
+        ],
+        "_%n case, day %s_::_%n cases, the longest at day %s_": [
+            "%n lietas, ilgākā ir %s. dienā",
+            "%n lieta, %s. diena",
+            "%n lietas, ilgākā ir %s. dienā"
+        ],
+        "_%n category rose by more than half in the %s_::_%n categories rose by more than half in the %s_": [
+            "%n kategorijas %s pieauga vairāk nekā par pusi",
+            "%n kategorija %s pieauga vairāk nekā par pusi",
+            "%n kategorijas %s pieauga vairāk nekā par pusi"
+        ],
+        "_%n day late_::_%n days late_": [
+            "Kavēts %n dienas",
+            "Kavēts %n dienu",
+            "Kavēts %n dienas"
+        ],
+        "_%n day remaining_::_%n days remaining_": [
+            "Atlikušas %n dienas",
+            "Atlikusi %n diena",
+            "Atlikušas %n dienas"
+        ],
+        "_%n day_::_%n days_": [
+            "%n dienas",
+            "%n diena",
+            "%n dienas"
+        ],
+        "_%n document to review in the batch \"%s\"._::_%n documents to review in the batch \"%s\"._": [
+            "Partijā “%s” jāpārskata %n dokumenti.",
+            "Partijā “%s” jāpārskata %n dokuments.",
+            "Partijā “%s” jāpārskata %n dokumenti."
+        ],
+        "_%n inspection_::_%n inspections_": [
+            "%n pārbaudes",
+            "%n pārbaude",
+            "%n pārbaudes"
+        ],
+        "_%n inspector_::_%n inspectors_": [
+            "%n inspektori",
+            "%n inspektors",
+            "%n inspektori"
+        ],
+        "_%n month_::_%n months_": [
+            "%n mēneši",
+            "%n mēnesis",
+            "%n mēneši"
+        ],
+        "_%n object_::_%n objects_": [
+            "%n objekti",
+            "%n objekts",
+            "%n objekti"
+        ],
+        "_%n open case on your name_::_%n open cases on your name_": [
+            "%n atvērtas lietas uz Jūsu vārda",
+            "%n atvērta lieta uz Jūsu vārda",
+            "%n atvērtas lietas uz Jūsu vārda"
+        ],
+        "_%n open task_::_%n open tasks_": [
+            "%n atvērti uzdevumi",
+            "%n atvērts uzdevums",
+            "%n atvērti uzdevumi"
+        ],
+        "_%n property_::_%n properties_": [
+            "%n īpašības",
+            "%n īpašība",
+            "%n īpašības"
+        ],
+        "_%n report in this group_::_%n reports in this group_": [
+            "%n atskaites šajā grupā",
+            "%n atskaite šajā grupā",
+            "%n atskaites šajā grupā"
+        ],
+        "_%n user %s_::_%n users %s_": [
+            "%n lietotāji %s",
+            "%n lietotājs %s",
+            "%n lietotāji %s"
+        ],
+        "_%n user_::_%n users_": [
+            "%n lietotāji",
+            "%n lietotājs",
+            "%n lietotāji"
+        ],
+        "_%n week_::_%n weeks_": [
+            "%n nedēļas",
+            "%n nedēļa",
+            "%n nedēļas"
+        ],
+        "_%n year_::_%n years_": [
+            "%n gadi",
+            "%n gads",
+            "%n gadi"
+        ],
+        "_%s, %n day overdue_::_%s, %n days overdue_": [
+            "%s, kavēts %n dienas",
+            "%s, kavēts %n dienu",
+            "%s, kavēts %n dienas"
+        ],
+        "_%s, deadline in %n day_::_%s, deadline in %n days_": [
+            "%s, termiņš pēc %n dienām",
+            "%s, termiņš pēc %n dienas",
+            "%s, termiņš pēc %n dienām"
+        ],
+        "_Annual supervision plan: %n inspection across %s_::_Annual supervision plan: %n inspections across %s_": [
+            "Gada uzraudzības plāns: %n pārbaudes, aptverot %s",
+            "Gada uzraudzības plāns: %n pārbaude, aptverot %s",
+            "Gada uzraudzības plāns: %n pārbaudes, aptverot %s"
+        ],
+        "_Link to %n document_::_Link to %n documents_": [
+            "Saistīt ar %n dokumentiem",
+            "Saistīt ar %n dokumentu",
+            "Saistīt ar %n dokumentiem"
+        ],
+        "_Recall sample of %n document_::_Recall sample of %n documents_": [
+            "Pilnīguma pārbaudes izlase: %n dokumenti",
+            "Pilnīguma pārbaudes izlase: %n dokuments",
+            "Pilnīguma pārbaudes izlase: %n dokumenti"
+        ],
+        "_This case type names a change nobody recognises as a reason to mark a case unread: %s. Nothing watches it, so the case type behaves as if it had named nothing._::_This case type names %n changes nobody recognises as a reason to mark a case unread: %s. Nothing watches them, so the case type behaves as if it had named nothing._": [
+            "Šajā lietas tipā norādītas %n izmaiņas, ko neviens neatzīst par iemeslu atzīmēt lietu kā nelasītu: %s. Neviens tās nepārrauga, tāpēc lietas tips darbojas tā, it kā nekas nebūtu norādīts.",
+            "Šajā lietas tipā norādīta %n izmaiņa, ko neviens neatzīst par iemeslu atzīmēt lietu kā nelasītu: %s. Neviens to nepārrauga, tāpēc lietas tips darbojas tā, it kā nekas nebūtu norādīts.",
+            "Šajā lietas tipā norādītas %n izmaiņas, ko neviens neatzīst par iemeslu atzīmēt lietu kā nelasītu: %s. Neviens tās nepārrauga, tāpēc lietas tips darbojas tā, it kā nekas nebūtu norādīts."
+        ]
+    },
+    "pluralForm": "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 }

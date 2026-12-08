@@ -42,6 +42,7 @@ use RuntimeException;
  * @uses   \OCA\Dossiq\Service\ChecklistService
  * @uses   \OCA\Dossiq\Service\Support\ChecklistPayloadReader
  * @uses   \OCA\Dossiq\Exception\RefusedException
+ * @uses \OCA\Dossiq\Portal\ChecklistTaskItems
  */
 final class ExternalInspectionRunServiceTest extends TestCase {
 

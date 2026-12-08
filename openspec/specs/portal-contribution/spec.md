@@ -33,20 +33,21 @@ constructor dependencies — so it is inert when Portaliq is absent.
 
 ### Requirement: REQ-PORTAL-002 — The citizen audience MUST expose the 'Mijn gemeente' surface as subject-scoped, field-projected collections plus one safe create
 
-For `audience: 'citizen'`, `getContribution()` MUST return the collections
-`mijnZaken` (`case`, scopeField `portaalSubject`), `berichten`
-(`portaalBericht`, `kind: 'inbox'`, scopeField `recipientRef`) and `verzoeken`
-(`portaalVerzoek`, scopeField `submitterRef`), each carrying a `fields` whitelist
-that omits staff/internal columns, and exactly one action `createKlacht`
-(`portaalVerzoek`, scopeField `submitterRef`) whitelisting only citizen-authored
-content with no case cross-reference. The bezwaar and message-reply creates MUST
-NOT be declared (deferred write-IDOR, portaliq#16).
+For `audience: 'citizen'`, `getContribution()` MUST return `mijnZaken` (`case`) and `berichten` (`portaalBericht`, `kind: 'inbox'`), and, when a filing case type is set, `verzoeken`: the resident's own cases filtered on `caseType` to the filing case types. Each carries a `fields` whitelist without staff columns. Nothing MAY read or write `portaalVerzoek`.
 
 #### Scenario: Citizen sees their own cases, inbox and requests
 
-- GIVEN a resolved citizen subject
+- GIVEN a resolved citizen subject and the filing case types `bezwaar` and `klacht-behandeling`
 - WHEN `getContribution()` runs for `audience: 'citizen'`
-- THEN the manifest lists `mijnZaken`, `berichten` and `verzoeken`, each with a `fields` whitelist, and a single `createKlacht` action
+- THEN the manifest lists `mijnZaken`, `berichten` and `verzoeken`, each with a `fields` whitelist
+- AND `verzoeken` reads `case`, scopeField `portalSubject`, filtered on `caseType` in those two case types
+- AND its page starts with `createKlacht`
+
+#### Scenario: No filing case type, no requests list
+
+- GIVEN no filing case type is set
+- WHEN `getContribution()` runs for `audience: 'citizen'`
+- THEN the manifest declares no `verzoeken` collection and no `verzoeken` page
 
 #### Scenario: Every citizen scopeField and projected field exists on its schema
 
@@ -1678,3 +1679,39 @@ Dossiq's resident contribution MUST offer a page `mijnDocumenten` ("Documenten")
 - THEN the page lists, per case with its title and number, the documents the ministry sent her, as board frankendesk/PtDocuments draws its "Van het ministerie" list
 - AND on a portal whose menu does not name the page, the menu has no "Documenten"
 - @e2e exclude PHPUnit `ResidentDocumentsPageTest` and the manifest golden; checked live on Nextcloud 34 + PostgreSQL 16
+
+### Requirement: A team may let a resident read who handles the case
+
+A case MUST carry `assigneePublicName`. It SHALL hold the display name of the case's assignee when the team the case is assigned to (`organisatieRol` bound by `ncGroupId`) has `publishesHandlerName` true, and SHALL be empty otherwise. `publishesHandlerName` MUST default to false. `assigneePublicName` MUST be on the citizen case fields and MUST NOT be on the citizen detail fields.
+
+#### Scenario: A team that opts in
+- **GIVEN** team Registratie with `publishesHandlerName` true
+- **AND** a case of that team assigned to Sanne Verhoeven
+- **WHEN** the case is saved
+- **THEN** `assigneePublicName` is "Sanne Verhoeven"
+
+#### Scenario: The default keeps the handler internal
+- **GIVEN** a team that does not set `publishesHandlerName`
+- **WHEN** a case of that team assigned to a colleague is saved
+- **THEN** `assigneePublicName` is empty
+- **AND** the resident's facts list shows no new row
+
+### Requirement: A case hands the portal the appointments marked for the resident
+
+The case collection MUST declare `appointments` with provider `caseAppointments`. The provider MUST
+answer, for a case the portal proved is the resident's, the calendar events linked to that case that
+carry public words, as `{title, location, start, end}` earliest first, in those public words. An event
+without public words MUST NOT be answered. Without OpenRegister's reader, or when the read fails, the
+answer MUST be empty.
+
+#### Scenario: a public appointment
+
+- **GIVEN** a case with a linked event whose public summary is "Identiteitscontrole"
+- **WHEN** the portal asks `caseAppointments` for that case
+- **THEN** it gets one appointment titled "Identiteitscontrole" with its start, end and public location
+
+#### Scenario: an internal appointment
+
+- **GIVEN** a case with a linked event without public words
+- **WHEN** the portal asks `caseAppointments`
+- **THEN** the answer is empty

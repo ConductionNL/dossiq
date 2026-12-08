@@ -145,7 +145,7 @@ class DoorlooptijdService implements DoorlooptijdServiceInterface {
 	 *
 	 * @return string|null The date as `Y-m-d`, or null when there is no (valid) window.
 	 *
-	 * @spec openspec/changes/lead-time-breakdown-closed-within/specs/doorlooptijd-dashboard/spec.md
+	 * @spec openspec/specs/doorlooptijd-dashboard/spec.md
 	 */
 	public function closedOnOrAfter(?string $within, ?DateTimeImmutable $today = null): ?string {
 		if ($within === null || preg_match('/^(\d+)([dm])$/', $within, $match) !== 1) {

@@ -32,6 +32,7 @@ use OCA\Dossiq\Listener\CaseDecisionAccessListener;
 use OCA\Dossiq\Listener\CaseHandleVerbListener;
 use OCA\Dossiq\Listener\CaseReassignGuardListener;
 use OCA\Dossiq\Listener\CaseTypeRightsRowsListener;
+use OCA\Dossiq\Listener\CaseTypeFieldRolesWithdrawListener;
 use OCA\Dossiq\Listener\CaseTypeRightsSourcesListener;
 use OCA\OpenRegister\Event\DecisionChangeRequestedEvent;
 use OCA\OpenRegister\Event\DecisionVisibilityRequestedEvent;
@@ -86,5 +87,7 @@ class CaseAccessListenerRegistrar {
 		foreach (CaseTypeRightsSourcesListener::EVENTS as $event) {
 			$context->registerEventListener(event: $event, listener: CaseTypeRightsSourcesListener::class);
 		}
+		// A deleted case type's role rules leave the shared case schema; no publish does it for a type that is gone.
+		$context->registerEventListener(event: CaseTypeFieldRolesWithdrawListener::EVENT, listener: CaseTypeFieldRolesWithdrawListener::class);
 	}//end register()
 }//end class

@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/process-mining-bottlenecks/tasks.md#T04
+ * @spec openspec/changes/archive/2026-07-14-process-mining-bottlenecks/tasks.md#T04
  */
 
 declare(strict_types=1);
@@ -156,6 +156,83 @@ class ProcessMiningControllerTest extends TestCase {
 
 		self::assertSame(Http::STATUS_OK, $response->getStatus());
 	}//end testReportAllowsControllersGroupMember()
+
+	/**
+	 * A coordinator (not a controller, not an NC admin) reads the report:
+	 * board DqProcessAnalysis draws the Woo-coordinator on this page.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/process-mining-bottlenecks/spec.md#requirement-report-endpoint-authorization
+	 */
+	public function testReportAllowsACoordinator(): void {
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('pieter');
+
+		$userSession = $this->createMock(IUserSession::class);
+		$userSession->method('getUser')->willReturn($user);
+
+		$groupManager = $this->createMock(IGroupManager::class);
+		$groupManager->method('isInGroup')->willReturnCallback(
+			static fn (string $uid, string $group) => ($group === 'dossiq-coordinators')
+		);
+		$groupManager->method('isAdmin')->willReturn(false);
+
+		$service = $this->createMock(ProcessMiningService::class);
+		$service->method('getReport')->willReturn(['period' => [], 'caseTypes' => []]);
+
+		$controller = new ProcessMiningController(
+			appName: 'dossiq',
+			request: $this->createMock(IRequest::class),
+			userSession: $userSession,
+			groupManager: $groupManager,
+			processMiningService: $service,
+			logger: $this->createMock(LoggerInterface::class),
+			requests: new ReportRequest(periods: new ReportPeriod(), dates: $this->caseDatesFrozenAt(instant: '2026-06-15T10:00:00+00:00')),
+			answers: new ReportAnswer(views: $this->views(), l10n: $this->createMock(IL10N::class)),
+		);
+
+		self::assertSame(Http::STATUS_OK, $controller->report()->getStatus());
+	}//end testReportAllowsACoordinator()
+
+	/**
+	 * A refused caller reads a sentence that names who the page is for, so the
+	 * page can say it instead of showing nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/process-mining-bottlenecks/spec.md#requirement-report-endpoint-authorization
+	 */
+	public function testARefusalSaysWhoTheReportIsFor(): void {
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('daan');
+
+		$userSession = $this->createMock(IUserSession::class);
+		$userSession->method('getUser')->willReturn($user);
+
+		$groupManager = $this->createMock(IGroupManager::class);
+		$groupManager->method('isInGroup')->willReturn(false);
+		$groupManager->method('isAdmin')->willReturn(false);
+
+		$controller = new ProcessMiningController(
+			appName: 'dossiq',
+			request: $this->createMock(IRequest::class),
+			userSession: $userSession,
+			groupManager: $groupManager,
+			processMiningService: $this->createMock(ProcessMiningService::class),
+			logger: $this->createMock(LoggerInterface::class),
+			requests: new ReportRequest(periods: new ReportPeriod(), dates: $this->caseDatesFrozenAt(instant: '2026-06-15T10:00:00+00:00')),
+			answers: new ReportAnswer(views: $this->views(), l10n: $this->createMock(IL10N::class)),
+		);
+
+		$response = $controller->report();
+
+		self::assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+		self::assertSame(
+			\OCA\Dossiq\Kernel\Contracts\ReportingAudienceInterface::PROCESS_ANALYSIS_REFUSAL,
+			$response->getData()['message']
+		);
+	}//end testARefusalSaysWhoTheReportIsFor()
 
 	/**
 	 * @return void

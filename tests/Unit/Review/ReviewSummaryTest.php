@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Dossiq\Review\ReviewSummary
  * @uses   \OCA\Dossiq\Review\CaseAssessmentRows
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 final class ReviewSummaryTest extends TestCase {
 

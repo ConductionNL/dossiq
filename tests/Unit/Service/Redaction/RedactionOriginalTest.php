@@ -38,6 +38,7 @@ use RuntimeException;
  * Unit tests for RedactionOriginal.
  *
  * @covers \OCA\Dossiq\Service\Redaction\RedactionOriginal
+ * @uses \OCA\Dossiq\Exception\RefusedException
  */
 final class RedactionOriginalTest extends TestCase {
 

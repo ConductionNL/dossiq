@@ -40,6 +40,7 @@ use RuntimeException;
  *
  * @covers \OCA\Dossiq\Listener\CasePriorityDerivationListener
  * @uses   \OCA\Dossiq\Listener\Support\SchemaMembership
+ * @uses \OCA\Dossiq\Listener\Support\PreSaveCheck
  */
 class CasePriorityDerivationListenerTest extends TestCase {
 

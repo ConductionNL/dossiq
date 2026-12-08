@@ -542,7 +542,7 @@ class NextcloudMailGateway implements MailGatewayInterface {
 	 *
 	 * @return array{state: string, accountId: int|null, draftsMailboxId: int|null}
 	 *
-	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-email-integration/spec.md
+	 * @spec openspec/specs/case-email-integration/spec.md
 	 */
 	public function saveDraft(string $userId, array $message): array {
 		$unavailable = ['state' => MailDraftHandoff::STATE_UNAVAILABLE, 'accountId' => null, 'draftsMailboxId' => null];
@@ -617,7 +617,7 @@ class NextcloudMailGateway implements MailGatewayInterface {
 	 *
 	 * @throws RuntimeException When Mail moved its draft row class; saveDraft() checked it first.
 	 *
-	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-email-integration/spec.md
+	 * @spec openspec/specs/case-email-integration/spec.md
 	 */
 	private function draftRow(int $accountId, array $message): object {
 		$class = self::LOCAL_MESSAGE;

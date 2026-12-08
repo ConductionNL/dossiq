@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/ncvue-w2-leaves-adoption/specs/ncvue-w2-leaves-adoption/spec.md#REQ-W2L-003
+ * @spec openspec/changes/archive/2026-07-14-ncvue-w2-leaves-adoption/specs/ncvue-w2-leaves-adoption/spec.md#REQ-W2L-003
  */
 
 declare(strict_types=1);
@@ -80,6 +80,11 @@ class NotifierTest extends TestCase {
 		$this->l10n->method('t')->willReturnCallback(
 			static function (string $text, array $params = []): string {
 				return $params === [] ? $text : vsprintf(str_replace('%s', '%s', $text), $params);
+			}
+		);
+		$this->l10n->method('n')->willReturnCallback(
+			static function (string $one, string $many, int $count, array $params = []): string {
+				return vsprintf(str_replace('%n', (string)$count, ($count === 1 ? $one : $many)), $params);
 			}
 		);
 

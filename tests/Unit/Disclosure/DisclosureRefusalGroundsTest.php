@@ -35,6 +35,7 @@ use Psr\Log\NullLogger;
  * @covers \OCA\Dossiq\Disclosure\DisclosureRefusalGrounds
  *
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class DisclosureRefusalGroundsTest extends TestCase {
 

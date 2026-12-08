@@ -1,0 +1,307 @@
+<?php
+
+/**
+ * Dossiq: copies the local mandate matrix into decidiq's delegatie- en mandaatregister.
+ *
+ * Every mandate under a determined mandate decision becomes one decidiq
+ * `authority-delegation` per role assignment of the mandate's role, naming
+ * that assignment's account (FINISH-ORDER DECISIONS 7 Dec 2026, option (b)).
+ * `migratedFromObject` carries the pair's key, so a second run writes nothing
+ * new. A dry run reads and reports, and writes nothing.
+ *
+ * The local matrix is not touched: it keeps running beside the copy until the
+ * copy reports nothing left to copy (design.md section 4).
+ *
+ * @category Service
+ * @package  OCA\Dossiq\Service\Mandate
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git-id>
+ *
+ * @link https://conduction.nl
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ *
+ * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#2-move-the-rows
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Dossiq\Service\Mandate;
+
+use OCA\Dossiq\Service\SettingsService;
+use OCA\Dossiq\Service\Support\SearchesObjects;
+use Psr\Log\LoggerInterface;
+use Throwable;
+
+/**
+ * Writes one decidiq delegation per role assignment and local mandate.
+ *
+ * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#2-move-the-rows
+ */
+class MandateCopyToDecidiq {
+	use SearchesObjects;
+
+	/**
+	 * Decidiq's register slug.
+	 */
+	public const TARGET_REGISTER = 'decidiq';
+
+	/**
+	 * Decidiq's delegation schema slug.
+	 */
+	public const TARGET_SCHEMA = 'authority-delegation';
+
+	/**
+	 * The most rows read from one schema in one run.
+	 */
+	private const READ_LIMIT = 5000;
+
+	/**
+	 * The local schemas the copy reads, by app-config key.
+	 */
+	private const SOURCES = [
+		'decisions'   => 'mandaterings_besluit_schema',
+		'mandates'    => 'mandaat_schema',
+		'roles'       => 'organisatie_rol_schema',
+		'assignments' => 'medewerker_rol_toewijzing_schema',
+	];
+
+	/**
+	 * Constructor.
+	 *
+	 * @param SettingsService             $settingsService The object service and the configured schema ids.
+	 * @param MandateDelegationProjection $projection      Decides each row.
+	 * @param LoggerInterface             $logger          Logs a write that failed.
+	 */
+	public function __construct(
+		private readonly SettingsService $settingsService,
+		private readonly MandateDelegationProjection $projection,
+		private readonly LoggerInterface $logger,
+	) {
+	}//end __construct()
+
+	/**
+	 * Copy, or with $write false only count, the mandates decidiq does not have yet.
+	 *
+	 * @param bool   $write Whether to write; false is a dry run.
+	 * @param string $today Today, Y-m-d.
+	 *
+	 * @return array{status: string, message: string, copied: int, alreadyThere: int, failed: int, skipped: array<string, int>}
+	 *
+	 * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#2-move-the-rows
+	 */
+	public function copy(bool $write, string $today): array {
+		$summary = ['status' => 'ok', 'message' => '', 'copied' => 0, 'alreadyThere' => 0, 'failed' => 0, 'skipped' => []];
+		$objectService = $this->settingsService->getObjectService();
+		$sources       = $this->sources();
+		if ($objectService === null || $sources === null) {
+			return ['status' => 'blocked', 'message' => 'OpenRegister is unavailable, or the mandate matrix schemas are not configured.'] + $summary;
+		}
+
+		try {
+			$rows = $this->read(objectService: $objectService, sources: $sources);
+		} catch (Throwable $e) {
+			return ['status' => 'blocked', 'message' => 'Could not read the mandate matrix or decidiq\'s delegations: ' . $e->getMessage()] + $summary;
+		}
+
+		foreach ($this->pairs(rows: $rows) as $pair) {
+			$summary = $this->tally(summary: $summary, outcome: $this->copyPair(pair: $pair, rows: $rows, write: $write, today: $today));
+		}
+
+		return $summary;
+	}//end copy()
+
+	/**
+	 * The configured schema ids of the local matrix, or null when one is missing.
+	 *
+	 * @return array<string, string>|null
+	 */
+	private function sources(): ?array {
+		$register = (string)$this->settingsService->getConfigValue('register');
+		$sources  = ['register' => $register];
+		foreach (self::SOURCES as $name => $key) {
+			$sources[$name] = (string)$this->settingsService->getConfigValue($key);
+		}
+
+		if (in_array('', $sources, true) === true) {
+			return null;
+		}
+
+		return $sources;
+	}//end sources()
+
+	/**
+	 * Every row the copy needs, read as the system (occ runs without a user).
+	 *
+	 * @param object                $objectService The OpenRegister object service.
+	 * @param array<string, string> $sources       The register and schema ids.
+	 *
+	 * @return array<string, mixed> The local rows by kind, the role and decision indexes, and the keys decidiq has.
+	 */
+	private function read(object $objectService, array $sources): array {
+		$search = fn (string|int $register, string|int $schema): array => $this->runAsSystemIfAvailable(
+			objectService: $objectService,
+			operation: fn (): array => $this->searchObjectsAsArrays(
+				objectService: $objectService,
+				register: $register,
+				schema: $schema,
+				filters: ['_limit' => self::READ_LIMIT]
+			)
+		);
+
+		$rows = ['objectService' => $objectService];
+		foreach (array_keys(self::SOURCES) as $name) {
+			$rows[$name] = $search($sources['register'], $sources[$name]);
+		}
+
+		$rows['decisionIndex'] = $this->index(rows: $rows['decisions']);
+		$rows['roleIndex']     = $this->index(rows: $rows['roles']);
+		$rows['copied']        = [];
+		foreach ($search(self::TARGET_REGISTER, self::TARGET_SCHEMA) as $delegation) {
+			$rows['copied'][(string)($delegation['migratedFromObject'] ?? '')] = true;
+		}
+
+		return $rows;
+	}//end read()
+
+	/**
+	 * Each mandate with each assignment of its role; a mandate nobody holds pairs with null.
+	 *
+	 * @param array<string, mixed> $rows The rows read.
+	 *
+	 * @return array<int, array{mandate: array<string, mixed>, assignment: array<string, mixed>|null}>
+	 */
+	private function pairs(array $rows): array {
+		$byRole = [];
+		foreach ($rows['assignments'] as $assignment) {
+			$byRole[(string)($assignment['roleId'] ?? '')][] = $assignment;
+		}
+
+		$pairs = [];
+		foreach ($rows['mandates'] as $mandate) {
+			$held = ($byRole[(string)($mandate['mandateeRole'] ?? '')] ?? [null]);
+			foreach ($held as $assignment) {
+				$pairs[] = ['mandate' => $mandate, 'assignment' => $assignment];
+			}
+		}
+
+		return $pairs;
+	}//end pairs()
+
+	/**
+	 * Copy one pair: 'copied', 'already', 'failed', or the reason it is skipped.
+	 *
+	 * @param array{mandate: array<string, mixed>, assignment: array<string, mixed>|null} $pair  The pair.
+	 * @param array<string, mixed>                                                        $rows  The rows read.
+	 * @param bool                                                                        $write Whether to write.
+	 * @param string                                                                      $today Today, Y-m-d.
+	 *
+	 * @return string
+	 */
+	private function copyPair(array $pair, array $rows, bool $write, string $today): string {
+		$mandate  = $pair['mandate'];
+		$decision = ($rows['decisionIndex'][(string)($mandate['mandateDecision'] ?? '')] ?? []);
+		$refusal  = $this->projection->refusal(decision: $decision, mandate: $mandate);
+		if ($refusal !== null) {
+			return 'skip:' . $refusal;
+		}
+
+		if ($pair['assignment'] === null) {
+			return 'skip:no one is assigned the mandate\'s role';
+		}
+
+		$key = $this->projection->key(mandateId: (string)($mandate['id'] ?? ''), assignmentId: (string)($pair['assignment']['id'] ?? ''));
+		if (isset($rows['copied'][$key]) === true) {
+			return 'already';
+		}
+
+		$source    = [
+			'decision'   => $decision,
+			'mandate'    => $mandate,
+			'role'       => ($rows['roleIndex'][(string)($mandate['mandateeRole'] ?? '')] ?? []),
+			'assignment' => $pair['assignment'],
+		];
+		$projected = $this->projection->project(source: $source, today: $today);
+		if (isset($projected['skip']) === true) {
+			return 'skip:' . $projected['skip'];
+		}
+
+		if ($write === false || $this->save(objectService: $rows['objectService'], delegation: $projected['delegation']) === true) {
+			return 'copied';
+		}
+
+		return 'failed';
+	}//end copyPair()
+
+	/**
+	 * Write one delegation into decidiq's register as the system.
+	 *
+	 * @param object               $objectService The OpenRegister object service.
+	 * @param array<string, mixed> $delegation    The delegation row.
+	 *
+	 * @return bool True when it was written.
+	 */
+	private function save(object $objectService, array $delegation): bool {
+		try {
+			$saved = $this->runAsSystemIfAvailable(
+				objectService: $objectService,
+				operation: fn (): ?array => $this->saveObjectAsArray(
+					objectService: $objectService,
+					register: self::TARGET_REGISTER,
+					schema: self::TARGET_SCHEMA,
+					object: $delegation
+				)
+			);
+		} catch (Throwable $e) {
+			$this->logger->error('Dossiq: could not copy a mandate to decidiq', ['key' => $delegation['migratedFromObject'], 'exception' => $e->getMessage()]);
+			return false;
+		}
+
+		return $saved !== null;
+	}//end save()
+
+	/**
+	 * Count one outcome into the summary.
+	 *
+	 * @param array<string, mixed> $summary The summary so far.
+	 * @param string               $outcome The pair's outcome.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function tally(array $summary, string $outcome): array {
+		$counter = ['copied' => 'copied', 'already' => 'alreadyThere', 'failed' => 'failed'][$outcome] ?? null;
+		if ($counter !== null) {
+			$summary[$counter]++;
+			return $summary;
+		}
+
+		$reason = substr($outcome, strlen('skip:'));
+		$summary['skipped'][$reason] = (($summary['skipped'][$reason] ?? 0) + 1);
+
+		return $summary;
+	}//end tally()
+
+	/**
+	 * Rows by id.
+	 *
+	 * @param array<int, array<string, mixed>> $rows The rows.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private function index(array $rows): array {
+		$out = [];
+		foreach ($rows as $row) {
+			$id = (string)($row['id'] ?? ($row['@self']['id'] ?? ''));
+			if ($id !== '') {
+				$out[$id] = $row;
+			}
+		}
+
+		return $out;
+	}//end index()
+}//end class

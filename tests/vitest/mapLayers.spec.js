@@ -4,7 +4,7 @@
  *
  * A configured map layer as the map widget draws it, ArcGIS included.
  *
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/gis-integration/spec.md
+ * @spec openspec/specs/gis-integration/spec.md
  */
 
 import { describe, expect, it } from 'vitest'

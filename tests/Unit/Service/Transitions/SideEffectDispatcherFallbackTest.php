@@ -42,6 +42,7 @@ use OCA\OpenRegister\Service\Flow\ICallFlowNode;
  * @covers \OCA\Dossiq\Service\Transitions\SideEffectDispatcher
  *
  * @uses \OCA\Dossiq\Service\Transitions\ActionResult
+ * @uses \OCA\Dossiq\Service\Transitions\TransitionedCase
  */
 class SideEffectDispatcherFallbackTest extends TestCase {
 

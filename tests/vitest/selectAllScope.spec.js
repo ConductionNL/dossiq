@@ -15,7 +15,7 @@
  * tests/components/CnSelectionScope.spec.js); dossiq owns which rows a scope
  * hands the job and the case wording.
  *
- * @spec openspec/changes/bulk-actions-report-progress/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import { describe, expect, it } from 'vitest'
@@ -29,14 +29,28 @@ import {
 } from '../../src/utils/selectionScope.js'
 
 /**
- * Fill a label template the way CnSelectionScope does.
+ * Fill a label template the way CnSelectionScope does, word forms
+ * (`{count|case|cases}`) included.
  *
  * @param {string} template The template.
  * @param {object} vars The values.
  * @return {string} The sentence.
  */
 function fill(template, vars) {
-	return template.replace(/\{(\w+)\}/g, (match, key) => (key in vars ? String(vars[key]) : match))
+	return template.replace(/\{(\w+)((?:\|[^|}]*){2,3})?\}/g, (match, key, forms) => {
+		if (!(key in vars)) {
+			return match
+		}
+		if (!forms) {
+			return String(vars[key])
+		}
+		const words = forms.slice(1).split('|')
+		const [zero, one, other] = words.length === 3 ? words : [null, ...words]
+		if (Number(vars[key]) === 0 && zero !== null) {
+			return zero
+		}
+		return Number(vars[key]) === 1 ? one : other
+	})
 }
 
 describe('the case wording of a selection', () => {
@@ -44,6 +58,10 @@ describe('the case wording of a selection', () => {
 
 	it('says twenty-five on this page, with the number in the sentence', () => {
 		expect(fill(labels.page, { count: 25, total: 400 })).toBe('25 cases on this page are selected.')
+	})
+
+	it('says one case on this page in the singular', () => {
+		expect(fill(labels.page, { count: 1, total: 400 })).toBe('1 case on this page is selected.')
 	})
 
 	it('says all four hundred matching the search when the scope is widened', () => {
@@ -116,7 +134,7 @@ describe('readListFilters', () => {
 	// search". `BulkSelectionResolver::resolveQuery()` passes the stored query
 	// into `ObjectService::searchObjects()`, so `_search` resolves there
 	// exactly as it does on the list.
-	// @spec openspec/changes/archive/2026-11-28-case-search-declares-its-fields/specs/case-search-via-or-unified-search/spec.md
+	// @spec openspec/specs/case-search-via-or-unified-search/spec.md
 	it('keeps the search term, which narrows the result', () => {
 		expect(
 			readListFilters({

@@ -100,7 +100,7 @@ abstract class DashboardPageWidget implements IConditionalWidget {
 	 *
 	 * @spec openspec/specs/dashboard/spec.md
 	 * @spec openspec/specs/dashboard-widgets-on-demand/spec.md
-	 * @spec openspec/changes/dashboard-widgets-translations-on-demand/specs/dashboard-widgets-on-demand/spec.md
+	 * @spec openspec/specs/dashboard-widgets-on-demand/spec.md
 	 */
 	#[Override]
 	public function load(): void {

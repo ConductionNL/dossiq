@@ -34,7 +34,8 @@ describe('complaint patterns on the process analysis page (DqProcessAnalysis)', 
 		for (const id of IDS) {
 			const card = widget(id)
 			expect(JSON.stringify(card.content), id).toContain(URL)
-			expect(card.roles, id).toEqual(['controllers', 'beheerders', 'admin'])
+			// The Procesanalyse audience: the reporting roles plus the coordinators (procesanalyse-access, 6 Dec 2026).
+			expect(card.roles, id).toEqual(['controllers', 'beheerders', 'admin', 'dossiq-coordinators'])
 			const [roles, source] = card.visibleWhen.all
 			expect(roles.field, id).toBe(`visible.${id}`)
 			expect(source, id).toEqual({ endpoint: URL, field: 'available', op: 'eq', value: true })
@@ -49,6 +50,8 @@ describe('complaint patterns on the process analysis page (DqProcessAnalysis)', 
 
 	it('reads the board\'s Dutch titles', () => {
 		expect(nl[widget('pm-complaint-kpis').title]).toBe('Klachten: terugkerende patronen')
+		// Board DqProcessAnalysis: the line under the heading says what is compared and why it matters.
+		expect(nl[widget('pm-complaint-kpis').subtitle]).toMatch(/^Het laatste volle kwartaal vergeleken met het vorige\. Terugkerende klachten/)
 		expect(nl[widget('pm-complaints-by-category').title]).toBe('Klachten per categorie')
 		expect(nl[widget('pm-complaint-resolution').title]).toBe('Gemiddelde afhandeltijd per categorie')
 	})

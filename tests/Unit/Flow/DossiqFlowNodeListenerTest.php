@@ -215,7 +215,7 @@ class DossiqFlowNodeListenerTest extends TestCase {
      *
      * @return void
      *
-     * @spec openspec/changes/flow-nodes-to-their-owners/specs/flow-nodes-to-their-owners/spec.md
+     * @spec openspec/specs/flow-nodes-to-their-owners/spec.md
      */
     public function testNodesOwnedElsewhereAreNotOffered(): void {
         $registry = $this->registry();

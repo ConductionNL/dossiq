@@ -162,6 +162,7 @@ class ConflictObjectServiceDouble {
  * @covers \OCA\Dossiq\Service\Sync\ConflictResolutionService
  * @uses   \OCA\Dossiq\Service\Sync\ConflictResolutionOutcome
  * @uses   \OCA\Dossiq\Service\Sync\DottedPath
+ * @uses \OCA\Dossiq\Service\Sync\ConflictResolutionRequest
  */
 class ConflictResolutionServiceTest extends TestCase {
 

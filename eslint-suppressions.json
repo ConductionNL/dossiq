@@ -71,14 +71,6 @@
       "count": 1
     }
   },
-  "src/modals/BulkReassignModal.vue": {
-    "@nextcloud/no-deprecated-library-props": {
-      "count": 3
-    },
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    }
-  },
   "src/modals/MandaatEditor.vue": {
     "@nextcloud/no-deprecated-library-props": {
       "count": 1

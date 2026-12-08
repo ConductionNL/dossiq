@@ -24,6 +24,7 @@
 import type { APIRequestContext, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
+import { openCaseTab } from './helpers/case-panels.ts'
 import {
 	adoptableCaseTypes,
 	createObject,
@@ -43,7 +44,10 @@ const PICKED = ['overview', 'case-files', 'case-tasks-card', 'case-timeline-pane
 const PICKED_LABELS = [/^(Overview|Overzicht)/, /^(Files|Bestanden)/, /^(Tasks|Taken)/, /^(History|Historie|Geschiedenis)/]
 
 /**
- * The labels on the case page's tab strip, in order.
+ * The labels of the case page's tabs, in order: the ones on the strip, then
+ * the ones folded under its last tab, "More". The board strip keeps to one
+ * line (nextcloud-vue CnTabs `fitWidth`), so a tab that does not fit the
+ * width is still a tab of the case, listed in More's menu.
  *
  * @param page The page with a case open.
  */
@@ -51,7 +55,24 @@ async function stripLabels(page: Page): Promise<string[]> {
 	const strip = page.locator('.cn-tabs-widget').first()
 	await expect(strip).toBeVisible({ timeout: 30_000 })
 	await expect(strip.getByRole('tab').first()).toBeVisible({ timeout: 15_000 })
-	return (await strip.getByRole('tab').allInnerTexts()).map((label) => label.replace(/\s+\d+$/, '').trim())
+	const clean = (label: string): string => label.replace(/\s+\d+$/, '').trim()
+	const shown = await strip
+		.getByRole('tab')
+		.filter({ visible: true })
+		.evaluateAll((tabs) => tabs
+			.filter((tab) => (tab as HTMLElement).dataset.testid !== 'cn-tabs-fit-more')
+			.map((tab) => (tab as HTMLElement).innerText))
+	const more = strip.getByTestId('cn-tabs-fit-more')
+	if ((await more.count()) === 0 || !(await more.first().isVisible())) {
+		return shown.map(clean)
+	}
+	const chevron = strip.getByTestId('cn-tabs-fit-more-chevron')
+	await ((await chevron.count()) > 0 ? chevron.first() : more.first()).click()
+	const items = page.getByTestId('cn-tabs-fit-more-item')
+	await expect(items.first()).toBeVisible({ timeout: 10_000 })
+	const folded = await items.allInnerTexts()
+	await page.keyboard.press('Escape')
+	return [...shown, ...folded].map(clean)
 }
 
 /**
@@ -173,6 +194,10 @@ test.describe('a case type picks the tabs of its cases', () => {
 		const labels = await stripLabels(page)
 		expect(labels.length).toBeGreaterThan(PICKED_LABELS.length)
 		expect(labels.some((label) => /^(Contact)/.test(label))).toBe(true)
-		expect(labels.some((label) => /^(Email|E-mail)/.test(label))).toBe(true)
+		// Email is an overflow panel (board DqCaseMore). Where it is listed
+		// depends on the width: the strip's Actions menu, or, once the strip
+		// folds its own tabs under a "More" tab, that tab's menu. openCaseTab
+		// looks in each and opens it, which is what "keeps the tab" means.
+		await openCaseTab(page, /^(Email|E-mail)\b/)
 	})
 })

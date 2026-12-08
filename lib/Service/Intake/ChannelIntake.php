@@ -108,12 +108,14 @@ class ChannelIntake implements ChannelIntakeInterface {
 	 * @param IntakeLog           $log             The surface, and the duplicate ledger.
 	 * @param LoggerInterface     $logger          Logger.
 	 * @param MessageFacts        $facts           What a routed message says about itself.
+	 * @param RoutedFilesFiling|null $files        Files the message's files on the case it opens.
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
 		private readonly IntakeLog $log,
 		private readonly LoggerInterface $logger,
 		private readonly MessageFacts $facts,
+		private readonly ?RoutedFilesFiling $files = null,
 	) {
 	}//end __construct()
 
@@ -147,13 +149,14 @@ class ChannelIntake implements ChannelIntakeInterface {
 	 * @param array<string, mixed> $message       The message, as integriq stored it.
 	 * @param array<string, mixed> $targetPayload The rule's field mapping, already applied.
 	 * @param string               $ruleName      The rule that matched, for the log.
+	 * @param array<int, mixed>    $files         The message's attachments and media, bytes included; filed on a case it opens.
 	 *
 	 * @return string The case id, or '' when no case was opened.
 	 *
 	 * @spec openspec/specs/intake-from-a-channel/spec.md
 	 */
 	#[Override]
-	public function caseFor(array $message, array $targetPayload, string $ruleName = ''): string {
+	public function caseFor(array $message, array $targetPayload, string $ruleName = '', array $files = []): string {
 		$channel = trim((string)($message['channelId'] ?? ''));
 		$externalId = trim((string)($message['externalId'] ?? ''));
 		$routed = new RoutedMessage(
@@ -161,7 +164,8 @@ class ChannelIntake implements ChannelIntakeInterface {
 			payload: $targetPayload,
 			ruleName: $ruleName,
 			channel: $channel,
-			externalId: $externalId
+			externalId: $externalId,
+			files: $files
 		);
 
 		return $this->openOnce(routed: $routed);
@@ -278,6 +282,10 @@ class ChannelIntake implements ChannelIntakeInterface {
 			reason: 'Opened by routing rule "' . $routed->ruleName . '".',
 			caseId: $caseId
 		);
+
+		// The files go on the case only when this message opened it: a second
+		// delivery answers the first case above and files nothing twice.
+		$this->files?->fileOn(caseId: $caseId, routed: $routed);
 
 		return $caseId;
 	}//end openCase()

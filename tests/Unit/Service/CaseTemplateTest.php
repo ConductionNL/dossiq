@@ -34,6 +34,7 @@ use Psr\Log\NullLogger;
  * @covers \OCA\Dossiq\Service\Starter\CaseTemplateService
  *
  * @uses \OCA\Dossiq\Service\Starter\StarterStore
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class CaseTemplateTest extends TestCase {
 

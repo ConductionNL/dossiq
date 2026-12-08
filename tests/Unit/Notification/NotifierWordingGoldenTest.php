@@ -65,6 +65,7 @@ class NotifierWordingGoldenTest extends TestCase {
 				'used' => 80,
 				'reason' => ' Verhuisd ',
 				'act' => 'answer',
+				'activities' => 'Experimenteel gebruik 2025',
 			],
 			'one' => ['daysOverdue' => 1, 'count' => 1, 'daysRemaining' => 1, 'act' => 'withdraw', 'quotaType' => 'storage', 'limit' => 1, 'used' => 1],
 			'negative' => ['daysOverdue' => -2, 'daysRemaining' => -1, 'act' => 'unknown', 'transitionLabel' => '  ', 'message' => '', 'reason' => ''],
@@ -82,7 +83,7 @@ class NotifierWordingGoldenTest extends TestCase {
 			static fn (string $text, array $params = []): string => ($params === [] ? $text : vsprintf($text, $params))
 		);
 		$l10n->method('n')->willReturnCallback(
-			static fn (string $one, string $many, int $count, array $params = []): string => vsprintf(($count === 1 ? $one : $many), $params)
+			static fn (string $one, string $many, int $count, array $params = []): string => vsprintf(str_replace('%n', (string)$count, ($count === 1 ? $one : $many)), $params)
 		);
 		$factory = $this->createMock(IFactory::class);
 		$factory->method('get')->willReturn($l10n);

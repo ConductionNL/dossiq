@@ -14,7 +14,7 @@
  * not `case`, because a list pointed at cases would render sub-cases andeach one
  * would carry a beslistermijn it does not have.
  *
- * @spec openspec/changes/splitting-a-case-and-its-incidents/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import fs from 'fs'

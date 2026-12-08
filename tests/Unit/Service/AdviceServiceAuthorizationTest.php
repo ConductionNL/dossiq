@@ -96,6 +96,8 @@ interface AdviceObjectServiceStub {
  * @uses \OCA\Dossiq\Service\Advice\AdviceRepository
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
+ * @uses \OCA\Dossiq\Service\Advice\AdviceRequestFiling
+ * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
  */
 class AdviceServiceAuthorizationTest extends TestCase {
 	use MakesCaseDateNormaliser;

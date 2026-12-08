@@ -16,8 +16,13 @@
         "{type}",
         "{consultationDate|datetime}",
         "{participantsLine}",
+        "{usage}",
+        "{problem}",
         "#",
         "1 week",
+        "{n} conflict",
+        "{n} week",
+        "{weeks} week",
         "AVG",
         "App",
         "BAG",
@@ -53,6 +58,7 @@
         "Flows",
         "HTTP",
         "Hit policy",
+        "Impact",
         "Initiator",
         "Intake",
         "KvK",
@@ -107,6 +113,7 @@
         "{percent}%",
         "Relevant",
         "{title}",
+        "{document.title}",
         "{displayName}",
         "{tradeName}",
         "{time}, +{extension}",
@@ -167,6 +174,9 @@
         "{consentText} {sharedText}",
         "in contract",
         "{profile}: {objects}, {frequency}",
-        "%n object"
+        "%n object",
+        "CSV",
+        "Excel",
+        "%n week"
     ]
 }

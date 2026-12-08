@@ -214,7 +214,17 @@ class AppointmentController extends Controller {
 		$locationId = $this->request->getParam('locationId', '');
 		$date = $this->request->getParam('date', date('Y-m-d'));
 
-		$slots = $this->appointmentService->getTimeslots($productId, $locationId, $date);
+		try {
+			$slots = $this->appointmentService->getTimeslots($productId, $locationId, $date);
+		} catch (\RuntimeException $e) {
+			// No JCC/Qmatic backend is configured (or it cannot be reached): the
+			// availability probe has nothing to ask, which is a 503, not a crash.
+			return new JSONResponse(
+				['success' => false, 'error' => 'No appointment backend is available'],
+				Http::STATUS_SERVICE_UNAVAILABLE
+			);
+		}
+
 		return new JSONResponse(['success' => true, 'timeslots' => $slots]);
 	}//end timeslots()
 

@@ -11,8 +11,8 @@
  * account's permissions and by `visibleIf` through the library's
  * `passesContextPredicates`, against the runtime main.js provides.
  *
- * @spec openspec/changes/advanced-holds-the-catalogue-folders/specs/settings-navigation/spec.md
- * @spec openspec/changes/advanced-holds-the-catalogue-folders/specs/dossiq-store-surface/spec.md
+ * @spec openspec/specs/settings-navigation/spec.md
+ * @spec openspec/specs/dossiq-store-surface/spec.md
  */
 
 import { buildManifest } from '@conduction/nextcloud-vue/src/utils/buildManifest.js'

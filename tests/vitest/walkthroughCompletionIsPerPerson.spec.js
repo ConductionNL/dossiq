@@ -15,7 +15,7 @@
  * (the completion key's name) stays in PHPUnit; the library half is here,
  * where node_modules exists.
  *
- * @spec openspec/changes/first-run-and-the-tour/specs/first-time-setup/spec.md
+ * @spec openspec/specs/first-time-setup/spec.md
  */
 
 import { readFileSync } from 'node:fs'

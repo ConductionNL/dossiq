@@ -46,7 +46,6 @@ import { expect, test } from '@playwright/test'
 import { openCaseTab } from './helpers/case-panels.ts'
 import {
 	cleanupRunObjects,
-	createObject,
 	ensureCaseType,
 	getRequestToken,
 	objectId,
@@ -191,6 +190,7 @@ test.describe('handing a case over', () => {
 	/**
 	 * @spec openspec/specs/case-management/spec.md#requirement-the-receiving-team-can-refuse-a-handover-back-req-hand-02
 	 */
+	// @e2e case-management::an-unaccepted-handover-does-not-vanish
 	test('an unaccepted handover is listed as outstanding for the sending team', async ({
 		page,
 	}) => {
@@ -245,19 +245,29 @@ test.describe('handing a case over', () => {
 		)
 		test.skip(!coordinator, 'This instance declares no coordinator role type.')
 
-		await createObject(api, token, 'role', {
-			name: `${RUN_PREFIX} casemanager`,
-			roleType: objectId(coordinator),
-			case: cases.seats,
-			participant: 'user:admin',
-		})
-
-		const seats = await api.get(
-			`/index.php/apps/${REGISTER}/api/case/${cases.seats}/seats`,
-			{ headers: { requesttoken: token } },
+		// A teamleider names the coordinator in Parties: a person link in the
+		// coordinator role type. PersonLinkListener projects the link onto a
+		// `role` record, which the seats read. A raw `role` row written
+		// straight into the register is no link, so Parties never drew it
+		// (Parties reads OpenRegister person links, manifest case-parties).
+		const linked = await api.post(
+			`/index.php/apps/openregister/api/objects/${REGISTER}/case/${cases.seats}/contacts`,
+			{
+				headers: { requesttoken: token, 'OCS-APIRequest': 'true', 'Content-Type': 'application/json' },
+				data: { userId: 'admin', role: objectId(coordinator), note: `${RUN_PREFIX} casemanager` },
+			},
 		)
-		expect(seats.ok()).toBeTruthy()
-		expect((await seats.json()).coordinator).toBe('admin')
+		expect(linked.ok(), `the coordinator link must be created, got ${linked.status()}`).toBeTruthy()
+
+		await expect
+			.poll(async () => {
+				const seats = await api.get(
+					`/index.php/apps/${REGISTER}/api/case/${cases.seats}/seats`,
+					{ headers: { requesttoken: token } },
+				)
+				return seats.ok() ? (await seats.json()).coordinator : null
+			}, { timeout: 20_000, message: 'the link must seat the coordinator' })
+			.toBe('admin')
 
 		await page.goto(`${APP_URL}cases/${cases.seats}`, PAGE_LOAD)
 		await dismissSupportDialog(page)

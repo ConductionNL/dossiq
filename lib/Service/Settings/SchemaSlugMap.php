@@ -147,7 +147,6 @@ class SchemaSlugMap {
 		// resolved one threw `..._not_configured` on the first call.
 		'beschikking' => 'beschikking_schema',
 		'stateMachineLog' => 'state_machine_log_schema',
-		'bezwaarTrigger' => 'bezwaar_trigger_schema',
 		'mandateArrangement' => 'mandaat_regeling_schema',
 		'routingRule' => 'routing_rule_schema',
 		'kccAgent' => 'kcc_agent_schema',
@@ -176,7 +175,6 @@ class SchemaSlugMap {
 		'complaintCategory' => 'complaint_category_schema',
 		// Zaakportaal "Mijn gemeente" citizen portal (zaakportaal-mijngemeente).
 		'portaalBericht' => 'portaal_bericht_schema',
-		'portaalVerzoek' => 'portaal_verzoek_schema',
 		'portaalNotificatieVoorkeur' => 'portaal_notificatie_voorkeur_schema',
 		// Termijnbewaking + dwangsom (AWB 4:13/4:14/4:17).
 		'deadlineDefinition' => 'termijn_definitie_schema',

@@ -36,6 +36,7 @@ use RuntimeException;
  *
  * @covers \OCA\Dossiq\Service\Team\PrimaryTeamService
  * @uses \OCA\Dossiq\Service\Team\RoleTree
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class PrimaryTeamServiceReadTest extends TestCase {
 
