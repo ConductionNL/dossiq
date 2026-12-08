@@ -40,7 +40,7 @@ use OCA\Dossiq\Service\DecisionDocument\DecisionSignatureRequest;
 use OCA\Dossiq\Service\DecisionDocument\ObjectionTermDates;
 use OCA\Dossiq\Service\DecisionDocument\CaseRemedy;
 use OCA\Dossiq\Service\People\CoordinatorRequirement;
-use OCA\Dossiq\Service\DecisionDocument\DecisionApproval;
+use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSteps;
 use OCA\Dossiq\Service\DecisionDocument\DecisionAuthority;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentLifecycle;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentValidator;
@@ -228,7 +228,7 @@ class FakeObjectService {
  * @uses \OCA\Dossiq\Service\Mandate\DecidiqMandates
  * @uses \OCA\Dossiq\Service\Mandate\DecidiqDecisionAuthority
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentLifecycle
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionApproval
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSteps
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentStatuses
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDefinition
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentValidator
@@ -448,16 +448,21 @@ class BeschikkingServiceTest extends TestCase {
 		);
 
 		$this->repository = new DecisionDocumentRepository(settingsService: $settings, logger: $logger);
+		$steps = new DecisionDocumentSteps(
+			kinds: $this->mandateVerifier(logger: $logger),
+			lifecycle: $this->lifecycle(logger: $logger),
+			moves: $stateMachine
+		);
 		$this->service = new BeschikkingService(
 			$stateMachine,
 			new DecisionDocumentSending(
-				stateMachine: $stateMachine,
 				repository: $this->repository,
 				dispatch: new DecisionDocumentDispatch(delivery: $delivery, timeline: $this->timeline),
 				objectionTerm: new DecisionObjectionTerm(
 					termDates: new ObjectionTermDates(),
 					remedy: $this->remedy,
 				),
+				steps: $steps,
 			),
 			new DecisionSignatureRequest(
 				stateMachine: $stateMachine,
@@ -499,7 +504,7 @@ class BeschikkingServiceTest extends TestCase {
 				}
 			},
 			$this->repository,
-			new DecisionApproval(kinds: $this->mandateVerifier(logger: $logger), lifecycle: $this->lifecycle(logger: $logger)),
+			$steps,
 			$this->remedy,
 			new DocumentSeriesNumberer(
 				$this->createMock(CaseStatusStore::class),
