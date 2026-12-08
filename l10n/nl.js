@@ -6432,6 +6432,7 @@ OC.L10N.register(
         "no": "nee",
         "No access to the processing of Dossiq. Only the data protection officer reads it.": "Geen toegang tot de verwerkingen van dossiq. Alleen de functionaris gegevensbescherming leest ze.",
         "No account is chosen.": "Er is geen account gekozen.",
+        "No acting user for the checklist check": "Geen handelende gebruiker voor de controle van de checklist",
         "No actions recorded": "Geen acties geregistreerd",
         "No actions recorded yet": "Nog geen acties vastgelegd",
         "No active checklist to preview.": "Geen actieve checklist om te tonen.",
