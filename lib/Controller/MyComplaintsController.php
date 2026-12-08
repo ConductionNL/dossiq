@@ -37,8 +37,6 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IDateTimeZone;
 use OCP\IRequest;
 use OCP\IUserSession;
-use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * The reader's open complaints.
@@ -53,14 +51,12 @@ class MyComplaintsController extends Controller {
 	 * @param IUserSession          $userSession  The reader.
 	 * @param MyComplaintsInterface $myComplaints The reader's open complaints.
 	 * @param IDateTimeZone         $timeZone     The reader's time zone, which decides what "today" is.
-	 * @param LoggerInterface       $logger       Where a failed read is noted.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly IUserSession $userSession,
 		private readonly MyComplaintsInterface $myComplaints,
 		private readonly IDateTimeZone $timeZone,
-		private readonly LoggerInterface $logger,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -68,7 +64,10 @@ class MyComplaintsController extends Controller {
 	/**
 	 * The reader's open complaints: the counts and the rows, read as the reader.
 	 *
-	 * @return JSONResponse The tile's data; 401 without a reader, 500 when the cases cannot be read.
+	 * A failed read is not caught here: it answers as an error, never as an
+	 * empty tile that would read "no complaints".
+	 *
+	 * @return JSONResponse The tile's data; 401 without a reader.
 	 *
 	 * @spec openspec/specs/complaint-management/spec.md#requirement-complaint-views-must-integrate-with-the-dossiq-dashboard
 	 */
@@ -80,12 +79,7 @@ class MyComplaintsController extends Controller {
 		}
 
 		$today = new DateTimeImmutable('today', $this->timeZone->getTimeZone());
-		try {
-			return new JSONResponse($this->myComplaints->forReader(userId: $user->getUID(), today: $today));
-		} catch (Throwable $e) {
-			$this->logger->error('Dossiq my complaints: the complaint cases could not be read', ['error' => $e->getMessage()]);
 
-			return new JSONResponse(['message' => 'The complaints could not be read'], Http::STATUS_INTERNAL_SERVER_ERROR);
-		}
+		return new JSONResponse($this->myComplaints->forReader(userId: $user->getUID(), today: $today));
 	}//end index()
 }//end class

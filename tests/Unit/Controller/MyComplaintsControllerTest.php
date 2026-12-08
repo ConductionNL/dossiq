@@ -32,8 +32,6 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\LoggerInterface;
-use RuntimeException;
 
 /**
  * The reader's open complaints over HTTP.
@@ -51,23 +49,22 @@ class MyComplaintsControllerTest extends TestCase {
 	 * @return MyComplaintsController The controller.
 	 */
 	private function controller(MyComplaintsInterface $service, ?string $uid): MyComplaintsController {
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createMock(originalClassName: IUserSession::class);
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(IUser::class);
-			$user->method('getUID')->willReturn($uid);
+			$user = $this->createMock(originalClassName: IUser::class);
+			$user->method('getUID')->willReturn(value: $uid);
 		}
 
-		$session->method('getUser')->willReturn($user);
-		$zone = $this->createMock(IDateTimeZone::class);
-		$zone->method('getTimeZone')->willReturn(new DateTimeZone('Europe/Amsterdam'));
+		$session->method('getUser')->willReturn(value: $user);
+		$zone = $this->createMock(originalClassName: IDateTimeZone::class);
+		$zone->method('getTimeZone')->willReturn(value: new DateTimeZone(timezone: 'Europe/Amsterdam'));
 
 		return new MyComplaintsController(
-			request: $this->createMock(IRequest::class),
+			request: $this->createMock(originalClassName: IRequest::class),
 			userSession: $session,
 			myComplaints: $service,
-			timeZone: $zone,
-			logger: $this->createMock(LoggerInterface::class)
+			timeZone: $zone
 		);
 	}//end controller()
 
@@ -77,18 +74,17 @@ class MyComplaintsControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnswersTheReadersComplaints(): void {
-		$service = $this->createMock(MyComplaintsInterface::class);
+		$service = $this->createMock(originalClassName: MyComplaintsInterface::class);
+		$inZone = static fn (DateTimeImmutable $today): bool => $today->getTimezone()->getName() === 'Europe/Amsterdam'
+			&& $today->format('H:i') === '00:00';
 		$service->expects($this->once())->method('forReader')
-			->with(
-				$this->identicalTo('pieter'),
-				$this->callback(static fn (DateTimeImmutable $today): bool => $today->getTimezone()->getName() === 'Europe/Amsterdam' && $today->format('H:i') === '00:00')
-			)
-			->willReturn(['available' => true, 'open' => 1, 'late' => 0, 'dueSoon' => 1, 'items' => [['id' => 'c-1']]]);
+			->with($this->identicalTo(value: 'pieter'), $this->callback(callback: $inZone))
+			->willReturn(value: ['available' => true, 'open' => 1, 'late' => 0, 'dueSoon' => 1, 'items' => [['id' => 'c-1']]]);
 
 		$response = $this->controller(service: $service, uid: 'pieter')->index();
 
-		self::assertSame(Http::STATUS_OK, $response->getStatus());
-		self::assertSame(1, $response->getData()['dueSoon']);
+		self::assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
+		self::assertSame(expected: 1, actual: $response->getData()['dueSoon']);
 	}//end testAnswersTheReadersComplaints()
 
 	/**
@@ -97,21 +93,9 @@ class MyComplaintsControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testRefusesAnUnauthenticatedCaller(): void {
-		$service = $this->createMock(MyComplaintsInterface::class);
+		$service = $this->createMock(originalClassName: MyComplaintsInterface::class);
 		$service->expects($this->never())->method('forReader');
 
-		self::assertSame(Http::STATUS_UNAUTHORIZED, $this->controller(service: $service, uid: null)->index()->getStatus());
+		self::assertSame(expected: Http::STATUS_UNAUTHORIZED, actual: $this->controller(service: $service, uid: null)->index()->getStatus());
 	}//end testRefusesAnUnauthenticatedCaller()
-
-	/**
-	 * A failed read is an error, not an empty tile.
-	 *
-	 * @return void
-	 */
-	public function testAFailedReadIsAnError(): void {
-		$service = $this->createMock(MyComplaintsInterface::class);
-		$service->method('forReader')->willThrowException(new RuntimeException('down'));
-
-		self::assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $this->controller(service: $service, uid: 'pieter')->index()->getStatus());
-	}//end testAFailedReadIsAnError()
 }//end class

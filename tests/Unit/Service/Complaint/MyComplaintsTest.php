@@ -186,7 +186,11 @@ class MyComplaintsTest extends TestCase {
 			 * @return list<array<string, mixed>> The rows.
 			 */
 			public function searchObjects(array $query): array {
-				return $query['@self']['schema'] === 3 ? [['id' => 'ct-1']] : [];
+				if ($query['@self']['schema'] === 3) {
+					return [['id' => 'ct-1']];
+				}
+
+				return [];
 			}
 		};
 		$answer = $this->service(store: $typeOnly, calendar: $this->calendar())->forReader(userId: 'u', today: new DateTimeImmutable('2026-12-08'));
@@ -278,7 +282,14 @@ class MyComplaintsTest extends TestCase {
 		$l10n = $this->createMock(originalClassName: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $parameters = []): string => vsprintf($text, $parameters));
 		$l10n->method('n')->willReturnCallback(
-			static fn (string $one, string $many, int $count): string => str_replace('%n', (string)$count, ($count === 1) ? $one : $many)
+			static function (string $one, string $many, int $count): string {
+				$text = $many;
+				if ($count === 1) {
+					$text = $one;
+				}
+
+				return str_replace('%n', (string)$count, $text);
+			}
 		);
 
 		return $l10n;

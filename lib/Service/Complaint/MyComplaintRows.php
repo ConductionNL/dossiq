@@ -66,6 +66,16 @@ class MyComplaintRows {
 	];
 
 	/**
+	 * Constructor.
+	 *
+	 * @param ComplaintCaseRows $complaintRows Reads a complaint case's id, category and deadline.
+	 */
+	public function __construct(
+		private readonly ComplaintCaseRows $complaintRows = new ComplaintCaseRows(),
+	) {
+	}//end __construct()
+
+	/**
 	 * The rows and counts of the reader's open complaints.
 	 *
 	 * @param list<array<string, mixed>> $cases       The reader's open complaint cases.
@@ -101,6 +111,10 @@ class MyComplaintRows {
 	/**
 	 * One complaint's row.
 	 *
+	 * The id, category and deadline are read as the complaint patterns read
+	 * them ({@see ComplaintCaseRows::complaints()}), so the tile and the
+	 * patterns agree on what a complaint's category and deadline are.
+	 *
 	 * @param array<string, mixed> $case        The case.
 	 * @param DateTimeImmutable    $today       Today at midnight.
 	 * @param Closure              $workingDays The working day counter.
@@ -108,23 +122,25 @@ class MyComplaintRows {
 	 * @return array<string, mixed> The row.
 	 */
 	private function row(array $case, DateTimeImmutable $today, Closure $workingDays): array {
-		$id = self::idOf(case: $case);
-		$deadline = self::dayOf(value: ($case['deadline'] ?? null), today: $today);
+		$complaint = $this->complaintRows->complaints(cases: [$case])[0];
+		$deadline = self::dayOf(value: $complaint['afhandelDeadline'], today: $today);
 		$daysLeft = null;
+		$deadlineDay = '';
 		if ($deadline !== null) {
 			$daysLeft = self::signedWorkingDays(today: $today, deadline: $deadline, workingDays: $workingDays);
+			$deadlineDay = $deadline->format('Y-m-d');
 		}
 
 		return [
-			'id' => $id,
+			'id' => $complaint['id'],
 			'identifier' => trim((string)($case['identifier'] ?? '')),
 			'title' => trim((string)($case['title'] ?? '')),
-			'category' => self::propertyOf(case: $case, name: ComplaintCaseRows::CATEGORY_PROPERTY),
-			'deadline' => $deadline?->format('Y-m-d') ?? '',
+			'category' => $complaint['category'],
+			'deadline' => $deadlineDay,
 			'workingDaysLeft' => $daysLeft,
 			'state' => self::stateOf(deadline: $deadline, today: $today, daysLeft: $daysLeft),
 			'routeName' => 'CaseDetail',
-			'routeId' => $id,
+			'routeId' => $complaint['id'],
 		];
 	}//end row()
 
@@ -138,15 +154,22 @@ class MyComplaintRows {
 	 * @return int|null The working days, or null when the calendar did not answer.
 	 */
 	private static function signedWorkingDays(DateTimeImmutable $today, DateTimeImmutable $deadline, Closure $workingDays): ?int {
+		$sign = 1;
+		$counted = null;
 		if ($deadline >= $today) {
-			$left = $workingDays($today, $deadline);
-
-			return is_int($left) === true ? $left : null;
+			$counted = $workingDays($today, $deadline);
 		}
 
-		$late = $workingDays($deadline, $today);
+		if ($deadline < $today) {
+			$sign = -1;
+			$counted = $workingDays($deadline, $today);
+		}
 
-		return is_int($late) === true ? -$late : null;
+		if (is_int($counted) === false) {
+			return null;
+		}
+
+		return ($sign * $counted);
 	}//end signedWorkingDays()
 
 	/**
@@ -197,57 +220,24 @@ class MyComplaintRows {
 	}//end compare()
 
 	/**
-	 * A date value as its day, or null when it holds none.
+	 * A stored date as its day, or null when it holds none.
 	 *
-	 * @param mixed             $value The stored value.
+	 * @param string            $value The stored value: a date, or a date and time.
 	 * @param DateTimeImmutable $today Today, whose time zone the day is read in.
 	 *
 	 * @return DateTimeImmutable|null The day at midnight.
 	 */
-	private static function dayOf(mixed $value, DateTimeImmutable $today): ?DateTimeImmutable {
-		$day = substr(trim((string)(is_scalar($value) === true ? $value : '')), 0, 10);
+	private static function dayOf(string $value, DateTimeImmutable $today): ?DateTimeImmutable {
+		$day = substr($value, 0, 10);
 		if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $day) !== 1) {
 			return null;
 		}
 
-		$parsed = DateTimeImmutable::createFromFormat('!Y-m-d', $day, $today->getTimezone());
+		$parsed = date_create_immutable_from_format('!Y-m-d', $day, $today->getTimezone());
+		if ($parsed === false) {
+			return null;
+		}
 
-		return ($parsed === false) ? null : $parsed;
+		return $parsed;
 	}//end dayOf()
-
-	/**
-	 * A case property's value as text, as the case stores it: a list of `{name, value}` answers.
-	 *
-	 * @param array<string, mixed> $case The case.
-	 * @param string               $name The property's name.
-	 *
-	 * @return string The value, trimmed; '' when the case holds none or a non-scalar.
-	 */
-	private static function propertyOf(array $case, string $name): string {
-		foreach ((array)($case['properties'] ?? []) as $entry) {
-			if (is_array($entry) === true && ($entry['name'] ?? null) === $name) {
-				$value = ($entry['value'] ?? null);
-
-				return is_scalar($value) === true ? trim((string)$value) : '';
-			}
-		}
-
-		return '';
-	}//end propertyOf()
-
-	/**
-	 * A case's id: its own field, else the one OpenRegister keeps under @self.
-	 *
-	 * @param array<string, mixed> $case The case.
-	 *
-	 * @return string The id; '' when it has none.
-	 */
-	private static function idOf(array $case): string {
-		$id = ($case['id'] ?? null);
-		if (is_string($id) === false || $id === '') {
-			$id = ($case['@self']['id'] ?? '');
-		}
-
-		return (string)$id;
-	}//end idOf()
 }//end class
