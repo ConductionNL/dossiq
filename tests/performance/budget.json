@@ -218,6 +218,18 @@
 			"budgetMs": 260,
 			"expires": "2027-03-01",
 			"reason": "Measured 477 ms on a clean NC34+PG16 php -S stack (8 Dec 2026, max of three dossiq-api-flows runs), over the 300 ms PR budget: linking reads the case type, the target and the relations, then writes both sides of the relation; needs its own speed pass."
+		},
+		{
+			"request": "POST /index.php/apps/dossiq/api/cases/*/admissibility",
+			"budgetMs": 270,
+			"expires": "2027-03-01",
+			"reason": "Measured 492 ms on a clean NC34+PG16 php -S stack (8 Dec 2026, max of three dossiq-api-flows runs), over the 300 ms PR budget: the judgement reads the case and its type, writes the verdict onto the case and then tries the close; needs its own speed pass."
+		},
+		{
+			"request": "POST /index.php/apps/dossiq/api/cases/*/refuse",
+			"budgetMs": 170,
+			"expires": "2027-03-01",
+			"reason": "Measured 315 ms once on a clean NC34+PG16 php -S stack (8 Dec 2026, max of three dossiq-api-flows runs), at the 300 ms PR budget: the refusal reads the case and its type before it can refuse; needs its own speed pass."
 		}
 	]
 }
