@@ -33,10 +33,12 @@ use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Service\AdviceDelegationService;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use Throwable;
 
 /**
  * Saves a new advice request and raises the decidesk Decision it is made in.
@@ -222,10 +224,41 @@ final class AdviceRequestFiling {
 				'Dossiq: requestAdvice: decidesk advice Decision raise failed — failing closed: ' . $e->getMessage(),
 				['app' => AppIdentity::APP_ID]
 			);
+			// Failing closed also means no request is left behind: the row was
+			// saved first (decidesk needs its id), so it goes again.
+			$this->withdraw(advice: $advice, adviceId: $adviceId);
 			// REQ-PDRD-002: fail closed; surface the error.
 			throw new RuntimeException('Decision service unavailable: ' . $e->getMessage(), 0, $e);
 		}//end try
 	}//end delegateAdviceDecision()
+
+	/**
+	 * Delete an advice request whose decision could not be raised.
+	 *
+	 * A delete that fails too is logged, not thrown: the caller is told about
+	 * the decision service, which is what refused.
+	 *
+	 * @param array<string, mixed> $advice   The filing context: objectService and register.
+	 * @param string               $adviceId The saved row's id, '' when nothing was saved.
+	 *
+	 * @return void
+	 */
+	private function withdraw(array $advice, string $adviceId): void {
+		if ($adviceId === '') {
+			return;
+		}
+
+		try {
+			$advice['objectService']->deleteObject(
+				new ObjectDeletion(uuid: $adviceId, target: new ObjectFindTarget(register: $advice['register'], schema: $this->adviceSchema()))
+			);
+		} catch (Throwable $e) {
+			$this->logger->error(
+				'Dossiq: requestAdvice: the advice request without a decision could not be removed: ' . $e->getMessage(),
+				['app' => AppIdentity::APP_ID, 'adviceId' => $adviceId]
+			);
+		}
+	}//end withdraw()
 
 
 	/**

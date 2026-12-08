@@ -109,7 +109,8 @@ function propertyField(p) {
  */
 function addOptions(field, p) {
 	if (Array.isArray(p.enumValues) && p.enumValues.length > 0) {
-		field.options = p.enumValues.map((v) => ({ id: v, label: String(v) }))
+		const labels = p.enumLabels && typeof p.enumLabels === 'object' ? p.enumLabels : {}
+		field.options = p.enumValues.map((v) => ({ id: v, label: String(labels[v] ?? v) }))
 	}
 }
 

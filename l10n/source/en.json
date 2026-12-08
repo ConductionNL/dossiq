@@ -1186,6 +1186,8 @@
         "Advice given": "Advice given",
         "Advice given by the aangezochte bevoegd gezag": "Advice given by the aangezochte bevoegd gezag",
         "Advice inbox": "Advice inbox",
+        "Advice is piling up at %s": "Advice is piling up at %s",
+        "Advice is piling up at an advisory body": "Advice is piling up at an advisory body",
         "Advice issued": "Advice issued",
         "Advice Issued At": "Advice issued at",
         "Advice not requested": "Advice not requested",
@@ -2481,6 +2483,7 @@
         "choice": "choice",
         "Choice from a list": "Choice from a list",
         "choice from a list": "choice from a list",
+        "Choice labels": "Choice labels",
         "Choice list": "Choice list",
         "Choice list, {options}": "Choice list, {options}",
         "Choice list: {name|fieldTitle}": "Choice list: {name|fieldTitle}",
@@ -3413,6 +3416,7 @@
         "Decision kind": "Decision kind",
         "Decision letter": "Decision letter",
         "Decision letter {decisionReference}": "Decision letter {decisionReference}",
+        "Decision letters": "Decision letters",
         "Decision letters on this case": "Decision letters on this case",
         "Decision made": "Decision made",
         "Decision maker": "Decision maker",
@@ -7952,6 +7956,7 @@
         "Overall rework rate": "Overall rework rate",
         "Overdue": "Overdue",
         "overdue": "overdue",
+        "Overdue advice requests: %1$s. Average response time in days: %2$s, the 30 days before: %3$s.": "Overdue advice requests: %1$s. Average response time in days: %2$s, the 30 days before: %3$s.",
         "Overdue Cases": "Overdue cases",
         "Overdue escalation": "Overdue escalation",
         "Overgeslagen": "Overgeslagen",
@@ -10130,6 +10135,7 @@
         "Show the explanations": "Show the explanations",
         "Show the settings as they apply to": "Show the settings as they apply to",
         "Show {group} again": "Show {group} again",
+        "Show {label} in the case list": "Show {label} in the case list",
         "Showing the BSN is logged.": "Showing the BSN is logged.",
         "Showing {located} of {total} located cases": "Showing {located} of {total} located cases",
         "Shown beside this move while the handler is choosing. That is the only moment guidance helps: a note on the status is read once the case is already there.": "Shown beside this move while the handler is choosing. That is the only moment guidance helps: a note on the status is read once the case is already there.",
@@ -15310,9 +15316,6 @@
         "{who} changed them afterwards, on {date}.": "{who} changed them afterwards, on {date}.",
         "{who} set these rights.": "{who} set these rights.",
         "{years} years": "{years} years",
-        "{year}": "{year}",
-        "Advice is piling up at an advisory body": "Advice is piling up at an advisory body",
-        "Advice is piling up at %s": "Advice is piling up at %s",
-        "Overdue advice requests: %1$s. Average response time in days: %2$s, the 30 days before: %3$s.": "Overdue advice requests: %1$s. Average response time in days: %2$s, the 30 days before: %3$s."
+        "{year}": "{year}"
     }
 }

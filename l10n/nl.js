@@ -821,6 +821,8 @@ OC.L10N.register(
         "Advice given": "Advies",
         "Advice given by the aangezochte bevoegd gezag": "Advies van het aangezochte bevoegd gezag",
         "Advice inbox": "Adviesinbox",
+        "Advice is piling up at %s": "Advies stapelt zich op bij %s",
+        "Advice is piling up at an advisory body": "Advies stapelt zich op bij een adviesinstantie",
         "Advice issued": "Advies uitgebracht",
         "Advice Issued At": "Advies uitgebracht op",
         "Advice not requested": "Advies niet gevraagd",
@@ -2116,6 +2118,7 @@ OC.L10N.register(
         "choice": "keuze",
         "Choice from a list": "Keuze uit een lijst",
         "choice from a list": "keuze uit een lijst",
+        "Choice labels": "Labels van de keuzes",
         "Choice list": "Keuzelijst",
         "Choice list, {options}": "Keuzelijst, {options}",
         "Choice list: {name|fieldTitle}": "Keuzelijst: {name|fieldTitle}",
@@ -3048,6 +3051,7 @@ OC.L10N.register(
         "Decision kind": "Soort besluit",
         "Decision letter": "Beschikking",
         "Decision letter {decisionReference}": "Beschikking {decisionReference}",
+        "Decision letters": "Beschikkingen",
         "Decision letters on this case": "Beschikkingen van deze zaak",
         "Decision made": "Besluit genomen",
         "Decision maker": "Besluitvormer",
@@ -7587,6 +7591,7 @@ OC.L10N.register(
         "Overall rework rate": "Algeheel herbewerkingspercentage",
         "Overdue": "Verlopen",
         "overdue": "te laat",
+        "Overdue advice requests: %1$s. Average response time in days: %2$s, the 30 days before: %3$s.": "Verlopen adviesaanvragen: %1$s. Gemiddelde doorlooptijd in dagen: %2$s, de 30 dagen ervoor: %3$s.",
         "Overdue Cases": "Zaken over termijn",
         "Overdue escalation": "Escalatie na de termijn",
         "Overgeslagen": "Overgeslagen",
@@ -9765,6 +9770,7 @@ OC.L10N.register(
         "Show the explanations": "Uitleg tonen",
         "Show the settings as they apply to": "Toon de instellingen zoals ze gelden voor",
         "Show {group} again": "Toon {group} weer",
+        "Show {label} in the case list": "{label} tonen in de zakenlijst",
         "Showing the BSN is logged.": "Het tonen van het BSN wordt gelogd.",
         "Showing {located} of {total} located cases": "{located} van {total} gelokaliseerde zaken worden getoond",
         "Shown beside this move while the handler is choosing. That is the only moment guidance helps: a note on the status is read once the case is already there.": "Wordt bij deze stap getoond terwijl de behandelaar kiest. Dat is het enige moment waarop uitleg helpt: een notitie bij de status wordt pas gelezen als de zaak er al staat.",
@@ -14945,10 +14951,7 @@ OC.L10N.register(
         "{who} changed them afterwards, on {date}.": "{who} heeft ze daarna gewijzigd, op {date}.",
         "{who} set these rights.": "{who} heeft deze rechten ingesteld.",
         "{years} years": "{years} jaar",
-        "{year}": "{year}",
-        "Advice is piling up at an advisory body": "Advies stapelt zich op bij een adviesinstantie",
-        "Advice is piling up at %s": "Advies stapelt zich op bij %s",
-        "Overdue advice requests: %1$s. Average response time in days: %2$s, the 30 days before: %3$s.": "Verlopen adviesaanvragen: %1$s. Gemiddelde doorlooptijd in dagen: %2$s, de 30 dagen ervoor: %3$s."
+        "{year}": "{year}"
     },
     "nplurals=2; plural=(n != 1);"
 )

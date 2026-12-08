@@ -18,7 +18,7 @@ import { reactive } from 'vue'
 import { useObjectStore } from '../store/modules/object.js'
 import { useSubCaseStore } from '../store/modules/subCase.js'
 import { formatDuration, parseDuration } from '../utils/durationHelpers.js'
-import { fieldFill, fieldInCaseList, fieldKind, fieldOrigin, fieldTitle } from '../utils/fieldDescription.js'
+import { fieldFill, fieldInCaseList, fieldKind, fieldOrigin, fieldShownInCaseList, fieldTitle } from '../utils/fieldDescription.js'
 import { portalName } from '../utils/portalName.js'
 import { subCaseCountBadge } from '../utils/subCaseHelpers.js'
 import { approvalMarkerLabel } from './approvalMarker.js'
@@ -861,6 +861,7 @@ export default {
 	 * @spec openspec/specs/case-types/spec.md
 	 */
 	fieldInCaseList: (value, row, property, options, context) => fieldInCaseList(row, context && context.object),
+	fieldShownInCaseList: (value, row, property, options, context) => fieldShownInCaseList(row, context && context.object),
 
 	/**
 	 * A schema's number of properties as a phrase ("9 properties"), empty

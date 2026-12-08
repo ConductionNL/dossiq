@@ -32,6 +32,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Lifecycle;
 
 use OCA\Dossiq\AppInfo\Application;
+use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\OpenRegisterCaseMovesInterface;
 use OCP\IUserManager;
 use Override;
@@ -60,6 +61,13 @@ final class OpenRegisterCaseMoves implements OpenRegisterCaseMovesInterface {
 	 * @var string
 	 */
 	public const OFF_EDGE_MOVE = 'OCA\OpenRegister\Kernel\Contracts\Processes\LifecycleOffEdgeMoveInterface';
+
+	/**
+	 * The code OpenRegister prefixes a refused move off the edges with.
+	 *
+	 * @var string
+	 */
+	public const OFF_EDGE_REFUSED = 'lifecycle-off-edge-refused';
 
 	/**
 	 * Constructor.
@@ -133,7 +141,8 @@ final class OpenRegisterCaseMoves implements OpenRegisterCaseMovesInterface {
 	 *
 	 * @return array<string, mixed> The saved case.
 	 *
-	 * @throws RuntimeException When OpenRegister cannot move cases, or refuses the move.
+	 * @throws RefusedException When OpenRegister refuses the move off the edges (409, with its reason).
+	 * @throws RuntimeException When OpenRegister cannot move cases.
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-case-status-on-the-openregister-edges-lifecycle/design.md
 	 */
@@ -141,8 +150,38 @@ final class OpenRegisterCaseMoves implements OpenRegisterCaseMovesInterface {
 	public function moveOffTheEdges(string $caseId, string $toStatus, string $reason): array {
 		$move = $this->service(name: self::OFF_EDGE_MOVE, method: 'moveOffTheEdges');
 
-		return $this->saved(object: $move->moveOffTheEdges($caseId, $toStatus, Application::APP_ID, $reason));
+		try {
+			$moved = $move->moveOffTheEdges($caseId, $toStatus, Application::APP_ID, $reason);
+		} catch (RuntimeException $e) {
+			throw self::offEdgeRefusal(e: $e);
+		}
+
+		return $this->saved(object: $moved);
 	}//end moveOffTheEdges()
+
+	/**
+	 * OpenRegister's off-edge refusal as a 409 the caller can read, anything else unchanged.
+	 *
+	 * The case type's lifecycle cannot take the case to that status (no
+	 * lifecycle, or a status it does not know): a configuration the caller
+	 * can fix, not a failure of the server.
+	 *
+	 * @param RuntimeException $e What OpenRegister threw.
+	 *
+	 * @return RuntimeException The refusal, or the exception itself.
+	 */
+	private static function offEdgeRefusal(RuntimeException $e): RuntimeException {
+		if (str_starts_with($e->getMessage(), self::OFF_EDGE_REFUSED.':') === false) {
+			return $e;
+		}
+
+		return new RefusedException(
+			rule: self::OFF_EDGE_REFUSED,
+			sentence: 'This case type\'s status lifecycle cannot take the case to that status. Check the case type\'s statuses and lifecycle.',
+			status: RefusedException::STATUS_REFUSED,
+			previous: $e,
+		);
+	}//end offEdgeRefusal()
 
 	/**
 	 * The moves OpenRegister offers on a case, or null when it cannot be asked.
