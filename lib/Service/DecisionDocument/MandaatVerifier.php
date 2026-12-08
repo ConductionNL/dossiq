@@ -118,12 +118,15 @@ class MandaatVerifier {
 	 * @spec openspec/changes/procedures-are-configuration-dossiq/tasks.md#T08
 	 */
 	public function definitionFor(array $decision): DecisionDocumentDefinition {
-		$caseType   = $this->caseTypeOf(decision: $decision);
-		$configured = ($caseType[DecisionDocumentDefinition::CASE_TYPE_KEY][self::KIND] ?? []);
-		$caseType[DecisionDocumentDefinition::CASE_TYPE_KEY][self::KIND] = array_merge(self::DEFAULTS, (array)$configured);
+		$caseType = $this->caseTypeOf(decision: $decision);
+		$block    = array_merge(
+			self::DEFAULTS,
+			['decisionActs' => (array)($caseType[self::ACTS_PROPERTY] ?? [])],
+			(array)($caseType[DecisionDocumentDefinition::CASE_TYPE_KEY][self::KIND] ?? [])
+		);
 
 		try {
-			return DecisionDocumentDefinition::fromCaseType(caseType: $caseType, kind: self::KIND) ?? new DecisionDocumentDefinition(kind: self::KIND, block: self::DEFAULTS);
+			return new DecisionDocumentDefinition(kind: self::KIND, block: $block);
 		} catch (InvalidArgumentException $e) {
 			throw new RefusedException(
 				rule: 'decision-document-misconfigured',

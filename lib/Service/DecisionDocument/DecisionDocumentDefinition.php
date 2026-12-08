@@ -168,11 +168,11 @@ final class DecisionDocumentDefinition {
 	public readonly string $defaultPrefix;
 
 	/**
-	 * The statuses from which it is frozen.
+	 * Where it freezes and the names it stores statuses under.
 	 *
-	 * @var array<int, string>
+	 * @var DecisionDocumentStatuses
 	 */
-	public readonly array $frozenStatuses;
+	public readonly DecisionDocumentStatuses $statuses;
 
 	/**
 	 * Whether approval needs an act: a document whose act is '' is then refused, not approved unchecked.
@@ -180,17 +180,6 @@ final class DecisionDocumentDefinition {
 	 * @var bool
 	 */
 	public readonly bool $authorityRequired;
-
-	/**
-	 * The name a status is stored under, per generic status (`approved` => `approved-mandate`).
-	 *
-	 * A kind that predates the core keeps its stored statuses: the lifecycle
-	 * reads them as the generic ones and writes the stored name back, so the
-	 * rows and the schema's lifecycle stay as they are.
-	 *
-	 * @var array<string, string>
-	 */
-	public readonly array $statusNames;
 
 	/**
 	 * Read and validate one `decisionDocuments.<kind>` block.
@@ -218,9 +207,12 @@ final class DecisionDocumentDefinition {
 		$this->decisionKind   = trim((string)($block['decisionKind'] ?? ''));
 		$this->series         = trim((string)($series['name'] ?? ''));
 		$this->defaultPrefix  = trim((string)($series['defaultPrefix'] ?? ''));
-		$this->frozenStatuses = array_values(array_filter((array)($block['frozenStatuses'] ?? self::DEFAULT_FROZEN_STATUSES), 'is_string'));
 		$this->authorityRequired = (bool)($block['authorityRequired'] ?? false);
-		$this->statusNames    = self::stringMapOf(map: (array)($block['statusNames'] ?? []));
+		$this->statuses       = new DecisionDocumentStatuses(
+			kind: $kind,
+			frozen: array_values(array_filter((array)($block['frozenStatuses'] ?? self::DEFAULT_FROZEN_STATUSES), 'is_string')),
+			names: self::stringMapOf(map: (array)($block['statusNames'] ?? [])),
+		);
 
 		$this->assertComplete();
 	}//end __construct()
@@ -296,7 +288,7 @@ final class DecisionDocumentDefinition {
 	 * @spec openspec/specs/decision-document/spec.md
 	 */
 	public function storedStatus(string $status): string {
-		return ($this->statusNames[$status] ?? $status);
+		return $this->statuses->stored(status: $status);
 	}//end storedStatus()
 
 	/**
@@ -309,12 +301,7 @@ final class DecisionDocumentDefinition {
 	 * @spec openspec/specs/decision-document/spec.md
 	 */
 	public function genericStatus(string $stored): string {
-		$generic = array_search($stored, $this->statusNames, true);
-		if (is_string($generic) === true) {
-			return $generic;
-		}
-
-		return $stored;
+		return $this->statuses->generic(stored: $stored);
 	}//end genericStatus()
 
 	/**
@@ -341,7 +328,7 @@ final class DecisionDocumentDefinition {
 		return new FreezeDefinition(
 			entry: [
 				'schema' => $schema,
-				'frozenStatuses' => $this->frozenStatuses,
+				'frozenStatuses' => $this->statuses->frozen,
 				'fields' => array_values(array_unique(array_merge(self::CONTENT_FIELDS, $this->requiredFields))),
 				'writeOnce' => ['signature', 'sentAt'],
 				'sealFields' => array_values(array_unique(array_merge(self::CONTENT_FIELDS, $this->requiredFields, ['reference']))),
@@ -398,14 +385,6 @@ final class DecisionDocumentDefinition {
 			if ($rule['id'] === '' || array_key_exists('when', $rule) === false) {
 				throw new InvalidArgumentException(sprintf('Decision document %s declares a rule without an id or a condition.', $this->kind));
 			}
-		}
-
-		if (array_diff(array_keys($this->statusNames), self::STATUSES) !== [] || count(array_unique($this->statusNames)) !== count($this->statusNames)) {
-			throw new InvalidArgumentException(sprintf('Decision document %s renames a status that is not a decision document status, or two statuses to one name.', $this->kind));
-		}
-
-		if (array_diff($this->frozenStatuses, self::STATUSES) !== [] || $this->frozenStatuses === []) {
-			throw new InvalidArgumentException(sprintf('Decision document %s freezes at a status that is not a decision document status.', $this->kind));
 		}
 	}//end assertComplete()
 }//end class

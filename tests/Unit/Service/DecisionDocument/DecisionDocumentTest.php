@@ -212,7 +212,7 @@ class DecisionDocumentTest extends TestCase {
 		self::assertSame('fixture-template', $definition->template);
 		self::assertSame(['decision', 'addressee'], $definition->requiredFields);
 		self::assertSame('notice', $definition->series);
-		self::assertSame(DecisionDocumentDefinition::DEFAULT_FROZEN_STATUSES, $definition->frozenStatuses);
+		self::assertSame(DecisionDocumentDefinition::DEFAULT_FROZEN_STATUSES, $definition->statuses->frozen);
 		self::assertNull(DecisionDocumentDefinition::fromCaseType(caseType: self::FIXTURE_CASE_TYPE, kind: 'other'));
 	}//end testDefinitionFromCaseType()
 
@@ -418,7 +418,7 @@ class DecisionDocumentTest extends TestCase {
 		$caseType['decisionDocuments']['notice']['statusNames'] = ['approved' => 'approved-mandate', 'archived' => ' '];
 		$definition = DecisionDocumentDefinition::fromCaseType(caseType: $caseType, kind: 'notice');
 		self::assertNotNull(actual: $definition);
-		self::assertSame(expected: ['approved' => 'approved-mandate'], actual: $definition->statusNames);
+		self::assertSame(expected: ['approved' => 'approved-mandate'], actual: $definition->statuses->names);
 
 		$authority = $this->createMock(originalClassName: DecisionAuthority::class);
 		$authority->method('assertMayDecide')->willReturn('deleg-2');

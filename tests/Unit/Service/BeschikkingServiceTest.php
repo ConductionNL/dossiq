@@ -40,6 +40,7 @@ use OCA\Dossiq\Service\DecisionDocument\DecisionSignatureRequest;
 use OCA\Dossiq\Service\DecisionDocument\ObjectionTermDates;
 use OCA\Dossiq\Service\DecisionDocument\CaseRemedy;
 use OCA\Dossiq\Service\People\CoordinatorRequirement;
+use OCA\Dossiq\Service\DecisionDocument\DecisionApproval;
 use OCA\Dossiq\Service\DecisionDocument\DecisionAuthority;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentLifecycle;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentValidator;
@@ -227,6 +228,8 @@ class FakeObjectService {
  * @uses \OCA\Dossiq\Service\Mandate\DecidiqMandates
  * @uses \OCA\Dossiq\Service\Mandate\DecidiqDecisionAuthority
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentLifecycle
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionApproval
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentStatuses
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDefinition
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentValidator
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentMove
@@ -496,7 +499,7 @@ class BeschikkingServiceTest extends TestCase {
 				}
 			},
 			$this->repository,
-			$this->mandateVerifier($logger),
+			new DecisionApproval(kinds: $this->mandateVerifier($logger), lifecycle: $this->lifecycle($logger)),
 			$this->remedy,
 			new DocumentSeriesNumberer(
 				$this->createMock(CaseStatusStore::class),
@@ -504,7 +507,6 @@ class BeschikkingServiceTest extends TestCase {
 				$this->sequencesContainer(),
 				$logger,
 			),
-			$this->lifecycle($logger),
 		);
 
 		$this->recorder = new SigningConclusionRecorder($this->repository, $stateMachine);

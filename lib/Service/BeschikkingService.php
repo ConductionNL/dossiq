@@ -12,7 +12,7 @@
  * All state changes go through DecisionMoves, which enforces the formal
  * transition rules and writes an immutable stateMachineLog record. This class
  * owns the transitions themselves and nothing else: persistence lives in
- * {@see DecisionDocumentRepository}, approval in {@see DecisionDocumentLifecycle},
+ * {@see DecisionDocumentRepository}, approval in {@see DecisionApproval},
  * the export in {@see \OCA\Dossiq\Service\DecisionDocument\AuditPacketBuilder}, and the Awb 6:7 objection period in
  * {@see ObjectionTermDates}.
  *
@@ -42,13 +42,12 @@ namespace OCA\Dossiq\Service;
 use DateTimeImmutable;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\BeschikkingServiceInterface;
+use OCA\Dossiq\Service\DecisionDocument\DecisionApproval;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentArchive;
-use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentLifecycle;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSending;
 use OCA\Dossiq\Service\DecisionDocument\DecisionSignatureRequest;
 use OCA\Dossiq\Service\DecisionDocument\CaseRemedy;
-use OCA\Dossiq\Service\DecisionDocument\MandaatVerifier;
 use OCA\Dossiq\Service\DecisionDocument\SuccessorRequest;
 use OCA\Dossiq\Service\DecisionDocument\TemplateEngineAdapterInterface;
 use OCA\Dossiq\Service\DocumentSeries\DocumentSeriesNumberer;
@@ -111,10 +110,9 @@ class BeschikkingService implements BeschikkingServiceInterface {
 	 * @param DecisionDocumentArchive $archive Archives the beschikking and assembles its audit packet.
 	 * @param TemplateEngineAdapterInterface $templateAdapter The Docudesk template adapter.
 	 * @param DecisionDocumentRepository $repository Beschikking persistence.
-	 * @param MandaatVerifier $mandateVerifier Reads the beschikking's kind and acts from its case type.
+	 * @param DecisionApproval $approval Approves through the decision-document lifecycle (T08).
 	 * @param CaseRemedy $remedy The remedy clause this case's decisions carry.
 	 * @param DocumentSeriesNumberer $numberer Issues the beschikking's number from its document series (decision 167).
-	 * @param DecisionDocumentLifecycle $lifecycle The decision-document lifecycle approval runs through (T08).
 	 *
 	 * @return void
 	 *
@@ -127,10 +125,9 @@ class BeschikkingService implements BeschikkingServiceInterface {
 		private readonly DecisionDocumentArchive $archive,
 		private readonly TemplateEngineAdapterInterface $templateAdapter,
 		private readonly DecisionDocumentRepository $repository,
-		private readonly MandaatVerifier $mandateVerifier,
+		private readonly DecisionApproval $approval,
 		private readonly CaseRemedy $remedy,
 		private readonly DocumentSeriesNumberer $numberer,
-		private readonly DecisionDocumentLifecycle $lifecycle,
 	) {
 	}//end __construct()
 
@@ -309,9 +306,9 @@ class BeschikkingService implements BeschikkingServiceInterface {
 	 * Approve the beschikking under mandate, through the decision-document lifecycle. [T07]
 	 *
 	 * The declared lifecycle still guards the move (and writes the state-machine
-	 * log); the approval itself is the core's: the act for the beschikking's kind
-	 * of decision, decidiq's check through the bound {@see \OCA\Dossiq\Service\DecisionDocument\DecisionAuthority},
-	 * and the status the beschikking kind stores it under, `approved-mandate`.
+	 * log); the approval itself is the core's ({@see DecisionApproval}): the act for
+	 * the beschikking's kind of decision, decidiq's check, and the status the
+	 * beschikking kind stores it under, `approved-mandate`.
 	 *
 	 * @param string $decisionId The beschikking UUID.
 	 * @param string $approvedBy The approver's Nextcloud UID.
@@ -332,19 +329,7 @@ class BeschikkingService implements BeschikkingServiceInterface {
 
 		$this->requireTransition(decisionId: $decisionId, target: 'approved-mandate');
 
-		$changes = $this->lifecycle->transition(
-			definition: $this->mandateVerifier->definitionFor(decision: $decision),
-			document: $decision + ['remedyClause' => ($decision['legalRemediesClause'] ?? null)],
-			to: 'approved',
-			actor: $approvedBy,
-		);
-		$decision['mandateGranted'] = [
-			'mandateSchemeId' => (string)($changes['approvedUnder'] ?? ''),
-			'mandateLevel' => (string)($changes['approvedAct'] ?? ''),
-			'approvedBy' => $approvedBy,
-			'approvedDate' => (string)$changes['approvedAt'],
-		];
-		$decision['currentStatus'] = (string)$changes['currentStatus'];
+		$decision = $this->approval->approve(decision: $decision, approvedBy: $approvedBy);
 
 		$saved = $this->repository->save(decision: $decision);
 		$this->stateMachine->logTransition(
