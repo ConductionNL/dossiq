@@ -231,18 +231,23 @@ class ChecklistGuardTest extends TestCase {
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
 	public function testABlankIdentityFailsInsteadOfReadingNoTasks(): void {
-		$inbox = $this->getMockBuilder(EngineTaskInbox::class)
+		$inbox = $this->getMockBuilder(className: EngineTaskInbox::class)
 			->disableOriginalConstructor()
 			->getMock();
 		$inbox->expects(self::never())->method('forCase');
-		$guard = new ChecklistGuard($inbox, $this->gateway(null), new NullLogger(), l10n: new SourceL10n());
+		$guard = new ChecklistGuard(
+			engineTasks: $inbox,
+			engineTask: $this->gateway(task: null),
+			logger: new NullLogger(),
+			l10n: new SourceL10n()
+		);
 
 		foreach (['', '  '] as $userId) {
 			foreach ([[], ['requiredItems' => ['Ontvangst gecontroleerd']]] as $guardConfig) {
 				$result = $guard->evaluate(guardConfig: $guardConfig, case: ['id' => 'c'], userId: $userId);
 
-				self::assertFalse($result->passed);
-				self::assertSame('Tasks of the case not found', $result->failureMessage);
+				self::assertFalse(condition: $result->passed);
+				self::assertSame(expected: 'Tasks of the case not found', actual: $result->failureMessage);
 			}
 		}
 	}//end testABlankIdentityFailsInsteadOfReadingNoTasks()
