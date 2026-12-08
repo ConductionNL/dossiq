@@ -15,7 +15,7 @@ import fs from 'fs'
 import path from 'path'
 import { describe, expect, it, vi } from 'vitest'
 import CaseLocationDialog from '../../src/dialogs/CaseLocationDialog.vue'
-import { caseLocationRecord, designationOf, parcelOf } from '../../src/services/caseLocationApi.js'
+import { caseLocationRecord, designationOf, parcelOf, yearBuiltOf } from '../../src/services/caseLocationApi.js'
 
 const ROOT = path.resolve(__dirname, '../..')
 
@@ -50,10 +50,12 @@ const CHOSEN = {
  *
  * @return {Promise<object>} The wrapper.
  */
-async function mountDialog() {
+async function mountDialog(bagCheck = { state: 'off', reason: '' }) {
 	const axios = (await import('@nextcloud/axios')).default
 	axios.get.mockImplementation((url) => Promise.resolve({
-		data: String(url).includes('/case/')
+		data: String(url).includes('/api/locations/bag-check')
+			? bagCheck
+			: String(url).includes('/case/')
 			? { title: 'Kapvergunning Molenweg 4', identifier: '2026-0090' }
 			: { results: [{ id: 'l1', title: 'Luchtfoto (PDOK)', url: 'https://x', layerName: 'a', isDefault: true }] },
 	}))
@@ -64,10 +66,11 @@ async function mountDialog() {
 			stubs: {
 				CnDialog: { template: '<div><slot /><slot name="actions" /></div>' },
 				CnMapWidget: { template: '<div class="map" />' },
-				CnAddressSearch: { props: { modelValue: { type: String, default: null }, manualFallback: Boolean, unavailableTitle: String }, emits: ['update:modelValue', 'select'], template: '<div class="search" :data-value="modelValue" :data-fallback="String(manualFallback)" :data-title="unavailableTitle" />' },
+				CnAddressSearch: { props: { modelValue: { type: String, default: null }, manualFallback: Boolean, unavailableTitle: String }, emits: ['update:modelValue', 'select', 'unavailable'], template: '<div class="search" :data-value="modelValue" :data-fallback="String(manualFallback)" :data-title="unavailableTitle" />' },
 				NcButton: { template: '<button v-bind="$attrs" @click="$emit(\'click\')"><slot /></button>' },
 				NcCheckboxRadioSwitch: { template: '<label><slot /></label>' },
-				NcNoteCard: { template: '<div><slot /></div>' },
+				NcNoteCard: { props: ['type', 'heading'], template: '<div class="note">{{ heading }} <slot /></div>' },
+				NcTextField: { props: ['modelValue', 'id'], emits: ['update:modelValue'], template: '<input :id="id" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)">' },
 			},
 			mocks: { $route: { params: {} } },
 		},
@@ -240,5 +243,74 @@ describe('CaseLocationDialog', () => {
 		const action = overlay.configAppend.headerActions.find((entry) => entry.id === 'add-location')
 		expect(action).toMatchObject({ type: 'open-modal', target: 'CaseLocationDialog', group: 'Case' })
 		expect(action.visibleWhen).toEqual({ field: '@self.archived', op: 'empty' })
+	})
+
+	it('swaps the BAG hint and the register cards for a note on the BAG check when the search is down (dossiq#6054)', async () => {
+		const wrapper = await mountDialog()
+		expect(wrapper.find('[data-testid="case-location-hint"]').exists()).toBe(true)
+		wrapper.findComponent('.search').vm.$emit('unavailable', true)
+		await wrapper.vm.$nextTick()
+		expect(wrapper.find('[data-testid="case-location-hint"]').exists()).toBe(false)
+		expect(wrapper.find('[data-testid="case-location-bag"]').exists()).toBe(false)
+		expect(wrapper.find('[data-testid="case-location-check-note"]').text()).toContain('BAG check: not run')
+		const label = wrapper.find('label.case-location-dialog__label')
+		expect(label.text()).toContain('Description')
+		expect(wrapper.find(`input#${label.attributes('for')}`).exists()).toBe(true)
+	})
+
+	it('saves the description typed with a manual address (dossiq#6054)', async () => {
+		const wrapper = await mountDialog()
+		wrapper.findComponent('.search').vm.$emit('unavailable', true)
+		await wrapper.vm.onSelect({ result: null, coordinates: null, address: 'Molenweg 4, 4321 AB', manual: { street: 'Molenweg 4', postcode: '4321 AB', city: '' } })
+		await wrapper.vm.$nextTick()
+		await wrapper.find('[data-testid="case-location-description"]').setValue(' Boom in de achtertuin ')
+		const axios = (await import('@nextcloud/axios')).default
+		await wrapper.vm.save()
+		const [, body] = axios.post.mock.calls.at(-1)
+		expect(body.source).toBe('free')
+		expect(body.description).toBe('Boom in de achtertuin')
+	})
+
+	it('says the address is checked through integriq when the check is on (dossiq#6055)', async () => {
+		const wrapper = await mountDialog({ state: 'on', reason: '' })
+		await new Promise((resolve) => setTimeout(resolve, 0))
+		expect(wrapper.find('[data-testid="case-location-check-on"]').text()).toContain('BAG check: on')
+		expect(wrapper.find('[data-testid="case-location-checked"]').exists()).toBe(false)
+		await wrapper.vm.onSelect(CHOSEN)
+		await wrapper.vm.$nextTick()
+		expect(wrapper.find('[data-testid="case-location-checked"]').text()).toBe('Checked through integriq')
+	})
+
+	it('shows no check badge or pill while the check is off (dossiq#6055)', async () => {
+		const wrapper = await mountDialog()
+		await new Promise((resolve) => setTimeout(resolve, 0))
+		await wrapper.vm.onSelect(CHOSEN)
+		await wrapper.vm.$nextTick()
+		expect(wrapper.find('[data-testid="case-location-checked"]').exists()).toBe(false)
+		expect(wrapper.find('[data-testid="case-location-check-on"]').exists()).toBe(false)
+	})
+
+	it('says before saving that the check cannot run, and holds a BAG address back (dossiq#6055)', async () => {
+		const wrapper = await mountDialog({ state: 'unavailable', reason: 'integriq-not-installed' })
+		await new Promise((resolve) => setTimeout(resolve, 0))
+		await wrapper.vm.onSelect(CHOSEN)
+		await wrapper.vm.$nextTick()
+		expect(wrapper.find('[data-testid="case-location-error"]').text()).toContain('integriq has to be updated or installed')
+		expect(wrapper.find('[data-testid="case-location-save"]').attributes('disabled')).toBeDefined()
+	})
+
+	it('shows the year built in the BAG card (dossiq#6055)', async () => {
+		const wrapper = await mountDialog()
+		await wrapper.vm.onSelect({ ...CHOSEN, result: { ...CHOSEN.result, bouwjaar: 1964 } })
+		await wrapper.vm.$nextTick()
+		expect(wrapper.find('[data-testid="case-location-year-built"]').text()).toBe('1964')
+	})
+})
+
+describe('the year built of an address', () => {
+	it('reads the WOZ object first, then the PDOK result', () => {
+		expect(yearBuiltOf({ bouwjaar: 1931 }, { bouwjaar: 1964 })).toBe(1931)
+		expect(yearBuiltOf(null, { oorspronkelijkBouwjaar: '1964' })).toBe(1964)
+		expect(yearBuiltOf({}, {})).toBeNull()
 	})
 })
