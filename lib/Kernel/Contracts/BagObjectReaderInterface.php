@@ -56,4 +56,14 @@ interface BagObjectReaderInterface {
 	 * @spec openspec/specs/bag-location-save-validation/spec.md#requirement-a-bag-location-is-checked-through-integriq-where-the-check-is-switched-on
 	 */
 	public function read(string $type, string $identificatie): array;
+
+	/**
+	 * Whether a BAG read can run at all, without asking the BAG anything.
+	 *
+	 * @return string '' when integriq can read the BAG, else the reason it cannot
+	 *                (`REASON_NO_INTEGRIQ` or `REASON_NO_READER`).
+	 *
+	 * @spec openspec/specs/bag-location-save-validation/spec.md#requirement-the-location-dialog-shows-the-bag-check-state
+	 */
+	public function readiness(): string;
 }//end interface

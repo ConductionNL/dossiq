@@ -370,6 +370,9 @@ $extra = [
         // Authoritative parcel/ownership-reference lookup, dormant by default
         // (integration.brk.mode) — see
         // openspec/changes/archive/2026-07-14-brk-woz-register-adapters/design.md.
+        // Whether a saved location is checked against the BAG: on, off or
+        // unavailable (bag-location-save-validation, dossiq#6055).
+    ['name' => 'locationBagCheck#state', 'url' => '/api/locations/bag-check', 'verb' => 'GET'],
     ['name' => 'brk#parcel', 'url' => '/api/external/brk/parcel', 'verb' => 'GET'],
     ['name' => 'brk#object', 'url' => '/api/external/brk/parcel/{id}', 'verb' => 'GET'],
 

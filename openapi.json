@@ -798,6 +798,10 @@
         {
             "name": "zgw-mapping",
             "description": "Controller for managing ZGW API mapping configurations."
+        },
+        {
+            "name": "locations",
+            "description": "The locations on a case: whether a saved location is checked against the BAG."
         }
     ],
     "paths": {
@@ -18554,6 +18558,49 @@
                     },
                     "500": {
                         "$ref": "#/components/responses/Problem500"
+                    }
+                }
+            }
+        },
+        "/locations/bag-check": {
+            "get": {
+                "operationId": "locationBagCheck-state",
+                "summary": "Whether a saved location is checked against the BAG",
+                "description": "Answers { state, reason }: off when integration.bag.check is not on; on when it is and integriq can read the BAG; unavailable with the reason (integriq-not-installed, integriq-has-no-bag-read) when it is on and integriq cannot. Asks the BAG nothing. The Add location dialog shows it before saving. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "locations"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "state": {
+                                            "type": "string",
+                                            "enum": [
+                                                "on",
+                                                "off",
+                                                "unavailable"
+                                            ]
+                                        },
+                                        "reason": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
                     }
                 }
             }

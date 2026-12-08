@@ -61,10 +61,11 @@ export function parcelOf(result) {
  *
  * @param {string} caseId The case the location belongs to.
  * @param {{result: object|null, coordinates: object|null, address: string, manual?: object}} chosen What the address search (CnAddressSearch) emitted.
+ * @param {string} [description] What is at the location, in the handler's words; left out when empty.
  * @return {object} The record to save.
  * @spec openspec/specs/case-dashboard-view/spec.md
  */
-export function caseLocationRecord(caseId, chosen) {
+export function caseLocationRecord(caseId, chosen, description = '') {
 	const result = chosen?.result || {}
 	const coordinates = chosen?.coordinates || {}
 	const address = addressText(chosen, result)
@@ -75,6 +76,55 @@ export function caseLocationRecord(caseId, chosen) {
 		latitude: finiteOrNull(coordinates.lat),
 		longitude: finiteOrNull(coordinates.lng),
 		...bagFields(result),
+		...descriptionField(description),
+	}
+}
+
+/**
+ * The description field of a location, or nothing when none was typed.
+ *
+ * @param {unknown} description What the handler typed.
+ * @return {{description?: string}} The field.
+ */
+function descriptionField(description) {
+	const text = String(description ?? '').trim()
+	return text === '' ? {} : { description: text }
+}
+
+/**
+ * The year built of an address: the WOZ object's `bouwjaar`, else the PDOK
+ * result's own `bouwjaar` or `oorspronkelijkBouwjaar`.
+ *
+ * @param {object|null|undefined} woz The WOZ object.
+ * @param {object|null|undefined} result The PDOK lookup result.
+ * @return {number|null} The year, or null when neither names one.
+ * @spec openspec/specs/bag-location-save-validation/spec.md#requirement-the-location-dialog-shows-the-bag-check-state
+ */
+export function yearBuiltOf(woz, result) {
+	for (const value of [woz?.bouwjaar, result?.bouwjaar, result?.oorspronkelijkBouwjaar]) {
+		const year = Number.parseInt(value, 10)
+		if (Number.isFinite(year) && year > 0) {
+			return year
+		}
+	}
+	return null
+}
+
+/**
+ * Whether a saved location is checked against the BAG: `on`, `off`, or
+ * `unavailable` when the check is on but integriq cannot read the BAG.
+ * An unanswered read counts as `off`: the server still guards the save.
+ *
+ * @return {Promise<{state: string, reason: string}>} The check state.
+ * @spec openspec/specs/bag-location-save-validation/spec.md#requirement-the-location-dialog-shows-the-bag-check-state
+ */
+export async function fetchBagCheck() {
+	try {
+		const { data } = await axios.get(generateUrl('/apps/dossiq/api/locations/bag-check'))
+		const state = ['on', 'off', 'unavailable'].includes(data?.state) ? data.state : 'off'
+		return { state, reason: String(data?.reason ?? '') }
+	} catch {
+		return { state: 'off', reason: '' }
 	}
 }
 

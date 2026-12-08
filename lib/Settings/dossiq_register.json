@@ -3,7 +3,7 @@
     "info": {
         "title": "Dossiq Case Management Register",
         "description": "Register containing all schemas for the Dossiq case management application. Defines case types, status types, role types, result types, decision types, document types, property definitions, automaticAction, and their instance counterparts. v0.19.2 marks `caseType` shareable (`configuration.x-openregister-shareable`), so OpenRegister's federated configuration sharing offers case types as a shareable type with no dossiq code. The number moves on purpose: OpenRegister's ImportHandler skips an app import when `version_compare(new, existing, '<=')` holds, so a schema change with this number left alone reaches a fresh CI install and no existing instance at all.",
-        "version": "0.20.127"
+        "version": "0.20.128"
     },
     "x-openregister": {
         "type": "application",
@@ -7868,7 +7868,7 @@
             "case-location": {
                 "slug": "case-location",
                 "icon": "MapMarker",
-                "version": "1.1.0",
+                "version": "1.2.0",
                 "x-schema-org": "schema:Place",
                 "title": "Case Location",
                 "description": "A geographic location attached to a case (BAG nummeraanduiding, parcel, or free address): 0..N locations per case via back-reference on `case`.",
@@ -7912,6 +7912,12 @@
                         "maxLength": 255,
                         "description": "Short human label shown in the case header (e.g. 'Inspectielocatie 1')",
                         "title": "Label"
+                    },
+                    "description": {
+                        "type": "string",
+                        "maxLength": 500,
+                        "description": "What is at this location, in the handler's words (e.g. 'Tree in the back garden'). Optional.",
+                        "title": "Description"
                     },
                     "formattedAddress": {
                         "type": "string",
