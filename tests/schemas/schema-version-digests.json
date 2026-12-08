@@ -1288,7 +1288,7 @@
         "digest": "28ba171eb78bbe9569c2450366c3db10b3a35127d00b86836e1ffddcd402d2b8"
     },
     "lib/Settings/register.d/64-personal-queue.json::workDigest": {
-        "version": "1.0.1",
+        "version": "1.0.2",
         "digest": "064a7ebdfaa9b3d6bfbdf646cf3730f7bcf17b372c4bfc9685265f5c8dbeef41"
     },
     "lib/Settings/register.d/65-milestone-tracking.json::milestoneDefinition": {
@@ -1959,6 +1959,14 @@
         "version": "1.81.0",
         "digest": "863cc59ec430e87c5825ba35423a367d2118e861805d6d136e43a805da07d431"
     },
+    "lib/Settings/register.d/99-case-role-binding-grants-read.json::case": {
+        "version": "1.92.0",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-case-role-binding-grants-read.json::role": {
+        "version": "1.4.0",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
     "lib/Settings/register.d/99-case-session-marks.json::case": {
         "version": "1.69.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
@@ -2065,6 +2073,10 @@
     },
     "lib/Settings/register.d/99-case-type-portal-report.json::caseType": {
         "version": "1.57.0",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-case-type-public-restriction.json::caseType": {
+        "version": "1.73.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
     "lib/Settings/register.d/99-case-type-quick-actions.json::caseType": {
@@ -2203,9 +2215,33 @@
         "version": "1.1.0",
         "digest": "c2f089c65f183681c52cb5f85b4c0e029f7d3d430f45a65bc7ab6a8c8b4cce63"
     },
+    "lib/Settings/register.d/99-legalising-application.json::caseType": {
+        "version": "1.74.0",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-legalising-application.json::resultType": {
+        "version": "1.2.0",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
     "lib/Settings/register.d/99-objection-registered-by.json::objection": {
         "version": "1.1.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-organisation-role-permissions.json::organisatieRol": {
+        "version": "1.7.0",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-procurement-names-labels-and-search.json::supplier": {
+        "version": "1.4.0",
+        "digest": "a0f5e55752d55b519404d0c73b9641a5a1344435ed51ba781b78ac1612fa5279"
+    },
+    "lib/Settings/register.d/99-procurement-names-labels-and-search.json::supplierContract": {
+        "version": "1.6.0",
+        "digest": "9f6ad2894345e593c402541ada9291a3de1aea68da99f06f68cb2702172eb563"
+    },
+    "lib/Settings/register.d/99-procurement-names-labels-and-search.json::supplierUser": {
+        "version": "1.1.0",
+        "digest": "affa6923df5d8526c0d13c5902b05769174271d3e369225d772f175fa40b458a"
     },
     "lib/Settings/register.d/99-publication-notice-material-change.json::materialChangeRule": {
         "version": "1.0.0",
