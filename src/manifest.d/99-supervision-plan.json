@@ -189,10 +189,6 @@
 									"period": "@workspace.period?"
 								}
 							},
-							"headerLink": {
-								"label": "Inspections in the field",
-								"route": "FieldInspection"
-							},
 							"presentation": "rows",
 							"title": "{name}",
 							"meta": {

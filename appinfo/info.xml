@@ -68,7 +68,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
 
 **Ondersteuning:** Voor ondersteuning, neem contact op via support@conduction.nl. Voor een Service Level Agreement (SLA), neem contact op via sales@conduction.nl.
     ]]></description>
-    <version>0.4.92-unstable.20261205193810</version>
+    <version>0.4.92-unstable.20261208154405</version>
     <licence>EUPL-1.2</licence>
     <author mail="info@conduction.nl" homepage="https://www.conduction.nl/">Conduction</author>
     <namespace>Dossiq</namespace>
@@ -953,6 +953,12 @@ Vrij en open source onder de EUPL-1.2-licentie.
             -->
             <step>OCA\Dossiq\Repair\MoveTenantQuotaLimitsOntoOrganisation</step>
             <step>OCA\Dossiq\Repair\ReportTemplatesConnection</step>
+            <!--
+                The Integrations page reads integriq's registry (adopt-connection-registry);
+                the old connection-status rows go with their schema (REQ-ADMIN-028,
+                dossiq#2716). Runs once; a fresh install has no rows.
+            -->
+            <step>OCA\Dossiq\Repair\RemoveRetiredIntegrationRows</step>
         </post-migration>
         <!--
             FRESH INSTALL. Nextcloud does NOT run post-migration on a first install:
@@ -1013,6 +1019,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
               MigratePayoutRowsToFinance        hands payout rows dossiq kept to the finance app; a fresh install has none
               MoveTenantQuotaLimitsOntoOrganisation  rewrites existing tenant quota rows; a fresh install has none
               RestoreDeclaredBackgroundJobs     puts back declared jobs cron dropped; a fresh install lists every declared job itself
+              RemoveRetiredIntegrationRows      deletes connection-status rows an older version wrote; a fresh install has none
 
             THE LIST ABOVE IS NOT PROSE. RepairStepRegistrationTest parses this file,
             sweeps every post-migration step, and fails on any step that is neither

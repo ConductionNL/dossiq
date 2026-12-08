@@ -249,6 +249,7 @@ test.describe('Integrations', () => {
 		await api.dispose()
 	})
 
+	// @e2e admin-settings::the-page-lists-the-declared-connections
 	// @e2e admin-settings::the-menu-opens-the-page-on-dossiqs-own-rows
 	test('lists the declared connections in order, and only dossiq\'s', async ({ page }) => {
 		const byKey = await integrationsByKey(api)

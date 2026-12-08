@@ -256,9 +256,6 @@ class SchemaSlugMap {
 		'informatieobjecttype' => 'dossier_informatieobjecttype_schema',
 		// CMMN adaptive case-plan definitions (cmmn-adaptive-case spec).
 		'caseModel' => 'case_model_schema',
-		// The connections Dossiq has to systems outside it
-		// (pluggable-integration-registry).
-		'dossiqIntegration' => 'dossiq_integration_schema',
 		// What a new instance starts with (starter-content-and-templates).
 		// `shippedOrigin` is the provenance ledger: one row per seeded object,
 		// carrying the set, its version and a fingerprint of what shipped, so

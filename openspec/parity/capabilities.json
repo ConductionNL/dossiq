@@ -22580,8 +22580,8 @@
 			"provider": "dossiq",
 			"providerHow": "note-cites-dossiq-code",
 			"built": {
-				"state": "built",
-				"evidence": "The Field inspection page (src/manifest.d/72-field-inspection.json, board DqInspection) runs the inspector's checklist with photos through nextcloud-vue's checklist-run widget; with keepOffline (nextcloud-vue#2705, #2706; dossiq#7928, locked by #7934 at 2.302.0) answers and photos given without a connection are kept on the device and sent when it returns. A finished run is a completed inspection task (inspection-checklists-onto-task 4.2).",
+				"state": "partial",
+				"evidence": "The inspector works in Portaliq (Ruben's decision on dossiq#6071, 8 Dec 2026): dossiq contributes the inspector audience with its assigned inspection tasks and the checklist action (lib/Portal/InspectorPortalContribution.php, lib/Portal/ChecklistTaskAction.php, lib/Portal/ChecklistTaskItems.php). The in-app Field inspection page that kept answers and photos on the device without a connection (keepOffline, nextcloud-vue#2705, #2706) was removed by field-inspection-only-in-portaliq; the offline half is not yet shown on the portal.",
 				"owner": "ConductionNL/dossiq",
 				"spec": [
 					"openspec/specs/inspection-checklists",
@@ -22594,13 +22594,14 @@
 					"board": "DqInspection"
 				},
 				"readOn": "2026-12-03",
-				"reachedOn": "Field inspection page: the checklist frame, also with the connection cut",
-				"note": "Built per capability-rows-say-the-whole-capability 1.24 (REQ-CRS-45), live 3 Dec on NC 34 + PostgreSQL 16: an answer given offline was kept, the inspector moved on, and the run's response was written on reconnect. The competitor rating stays as audited on 7 Oct.",
+				"reachedOn": "Portaliq, inspector audience: the inspection task's checklist action",
+				"note": "Built in-app per capability-rows-say-the-whole-capability 1.24 (REQ-CRS-45) and live 3 Dec on NC 34 + PostgreSQL 16; that page was removed on 8 Dec (field-inspection-only-in-portaliq), so the offline half waits on the portal. The competitor rating stays as audited on 7 Oct.",
 				"source": "spec round 2026-10-07, decision 79; rated from code in dossiq/spec-round/r2/groups-11-15-ratings.md",
 				"plan": [
 					"openspec/changes/inspection-checklists-onto-task",
 					"openspec/changes/archive/2026-11-24-inspection-conflict-card",
-					"openspec/changes/outbox-cards-with-summary"
+					"openspec/changes/outbox-cards-with-summary",
+					"openspec/changes/archive/2026-12-08-field-inspection-only-in-portaliq"
 				],
 				"requirement": [
 					"openspec/specs/inspection-forms-via-forms-leaf :: Inspection Photos Are Stored Through The OR Photos Leaf",

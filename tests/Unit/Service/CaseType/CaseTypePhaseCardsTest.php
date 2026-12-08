@@ -265,7 +265,25 @@ class CaseTypePhaseCardsTest extends TestCase {
 		self::assertSame(expected: 'pieter', actual: $block['defaultHandler']);
 		self::assertSame(expected: ['ontvangstbevestiging', 'extension'], actual: $block['automaticMessages']);
 		self::assertSame(expected: '', actual: $block['intakeScreen']);
+		self::assertSame(expected: [], actual: $block['unreadSwitches']);
 	}//end testTheHandlingBlockKeepsTheLegacyHandler()
+
+	/**
+	 * A switch nothing reads is named, so the card can say why publishing is refused.
+	 *
+	 * @return void
+	 */
+	public function testTheHandlingBlockNamesTheSwitchesNothingReads(): void {
+		$block = $this->cards(
+			caseType: [
+				'id'       => 'ct-1',
+				'handling' => ['defaultGroup' => 'toezicht', 'reminderAfter14Days' => true],
+			]
+		)->handlingFor(caseTypeId: 'ct-1');
+
+		self::assertNotNull(actual: $block);
+		self::assertSame(expected: ['reminderAfter14Days'], actual: $block['unreadSwitches']);
+	}//end testTheHandlingBlockNamesTheSwitchesNothingReads()
 
 	/**
 	 * A case type the resolver cannot find has no handling.

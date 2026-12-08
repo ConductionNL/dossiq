@@ -12179,6 +12179,26 @@
 									"label": "Edit in the flow",
 									"icon": "Pencil",
 									"target": "/settings/case-types/@objectId/flow"
+								},
+								{
+									"id": "case-type-task-save-as-reusable",
+									"type": "api-call",
+									"label": "Save as reusable",
+									"icon": "ShapeOutline",
+									"method": "POST",
+									"url": "/apps/dossiq/api/starter/case-types/@objectId/steps",
+									"payload": {
+										"name": "@item.title",
+										"description": "@item.description",
+										"leadTimeDays": "@item.leadTimeDays",
+										"assigneeRole": "@item.roleName"
+									},
+									"adminOnly": true,
+									"confirm": true,
+									"confirmTitle": "Save as reusable",
+									"confirmMessage": "The step is saved once and this case type refers to it. Other case types can use it too; a change to it reaches all of them.",
+									"successMessage": "The step is saved as reusable.",
+									"errorMessage": "The step was not saved as reusable."
 								}
 							],
 							"itemActionsMenu": true,
@@ -12328,14 +12348,13 @@
 						"type": "facts",
 						"title": "How a case is handled",
 						"subtitle": "The case type carries its own switches. Whoever acts on them reads them here; nobody keeps a copy of their own.",
-						"_note": "DqCaseType Fasen en taken, Afhandeling (case-type-phases-tab-cards): the handling block from GET /api/case-types/{id}/handling, read through CaseTypeHandling, the one reader, so a case type that still keeps the legacy defaultAssignee shows that handler, not an empty row.",
+						"_note": "DqCaseType Fasen en taken, Afhandeling (case-type-phases-tab-cards): the handling block from GET /api/case-types/{id}/handling, read through CaseTypeHandling, the one reader, so a case type that still keeps the legacy defaultAssignee shows that handler, not an empty row. Edit opens the page's Edit dialog, which carries the five handling fields (#5839). A switch nothing reads is listed with the publish refusal it causes (unreadSwitches, hidden while empty).",
 						"headerActions": [
 							{
 								"label": "Edit",
 								"icon": "Pencil",
 								"action": {
-									"type": "open-tab",
-									"tab": "properties"
+									"type": "edit-record"
 								}
 							}
 						],
@@ -12385,8 +12404,21 @@
 											}
 										]
 									}
+								},
+								{
+									"label": "Switches nothing reads",
+									"path": "unreadSwitches",
+									"format": "list"
 								}
 							],
+							"notice": {
+								"text": "Publishing is refused: nothing reads the switches named above. Remove them in Edit, or add the step that reads them.",
+								"variant": "error",
+								"visibleWhen": {
+									"field": "unreadSwitches",
+									"op": "notEmpty"
+								}
+							},
 							"emptyText": "This case type names no handling yet"
 						}
 					},
@@ -12475,6 +12507,7 @@
 								"variant": "default"
 							},
 							"limit": 50,
+							"footnote": "Save as reusable sits in every task's menu under Phases and tasks. Edit or delete a reusable step under Settings, Reusable steps; a step still in use is not deleted.",
 							"emptyText": "This case type uses no reusable steps"
 						}
 					},

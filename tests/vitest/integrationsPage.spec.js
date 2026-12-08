@@ -41,7 +41,6 @@ const nl = readJson('l10n', 'source', 'nl.json').translations
 
 const page = manifest.pages.find((p) => p.id === 'Integrations')
 const menuEntry = manifest.menu.find((m) => m.id === 'IntegrationsMenu')
-const oldSchema = register.components.schemas.dossiqIntegration
 const connections = declaration.connections
 const byKey = Object.fromEntries(connections.map((c) => [c.key, c]))
 
@@ -311,39 +310,24 @@ describe('the connection declaration', () => {
 	})
 })
 
-describe('the old dossiqIntegration schema', () => {
-	it('stays in the register for one release, with a note naming the change', () => {
-		expect(oldSchema).toBeDefined()
-		expect(register.components.registers.dossiq.schemas).toContain(
-			'dossiqIntegration',
-		)
-		expect(oldSchema._meta.change).toBe(
-			'openspec/changes/adopt-connection-registry',
-		)
+// The schema the page read before adopt-connection-registry is gone
+// (REQ-ADMIN-028, dossiq#2716); RemoveRetiredIntegrationRows deletes its rows.
+describe('the old integration schema', () => {
+	const retired = (schemas) => Object.entries(schemas ?? {}).filter(
+		([, schema]) => schema?._meta?.change === 'openspec/changes/adopt-connection-registry'
+			|| schema?.title === 'Integration',
+	).map(([slug]) => slug)
+
+	it('is no longer in the register or the demo data', () => {
+		const mock = readJson('lib', 'Settings', 'dossiq_mock_register.json')
+		expect(retired(register.components.schemas)).toEqual([])
+		expect(retired(mock.components.schemas)).toEqual([])
 	})
 
-	it('is seeded by no register.d fragment', () => {
-		const dir = path.join(ROOT, 'lib', 'Settings', 'register.d')
-		for (const file of fs.readdirSync(dir).filter((f) => f.endsWith('.json'))) {
-			const fragment = JSON.parse(
-				fs.readFileSync(path.join(dir, file), 'utf8'),
-			)
-			const objects = fragment?.components?.objects ?? []
-			expect(
-				objects.filter((o) => o?.['@self']?.schema === 'dossiqIntegration'),
-				`${file} still seeds dossiqIntegration rows`,
-			).toEqual([])
-		}
-	})
-
-	// Kept while the schema is: a revert brings the old page back onto it.
-	it('still restricts every action to admins', () => {
-		expect(oldSchema.authorization).toEqual({
-			read: ['admin'],
-			create: ['admin'],
-			update: ['admin'],
-			delete: ['admin'],
-		})
+	it('is no longer mapped to a config key', () => {
+		expect(read('lib', 'Service', 'Settings', 'SchemaSlugMap.php')).not.toContain(
+			"'dossiq_integration_schema'",
+		)
 	})
 })
 
