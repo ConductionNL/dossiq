@@ -97,16 +97,12 @@ class CaseTypePartDeleteGuard implements IEventListener {
 	 */
 	#[Override]
 	public function handle(Event $event): void {
-		if ($event instanceof ObjectDeletingEvent === false) {
+		$part = $this->guardedPart(event: $event);
+		if ($part === null || $event instanceof ObjectDeletingEvent === false) {
 			return;
 		}
 
 		$entity = $event->getObject();
-		$part = $this->partOf(schema: (string)$entity->getSchema());
-		if ($part === null) {
-			return;
-		}
-
 		$payload = (array)($entity->getObject() ?? []);
 		$uuid = (string)$entity->getUuid();
 		$name = (string)($payload['name'] ?? ($payload['omschrijving'] ?? $uuid));
@@ -240,6 +236,21 @@ class CaseTypePartDeleteGuard implements IEventListener {
 		);
 		return min(self::COUNT_CAP, count($using));
 	}//end countUsers()
+
+	/**
+	 * Which part a delete or move is of, or null for any other event or schema.
+	 *
+	 * @param Event $event The event.
+	 *
+	 * @return string|null The part key.
+	 */
+	private function guardedPart(Event $event): ?string {
+		if ($event instanceof ObjectDeletingEvent === true) {
+			return $this->partOf(schema: (string)$event->getObject()->getSchema());
+		}
+
+		return null;
+	}//end guardedPart()
 
 	/**
 	 * Which part a schema reference names, or null for any other schema.

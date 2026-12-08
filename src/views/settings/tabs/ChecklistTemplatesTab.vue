@@ -367,6 +367,11 @@ export default {
 		},
 	},
 
+	/**
+	 * Load the checklists, and the case types the editor offers.
+	 *
+	 * @spec openspec/specs/inspection-checklists/spec.md#inspection-checklist-admin-ui
+	 */
 	mounted() {
 		this.loadChecklists()
 		this.loadCaseTypes()
