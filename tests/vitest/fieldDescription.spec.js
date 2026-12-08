@@ -37,7 +37,7 @@ describe('fieldKind', () => {
 	})
 
 	it('keeps an unknown type as written', () => {
-		expect(fieldKind({ propertyType: 'NcTalk' })).toBe('NcTalk')
+		expect(fieldKind({ propertyType: 'somethingNew' })).toBe('somethingNew')
 		expect(fieldKind({})).toBe('')
 	})
 })

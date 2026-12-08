@@ -22,6 +22,7 @@ use OCA\Dossiq\Listener\CaseTeamAccessListener;
 use OCA\Dossiq\Listener\CaseGovernanceBodyListener;
 use OCA\Dossiq\Listener\CasePortalThemeListener;
 use OCA\Dossiq\Listener\CaseTypeParentCycleListener;
+use OCA\Dossiq\Listener\StatusTypeUniqueNameListener;
 use OCA\Dossiq\Listener\CaseTypePortalWithdrawalListener;
 use OCA\Dossiq\Listener\CaseTypePortalJointFilingListener;
 use OCA\Dossiq\Listener\CaseTypeStatusActionKeysListener;
@@ -58,6 +59,7 @@ class CaseTypeListenerRegistrarTest extends TestCase {
 		$expected = [];
 		foreach ([ObjectCreatingEvent::class, ObjectUpdatingEvent::class] as $event) {
 			$expected[] = [$event, CaseTypeParentCycleListener::class, 0];
+			$expected[] = [$event, StatusTypeUniqueNameListener::class, 0];
 			$expected[] = [$event, CaseTypePortalWithdrawalListener::class, 0];
 			$expected[] = [$event, CaseTypePortalJointFilingListener::class, 0];
 			$expected[] = [$event, CaseTypeStatusActionKeysListener::class, 0];
