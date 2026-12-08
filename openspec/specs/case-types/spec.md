@@ -1883,6 +1883,15 @@ case type shows the field.
 - **GIVEN** a case type with its own field Bouwkosten, shown in its case list, and the inherited field Locatie
 - **THEN** Bouwkosten reads Eigen veld · Ja and Locatie reads Geërfd van Omgevingsvergunning, without row actions
 
+#### Scenario: An admin ticks a field into the case list (dossiq#6402)
+@e2e exclude asserted by tests/Unit/Service/CaseType/CaseTypeListColumnsTest.php and tests/vitest/caseTypeFieldsColumns.spec.js; nextcloud-vue's fieldColumns renders the column.
+
+- **GIVEN** the Fields table of a case type whose case list has no columns of its own, read by an admin
+- **WHEN** the admin ticks In de lijst on Welstandsgebied
+- **THEN** the case type's list columns become the shared columns followed by welstandsgebied, the Properties tab shows the same
+- **AND** the Cases list narrowed to that case type shows a Welstandsgebied column with each case's answer
+- **AND** unticking takes it off again; a reader who cannot edit the case type sees the switch read only
+
 ### Requirement: The Statuses tab reads as the board
 
 The Statuses tab SHALL subtitle Statuses and Results with what each list is for, SHALL label each Add with what it adds,

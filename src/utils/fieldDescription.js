@@ -175,7 +175,19 @@ export function fieldOrigin(field) {
  * @return {string} Yes or No.
  */
 export function fieldInCaseList(field, caseType) {
+	return fieldShownInCaseList(field, caseType) ? t('dossiq', 'Yes') : t('dossiq', 'No')
+}
+
+/**
+ * Whether the case type's case list shows a field: the state of the "In the
+ * list" switch (dossiq#6402). A column is a bare name or a `{ key }` entry.
+ *
+ * @param {object} field The field.
+ * @param {object|null} caseType The case type the page shows.
+ * @return {boolean} Whether `x-index.columns` names the field.
+ */
+export function fieldShownInCaseList(field, caseType) {
 	const columns = caseType && caseType['x-index'] && Array.isArray(caseType['x-index'].columns) ? caseType['x-index'].columns : []
 	const name = field && typeof field.name === 'string' ? field.name : ''
-	return name !== '' && columns.includes(name) ? t('dossiq', 'Yes') : t('dossiq', 'No')
+	return name !== '' && columns.some((column) => (typeof column === 'string' ? column : column && column.key) === name)
 }
