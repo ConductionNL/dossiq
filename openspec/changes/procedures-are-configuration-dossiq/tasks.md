@@ -92,6 +92,13 @@ Lane order, waits and file coordination: hydra `openspec/changes/procedures-are-
        `decisionDocuments.beschikking`) and no longer asks decidiq itself. Left of path 1: `onderteken`
        (filinq's signing request, then the core's `signed`), `verzend` and `archive` onto `transition()`;
        `received-confirmation` has no generic status and stays the beschikking's extra edge.
+       8 Dec 2026 (helper-dossiq-1, on dossiq#9059): `verzend` asks the core too. `DecisionApproval` is now
+       `DecisionDocumentSteps` (approve and send); `DecisionDocumentSending` asks it for the sent status before
+       anything is dispatched, so a core refusal leaves nothing sent, and stores and logs the name it answers.
+       When the letter went out stays the transport's `dispatch.sentAt`. Left of path 1: `onderteken` (filinq's
+       signing request; the core's `signed` needs the signature, which filinq's conclusion brings) and
+       `archive` (the core allows `sent -> archived` only; the beschikking also archives from
+       `received-confirmation`, which needs an extra-edge design first).
     2. **Grant** (`Grant/GrantDecisionService`) has no approval step and stores `status` draft/granted/withdrawn on
        `subsidieBeschikking`, not `currentStatus`. Moving it adds an approval step the grant board DqGrant does not
        draw and migrates stored grant decisions, so it follows the board answer of question Q1 (design.md, Screens).

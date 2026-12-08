@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Approves a stored decision through the decision-document lifecycle and records what authorised it.
+ * The steps of a stored decision on the decision-document lifecycle: approval with its grant record, and sending.
  *
  * @category Service
  * @package  OCA\Dossiq\Service\DecisionDocument
@@ -27,7 +27,7 @@ namespace OCA\Dossiq\Service\DecisionDocument;
 use OCA\Dossiq\Exception\RefusedException;
 
 /**
- * The approval step of a stored decision, on the core.
+ * The steps of a stored decision, on the core.
  *
  * The kind comes from the decision's case type ({@see MandaatVerifier::definitionFor()}),
  * the check and the status from {@see DecisionDocumentLifecycle::transition()}.
@@ -36,7 +36,7 @@ use OCA\Dossiq\Exception\RefusedException;
  *
  * @spec openspec/changes/procedures-are-configuration-dossiq/tasks.md#T08
  */
-class DecisionApproval {
+class DecisionDocumentSteps {
 
 	/**
 	 * Constructor.
@@ -86,4 +86,34 @@ class DecisionApproval {
 
 		return $decision;
 	}//end approve()
+
+	/**
+	 * The status a stored decision takes when it is sent, asked of the core before anything goes out.
+	 *
+	 * The core refuses a move its lifecycle does not allow and answers the
+	 * name the kind stores `sent` under; asking before the letter is
+	 * dispatched means a refusal leaves nothing sent. When the letter went
+	 * out is the transport's answer (`dispatch.sentAt`), not this moment.
+	 *
+	 * @param array<string, mixed> $decision The stored decision.
+	 * @param string               $actor    The dispatching user's UID.
+	 *
+	 * @return string The status to store once a transport took the letter.
+	 *
+	 * @throws RefusedException 409 for a move the core does not allow or an incomplete kind; 503 when the case
+	 *                          type could not be read.
+	 *
+	 * @spec openspec/changes/procedures-are-configuration-dossiq/tasks.md#T08
+	 * @spec openspec/specs/decision-document/spec.md
+	 */
+	public function sentStatus(array $decision, string $actor): string {
+		$changes = $this->lifecycle->transition(
+			definition: $this->kinds->definitionFor(decision: $decision),
+			document: $decision,
+			to: 'sent',
+			actor: $actor,
+		);
+
+		return (string)$changes['currentStatus'];
+	}//end sentStatus()
 }//end class

@@ -26,6 +26,7 @@ use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDispatch;
 use OCA\Dossiq\Service\DecisionDocument\DecisionObjectionTerm;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSending;
+use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSteps;
 use OCA\Dossiq\Service\DecisionDocument\ObjectionTermDates;
 use OCA\Dossiq\Service\DecisionDocument\CaseRemedy;
 use OCA\Dossiq\Service\Notification\RequesterNoticeSender;
@@ -91,6 +92,13 @@ class DecisionDocumentSendingTest extends TestCase {
 	private CaseTimeline&MockObject $timeline;
 
 	/**
+	 * The decision-document core's steps.
+	 *
+	 * @var DecisionDocumentSteps&MockObject
+	 */
+	private DecisionDocumentSteps&MockObject $steps;
+
+	/**
 	 * Build the collaborators around a signed beschikking on case-9.
 	 *
 	 * @return void
@@ -103,6 +111,8 @@ class DecisionDocumentSendingTest extends TestCase {
 		$this->scheduler = $this->createMock(originalClassName: ObjectionTermDates::class);
 		$this->remedy = $this->createMock(originalClassName: CaseRemedy::class);
 		$this->timeline = $this->createMock(originalClassName: CaseTimeline::class);
+		$this->steps = $this->createMock(originalClassName: DecisionDocumentSteps::class);
+		$this->steps->method('sentStatus')->willReturn('sent');
 		$this->repository->method('requireBeschikking')->willReturn(['currentStatus' => 'signed', 'caseId' => 'case-9']);
 	}//end setUp()
 
@@ -117,6 +127,7 @@ class DecisionDocumentSendingTest extends TestCase {
 			repository: $this->repository,
 			dispatch: new DecisionDocumentDispatch(delivery: $this->delivery, timeline: $this->timeline),
 			objectionTerm: new DecisionObjectionTerm(termDates: $this->scheduler, remedy: $this->remedy),
+			steps: $this->steps,
 		);
 	}//end sending()
 
@@ -185,4 +196,47 @@ class DecisionDocumentSendingTest extends TestCase {
 		$this->assertSame(expected: '2027-01-03', actual: $saved['reminderDate']);
 		$this->assertMatchesRegularExpression(pattern: '/^\d{4}-\d{2}-\d{2}$/', string: $saved['announcementDate']);
 	}//end testASentBeschikkingIsStoredWithItsTermAndStartsTheClock()
+
+	/**
+	 * A move the decision-document core refuses stops the send before any transport or term is asked.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/procedures-are-configuration-dossiq/tasks.md#T08
+	 */
+	public function testACoreRefusalStopsTheSendBeforeAnyTransport(): void {
+		$this->stateMachine->method('allowsMove')->willReturn(true);
+		$this->steps = $this->createMock(originalClassName: DecisionDocumentSteps::class);
+		$this->steps->expects($this->once())->method('sentStatus')
+			->with(['currentStatus' => 'signed', 'caseId' => 'case-9'], 'anna')
+			->willThrowException(new RefusedException(rule: 'decision-document-misconfigured', sentence: 'Incomplete.'));
+		$this->delivery->expects($this->never())->method('deliver');
+		$this->remedy->expects($this->never())->method('termDaysFor');
+		$this->repository->expects($this->never())->method('save');
+
+		$this->expectException(exception: RefusedException::class);
+		$this->sending()->send(decisionId: 'b-1', actor: 'anna');
+	}//end testACoreRefusalStopsTheSendBeforeAnyTransport()
+
+	/**
+	 * The status stored and logged is the one the core names for `sent`.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/procedures-are-configuration-dossiq/tasks.md#T08
+	 */
+	public function testTheSentStatusIsTheCoresName(): void {
+		$this->stateMachine->method('allowsMove')->willReturn(true);
+		$this->steps = $this->createMock(originalClassName: DecisionDocumentSteps::class);
+		$this->steps->method('sentStatus')->willReturn('dispatched');
+		$this->remedy->method('termDaysFor')->willReturn(42);
+		$this->delivery->method('deliver')->willReturn(
+			['status' => RequesterNoticeSender::STATUS_SENT, 'channel' => 'email', 'messageId' => 'm-2', 'sentAt' => '2026-12-08T09:00:00+00:00']
+		);
+		$this->scheduler->method('computeTermijn')->willReturn(['endDate' => '2027-01-19', 'herinnering' => '2027-01-12']);
+		$this->repository->method('save')->willReturnArgument(0);
+		$this->stateMachine->expects($this->once())->method('logTransition')->with('b-1', 'signed', 'dispatched', $this->anything());
+
+		$this->assertSame(expected: 'dispatched', actual: $this->sending()->send(decisionId: 'b-1', actor: 'anna')['currentStatus']);
+	}//end testTheSentStatusIsTheCoresName()
 }//end class
