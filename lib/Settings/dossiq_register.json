@@ -3340,7 +3340,11 @@
                             "fields": {
                                 "title": "title",
                                 "status": "initialStatus",
-                                "assignee": "defaultAssignee"
+                                "assignee": "defaultAssignee",
+                                "plannedEndDate": {
+                                    "from": "processingDeadline",
+                                    "as": "dateAfter"
+                                }
                             }
                         },
                         "x-openregister-extends-form": {
