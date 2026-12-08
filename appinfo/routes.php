@@ -1076,6 +1076,8 @@ $extra = [
     ['name' => 'complaintPatterns#index',               'url' => '/api/complaints/patterns',           'verb' => 'GET'],
         // The reader's open complaints for the dashboard's My complaints tile (dossiq#5292).
     ['name' => 'myComplaints#index',                    'url' => '/api/complaints/mine',               'verb' => 'GET'],
+        // The retention report behind the Archiving card on the reports page (dossiq#5279).
+    ['name' => 'retentionReport#index',                 'url' => '/api/reports/retention',             'verb' => 'GET'],
 
         // ── Bezwaar hoorzitting (Awb art. 7:2): a session of the case type, planned,
         // waived and attended through /api/cases/{caseId}/sessions (case-session-with-parties-and-minutes 2.3).
