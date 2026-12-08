@@ -109,14 +109,8 @@ class CaseFlowPinListener implements IEventListener {
 			return;
 		}
 
-		$payload = (new PreSaveCheck(logger: $this->logger))->read(entity: $event->getObject(), check: 'case flow pin listener');
-		$expected = (string)$this->settingsService->getConfigValue('case_schema');
-		if ($payload === null || (new SchemaMembership())->belongsTo(object: $payload, expected: $expected) === false) {
-			return;
-		}
-
-		$case = array_merge($payload, $event->getModifiedData());
-		if ($this->pinOf(case: $case) !== '') {
+		$case = $this->caseBeingCreated(event: $event);
+		if ($case === null || $this->pinOf(case: $case) !== '') {
 			return;
 		}
 
@@ -129,6 +123,23 @@ class CaseFlowPinListener implements IEventListener {
 		$pin = ['workflowTemplate' => $definitionId, 'workflowVersion' => (int)($definition['version'] ?? 1)];
 		$event->setModifiedData(array_merge($event->getModifiedData(), $pin));
 	}//end pin()
+
+	/**
+	 * The case a create is about to store, with what earlier listeners added; null for anything else.
+	 *
+	 * @param ObjectCreatingEvent $event The pre-persist create.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function caseBeingCreated(ObjectCreatingEvent $event): ?array {
+		$payload = (new PreSaveCheck(logger: $this->logger))->read(entity: $event->getObject(), check: 'case flow pin listener');
+		$expected = (string)$this->settingsService->getConfigValue('case_schema');
+		if ($payload === null || (new SchemaMembership())->belongsTo(object: $payload, expected: $expected) === false) {
+			return null;
+		}
+
+		return array_merge($payload, $event->getModifiedData());
+	}//end caseBeingCreated()
 
 	/**
 	 * The definition the case resolves to, or [] when it has none or it cannot be read.
