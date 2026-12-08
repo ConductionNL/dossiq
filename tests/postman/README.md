@@ -107,7 +107,13 @@ API, then on those real cases:
   missing; a link without a target, an undeclared role and a target that does not
   exist are refused (400); the parent is linked (twice answers the same parent),
   the role is then linked with nothing missing and shows as one outgoing `bijdrage`
-  relation; unlinking makes the role missing again.
+  relation; unlinking makes the role missing again;
+- intake judgements: a case type that ends intake with an admissibility judgement
+  and a case of it assigned to the admin are seeded. A type without the judgement
+  answers 409; an unknown verdict and a missing reason are 422; an admissible
+  verdict is recorded with who and why on the case (which stays open); an
+  inadmissible close without the result the type names is 422. A refusal without a
+  reason, or on a type that names no destination, is 422.
 
 Every write is also refused for the non-admin `newman-reach-user` (403, or 404
 "case-not-readable") and for an anonymous caller (401). The goal, the finding, the hearings and the checklist template are deleted at the
