@@ -13,6 +13,7 @@ use OCA\Dossiq\Listener\ApplicantTermNoteListener;
 use OCA\Dossiq\Listener\CaseAnchoredDeadlineListener;
 use OCA\Dossiq\Listener\CaseDeadlineFollowsTermListener;
 use OCA\Dossiq\Listener\CaseInheritedDeadlineListener;
+use OCA\Dossiq\Listener\CaseFlowPinListener;
 use OCA\Dossiq\Listener\CaseOpeningDefaultsListener;
 use OCA\Dossiq\Listener\RequestCaseFactsListener;
 use OCA\Dossiq\Listener\TermSaveMovesCaseDeadlineListener;
@@ -66,6 +67,7 @@ class CaseTypeListenerRegistrarTest extends TestCase {
 		}
 
 		$expected[] = [ObjectCreatingEvent::class, CaseOpeningDefaultsListener::class, 0];
+		$expected[] = [ObjectCreatingEvent::class, CaseFlowPinListener::class, 0];
 		$expected[] = [ObjectCreatingEvent::class, RequestCaseFactsListener::class, 0];
 		$expected[] = [ObjectCreatingEvent::class, HandlerPublicNameListener::class, CaseFactsListenerRegistrar::HANDLER_NAME_PRIORITY];
 		$expected[] = [ObjectUpdatingEvent::class, HandlerPublicNameListener::class, CaseFactsListenerRegistrar::HANDLER_NAME_PRIORITY];
