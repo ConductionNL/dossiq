@@ -253,7 +253,7 @@ describe('CaseLocationDialog', () => {
 		expect(wrapper.find('[data-testid="case-location-hint"]').exists()).toBe(false)
 		expect(wrapper.find('[data-testid="case-location-bag"]').exists()).toBe(false)
 		expect(wrapper.find('[data-testid="case-location-check-note"]').text()).toContain('BAG check: not run')
-		const label = wrapper.find('label.case-location-dialog__label')
+		const label = wrapper.find('label.case-location-dialog__description-label')
 		expect(label.text()).toContain('Description')
 		expect(wrapper.find(`input#${label.attributes('for')}`).exists()).toBe(true)
 	})

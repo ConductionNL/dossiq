@@ -40,7 +40,7 @@
 				{{ t('dossiq', 'Searches the PDOK Locatieserver. Only addresses from the BAG can be saved.') }}
 			</p>
 			<div v-else class="case-location-dialog__field">
-				<label class="case-location-dialog__label" :for="descriptionId">
+				<label class="case-location-dialog__description-label" :for="descriptionId">
 					{{ t('dossiq', 'Description') }}<span class="case-location-dialog__optional"> {{ t('dossiq', '(not required)') }}</span>
 				</label>
 				<NcTextField
@@ -576,7 +576,7 @@ export default {
 	gap: 6px;
 }
 
-.case-location-dialog__label {
+.case-location-dialog__description-label {
 	font-size: 14px;
 	font-weight: 600;
 	line-height: 1.2;
