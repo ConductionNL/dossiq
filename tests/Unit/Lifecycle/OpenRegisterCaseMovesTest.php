@@ -204,4 +204,35 @@ class OpenRegisterCaseMovesTest extends TestCase {
 		self::assertSame([['action' => 'e1', 'blocked' => false]], $this->moves(service: $this->openRegister)->offeredMoves('c1'));
 		self::assertNull($this->moves(service: null)->offeredMoves('c1'));
 	}//end testOfferedMovesAreVerbatimOrNull()
+	/**
+	 * OpenRegister's refused off-edge move reaches the caller as a 409, other failures stay as they are.
+	 *
+	 * @return void
+	 */
+	public function testARefusedOffEdgeMoveIsA409(): void {
+		$refusing = new class {
+			/** @return array<string, mixed> */
+			public function moveOffTheEdges(string $id, string $to, string $app, string $reason): array {
+				throw new RuntimeException('lifecycle-off-edge-refused: the object\'s schema declares no lifecycle.');
+			}
+		};
+
+		try {
+			$this->moves(service: $refusing)->moveOffTheEdges('c1', 'closed', 'why');
+			self::fail('The refusal should reach the caller.');
+		} catch (\OCA\Dossiq\Exception\RefusedException $e) {
+			self::assertSame(409, $e->getStatus());
+			self::assertSame('lifecycle-off-edge-refused', $e->getRule());
+		}
+
+		$broken = new class {
+			/** @return array<string, mixed> */
+			public function moveOffTheEdges(string $id, string $to, string $app, string $reason): array {
+				throw new RuntimeException('database gone');
+			}
+		};
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('database gone');
+		$this->moves(service: $broken)->moveOffTheEdges('c1', 'closed', 'why');
+	}//end testARefusedOffEdgeMoveIsA409()
 }//end class
