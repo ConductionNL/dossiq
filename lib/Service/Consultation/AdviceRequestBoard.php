@@ -129,8 +129,8 @@ class AdviceRequestBoard implements AdviceRequestBoardInterface {
 	/**
 	 * The department advice inbox: one page of the reader's teams' open advice requests.
 	 *
-	 * Each row's `id` is its case, so opening a row opens the case the advice is asked on;
-	 * the request itself is `consultationId`. Search matches the number, subject, requester
+	 * Each row's `id` is its case, so opening a row opens the case the advice is asked on, and
+	 * `caseIdentifier` its case number; the request itself is `consultationId`. Search matches the number, subject, requester
 	 * and advisory body; `status` keeps one status; `order` sorts on one field, else the
 	 * nearest deadline leads.
 	 *
@@ -152,7 +152,12 @@ class AdviceRequestBoard implements AdviceRequestBoardInterface {
 		$teams = $this->teams->teamsOf(user: $user);
 		$rows  = self::teamRows(waiting: $waiting, teams: $teams, today: (new DateTimeImmutable('today'))->format('Y-m-d'));
 
-		return self::inboxPage(rows: $rows, teams: $teams, query: $query);
+		$page = self::inboxPage(rows: $rows, teams: $teams, query: $query);
+		foreach ($page['results'] as $index => $row) {
+			$page['results'][$index]['caseIdentifier'] = $this->repository->caseIdentifier(caseId: (string)$row['id']);
+		}
+
+		return $page;
 	}//end inbox()
 
 	/**
