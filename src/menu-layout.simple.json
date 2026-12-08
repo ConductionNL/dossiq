@@ -9766,7 +9766,16 @@
 				"_realtimeNote": "DqWorkBoard: while the board view is open, a change someone else made to a case shows \"Zojuist bijgewerkt door Anouk Bakker\" with what changed, and the board reads again (nextcloud-vue CnRealtimeToast). It polls dossiq's GET /api/cases/changes every 15 seconds, which names only cases the reader may open and never the reader's own changes.",
 				"quickFilterMaxVisible": 3,
 				"_quickFilterMaxVisibleNote": "Ruben, 23 Oct: the board's first three views stand on the row (Alles, Mijn zaken, Termijn deze week); the others, with their counts, sit behind the More chip (DqCases, DqWorkBoard, DqCasesMap, DqCasesSort).",
-				"folderSidebar": null,
+				"folderSidebar": {
+					"source": "register",
+					"register": "dossiq",
+					"schema": "caseType",
+					"idField": "@self.id",
+					"nameField": "title",
+					"filterField": "caseType",
+					"pane": false
+				},
+				"_folderSidebarNote": "DqZaken (dossiq#5321): the boards draw no folder pane, so the pane is off (`pane: false`), but the case type scope stays. Choosing one case type under Filter, Case type switches the list to that type's own x-index columns and title and shows the field filters of its filterable fields; removing the Case type chip brings the standard columns back and hides the field filters. Needs nextcloud-vue with a pane-less scope that follows the list's filter (nextcloud-vue#3377).",
 				"_mapConfigNote": "DqCasesMap: the map with a numbered list beside it, the rows without a place counted under the list with a way to the table (mapConfig.list). The rest of the map declaration is the full profile's; an overlay replaces a config key whole, so it is restated here. The line under each title is the case's address and number (`caseAddress` reads the case's first case-location; a case without one shows its number only), and the pills name the case type and the status, the status pill in its status type's colour (`resolve.colorField`). Markers take their status type's colour as in the full profile. The header counts the cases with an address (\"· 5 met een adres op de kaart\"), so no count line sits under the map as well (`count` is left out). `plotAll` is left out on purpose: the map shows the current page, so the numbered list stays a page long.",
 				"mapConfig": {
 					"geoField": "geometry",

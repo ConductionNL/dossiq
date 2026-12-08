@@ -129,4 +129,20 @@ describe('the bar is placed where it can be reached', () => {
 	it('hangs off a folder sidebar that narrows by case type', () => {
 		expect(cases.config.folderSidebar.filterField).toBe('caseType')
 	})
+
+	it('keeps the case type scope in the simple profile, without a pane (dossiq#5321)', () => {
+		const simple = readJson('src', 'menu-layout.simple.json')
+		const found = []
+		const walk = (node) => {
+			if (node && typeof node === 'object') {
+				if (node.folderSidebar && node.folderSidebar.filterField === 'caseType') {
+					found.push(node.folderSidebar)
+				}
+				Object.values(node).forEach(walk)
+			}
+		}
+		walk(simple)
+		expect(found).toHaveLength(1)
+		expect(found[0]).toMatchObject({ source: 'register', schema: 'caseType', idField: '@self.id', pane: false })
+	})
 })

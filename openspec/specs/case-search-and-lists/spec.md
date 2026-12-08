@@ -138,6 +138,14 @@ Built by `columns-follow-the-case-type`, archived 2026-09-20.
 - **THEN** the columns SHALL follow the case type
 - **AND** clearing it SHALL bring the shared columns back
 
+#### Scenario: Picking one case type under Filter in the simple profile (dossiq#5321)
+@e2e exclude the pane-less scope is asserted by nextcloud-vue tests/components/CnIndexPageFolderPaneOff.spec.js and the overlay by tests/vitest/simpleListAndDashboard.spec.js; a live check on All cases follows the nextcloud-vue bump.
+
+- **GIVEN** the simple menu profile, whose Cases list draws no case type pane
+- **WHEN** a handler picks one case type under Filter, Case type
+- **THEN** the columns SHALL follow that case type and the field filters of its filterable fields SHALL show
+- **AND** removing the Case type chip SHALL bring the shared columns back and hide the field filters
+
 ### Requirement: A saved list of cases is a lens, not a place (REQ-CSL-05)
 
 A saved view on the Cases and Queue pages SHALL be applied in place. The page's own
