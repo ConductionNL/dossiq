@@ -1147,6 +1147,78 @@
 								}
 							}
 						}
+					},
+					{
+						"id": "milestone-figures",
+						"type": "stat-grid",
+						"title": "Milestone progress",
+						"icon": "FlagCheckered",
+						"_note": "Board DqDashboard \"Mijlpaalvoortgang\" (dossiq#5291, milestone-tracking \"Milestone completion rate KPI card\"). The open cases the reader may read, each at the milestone it waits on (the stalled-case detector's answer, so the widget and the daily bottleneck job agree): on schedule, with a late milestone, and the on-time share. The bars per milestone are the milestone-progress widget under it.",
+						"content": {
+							"columns": 3,
+							"endpointSource": {
+								"url": "/apps/dossiq/api/milestones/board"
+							},
+							"cells": [
+								{
+									"label": "On schedule",
+									"valueField": "onSchedule"
+								},
+								{
+									"label": "Late milestone",
+									"valueField": "late",
+									"variantWhen": [
+										{
+											"op": "gt",
+											"value": 0,
+											"variant": "error"
+										}
+									]
+								},
+								{
+									"label": "On time",
+									"valueField": "onTimePercent",
+									"format": {
+										"decimals": 0,
+										"suffix": "%"
+									}
+								}
+							]
+						}
+					},
+					{
+						"id": "milestone-progress",
+						"type": "record-list",
+						"title": "Cases per milestone",
+						"_note": "Board DqDashboard \"Mijlpaalvoortgang\" bars (milestone-tracking \"Milestone funnel visualization\"): one bar per milestone with the open cases waiting at it, in the case type's order; the milestone with the most late cases is marked as the pile-up. Empty on an instance without milestone definitions.",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/dossiq/api/milestones/board",
+								"responsePath": "milestones"
+							},
+							"presentation": "rows",
+							"chevron": false,
+							"title": "{label}",
+							"trailing": "{count}",
+							"bar": {
+								"valueField": "count",
+								"placement": "middle"
+							},
+							"pill": {
+								"cases": [
+									{
+										"when": {
+											"field": "pileUp",
+											"op": "eq",
+											"value": true
+										},
+										"label": "Pile-up",
+										"variant": "error"
+									}
+								]
+							},
+							"emptyText": "No open case waits at a milestone"
+						}
 					}
 				],
 				"layout": [
@@ -1253,6 +1325,30 @@
 						"gridWidth": 6,
 						"gridHeight": 6,
 						"showTitle": true,
+						"sizeToContent": true
+					},
+					{
+						"id": "23",
+						"widgetId": "milestone-figures",
+						"gridX": 6,
+						"gridY": 10,
+						"gridWidth": 6,
+						"gridHeight": 2,
+						"showTitle": true,
+						"headerLink": {
+							"label": "Milestone analysis",
+							"route": "ProcessMiningDashboard",
+							"placement": "title"
+						}
+					},
+					{
+						"id": "24",
+						"widgetId": "milestone-progress",
+						"gridX": 6,
+						"gridY": 12,
+						"gridWidth": 6,
+						"gridHeight": 4,
+						"showTitle": false,
 						"sizeToContent": true
 					}
 				],
@@ -3334,6 +3430,11 @@
 							}
 						},
 						"_note": "The Status column reads the status's own colour. `statusTypeName` resolves the $ref to the status name, and the library `badge` with `resolve` reads the referenced status type's `colour` (an NL Design System hue) and draws the pill in that hue's tone, so five different statuses never read as one grey column. The name is always the text; the colour only repeats it."
+					},
+					{
+						"key": "milestoneProgress",
+						"label": "Milestones",
+						"_note": "Board DqZaken, Mijlpalen op de rij (dossiq#5322): reached/total and the last milestone reached, only \"n/n \u2713\" once all are reached, blank for a case type without milestones. The case carries the line itself (CaseMilestoneProgressListener writes it on every milestone record save or delete), so a page of cases needs no request per row."
 					},
 					{
 						"key": "priorityOrder",
@@ -13637,10 +13738,7 @@
 						"meta": "Grouping: retention period",
 						"icon": "ArchiveOutline",
 						"category": "process",
-						"_note": "A retention report is a later spec. Until it exists the card says so and opens nothing: the Cases list it used to open is a menu entry of its own (ADR-112 D2), and requiresApp names an app nothing answers to, so the panel draws missingText in place of a link.",
-						"href": "#",
-						"requiresApp": "dossiq-retention-report",
-						"missingText": "This report is not available yet."
+						"route": "RetentionReport"
 					},
 					{
 						"id": "KccVolume",

@@ -180,7 +180,9 @@ use OCA\Dossiq\Kernel\Contracts\CollectionLinkQueueInterface;
 use OCA\Dossiq\Kernel\Contracts\CommitteeDelegationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\CommunicationChannelInterface;
 use OCA\Dossiq\Kernel\Contracts\ComplaintPatternsInterface;
+use OCA\Dossiq\Kernel\Contracts\MilestoneBoardInterface;
 use OCA\Dossiq\Kernel\Contracts\MyComplaintsInterface;
+use OCA\Dossiq\Kernel\Contracts\RetentionReportInterface;
 use OCA\Dossiq\Kernel\Contracts\ComplaintPatternsPdfInterface;
 use OCA\Dossiq\Kernel\Contracts\ConfiguredRegistryServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ConflictResolutionServiceInterface;
@@ -537,6 +539,8 @@ use OCA\Dossiq\Service\Catalogue\LinkableObjectTypes;
 use OCA\Dossiq\Service\Checklist\ChecklistTemplateStore;
 use OCA\Dossiq\Service\Complaint\ComplaintPatterns;
 use OCA\Dossiq\Service\Complaint\MyComplaints;
+use OCA\Dossiq\Service\Milestone\MilestoneBoard;
+use OCA\Dossiq\Service\Archival\RetentionReport;
 use OCA\Dossiq\Service\Complaint\ComplaintPatternsPdf;
 use OCA\Dossiq\Service\Complaint\EmployeeAlertAudience;
 use OCA\Dossiq\Service\Consultation\ConsultationAccessGuard;
@@ -1021,6 +1025,8 @@ final class ContractBindings {
 		CommunicationChannelInterface::class => CommunicationChannel::class,
 		ComplaintPatternsInterface::class => ComplaintPatterns::class,
 		MyComplaintsInterface::class => MyComplaints::class,
+		MilestoneBoardInterface::class => MilestoneBoard::class,
+		RetentionReportInterface::class => RetentionReport::class,
 		ComplaintPatternsPdfInterface::class => ComplaintPatternsPdf::class,
 		ConfiguredRegistryServiceInterface::class => ConfiguredRegistryService::class,
 		ConflictResolutionServiceInterface::class => ConflictResolutionService::class,

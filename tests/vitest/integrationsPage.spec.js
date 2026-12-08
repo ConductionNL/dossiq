@@ -35,7 +35,6 @@ const register = readJson('lib', 'Settings', 'dossiq_register.json')
 const declaration = readJson('lib', 'Settings', 'connections.json')
 const iconsSource = read('src', 'icons.js')
 const adminRoot = read('src', 'views', 'settings', 'AdminRoot.vue')
-const registrySource = read('src', 'registry.js')
 const integriqSource = read('src', 'utils', 'integriqConnections.js')
 const en = readJson('l10n', 'source', 'en.json').translations
 const nl = readJson('l10n', 'source', 'nl.json').translations
