@@ -233,6 +233,8 @@
         "A natural person, with or without an account on this instance.": "Een natuurlijk persoon, met of zonder account op deze omgeving.",
         "A permit case is nearing its deadline": "Een vergunningzaak nadert de termijn",
         "A permit deadline has passed": "Een vergunningtermijn is verstreken",
+        "A DSO request needs a case type": "Een DSO-verzoek heeft een zaaktype nodig",
+        "No case type handles these activities: %s. Open the case and decide how to handle it.": "Geen zaaktype behandelt deze activiteiten: %s. Open de zaak en besluit hoe je die afhandelt.",
         "A permit deadline is close": "Een vergunningtermijn is bijna om",
         "A place the case is about, such as the address a permit is asked for.": "Een plaats waar de zaak over gaat, zoals het adres waarvoor een vergunning wordt aangevraagd.",
         "A planned action leaves when you complete it, which plans whatever the case type says comes after it.": "Een geplande actie verdwijnt zodra u die afrondt, waarna wordt gepland wat het zaaktype als volgende noemt.",

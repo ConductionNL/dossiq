@@ -755,6 +755,8 @@
         "A payment provider configured with the earlier address {endpoint} keeps working.": "A payment provider configured with the earlier address {endpoint} keeps working.",
         "A permit case is nearing its deadline": "A permit case is nearing its deadline",
         "A permit deadline has passed": "A permit deadline has passed",
+        "A DSO request needs a case type": "A DSO request needs a case type",
+        "No case type handles these activities: %s. Open the case and decide how to handle it.": "No case type handles these activities: %s. Open the case and decide how to handle it.",
         "A permit deadline is close": "A permit deadline is close",
         "A person": "A person",
         "A place the case is about, such as the address a permit is asked for.": "A place the case is about, such as the address a permit is asked for.",

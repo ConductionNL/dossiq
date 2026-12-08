@@ -99,6 +99,63 @@ class DsoIntakeCasePayloadTest extends TestCase {
 	}//end testARecordWithoutAResolvingCaseTypeIsRefused()
 
 	/**
+	 * Nothing maps, but a triage case type is configured: the case opens on it,
+	 * says it waits for triage and journals the unmapped activities (#3457).
+	 *
+	 * @return void
+	 */
+	public function testAnUnmappedRecordOpensATriageCase(): void {
+		$record = [
+			'mappedCaseTypes' => [],
+			'mappedTitle' => 'Experiment',
+			'activityUnmapped' => true,
+			'mappedActivities' => [['activityName' => 'Experimenteel gebruik 2025', 'mapped' => false]],
+		];
+
+		$case = $this->payload(initialStatus: 'st-t')->payloadFor('va-7', $record, ' ct-ref ');
+
+		self::assertSame('Te beoordelen DSO-verzoek: Experiment', $case['title']);
+		self::assertSame('ct-uuid', $case['caseType']);
+		self::assertSame('st-t', $case['status']);
+		self::assertSame('dsoTriage', $this->entries[1]['type']);
+		self::assertStringContainsString('Experimenteel gebruik 2025', $this->entries[1]['note']);
+		self::assertSame(['Experimenteel gebruik 2025'], $this->payload(initialStatus: '')->unmappedActivities($record));
+	}//end testAnUnmappedRecordOpensATriageCase()
+
+	/**
+	 * A triage case type that does not resolve still refuses: no case on a guessed type.
+	 *
+	 * @return void
+	 */
+	public function testATriageCaseTypeThatDoesNotResolveIsRefused(): void {
+		$this->expectException(RuntimeException::class);
+
+		$this->payload(initialStatus: '')->payloadFor('va-8', ['mappedCaseTypes' => ['nope']], 'gone');
+	}//end testATriageCaseTypeThatDoesNotResolveIsRefused()
+
+	/**
+	 * A mixed record opens its mapped case, and names only the unmapped activities.
+	 *
+	 * @return void
+	 */
+	public function testAMixedRecordOpensItsMappedCaseAndNamesTheRest(): void {
+		$record = [
+			'mappedCaseTypes' => ['ct-ref'],
+			'activityUnmapped' => true,
+			'mappedActivities' => [
+				['activityName' => 'Bouwen', 'mapped' => true],
+				['activityId' => 'exp-2025', 'mapped' => false],
+			],
+		];
+
+		$case = $this->payload(initialStatus: '')->payloadFor('va-9', $record, 'ct-ref');
+
+		self::assertSame('Omgevingsvergunning: va-9', $case['title']);
+		self::assertSame(['exp-2025'], $this->payload(initialStatus: '')->unmappedActivities($record));
+		self::assertSame([], $this->payload(initialStatus: '')->unmappedActivities(['caseType' => 'ct-ref', 'activiteiten' => [['naam' => 'x']]]));
+	}//end testAMixedRecordOpensItsMappedCaseAndNamesTheRest()
+
+	/**
 	 * The payload builder over a resolver that knows only `ct-ref`.
 	 *
 	 * @param string $initialStatus The case type's initial status.

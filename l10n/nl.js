@@ -405,6 +405,8 @@ OC.L10N.register(
         "A payment provider configured with the earlier address {endpoint} keeps working.": "Een betaalprovider die met het eerdere adres {endpoint} is ingesteld, blijft werken.",
         "A permit case is nearing its deadline": "Een vergunningzaak nadert de termijn",
         "A permit deadline has passed": "Een vergunningtermijn is verstreken",
+        "A DSO request needs a case type": "Een DSO-verzoek heeft een zaaktype nodig",
+        "No case type handles these activities: %s. Open the case and decide how to handle it.": "Geen zaaktype behandelt deze activiteiten: %s. Open de zaak en besluit hoe je die afhandelt.",
         "A permit deadline is close": "Een vergunningtermijn is bijna om",
         "A person": "Een persoon",
         "A place the case is about, such as the address a permit is asked for.": "Een plaats waar de zaak over gaat, zoals het adres waarvoor een vergunning wordt aangevraagd.",
