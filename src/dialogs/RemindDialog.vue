@@ -43,7 +43,7 @@
 				v-model="title"
 				data-testid="case-remind-title"
 				:label="t('dossiq', 'What to remind about')" />
-			<NcDateTimePicker
+			<LabelledDatePicker
 				v-model="date"
 				data-testid="case-remind-date"
 				type="date"
@@ -83,8 +83,8 @@ import { getCurrentUser } from '@nextcloud/auth'
 import { emit } from '@nextcloud/event-bus'
 import { translate as t } from '@nextcloud/l10n'
 import NcButton from '@nextcloud/vue/components/NcButton'
-import NcDateTimePicker from '@nextcloud/vue/components/NcDateTimePicker'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
+import LabelledDatePicker from '../components/dialog/LabelledDatePicker.vue'
 import { caseDialog } from '../mixins/caseDialog.js'
 import { useEngineTaskStore } from '../store/modules/engineTask.js'
 import {
@@ -99,8 +99,8 @@ export default {
 	name: 'RemindDialog',
 
 	components: {
+		LabelledDatePicker,
 		NcButton,
-		NcDateTimePicker,
 		CnDialog,
 		NcTextField,
 	},

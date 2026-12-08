@@ -4,7 +4,7 @@
 		appName="Dossiq"
 		look="board"
 		:title="pageTitle"
-		docUrl="https://dossiq.conduction.nl/docs/intro"
+		docUrl="https://dossiq.conduction.nl/docs/category/admin-guide/"
 		:breadcrumbs="breadcrumbs"
 		:breadcrumbNote="breadcrumbNote"
 		:tabs="adminTabs"
@@ -87,7 +87,7 @@
 						'Which register Dossiq stores cases in, and with which schemas.',
 					)
 				"
-				docUrl="https://dossiq.conduction.nl/docs/intro"
+				docUrl="https://dossiq.conduction.nl/docs/category/admin-guide/"
 				boardLayout="selects"
 				:groups="registerGroups"
 				:configuration="registerConfiguration"
@@ -414,7 +414,7 @@
 				<template v-if="ownerApps.integriq" #actions>
 					<NcButton :href="integriqAdminUrl" variant="secondary">
 						<template #icon>
-							<Plus :size="20" />
+							<OpenInNew :size="20" />
 						</template>
 						{{ t('dossiq', 'Link activity') }}
 					</NcButton>
@@ -449,7 +449,7 @@
 				<template v-if="ownerApps.shillinq" #actions>
 					<NcButton :href="feeSchedulesUrl" variant="secondary">
 						<template #icon>
-							<Plus :size="20" />
+							<OpenInNew :size="20" />
 						</template>
 						{{ t('dossiq', 'Add rule') }}
 					</NcButton>
@@ -517,6 +517,7 @@
 					id="section-enforcement-strategy"
 					:name="t('dossiq', 'Enforcement strategy')">
 					<CnFactsWidget :content="enforcementMatrixFacts" />
+					<CnFactsWidget data-testid="enforcement-decision-table" :content="enforcementDecisionTableFacts" />
 					<p>
 						<a
 							href="#section-enforcement-strategy"
@@ -949,6 +950,7 @@ import { loadState } from '@nextcloud/initial-state'
 import { getCanonicalLocale } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcNoteCard } from '@nextcloud/vue'
+import OpenInNew from 'vue-material-design-icons/OpenInNew.vue'
 import Plus from 'vue-material-design-icons/Plus.vue'
 import SubstitutionAdmin from '../admin/SubstitutionAdmin.vue'
 import AdviceSettingsFacts from './components/AdviceSettingsFacts.vue'
@@ -1011,9 +1013,16 @@ import {
 } from './adminSettingsBlocks.js'
 import { roleActRows } from './roleActs.js'
 
+/**
+ * The key of the stored decision table the enforcement recommendation reads
+ * (LhsLookupService::DECISION_TABLE, seeded by the lhs-intervention package).
+ */
+const LHS_DECISION_TABLE = 'dossiq.lhs-intervention'
+
 export default {
 	name: 'AdminRoot',
 	components: {
+		OpenInNew,
 		Plus,
 		FirstRunTab,
 		PrerequisitesTab,
@@ -1614,7 +1623,8 @@ export default {
 
 		/**
 		 * The active enforcement matrix as facts (DqVthSettings
-		 * Handhavingsstrategie): its name, version and last change.
+		 * Handhavingsstrategie): its name, version and last change, in the
+		 * reader's language (dossiq#6028).
 		 *
 		 * @return {object} The facts widget content.
 		 * @spec openspec/specs/admin-settings/spec.md
@@ -1623,12 +1633,41 @@ export default {
 			return {
 				source: { register: 'dossiq', schema: 'lhsMatrix', filter: { active: true } },
 				fields: [
-					{ label: 'Matrix', path: 'name' },
-					{ label: 'Version', path: 'version' },
-					{ label: 'Last changed', path: '@self.updated', format: 'date' },
+					{ label: this.t('dossiq', 'Matrix'), path: 'name' },
+					{ label: this.t('dossiq', 'Version'), path: 'version' },
+					{ label: this.t('dossiq', 'Last changed'), path: '@self.updated', format: 'date' },
 				],
 
-				emptyText: 'No active enforcement matrix yet',
+				emptyText: this.t('dossiq', 'No active enforcement matrix yet'),
+			}
+		},
+
+		/**
+		 * The decision table the enforcement recommendation is answered from
+		 * (DqVthSettings Handhavingsstrategie, "Beslistabel"): the stored table
+		 * `dossiq.lhs-intervention` (LhsLookupService::DECISION_TABLE) in
+		 * OpenRegister's decision-tables register, with its version and a link
+		 * that opens it in OpenRegister. Without the table the card says so
+		 * (dossiq#6027).
+		 *
+		 * @return {object} The facts widget content.
+		 * @spec openspec/specs/admin-settings/spec.md
+		 */
+		enforcementDecisionTableFacts() {
+			return {
+				source: { register: 'decision-tables', schema: 'decision-table', filter: { key: LHS_DECISION_TABLE } },
+				fields: [
+					{ label: this.t('dossiq', 'Decision table'), path: 'name' },
+					{ label: this.t('dossiq', 'Table version'), path: '@self.version' },
+				],
+
+				link: {
+					label: this.t('dossiq', 'Open the decision table in OpenRegister'),
+					href: 'objects/decision-tables/decision-table/{@self.id}',
+					hrefBase: '/apps/openregister',
+				},
+
+				emptyText: this.t('dossiq', 'No decision table yet. The recommendation reads the matrix.'),
 			}
 		},
 

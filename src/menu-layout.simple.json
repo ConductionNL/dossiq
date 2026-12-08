@@ -3733,7 +3733,7 @@
 					"presence-strip": null,
 					"5": {
 						"gridX": 0,
-						"gridY": 1,
+						"gridY": 0,
 						"gridWidth": 12,
 						"gridHeight": 20,
 						"sizeToContent": true
@@ -10349,8 +10349,7 @@
 				"folderSidebar": null,
 				"showTitle": true,
 				"breadcrumb": {
-					"label": "Settings",
-					"href": "/index.php/settings/admin/dossiq"
+					"label": "Settings"
 				},
 				"headerMeta": "{total} case types · {count:shipped} shipped, {count:own} own",
 				"_headerMetaCountsNote": "DqCaseTypes: \"14 zaaktypen · 9 meegeleverd, 5 eigen\". Shipped are the case types dossiq delivered (owner __system__, as the Shipped lens), own the rest; current versions only, as every lens.",
@@ -10576,6 +10575,12 @@
 							}
 						},
 						"showCount": true
+					},
+					{
+						"label": "All versions",
+						"_note": "Every version, replaced ones too (their status reads Replaced), as the full profile and board DqCaseTypes offer it: the older versions are what an auditor asking which rules governed a case last March needs (dossiq #5833).",
+						"filter": {},
+						"showCount": true
 					}
 				]
 			}
@@ -10587,8 +10592,7 @@
 				"showTypeEyebrow": false,
 				"breadcrumb": [
 					{
-						"label": "Settings",
-						"href": "/index.php/settings/admin/dossiq"
+						"label": "Settings"
 					},
 					{
 						"label": "Case types",
@@ -10627,6 +10631,7 @@
 					"case-type-export"
 				],
 				"actionsMenu": {
+					"showMarkUnread": false,
 					"showRefresh": false,
 					"showHelpLinks": false,
 					"label": "More"
@@ -10651,12 +10656,13 @@
 							"limit": 5,
 							"presentation": "rows",
 							"title": "Version {version}",
-							"_metaNote": "A draft has no running cases (cases start on a published version), so its line is only when it changed, as DqCaseTypeOverview draws it; a published version reads its date and its running cases. A template with an empty token empties itself, so the first alternative only fills for a published version.",
+							"_metaNote": "A draft has no running cases (cases start on a published version), so its line is only when it changed, as DqCaseTypeOverview draws it; a published version reads its date and its running cases. A template with an empty token empties itself, so the first alternative only fills for a published version with a valid-from date. The shipped case types are stored published without validFrom, so the last alternative keeps their running cases on the line (dossiq #5841); the count is always filled, so it comes after the draft line, and a draft (which has no running cases) reads its change date first.",
 							"meta": {
 								"parts": [
 									[
 										"{validFrom|date} · {runningCases}",
-										"Draft, changed {versionDate|date}"
+										"Draft, changed {versionDate|date}",
+										"{runningCases}"
 									]
 								]
 							},
@@ -11560,8 +11566,8 @@
 								"label": "Add rule",
 								"icon": "Plus",
 								"action": {
-									"type": "navigate",
-									"target": "/settings/case-types/@objectId#rules"
+									"type": "open-tab",
+									"tab": "rules"
 								}
 							}
 						],
@@ -11579,8 +11585,8 @@
 								"label": "Edit",
 								"icon": "Pencil",
 								"action": {
-									"type": "navigate",
-									"target": "/settings/case-types/@objectId#statuses"
+									"type": "open-tab",
+									"tab": "statuses"
 								}
 							}
 						],
@@ -11641,8 +11647,8 @@
 								"label": "Edit",
 								"icon": "Pencil",
 								"action": {
-									"type": "navigate",
-									"target": "/settings/case-types/@objectId#rights"
+									"type": "open-tab",
+									"tab": "rights"
 								}
 							}
 						],
@@ -11985,8 +11991,8 @@
 								"label": "Edit",
 								"icon": "Pencil",
 								"action": {
-									"type": "navigate",
-									"target": "/settings/case-types/@objectId#translations"
+									"type": "open-tab",
+									"tab": "translations"
 								}
 							}
 						],
@@ -12214,8 +12220,8 @@
 								"label": "Edit",
 								"icon": "Pencil",
 								"action": {
-									"type": "navigate",
-									"target": "/settings/case-types/@objectId#properties"
+									"type": "open-tab",
+									"tab": "properties"
 								}
 							}
 						],
@@ -12755,8 +12761,8 @@
 								"label": "Add a message",
 								"icon": "Plus",
 								"action": {
-									"type": "navigate",
-									"target": "/settings/case-types/@objectId#messages"
+									"type": "open-tab",
+									"tab": "messages"
 								}
 							}
 						],
@@ -12818,8 +12824,8 @@
 								"label": "Edit",
 								"icon": "Pencil",
 								"action": {
-									"type": "navigate",
-									"target": "/settings/case-types/@objectId#properties"
+									"type": "open-tab",
+									"tab": "properties"
 								}
 							}
 						],
