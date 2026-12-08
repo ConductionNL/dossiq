@@ -37,7 +37,7 @@ vi.mock('@nextcloud/dialogs', () => ({
 
 const ROOT = path.resolve(__dirname, '..', '..')
 
-const KINDS = ['page', 'widget', 'modal', 'handler', 'create-override']
+const KINDS = ['page', 'widget', 'modal', 'handler', 'create-override', 'form-field']
 const SLOTS = ['body', 'sidebar', 'header-actions', 'footer', 'modal']
 
 /**
@@ -98,6 +98,14 @@ describe('the component registry', () => {
 		}
 	})
 
+	it('gives every form field the appliesTo the registry validator requires', () => {
+		const missing = entries
+			.filter(([, entry]) => entry.kind === 'form-field')
+			.filter(([, entry]) => !Array.isArray(entry.appliesTo) || entry.appliesTo.length === 0)
+			.map(([key]) => key)
+		expect(missing).toEqual([])
+	})
+
 	it('gives every page, widget and modal a component object', () => {
 		// The *LeafTab entries take their component from the library's
 		// builtinIntegrations through leafTab(), which the test stub of
@@ -105,7 +113,7 @@ describe('the component registry', () => {
 		// undefined. Only this app's own components are checked.
 		const missing = entries
 			.filter(([key]) => !key.endsWith('LeafTab'))
-			.filter(([, entry]) => ['page', 'widget', 'modal'].includes(entry.kind))
+			.filter(([, entry]) => ['page', 'widget', 'modal', 'form-field'].includes(entry.kind))
 			.filter(([, entry]) => entry.component === null || typeof entry.component !== 'object')
 			.map(([key]) => key)
 		expect(missing).toEqual([])

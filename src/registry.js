@@ -179,6 +179,7 @@ const GatherDocumentsDialog = lazyComponent(() => import('./dialogs/GatherDocume
 const GenerateDocumentDialog = lazyComponent(() => import('./dialogs/GenerateDocumentDialog.vue'), 'GenerateDocumentDialog')
 const LinkProgrammeDialog = lazyComponent(() => import('./dialogs/LinkProgrammeDialog.vue'), 'LinkProgrammeDialog')
 const LogContactDialog = lazyComponent(() => import('./dialogs/LogContactDialog.vue'), 'LogContactDialog')
+const CalculationField = lazyComponent(() => import('./components/caseType/CalculationField.vue'), 'CalculationField')
 const NoticeOfDefaultDialog = lazyComponent(() => import('./dialogs/NoticeOfDefaultDialog.vue'), 'NoticeOfDefaultDialog')
 const PartnerAskDialog = lazyComponent(() => import('./dialogs/PartnerAskDialog.vue'), 'PartnerAskDialog')
 const PortalMessageDialog = lazyComponent(() => import('./dialogs/PortalMessageDialog.vue'), 'PortalMessageDialog')
@@ -602,6 +603,14 @@ const registry = {
 		component: LogContactDialog,
 		propsSchema: {},
 		_note: "CaseDetail `log-contact` header action, board DqZaakContactmomenten. Replaces the open-form that saved straight to OpenRegister's object API: that path ran no dossiq service, so the moment never reached pipelinq's customer record and a refusal could not be shown. This posts to PipelinqCaseController#logContactMoment, where ContactMomentService writes the dossiq record first and appends it to pipelinq, and the answer carries pipelinq's refusal (with the indicator) back. A refusal keeps the dialog open on a summary that says both: the moment is on the case, and pipelinq did not take it. caseId arrives as the unresolved `@objectId` token, so the route answers.",
+	},
+
+	// @spec openspec/specs/property-definition-management/spec.md#requirement-a-computed-field-declares-a-json-expression-not-a-template-req-pdm-13
+	CalculationField: {
+		kind: 'form-field',
+		component: CalculationField,
+		appliesTo: ['object'],
+		_note: 'CaseTypeDetail Fields editor, the calculation key (dossiq#2751): the operators and result types come from OpenRegister\'s calculation-operators catalogue, an operator starts or wraps the expression, and Try evaluates the unsaved declaration against sample answers through calculation-evaluate. The JSON stays editable, also when the catalogue cannot be read.',
 	},
 
 	// @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-case-type-declares-which-party-kinds-it-accepts-and-dossiq-ships-no-vocabulary-of-its-own-once-pipelinq-answers-req-plq-04
