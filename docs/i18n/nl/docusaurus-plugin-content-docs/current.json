@@ -10,5 +10,9 @@
   "sidebar.tutorialSidebar.category.Use Cases": {
     "message": "Toepassingen",
     "description": "The label for category 'Use Cases' in sidebar 'tutorialSidebar'"
+  },
+  "sidebar.tutorialSidebar.category.Integrations": {
+    "message": "Koppelingen",
+    "description": "The label for category 'Integrations' in sidebar 'tutorialSidebar'"
   }
 }
