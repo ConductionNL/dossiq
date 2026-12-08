@@ -9923,12 +9923,12 @@
 			"route": "/advice-inbox",
 			"type": "index",
 			"title": "Advice inbox",
-			"_note": "The department advice inbox (consultation-management \"Consulted departments MUST have a dedicated inbox view\", dossiq#5290, coordinator DECISION 8 Dec option a): every open advice request addressed to the reader's teams (the request's advisory body is one of the team's groups, or names the team) on cases the reader may read, from GET /api/consultations/inbox, which reads the store the advice setting names (tasks or rows). The nearest deadline leads, so the late ones stand at the top in the danger row colour. A row opens the case the advice is asked on: a consultation has no page of its own, it is answered on the case. Read-only: no Add, edit, copy, delete or selection, since a row is not an object of this page's pair. The Dashboard's Open advice requests and its bottleneck notice link here. Not yet: the parent case number (the row carries the case id) and the date-range and requesting-department filters of the scenario.",
+			"_note": "The department advice inbox (consultation-management \"Consulted departments MUST have a dedicated inbox view\", dossiq#5290, coordinator DECISION 8 Dec option a): every open advice request addressed to the reader's teams (the request's advisory body is one of the team's groups, or names the team) on cases the reader may read, from GET /api/consultations/inbox, which reads the store the advice setting names (tasks or rows). The nearest deadline leads, so the late ones stand at the top in the danger row colour. A row opens the case the advice is asked on: a consultation has no page of its own, it is answered on the case. Read-only: no Add, edit, copy, delete or selection, since a row is not an object of this page's pair. The Dashboard's Open advice requests and its bottleneck notice link here. The case number comes from the case (`caseIdentifier`). Not yet: the date-range and requesting-department filters of the scenario.",
 			"config": {
 				"register": "dossiq",
 				"schema": "consultation",
 				"collectionUrl": "/apps/dossiq/api/consultations/inbox",
-				"columns": ["consultationNumber", "subject", "applicant", "adviceAuthority", "latestResponseDate", "status", "priority"],
+				"columns": ["consultationNumber", { "key": "caseIdentifier", "label": "Case number" }, "subject", "applicant", "adviceAuthority", "latestResponseDate", "status", "priority"],
 				"rowKey": "consultationId",
 				"rowRoute": "CaseDetail",
 				"rowClass": [

@@ -162,6 +162,28 @@ class ConsultationRepository {
 	}//end getConsultation()
 
 	/**
+	 * The case number (identifier) of a case, or an empty string when it cannot be read.
+	 *
+	 * @param string $caseId The case UUID.
+	 *
+	 * @return string The identifier.
+	 *
+	 * @spec openspec/specs/consultation-management/spec.md#requirement-consulted-departments-must-have-a-dedicated-inbox-view
+	 */
+	public function caseIdentifier(string $caseId): string {
+		$objectService = $this->settingsService->getObjectService();
+		$register      = $this->settingsService->getConfigValue('register');
+		$schema        = $this->settingsService->getConfigValue('case_schema');
+		if ($caseId === '' || $objectService === null || empty($register) === true || empty($schema) === true) {
+			return '';
+		}
+
+		$case = $this->findObjectAsArray(objectService: $objectService, register: $register, schema: $schema, id: $caseId);
+
+		return (string)($case['identifier'] ?? '');
+	}//end caseIdentifier()
+
+	/**
 	 * Delete a consultation by ID.
 	 *
 	 * @param string $consultationId The consultation UUID

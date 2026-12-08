@@ -22,7 +22,11 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Consultation;
 
+use OCA\Dossiq\Kernel\Contracts\PrimaryTeamServiceInterface;
 use OCA\Dossiq\Service\Consultation\AdviceRequestBoard;
+use OCA\Dossiq\Service\Consultation\ConsultationRepository;
+use OCA\Dossiq\Service\Consultation\ConsultationTerms;
+use OCP\IUser;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -179,6 +183,31 @@ class AdviceRequestBoardTest extends TestCase {
 		self::assertSame(expected: 2, actual: $paged['page']);
 		self::assertSame(expected: ['a'], actual: self::ids(rows: $paged['results']));
 	}//end testTheInboxListsTheTeamsRequestsOpeningTheirCase()
+
+	/**
+	 * An inbox row names its case number, read from the case it opens; a case it cannot read leaves it empty.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/consultation-management/spec.md#requirement-consulted-departments-must-have-a-dedicated-inbox-view
+	 */
+	public function testAnInboxRowNamesItsCaseNumber(): void {
+		$repository = $this->createMock(ConsultationRepository::class);
+		$repository->method('getWaitingConsultations')->willReturn(
+			[
+				['id' => 'a', 'parentCase' => 'case-1', 'adviceAuthority' => 'Brandweer', 'latestResponseDate' => '2026-12-20'],
+				['id' => 'b', 'parentCase' => 'case-2', 'adviceAuthority' => 'Brandweer', 'latestResponseDate' => '2026-12-21'],
+			]
+		);
+		$repository->method('caseIdentifier')->willReturnMap([['case-1', 'ZAAK-2026-0001'], ['case-2', '']]);
+		$teams = $this->createMock(PrimaryTeamServiceInterface::class);
+		$teams->method('teamsOf')->willReturn([['groupId' => 'brandweer-group', 'name' => 'Brandweer']]);
+
+		$board = new AdviceRequestBoard(repository: $repository, terms: $this->createMock(ConsultationTerms::class), teams: $teams);
+		$page  = $board->inbox(user: $this->createMock(IUser::class), mayRead: null, query: []);
+
+		self::assertSame(expected: ['ZAAK-2026-0001', ''], actual: self::ids(rows: $page['results'], key: 'caseIdentifier'));
+	}//end testAnInboxRowNamesItsCaseNumber()
 
 	/**
 	 * One field of each row.
