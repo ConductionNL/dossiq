@@ -119,17 +119,15 @@ class RemoveRetiredIntegrationRowsTest extends TestCase {
 	}//end setUp()
 
 	/**
-	 * Answer the version gate and the schema key.
+	 * Answer the schema key.
 	 *
-	 * @param string $done What the done key holds.
 	 * @param string $schema What the schema key holds.
 	 *
 	 * @return void
 	 */
-	private function stored(string $done, string $schema): void {
+	private function stored(string $schema): void {
 		$this->appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ([
-				RemoveRetiredIntegrationRows::DONE_KEY => $done,
 				RemoveRetiredIntegrationRows::SCHEMA_KEY => $schema,
 			][$key] ?? $default)
 		);
@@ -141,7 +139,7 @@ class RemoveRetiredIntegrationRowsTest extends TestCase {
 	 * @return void
 	 */
 	public function testEveryRowGoesAndTheKeyIsDropped(): void {
-		$this->stored(done: '', schema: '412');
+		$this->stored(schema: '412');
 		$this->objects->rows = [
 			['@self' => ['id' => 'row-zgw'], 'title' => 'ZGW'],
 			['id' => 'row-brp', 'title' => 'BRP'],
@@ -149,15 +147,13 @@ class RemoveRetiredIntegrationRowsTest extends TestCase {
 		];
 		$this->appConfig->expects($this->once())->method('deleteKey')
 			->with(Application::APP_ID, RemoveRetiredIntegrationRows::SCHEMA_KEY);
-		$this->appConfig->expects($this->once())->method('setValueString')
-			->with(Application::APP_ID, RemoveRetiredIntegrationRows::DONE_KEY, RemoveRetiredIntegrationRows::DONE_VERSION);
 		$output = $this->createMock(originalClassName: IOutput::class);
 		$output->expects($this->once())->method('info')->with($this->stringContains(string: 'removed 2'));
 
 		$this->step->run(output: $output);
 
-		$this->assertSame(['row-zgw', 'row-brp'], $this->objects->deleted);
-		$this->assertSame(['dossiq/412', 'dossiq/412'], $this->objects->targets);
+		$this->assertSame(expected: ['row-zgw', 'row-brp'], actual: $this->objects->deleted);
+		$this->assertSame(expected: ['dossiq/412', 'dossiq/412'], actual: $this->objects->targets);
 	}//end testEveryRowGoesAndTheKeyIsDropped()
 
 	/**
@@ -166,36 +162,35 @@ class RemoveRetiredIntegrationRowsTest extends TestCase {
 	 * @return void
 	 */
 	public function testARowThatStaysKeepsTheStepOpen(): void {
-		$this->stored(done: '', schema: '412');
+		$this->stored(schema: '412');
 		$this->objects->rows = [['id' => 'row-a'], ['id' => 'row-b']];
 		$this->objects->refuse = ['row-a'];
 		$this->logger->expects($this->once())->method('warning')->with($this->stringContains(string: 'row-a'));
 		$this->appConfig->expects($this->never())->method('deleteKey');
-		$this->appConfig->expects($this->never())->method('setValueString');
 		$output = $this->createMock(originalClassName: IOutput::class);
 		$output->expects($this->once())->method('info')->with($this->stringContains(string: 'removed 1 old connection-status row(s), kept 1'));
 
 		$this->step->run(output: $output);
 
-		$this->assertSame(['row-b'], $this->objects->deleted);
+		$this->assertSame(expected: ['row-b'], actual: $this->objects->deleted);
 	}//end testARowThatStaysKeepsTheStepOpen()
 
 	/**
-	 * An instance that never had the schema has nothing to remove and is marked done.
+	 * An instance without the key (fresh, or already cleaned) does nothing and says nothing.
 	 *
 	 * @return void
 	 */
-	public function testNoSchemaKeyMeansNothingToRemove(): void {
-		$this->stored(done: '', schema: '');
+	public function testNoSchemaKeyMeansNothingToDo(): void {
+		$this->stored(schema: '');
 		$this->objects->rows = [['id' => 'not-ours']];
 		$this->appConfig->expects($this->never())->method('deleteKey');
-		$this->appConfig->expects($this->once())->method('setValueString')
-			->with(Application::APP_ID, RemoveRetiredIntegrationRows::DONE_KEY, RemoveRetiredIntegrationRows::DONE_VERSION);
+		$output = $this->createMock(originalClassName: IOutput::class);
+		$output->expects($this->never())->method('info');
 
-		$this->step->run(output: $this->createMock(originalClassName: IOutput::class));
+		$this->step->run(output: $output);
 
-		$this->assertSame([], $this->objects->deleted);
-	}//end testNoSchemaKeyMeansNothingToRemove()
+		$this->assertSame(expected: [], actual: $this->objects->deleted);
+	}//end testNoSchemaKeyMeansNothingToDo()
 
 	/**
 	 * A schema OpenRegister no longer finds reads as empty: the key goes, nothing throws.
@@ -203,28 +198,31 @@ class RemoveRetiredIntegrationRowsTest extends TestCase {
 	 * @return void
 	 */
 	public function testASchemaThatIsGoneReadsAsEmpty(): void {
-		$this->stored(done: '', schema: '412');
+		$this->stored(schema: '412');
 		$this->objects->schemaGone = true;
 		$this->appConfig->expects($this->once())->method('deleteKey')
 			->with(Application::APP_ID, RemoveRetiredIntegrationRows::SCHEMA_KEY);
 
 		$this->step->run(output: $this->createMock(originalClassName: IOutput::class));
 
-		$this->assertSame([], $this->objects->deleted);
+		$this->assertSame(expected: [], actual: $this->objects->deleted);
 	}//end testASchemaThatIsGoneReadsAsEmpty()
 
 	/**
-	 * A step that already ran does nothing.
+	 * Without OpenRegister the key stays, so the next repair tries again.
 	 *
 	 * @return void
 	 */
-	public function testASecondRunDoesNothing(): void {
-		$this->stored(done: RemoveRetiredIntegrationRows::DONE_VERSION, schema: '412');
-		$this->objects->rows = [['id' => 'row-a']];
+	public function testWithoutOpenRegisterTheKeyStays(): void {
+		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings->method('getObjectService')->willReturn(null);
+		$settings->method('getConfigValue')->willReturn('dossiq');
+		$step = new RemoveRetiredIntegrationRows(settingsService: $settings, appConfig: $this->appConfig, logger: $this->logger);
+		$this->stored(schema: '412');
 		$this->appConfig->expects($this->never())->method('deleteKey');
+		$output = $this->createMock(originalClassName: IOutput::class);
+		$output->expects($this->once())->method('info')->with($this->stringContains(string: 'unavailable'));
 
-		$this->step->run(output: $this->createMock(originalClassName: IOutput::class));
-
-		$this->assertSame([], $this->objects->deleted);
-	}//end testASecondRunDoesNothing()
+		$step->run(output: $output);
+	}//end testWithoutOpenRegisterTheKeyStays()
 }//end class
