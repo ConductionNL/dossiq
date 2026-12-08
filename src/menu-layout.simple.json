@@ -9016,32 +9016,10 @@
 						"sizeToContent": true
 					},
 					{
-						"id": "16",
-						"widgetId": "layout-note",
-						"gridX": 0,
-						"gridY": 34,
-						"gridWidth": 12,
-						"gridHeight": 1,
-						"showTitle": false,
-						"borderless": true,
-						"sizeToContent": true
-					},
-					{
-						"id": "22",
-						"widgetId": "my-complaints",
-						"gridX": 0,
-						"gridY": 29,
-						"gridWidth": 6,
-						"gridHeight": 6,
-						"showTitle": true,
-						"clear": true,
-						"sizeToContent": true
-					},
-					{
 						"id": "23",
 						"widgetId": "milestone-figures",
 						"gridX": 6,
-						"gridY": 29,
+						"gridY": 28,
 						"gridWidth": 6,
 						"gridHeight": 2,
 						"showTitle": true,
@@ -9055,10 +9033,21 @@
 						"id": "24",
 						"widgetId": "milestone-progress",
 						"gridX": 6,
-						"gridY": 31,
+						"gridY": 30,
 						"gridWidth": 6,
 						"gridHeight": 4,
 						"showTitle": false,
+						"sizeToContent": true
+					},
+					{
+						"id": "16",
+						"widgetId": "layout-note",
+						"gridX": 0,
+						"gridY": 34,
+						"gridWidth": 12,
+						"gridHeight": 1,
+						"showTitle": false,
+						"borderless": true,
 						"sizeToContent": true
 					}
 				]
