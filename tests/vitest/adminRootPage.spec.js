@@ -139,9 +139,19 @@ describe('what the sections read', () => {
 	it('reads the connections of this app from integriq, newest order first, and links each one', () => {
 		const p = page()
 		expect(p.connectionsSource).toEqual({ register: 'integriq', schema: 'app_connection', filter: { app: 'dossiq' }, order: { order: 'asc' }, limit: 50 })
-		expect(p.connectionRowActions[0].href({ settingsUrl: '/x' })).toBe('/x')
+		// An app-relative settingsUrl goes through generateUrl's base (#5868).
+		expect(p.connectionRowActions[0].href({ settingsUrl: '/settings/admin/dossiq?tab=advanced#section-stuf' }))
+			.toBe('/index.php/settings/admin/dossiq?tab=advanced#section-stuf')
+		expect(p.connectionRowActions[0].href({ settingsUrl: '#section-kadaster' })).toBe('#section-kadaster')
 		const title = p.connectionColumns.find((c) => c.key === 'title')
+		expect(title.widgetProps.href).toBe('/index.php{settingsUrl}')
 		expect([title.secondary({ description: 'Mail' }), title.secondary({})]).toEqual(['Mail', ''])
+		// Why the row is in its state follows the description; integriq's
+		// generic lines add nothing and stay out (#5871).
+		expect(title.secondary({ description: 'Mail.', statusMessage: 'Switched off in dossiq\'s settings.' }))
+			.toBe('Mail. Switched off in dossiq\'s settings.')
+		expect(title.secondary({ description: 'Mail.', statusMessage: 'Not checked yet.' })).toBe('Mail.')
+		expect(title.secondary({ description: 'Mail.', statusMessage: 'Required settings are filled.' })).toBe('Mail.')
 		expect(p.connectionColumns.find((c) => c.key === 'status').enumLabels.unconfigured).toBe('Off')
 	})
 

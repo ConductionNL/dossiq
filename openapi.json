@@ -328,6 +328,18 @@
             "description": "The complaint patterns, behind the reporting audience gate."
         },
         {
+            "name": "my-complaints",
+            "description": "The reader's open complaints for the Dashboard's My complaints tile."
+        },
+        {
+            "name": "milestone-board",
+            "description": "The milestone figures for the Dashboard's Milestone progress widget."
+        },
+        {
+            "name": "retention-report",
+            "description": "The retention report behind the Archiving card on the reports page."
+        },
+        {
             "name": "conflict-record",
             "description": "The resolve endpoint of conflict records."
         },
@@ -15572,6 +15584,68 @@
                 }
             }
         },
+        "/complaints/mine": {
+            "get": {
+                "operationId": "my-complaints-index",
+                "summary": "GET /api/complaints/mine",
+                "description": "The signed-in reader's open complaint cases for the Dashboard's My complaints tile: the open, late and due-within-five-working-days counts and one row per complaint with its category, deadline and working days left. `available` is false on an instance without the complaint case type. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "my-complaints"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Problem500"
+                    }
+                }
+            }
+        },
+        "/milestones/board": {
+            "get": {
+                "operationId": "milestone-board-index",
+                "summary": "GET /api/milestones/board",
+                "description": "The milestone figures over the open cases the signed-in reader may read, for the Dashboard's Milestone progress widget: cases on schedule, cases with a late milestone, the on-time percentage, and per milestone the open cases waiting at it, with the pile-up marked. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "milestone-board"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Problem500"
+                    }
+                }
+            }
+        },
         "/conflict-records/{id}/resolve": {
             "post": {
                 "operationId": "conflict-record-resolve",
@@ -24087,6 +24161,48 @@
                     },
                     "401": {
                         "$ref": "#/components/responses/Problem401"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Problem500"
+                    }
+                }
+            }
+        },
+        "/reports/retention": {
+            "get": {
+                "operationId": "retention-report-index",
+                "summary": "GET /api/reports/retention?year=YYYY",
+                "description": "The retention report behind the Archiving card on the reports page: of the closed cases with an archive action date, those destroyed and those transferred in the year, those past their action date and still waiting, the cases per year their retention period ends, and the year's cases in date order. For the reporting audience; needs a signed-in Nextcloud user.",
+                "tags": [
+                    "retention-report"
+                ],
+                "parameters": [
+                    {
+                        "name": "year",
+                        "in": "query",
+                        "required": false,
+                        "description": "The year, four digits; the current year when empty.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
                     },
                     "500": {
                         "$ref": "#/components/responses/Problem500"

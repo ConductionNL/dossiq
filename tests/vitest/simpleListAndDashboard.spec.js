@@ -609,6 +609,11 @@ describe('the landing page', () => {
 			'favourite-cases',
 			'recent-cases',
 			...SIGNAL_TILES,
+			// DOSSIQ-FIXES #5292: the My complaints tile, above the layout note.
+			'my-complaints',
+			// DOSSIQ-FIXES #5291: the milestone tiles beside it.
+			'milestone-figures',
+			'milestone-progress',
 			'layout-note',
 		])
 		expect(dashboard.config.showHeader).toBeUndefined()

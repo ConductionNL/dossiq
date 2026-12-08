@@ -108,6 +108,8 @@ consults for the day a date lands on, after this change.
 | `lib/Listener/AcknowledgementOnCreateListener.php` | 113 | neither | | queues the acknowledgement with attempt 1 through `IJobList::add()`, the same unanchored match. No date is computed here |
 | `lib/Listener/MandatoryAdviceOnReceiptListener.php` | 78 | neither | | queues the mandatory advice job through `IJobList::add()`, the same unanchored match as the acknowledgement listener. No date is computed here (`case-type-advice-types`) |
 | `lib/BackgroundJob/ReportGroupingJob.php` | 93 | neither | | requeues the report grouping of a case through `IJobList::add()` when no service account is set, the same unanchored match. No date is computed here |
+| `lib/BackgroundJob/SubCaseUnlinkJob.php` | 96 | neither | | queues the same sub-case unlink again when the service account is missing, through `IJobList::add()`. No date is computed here (#793) |
+| `lib/Controller/SubCaseController.php` | 349 | neither | | queues a large sub-case unlink as `SubCaseUnlinkJob` through `IJobList::add()`, the same unanchored `->add(` match. No date is computed here (#793) |
 | `lib/Listener/ReportGroupingOnCreateListener.php` | 88 | neither | | queues the report grouping of a created case through `IJobList::add()`, the same unanchored match. No date is computed here |
 | `lib/Listener/MessageTemplateMomentListener.php` | 120 | neither | | queues the message templates of a reached moment through `IJobList::add()`, the same unanchored match. No date is computed here |
 | `lib/Listener/Support/InheritedCaseDeadline.php` | 118 | statutory | engine calendar | a deelzaak inherits the parent case type's term, so it inherits the term's end date |

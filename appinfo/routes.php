@@ -1010,6 +1010,8 @@ $extra = [
     ['name' => 'documentRedaction#upload', 'url' => '/api/cases/{id}/redactions/{documentRef}/upload', 'verb' => 'POST', 'requirements' => ['documentRef' => '[^/]+']],
 
         // ── Milestone tracking ───────────────────────────────────────────
+        // The milestone figures over the reader's open cases, for the Dashboard's Milestone progress widget (dossiq#5291).
+    ['name' => 'milestoneBoard#index', 'url' => '/api/milestones/board', 'verb' => 'GET'],
     ['name' => 'milestone#progress', 'url' => '/api/cases/{caseId}/milestones/progress/{caseTypeId}', 'verb' => 'GET'],
     ['name' => 'milestone#caseProgress', 'url' => '/api/cases/{caseId}/milestones/progress', 'verb' => 'GET'],
     ['name' => 'milestone#mark',     'url' => '/api/cases/{caseId}/milestones/{milestoneId}/mark',    'verb' => 'POST'],
@@ -1072,6 +1074,10 @@ $extra = [
         // (complaints-are-a-case-type); the /api/complaints CRUD, hearing,
         // disposition and category routes retired with ComplaintService.
     ['name' => 'complaintPatterns#index',               'url' => '/api/complaints/patterns',           'verb' => 'GET'],
+        // The reader's open complaints for the dashboard's My complaints tile (dossiq#5292).
+    ['name' => 'myComplaints#index',                    'url' => '/api/complaints/mine',               'verb' => 'GET'],
+        // The retention report behind the Archiving card on the reports page (dossiq#5279).
+    ['name' => 'retentionReport#index',                 'url' => '/api/reports/retention',             'verb' => 'GET'],
 
         // ── Bezwaar hoorzitting (Awb art. 7:2): a session of the case type, planned,
         // waived and attended through /api/cases/{caseId}/sessions (case-session-with-parties-and-minutes 2.3).
