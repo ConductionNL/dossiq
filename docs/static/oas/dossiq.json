@@ -564,6 +564,10 @@
             "description": "POST `{ term }`: the people with that BSN, for a caller allowed to look citizens up."
         },
         {
+            "name": "party-ownership",
+            "description": "Who owns a person or company, from integriq when installed."
+        },
+        {
             "name": "person-reachability",
             "description": "The person's portal mailbox and newest contact, for a user who may read the person."
         },
@@ -22646,6 +22650,67 @@
                     },
                     "401": {
                         "$ref": "#/components/responses/Problem401"
+                    }
+                }
+            }
+        },
+        "/parties/{id}/ownership": {
+            "get": {
+                "operationId": "party-ownership-show",
+                "summary": "Who owns a person or company; 404 when the user may not read it",
+                "description": "Who owns a person or company, as integriq's synchronisation knows it: mode (source, source with local additions or local), source, synchronization, lastSeenAt, absentAtSource and sourceOwned. Without integriq it answers mode local, sourceOwned false. 404 when the user may not read the party. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "party-ownership"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The brpPerson or kvkCompany uuid.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "schema",
+                        "in": "query",
+                        "required": false,
+                        "description": "brpPerson (default) or kvkCompany.",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "brpPerson",
+                                "kvkCompany"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
                     }
                 }
             }
