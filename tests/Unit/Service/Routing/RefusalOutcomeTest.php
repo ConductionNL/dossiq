@@ -493,4 +493,27 @@ class RefusalOutcomeTest extends TestCase {
 			$this->outcome()->refusalOn(case: ['intakeRefusal' => ['refused' => false]])
 		);
 	}//end testACaseThatWasNeverRefusedReadsEmpty()
+	/**
+	 * A refused case is not refused again: the first record stays.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/kcc-routing/spec.md#requirement-a-refused-intake-goes-to-a-named-department-and-role-req-triage-04
+	 */
+	public function testARefusedCaseIsNotRefusedTwice(): void {
+		$caseId = $this->seedCase();
+		$this->outcome()->refuse(caseId: $caseId, reason: 'Niet voor ons.', refusedBy: 'jdevries');
+
+		try {
+			$this->outcome()->refuse(caseId: $caseId, reason: 'Toch niet.', refusedBy: 'pbakker');
+			$this->fail('A second refusal should have been refused.');
+		} catch (RefusedException $e) {
+			$this->assertSame(RefusalOutcome::RULE_ALREADY_REFUSED, $e->getRule());
+			$this->assertSame(409, $e->getStatus());
+		}
+
+		$stored = $this->store->cases[$caseId]['intakeRefusal'];
+		$this->assertSame('Niet voor ons.', $stored['reason']);
+		$this->assertSame('jdevries', $stored['refusedBy']);
+	}//end testARefusedCaseIsNotRefusedTwice()
 }//end class
