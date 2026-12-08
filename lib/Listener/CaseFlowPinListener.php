@@ -87,23 +87,28 @@ class CaseFlowPinListener implements IEventListener {
 	 */
 	#[Override]
 	public function handle(Event $event): void {
-		if (($event instanceof ObjectCreatingEvent) === false) {
-			return;
+		$creating = null;
+		if ($event instanceof ObjectCreatingEvent) {
+			$creating = $event;
 		}
 
-		$this->pin(event: $event);
+		$this->pin(event: $creating);
 	}//end handle()
 
 	/**
 	 * Write the pin a new case lacks.
 	 *
-	 * @param ObjectCreatingEvent $event The pre-persist create.
+	 * @param ObjectCreatingEvent|null $event The pre-persist create, null for any other save.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/workflow-variants/spec.md
 	 */
-	private function pin(ObjectCreatingEvent $event): void {
+	private function pin(?ObjectCreatingEvent $event): void {
+		if ($event === null) {
+			return;
+		}
+
 		$payload = (new PreSaveCheck(logger: $this->logger))->read(entity: $event->getObject(), check: 'case flow pin listener');
 		$expected = (string)$this->settingsService->getConfigValue('case_schema');
 		if ($payload === null || (new SchemaMembership())->belongsTo(object: $payload, expected: $expected) === false) {
