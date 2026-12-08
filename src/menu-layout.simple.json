@@ -11170,6 +11170,8 @@
 						"gridY": 0,
 						"gridWidth": 12,
 						"gridHeight": 24,
+						"sizeToContent": true,
+						"_sizeNote": "dossiq#6399: the tabs take the open tab's height. With gridHeight alone the block was 24 rows (1920px) on every tab, so at 1024px, where the side cards go under the tabs, about 560px of blank page sat above them on Fields, and a tab taller than 1920px was cut off. gridHeight stays as the first paint's guess.",
 						"showTitle": false
 					}
 				]
