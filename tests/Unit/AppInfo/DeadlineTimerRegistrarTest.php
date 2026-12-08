@@ -30,6 +30,7 @@ namespace OCA\Dossiq\Tests\Unit\AppInfo;
 
 use OCA\Dossiq\Listener\Registrar\DeadlineTimerRegistrar;
 use OCA\Dossiq\Listener\AdviceTimerFiredListener;
+use OCA\Dossiq\Listener\CaseMilestoneProgressListener;
 use OCA\Dossiq\Listener\MilestoneStallTimerListener;
 use OCA\Dossiq\Listener\OneStatutoryTermPerCaseListener;
 use OCA\Dossiq\Listener\RoutedCaseAcceptanceListener;
@@ -58,7 +59,12 @@ class DeadlineTimerRegistrarTest extends TestCase {
 
 		(new DeadlineTimerRegistrar())->register(context: $context);
 
-		$this->assertCount(expectedCount: 11, haystack: $registered);
+		$this->assertCount(expectedCount: 14, haystack: $registered);
+		// The case's milestone line follows its milestone records on create, update and delete (dossiq#5322).
+		foreach (['ObjectCreatedEvent', 'ObjectUpdatedEvent', 'ObjectDeletedEvent'] as $event) {
+			$this->assertContains(needle: ['OCA\\OpenRegister\\Event\\' . $event, CaseMilestoneProgressListener::class], haystack: $registered);
+		}
+
 		$this->assertContains(needle: ['OCA\OpenRegister\Event\FlowTimerFiredEvent', AdviceTimerFiredListener::class], haystack: $registered);
 		$this->assertContains(needle: ['OCA\OpenRegister\Event\ObjectCreatedEvent', MilestoneStallTimerListener::class], haystack: $registered);
 		$this->assertContains(needle: ['OCA\OpenRegister\Event\ObjectUpdatedEvent', MilestoneStallTimerListener::class], haystack: $registered);

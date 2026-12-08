@@ -96,8 +96,8 @@ class TermTimerRegistrarTest extends TestCase {
 		$last = $registered[(count($registered) - 1)];
 		self::assertSame(expected: ['OCA\OpenRegister\Event\ObjectUpdatedEvent', TermStatusClockListener::class], actual: $last);
 		self::assertNotContains(needle: ['OCA\OpenRegister\Event\ObjectCreatedEvent', TermStatusClockListener::class], haystack: $registered);
-		// The term listener, its expiry acts, the deadline registrar's eleven, and the status clock.
-		self::assertCount(expectedCount: 14, haystack: $registered);
+		// The term listener, its expiry acts, the deadline registrar's fourteen, and the status clock.
+		self::assertCount(expectedCount: 17, haystack: $registered);
 		self::assertSame(expected: ['OCA\OpenRegister\Event\FlowTimerFiredEvent', TermExpiryActsListener::class], actual: $registered[1]);
 	}//end testTheTermStatusClockFollowsUpdatesOnly()
 }//end class
