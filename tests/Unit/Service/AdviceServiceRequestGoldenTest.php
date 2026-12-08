@@ -36,6 +36,7 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
@@ -53,6 +54,15 @@ interface AdviceGoldenSaveStub {
 	 * @return mixed
 	 */
 	public function saveObject(mixed $object = null, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): mixed;
+
+	/**
+	 * Delete an object.
+	 *
+	 * @param ObjectDeletion $deletion What to delete.
+	 *
+	 * @return mixed
+	 */
+	public function deleteObject(ObjectDeletion $deletion): mixed;
 }//end interface
 
 /**
@@ -137,6 +147,13 @@ class AdviceServiceRequestGoldenTest extends TestCase {
 				$uuid = $options->uuid;
 				$this->log[] = ['saveObject' => ['object' => $object, 'register' => $register, 'schema' => $schema, 'uuid' => $uuid]];
 				return $saved;
+			}
+		);
+
+		$objects->method('deleteObject')->willReturnCallback(
+			function (ObjectDeletion $deletion): bool {
+				$this->log[] = ['deleteObject' => ['uuid' => $deletion->uuid, 'register' => $deletion->target->register, 'schema' => $deletion->target->schema]];
+				return true;
 			}
 		);
 
