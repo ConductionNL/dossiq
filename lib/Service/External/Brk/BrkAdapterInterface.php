@@ -104,14 +104,4 @@ interface BrkAdapterInterface {
 	 * @spec openspec/changes/archive/2026-07-14-brk-woz-register-adapters/proposal.md
 	 */
 	public function lookupObject(string $id, array $context = []): BrkLookupResult;
-
-	/**
-	 * Whether the adapter is dormant — i.e. wired but not contacting
-	 * Kadaster.
-	 *
-	 * @return bool TRUE when the adapter is a log-only stub.
-	 *
-	 * @spec openspec/changes/archive/2026-07-14-brk-woz-register-adapters/proposal.md
-	 */
-	public function isDormant(): bool;
 }//end interface

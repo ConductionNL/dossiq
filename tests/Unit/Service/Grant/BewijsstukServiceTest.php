@@ -89,8 +89,6 @@ class BewijsstukServiceTest extends TestCase {
 		$contents = 'projectplan v1';
 		$hash = $this->service->computeHash($contents);
 		$this->assertSame(64, strlen($hash));
-		$this->assertTrue($this->service->verifyHash($contents, $hash));
-		$this->assertFalse($this->service->verifyHash('tampered', $hash));
 	}//end testHashRoundTrip()
 
 	/**

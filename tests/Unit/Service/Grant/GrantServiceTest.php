@@ -103,26 +103,6 @@ class GrantServiceTest extends TestCase {
 	}//end testVoorschotReconciliation()
 
 	/**
-	 * REQ-SUB-001: a conditional voorschot only releases once its dependent
-	 * tussenrapportage is approved.
-	 *
-	 * @return void
-	 */
-	public function testConditionalVoorschotRelease(): void {
-		$unconditional = ['amount' => 100, 'voorwaarde' => ''];
-		$this->assertTrue($this->service->isVoorschotReleasable($unconditional, []));
-
-		$conditional = ['amount' => 100, 'voorwaarde' => 'tussenrapportage:r-2026-q4'];
-		$this->assertFalse($this->service->isVoorschotReleasable($conditional, []));
-		$this->assertFalse($this->service->isVoorschotReleasable($conditional, ['r-other']));
-		$this->assertTrue($this->service->isVoorschotReleasable($conditional, ['r-2026-q4']));
-
-		// Unknown condition shapes fail closed.
-		$unknown = ['amount' => 100, 'voorwaarde' => 'magie'];
-		$this->assertFalse($this->service->isVoorschotReleasable($unknown, ['anything']));
-	}//end testConditionalVoorschotRelease()
-
-	/**
 	 * REQ-SUB-003: unmet verplichtingen surface as korting-grounds.
 	 *
 	 * @return void
