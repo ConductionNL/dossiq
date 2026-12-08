@@ -1,0 +1,240 @@
+<?php
+
+/**
+ * Dossiq AdviceRequestBoard.
+ *
+ * The Dashboard's "Open advice requests" widget (board DqDashboard,
+ * "Openstaande adviesaanvragen"; dossiq#5290): the waiting advice requests
+ * addressed to the reader's teams on cases the reader may read, how many are
+ * past their deadline and the three nearest deadlines; for a coordinator also,
+ * per advisory body over the bottleneck window, the average response time, the
+ * on-time share and whether its late share is past the bottleneck threshold.
+ *
+ * @category Service
+ * @package  OCA\Dossiq\Service\Consultation
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ *
+ * @version GIT: <git-id>
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/specs/consultation-management/spec.md#requirement-dashboard-must-show-consultation-kpis
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Dossiq\Service\Consultation;
+
+use DateTimeImmutable;
+use OCA\Dossiq\Kernel\Contracts\AdviceRequestBoardInterface;
+use OCA\Dossiq\Kernel\Contracts\PrimaryTeamServiceInterface;
+use OCA\Dossiq\Service\Advice\ConsultationTaskListing;
+use OCA\Dossiq\Service\Term\DayCount;
+use OCP\IUser;
+use Override;
+
+/**
+ * The advice request figures for the reader's teams.
+ *
+ * @spec openspec/specs/consultation-management/spec.md#requirement-dashboard-must-show-consultation-kpis
+ */
+class AdviceRequestBoard implements AdviceRequestBoardInterface {
+
+	/**
+	 * The number of nearest deadlines the widget lists.
+	 */
+	private const NEAREST = 3;
+
+	/**
+	 * Constructor.
+	 *
+	 * @param ConsultationRepository       $repository The stored advice requests.
+	 * @param ConsultationTerms            $terms      The Adviseringsbeheer settings, applied.
+	 * @param PrimaryTeamServiceInterface  $teams      The reader's teams.
+	 * @param ConsultationTaskListing|null $tasks      The consultations from their tasks (advice-onto-task 4.3).
+	 *
+	 * @return void
+	 */
+	public function __construct(
+		private readonly ConsultationRepository $repository,
+		private readonly ConsultationTerms $terms,
+		private readonly PrimaryTeamServiceInterface $teams,
+		private readonly ?ConsultationTaskListing $tasks = null,
+	) {
+	}//end __construct()
+
+	/**
+	 * The open advice requests of the reader's teams, and per advisory body the figures for a coordinator.
+	 *
+	 * @param IUser         $user        The reader.
+	 * @param callable|null $mayRead     Keeps a request on a case the reader may read.
+	 * @param bool          $coordinator Whether the per-body figures are included.
+	 *
+	 * @return array<string, mixed> `teams`, `open`, `overdue`, `nearest`, `coordinator` and `bodies`.
+	 *
+	 * @spec openspec/specs/consultation-management/spec.md#requirement-dashboard-must-show-consultation-kpis
+	 */
+	#[Override]
+	public function board(IUser $user, ?callable $mayRead, bool $coordinator): array {
+		$waiting = ($this->tasks?->waiting() ?? $this->repository->getWaitingConsultations());
+		if ($mayRead !== null) {
+			$waiting = array_values(array_filter($waiting, $mayRead));
+		}
+
+		$today  = (new DateTimeImmutable('today'))->format('Y-m-d');
+		$answer = self::teamFigures(waiting: $waiting, teams: $this->teams->teamsOf(user: $user), today: $today);
+
+		$answer['coordinator'] = $coordinator;
+		$answer['bodies']      = [];
+		if ($coordinator === true) {
+			$days   = ConsultationTerms::BOTTLENECK_WINDOW_DAYS;
+			$recent = ($this->tasks?->recent(days: $days) ?? $this->repository->getRecentConsultations(days: $days));
+			$answer['bodies'] = self::bodyFigures(
+				report: $this->terms->bottlenecks(consultations: $recent),
+				recent: $recent,
+				today: $today
+			);
+		}
+
+		return $answer;
+	}//end board()
+
+	/**
+	 * Counts the waiting requests addressed to one of the teams and lists the nearest deadlines.
+	 *
+	 * A request belongs to a team when its advisory body id is one of the
+	 * team's groups or its advice authority is the team's name.
+	 *
+	 * @param array<int, array<string, mixed>>                                         $waiting The waiting requests the reader may read.
+	 * @param array<int, array{groupId: string, name: string, groupIds?: array<int, string>}> $teams   The reader's teams.
+	 * @param string                                                                   $today   Today as Y-m-d.
+	 *
+	 * @return array<string, mixed> `teams`, `open`, `overdue` and `nearest`.
+	 *
+	 * @spec openspec/specs/consultation-management/spec.md#requirement-dashboard-must-show-consultation-kpis
+	 */
+	public static function teamFigures(array $waiting, array $teams, string $today): array {
+		$groupIds = [];
+		$names    = [];
+		foreach ($teams as $team) {
+			$groupIds = array_merge($groupIds, [$team['groupId']], ($team['groupIds'] ?? []));
+			$names[]  = mb_strtolower(trim($team['name']));
+		}
+
+		$mine = array_values(
+			array_filter(
+				$waiting,
+				static fn (array $request): bool => in_array((string)($request['advisoryBodyId'] ?? ''), $groupIds, true) === true
+					|| in_array(mb_strtolower(trim((string)($request['adviceAuthority'] ?? ''))), $names, true) === true
+			)
+		);
+
+		usort(
+			$mine,
+			static function (array $first, array $second): int {
+				$one = (string)($first['latestResponseDate'] ?? '');
+				$two = (string)($second['latestResponseDate'] ?? '');
+				if ($one === '' || $two === '') {
+					return (($one === '') <=> ($two === ''));
+				}
+
+				return strcmp($one, $two);
+			}
+		);
+
+		$rows    = array_map(static fn (array $request): array => self::row(request: $request, today: $today), $mine);
+		$overdue = count(array_filter($rows, static fn (array $row): bool => $row['state'] === 'late'));
+
+		return [
+			'teams'   => array_values(array_map(static fn (array $team): string => $team['name'], $teams)),
+			'open'    => count($rows),
+			'overdue' => $overdue,
+			'nearest' => array_slice($rows, 0, self::NEAREST),
+		];
+	}//end teamFigures()
+
+	/**
+	 * Per advisory body: the bottleneck row with the average response time and the on-time share added.
+	 *
+	 * @param array{threshold: float, windowDays: int, bodies: array<int, array<string, mixed>>} $report The bottleneck report.
+	 * @param array<int, array<string, mixed>>                                               $recent The requests of the window.
+	 * @param string                                                                         $today  Today as Y-m-d.
+	 *
+	 * @return array<int, array<string, mixed>> The rows, flagged bodies first, then by late share.
+	 *
+	 * @spec openspec/specs/consultation-management/spec.md#requirement-dashboard-must-show-consultation-kpis
+	 */
+	public static function bodyFigures(array $report, array $recent, string $today): array {
+		$answered = [];
+		foreach ($recent as $request) {
+			$body    = trim((string)($request['adviceAuthority'] ?? ''));
+			$created = substr((string)($request['createdAt'] ?? ''), 0, 10);
+			$closed  = substr((string)($request['closedAt'] ?? ''), 0, 10);
+			if ($body === '' || $created === '' || $closed === '' || $closed > $today) {
+				continue;
+			}
+
+			$deadline = (string)($request['latestResponseDate'] ?? '');
+			$answered[$body] ??= ['days' => 0, 'count' => 0, 'onTime' => 0];
+			$answered[$body]['days'] += (new DayCount())->between(from: new DateTimeImmutable($created), to: new DateTimeImmutable($closed));
+			$answered[$body]['count']++;
+			if ($deadline === '' || $closed <= $deadline) {
+				$answered[$body]['onTime']++;
+			}
+		}
+
+		$rows = [];
+		foreach ($report['bodies'] as $row) {
+			$tally = ($answered[$row['adviceAuthority']] ?? null);
+			$row['answered']         = ($tally['count'] ?? 0);
+			$row['averageDays']      = null;
+			$row['onTimePercent']    = null;
+			$row['lateSharePercent'] = (int)round(100 * $row['lateShare']);
+			if ($tally !== null) {
+				$row['averageDays']   = round($tally['days'] / $tally['count'], 1);
+				$row['onTimePercent'] = (int)round(100 * $tally['onTime'] / $tally['count']);
+			}
+
+			$rows[] = $row;
+		}
+
+		usort(
+			$rows,
+			static fn (array $first, array $second): int => [$second['flagged'], $second['lateShare']] <=> [$first['flagged'], $first['lateShare']]
+		);
+
+		return $rows;
+	}//end bodyFigures()
+
+	/**
+	 * One request as the widget lists it.
+	 *
+	 * @param array<string, mixed> $request The request.
+	 * @param string               $today   Today as Y-m-d.
+	 *
+	 * @return array<string, mixed> The row.
+	 */
+	private static function row(array $request, string $today): array {
+		$deadline = (string)($request['latestResponseDate'] ?? '');
+		$state    = 'onTime';
+		if ($deadline !== '' && $deadline < $today) {
+			$state = 'late';
+		}
+
+		return [
+			'id'                 => (string)($request['id'] ?? ($request['@self']['id'] ?? '')),
+			'consultationNumber' => (string)($request['consultationNumber'] ?? ''),
+			'subject'            => (string)($request['subject'] ?? ''),
+			'adviceAuthority'    => (string)($request['adviceAuthority'] ?? ''),
+			'parentCase'         => (string)($request['parentCase'] ?? ''),
+			'deadline'           => $deadline,
+			'state'              => $state,
+		];
+	}//end row()
+}//end class
