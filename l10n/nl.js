@@ -6086,6 +6086,7 @@ OC.L10N.register(
         "Milestones": "Mijlpalen",
         "Milestones and parts of this case": "Mijlpalen en onderdelen van deze zaak",
         "Milestones of this case type": "Mijlpalen van dit zaaktype",
+        "Milestones reached, as the case list shows them: reached/total and the last one reached, only the check mark once all are reached.": "Behaalde mijlpalen, zoals de zakenlijst ze toont: behaald/totaal en de laatst behaalde, alleen het vinkje als alle zijn behaald.",
         "MIME type": "MIME-type",
         "MIME type of the document (e.g. application/pdf)": "MIME-type van het document (bijvoorbeeld application/pdf)",
         "Min": "Min",
