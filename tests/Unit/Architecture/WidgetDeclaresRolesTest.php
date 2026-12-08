@@ -84,6 +84,7 @@ class WidgetDeclaresRolesTest extends TestCase {
 		'milestone-progress' => 'The open cases per milestone, the same cases the reader may already read in the Cases list.',
 		'advice-figures' => "Counts of the advice requests addressed to the reader's own teams, on cases the reader may already read.",
 		'advice-nearest' => "The nearest deadlines of the advice requests addressed to the reader's own teams, on cases the reader may already read.",
+		'advice-bottleneck' => 'Shown only when the server answers hasBottleneck, which it sets for coordinators only (administrators and the coordinators group, as the bottleneck report).',
 		'advice-bodies' => 'Shown only when the server answers coordinator (administrators and the coordinators group, as the bottleneck report); for anyone else the endpoint leaves the rows empty.',
 	];
 

@@ -9087,10 +9087,20 @@
 						"sizeToContent": true
 					},
 					{
+						"id": "28",
+						"widgetId": "advice-bottleneck",
+						"gridX": 0,
+						"gridY": 40,
+						"gridWidth": 12,
+						"gridHeight": 2,
+						"showTitle": true,
+						"sizeToContent": true
+					},
+					{
 						"id": "16",
 						"widgetId": "layout-note",
 						"gridX": 0,
-						"gridY": 40,
+						"gridY": 42,
 						"gridWidth": 12,
 						"gridHeight": 1,
 						"showTitle": false,
