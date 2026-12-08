@@ -24,7 +24,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/retention-report/specs/retention-report/spec.md#requirement-the-retention-report-counts-closed-cases-by-the-year-their-retention-period-ends
+ * @spec openspec/specs/retention-report/spec.md#requirement-the-retention-report-counts-closed-cases-by-the-year-their-retention-period-ends-req-rrp-001
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ namespace OCA\Dossiq\Service\Archival;
 /**
  * Counts closed cases by archive action and the year it falls in.
  *
- * @spec openspec/changes/retention-report/specs/retention-report/spec.md#requirement-the-retention-report-counts-closed-cases-by-the-year-their-retention-period-ends
+ * @spec openspec/specs/retention-report/spec.md#requirement-the-retention-report-counts-closed-cases-by-the-year-their-retention-period-ends-req-rrp-001
  */
 class RetentionFigures {
 	/**
@@ -57,7 +57,7 @@ class RetentionFigures {
 	 *
 	 * @return array<string, mixed> `year`, `toDestroy`, `toTransfer`, `overdue`, `byYear` and `cases`.
 	 *
-	 * @spec openspec/changes/retention-report/specs/retention-report/spec.md#requirement-the-retention-report-counts-closed-cases-by-the-year-their-retention-period-ends
+	 * @spec openspec/specs/retention-report/spec.md#requirement-the-retention-report-counts-closed-cases-by-the-year-their-retention-period-ends-req-rrp-001
 	 */
 	public function compute(array $cases, int $year, string $today): array {
 		$byYear = [];

@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/retention-report/specs/retention-report/spec.md#requirement-the-retention-report-counts-closed-cases-by-the-year-their-retention-period-ends
+ * @spec openspec/specs/retention-report/spec.md#requirement-the-retention-report-counts-closed-cases-by-the-year-their-retention-period-ends-req-rrp-001
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use Override;
 /**
  * The retention report.
  *
- * @spec openspec/changes/retention-report/specs/retention-report/spec.md#requirement-the-retention-report-counts-closed-cases-by-the-year-their-retention-period-ends
+ * @spec openspec/specs/retention-report/spec.md#requirement-the-retention-report-counts-closed-cases-by-the-year-their-retention-period-ends-req-rrp-001
  */
 class RetentionReport implements RetentionReportInterface {
 	use SearchesObjects;
@@ -67,7 +67,7 @@ class RetentionReport implements RetentionReportInterface {
 	 *
 	 * @return array<string, mixed> `year`, `toDestroy`, `toTransfer`, `overdue`, `byYear` and `cases`.
 	 *
-	 * @spec openspec/changes/retention-report/specs/retention-report/spec.md#requirement-the-retention-report-counts-closed-cases-by-the-year-their-retention-period-ends
+	 * @spec openspec/specs/retention-report/spec.md#requirement-the-retention-report-counts-closed-cases-by-the-year-their-retention-period-ends-req-rrp-001
 	 */
 	#[Override]
 	public function forYear(int $year, DateTimeImmutable $today): array {

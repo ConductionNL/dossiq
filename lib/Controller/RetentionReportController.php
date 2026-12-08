@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/retention-report/specs/retention-report/spec.md#requirement-the-retention-report-is-for-the-reporting-audience
+ * @spec openspec/specs/retention-report/spec.md#requirement-the-retention-report-is-for-the-reporting-audience-req-rrp-002
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use OCP\IUserSession;
 /**
  * The retention report, behind the reporting audience gate.
  *
- * @spec openspec/changes/retention-report/specs/retention-report/spec.md#requirement-the-retention-report-is-for-the-reporting-audience
+ * @spec openspec/specs/retention-report/spec.md#requirement-the-retention-report-is-for-the-reporting-audience-req-rrp-002
  */
 class RetentionReportController extends Controller {
 	use ReportingAudienceGuard;
@@ -70,7 +70,7 @@ class RetentionReportController extends Controller {
 	 *
 	 * @return JSONResponse The report; 403 outside the reporting audience.
 	 *
-	 * @spec openspec/changes/retention-report/specs/retention-report/spec.md#requirement-the-retention-report-is-for-the-reporting-audience
+	 * @spec openspec/specs/retention-report/spec.md#requirement-the-retention-report-is-for-the-reporting-audience-req-rrp-002
 	 */
 	#[NoAdminRequired]
 	public function index(string $year = ''): JSONResponse {
@@ -93,7 +93,7 @@ class RetentionReportController extends Controller {
 	 *
 	 * @return JSONResponse|null The refusal, or null to proceed.
 	 *
-	 * @spec openspec/changes/retention-report/specs/retention-report/spec.md#requirement-the-retention-report-is-for-the-reporting-audience
+	 * @spec openspec/specs/retention-report/spec.md#requirement-the-retention-report-is-for-the-reporting-audience-req-rrp-002
 	 */
 	private function ensureReportingAudience(): ?JSONResponse {
 		return $this->refuseOutsideReportingAudience(userSession: $this->userSession, audience: $this->audience);
