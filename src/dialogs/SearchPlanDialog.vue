@@ -66,6 +66,7 @@
 						:data-testid="`woo-plan-custodian-function-${index}`"
 						:label="t('dossiq', 'Department (optional)')" />
 					<NcButton
+						class="woo-search-plan__remove"
 						:aria-label="t('dossiq', 'Remove')"
 						variant="tertiary"
 						@click="custodians.splice(index, 1)">
@@ -566,6 +567,11 @@ export default {
 	display: flex;
 	gap: 8px;
 	align-items: flex-end;
+}
+
+/* #5381: the two text fields take the room; the button keeps its label whole. */
+.woo-search-plan__remove {
+	flex-shrink: 0;
 }
 
 .woo-search-plan__muted {

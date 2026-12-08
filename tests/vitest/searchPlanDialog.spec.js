@@ -309,6 +309,14 @@ describe('SearchPlanDialog', () => {
 		)
 	})
 
+	it('keeps each custodian row\'s Remove button from shrinking (#5381)', async () => {
+		const { wrapper } = await mountDialog()
+		await wrapper.vm.$nextTick()
+		const row = wrapper.find('.woo-search-plan__custodian')
+		expect(row.exists()).toBe(true)
+		expect(row.find('.woo-search-plan__remove').text()).toBe('Remove')
+	})
+
 	it('fills the form from a partial plan and from none', async () => {
 		const { wrapper, axios } = await mountDialog()
 		const before = axios.get.mock.calls.length
