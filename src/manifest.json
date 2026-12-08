@@ -15389,6 +15389,7 @@
 					"handling.teams",
 					"serviceTarget",
 					"notificationDomain",
+					"publicRestrictionType",
 					"colour",
 					"icon"
 				],
@@ -15413,6 +15414,7 @@
 					"responsibleUnit": { "order": 15, "widget": "group", "description": "The department that handles cases of this type." },
 					"handling.teams": { "order": 15.5 },
 					"notificationDomain": { "order": 16 },
+					"publicRestrictionType": { "order": 16.5, "label": "Public restriction (WKPB)", "description": "Fill in the kind of public-law restriction a decision on a case of this type registers on its property. Leave it empty when the decision registers none." },
 					"colour": { "order": 17, "widget": "select", "enumLabels": { "blue": "Blue", "blue-light": "Light blue", "green": "Green", "green-light": "Light green", "orange": "Orange", "orange-light": "Light orange", "red": "Red", "red-light": "Light red", "purple": "Purple", "purple-light": "Light purple", "teal": "Teal", "teal-light": "Light teal", "grey": "Grey", "grey-light": "Light grey" }, "optionSwatches": { "blue": "var(--nl-color-blue, #0b71ab)", "blue-light": "var(--nl-color-blue-light, #e5f1f8)", "green": "var(--nl-color-green, #39870c)", "green-light": "var(--nl-color-green-light, #eaf5e4)", "orange": "var(--nl-color-orange, #e17000)", "orange-light": "var(--nl-color-orange-light, #fdf2e5)", "red": "var(--nl-color-red, #d52b1e)", "red-light": "var(--nl-color-red-light, #fbe9e8)", "purple": "var(--nl-color-purple, #762f8e)", "purple-light": "var(--nl-color-purple-light, #f2eaf5)", "teal": "var(--nl-color-teal, #1d5e66)", "teal-light": "var(--nl-color-teal-light, #e3f1f3)", "grey": "var(--nl-color-grey, #696969)", "grey-light": "var(--nl-color-grey-light, #f0f0f0)" } },
 					"icon": { "order": 18, "widget": "select", "enumLabels": { "FileDocumentOutline": "Document", "Gavel": "Gavel", "MessageAlertOutline": "Message with alert", "MapMarkerOutline": "Map marker", "OfficeBuildingOutline": "Office building", "AccountHardHat": "Worker", "MapOutline": "Map", "CashMultiple": "Money", "Calendar": "Calendar", "CardAccountDetailsOutline": "ID card", "HandshakeOutline": "Handshake", "ShieldAccountOutline": "Shield with person", "ScaleBalance": "Scales", "HandHeartOutline": "Hand with heart", "StoreOutline": "Shop", "FileCertificateOutline": "Certificate", "Domain": "Buildings", "FolderOutline": "Folder" }, "enum": ["FileDocumentOutline", "Gavel", "MessageAlertOutline", "MapMarkerOutline", "OfficeBuildingOutline", "AccountHardHat", "MapOutline", "CashMultiple", "Calendar", "CardAccountDetailsOutline", "HandshakeOutline", "ShieldAccountOutline", "ScaleBalance", "HandHeartOutline", "StoreOutline", "FileCertificateOutline", "Domain", "FolderOutline"], "optionIcons": { "FileDocumentOutline": "FileDocumentOutline", "Gavel": "Gavel", "MessageAlertOutline": "MessageAlertOutline", "MapMarkerOutline": "MapMarkerOutline", "OfficeBuildingOutline": "OfficeBuildingOutline", "AccountHardHat": "AccountHardHat", "MapOutline": "MapOutline", "CashMultiple": "CashMultiple", "Calendar": "Calendar", "CardAccountDetailsOutline": "CardAccountDetailsOutline", "HandshakeOutline": "HandshakeOutline", "ShieldAccountOutline": "ShieldAccountOutline", "ScaleBalance": "ScaleBalance", "HandHeartOutline": "HandHeartOutline", "StoreOutline": "StoreOutline", "FileCertificateOutline": "FileCertificateOutline", "Domain": "Domain", "FolderOutline": "FolderOutline" } }
 				},
@@ -15528,12 +15530,13 @@
 				"register": "dossiq",
 				"schema": "caseType",
 				"_editFormNote": "#5842: the Edit dialog asked all 115 caseType properties in one column, among them what publishing, versioning and retiring write (version, previousVersion, supersededBy, versionDate, the lifecycle act fields, package, contributedBy, origin) and configuration that has its own tab (rules, field rights, rights, variants, workflow, overview and side cards). It now asks the create form's fields in the create form's order, two columns and large, without isDraft (publishing sets it) and origin (written by the package install). Everything left out is still on its own card or tab.",
-				"includeFields": ["title", "shortName", "identifier", "category", "handlingModel", "confidentiality", "processingDeadline", "validFrom", "parentCaseType", "description", "purpose", "trigger", "subject", "responsibleUnit", "handling.defaultGroup", "handling.teams", "handling.defaultHandler", "handling.automaticMessages", "handling.intakeScreen", "serviceTarget", "notificationDomain", "colour", "icon"],
+				"includeFields": ["title", "shortName", "identifier", "category", "handlingModel", "confidentiality", "processingDeadline", "validFrom", "parentCaseType", "description", "purpose", "trigger", "subject", "responsibleUnit", "handling.defaultGroup", "handling.teams", "handling.defaultHandler", "handling.automaticMessages", "handling.intakeScreen", "serviceTarget", "notificationDomain", "publicRestrictionType", "colour", "icon"],
 				"formSize": "large",
 				"formColumns": 2,
 				"_fieldOverridesNote": "case-type-colour-icon: the colour is a select over the NL Design System hues with a swatch per option, the icon a select over the case type icons the app registers (src/icons.js), each shown before its name. Both are the same as on the create form.",
 				"_iv3TaskFieldNote": "case-costs-reported-per-iv3-taakveld (REQ-IV3-CLASS-01): the Iv3 task field is picked from Shillinq's municipal taakveld catalogue (schema Taakveld, the one that holds the 2023 refinement codes such as 6.71a), grouped by main function; the code is stored as given, rolling it up is Shillinq's job. Without Shillinq the field is a text input with the hint to install it. Dossiq ships no taakveld list of its own (ADR-107).",
 				"fieldOverrides": {
+					"publicRestrictionType": { "order": 16.5, "label": "Public restriction (WKPB)", "description": "Fill in the kind of public-law restriction a decision on a case of this type registers on its property. Leave it empty when the decision registers none." },
 					"processingDeadline": { "widget": "duration" },
 					"serviceTarget": { "widget": "duration" },
 					"handling.defaultGroup": { "order": 15.2, "widget": "group", "label": "Default group", "description": "The Nextcloud group a new case of this type goes to when no rule says otherwise." },
@@ -15574,6 +15577,7 @@
 								"handlingModel",
 								"confidentiality",
 								"notificationDomain",
+								"publicRestrictionType",
 								"coordinatorRequiredBeforeSigning",
 								"knowledgeBasePage",
 								"subject",
