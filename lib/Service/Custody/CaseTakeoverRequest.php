@@ -475,7 +475,8 @@ class CaseTakeoverRequest implements CaseTakeoverRequestInterface {
 			return [];
 		}
 
-		$rows = $this->store->rows(filters: ['caseId' => $caseId, '_limit' => self::PAGE_SIZE]);
+		// Past the caller's read rules: the route asked the case access guard first.
+		$rows = $this->store->rowsOfCase(caseId: $caseId, limit: self::PAGE_SIZE);
 		usort(
 			$rows,
 			static function (array $left, array $right): int {
@@ -608,13 +609,9 @@ class CaseTakeoverRequest implements CaseTakeoverRequestInterface {
 	 */
 	private function readRequest(string $takeoverId): ?array {
 		try {
-			[$objectService, $register] = $this->store->context();
-			return $this->findObjectAsArray(
-				objectService: $objectService,
-				register: $register,
-				schema: $this->store->schema(key: 'case_takeover_schema'),
-				id: $takeoverId,
-			);
+			// Past the caller's read rules: accept and refuse ask the case access
+			// guard first, and requireOnCase() ties the request to that case.
+			return $this->store->findOnGuardedCase(takeoverId: $takeoverId);
 		} catch (Throwable $e) {
 			throw $this->unreadableRequest(previous: $e);
 		}
