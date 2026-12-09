@@ -91,6 +91,14 @@ Once team is assigned, the system MUST propose the best available agent.
 - **THEN** escalation logic routes to fallback team (e.g., frontoffice generalist)
 - **AND** agent receives higher-priority indicator ("Escalated — cover needed")
 
+#### Scenario: Routing rules and call plans are read past RBAC, agent rows are not
+@e2e exclude an access-scope rule with no browser gesture; covered by the KCC unit tests of dossiq#9269 and the dossiq-api-flows Newman collection
+- **GIVEN** a KCC agent who is not an admin
+- **WHEN** POST /api/kcc/routing/evaluate or POST /api/kcc/belplannen/route runs for them
+- **THEN** the routing rules and call plans SHALL be read past the caller's RBAC, inside those routing services only (they are configuration, not personal data; the rule and plan lists keep RBAC)
+- **AND** the kccAgent rows behind `suggestedAgents` SHALL be read with the caller's RBAC, because they name employees
+- **AND** an admin who wants agents suggested to non-admin agents SHALL grant the KCC group read on the kccAgent schema in its authorization config; without that grant `suggestedAgents` MAY be empty for a non-admin
+
 ### Requirement: ContactMoment records capture full interaction context
 Each contact MUST be permanently and structurally recorded.
 
