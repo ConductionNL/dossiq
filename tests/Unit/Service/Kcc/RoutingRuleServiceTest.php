@@ -84,6 +84,29 @@ class RoutingRuleServiceTest extends TestCase {
 			public array $calls = [];
 
 			/**
+			 * The rule ids find() knows.
+			 *
+			 * @var array<int, string>
+			 */
+			public array $known = ['rule-1'];
+
+			/**
+			 * One stored rule, or DoesNotExist.
+			 *
+			 * @param string $id      The id.
+			 * @param mixed  $options The find options.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function find(string $id, mixed $options = null): array {
+				if (in_array($id, $this->known, true) === false) {
+					throw new \OCP\AppFramework\Db\DoesNotExistException('No rule '.$id);
+				}
+
+				return ['id' => $id];
+			}
+
+			/**
 			 * List objects of one register/schema.
 			 *
 			 * @param array $config The query config.
@@ -440,4 +463,21 @@ class RoutingRuleServiceTest extends TestCase {
 			$overrides
 		);
 	}//end storedRule()
+	/**
+	 * Updating a rule nobody stored is refused, and nothing is saved.
+	 *
+	 * @return void
+	 */
+	public function testUpdatingAnUnknownRuleIsNotFound(): void {
+		$this->configured();
+
+		try {
+			$this->service()->updateRule('made-up', $this->ruleInput([]));
+			self::fail('An unknown rule must be refused.');
+		} catch (\OCP\AppFramework\OCS\OCSNotFoundException $e) {
+			self::assertSame('Routing rule not found', $e->getMessage());
+		}
+
+		self::assertSame([], $this->objects->calls);
+	}//end testUpdatingAnUnknownRuleIsNotFound()
 }//end class
