@@ -123,7 +123,7 @@ class SubstitutionController extends Controller {
 	}//end create()
 
 	/**
-	 * Create the substitution, answering an invalid request as 400 and a failure as 500.
+	 * Create the substitution, answering an invalid request as 400, an RBAC refusal as 403 and a failure as 500.
 	 *
 	 * @param string $absentee The absent user.
 	 * @param string $actorId The current user.
@@ -136,6 +136,11 @@ class SubstitutionController extends Controller {
 		} catch (\InvalidArgumentException $e) {
 			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		} catch (\Throwable $e) {
+			// OpenRegister's RBAC refusal is the caller's, not a server fault.
+			if (is_a($e, 'OCA\\OpenRegister\\Exception\\NotAuthorizedException') === true || $e->getCode() === Http::STATUS_FORBIDDEN) {
+				return $this->accessGuard->forbidden(message: 'You may not register a substitution');
+			}
+
 			$this->logger->error('Substitution create failed', ['error' => $e->getMessage()]);
 			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}//end try
