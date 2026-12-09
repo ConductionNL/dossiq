@@ -50,6 +50,13 @@ class FakeBelplanObjectService {
 	public array $specialisten = [];
 
 	/**
+	 * When true the specialists answer only a search past the caller's RBAC, as for an agent without a read grant.
+	 *
+	 * @var bool
+	 */
+	public bool $specialistsPastRbacOnly = false;
+
+	/**
 	 * Mimic OpenRegister ObjectService::searchObjectsBySlug().
 	 *
 	 * The production code resolves register/schema slugs through the
@@ -68,6 +75,10 @@ class FakeBelplanObjectService {
 		}
 
 		if ($schema === 'specialist-schema') {
+			if ($this->specialistsPastRbacOnly === true && $_rbac === true) {
+				return [];
+			}
+
 			return $this->specialisten;
 		}
 
@@ -220,4 +231,25 @@ class BelplanRoutingServiceTest extends TestCase {
 		$this->assertCount(expectedCount: 1, haystack: $matched);
 		$this->assertSame(expected: 'b', actual: $matched[0]['employeeId']);
 	}//end testAvailabilityFiltersByVaardigheid()
+
+	/**
+	 * An agent without a read grant on the availability rows is still routed to a specialist.
+	 *
+	 * The plan routes to every specialist with the skill, so routing reads the
+	 * rows past the caller's RBAC; the availability list keeps the caller's rules.
+	 *
+	 * @return void
+	 */
+	public function testRoutingReadsTheSpecialistsPastTheCallersRbac(): void {
+		$this->objectService->specialistsPastRbacOnly = true;
+		$this->objectService->specialisten = [
+			['employeeId' => 'free', 'status' => 'beschikbaar', 'expertises' => ['omgevingsvergunningen'], 'currentQueueLength' => 0],
+		];
+
+		$result = $this->service->routeCall('14000', 'omgevingsvergunning');
+
+		$this->assertSame(expected: 'free', actual: $result['destinationSpecialistId']);
+		$this->assertFalse(condition: $result['escalatieFlag']);
+		$this->assertSame(expected: [], actual: $this->service->getSpecialistBeschikbaarheid('omgevingsvergunningen'));
+	}//end testRoutingReadsTheSpecialistsPastTheCallersRbac()
 }//end class

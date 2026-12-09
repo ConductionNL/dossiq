@@ -191,6 +191,46 @@ class TakeoverStore {
 	}//end write()
 
 	/**
+	 * Store the holder's answer to a request read on a guarded case, past the caller's write rules.
+	 *
+	 * caseTakeover declares no authorization, so a non-admin holder could read
+	 * the request (findOnGuardedCase) but not save the answer: the refusal or
+	 * acceptance failed as 503 takeover-unwritable. Only for a request the
+	 * case access guard and requireOnCase() already tied to the caller's case.
+	 *
+	 * @param array<string, mixed> $record The answered request.
+	 *
+	 * @return array<string, mixed> The stored request.
+	 *
+	 * @throws RefusedException When it could not be stored.
+	 *
+	 * @spec openspec/specs/case-management/spec.md#requirement-a-colleague-may-ask-the-holder-for-a-case-req-cus-02
+	 */
+	public function writeAnswer(array $record): array {
+		$uuid = $this->uuidOf(row: $record);
+		unset($record['@self'], $record['id'], $record['uuid']);
+
+		try {
+			[$objectService, $register] = $this->context();
+			$saved = $this->saveObjectAsArrayUnscoped(
+				objectService: $objectService,
+				register: $register,
+				schema: $this->schema(key: 'case_takeover_schema'),
+				object: $record,
+				uuid: $uuid,
+			);
+		} catch (Throwable $e) {
+			throw $this->unrecorded(previous: $e);
+		}
+
+		if ($saved === null) {
+			throw $this->unrecorded(previous: null);
+		}
+
+		return $saved;
+	}//end writeAnswer()
+
+	/**
 	 * Save the request in the register.
 	 *
 	 * @param array<string, mixed> $record The request, without its metadata.
