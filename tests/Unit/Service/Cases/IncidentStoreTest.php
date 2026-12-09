@@ -326,4 +326,37 @@ class IncidentStoreTest extends TestCase {
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
 		);
 	}//end incidents()
+
+	/**
+	 * A settled report is not settled again, and a report cannot be dated ahead.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-management/spec.md#requirement-a-case-holds-several-dated-incidents-req-cm-53
+	 */
+	public function testASettledReportKeepsItsFirstOutcomeAndAFutureDateIsRefused(): void {
+		$incidents = $this->incidents();
+		$recorded = $incidents->record(
+			caseId: 'case-1',
+			eventDate: '2026-03-21T09:00:00+01:00',
+			description: 'Geluidsoverlast',
+		);
+		$incidents->settle(incidentId: (string)$recorded['id'], outcome: 'Waarschuwing gegeven');
+
+		try {
+			$incidents->settle(incidentId: (string)$recorded['id'], outcome: 'Boete');
+			self::fail('Settling twice must be refused.');
+		} catch (RefusedException $e) {
+			self::assertSame(IncidentStore::SETTLED, $e->getRule());
+			self::assertSame(409, $e->getStatus());
+		}
+
+		try {
+			$incidents->record(caseId: 'case-1', eventDate: '2099-01-01', description: 'Later');
+			self::fail('A report dated in the future must be refused.');
+		} catch (RefusedException $e) {
+			self::assertSame(IncidentStore::FUTURE, $e->getRule());
+			self::assertSame(400, $e->getStatus());
+		}
+	}//end testASettledReportKeepsItsFirstOutcomeAndAFutureDateIsRefused()
 }//end class

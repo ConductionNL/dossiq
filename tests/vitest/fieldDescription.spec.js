@@ -73,6 +73,18 @@ describe('fieldInCaseList', () => {
 	})
 })
 
+describe('fieldShownInCaseList', () => {
+	it('is the state of the In the list switch, for a bare or a keyed column (dossiq#6402)', async () => {
+		const { fieldShownInCaseList } = await import('../../src/utils/fieldDescription.js')
+		const caseType = { 'x-index': { columns: ['status', { key: 'bouwkosten', label: 'Building costs' }] } }
+		expect(fieldShownInCaseList({ name: 'bouwkosten' }, caseType)).toBe(true)
+		expect(fieldShownInCaseList({ name: 'status' }, caseType)).toBe(true)
+		expect(fieldShownInCaseList({ name: 'welstandsgebied' }, caseType)).toBe(false)
+		expect(fieldShownInCaseList({}, caseType)).toBe(false)
+		expect(fieldShownInCaseList({ name: 'status' }, null)).toBe(false)
+	})
+})
+
 describe('fieldTitle', () => {
 	it('reads the title in the reader\'s language, else the name', () => {
 		expect(fieldTitle({ name: 'bouwkosten', title: { nl: 'Bouwkosten', en: 'Building costs' } })).toBe('Bouwkosten')

@@ -3733,7 +3733,10 @@
 					"idField": "@self.id",
 					"nameField": "title",
 					"filterField": "caseType",
-					"allLabel": "All cases"
+					"allLabel": "All cases",
+					"fieldColumns": {
+						"element": "properties"
+					}
 				},
 				"documentationUrl": "https://dossiq.conduction.nl"
 			}
@@ -4149,6 +4152,17 @@
 										"field": "synced",
 										"op": "eq",
 										"value": true
+									}
+								},
+								{
+									"widgetId": "case-calls-panel",
+									"label": "Calls",
+									"visibleWhen": {
+										"appInstalled": "integriq",
+										"endpoint": "/apps/openregister/api/objects/integriq/call_log?traceId=@objectId&_limit=1",
+										"field": "total",
+										"op": "gt",
+										"value": 0
 									}
 								}
 							],
@@ -5300,6 +5314,125 @@
 									}
 								},
 								{
+									"label": "Decision letters",
+									"widget": {
+										"id": "case-decision-chain",
+										"type": "record-list",
+										"title": "Decision letters on this case",
+										"subtitle": "In order of issue, with what holds and what was replaced",
+										"icon": "FileDocumentMultipleOutline",
+										"_note": "DqCaseDecisions Beschikkingen van deze zaak (beschikking-chain-on-the-case, REQ-BES-013): every beschikking of the case in issue order from dossiq's decision-letters route, its number under the field of its kind (so the title names the kind), issued and signed, or a draft with the number it corrects. The pill says In force now, Replaced by <number> or Draft; a beschikking is in force while it names no successor and has been signed. Start a correction posts a wijzigingsbeschikking through the successor route on the one in force and reads the list again; a refusal shows under the list. The board draws one action, Correctie starten, so the intrekkingsbeschikking stays on the API.",
+										"content": {
+											"endpointSource": {
+												"url": "/apps/dossiq/api/cases/@objectId/decision-letters",
+												"responsePath": "results"
+											},
+											"presentation": "rows",
+											"ruleAbove": true,
+											"strongTitle": true,
+											"title": [
+												"Amending decision letter {amendmentReference}",
+												"Withdrawing decision letter {withdrawalReference}",
+												"Decision letter {decisionReference}",
+												"{reference}"
+											],
+											"meta": {
+												"cases": [
+													{
+														"when": {
+															"all": [
+																{
+																	"field": "state",
+																	"op": "eq",
+																	"value": "draft"
+																},
+																{
+																	"field": "draftOf",
+																	"op": "notEmpty"
+																}
+															]
+														},
+														"text": "Draft, own number · started from {draftOf} on {draftStartedOn|date}"
+													},
+													{
+														"when": {
+															"field": "state",
+															"op": "eq",
+															"value": "draft"
+														},
+														"text": "Draft, not signed yet"
+													},
+													{
+														"when": {
+															"field": "issuedOn",
+															"op": "notEmpty"
+														},
+														"text": "Issued {issuedOn|date} · signed"
+													}
+												],
+												"text": "Signed"
+											},
+											"pill": {
+												"cases": [
+													{
+														"when": {
+															"field": "state",
+															"op": "eq",
+															"value": "in-force"
+														},
+														"label": "In force now",
+														"variant": "success"
+													},
+													{
+														"when": {
+															"all": [
+																{
+																	"field": "state",
+																	"op": "eq",
+																	"value": "replaced"
+																},
+																{
+																	"field": "replacedBy",
+																	"op": "notEmpty"
+																}
+															]
+														},
+														"label": "Replaced by {replacedBy}",
+														"variant": "default"
+													},
+													{
+														"when": {
+															"field": "state",
+															"op": "eq",
+															"value": "replaced"
+														},
+														"label": "Replaced",
+														"variant": "default"
+													}
+												],
+												"label": "Draft",
+												"variant": "purple"
+											},
+											"rowAction": {
+												"label": "Start a correction",
+												"variant": "outlined",
+												"endpoint": "/apps/dossiq/api/beschikkingen/{id}/successor?decisionType=amendment",
+												"method": "POST",
+												"labels": {
+													"field": "state",
+													"map": {
+														"replaced": "",
+														"draft": ""
+													}
+												},
+												"errorText": "The correction could not be started"
+											},
+											"footnote": "A decision letter holds as long as no later one replaces it. A correction of a signed decision letter starts as a draft with its own number; the list then shows the original as replaced.",
+											"emptyText": "No decision letters on this case yet"
+										}
+									}
+								},
+								{
 									"label": "Decisions",
 									"widget": {
 										"id": "case-decidiq-decisions",
@@ -6304,6 +6437,60 @@
 												}
 											],
 											"emptyText": "No log entries for this record"
+										}
+									}
+								}
+							]
+						}
+					},
+					{
+						"id": "case-calls-panel",
+						"type": "sections",
+						"title": "Calls",
+						"_note": "dossiq#3186. The calls integriq made for this case, read from integriq's own call log (OpenRegister schema integriq/call_log) on traceId. dossiq sends the case uuid as the correlationId of the deliveries it asks integriq for (PublicationService), and integriq copies a delivery's correlationId into call_log.traceId (integriq#4575), so traceId equals this case's uuid for every call made on the case's behalf. StUF-ZDS writes no call_log row: its own message log keys on correlationId. The call log is administrator-visible as it always was (coordinator decision 8 Dec 21:13Z), so the tab shows only when the reader can read at least one row, and retrying a call stays in integriq. dossiq keeps no retry schedule of its own.",
+						"content": {
+							"sections": [
+								{
+									"label": "Calls to other systems for this case",
+									"widget": {
+										"id": "case-calls",
+										"type": "record-list",
+										"title": "Calls to other systems for this case",
+										"content": {
+											"endpointSource": {
+												"url": "/apps/openregister/api/objects/integriq/call_log",
+												"params": {
+													"traceId": "@objectId",
+													"_order[created]": "desc",
+													"_limit": 25
+												},
+												"responsePath": "results"
+											},
+											"requiresApp": "integriq",
+											"presentation": "table",
+											"columns": [
+												{
+													"label": "Time",
+													"value": "{created|datetime}"
+												},
+												{
+													"label": "Target",
+													"value": "{target}"
+												},
+												{
+													"label": "Status",
+													"value": "{statusCode}"
+												},
+												{
+													"label": "Attempts",
+													"value": "{attempts}"
+												},
+												{
+													"label": "Message",
+													"value": "{statusMessage}"
+												}
+											],
+											"emptyText": "No calls to other systems for this case"
 										}
 									}
 								}
@@ -16289,7 +16476,15 @@
 								{
 									"key": "caseType",
 									"label": "In the list",
-									"formatter": "fieldInCaseList"
+									"formatter": "fieldShownInCaseList",
+									"toggle": {
+										"url": "/apps/dossiq/api/case-types/@objectId/list-columns/{name}",
+										"bodyKey": "shown",
+										"ariaLabel": "Show {label} in the case list",
+										"labelFormatter": "fieldTitle",
+										"updatesRecord": true
+									},
+									"_toggleNote": "Ruben, 8 Dec (dossiq#6402): 'In the list' is editable, as board DqZaaktypeVelden draws it. Ticking a field adds its name to the case type's x-index.columns (a case type without columns of its own starts from the shared ones) and the Cases list, scoped to this case type, shows it from the case's properties (folderSidebar.fieldColumns). Read only while the case type cannot be edited."
 								}
 							],
 							"readOnlyRows": {
@@ -16323,6 +16518,7 @@
 								"maximum",
 								"choiceList",
 								"enumValues",
+								"enumLabels",
 								"conceptScheme",
 								"description",
 								"definition",
@@ -16496,6 +16692,16 @@
 										"text": "The concept scheme wins over these choices."
 									}
 								},
+								"enumLabels": {
+									"order": 115,
+									"label": "Choice labels",
+									"widget": "json",
+									"visibleWhen": {
+										"field": "choiceList",
+										"truthy": true
+									},
+									"clearWhenHidden": true
+								},
 								"conceptScheme": {
 									"order": 120,
 									"visibleWhen": {
@@ -16531,7 +16737,15 @@
 								"propertySource": {
 									"order": 200,
 									"section": "More options",
-									"sectionCollapsed": true
+									"sectionCollapsed": true,
+									"_note": "dossiq#3188. The registers integriq can fill a field from (GET /apps/integriq/api/property-sources: id and label per provider, such as bag, brp, kvk), so a case type names a provider integriq has instead of typing one. Without integriq there is no list and the field stays empty.",
+									"optionsFrom": {
+										"url": "/apps/integriq/api/property-sources",
+										"responsePath": "results",
+										"valueField": "id",
+										"labelField": "label",
+										"requiresApp": "integriq"
+									}
 								},
 								"calculation": {
 									"order": 210,

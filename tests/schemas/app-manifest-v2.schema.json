@@ -3,7 +3,7 @@
 	"$id": "https://raw.githubusercontent.com/ConductionNL/nextcloud-vue/main/src/schemas/app-manifest-v2.schema.json",
 	"title": "Conduction App Manifest v2",
 	"description": "v2 schema for the JSON-driven page and navigation manifest consumed by @conduction/nextcloud-vue. Introduces a uniform widgets[] array on every page type with a per-slot grid coordinate system, a typed actions[] discriminator, and the required $schema field for version detection. v1 manifests continue to validate against app-manifest.schema.json (unchanged).",
-	"version": "2.244.0",
+	"version": "2.246.0",
 	"type": "object",
 	"required": ["$schema", "version"],
 	"allOf": [
@@ -1940,6 +1940,19 @@
 					"additionalProperties": { "type": ["string", "number", "boolean"] },
 					"description": "Optional vue-router query parameters merged into the target route link (e.g. a filter like { caseType: '<uuid>' }). Deep-links a nav entry to a pre-filtered index page."
 				},
+				"activeWhen": {
+					"type": "array",
+					"description": "More addresses that mark this entry as the page the reader is on, each a route name with an optional query that must all match, e.g. [{ \"route\": \"Cases\", \"query\": { \"savedView\": \"default:my-work\" } }] for a view of another page that belongs under this entry. While one matches, an entry that would be marked only by its bare route steps back, so exactly one entry is marked.",
+					"items": {
+						"type": "object",
+						"required": ["route"],
+						"additionalProperties": false,
+						"properties": {
+							"route": { "type": "string", "description": "Route name the address must have." },
+							"query": { "type": "object", "additionalProperties": { "type": ["string", "number", "boolean"] }, "description": "Query keys the address must carry, compared as strings." }
+						}
+					}
+				},
 				"params": {
 					"type": "object",
 					"additionalProperties": { "type": ["string", "number"], "minLength": 1 },
@@ -2046,6 +2059,19 @@
 					"type": "object",
 					"additionalProperties": { "type": ["string", "number", "boolean"] },
 					"description": "Optional vue-router query parameters merged into the target route link (e.g. a filter like { caseType: '<uuid>' }). Deep-links a nav entry to a pre-filtered index page."
+				},
+				"activeWhen": {
+					"type": "array",
+					"description": "More addresses that mark this entry as the page the reader is on, each a route name with an optional query that must all match, e.g. [{ \"route\": \"Cases\", \"query\": { \"savedView\": \"default:my-work\" } }] for a view of another page that belongs under this entry. While one matches, an entry that would be marked only by its bare route steps back, so exactly one entry is marked.",
+					"items": {
+						"type": "object",
+						"required": ["route"],
+						"additionalProperties": false,
+						"properties": {
+							"route": { "type": "string", "description": "Route name the address must have." },
+							"query": { "type": "object", "additionalProperties": { "type": ["string", "number", "boolean"] }, "description": "Query keys the address must carry, compared as strings." }
+						}
+					}
 				},
 				"params": {
 					"type": "object",
@@ -3714,6 +3740,14 @@
 				"formConfirmLabel": {
 					"type": "string",
 					"description": "open-form: the create dialog's confirm button label, e.g. 'Create case'. Through the host translate. Absent: 'Create' (or 'Save' when editing)."
+				},
+				"allowDraft": {
+					"type": "boolean",
+					"description": "open-form: offer Save draft on the create form (CnFormDialog's allowDraft). The draft is saved like a confirm, with the draft field set and @self.status draft. Inert unless the schema declares draftField. Default false."
+				},
+				"draftField": {
+					"type": "string",
+					"description": "open-form: the boolean property that marks a record as a draft. Default 'isDraft'."
 				},
 				"size": {
 					"type": "string",

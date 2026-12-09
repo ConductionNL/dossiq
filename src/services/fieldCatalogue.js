@@ -24,7 +24,7 @@ const UNCATEGORISED = 'uncategorised'
 const ATTRIBUTES_URL = '/apps/openregister/api/objects/dossiq/propertyDefinition'
 
 /** The keys a copy takes over; the id, the case type and the order are the copy's own. */
-const COPIED_KEYS = ['name', 'definition', 'description', 'category', 'propertyType', 'maxLength', 'enumValues', 'format', 'pattern', 'minimum', 'maximum', 'items', 'ref', 'conceptScheme', 'propertySource', 'defaultValue']
+const COPIED_KEYS = ['name', 'definition', 'description', 'category', 'propertyType', 'maxLength', 'enumValues', 'enumLabels', 'format', 'pattern', 'minimum', 'maximum', 'items', 'ref', 'conceptScheme', 'propertySource', 'defaultValue']
 
 /**
  * @param {object} row An attribute row.

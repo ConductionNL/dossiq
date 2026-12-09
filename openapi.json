@@ -4130,6 +4130,77 @@
                 }
             }
         },
+        "/case-types/{id}/list-columns/{name}": {
+            "put": {
+                "operationId": "case-type-list-column",
+                "summary": "Show or hide a field of a case type in its case list",
+                "description": "The In the list switch of the case type Fields table (dossiq#6402). Adds the field's name to the case type's x-index.columns, or takes it off; a case type without columns of its own starts from the shared ones. Answers the case type as saved. Admin only.",
+                "tags": [
+                    "case-type"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The case type id.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "name",
+                        "in": "path",
+                        "required": true,
+                        "description": "The field's name.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "shown": {
+                                        "type": "boolean",
+                                        "description": "Whether the case list shows the field."
+                                    }
+                                },
+                                "additionalProperties": false
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    }
+                }
+            }
+        },
         "/case-types/{id}/rights-by-role": {
             "get": {
                 "operationId": "case-type-rights-index",
