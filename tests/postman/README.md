@@ -65,8 +65,7 @@ covered; add the admin error path once fixed. Still open (9 Dec 2026):
 `POST /api/email/{caseId}/send` (503), `POST /api/cases/{id}/woo/decision`.
 
 Fixed since, by code (a made-up id now answers 404; not yet re-measured live):
-`DELETE /api/kcc/routing-rules/{id}` and `POST /api/cases/{id}/reroute` (#unknown-id
-sweep, 9 Dec), `PUT /api/kcc/belplannen/{id}` (#9264), `PATCH /api/mandate/mandaten|rollen|toewijzingen/{id}`
+`DELETE /api/kcc/routing-rules/{id}` and `POST /api/cases/{id}/reroute` (#9279), `PUT /api/kcc/belplannen/{id}` (#9264), `PATCH /api/mandate/mandaten|rollen|toewijzingen/{id}`
 (#9267), `PATCH /api/deadlines/definitions/{id}` (#9275); `DELETE /api/mandate/rollen/{id}`,
 `PUT /api/email-templates/{templateId}`, `POST /api/dso/samenwerking/{samenwerkId}/respond`
 and `POST /api/substitutions/{id}/revoke` look the id up first and answer 404.
