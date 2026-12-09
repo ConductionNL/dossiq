@@ -1,8 +1,9 @@
 {
-  "ceiling": 232,
+  "ceiling": 234,
   "measured": "2026-09-19",
   "window": 3,
   "about": [
+    "2026-12-09, dossiq-a4: two sites arrived with dossiq#9205 (`CaseType/CaseTypeListColumns::setShown`, the In the list switch) and dossiq#9217 (`Lifecycle/CaseDeclaredFields::namesFor`, the unknown-field check on the case acts), both degradations, without their entries, which turned this test red. Entries added, the second catch now logs at warning naming the case type. The ceiling went 232 to 234.",
     "2026-12-08, case-type-advice-types (f2db2cc6, dossiq#8817): one site arrived. `Obligations/DeclaredObligationBlocks::forCase` is a degradation of a case type read that fails, logged at warning naming the case and the obligation kind; an empty answer leaves the obligation blocking the closing statuses, as it did before the case type could declare its own blocks, so placing an advice request never fails on it. It reached development without its entry, which turned this test red. The ceiling went 231 to 232.",
     "2026-12-07, mandate-matrix-asks-decidiq 1.3/1.4: `Mandate/DecidiqMandates::ask` became `::call`, the one catch every decidiq question passes through (`check` included), so `check` adds no site; `Mandate/RoleHolders` refuses instead of answering null. The ceiling stays.",
     "2026-12-07, mandate-matrix-asks-decidiq 1.1 (dossiq#8879): two sites arrived. `Mandate/DecidiqMandates::ask` and `::usesOf` are degradations: decidiq's mandate register throws, the catch logs at warning naming the question, and null is the adapter's fail-closed answer, never read as an empty list. The ceiling went 229 to 231.",
@@ -1687,6 +1688,20 @@
       "occurrence": 1,
       "class": "degradation",
       "reason": "`usesOf()` answers `return null` when decidiq's AuthorityUseLog throws; the catch logs at warning naming the question. Null is the fail-closed 'the use log could not be read', distinct from an empty list (mandate-matrix-asks-decidiq 1.1)."
+    },
+    {
+      "file": "lib/Service/CaseType/CaseTypeListColumns.php",
+      "method": "setShown",
+      "occurrence": 1,
+      "class": "degradation",
+      "reason": "`setShown()` answers null when OpenRegister refuses to save the case type; the catch logs at error naming the case type. The controller answers that null as 'The case type could not be read or saved', the same answer as a case type that cannot be read, and nothing is half-written: the one save is the whole act."
+    },
+    {
+      "file": "lib/Service/Lifecycle/CaseDeclaredFields.php",
+      "method": "namesFor",
+      "occurrence": 1,
+      "class": "degradation",
+      "reason": "`namesFor()` answers null when the case type's property definitions cannot be read; the catch logs at warning naming the case type. Null means 'cannot be told', on which the unknown-field check is skipped rather than refusing every field as unknown, so an unreadable case type never blocks a hold, draft or settle."
     }
   ]
 }

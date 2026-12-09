@@ -29,6 +29,7 @@ namespace OCA\Dossiq\Service\Lifecycle;
 use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
 use OCA\Dossiq\Service\Support\ReadsMergedRegisterConfig;
+use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -51,10 +52,12 @@ class CaseDeclaredFields {
 	 *
 	 * @param RegisterFragmentMerger $fragments The register fragment merger.
 	 * @param CaseTypeResolver       $caseTypes The case type's attributes.
+	 * @param LoggerInterface|null   $logger    Where an unreadable case type is reported.
 	 */
 	public function __construct(
 		private readonly RegisterFragmentMerger $fragments,
 		private readonly CaseTypeResolver $caseTypes,
+		private readonly ?LoggerInterface $logger = null,
 	) {
 	}//end __construct()
 
@@ -86,7 +89,11 @@ class CaseDeclaredFields {
 						$names[] = $name;
 					}
 				}
-			} catch (Throwable) {
+			} catch (Throwable $e) {
+				$this->logger?->warning(
+					'Case declared fields: the case type\'s field definitions could not be read, the unknown-field check is skipped',
+					['caseType' => $caseType, 'exception' => $e->getMessage()]
+				);
 				return null;
 			}
 		}

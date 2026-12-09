@@ -2,6 +2,7 @@
 	"_meta": {
 		"spdx-license": "EUPL-1.2",
 		"spdx-copyright": "2026 Conduction B.V.",
+		"menuWorkGroupActiveWhen": "dossiq#5303, board DqAanMijToegewezen: Assigned to me is a view of the Cases page (default:my-work) that belongs under My work, and the simple menu has no entry of its own for it (MyWork is in removals), so this entry is marked there and All cases steps back (nextcloud-vue CnAppNav activeWhen, schema 2.245.0). The full menu keeps its own Assigned to me entry, so it carries no activeWhen.",
 		"description": "The SIMPLE structure profile, and the default one (openspec/changes/archive/2026-10-10-simple-structure-profile). `menu-layout.json` is the FULL profile and is untouched: an administrator brings it back with the setting `menu_structure`. Both profiles are built from the same manifest and the same fragments, so nothing is deleted and every page stays routable; this file only decides what the navigation offers first. THE FOUR STANDARD KEYS (`relocations`, `removals`, `settingsSection`, `integrationsSection`) go to the library's buildManifest exactly as the full file's do. `relocations` is absent because nothing moves: the simple menu is flat, eight entries, the first group without a caption and the others under one each, as DqSidebar draws them, plus the case types each user chose under My case types. The library's relocation step keeps a caption unless the relocations emptied it, so adding the key would not cost the captions. THE TWO PROFILE KEYS are read by src/utils/structureProfile.js, because buildManifest's layout has no word for either. `menu` is merged BEFORE the manifest's own menu. buildManifest merges entries by id and the FIRST definition of a key wins, so an entry here that carries only `id` and `order` takes its label, icon and route from the manifest and keeps the order written here, and an entry the manifest does not know (the three captions) is simply added. `pages` holds page overlays: `configAppend` appends items to a list in the page's config, by key. It is how My work and the dashboard gain the links that replace the three entries this profile takes out of the menu. A link, not a waiver: tests/vitest/structureProfile.spec.js fails when an entry is removed here and no reachable page links to its route.",
 		"removalsNote": "The first three are the full profile's own removals, repeated because buildManifest takes ONE list; the spec fails when the two drift. The last three are this profile's: `PersonalQueueMenu` (Your queue) and `MyWork` (Assigned to me) are reached from the My work page, and `EndOfDayMenu` (Close out your day) from My work and from the dashboard. `SettingsGroup` is an empty shell in the manifest (a label and no route). The full profile loses it to the relocation step's clean-up; this profile has no relocation step, so it is removed by name. Assigned to me and the team queue are views of the Cases page now (`my-work`, `team-queue`); their menu entries keep their ids and open the views.",
 		"settingsNote": "The first two are the full profile's. `MailIntakeLogMenu` and `DocumentReviewReportsMenu` join them here: an intake log and the Woo review reports are set-up and inspection, not daily work. There is no recycle bin: cases are archival and never deleted (cases-are-archival-no-delete). `DocumentReviewReportsMenu` shows only to the throughput reader group.",
@@ -38,7 +39,6 @@
 			"id": "WorkGroup",
 			"order": 12,
 			"activeWhen": [{ "route": "Cases", "query": { "savedView": "default:my-work" } }],
-			"_activeWhenNote": "dossiq#5303, board DqAanMijToegewezen: Assigned to me is a view of the Cases page (default:my-work) that belongs under My work, and the simple menu has no entry of its own for it (MyWork is in removals), so this entry is marked there and All cases steps back (nextcloud-vue CnAppNav activeWhen, schema 2.245.0). The full menu keeps its own Assigned to me entry, so it carries no activeWhen.",
 			"counterVariant": "attention",
 			"count": {
 				"register": "dossiq",
@@ -3237,6 +3237,18 @@
 										"value": true
 									},
 									"_note": "integriq/IqSynchronisedFrom: a case a synchronization wrote says where it came from. After Case history and Proposals: the board draws it after Documents, but the five every case shows keep their places, so on a synchronized case it follows them and goes under More while the strip holds five. Absent without integriq and for a case made in dossiq."
+								},
+								{
+									"widgetId": "case-calls-panel",
+									"label": "Calls",
+									"visibleWhen": {
+										"appInstalled": "integriq",
+										"endpoint": "/apps/openregister/api/objects/integriq/call_log?traceId=@objectId&_limit=1",
+										"field": "total",
+										"op": "gt",
+										"value": 0
+									},
+									"_note": "dossiq#3186: integriq's calls for the case (deliveries, retries, outcome), read from its call_log by the case uuid as traceId. After Synced from, so the five every case shows keep their places; absent without integriq and for a case no call carries."
 								},
 								{
 									"id": "ai-oversight",
