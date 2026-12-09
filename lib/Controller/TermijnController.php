@@ -154,6 +154,15 @@ class TermijnController extends Controller {
 			return $this->badRequest(msg: 'zaaktype could not be resolved');
 		}
 
+		// A case has one statutory term; a second POST started a second clock beside it.
+		$running = $this->term->runningStatutoryTerm($caseId);
+		if ($running !== null) {
+			return new JSONResponse(
+				['message' => 'This case already runs its statutory term.', 'rule' => 'term-already-running', 'id' => (string)($running['id'] ?? '')],
+				Http::STATUS_CONFLICT
+			);
+		}
+
 		try {
 			$row = $this->term->createTermijnInstance($caseId, $caseType);
 			return new JSONResponse($row, Http::STATUS_CREATED);

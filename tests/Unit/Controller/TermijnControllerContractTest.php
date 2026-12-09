@@ -461,4 +461,34 @@ class TermijnControllerContractTest extends TestCase {
 		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $refused->getStatus());
 		$this->assertSame(expected: Http::STATUS_CREATED, actual: $started->getStatus());
 	}//end testCreateAsksTheCaseWriteRight()
+
+	/**
+	 * A case that already runs its statutory term gets no second one.
+	 *
+	 * @return void
+	 */
+	public function testASecondStatutoryTermIsRefusedWith409(): void {
+		$this->signIn();
+		$this->term->method('runningStatutoryTerm')->willReturnCallback(
+			static fn (string $caseId): ?array => match ($caseId) {
+				'case-running' => ['id' => 'ti-1', 'status' => 'lopend'],
+				default => null,
+			}
+		);
+		$this->term->expects($this->once())->method('createTermijnInstance')->with('case-done', 'bezwaar')->willReturn(['id' => 'ti-9']);
+
+		$refused = PhpInputStream::with(
+			(string)json_encode(['caseId' => 'case-running', 'caseType' => 'bezwaar']),
+			fn () => $this->controller->create()
+		);
+		$started = PhpInputStream::with(
+			(string)json_encode(['caseId' => 'case-done', 'caseType' => 'bezwaar']),
+			fn () => $this->controller->create()
+		);
+
+		$this->assertSame(expected: Http::STATUS_CONFLICT, actual: $refused->getStatus());
+		$this->assertSame(expected: 'term-already-running', actual: $refused->getData()['rule']);
+		$this->assertSame(expected: 'ti-1', actual: $refused->getData()['id']);
+		$this->assertSame(expected: Http::STATUS_CREATED, actual: $started->getStatus());
+	}//end testASecondStatutoryTermIsRefusedWith409()
 }//end class

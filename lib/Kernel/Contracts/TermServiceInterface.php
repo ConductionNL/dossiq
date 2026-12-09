@@ -108,6 +108,17 @@ interface TermServiceInterface {
 	public function instancesForCase(string $caseId): array;
 
 	/**
+	 * The case's statutory term that is not completed, or null.
+	 *
+	 * @param string $caseId The case uuid.
+	 *
+	 * @return array<string, mixed>|null The running statutory term, or null (also when the read fails).
+	 *
+	 * @spec openspec/specs/termijn-binding/spec.md
+	 */
+	public function runningStatutoryTerm(string $caseId): ?array;
+
+	/**
 	 * Mark a TermijnInstance as completed.
 	 *
 	 * @param string $termInstanceId Instance id.
