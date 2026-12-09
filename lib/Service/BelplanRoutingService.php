@@ -226,7 +226,12 @@ class BelplanRoutingService implements BelplanRoutingServiceInterface {
 
 		try {
 			if ($pastReadRules === true) {
-				$results = $this->searchObjectsAsArraysPastReadRules(objectService: $objectService, register: $register, schema: $schema, filters: ['_limit' => 200]);
+				$results = $this->searchObjectsAsArraysPastReadRules(
+					objectService: $objectService,
+					register: $register,
+					schema: $schema,
+					filters: ['_limit' => 200]
+				);
 			} else {
 				$results = $this->searchObjectsAsArrays(objectService: $objectService, register: $register, schema: $schema, filters: ['_limit' => 200]);
 			}

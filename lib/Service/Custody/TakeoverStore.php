@@ -193,7 +193,7 @@ class TakeoverStore {
 	/**
 	 * Store the holder's answer to a request read on a guarded case, past the caller's write rules.
 	 *
-	 * caseTakeover declares no authorization, so a non-admin holder could read
+	 * The caseTakeover schema declares no authorization, so a non-admin holder could read
 	 * the request (findOnGuardedCase) but not save the answer: the refusal or
 	 * acceptance failed as 503 takeover-unwritable. Only for a request the
 	 * case access guard and requireOnCase() already tied to the caller's case.
