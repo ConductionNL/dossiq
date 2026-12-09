@@ -228,7 +228,7 @@ class SubstitutionControllerWriteTest extends TestCase {
 		$this->substitutions->method('create')->willThrowException(
 			exception: new RuntimeException(message: "User 'Anna' does not have permission to 'create' objects in schema 'Substitution'", code: 403)
 		);
-		$this->logger->expects(invocationRule: $this->never())->method('error');
+		$this->logger->expects($this->never())->method('error');
 
 		$refused = $this->controllerFor(uid: 'anna')->create();
 		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $refused->getStatus());
