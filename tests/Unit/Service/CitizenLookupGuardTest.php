@@ -112,6 +112,31 @@ class CitizenLookupGuardTest extends TestCase {
 	}//end testTheFourFieldsGoForACallerOutsideTheGroup()
 
 	/**
+	 * What `@self` echoes of the sensitive fields goes too; the rest of `@self` stays.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/security-hardening/spec.md#requirement-a-citizen-lookup-answers-only-the-fields-the-caller-may-read-req-sec-cl-1
+	 */
+	public function testTheSelfBlockDoesNotEchoTheWithheldFields(): void {
+		$moment = self::MOMENT + [
+			'@self' => [
+				'id' => 'cm-1',
+				'summary' => 'Burger belt over vergunning',
+				'description' => 'Burger belt over vergunning',
+				'relations' => ['callerIdentification' => 'bsn-1', 'geidentificeerdeBurgerId.0' => 'p-1', 'case' => 'c-1'],
+			],
+		];
+
+		$row = $this->guard(sensitive: false)->redactForCaller(user: $this->caller(), payload: ['contactmomenten' => [$moment]])['contactmomenten'][0];
+
+		$this->assertSame(expected: ['id' => 'cm-1', 'relations' => ['case' => 'c-1']], actual: $row['@self']);
+
+		$member = $this->guard(sensitive: true)->redactForCaller(user: $this->caller(), payload: ['contactmomenten' => [$moment]])['contactmomenten'][0];
+		$this->assertSame(expected: $moment['@self'], actual: $member['@self']);
+	}//end testTheSelfBlockDoesNotEchoTheWithheldFields()
+
+	/**
 	 * A member receives the row exactly as it was read.
 	 *
 	 * @return void

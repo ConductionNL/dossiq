@@ -169,10 +169,11 @@ class DoorverbindingService implements DoorverbindingServiceInterface {
 	 */
 	#[Override]
 	public function acceptTransfer(string $doorverbindingId, string $callerUid = ''): array {
-		$asAddressee = $this->assertAnswerable(doorverbindingId: $doorverbindingId, callerUid: $callerUid);
+		[$asAddressee, $current] = $this->assertAnswerable(doorverbindingId: $doorverbindingId, callerUid: $callerUid);
 		$answer = [
 			'geaccepteerd' => true,
 			'acceptanceTime' => date('c'),
+			'contextSnapshot' => self::snapshotOf(record: $current),
 		];
 
 		if ($asAddressee === true) {
@@ -202,10 +203,11 @@ class DoorverbindingService implements DoorverbindingServiceInterface {
 			throw new RuntimeException('Rejection reason is required');
 		}
 
-		$asAddressee = $this->assertAnswerable(doorverbindingId: $doorverbindingId, callerUid: $callerUid);
+		[$asAddressee, $current] = $this->assertAnswerable(doorverbindingId: $doorverbindingId, callerUid: $callerUid);
 		$answer = [
 			'geaccepteerd' => false,
 			'rejectedReason' => $reason,
+			'contextSnapshot' => self::snapshotOf(record: $current),
 		];
 
 		if ($asAddressee === true) {
@@ -227,11 +229,12 @@ class DoorverbindingService implements DoorverbindingServiceInterface {
 	 * @param string $doorverbindingId The doorverbinding UUID.
 	 * @param string $callerUid        The UID of the medewerker answering, or ''.
 	 *
-	 * @return bool True when the transfer was read as its addressee, past the caller's RBAC.
+	 * @return array{0: bool, 1: array<string, mixed>} Whether the transfer was read as its addressee
+	 *                                                (past the caller's RBAC), and the transfer as read.
 	 *
 	 * @throws RuntimeException When not found, already answered or the caller is not the assigned recipient.
 	 */
-	private function assertAnswerable(string $doorverbindingId, string $callerUid): bool {
+	private function assertAnswerable(string $doorverbindingId, string $callerUid): array {
 		$asAddressee = false;
 		try {
 			$current = $this->load(doorverbindingId: $doorverbindingId);
@@ -250,8 +253,32 @@ class DoorverbindingService implements DoorverbindingServiceInterface {
 			throw new RuntimeException('Not authorized to answer this doorverbinding');
 		}
 
-		return $asAddressee;
+		return [$asAddressee, $current];
 	}//end assertAnswerable()
+
+	/**
+	 * The transfer's context snapshot as the JSON string the schema stores.
+	 *
+	 * OpenRegister reads a JSON-looking string back as an array, and a patch that
+	 * leaves the key out re-encodes it: an empty `{}` came back as `[]`. The answer
+	 * therefore writes the snapshot it read, unchanged.
+	 *
+	 * @param array<string, mixed> $record The transfer as read.
+	 *
+	 * @return string The snapshot, `{}` when there is none.
+	 */
+	private static function snapshotOf(array $record): string {
+		$snapshot = ($record['contextSnapshot'] ?? '{}');
+		if (is_string($snapshot) === true) {
+			return $snapshot;
+		}
+
+		if (is_array($snapshot) === false || $snapshot === []) {
+			return '{}';
+		}
+
+		return (string)json_encode($snapshot, (JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+	}//end snapshotOf()
 
 	/**
 	 * A transfer the caller may not read, read past their RBAC when it names them as its addressee.
