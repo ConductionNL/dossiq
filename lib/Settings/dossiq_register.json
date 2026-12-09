@@ -1605,7 +1605,7 @@
                     "propertySource": {
                         "type": "string",
                         "title": "Values from a register",
-                        "description": "The register this field's values come from, such as bag. integriq resolves it. dossiq stores the answer and ships no resolver. The case form does not read it yet: OpenRegister owns the key x-openregister-property-source and has not published it, and a form may only forward a key the vocabulary holds."
+                        "description": "The register this field's values come from, such as bag. The case form offers a type-ahead over that register through integriq and stores the identifier picked. Without integriq the field is a plain input. dossiq ships no resolver of its own."
                     },
                     "isRequired": {
                         "type": "boolean",
