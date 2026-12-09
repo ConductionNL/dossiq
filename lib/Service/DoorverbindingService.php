@@ -120,7 +120,7 @@ class DoorverbindingService implements DoorverbindingServiceInterface {
 			'transferReason' => (string)($data['transferReason'] ?? ''),
 			'contextTransfer' => (string)($data['contextTransfer'] ?? ''),
 			'contextSnapshot' => (string)($data['contextSnapshot'] ?? '{}'),
-			'accepted' => null,
+			'geaccepteerd' => null,
 			'warmTransferStarted' => date('c'),
 		];
 	}//end transferRecord()
@@ -173,7 +173,7 @@ class DoorverbindingService implements DoorverbindingServiceInterface {
 		return $this->update(
 			doorverbindingId: $doorverbindingId,
 			patch: [
-				'accepted' => true,
+				'geaccepteerd' => true,
 				'acceptanceTime' => date('c'),
 			],
 		);
@@ -204,7 +204,7 @@ class DoorverbindingService implements DoorverbindingServiceInterface {
 		return $this->update(
 			doorverbindingId: $doorverbindingId,
 			patch: [
-				'accepted' => false,
+				'geaccepteerd' => false,
 				'rejectedReason' => $reason,
 			],
 		);
@@ -222,7 +222,8 @@ class DoorverbindingService implements DoorverbindingServiceInterface {
 	 */
 	private function assertAnswerable(string $doorverbindingId, string $callerUid): void {
 		$current = $this->load(doorverbindingId: $doorverbindingId);
-		if (($current['accepted'] ?? null) !== null) {
+		// The schema field is `geaccepteerd`; rows written before that fix may carry `accepted`.
+		if (($current['geaccepteerd'] ?? ($current['accepted'] ?? null)) !== null) {
 			throw new RuntimeException('Doorverbinding already answered');
 		}
 

@@ -33,11 +33,13 @@ namespace OCA\Dossiq\Service\Kcc;
 
 use OCA\Dossiq\Kernel\Contracts\RoutingRuleServiceInterface;
 use OCA\Dossiq\Service\SettingsService;
+use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\Dossiq\Service\Support\SerialisedResult;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\OCS\OCSBadRequestException;
+use OCP\AppFramework\OCS\OCSNotFoundException;
 use Override;
 
 /**
@@ -48,6 +50,8 @@ use Override;
  * @spec openspec/changes/archive/2026-06-13-kcc-klantcontact-integratie/tasks.md#TASK-KCC-17
  */
 class RoutingRuleService implements RoutingRuleServiceInterface {
+
+	use SearchesObjects;
 
 	use ResolvesKccStore;
 
@@ -113,7 +117,8 @@ class RoutingRuleService implements RoutingRuleServiceInterface {
 	 *
 	 * @return array<string, mixed> The saved rule.
 	 *
-	 * @throws OCSBadRequestException When validation fails or not found.
+	 * @throws OCSBadRequestException When validation fails.
+	 * @throws OCSNotFoundException   When no rule has this id.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-kcc-klantcontact-integratie/tasks.md#TASK-KCC-17
 	 */
@@ -121,6 +126,11 @@ class RoutingRuleService implements RoutingRuleServiceInterface {
 	public function updateRule(string $id, array $data): array {
 		$payload = $this->validateRule(data: $data);
 		[$objectService, $register, $schema] = $this->resolve(schemaKey: 'routing_rule_schema');
+		// An update names a rule that exists; saving under an unknown id would create one.
+		if ($this->findObjectAsArray(objectService: $objectService, register: $register, schema: $schema, id: $id) === null) {
+			throw new OCSNotFoundException('Routing rule not found');
+		}
+
 		return $this->toArray(
 			value: $objectService->saveObject(
 				object: $payload,

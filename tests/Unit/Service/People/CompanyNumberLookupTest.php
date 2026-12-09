@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\People;
 
 use OCA\Dossiq\Service\People\CompanyNumberLookup;
+use OCA\Dossiq\Service\People\RegistryPropertySource;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
@@ -47,7 +48,7 @@ class CompanyNumberLookupTest extends TestCase {
 	 *
 	 * @return CompanyNumberLookup
 	 */
-	private function lookup(array $known, ?array $registry): CompanyNumberLookup {
+	private function lookup(array $known, ?array $registry, ?RegistryPropertySource $propertySource = null): CompanyNumberLookup {
 		$this->objects = new class($known) {
 			/**
 			 * The saves asked for, with their scope.
@@ -127,7 +128,7 @@ class CompanyNumberLookupTest extends TestCase {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
-		return new CompanyNumberLookup($settings, $l10n);
+		return new CompanyNumberLookup($settings, $l10n, $propertySource);
 	}//end lookup()
 
 	/**
@@ -204,4 +205,38 @@ class CompanyNumberLookupTest extends TestCase {
 
 		self::assertSame([], $this->asked);
 	}//end testAnythingButEightDigitsAsksNobody()
+	/**
+	 * Without OpenRegister's lookup, integriq's `kvk` source answers and the company is taken over the same way.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/registry-backed-fields-take-over-the-fixed-slots/specs/initiator-selection/spec.md
+	 */
+	public function testIntegriqAnswersWhenOpenRegistersLookupIsNotConnected(): void {
+		$source = $this->createMock(RegistryPropertySource::class);
+		$source->expects($this->once())->method('record')->with('kvk', '68750110')->willReturn(
+			['kvkNummer' => '68750110', 'naam' => 'Test BV Donald', 'type' => 'hoofdvestiging', 'adres' => ['binnenlandsAdres' => ['straatnaam' => 'Hizzaarderlaan', 'huisnummer' => 3, 'plaats' => 'Lollum']]]
+		);
+
+		$answer = $this->lookup(known: [], registry: null, propertySource: $source)->find(kvkNumber: '68750110');
+
+		self::assertSame('c-new', $answer['results'][0]['id']);
+		self::assertSame(['kvkNumber' => '68750110', 'tradeName' => 'Test BV Donald', 'address' => ['streetName' => 'Hizzaarderlaan', 'place' => 'Lollum', 'houseNumber' => 3]], $this->objects->saved[0]['object']);
+		self::assertArrayNotHasKey('notice', $answer);
+	}//end testIntegriqAnswersWhenOpenRegistersLookupIsNotConnected()
+
+	/**
+	 * Neither registry answers: the notice says no registry is connected.
+	 *
+	 * @return void
+	 */
+	public function testNoRegistryAtAllStillSaysSo(): void {
+		$source = $this->createMock(RegistryPropertySource::class);
+		$source->method('record')->willReturn(null);
+
+		$answer = $this->lookup(known: [], registry: null, propertySource: $source)->find(kvkNumber: '68750110');
+
+		self::assertSame([], $answer['results']);
+		self::assertArrayHasKey('notice', $answer);
+	}//end testNoRegistryAtAllStillSaysSo()
 }//end class
