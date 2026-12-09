@@ -235,4 +235,40 @@ class OpenRegisterCaseMovesTest extends TestCase {
 		$this->expectExceptionMessage('database gone');
 		$this->moves(service: $broken)->moveOffTheEdges('c1', 'closed', 'why');
 	}//end testARefusedOffEdgeMoveIsA409()
+
+	/**
+	 * A save stopped because no lifecycle definition moves the status is a 409; another stopped save stays as it is.
+	 *
+	 * @return void
+	 */
+	public function testAStatusWithoutALifecycleIsA409(): void {
+		$stopped = static fn (string $code): object => new class($code) {
+			/**
+			 * Constructor.
+			 *
+			 * @param string $code The refusal code.
+			 */
+			public function __construct(private readonly string $code) {
+			}
+
+			/** @return array<string, mixed> */
+			public function moveOffTheEdges(string $id, string $to, string $app, string $reason): array {
+				throw new \OCA\OpenRegister\Exception\HookStoppedException(
+					message: 'No lifecycle definition gives "status" its moves, so it cannot change.',
+					errors: ['code' => $this->code, 'field' => 'status']
+				);
+			}
+		};
+
+		try {
+			$this->moves(service: $stopped('lifecycle-edges-no-definition'))->moveOffTheEdges('c1', 'closed', 'why');
+			self::fail('The refusal should reach the caller.');
+		} catch (\OCA\Dossiq\Exception\RefusedException $e) {
+			self::assertSame(409, $e->getStatus());
+			self::assertSame('no-status-lifecycle', $e->getRule());
+		}
+
+		$this->expectException(\OCA\OpenRegister\Exception\HookStoppedException::class);
+		$this->moves(service: $stopped('immutable'))->moveOffTheEdges('c1', 'closed', 'why');
+	}//end testAStatusWithoutALifecycleIsA409()
 }//end class
