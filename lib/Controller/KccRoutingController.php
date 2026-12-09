@@ -176,6 +176,8 @@ class KccRoutingController extends Controller {
 			$this->routingRuleService->deleteRule(id: $id);
 		} catch (OCSBadRequestException $e) {
 			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+		} catch (OCSNotFoundException $e) {
+			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
 		}
 
 		return new JSONResponse(['success' => true]);

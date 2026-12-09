@@ -296,9 +296,9 @@ class RoutingRuleServiceTest extends TestCase {
 	public function testDeleteRuleDeletesFromTheRuleSchema(): void {
 		$this->configured();
 
-		$this->service()->deleteRule('rule-9');
+		$this->service()->deleteRule('rule-1');
 
-		$this->assertSame([['deleteObject', ['rule-9', '5', '11']]], $this->objects->calls);
+		$this->assertSame([['deleteObject', ['rule-1', '5', '11']]], $this->objects->calls);
 	}//end testDeleteRuleDeletesFromTheRuleSchema()
 
 	/**
@@ -510,4 +510,22 @@ class RoutingRuleServiceTest extends TestCase {
 
 		self::assertSame([], $this->objects->calls);
 	}//end testUpdatingAnUnknownRuleIsNotFound()
+
+	/**
+	 * Deleting a rule nobody stored is refused, and nothing is deleted.
+	 *
+	 * @return void
+	 */
+	public function testDeletingAnUnknownRuleIsNotFound(): void {
+		$this->configured();
+
+		try {
+			$this->service()->deleteRule('made-up');
+			self::fail('An unknown rule must be refused.');
+		} catch (\OCP\AppFramework\OCS\OCSNotFoundException $e) {
+			self::assertSame('Routing rule not found', $e->getMessage());
+		}
+
+		self::assertSame([], $this->objects->calls);
+	}//end testDeletingAnUnknownRuleIsNotFound()
 }//end class
