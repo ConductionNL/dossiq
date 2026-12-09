@@ -24,11 +24,14 @@ dossiq#9238, nextcloud-vue#3396, dossiq#9242).
 
 ## 3. Requester, person
 
-- [ ] 3.1 When OpenRegister's BRP lookup is not connected,
+- [x] 3.1 When OpenRegister's BRP lookup is not connected,
       `PersonRegistryLookup` resolves through integriq's `brp` property
       source, after dossiq's BSN guard (design decision 2).
-- [ ] 3.2 The resolved record is mapped to the same selection as today.
-- [ ] 3.3 Without `brp`, the source is unchanged.
+- [x] 3.2 The resolved record is mapped to the same selection as today.
+- [x] 3.3 Without `brp`, the source is unchanged.
+      9 Dec (dossiq-a4): `PersonRegistryLookup::registryAnswer`, two new
+      `PersonRegistryLookupTest` cases (integriq answers; the guard still
+      refuses first). People tests 42 OK.
 
 ## 4. Requester, company (KvK initiator)
 
