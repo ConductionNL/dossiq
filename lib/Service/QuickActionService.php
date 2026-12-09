@@ -133,9 +133,7 @@ class QuickActionService implements QuickActionServiceInterface {
 
 		$store = $this->resolveCase();
 
-		$record = $this->caseTypeFields(reference: $caseType) + [
-			'initiator' => $burgerId,
-			'sourceChannel' => 'kcc_telefoon',
+		$record = $this->caseTypeFields(reference: $caseType) + self::callerFields(burgerId: $burgerId) + [
 			'startDate' => $this->dates->todayAsCalendarDate(),
 			'title' => (string)($details['title'] ?? ('Melding via KCC: ' . $caseType)),
 			'description' => (string)($details['description'] ?? ''),
@@ -195,7 +193,7 @@ class QuickActionService implements QuickActionServiceInterface {
 		[$objectService, $register, $caseSchema] = $this->resolveCase();
 
 		$deadline = $this->klachtDeadline();
-		$record = $this->klachtRecord(caseId: $caseId, summary: $summary, burgerId: $burgerId, deadline: $deadline);
+		$record = $this->klachtRecord(summary: $summary, burgerId: $burgerId, deadline: $deadline);
 
 		try {
 			$created = $this->toArray(
@@ -253,7 +251,6 @@ class QuickActionService implements QuickActionServiceInterface {
 	/**
 	 * The klacht case record to write.
 	 *
-	 * @param string $caseId The case being complained about (may be empty).
 	 * @param string $summary The klacht text.
 	 * @param string $burgerId The identified burger reference.
 	 * @param string $deadline The decision deadline.
@@ -262,17 +259,35 @@ class QuickActionService implements QuickActionServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-kcc-werkplek-zaaksysteem-bridge/tasks.md#T07
 	 */
-	private function klachtRecord(string $caseId, string $summary, string $burgerId, string $deadline): array {
-		return $this->caseTypeFields(reference: self::KLACHT_ZAAKTYPE) + [
-			'initiator' => $burgerId,
-			'sourceChannel' => 'kcc_telefoon',
+	private function klachtRecord(string $summary, string $burgerId, string $deadline): array {
+		return $this->caseTypeFields(reference: self::KLACHT_ZAAKTYPE) + self::callerFields(burgerId: $burgerId) + [
 			'startDate' => $this->dates->todayAsCalendarDate(),
 			'deadline' => $deadline,
 			'title' => 'Klacht (Awb 9:1)',
 			'description' => $summary,
-			'gerelateerdeZaak' => $caseId,
 		];
 	}//end klachtRecord()
+
+	/**
+	 * Who called and how, in the case schema's own fields.
+	 *
+	 * The case schema has no `initiator` or `sourceChannel`: OpenRegister dropped
+	 * both on save, so the voorblad never found the caller's cases. The burger
+	 * reference is a BSN from the identified call, so the initiator is a person.
+	 *
+	 * @param string $burgerId The identified burger reference.
+	 *
+	 * @return array<string, string> The fields.
+	 */
+	private static function callerFields(string $burgerId): array {
+		$fields = ['intakeChannel' => 'phone'];
+		if (trim($burgerId) !== '') {
+			$fields['initiatorType'] = 'person';
+			$fields['initiatorSourceId'] = trim($burgerId);
+		}
+
+		return $fields;
+	}//end callerFields()
 
 	/**
 	 * Log a failed klacht write and describe it as the error to throw.

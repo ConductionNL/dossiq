@@ -168,7 +168,7 @@ final class QuickActionServiceActsTest extends TestCase {
 	public function testANewCaseIsSaved(): void {
 		self::assertSame(['caseId' => 'u-2'], $this->service($this->store([], ['uuid' => 'u-2']))->executeNieuweZaak(' melding ', 'bsn-1', []));
 		self::assertSame(
-			['caseType' => 'ct-1', 'status' => 'st-1', 'initiator' => 'bsn-1', 'sourceChannel' => 'kcc_telefoon', 'startDate' => '2026-12-07', 'title' => 'Melding via KCC: melding', 'description' => '', '@target' => ['21', '113']],
+			['caseType' => 'ct-1', 'status' => 'st-1', 'intakeChannel' => 'phone', 'initiatorType' => 'person', 'initiatorSourceId' => 'bsn-1', 'startDate' => '2026-12-07', 'title' => 'Melding via KCC: melding', 'description' => '', '@target' => ['21', '113']],
 			$this->saved[0]
 		);
 
@@ -218,7 +218,7 @@ final class QuickActionServiceActsTest extends TestCase {
 	}//end testAComplaintIsRegisteredAndNoted()
 
 	/**
-	 * Without a term timer the deadline is 42 days out; the record is the complaint case type, related to the case.
+	 * Without a term timer the deadline is 42 days out; the record is the complaint case type, in case schema fields only.
 	 *
 	 * @return void
 	 */
@@ -227,7 +227,8 @@ final class QuickActionServiceActsTest extends TestCase {
 		$this->moments->expects($this->never())->method('recordActivity');
 
 		self::assertSame('2027-01-18', $service->executeKlachtRegistreren('', 'x', 'b')['deadline']);
-		self::assertSame(['Klacht (Awb 9:1)', 'x', '', '2027-01-18'], [$this->saved[0]['title'], $this->saved[0]['description'], $this->saved[0]['gerelateerdeZaak'], $this->saved[0]['deadline']]);
+		self::assertSame(['Klacht (Awb 9:1)', 'x', 'b', '2027-01-18'], [$this->saved[0]['title'], $this->saved[0]['description'], $this->saved[0]['initiatorSourceId'], $this->saved[0]['deadline']]);
+		self::assertArrayNotHasKey('gerelateerdeZaak', $this->saved[0]);
 	}//end testAComplaintWithoutTimerIsFortyTwoDaysOut()
 
 	/**
