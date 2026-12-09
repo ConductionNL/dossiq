@@ -684,4 +684,39 @@ class CaseEndingActsTest extends TestCase {
 		$this->assertSame(expected: 'st-5', actual: $answer['status']);
 		$this->assertSame(expected: 'finish', actual: $this->case['endingAct']);
 	}//end testUnderTheEdgesTheEndingMovesOffTheEdges()
+
+	/**
+	 * A refused off-edge move puts the case back: no result, end date or ending is left behind.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-management/spec.md
+	 */
+	public function testARefusedOffEdgeMoveLeavesTheCaseAsItWas(): void {
+		$before = $this->case;
+		$moves  = $this->createMock(originalClassName: OpenRegisterCaseMovesInterface::class);
+		$moves->method('moveOffTheEdges')->willThrowException(new \RuntimeException('off-edge-refused: no lifecycle'));
+		$this->store->expects($this->never())->method('writeStatusRecord');
+
+		$acts = new CaseEndingActs(
+			store: $this->store,
+			results: $this->results,
+			statuses: $this->statuses,
+			gate: $this->gate,
+			incompleteness: $this->incompleteness(),
+			journal: new CaseJournal(userSession: $this->session(uid: 'ahmed')),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			archiveState: $this->archiveState(),
+			moves: $moves,
+		);
+
+		try {
+			$acts->finish(caseId: 'case-1', reason: 'Vergunning verleend', resultTypeId: 'rt-granted');
+			$this->fail(message: 'the refusal reaches the caller');
+		} catch (\RuntimeException $refused) {
+			$this->assertSame(expected: 'off-edge-refused: no lifecycle', actual: $refused->getMessage());
+		}
+
+		$this->assertSame(expected: $before, actual: $this->case);
+	}//end testARefusedOffEdgeMoveLeavesTheCaseAsItWas()
 }//end class

@@ -516,7 +516,7 @@ class CaseEndingActs {
 		$case = $this->endableCase(act: $act, request: $request);
 
 		$ending = ['act' => $act] + $request + $this->landings->resolve(case: $case, request: $request);
-		$this->writeEnding(case: $this->endedCase(case: $case, ending: $ending), ending: $ending);
+		$this->writeEnding(case: $this->endedCase(case: $case, ending: $ending), ending: $ending, before: $case);
 
 		$this->logger->info(
 			'CaseEndingActs: case ended',
@@ -628,14 +628,18 @@ class CaseEndingActs {
 	/**
 	 * Journal the ending on the case, save it and write the status record.
 	 *
+	 * A refused off-edge move puts the case back as it was before the ending
+	 * was saved, so the refusal leaves no result, end date or ending behind.
+	 *
 	 * @param array<string, mixed> $case   The ended case.
 	 * @param array<string, mixed> $ending The act, its request and its landing.
+	 * @param array<string, mixed> $before The case as loaded, before the ending.
 	 *
 	 * @return void
 	 *
 	 * @spec exclude one step of end(), which carries the requirement
 	 */
-	private function writeEnding(array $case, array $ending): void {
+	private function writeEnding(array $case, array $ending, array $before): void {
 		// Under the edges lifecycle a save may only follow an edge, and an
 		// ending may skip phases, so the ending is saved with the status
 		// unchanged and the status moves off the edges (design D-6 of
@@ -657,7 +661,16 @@ class CaseEndingActs {
 		);
 		$this->store->saveCase(case: $case);
 		if ($offTheEdges === true) {
-			$this->moves->moveOffTheEdges(caseId: $ending['caseId'], toStatus: $ending['status'], reason: ucfirst($ending['act']).': '.$ending['reason']);
+			$moved = false;
+			try {
+				$this->moves->moveOffTheEdges(caseId: $ending['caseId'], toStatus: $ending['status'], reason: ucfirst($ending['act']).': '.$ending['reason']);
+				$moved = true;
+			} finally {
+				// A refused move puts the case back; the refusal still reaches the caller.
+				if ($moved === false) {
+					$this->store->saveCase(case: $before);
+				}
+			}
 		}
 
 		$this->store->writeStatusRecord(
