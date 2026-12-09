@@ -17,6 +17,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\People;
 use OCA\Dossiq\Service\Kcc\GuardedCitizenLookup;
 use OCA\Dossiq\Service\People\PersonNumberLookup;
 use OCA\Dossiq\Service\People\PersonRegistryLookup;
+use OCA\Dossiq\Service\People\RegistryPropertySource;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\TrustedRevealRead;
 use OCP\IL10N;
@@ -51,7 +52,7 @@ class PersonRegistryLookupTest extends TestCase {
 	 *
 	 * @return PersonNumberLookup
 	 */
-	private function lookup(?array $registry, bool $allowed = true): PersonNumberLookup {
+	private function lookup(?array $registry, bool $allowed = true, ?RegistryPropertySource $propertySource = null): PersonNumberLookup {
 		$this->objects = new class {
 			/**
 			 * The saves.
@@ -124,7 +125,7 @@ class PersonRegistryLookupTest extends TestCase {
 		$guard = $this->createMock(GuardedCitizenLookup::class);
 		$guard->method('isAllowed')->willReturn($allowed);
 
-		return new PersonNumberLookup($guard, $settings, new TrustedRevealRead(), new PersonRegistryLookup($settings, $l10n));
+		return new PersonNumberLookup($guard, $settings, new TrustedRevealRead(), new PersonRegistryLookup($settings, $l10n, $propertySource));
 	}//end lookup()
 
 	/**
@@ -176,4 +177,42 @@ class PersonRegistryLookupTest extends TestCase {
 		self::assertNull($this->lookup(registry: ['results' => []], allowed: false)->findWithRegistry(user: $this->createMock(IUser::class), bsn: self::BSN));
 		self::assertSame(['results' => []], $this->lookup(registry: null)->findWithRegistry(user: $this->createMock(IUser::class), bsn: '123456789'));
 	}//end testARefusedCallerOrAMalformedNumberAsksNoRegistry()
+	/**
+	 * Without OpenRegister's lookup, integriq's `brp` source answers and the person is taken over the same way.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/registry-backed-fields-take-over-the-fixed-slots/specs/initiator-selection/spec.md
+	 */
+	public function testIntegriqAnswersWhenOpenRegistersLookupIsNotConnected(): void {
+		$source = $this->createMock(RegistryPropertySource::class);
+		$source->expects($this->once())->method('record')->with('brp', self::BSN)->willReturn([
+			'burgerservicenummer' => self::BSN,
+			'naam' => ['voornamen' => 'Fenna', 'geslachtsnaam' => 'Dijk'],
+		]);
+
+		$answer = $this->lookup(registry: null, propertySource: $source)->findWithRegistry(user: $this->createMock(IUser::class), bsn: self::BSN);
+
+		self::assertSame('Fenna Dijk', $this->objects->saved[0]['displayName']);
+		self::assertCount(1, $answer['results']);
+		self::assertArrayNotHasKey('notice', $answer);
+	}//end testIntegriqAnswersWhenOpenRegistersLookupIsNotConnected()
+
+	/**
+	 * The guard still comes first: a caller it refuses never reaches integriq.
+	 *
+	 * @return void
+	 */
+	public function testTheGuardStillComesBeforeIntegriq(): void {
+		$source = $this->createMock(RegistryPropertySource::class);
+		$source->expects($this->never())->method('record');
+
+		try {
+			$this->lookup(registry: null, allowed: false, propertySource: $source)->findWithRegistry(user: $this->createMock(IUser::class), bsn: self::BSN);
+		} catch (\Throwable $e) {
+			// A refusal is the guard's answer; integriq was not asked either way.
+		}
+
+		self::assertSame([], $this->objects->saved);
+	}//end testTheGuardStillComesBeforeIntegriq()
 }//end class
