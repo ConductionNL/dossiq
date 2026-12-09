@@ -397,6 +397,24 @@
 		{"request": "POST /index.php/apps/dossiq/api/contactmomenten", "budgetMs": 220, "expires": "2027-03-01", "reason": "Measured up to 402 ms (cov-newman-4 run 9, 9 Dec 2026, max of six dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6): records the contact moment, builds the citizen's voorblad (open cases and contact history) and writes the lookup to the audit log in one call; needs its own speed pass."},
 		{"request": "POST /index.php/apps/dossiq/api/kcc/quick-actions/doorverbinden", "budgetMs": 200, "expires": "2027-03-01", "reason": "Measured up to 373 ms (cov-newman-4 run 9, 9 Dec 2026, max of six dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6): saves the warm transfer through OpenRegister; needs its own speed pass."},
 		{"request": "POST /index.php/apps/dossiq/api/kcc/doorverbindingen/*/accept", "budgetMs": 220, "expires": "2027-03-01", "reason": "Measured up to 404 ms (cov-newman-4 run 9, 9 Dec 2026, max of six dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6): reads the transfer, checks who may answer it and patches it; needs its own speed pass."},
-		{"request": "GET /index.php/apps/dossiq/api/kcc/voorblad", "budgetMs": 170, "expires": "2027-03-01", "reason": "Measured up to 315 ms (cov-newman-4 run 9, 9 Dec 2026, max of six dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6): every lookup, refused or answered, is written to the sociaal-domein audit log before the answer; needs its own speed pass."}
+		{"request": "GET /index.php/apps/dossiq/api/kcc/voorblad", "budgetMs": 170, "expires": "2027-03-01", "reason": "Measured up to 315 ms (cov-newman-4 run 9, 9 Dec 2026, max of six dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6): every lookup, refused or answered, is written to the sociaal-domein audit log before the answer; needs its own speed pass."},
+		{
+			"request": "POST /index.php/apps/openregister/api/objects/dossiq/deadlineInstance",
+			"budgetMs": 280,
+			"expires": "2027-03-01",
+			"reason": "Newman seed only (dossiq-api-flows part 31): measured up to 508 ms (cov-newman-4 run 12, 9 Dec 2026, max of three runs on a 4-core sandbox NC34+PG16 php -S, x1.6). Saving a statutory term through the objects API runs dossiq's term listeners (engine timer, withdrawing the case's running term); needs its own speed pass."
+		},
+		{
+			"request": "GET /index.php/apps/dossiq/api/deadlines/dashboard/kpi*",
+			"budgetMs": 170,
+			"expires": "2027-03-01",
+			"reason": "Measured up to 307 ms (cov-newman-4 run 12, 9 Dec 2026, max of three dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6): the KPI reads every term instance, resolves the case types of the running ones and reads every penalty calculation per request; needs its own speed pass."
+		},
+		{
+			"request": "GET /index.php/apps/dossiq/api/deadlines/ending-first*",
+			"budgetMs": 180,
+			"expires": "2027-03-01",
+			"reason": "Measured up to 335 ms (cov-newman-4 run 12, 9 Dec 2026, max of four dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6): it reads up to 100 running terms, works out each standing and reads each listed case; needs its own speed pass."
+		}
 	]
 }

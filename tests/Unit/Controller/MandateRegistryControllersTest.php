@@ -291,16 +291,20 @@ class MandateRegistryControllersTest extends TestCase {
 	}//end testTermijnDefinitiesListsEveryVersion()
 
 	/**
-	 * A term-definition update targets the routed id.
+	 * A term-definition update targets the routed id and lays the body over the stored row.
 	 *
 	 * @return void
 	 */
 	public function testTermijnDefinitieUpdateTargetsTheRoutedId(): void {
 		$this->request->method('getParams')->willReturn(['validUntil' => '2026-08-11', '_route' => 'x']);
+		$this->generic->method('list')->willReturn([
+			['@self' => ['id' => 'def-2'], 'legalBasis' => 'other'],
+			['@self' => ['id' => 'def-3'], 'id' => 'def-3', 'legalBasis' => 'Awb 4:13'],
+		]);
 
 		$this->generic->expects($this->once())
 			->method('save')
-			->with('termijn_definitie_schema', ['validUntil' => '2026-08-11'], 'def-3')
+			->with('termijn_definitie_schema', ['legalBasis' => 'Awb 4:13', 'validUntil' => '2026-08-11'], 'def-3')
 			->willReturn([]);
 
 		$response = $this->termController()->update('def-3');
