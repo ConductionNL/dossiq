@@ -222,6 +222,20 @@ class SubstitutionControllerWriteTest extends TestCase {
 
 	}//end testARefusedOrFailingCreateSaysWhy()
 
+	public function testAnRbacRefusalOfTheCreateIs403(): void {
+		// OpenRegister refuses a user outside the substitution schema's create group
+		// with an exception carrying 403; it is the caller's refusal, not a 500.
+		$this->substitutions->method('create')->willThrowException(
+			exception: new RuntimeException(message: "User 'Anna' does not have permission to 'create' objects in schema 'Substitution'", code: 403)
+		);
+		$this->logger->expects($this->never())->method('error');
+
+		$refused = $this->controllerFor(uid: 'anna')->create();
+		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $refused->getStatus());
+		$this->assertSame(expected: ['error' => 'You may not register a substitution'], actual: $refused->getData());
+
+	}//end testAnRbacRefusalOfTheCreateIs403()
+
 	public function testRevokingAnUnknownSubstitutionIs404(): void {
 		$this->substitutions->expects($this->never())->method('revoke');
 
