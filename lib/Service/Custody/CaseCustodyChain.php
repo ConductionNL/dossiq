@@ -360,6 +360,9 @@ class CaseCustodyChain implements CaseCustodyChainInterface {
 
 		$holding['until'] = $closedAt;
 		$holding['open'] = false;
+		// A case registered without a team opened a holding with no unit, read back
+		// as null; the close writes it as the empty unit it is, not as a null.
+		$holding['organisationUnit'] = trim((string)($holding['organisationUnit'] ?? ''));
 
 		try {
 			$this->write(holding: $holding, uuid: $uuid);

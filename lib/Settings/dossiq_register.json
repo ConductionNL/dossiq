@@ -12855,13 +12855,12 @@
             "caseCustody": {
                 "slug": "caseCustody",
                 "icon": "AccountSwitchOutline",
-                "version": "1.0.0",
+                "version": "1.0.1",
                 "title": "Case custody",
                 "description": "One period a case was held by one organisation unit. The chain of these records answers who held a case on a given day, which the audit trail cannot: the audit says what changed, and reading a sequence of diffs back into a holding is a reconstruction, not a record. Exactly one holding per case is open at a time, and a move closes the open one and opens the next in the same act, so the chain has no gap by construction.",
                 "type": "object",
                 "required": [
                     "caseId",
-                    "organisationUnit",
                     "from"
                 ],
                 "properties": {
@@ -12873,7 +12872,7 @@
                     "organisationUnit": {
                         "type": "string",
                         "title": "Organisation unit",
-                        "description": "The unit that held the case for this period. A team inside the organisation or a partner organisation, whichever the move named."
+                        "description": "The unit that held the case for this period. A team inside the organisation or a partner organisation, whichever the move named. Empty when the case had no team, for example a case registered with only a handler."
                     },
                     "handler": {
                         "type": "string",
