@@ -288,7 +288,7 @@ class MilestoneService implements MilestoneServiceInterface {
 	 * @param string $userId The user marking the milestone
 	 * @param string $trigger How it was triggered (manual, workflow, auto)
 	 *
-	 * @return array<string, mixed> The created milestone record
+	 * @return array<string, mixed> The created milestone record, or the one already there
 	 *
 	 * @throws \RuntimeException If OpenRegister unavailable
 	 *
@@ -302,6 +302,24 @@ class MilestoneService implements MilestoneServiceInterface {
 		string $trigger = 'manual',
 	): array {
 		[$objectService, $register, $schema] = $this->milestoneRecordStore();
+
+		// A milestone is reached once. Marking it again answers the record
+		// that is already there, so a repeated click or a second trigger does
+		// not write a duplicate that a later reverse would have to delete too.
+		$existing = $this->searchObjectsAsArrays(
+			objectService: $objectService,
+			register: $register,
+			schema: $schema,
+			filters: ['case' => $caseId, 'milestoneDefinition' => $definitionId],
+		);
+		if (empty($existing) === false) {
+			$first = reset($existing);
+			return [
+				'id' => (string) ($first['id'] ?? $first['uuid'] ?? ''),
+				'reachedAt' => (string) ($first['reachedAt'] ?? ''),
+				'reachedBy' => (string) ($first['reachedBy'] ?? ''),
+			];
+		}
 
 		$recordData = $this->milestoneRecord(caseId: $caseId, definitionId: $definitionId, userId: $userId, trigger: $trigger);
 
