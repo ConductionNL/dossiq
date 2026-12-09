@@ -146,11 +146,17 @@ class RoutingRuleService implements RoutingRuleServiceInterface {
 	 *
 	 * @return void
 	 *
+	 * @throws OCSNotFoundException When no rule has this id.
+	 *
 	 * @spec openspec/changes/archive/2026-06-13-kcc-klantcontact-integratie/tasks.md#TASK-KCC-17
 	 */
 	#[Override]
 	public function deleteRule(string $id): void {
 		[$objectService, $register, $schema] = $this->resolve(schemaKey: 'routing_rule_schema');
+		if ($this->findObjectAsArray(objectService: $objectService, register: $register, schema: $schema, id: $id) === null) {
+			throw new OCSNotFoundException('Routing rule not found');
+		}
+
 		$objectService->deleteObject(new ObjectDeletion(uuid: $id, target: new ObjectFindTarget(register: $register, schema: $schema)));
 	}//end deleteRule()
 
