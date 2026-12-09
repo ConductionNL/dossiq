@@ -2601,6 +2601,18 @@
                 }
             ],
             [
+                "CaseArchiveState::isArchived",
+                {
+                    "case": {
+                        "id": "case-1",
+                        "caseType": "ct-1",
+                        "status": "s-end-a",
+                        "endingAct": "finish",
+                        "endDate": "2026-02-03"
+                    }
+                }
+            ],
+            [
                 "CaseJournal::latest",
                 {
                     "case": {
@@ -2711,6 +2723,18 @@
                 "LifecycleActorGate::require",
                 {
                     "act": "archive",
+                    "case": {
+                        "endDate": "",
+                        "id": "case-1",
+                        "caseType": "ct-1",
+                        "status": "s-end-a",
+                        "endingAct": "finish"
+                    }
+                }
+            ],
+            [
+                "CaseArchiveState::isArchived",
+                {
                     "case": {
                         "endDate": "",
                         "id": "case-1",
@@ -2840,6 +2864,17 @@
                 }
             ],
             [
+                "CaseArchiveState::isArchived",
+                {
+                    "case": {
+                        "id": "case-1",
+                        "caseType": "ct-1",
+                        "status": "s-end-a",
+                        "endingAct": "finish"
+                    }
+                }
+            ],
+            [
                 "CaseJournal::latest",
                 {
                     "case": {
@@ -2946,6 +2981,18 @@
                 "LifecycleActorGate::require",
                 {
                     "act": "archive",
+                    "case": {
+                        "id": "case-1",
+                        "caseType": "ct-1",
+                        "status": "s-end-a",
+                        "endingAct": "finish",
+                        "endDate": "2026-02-03"
+                    }
+                }
+            ],
+            [
+                "CaseArchiveState::isArchived",
+                {
                     "case": {
                         "id": "case-1",
                         "caseType": "ct-1",
@@ -3064,6 +3111,18 @@
                 "LifecycleActorGate::require",
                 {
                     "act": "archive",
+                    "case": {
+                        "id": "case-1",
+                        "caseType": "ct-1",
+                        "status": "s-end-a",
+                        "endingAct": "finish",
+                        "endDate": "2026-02-03"
+                    }
+                }
+            ],
+            [
+                "CaseArchiveState::isArchived",
+                {
                     "case": {
                         "id": "case-1",
                         "caseType": "ct-1",
@@ -3194,6 +3253,18 @@
                 }
             ],
             [
+                "CaseArchiveState::isArchived",
+                {
+                    "case": {
+                        "id": "case-1",
+                        "caseType": "ct-1",
+                        "status": "s-end-a",
+                        "endingAct": "finish",
+                        "endDate": "2026-02-03"
+                    }
+                }
+            ],
+            [
                 "CaseJournal::latest",
                 {
                     "case": {
@@ -3300,6 +3371,18 @@
                 "LifecycleActorGate::require",
                 {
                     "act": "archive",
+                    "case": {
+                        "id": "case-1",
+                        "caseType": "ct-1",
+                        "status": "s-end-a",
+                        "endingAct": "finish",
+                        "endDate": "2026-02-03"
+                    }
+                }
+            ],
+            [
+                "CaseArchiveState::isArchived",
+                {
                     "case": {
                         "id": "case-1",
                         "caseType": "ct-1",
@@ -3420,6 +3503,18 @@
                 "LifecycleActorGate::require",
                 {
                     "act": "archive",
+                    "case": {
+                        "id": "case-1",
+                        "caseType": "ct-1",
+                        "status": "s-end-a",
+                        "endingAct": "finish",
+                        "endDate": "2026-02-03"
+                    }
+                }
+            ],
+            [
+                "CaseArchiveState::isArchived",
+                {
                     "case": {
                         "id": "case-1",
                         "caseType": "ct-1",
@@ -3609,6 +3704,47 @@
                 "LifecycleActorGate::require",
                 {
                     "act": "archive",
+                    "case": {
+                        "id": "case-1",
+                        "caseType": "ct-1",
+                        "status": "s-end-a",
+                        "endingAct": "finish",
+                        "endDate": "2026-02-03"
+                    }
+                }
+            ]
+        ],
+        "logs": []
+    },
+    "archive, already archived": {
+        "answer": {
+            "refused": "case-already-archived",
+            "sentence": "This case is already in the archive.",
+            "status": 409
+        },
+        "calls": [
+            [
+                "CaseStatusStore::loadCase",
+                {
+                    "caseId": "case-1"
+                }
+            ],
+            [
+                "LifecycleActorGate::require",
+                {
+                    "act": "archive",
+                    "case": {
+                        "id": "case-1",
+                        "caseType": "ct-1",
+                        "status": "s-end-a",
+                        "endingAct": "finish",
+                        "endDate": "2026-02-03"
+                    }
+                }
+            ],
+            [
+                "CaseArchiveState::isArchived",
+                {
                     "case": {
                         "id": "case-1",
                         "caseType": "ct-1",
