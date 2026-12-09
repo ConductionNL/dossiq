@@ -17,9 +17,9 @@
 		},
 		{
 			"request": "GET /ocs/v2.php/core/getapppassword",
-			"budgetMs": 600,
+			"budgetMs": 1600,
 			"expires": "2027-03-01",
-			"reason": "Newman setup only: Nextcloud core verifies the login password (a deliberate slow hash) once to issue the app password every later request uses."
+			"reason": "Newman setup only: Nextcloud core verifies the login password (a deliberate slow hash) once to issue the app password every later request uses; dossiq-api-flows also issues one for the fresh absent handler it creates (up to 2998 ms warm, cov-newman-4 run 7, 9 Dec 2026, three runs on a 4-core sandbox NC34+PG16 php -S, x1.6)."
 		},
 		{
 			"request": "GET /index.php/apps/dossiq/api/personal-queue*",
@@ -386,6 +386,7 @@
 		{"request": "POST /index.php/apps/dossiq/api/cases/*/milestones/*/mark", "budgetMs": 210, "expires": "2027-03-01", "reason": "Measured up to 377 ms (cov-newman-4 run 6, 8 Dec 2026, max of three dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6): marking checks case access, reads the case type and its milestones, and saves the record; needs its own speed pass."},
 		{"request": "POST /index.php/apps/dossiq/api/cases/*/milestones/*/reverse", "budgetMs": 200, "expires": "2027-03-01", "reason": "Measured up to 372 ms (cov-newman-4 run 6, 8 Dec 2026, max of three dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6): reversing checks case access, reads the case type and its milestones, finds the records and deletes them; needs its own speed pass."},
 		{"request": "DELETE /ocs/v2.php/cloud/users/*", "budgetMs": 280, "expires": "2027-03-01", "reason": "Newman teardown only: Nextcloud core deletes the absent handler dossiq-api-flows created (up to 519 ms, cov-newman-4 run 7, 9 Dec 2026, max of three runs on a 4-core sandbox NC34+PG16 php -S, x1.6). Not a dossiq route and not on any page."},
-		{"request": "POST /index.php/apps/dossiq/api/substitutions/*/revoke", "budgetMs": 200, "expires": "2027-03-01", "reason": "Measured up to 371 ms (cov-newman-4 run 7, 9 Dec 2026, max of three dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6): revoking reads the substitution, checks who may manage it and saves the whole row back; needs its own speed pass."}
+		{"request": "POST /index.php/apps/dossiq/api/substitutions/*/revoke", "budgetMs": 200, "expires": "2027-03-01", "reason": "Measured up to 371 ms (cov-newman-4 run 7, 9 Dec 2026, max of three dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6): revoking reads the substitution, checks who may manage it and saves the whole row back; needs its own speed pass."},
+		{"request": "GET /index.php/apps/openregister/api/objects/dossiq/case/*", "budgetMs": 250, "expires": "2027-03-01", "reason": "Measured up to 459 ms (cov-newman-4 run 7, 9 Dec 2026, max of three budgeted dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6): an outsider's direct read of a case, refused after OpenRegister evaluates every case read rule (assignee match, role-binding memberOf, the case-type rights matrix); needs its own speed pass in OpenRegister."}
 	]
 }
