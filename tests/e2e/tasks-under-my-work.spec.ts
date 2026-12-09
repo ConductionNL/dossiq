@@ -86,25 +86,27 @@ test.describe('Tasks are reached through My work', () => {
 		const group = nav(page).locator('li').filter({ has: page.locator('.app-navigation-entry__name', { hasText: MY_WORK }) }).first()
 		await expect(group).toBeVisible(PAGE_LOAD)
 
-		let link = group.getByRole('link', { name: TASKS })
+		// The group opens collapsed; its toggle is the entry's own button.
+		const link = group.getByRole('link', { name: TASKS })
 		if (!(await link.isVisible())) {
-			await group.locator('button[aria-expanded="false"]').first().click()
+			await group.locator('button.button-vue').first().click()
 		}
-		link = group.getByRole('link', { name: TASKS })
 		await expect(link, 'Tasks sits inside My work').toBeVisible({ timeout: 10_000 })
 		await expect(link).toBeInViewport()
 
 		await link.click()
 		await expect(page).toHaveURL(/\/apps\/dossiq\/tasks(\?|$)/, { timeout: 30_000 })
-		await expect(page.getByRole('heading', { name: TASKS }).first()).toBeVisible({ timeout: 30_000 })
+		await expect(page.getByTestId('cn-page-title')).toHaveText(TASKS, { timeout: 30_000 })
 	})
 
 	// @e2e task-management::existing-tasks-deep-links-continue-to-resolve
 	test('/tasks opened by address is the Tasks index, not a redirect or a 404', async ({ page }) => {
 		const response = await page.goto('/index.php/apps/dossiq/tasks', PAGE_LOAD)
 		expect(response?.status(), 'the address answers 200').toBe(200)
-		await expect(page.getByRole('heading', { name: TASKS }).first()).toBeVisible({ timeout: 30_000 })
-		await expect(page.getByTestId('cn-index-page').or(page.locator('table')).first()).toBeVisible({ timeout: 30_000 })
+		// The page title is drawn visually hidden (board DqTasks); its text names the page.
+		await expect(page.getByTestId('cn-page-title')).toHaveText(TASKS, { timeout: 30_000 })
+		await expect(page.getByTestId('cn-page-title')).toHaveCount(1)
+		await expect(page.getByRole('table').or(page.getByText(/No tasks|Geen taken/i)).first()).toBeVisible({ timeout: 30_000 })
 		expect(new URL(page.url()).pathname, 'no redirect away from /tasks').toBe('/index.php/apps/dossiq/tasks')
 		await expect(page.getByText(/Page not found|Pagina niet gevonden/i)).toHaveCount(0)
 	})

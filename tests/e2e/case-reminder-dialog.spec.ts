@@ -31,7 +31,7 @@ import {
 	RUN_PREFIX,
 	seedCase,
 } from './helpers/fixtures.ts'
-import { clickHeaderAction, PAGE_LOAD } from './helpers/nav.ts'
+import { clickHeaderAction, dismissSupportDialog, PAGE_LOAD } from './helpers/nav.ts'
 
 const COLLEAGUE = process.env.E2E_USER_NAME ?? 'e2euser'
 const COLLEAGUE_PASS = process.env.E2E_USER_PASS ?? 'e2e-user-pass'
@@ -125,7 +125,17 @@ test.describe('REQ-TASK-020 a reminder set from the case', () => {
 		const theirs = await colleague.newPage()
 		await login(theirs, COLLEAGUE, COLLEAGUE_PASS)
 		await theirs.goto('/index.php/apps/dossiq/tasks', PAGE_LOAD)
-		await theirs.getByRole('button', { name: /^(Mine|Mijn)\b/ }).first().click()
+		await dismissSupportDialog(theirs)
+		// Tasks opens on this month's deadlines; the 3rd of next month is
+		// outside that chip, so it is cleared first.
+		const clearAll = theirs.getByRole('button', { name: /^(Clear all|Alles wissen)$/ })
+			.or(theirs.getByRole('link', { name: /^(Clear all|Alles wissen)$/ }))
+		if (await clearAll.first().isVisible({ timeout: 15_000 }).catch(() => false)) {
+			await clearAll.first().click()
+		}
+		const mine = theirs.getByRole('button', { name: /^(My cases|Mijn zaken)$/ })
+		await mine.click()
+		await expect(mine, 'the Mine lens is active').toHaveAttribute('aria-pressed', 'true')
 
 		const row = theirs.getByRole('row').filter({ hasText: title })
 		await expect(row, 'the colleague sees the reminder under Mine').toBeVisible({ timeout: 30_000 })
