@@ -35,7 +35,6 @@ use OCA\Dossiq\Service\Support\CastArray;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -373,10 +372,22 @@ class DoorverbindingService implements DoorverbindingServiceInterface {
 	private function updateAsAddressee(string $doorverbindingId, array $patch): array {
 		[$objectService, $register, $schema] = $this->resolve();
 
+		// OpenRegister's patchObject() looks its target up under the caller's
+		// read rules whatever the flags, so the addressee's patch found nothing
+		// ("Object not found in magic table"). Read and save past RBAC instead.
 		try {
-			$updated = $objectService->patchObject(
-				new ObjectPatch(objectId: $doorverbindingId, data: $patch, target: new ObjectFindTarget(register: $register, schema: $schema)),
-				_rbac: false
+			$stored = $this->findObjectAsArrayUnscoped(objectService: $objectService, register: $register, schema: $schema, id: $doorverbindingId);
+			if ($stored === null) {
+				throw new RuntimeException('Doorverbinding not found');
+			}
+
+			unset($stored['@self'], $stored['id'], $stored['uuid']);
+			$updated = $this->saveObjectAsArrayUnscoped(
+				objectService: $objectService,
+				register: $register,
+				schema: $schema,
+				object: array_merge($stored, $patch),
+				uuid: $doorverbindingId
 			);
 		} catch (Throwable $e) {
 			$this->logUpdateFailure(error: $e);

@@ -278,12 +278,19 @@ class DoorverbindingServiceTest extends TestCase {
 			}
 
 			public function patchObject(ObjectPatch $patch, bool $_rbac = true, bool $_multitenancy = true): array {
+				// OpenRegister looks a patch target up under the caller's read
+				// rules whatever the flags, so the addressee's patch finds nothing.
 				$this->calls[] = ['patchObject', $_rbac, $_multitenancy, $patch->data];
+				throw new RuntimeException('Object not found in magic table');
+			}
+
+			public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): array {
+				$this->calls[] = ['saveObject', $_rbac, $_multitenancy, $object, $options->uuid];
 				if ($_rbac === true) {
 					throw new RuntimeException('Not authorized');
 				}
 
-				return array_merge($this->stored, $patch->data);
+				return array_merge($object, ['id' => $options->uuid]);
 			}
 		};
 	}//end ownerOnlyStore()
@@ -299,9 +306,17 @@ class DoorverbindingServiceTest extends TestCase {
 		$result = $this->service(objectService: $objects)->acceptTransfer(doorverbindingId: 'dv-1', callerUid: 'bob');
 
 		$this->assertTrue($result['geaccepteerd']);
+		$this->assertSame('dv-1', $result['id']);
 		$this->assertSame(['find', true, true], $objects->calls[0]);
 		$this->assertSame(['find', false, true], $objects->calls[1]);
-		$this->assertSame(['patchObject', false, true], array_slice($objects->calls[2], 0, 3));
+		// The answer is read again and saved whole past RBAC, the stored fields kept.
+		$this->assertSame(['find', false, false], $objects->calls[2]);
+		$this->assertSame(['saveObject', false, true], array_slice($objects->calls[3], 0, 3));
+		$this->assertSame('dv-1', $objects->calls[3][4]);
+		$this->assertSame('agent', $objects->calls[3][3]['fromEmployeeId']);
+		$this->assertTrue($objects->calls[3][3]['geaccepteerd']);
+		$this->assertArrayNotHasKey('id', $objects->calls[3][3]);
+		$this->assertSame([], array_filter($objects->calls, static fn (array $c): bool => $c[0] === 'patchObject'));
 
 		$this->settings = $this->createMock(SettingsService::class);
 		$rejected = $this->service(objectService: $this->ownerOnlyStore(stored: ['id' => 'dv-2', 'toEmployeeId' => 'bob']))
@@ -325,7 +340,7 @@ class DoorverbindingServiceTest extends TestCase {
 				$this->assertSame('Doorverbinding not found', $e->getMessage());
 			}
 
-			$this->assertSame([], array_filter($objects->calls, static fn (array $c): bool => $c[0] === 'patchObject'));
+			$this->assertSame([], array_filter($objects->calls, static fn (array $c): bool => in_array($c[0], ['patchObject', 'saveObject'], true)));
 		}
 	}//end testAnotherEmployeeStillFindsNoTransferTheyMayNotRead()
 

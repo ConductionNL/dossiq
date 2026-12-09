@@ -152,10 +152,10 @@ class CaseCustodyChain implements CaseCustodyChainInterface {
 		$previous = $this->openHoldingFor(caseId: $caseId);
 		$sequence = $this->sequenceAfter(previous: $previous);
 
-		$opened = $this->write(holding: $move->openHolding(from: $moment, sequence: $sequence), uuid: null);
+		$opened = $this->write(holding: $move->openHolding(from: $moment, sequence: $sequence), uuid: null, pastWriteRules: $move->pastWriteRules);
 
 		if ($previous !== null) {
-			$this->close(holding: $previous, closedAt: $moment);
+			$this->close(holding: $previous, closedAt: $moment, pastWriteRules: $move->pastWriteRules);
 		}
 
 		$this->logMove(move: $move, sequence: $sequence);
@@ -345,11 +345,12 @@ class CaseCustodyChain implements CaseCustodyChainInterface {
 	 * Close a holding at a moment.
 	 *
 	 * @param array<string, mixed> $holding The holding as it was read.
-	 * @param string               $closedAt The closing moment in ISO 8601.
+	 * @param string               $closedAt       The closing moment in ISO 8601.
+	 * @param bool                 $pastWriteRules Whether to write past the caller's write rules.
 	 *
 	 * @return void
 	 */
-	private function close(array $holding, string $closedAt): void {
+	private function close(array $holding, string $closedAt, bool $pastWriteRules = false): void {
 		$uuid = trim((string)($holding['id'] ?? ($holding['uuid'] ?? '')));
 		if ($uuid === '') {
 			$this->logger->error(
@@ -367,7 +368,7 @@ class CaseCustodyChain implements CaseCustodyChainInterface {
 		$holding['organisationUnit'] = trim((string)($holding['organisationUnit'] ?? ''));
 
 		try {
-			$this->write(holding: $holding, uuid: $uuid);
+			$this->write(holding: $holding, uuid: $uuid, pastWriteRules: $pastWriteRules);
 		} catch (RefusedException $e) {
 			// The next holding is already open, so the case is held by
 			// somebody. Two open holdings is the recoverable half of the pair;
@@ -384,15 +385,16 @@ class CaseCustodyChain implements CaseCustodyChainInterface {
 	 *
 	 * @param array<string, mixed> $holding The holding.
 	 * @param string|null          $uuid    The uuid to update, or null to create.
+	 * @param bool                 $pastWriteRules Whether to write past the caller's write rules.
 	 *
 	 * @return array<string, mixed> The stored holding.
 	 *
 	 * @throws RefusedException When it could not be stored.
 	 */
-	private function write(array $holding, ?string $uuid): array {
+	private function write(array $holding, ?string $uuid, bool $pastWriteRules = false): array {
 		return $this->stored(
 			holding: $holding,
-			save: fn (array $clean): ?array => $this->saveHolding(holding: $clean, uuid: $uuid)
+			save: fn (array $clean): ?array => $this->saveHolding(holding: $clean, uuid: $uuid, pastWriteRules: $pastWriteRules)
 		);
 	}//end write()
 
@@ -463,13 +465,24 @@ class CaseCustodyChain implements CaseCustodyChainInterface {
 	 *
 	 * @param array<string, mixed> $holding The holding, without its identifiers.
 	 * @param string|null          $uuid    The uuid to update, or null to create.
+	 * @param bool                 $pastWriteRules Whether to write past the caller's write rules.
 	 *
 	 * @return array<string, mixed>|null The stored holding, or null when nothing was stored.
 	 *
 	 * @throws Throwable When the register is unavailable or refuses the write.
 	 */
-	private function saveHolding(array $holding, ?string $uuid): ?array {
+	private function saveHolding(array $holding, ?string $uuid, bool $pastWriteRules = false): ?array {
 		[$objectService, $register] = $this->dossierRegister()->context();
+
+		if ($pastWriteRules === true) {
+			return $this->saveObjectAsArrayUnscoped(
+				objectService: $objectService,
+				register: $register,
+				schema: $this->dossierRegister()->schema(key: 'case_custody_schema'),
+				object: $holding,
+				uuid: $uuid,
+			);
+		}
 
 		return $this->saveObjectAsArray(
 			objectService: $objectService,
