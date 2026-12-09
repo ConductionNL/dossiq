@@ -18,7 +18,9 @@
    `CompanyNumberLookup::companyOf()` reads both. integriq always lists its
    providers, configured or not, so "listed" is not enough to prefer it; a
    failed or unreachable resolve answers null and the old notice stands.
-3. **integriq is optional (location).** dossiq does not depend on integriq. The switch is
+3. **The location already rides integriq.** `CnAddressSearch` asks integriq's
+   PDOK proxy first and the BAG check reads through integriq. What follows was
+   the plan before that was read, kept for the record: dossiq does not depend on integriq. The switch is
    made per provider: `GET /apps/integriq/api/property-sources` answers the
    ids it serves (`bag`, `brp`, `kvk`). A missing app, a 404 or an empty list
    means dossiq's own lookup. The answer is held for the page's lifetime.

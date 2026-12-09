@@ -15,12 +15,10 @@ dossiq#9238, nextcloud-vue#3396, dossiq#9242).
 
 ## 2. Ask integriq which providers it has
 
-- [x] 2.1 A frontend service answers the provider ids from
-      `GET /apps/integriq/api/property-sources`, once per page; a missing
-      app, an error or an empty list answers none.
-- [x] 2.2 Unit tests: provider listed, app missing, error, empty list.
-      9 Dec (dossiq-a4): `src/services/propertySources.js`,
-      `tests/vitest/propertySources.spec.js` 4 passed.
+- [x] 2.1 Not needed. The requester switch is backend and asks integriq's
+      resolver in-process (design decision 2), and the location search already
+      goes through integriq (task 5). A frontend provider check was built
+      (e139407d) and removed again in the same PR, so no dead code ships.
 
 ## 3. Requester, person
 
@@ -45,10 +43,15 @@ dossiq#9238, nextcloud-vue#3396, dossiq#9242).
 
 ## 5. Case location
 
-- [ ] 5.1 With `bag` listed, the dialog's address search uses integriq's
-      `bag/suggest` and `bag/resolve`; the saved `case-location` row has the
-      same fields as today, `source` naming integriq.
-- [ ] 5.2 Without `bag`, `PdokLocatieserverService` stays the search.
+- [x] 5.1 Already true, no change: the dialog's `CnAddressSearch` asks
+      `/apps/integriq/api/pdok` first (`appCandidates` integriq, then
+      openconnector; ADR-022, browsers never call PDOK), `caseLocationApi`
+      reads integriq's normalised `bagAddressId` and `parcel`, and the BAG
+      check on save (`/api/locations/bag-check`) reads the BAG through
+      integriq. 9 Dec (dossiq-a4), read in nextcloud-vue 2.312.0-dev and
+      `src/services/caseLocationApi.js`.
+- [x] 5.2 Without integriq, openconnector's proxy answers, else the dialog's
+      typed-address fallback; unchanged.
 
 ## 6. Docs
 

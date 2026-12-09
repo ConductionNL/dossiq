@@ -1,18 +1,18 @@
 ## ADDED Requirements
 
-### Requirement: The location search asks integriq when it has the BAG (REQ-LOC-INTEGRIQ-01)
+### Requirement: The location search runs through integriq when it is installed (REQ-LOC-INTEGRIQ-01)
 
-When integriq is installed and lists the `bag` property source, the case location dialog SHALL search and resolve addresses through integriq's property-source routes. Otherwise it SHALL keep dossiq's PDOK search. The saved `case-location` row SHALL have the same fields either way, with `source` naming where the address came from.
+The case location dialog SHALL search addresses through the PDOK proxy of the first installed app among integriq and openconnector, and SHALL check a saved address against the BAG through integriq. Browsers SHALL NOT call PDOK directly. Without either app the dialog SHALL offer the typed-address fields. The saved `case-location` row SHALL have the same fields whichever app answered.
 
-#### Scenario: integriq has the BAG
+#### Scenario: integriq is installed
 
-- **GIVEN** integriq lists the property source `bag`
-- **WHEN** a handler types "Prinsengracht 12" in the location dialog and picks the address
-- **THEN** the suggestions SHALL come from integriq's `bag/suggest`
+- **GIVEN** integriq is installed
+- **WHEN** a handler types "Prinsengracht 12" in the location dialog
+- **THEN** the suggestions SHALL come from `/apps/integriq/api/pdok`
 - **AND** the saved row SHALL carry `formattedAddress`, `addressDesignationId`, `latitude` and `longitude`
 
-#### Scenario: integriq does not list the BAG
+#### Scenario: no proxy answers
 
-- **GIVEN** integriq is installed but does not list `bag`
-- **WHEN** a handler searches an address
-- **THEN** the dialog SHALL search PDOK as before
+- **GIVEN** neither integriq nor openconnector answers the address search
+- **WHEN** a handler opens the location dialog
+- **THEN** the dialog SHALL say address search is not available and offer the fields to type the address in

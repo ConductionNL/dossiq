@@ -36,8 +36,9 @@ The fixed slots keep what they store and change only where they look.
    OpenRegister's live lookup and take the record over into `brpPerson` or
    `kvkCompany`. When OpenRegister's lookup is not connected, they now ask
    integriq's property source (`brp`, `kvk`) in-process. The location dialog
-   asks integriq's `bag` routes when integriq lists `bag`. Without integriq
-   everything stays as it is. Nothing about the stored shape changes.
+   already searches through integriq's PDOK proxy and checks the BAG through
+   integriq, so it needs no change. Without integriq everything stays as it
+   is. Nothing about the stored shape changes.
 2. dossiq's own lookups become the fallback. They are removed only when a
    later change makes integriq a dependency of dossiq. That is not this
    change.
@@ -58,7 +59,5 @@ The fixed slots keep what they store and change only where they look.
 
 - `lib/Service/People/CompanyNumberLookup.php`, `PersonRegistryLookup.php`:
   integriq as the second registry, through `RegistryPropertySource`.
-- `src/dialogs/CaseLocationDialog.vue`, `src/services/caseLocationApi.js`: a
-  source switch, with `src/services/propertySources.js` asking integriq which
-  providers it has, once per page.
+- The case location: no change (tasks 5).
 - No schema change, no migration, no new route in dossiq.
