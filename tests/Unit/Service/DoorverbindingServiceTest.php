@@ -250,8 +250,39 @@ class DoorverbindingServiceTest extends TestCase {
 		$this->assertTrue($result['geaccepteerd']);
 		$this->assertSame(['find', 'dv-1', 'dossiq', 'doorverbinding'], $objects->calls[0]);
 		$this->assertSame('patchObject', $objects->calls[1][0]);
-		$this->assertSame(['geaccepteerd', 'acceptanceTime'], array_keys($objects->calls[1][2]));
+		$this->assertSame(['geaccepteerd', 'acceptanceTime', 'contextSnapshot'], array_keys($objects->calls[1][2]));
+		$this->assertSame('{}', $objects->calls[1][2]['contextSnapshot']);
 	}//end testAcceptTransferMarksItAccepted()
+
+	/**
+	 * Snapshots as OpenRegister may read them back, and what the answer writes.
+	 *
+	 * @return array<string, array{0: mixed, 1: string}>
+	 */
+	public static function snapshots(): array {
+		return [
+			'decoded object' => [['caseId' => 'c-1', 'note' => 'Bel terug'], '{"caseId":"c-1","note":"Bel terug"}'],
+			'still a string' => ['{"caseId":"c-2"}', '{"caseId":"c-2"}'],
+			'decoded empty object' => [[], '{}'],
+		];
+	}//end snapshots()
+
+	/**
+	 * An answer writes back the context snapshot it read, so the patch cannot re-encode it.
+	 *
+	 * @param mixed  $stored   The snapshot as read.
+	 * @param string $expected The snapshot the answer writes.
+	 *
+	 * @return void
+	 */
+	#[\PHPUnit\Framework\Attributes\DataProvider('snapshots')]
+	public function testAnAnswerKeepsTheContextSnapshot(mixed $stored, string $expected): void {
+		$objects = $this->objectService(stored: ['id' => 'dv-1', 'toEmployeeId' => 'bob', 'contextSnapshot' => $stored]);
+
+		$this->service(objectService: $objects)->rejectTransfer(doorverbindingId: 'dv-1', reason: 'Busy', callerUid: 'bob');
+
+		$this->assertSame($expected, $objects->calls[1][2]['contextSnapshot']);
+	}//end testAnAnswerKeepsTheContextSnapshot()
 
 	/**
 	 * A store where only the owner reads a transfer with RBAC on, as OpenRegister
@@ -403,7 +434,7 @@ class DoorverbindingServiceTest extends TestCase {
 		$result = $this->service(objectService: $objects)->rejectTransfer(doorverbindingId: 'dv-1', reason: '  In a meeting ', callerUid: 'bob');
 
 		$this->assertFalse($result['geaccepteerd']);
-		$this->assertSame(['geaccepteerd' => false, 'rejectedReason' => 'In a meeting'], $objects->calls[1][2]);
+		$this->assertSame(['geaccepteerd' => false, 'rejectedReason' => 'In a meeting', 'contextSnapshot' => '{}'], $objects->calls[1][2]);
 	}//end testRejectTransferStoresTheReason()
 
 	/**
