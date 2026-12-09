@@ -1,0 +1,156 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * REQ-TASK-020 in a browser: the Remind action on a case, filled in and saved
+ * by hand, makes a task the colleague finds under Mine on Tasks, and a
+ * reminder is completed on the case like any other task.
+ *
+ * case-reminder.spec.ts proves the engine half (the kind is stored, the inbox
+ * filters on it, a stranger is refused). This file proves the half a person
+ * sees: the dialog, the case's task list and the colleague's own Tasks page.
+ *
+ * The colleague is the seeded unprivileged account (E2E_USER_NAME, `e2euser`
+ * in tests/e2e/ci-seed.sh), never a real person.
+ *
+ * @spec openspec/specs/task-management/spec.md
+ */
+
+import type { Page } from '@playwright/test'
+
+import { expect, test } from '@playwright/test'
+import { ensureUser, login, provisioningContext } from './helpers/auth.ts'
+import { openCasePanel } from './helpers/case-panels.ts'
+import {
+	cleanupFlowTasks,
+	cleanupRunObjects,
+	ensureCaseType,
+	getRequestToken,
+	listFlowTasks,
+	objectId,
+	RUN_PREFIX,
+	seedCase,
+} from './helpers/fixtures.ts'
+import { clickHeaderAction, PAGE_LOAD } from './helpers/nav.ts'
+
+const COLLEAGUE = process.env.E2E_USER_NAME ?? 'e2euser'
+const COLLEAGUE_PASS = process.env.E2E_USER_PASS ?? 'e2e-user-pass'
+
+/** The 3rd of next month, as the scenario names it: YYYY-MM-DD. */
+function theThird(): string {
+	const now = new Date()
+	const due = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 3))
+	return due.toISOString().slice(0, 10)
+}
+
+/**
+ * Fill and save the Remind dialog on the case page that is open.
+ *
+ * @param page The case page.
+ * @param fields What, when and who.
+ * @param fields.title What to remind about.
+ * @param fields.date The day, YYYY-MM-DD.
+ * @param fields.assignee The colleague's uid.
+ */
+async function remind(page: Page, fields: { title: string, date: string, assignee: string }): Promise<void> {
+	await clickHeaderAction(page, 'cn-action-case-remind')
+	const dialog = page.getByTestId('case-remind-dialog')
+	await expect(dialog).toBeVisible({ timeout: 20_000 })
+
+	await dialog.getByTestId('case-remind-title').locator('input').fill(fields.title)
+	const date = dialog.getByTestId('case-remind-date').locator('input').first()
+	await date.fill(fields.date)
+	await date.press('Enter')
+	const assignee = dialog.getByTestId('case-remind-assignee').locator('input')
+	await assignee.fill(fields.assignee)
+
+	await dialog.getByTestId('case-remind-confirm').click()
+	await expect(dialog, 'the dialog closes once the reminder is saved').toBeHidden({ timeout: 30_000 })
+}
+
+test.describe('REQ-TASK-020 a reminder set from the case', () => {
+	test.setTimeout(240_000)
+
+	let caseId = ''
+
+	test.beforeAll(async ({ playwright, baseURL }) => {
+		const admin = await provisioningContext(playwright, String(baseURL))
+		await ensureUser(admin, '', COLLEAGUE, COLLEAGUE_PASS)
+		await admin.dispose()
+
+		const api = await playwright.request.newContext({ baseURL })
+		const token = await getRequestToken(api)
+		const caseType = await ensureCaseType(api, token)
+		caseId = objectId(await seedCase(api, token, {
+			title: `${RUN_PREFIX} remind from the case`,
+			caseType: caseType.id,
+		}))
+		await api.dispose()
+	})
+
+	test.afterAll(async ({ playwright, baseURL }) => {
+		const api = await playwright.request.newContext({ baseURL })
+		const token = await getRequestToken(api)
+		const open = await listFlowTasks(api, { objectUuid: caseId, scope: 'all' })
+		for (const row of open) {
+			await api.delete(`/index.php/apps/openregister/api/flow-tasks/${row.uuid}`, {
+				headers: { requesttoken: token },
+			}).catch(() => undefined)
+		}
+		await cleanupFlowTasks(api, token)
+		await cleanupRunObjects(api, token)
+		await api.dispose()
+	})
+
+	// @e2e task-management::a-reminder-reaches-a-colleague
+	test('a reminder for a colleague is their task, due that day, under Mine on Tasks', async ({
+		page,
+		browser,
+		baseURL,
+	}) => {
+		const title = `${RUN_PREFIX} Call the applicant`
+		const due = theThird()
+
+		await page.goto(`/index.php/apps/dossiq/cases/${caseId}`, PAGE_LOAD)
+		await remind(page, { title, date: due, assignee: COLLEAGUE })
+
+		const panel = await openCasePanel(page, 'tasks')
+		const onTheCase = panel.getByText(title)
+		await expect(onTheCase, 'the reminder is among the case\'s tasks').toBeVisible({ timeout: 30_000 })
+
+		const colleague = await browser.newContext({
+			baseURL,
+			storageState: { cookies: [], origins: [] },
+		})
+		const theirs = await colleague.newPage()
+		await login(theirs, COLLEAGUE, COLLEAGUE_PASS)
+		await theirs.goto('/index.php/apps/dossiq/tasks', PAGE_LOAD)
+		await theirs.getByRole('button', { name: /^(Mine|Mijn)\b/ }).first().click()
+
+		const row = theirs.getByRole('row').filter({ hasText: title })
+		await expect(row, 'the colleague sees the reminder under Mine').toBeVisible({ timeout: 30_000 })
+		const [year, month, day] = due.split('-').map(Number)
+		const dueShown = new Date(Date.UTC(year, month - 1, day))
+		await expect(row, 'due the day that was picked').toContainText(
+			new RegExp(`\\b${dueShown.getUTCDate()}\\b`),
+		)
+		await colleague.close()
+	})
+
+	// @e2e task-management::a-reminder-is-closed-like-a-task
+	test('a reminder completed on the case leaves its open tasks', async ({ page }) => {
+		const title = `${RUN_PREFIX} Check the plans`
+
+		await page.goto(`/index.php/apps/dossiq/cases/${caseId}`, PAGE_LOAD)
+		await remind(page, { title, date: theThird(), assignee: 'admin' })
+
+		const panel = await openCasePanel(page, 'tasks')
+		const reminder = panel.getByText(title)
+		await expect(reminder).toBeVisible({ timeout: 30_000 })
+
+		const row = panel.locator('[data-testid^="cn-tasks-widget-"]').filter({ hasText: title }).first()
+		await row.locator('[data-testid^="cn-tasks-widget-complete"]').first().click()
+
+		await expect(reminder, 'the completed reminder leaves the open tasks').toHaveCount(0, { timeout: 30_000 })
+	})
+})
