@@ -645,6 +645,7 @@
 						"formEyebrow": "All cases",
 						"formSubtitle": "Fields are required unless marked (optional). The case starts in the first status of its case type. The system fills in the receipt date and the start date itself, from the moment the request came in.",
 						"formConfirmLabel": "Create case",
+						"allowDraft": true,
 						"size": "large",
 						"columns": 2,
 						"includeFields": [
@@ -1558,6 +1559,7 @@
 						"formEyebrow": "All cases",
 						"formSubtitle": "Fields are required unless marked (optional). The case starts in the first status of its case type. The system fills in the receipt date and the start date itself, from the moment the request came in.",
 						"formConfirmLabel": "Create case",
+						"allowDraft": true,
 						"size": "large",
 						"columns": 2,
 						"includeFields": [
