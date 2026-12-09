@@ -8,19 +8,29 @@
    list, the card, the map and area routing read. That is a data migration
    with a product side, so this change only moves the lookups. A later change
    may move the data once every reader reads declared fields.
-2. **integriq is optional.** dossiq does not depend on integriq. The switch is
+2. **The requester switch is backend, OpenRegister first.** The picker posts
+   to dossiq's lookup routes, which keep the rate limit, the BSN guard and the
+   audit record. The lookup asks OpenRegister's live lookup first (unchanged)
+   and integriq's property source second, in-process through
+   `RegistryPropertySource` (integriq's `PropertySourceResolverInterface`,
+   looked up by name so dossiq loads without integriq). integriq's `kvk`
+   resolve answers the same KvK Zoeken row OpenRegister's lookup answers, so
+   `CompanyNumberLookup::companyOf()` reads both. integriq always lists its
+   providers, configured or not, so "listed" is not enough to prefer it; a
+   failed or unreachable resolve answers null and the old notice stands.
+3. **integriq is optional (location).** dossiq does not depend on integriq. The switch is
    made per provider: `GET /apps/integriq/api/property-sources` answers the
    ids it serves (`bag`, `brp`, `kvk`). A missing app, a 404 or an empty list
    means dossiq's own lookup. The answer is held for the page's lifetime.
-3. **Same result shape.** integriq's `suggest` answers identifier and label;
+4. **Same result shape.** integriq's `suggest` answers identifier and label;
    `resolve` answers the record with provenance. A thin mapper turns that into
    what the picker and the dialog already emit (`requester`,
    `initiatorType`, `initiatorSourceId`, `initiatorDisplayName`; the
    `case-location` fields), so nothing downstream changes.
-4. **The BSN guard stays in dossiq.** A person lookup through integriq still
+5. **The BSN guard stays in dossiq.** A person lookup through integriq still
    goes through dossiq's guard first (dossiq-sensitive group, audit record),
    because the guard is dossiq's rule, not the adapter's.
-5. **No new UI.** The picker and the dialog look the same. Only a small
+6. **No new UI.** The picker and the dialog look the same. Only a small
    source line ("from BRP via integriq") tells the reader where a value came
    from, as the declared fields do since part 2.
 

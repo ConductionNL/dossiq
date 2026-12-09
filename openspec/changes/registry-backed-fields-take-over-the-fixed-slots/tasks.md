@@ -24,16 +24,21 @@ dossiq#9238, nextcloud-vue#3396, dossiq#9242).
 
 ## 3. Requester, person
 
-- [ ] 3.1 With `brp` listed, the person source suggests through integriq's
-      `brp/suggest` and resolves through `brp/resolve`, after dossiq's BSN
-      guard.
+- [ ] 3.1 When OpenRegister's BRP lookup is not connected,
+      `PersonRegistryLookup` resolves through integriq's `brp` property
+      source, after dossiq's BSN guard (design decision 2).
 - [ ] 3.2 The resolved record is mapped to the same selection as today.
 - [ ] 3.3 Without `brp`, the source is unchanged.
 
 ## 4. Requester, company (KvK initiator)
 
-- [ ] 4.1 With `kvk` listed, the company source uses integriq's `kvk` routes.
-- [ ] 4.2 Same selection as today; without `kvk`, unchanged.
+- [x] 4.1 When OpenRegister's KvK lookup is not connected, `CompanyNumberLookup`
+      asks integriq's `kvk` property source (design decision 2).
+- [x] 4.2 Same stored `kvkCompany` row as today; without integriq, or when it
+      cannot resolve, the notice that no registry is connected stands.
+      9 Dec (dossiq-a4): `RegistryPropertySource` + tests (4), two new
+      `CompanyNumberLookupTest` cases; catch allowlist entry (degradation),
+      ceiling 234 to 235.
 
 ## 5. Case location
 

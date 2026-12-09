@@ -30,11 +30,14 @@ dossiq's own code.
 
 The fixed slots keep what they store and change only where they look.
 
-1. With integriq installed and listing the provider, the requester picker's
-   person and company sources and the location dialog's address search ask
-   integriq's property-source routes (`suggest`, `resolve`). Without
-   integriq, or when it does not list the provider, they keep dossiq's own
-   lookups. Nothing about the stored shape changes.
+1. The requester lookups are backend (`PersonRegistryLookup`,
+   `CompanyNumberLookup` behind `POST /api/people/lookup` and
+   `POST /api/companies/lookup`): they search the register, then ask
+   OpenRegister's live lookup and take the record over into `brpPerson` or
+   `kvkCompany`. When OpenRegister's lookup is not connected, they now ask
+   integriq's property source (`brp`, `kvk`) in-process. The location dialog
+   asks integriq's `bag` routes when integriq lists `bag`. Without integriq
+   everything stays as it is. Nothing about the stored shape changes.
 2. dossiq's own lookups become the fallback. They are removed only when a
    later change makes integriq a dependency of dossiq. That is not this
    change.
@@ -53,7 +56,9 @@ The fixed slots keep what they store and change only where they look.
 
 ## Impact
 
-- `src/modals/InitiatorPickerModal.vue`, `src/dialogs/CaseLocationDialog.vue`,
-  `src/services/caseLocationApi.js`: a source switch.
-- A small service that asks integriq which providers it has, once per page.
+- `lib/Service/People/CompanyNumberLookup.php`, `PersonRegistryLookup.php`:
+  integriq as the second registry, through `RegistryPropertySource`.
+- `src/dialogs/CaseLocationDialog.vue`, `src/services/caseLocationApi.js`: a
+  source switch, with `src/services/propertySources.js` asking integriq which
+  providers it has, once per page.
 - No schema change, no migration, no new route in dossiq.
