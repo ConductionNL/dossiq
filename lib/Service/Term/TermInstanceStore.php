@@ -302,6 +302,28 @@ class TermInstanceStore {
 	}//end newestFirst()
 
 	/**
+	 * Who a term event is recorded for: the signed-in user in place of the default 'system'.
+	 *
+	 * A pause, an extension or a completion a handler asks for is theirs. Only a
+	 * run without a session (a background job, the engine's timer) stays 'system',
+	 * and a role a caller names on purpose ('supervisor') is kept.
+	 *
+	 * @param string $actor The actor the caller passed.
+	 *
+	 * @return string The actor to record.
+	 *
+	 * @spec openspec/specs/termijn-binding/spec.md
+	 */
+	public function actorFor(string $actor): string {
+		$user = $this->userSession?->getUser();
+		if ($actor !== 'system' || $user === null) {
+			return $actor;
+		}
+
+		return $user->getUID();
+	}//end actorFor()
+
+	/**
 	 * The refusal for a case whose terms could not be read, logged.
 	 *
 	 * @param string     $caseId  The case.

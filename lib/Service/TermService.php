@@ -571,7 +571,7 @@ class TermService implements TermServiceInterface {
 			'deadlineInstance' => $termInstanceId,
 			'type' => $type,
 			'moment' => $moment->format('Y-m-d\TH:i:sP'),
-			'actor' => $actor,
+			'actor' => $this->store->actorFor(actor: $actor),
 			'basis' => $basis,
 			'rationale' => $rationale,
 			'daysImpact' => $daysImpact,

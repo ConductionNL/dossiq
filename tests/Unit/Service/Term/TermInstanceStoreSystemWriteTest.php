@@ -163,4 +163,30 @@ class TermInstanceStoreSystemWriteTest extends TestCase {
 		self::assertSame(0, $objectService->systemRuns);
 		self::assertSame([true], $objectService->rbac);
 	}//end testASignedInUsersTermIsWrittenAsThatUser()
+
+	/**
+	 * A term event names the signed-in user in place of 'system'; a named role stays,
+	 * and with nobody signed in (or no session at all) it stays 'system'.
+	 *
+	 * @return void
+	 */
+	public function testAnEventIsRecordedForTheSignedInUser(): void {
+		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$user = $this->createMock(originalClassName: IUser::class);
+		$user->method('getUID')->willReturn('anna');
+		$signedIn = $this->createMock(originalClassName: IUserSession::class);
+		$signedIn->method('getUser')->willReturn($user);
+		$nobody = $this->createMock(originalClassName: IUserSession::class);
+		$nobody->method('getUser')->willReturn(null);
+
+		$store = new TermInstanceStore(settingsService: $settings, logger: new NullLogger(), userSession: $signedIn);
+		self::assertSame(expected: 'anna', actual: $store->actorFor(actor: 'system'));
+		self::assertSame(expected: 'supervisor', actual: $store->actorFor(actor: 'supervisor'));
+
+		$store = new TermInstanceStore(settingsService: $settings, logger: new NullLogger(), userSession: $nobody);
+		self::assertSame(expected: 'system', actual: $store->actorFor(actor: 'system'));
+
+		$store = new TermInstanceStore(settingsService: $settings, logger: new NullLogger());
+		self::assertSame(expected: 'system', actual: $store->actorFor(actor: 'system'));
+	}//end testAnEventIsRecordedForTheSignedInUser()
 }//end class
