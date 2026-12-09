@@ -44483,6 +44483,870 @@
 							}
 						}
 					]
+				},
+				{
+					"name": "a role without a name is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/mandate/rollen",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"mandate",
+								"rollen"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"roleType\": \"ambtelijk\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 422\", function () {",
+									"    pm.response.to.have.status(422);",
+									"});",
+									"pm.test(\"the refusal names the field\", function () {",
+									"    pm.expect(pm.response.json().message).to.include(\"roleName\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a role of an unknown type is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/mandate/rollen",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"mandate",
+								"rollen"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"roleName\": \"x\", \"roleType\": \"bogus\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 422\", function () {",
+									"    pm.response.to.have.status(422);",
+									"});",
+									"pm.test(\"the refusal names the field\", function () {",
+									"    pm.expect(pm.response.json().message).to.include(\"roleType\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "an assignment without a user is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/mandate/toewijzingen",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"mandate",
+								"toewijzingen"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"roleId\": \"{{flow_mr_role_b}}\", \"allocationType\": \"primair\", \"validFrom\": \"2026-01-01\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 422\", function () {",
+									"    pm.response.to.have.status(422);",
+									"});",
+									"pm.test(\"the refusal names the field\", function () {",
+									"    pm.expect(pm.response.json().message).to.include(\"userId\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a mandate without a role is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/mandate/mandaten",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"mandate",
+								"mandaten"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"mandateNumber\": \"x\", \"mandateDecision\": \"{{flow_mr_decision}}\", \"competenceType\": \"mandate\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 422\", function () {",
+									"    pm.response.to.have.status(422);",
+									"});",
+									"pm.test(\"the refusal names the field\", function () {",
+									"    pm.expect(pm.response.json().message).to.include(\"mandateeRole\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a partial update keeps the fields it leaves out",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/mandate/rollen/{{flow_mr_role_b}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"mandate",
+								"rollen",
+								"{{flow_mr_role_b}}"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"description\": \"Toezicht op vergunningen\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the description is added, name, level and team stay\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.description).to.eql('Toezicht op vergunningen');",
+									"    pm.expect(b.roleName).to.eql('Newman mandaatrol B ' + pm.collectionVariables.get('flow_kcc_run'));",
+									"    pm.expect(b.mandateLevel).to.eql(3);",
+									"    pm.expect(b.team).to.eql('Handhaving');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a partial update of an assignment keeps its role",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/mandate/toewijzingen/{{flow_mr_assign_old}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"mandate",
+								"toewijzingen",
+								"{{flow_mr_assign_old}}"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"validUntil\": \"2025-07-31\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"only the end date moves\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.validUntil).to.eql('2025-07-31');",
+									"    pm.expect(b.roleId).to.eql(pm.collectionVariables.get('flow_mr_role_b_gone'));",
+									"    pm.expect(b.allocationType).to.eql('tijdelijk');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a partial update of a mandate keeps its number",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/mandate/mandaten/{{flow_mr_mandate}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"mandate",
+								"mandaten",
+								"{{flow_mr_mandate}}"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"description\": \"Vergunningen tot 100.000 euro\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"only the description is added\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.description).to.eql('Vergunningen tot 100.000 euro');",
+									"    pm.expect(b.mandateNumber).to.eql('NM-' + pm.collectionVariables.get('flow_kcc_run'));",
+									"    pm.expect(b.mandateeRole).to.eql(pm.collectionVariables.get('flow_mr_role_b'));",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "updating a role that does not exist is not found",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/mandate/rollen/00000000-0000-4000-8000-000000000000",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"mandate",
+								"rollen",
+								"00000000-0000-4000-8000-000000000000"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"roleName\": \"ghost\", \"roleType\": \"ambtelijk\", \"mandateLevel\": 1, \"team\": \"x\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"nothing is found\", function () {",
+									"    pm.expect(pm.response.json().message).to.eql('Not found');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "the update did not create that role",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/organisatieRol/00000000-0000-4000-8000-000000000000",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"dossiq",
+								"organisatieRol",
+								"00000000-0000-4000-8000-000000000000"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "updating an assignment that does not exist is not found",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/mandate/toewijzingen/00000000-0000-4000-8000-000000000000",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"mandate",
+								"toewijzingen",
+								"00000000-0000-4000-8000-000000000000"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"validUntil\": \"2026-01-31\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"nothing is found\", function () {",
+									"    pm.expect(pm.response.json().message).to.eql('Not found');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "updating a mandate that does not exist is not found",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/mandate/mandaten/00000000-0000-4000-8000-000000000000",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"mandate",
+								"mandaten",
+								"00000000-0000-4000-8000-000000000000"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"status\": \"lapsed\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"nothing is found\", function () {",
+									"    pm.expect(pm.response.json().message).to.eql('Not found');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "deleting a role that does not exist is not found",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/mandate/rollen/00000000-0000-4000-8000-000000000000",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"mandate",
+								"rollen",
+								"00000000-0000-4000-8000-000000000000"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"nothing is found\", function () {",
+									"    pm.expect(pm.response.json().message).to.eql('Not found');",
+									"});"
+								]
+							}
+						}
+					]
 				}
 			]
 		},

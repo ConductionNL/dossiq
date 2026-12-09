@@ -200,6 +200,7 @@ class MandateRegistryControllersTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheRoutedIdWinsOverAClientSuppliedOne(): void {
+		$this->registry->method('list')->willReturn([['@self' => ['id' => 'routed-id']]]);
 		$this->request->method('getParams')->willReturn(['roleName' => 'X', 'id' => 'attacker-choice']);
 
 		$this->registry->expects($this->once())
@@ -247,6 +248,7 @@ class MandateRegistryControllersTest extends TestCase {
 	 * @return void
 	 */
 	public function testDeletingAnUnreferencedRoleAnswers200(): void {
+		$this->registry->method('list')->willReturn([['@self' => ['id' => 'role-1'], 'roleName' => 'A']]);
 		$this->registry->expects($this->once())->method('deleteRole')->with('role-1');
 
 		$response = $this->roleController()->rollenDestroy('role-1');
@@ -260,6 +262,7 @@ class MandateRegistryControllersTest extends TestCase {
 	 * @return void
 	 */
 	public function testDeletingAReferencedRoleAnswers409WithAReason(): void {
+		$this->registry->method('list')->willReturn([['@self' => ['id' => 'role-1'], 'roleName' => 'A']]);
 		$this->registry->method('deleteRole')->willThrowException(
 			new RuntimeException('This role cannot be deleted while it is still referenced by 2 mandaat(en)')
 		);
@@ -311,6 +314,7 @@ class MandateRegistryControllersTest extends TestCase {
 	 * @return void
 	 */
 	public function testMandaatWritesUseTheMandaatSchema(): void {
+		$this->registry->method('list')->willReturn([['@self' => ['id' => 'm-9']]]);
 		$this->request->method('getParams')->willReturn(['mandaatNummer' => 'M-1']);
 
 		$seen = [];

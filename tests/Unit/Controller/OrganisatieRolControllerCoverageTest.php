@@ -44,6 +44,7 @@ class OrganisatieRolControllerCoverageTest extends TestCase {
 	 */
 	public function testUnexpectedDeleteFailureAnswers500(): void {
 		$registry = $this->createMock(originalClassName: MandaatRegistryServiceInterface::class);
+		$registry->method('list')->willReturn([['@self' => ['id' => 'role-7'], 'roleName' => 'A']]);
 		$registry->expects($this->once())->method('deleteRole')->with('role-7')
 			->willThrowException(new LogicException('disk gone'));
 		$logger = $this->createMock(originalClassName: LoggerInterface::class);
