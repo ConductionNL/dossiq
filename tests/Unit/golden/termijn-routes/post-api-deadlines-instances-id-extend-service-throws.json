@@ -5,6 +5,12 @@
     },
     "calls": [
         {
+            "call": "term::getTermijnInstance",
+            "args": [
+                "inst-1"
+            ]
+        },
+        {
             "call": "extension::requestExtension",
             "args": [
                 "inst-1",
