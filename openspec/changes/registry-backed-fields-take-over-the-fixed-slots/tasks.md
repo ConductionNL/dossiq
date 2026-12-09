@@ -15,10 +15,12 @@ dossiq#9238, nextcloud-vue#3396, dossiq#9242).
 
 ## 2. Ask integriq which providers it has
 
-- [ ] 2.1 A frontend service answers the provider ids from
+- [x] 2.1 A frontend service answers the provider ids from
       `GET /apps/integriq/api/property-sources`, once per page; a missing
       app, an error or an empty list answers none.
-- [ ] 2.2 Unit tests: provider listed, app missing, error, empty list.
+- [x] 2.2 Unit tests: provider listed, app missing, error, empty list.
+      9 Dec (dossiq-a4): `src/services/propertySources.js`,
+      `tests/vitest/propertySources.spec.js` 4 passed.
 
 ## 3. Requester, person
 
