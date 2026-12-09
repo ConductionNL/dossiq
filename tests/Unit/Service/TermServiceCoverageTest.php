@@ -164,6 +164,29 @@ final class TermServiceCoverageTest extends TestCase {
 	}//end testTheReadsAreTheStoresAnswers()
 
 	/**
+	 * The running statutory term skips completed terms and other kinds, and reads an absent kind as statutory.
+	 *
+	 * @return void
+	 */
+	public function testTheRunningStatutoryTerm(): void {
+		$this->store->method('allForCase')->willReturnCallback(
+			static fn (string $caseId): array => match ($caseId) {
+				'case-1' => [
+					['id' => 'done', 'kind' => 'statutory', 'status' => 'completed'],
+					['id' => 'target', 'kind' => 'internal', 'status' => 'lopend'],
+					['id' => 'old', 'status' => 'lopend'],
+				],
+				'case-2' => [['id' => 'done', 'kind' => 'statutory', 'status' => 'completed']],
+				default => throw new \RuntimeException('store down'),
+			}
+		);
+
+		$this->assertSame('old', $this->service()->runningStatutoryTerm(caseId: 'case-1')['id']);
+		$this->assertNull($this->service()->runningStatutoryTerm(caseId: 'case-2'));
+		$this->assertNull($this->service()->runningStatutoryTerm(caseId: 'case-3'));
+	}//end testTheRunningStatutoryTerm()
+
+	/**
 	 * Updating an instance that is not there writes nothing.
 	 *
 	 * @return void

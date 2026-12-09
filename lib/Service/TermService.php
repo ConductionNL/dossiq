@@ -321,6 +321,37 @@ class TermService implements TermServiceInterface {
 	}//end instancesForCase()
 
 	/**
+	 * The case's statutory term that is not completed, or null.
+	 *
+	 * The term POST /api/deadlines/instances starts is the statutory one, and
+	 * a case has one: the created-case listener usually opened it already.
+	 * A completed term and the other kinds do not count.
+	 *
+	 * @param string $caseId The case uuid.
+	 *
+	 * @return array<string, mixed>|null The running statutory term, or null (also when the read fails).
+	 *
+	 * @spec openspec/specs/termijn-binding/spec.md
+	 */
+	public function runningStatutoryTerm(string $caseId): ?array {
+		try {
+			$instances = $this->instancesForCase(caseId: $caseId);
+		} catch (RuntimeException) {
+			return null;
+		}
+
+		foreach ($instances as $instance) {
+			// An instance without a kind predates the kinds and is statutory (TermKind::ofInstance).
+			$kind = (string)($instance['kind'] ?? 'statutory');
+			if (($kind === 'statutory' || $kind === '') && ($instance['status'] ?? null) !== 'completed') {
+				return $instance;
+			}
+		}
+
+		return null;
+	}//end runningStatutoryTerm()
+
+	/**
 	 * Persist a term instance of any kind.
 	 *
 	 * The ONE writer of a TermijnInstance row. A planned end, an internal
