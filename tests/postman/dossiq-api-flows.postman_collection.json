@@ -32825,6 +32825,79 @@
 					]
 				},
 				{
+					"name": "updating a routing rule that does not exist is not found",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/kcc/routing-rules/00000000-0000-4000-8000-000000000000",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"kcc",
+								"routing-rules",
+								"00000000-0000-4000-8000-000000000000"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"Newman rule A {{flow_kcc_run}}\", \"priority\": -100, \"matchConditions\": [{\"type\": \"keyword\", \"value\": \"newmanflowkw{{flow_kcc_run}}\"}], \"assignedDomain\": \"newmandomain\", \"assignedTeam\": \"newman-team-a-{{flow_kcc_run}}\", \"escalationTeam\": \"newman-team-esc-{{flow_kcc_run}}\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the refusal says why\", function () {",
+									"    pm.expect(pm.response.json().error).to.eql(\"Routing rule not found\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
 					"name": "a rule whose conditions are not a list is refused",
 					"protocolProfileBehavior": {
 						"disableCookies": true
@@ -37077,6 +37150,79 @@
 									"    pm.expect(b.status).to.eql(\"beschikbaar\");",
 									"    pm.expect(b.currentQueueLength).to.eql(3);",
 									"    pm.collectionVariables.set('flow_spec_1', b.id);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "updating a call plan that does not exist is not found",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/kcc/belplannen/00000000-0000-4000-8000-000000000000",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"kcc",
+								"belplannen",
+								"00000000-0000-4000-8000-000000000000"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"ghost\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the refusal says why\", function () {",
+									"    pm.expect(pm.response.json().error).to.eql(\"Not found\");",
 									"});"
 								]
 							}
