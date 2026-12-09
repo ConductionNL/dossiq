@@ -270,12 +270,36 @@ class CaseTakeoverAnswerTest extends TestCase {
 			$refusal(fn () => $takeovers->accept(takeoverId: $this->request['id'], acceptedBy: 'jan', caseId: 'case-1'))
 		);
 
-		$this->store->refusedToCaller = ['caseTakeover'];
+		$this->store->missingSchemas = ['caseTakeover'];
 		self::assertSame(
 			[CaseTakeoverRequest::REQUEST_UNKNOWN, 'We could not read that request, so nothing was changed.', RefusedException::STATUS_INDETERMINATE],
 			$refusal(fn () => $takeovers->accept(takeoverId: $this->request['id'], acceptedBy: 'jan', caseId: 'case-1'))
 		);
 	}//end testEachRefusalOfAnAnswerIsExact()
+
+	/**
+	 * A holder whose own read rules hide the takeover rows still sees and answers a request.
+	 *
+	 * The routes ask the case access guard first, so the rows of that case are
+	 * read past the caller's rules (coordinator decision, 9 Dec 2026).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-management/spec.md#requirement-a-colleague-may-ask-the-holder-for-a-case-req-cus-02
+	 */
+	public function testAHolderWithoutReadRightsOnTheRowsStillSeesAndAnswersARequest(): void {
+		$this->store->refusedToCaller = ['caseTakeover', 'caseCustody'];
+		$this->store->hiddenFromCaller = ['caseTakeover', 'caseCustody'];
+		$takeovers = $this->takeovers();
+
+		self::assertSame([$this->request['id']], array_column($takeovers->onCase(caseId: 'case-1'), 'id'));
+		self::assertCount(1, $this->chain()->holdings(caseId: 'case-1'));
+
+		$this->store->refusedToCaller = [];
+		$answered = $takeovers->refuse(takeoverId: $this->request['id'], reason: 'Nee', refusedBy: 'jan', caseId: 'case-1');
+		self::assertSame('refused', $answered['status']);
+		self::assertContains('caseTakeover/'.$this->request['id'], $this->store->unscopedReads, 'The request is read past the caller\'s rules.');
+	}//end testAHolderWithoutReadRightsOnTheRowsStillSeesAndAnswersARequest()
 
 	/**
 	 * The takeover service under test.
