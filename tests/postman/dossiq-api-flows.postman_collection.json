@@ -19017,8 +19017,11 @@
 									"pm.test(\"answers 200\", function () {",
 									"    pm.response.to.have.status(200);",
 									"});",
-									"pm.test(\"the answer is about this case\", function () {",
-									"    pm.expect(pm.response.json().caseId).to.eql(pm.collectionVariables.get('flow_cust_case'));",
+									"pm.test(\"the holder reads the whole chain of the case\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.caseId).to.eql(pm.collectionVariables.get('flow_cust_case'));",
+									"    pm.expect(b.total).to.eql(1);",
+									"    pm.expect(b.holdings[0].handler).to.eql(pm.collectionVariables.get('user_name'));",
 									"});"
 								]
 							}
@@ -19574,6 +19577,75 @@
 					]
 				},
 				{
+					"name": "the holder sees the pending request on the case they hold",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/case/{{flow_cust_case}}/takeovers",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"case",
+								"{{flow_cust_case}}",
+								"takeovers"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"one pending request by the admin\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.total).to.eql(1);",
+									"    pm.expect(b.requests[0].id).to.eql(pm.collectionVariables.get('flow_takeover_1'));",
+									"    pm.expect(b.requests[0].status).to.eql('pending');",
+									"    pm.expect(b.requests[0].requestedBy).to.eql(pm.collectionVariables.get('admin_user'));",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
 					"name": "a refusal without a reason is refused",
 					"protocolProfileBehavior": {
 						"disableCookies": true
@@ -19890,7 +19962,7 @@
 						},
 						"body": {
 							"mode": "raw",
-							"raw": "{\"reason\": \"She is back on Monday\"}"
+							"raw": "{\"reason\": \"I am back on Monday\"}"
 						},
 						"auth": {
 							"type": "basic",
@@ -19920,7 +19992,7 @@
 									"pm.test(\"the request is refused with the reason and who answered\", function () {",
 									"    const b = pm.response.json();",
 									"    pm.expect(b.status).to.eql('refused');",
-									"    pm.expect(b.refusalReason).to.eql('She is back on Monday');",
+									"    pm.expect(b.refusalReason).to.eql('I am back on Monday');",
 									"    pm.expect(b.answeredBy).to.eql(pm.collectionVariables.get('admin_user'));",
 									"    pm.expect(b.answeredAt).to.be.a('string').and.not.empty;",
 									"});"
@@ -22486,6 +22558,146 @@
 									"    pm.expect(b.archived.reason).to.eql('Filed after the restore');",
 									"    pm.expect(b.notice.noticeStatus).to.eql('not-sent');",
 									"    pm.expect(b.notice.noticeReasonCode).to.eql('no-channel');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "archiving an archived case again is a conflict",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/case/{{flow_arch_case}}/archive",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"case",
+								"{{flow_arch_case}}",
+								"archive"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"reason\": \"Filed twice\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 409\", function () {",
+									"    pm.response.to.have.status(409);",
+									"});",
+									"pm.test(\"the refusal code is case-already-archived\", function () {",
+									"    pm.expect(pm.response.json().error).to.eql('case-already-archived');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "the stored case keeps its first archive reason",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/case/{{flow_arch_case}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"dossiq",
+								"case",
+								"{{flow_arch_case}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the second archive changed nothing\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b['@self'].archived.reason).to.eql('Filed after the restore');",
 									"});"
 								]
 							}
@@ -25673,6 +25885,372 @@
 					]
 				},
 				{
+					"name": "a completed term cannot be completed again",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/deadlines/instances/{{flow_term}}/complete",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"deadlines",
+								"instances",
+								"{{flow_term}}",
+								"complete"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"voltooiDatum\": \"2026-12-09\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 409\", function () {",
+									"    pm.response.to.have.status(409);",
+									"});",
+									"pm.test(\"the refusal says the term is settled\", function () {",
+									"    pm.expect(pm.response.json().rule).to.eql('term-completed');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a completed term cannot be paused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/deadlines/instances/{{flow_term}}/pause",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"deadlines",
+								"instances",
+								"{{flow_term}}",
+								"pause"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"duurDagen\": 7, \"rationale\": \"After the end\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 409\", function () {",
+									"    pm.response.to.have.status(409);",
+									"});",
+									"pm.test(\"the refusal says the term is settled\", function () {",
+									"    pm.expect(pm.response.json().rule).to.eql('term-completed');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a completed term cannot be resumed",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/deadlines/instances/{{flow_term}}/resume",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"deadlines",
+								"instances",
+								"{{flow_term}}",
+								"resume"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 409\", function () {",
+									"    pm.response.to.have.status(409);",
+									"});",
+									"pm.test(\"the refusal says the term is settled\", function () {",
+									"    pm.expect(pm.response.json().rule).to.eql('term-completed');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a completed term cannot be extended",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/deadlines/instances/{{flow_term}}/extend",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"deadlines",
+								"instances",
+								"{{flow_term}}",
+								"extend"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"rationale\": \"Too late\", \"newEinddatum\": \"{{flow_term_sup}}\", \"supervisorOverride\": true}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 409\", function () {",
+									"    pm.response.to.have.status(409);",
+									"});",
+									"pm.test(\"the refusal says the term is settled\", function () {",
+									"    pm.expect(pm.response.json().rule).to.eql('term-completed');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "the completed term kept its completion date and end date",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/deadlineInstance/{{flow_term}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"dossiq",
+								"deadlineInstance",
+								"{{flow_term}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"nothing moved after the completion\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status).to.eql('completed');",
+									"    pm.expect(b.voltooiDatum).to.eql('2026-12-08');",
+									"    pm.expect(b.countExtensions).to.eql(2);",
+									"    pm.expect(b.endDateCurrent).to.eql(pm.collectionVariables.get('flow_term_sup'));",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
 					"name": "the term's history records every step",
 					"protocolProfileBehavior": {
 						"disableCookies": true
@@ -25747,7 +26325,7 @@
 									"    pm.expect(by('pause')[0].rationale).to.eql('Waiting for the missing drawings');",
 									"    pm.expect(by('hervat')[0].daysImpact).to.eql(-14);",
 									"    pm.expect(by('verleng').map(e => e.rationale)).to.include('Expert advice needed');",
-									"    pm.expect(r.map(e => e.type)).to.include('voltooi');",
+									"    pm.expect(by('voltooi')).to.have.lengthOf(1);",
 									"});"
 								]
 							}
@@ -26751,6 +27329,82 @@
 									"    const b = pm.response.json();",
 									"    pm.expect(b.id).to.be.a('string').and.not.empty;",
 									"    pm.expect(b.reachedBy).to.eql(pm.collectionVariables.get('admin_user'));",
+									"    pm.collectionVariables.set('flow_ms_rec', b.id);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "marking it again answers the record already there",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/cases/{{flow_ms_case}}/milestones/{{flow_ms_1}}/mark",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"cases",
+								"{{flow_ms_case}}",
+								"milestones",
+								"{{flow_ms_1}}",
+								"mark"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the same record comes back\", function () {",
+									"    pm.expect(pm.response.json().id).to.eql(pm.collectionVariables.get('flow_ms_rec'));",
 									"});"
 								]
 							}
@@ -30119,6 +30773,77 @@
 									"});",
 									"pm.test(\"only for yourself\", function () {",
 									"    pm.expect(pm.response.json().error).to.eql('You may only register a substitution for yourself');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a user outside dossiq-medewerkers cannot register an absence",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/substitutions",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"substitutions"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"substitute\": \"admin\", \"startDate\": \"{{flow_sub_start}}\", \"endDate\": \"{{flow_sub_end}}\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 403\", function () {",
+									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test(\"nothing is created\", function () {",
+									"    pm.expect(pm.response.json()).to.not.have.property('id');",
 									"});"
 								]
 							}
@@ -33521,6 +34246,82 @@
 					]
 				},
 				{
+					"name": "a non-admin agent is routed by the same rule",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/kcc/routing/evaluate",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"kcc",
+								"routing",
+								"evaluate"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"subject\": \"Vraag over Newmanflowkw{{flow_kcc_run}}\", \"channel\": \"phone\", \"customerRef\": \"123456789\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"rule A matches for a caller without a read grant on the rules\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.matched).to.eql(true);",
+									"    pm.expect(b.rule).to.eql('Newman rule A ' + pm.collectionVariables.get('flow_kcc_run'));",
+									"    pm.expect(b.assignedTeam).to.eql('newman-team-a-' + pm.collectionVariables.get('flow_kcc_run'));",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
 					"name": "the same question at the counter goes to team B, and escalates when nobody there is available",
 					"protocolProfileBehavior": {
 						"disableCookies": true
@@ -34917,6 +35718,152 @@
 									"});",
 									"pm.test(\"the refusal says why\", function () {",
 									"    pm.expect(pm.response.json().error).to.eql(\"Invalid outcome\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a contact moment without its case is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/kcc/contact-moments",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"kcc",
+								"contact-moments"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"channel\": \"phone\", \"subject\": \"Zonder zaak\", \"customerRef\": \"newman-customer-{{flow_kcc_run}}\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"the refusal is a message, nothing is stored\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.error).to.be.a('string').and.not.empty;",
+									"    pm.expect(b).to.not.have.property('id');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a user outside the KCC cannot log a contact moment",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/kcc/contact-moments",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"kcc",
+								"contact-moments"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"channel\": \"phone\", \"case\": \"{{flow_case}}\", \"customerRef\": \"newman-customer-{{flow_kcc_run}}\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 403\", function () {",
+									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test(\"nothing is stored\", function () {",
+									"    pm.expect(pm.response.json()).to.not.have.property('id');",
 									"});"
 								]
 							}
@@ -36346,6 +37293,78 @@
 									"});",
 									"pm.test(\"the refusal says why\", function () {",
 									"    pm.expect(pm.response.json().error).to.eql(\"Invalid scheduledFor\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a user outside the KCC cannot plan a callback",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/kcc/callback-requests",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"kcc",
+								"callback-requests"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"customerPhone\": \"0612345678\", \"reason\": \"x\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 403\", function () {",
+									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test(\"nothing is stored\", function () {",
+									"    pm.expect(pm.response.json()).to.not.have.property('id');",
 									"});"
 								]
 							}
@@ -41700,6 +42719,146 @@
 					]
 				},
 				{
+					"name": "an accepted transfer cannot be accepted again",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/kcc/doorverbindingen/{{flow_kcc_tr_1}}/accept",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"kcc",
+								"doorverbindingen",
+								"{{flow_kcc_tr_1}}",
+								"accept"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"the refusal says why\", function () {",
+									"    pm.expect(pm.response.json().error).to.eql(\"Doorverbinding already answered\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "an accepted transfer cannot be rejected afterwards",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/kcc/doorverbindingen/{{flow_kcc_tr_1}}/reject",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"kcc",
+								"doorverbindingen",
+								"{{flow_kcc_tr_1}}",
+								"reject"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"reason\": \"Toch niet\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"the refusal says why\", function () {",
+									"    pm.expect(pm.response.json().error).to.eql(\"Doorverbinding already answered\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
 					"name": "a rejection needs a reason",
 					"protocolProfileBehavior": {
 						"disableCookies": true
@@ -41905,6 +43064,72 @@
 									"    const b = pm.response.json();",
 									"    pm.expect(b.rejectedReason).to.eql('Geen capaciteit');",
 									"    pm.expect(b.acceptanceTime ?? null).to.eql(null);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a rejected transfer cannot be accepted afterwards",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/kcc/doorverbindingen/{{flow_kcc_tr_2}}/accept",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"kcc",
+								"doorverbindingen",
+								"{{flow_kcc_tr_2}}",
+								"accept"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"the refusal says why\", function () {",
+									"    pm.expect(pm.response.json().error).to.eql(\"Doorverbinding already answered\");",
 									"});"
 								]
 							}
@@ -51306,6 +52531,10 @@
 			"value": ""
 		},
 		{
+			"key": "flow_ms_rec",
+			"value": ""
+		},
+		{
 			"key": "flow_tf_source",
 			"value": ""
 		},
@@ -51479,6 +52708,10 @@
 		},
 		{
 			"key": "flow_kcc_tr_3",
+			"value": ""
+		},
+		{
+			"key": "flow_kcc_tr_4",
 			"value": ""
 		},
 		{
