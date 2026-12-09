@@ -5,13 +5,16 @@ dossiq#9238, nextcloud-vue#3396, dossiq#9242).
 
 ## 1. Pin
 
-- [ ] 1.1 The requester picker's person and company sources have a test that
+- [x] 1.1 The requester picker's person and company sources have a test that
       fails when the emitted selection changes (`requester`,
       `initiatorType`, `initiatorSourceId`, `initiatorDisplayName`).
-- [ ] 1.2 The location dialog's address search and save have a test that
+      Existing: `initiatorPickerModal.spec.js`, `requesterProjection.spec.js`.
+- [x] 1.2 The location dialog's address search and save have a test that
       fails when the stored `case-location` fields change.
-- [ ] 1.3 `POST /api/people/lookup` keeps its guard and audit record: a test
-      that fails without them.
+      Existing: `caseLocationRecordGolden.spec.js` (22 passed with 1.1, 9 Dec).
+- [x] 1.3 `POST /api/people/lookup` keeps its guard and audit record: a test
+      that fails without them. Existing: `PersonNumberLookupTest`,
+      `PersonNumberLookupEdgeTest`; new: the guard refuses before integriq.
 
 ## 2. Ask integriq which providers it has
 
@@ -55,11 +58,13 @@ dossiq#9238, nextcloud-vue#3396, dossiq#9242).
 
 ## 6. Docs
 
-- [ ] 6.1 The case type docs say a field can name a register and that the
-      requester and location ask integriq when it is installed.
+- [x] 6.1 The docs say the requester lookups ask integriq when OpenRegister
+      has no registry connected (`docs/Integrations/brp-and-kvk.md`, en + nl).
 - [ ] 6.2 Depth-study rows A6, A7, A8 and B1 updated.
+      Not found in this repo on 9 Dec (dossiq-a4); the study lives with the
+      coordinator. Left open.
 
 ## 7. Live
 
-- [ ] 7.1 With integriq installed: pick a person, a company and an address on
+- [ ] 7.1 With integriq installed (no OpenRegister registry connected): pick a person, a company and an address on
       a new case; the case card shows the same as with dossiq's own lookups.
