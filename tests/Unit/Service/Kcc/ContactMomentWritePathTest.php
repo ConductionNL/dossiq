@@ -366,7 +366,25 @@ class ContactMomentWritePathTest extends TestCase {
 		$related = $service->related('m-1', new KccCaller(agentId: 'agent1', seesEveryAgent: false));
 
 		$this->assertSame(['m-2', 'm-3'], array_column($related, 'id'));
-		$this->assertSame(['filters' => ['register' => 7, 'schema' => 31, 'customerRef' => 'c-1']], $this->objects->queries[0]);
+		$this->assertSame(['filters' => ['register' => 7, 'schema' => 31, 'customerRef' => 'c-1', 'kccAgentRef' => 'agent1']], $this->objects->queries[0]);
 		$this->assertSame(expected: [], actual: $service->related('m-3', new KccCaller(agentId: 'agent1', seesEveryAgent: false)));
 	}//end testRelatedLeavesTheMomentItselfOut()
+
+	/**
+	 * Related moments carry the base moment's owner scope: an agent asks for
+	 * their own handled moments only, a team lead for every agent's.
+	 *
+	 * @return void
+	 */
+	public function testRelatedKeepsTheOwnerScope(): void {
+		$service = $this->service();
+		$this->objects->store['m-1'] = ['id' => 'm-1', 'kccAgentRef' => 'agent2', 'customerRef' => 'c-1'];
+
+		$service->related('m-1', new KccCaller(agentId: 'lead', seesEveryAgent: true));
+		$this->assertSame(['filters' => ['register' => 7, 'schema' => 31, 'customerRef' => 'c-1']], $this->objects->queries[0]);
+
+		$this->objects->store['m-4'] = ['id' => 'm-4', 'kccAgentRef' => 'agent3', 'customerRef' => 'c-1'];
+		$service->related('m-4', new KccCaller(agentId: 'agent3', seesEveryAgent: false));
+		$this->assertSame('agent3', $this->objects->queries[1]['filters']['kccAgentRef']);
+	}//end testRelatedKeepsTheOwnerScope()
 }//end class

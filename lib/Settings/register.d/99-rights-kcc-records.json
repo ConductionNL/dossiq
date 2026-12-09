@@ -1,0 +1,29 @@
+{
+  "_note": "KCC write rights (coordinator decision 9 Dec 2026 on the cov-newman-4 KCC notes): customerContact and callbackRequest declared no authorization, so a KCC agent who is not an administrator could not log a contact moment or schedule a callback (OpenRegister refused the create, the API answered 403). The KCC groups `kcc` and `klantcontact` (the same groups CitizenLookupGuard admits) may now create, read and update both; case handlers (`dossiq-medewerkers`) keep reading and writing a case's contact moments, and the background account keeps its jobs. The record's owner passes OpenRegister's owner rule as before. Sorted after 99-personal-data-marks so these versions win; each version is raised one patch so the import picks the block up.",
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V."
+  },
+  "components": {
+    "schemas": {
+      "customerContact": {
+        "version": "1.1.2",
+        "authorization": {
+          "create": ["kcc", "klantcontact", "dossiq-medewerkers", "dossiq-background-service"],
+          "read": ["kcc", "klantcontact", "dossiq-medewerkers", "dossiq-background-service"],
+          "update": ["kcc", "klantcontact", "dossiq-medewerkers", "dossiq-background-service"],
+          "delete": ["dossiq-medewerkers"]
+        }
+      },
+      "callbackRequest": {
+        "version": "1.0.3",
+        "authorization": {
+          "create": ["kcc", "klantcontact", "dossiq-medewerkers", "dossiq-background-service"],
+          "read": ["kcc", "klantcontact", "dossiq-medewerkers", "dossiq-background-service"],
+          "update": ["kcc", "klantcontact", "dossiq-medewerkers", "dossiq-background-service"],
+          "delete": ["dossiq-medewerkers"]
+        }
+      }
+    }
+  }
+}

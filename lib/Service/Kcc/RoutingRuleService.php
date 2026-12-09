@@ -166,7 +166,7 @@ class RoutingRuleService implements RoutingRuleServiceInterface {
 	 */
 	#[Override]
 	public function route(array $contactMoment, ?\DateTimeImmutable $now = null): array {
-		$rules = $this->listRules();
+		$rules = $this->rulesForRouting();
 		$routing = $this->tableRouting->route(rules: $rules, contactMoment: $contactMoment, now: $now);
 
 		if ($routing === null) {
@@ -180,6 +180,28 @@ class RoutingRuleService implements RoutingRuleServiceInterface {
 
 		return $this->routingDecision(routing: $routing, ranking: ['escalated' => $escalated, 'ranked' => $ranked]);
 	}//end route()
+
+	/**
+	 * Every routing rule, read past the caller's RBAC, for evaluation only.
+	 *
+	 * Rules are configuration, not personal data, and an agent who routes a
+	 * contact holds no read grant on them, so a scoped read left every
+	 * non-admin unrouted. The read stays within the caller's organisation and
+	 * serves route() only; listRules() keeps the caller's RBAC.
+	 *
+	 * @return array<int, array<string, mixed>> The routing rules.
+	 *
+	 * @spec openspec/specs/kcc-routing/spec.md#requirement-routing-rules-evaluate-through-the-shared-decision-table-engine
+	 */
+	private function rulesForRouting(): array {
+		[$objectService, $register, $schema] = $this->resolve(schemaKey: 'routing_rule_schema');
+		return $this->searchObjectsAsArraysPastReadRules(
+			objectService: $objectService,
+			register: $register,
+			schema: $schema,
+			filters: ['_limit' => 1000]
+		);
+	}//end rulesForRouting()
 
 	/**
 	 * Rank the agents of the routed team for the contact moment.
