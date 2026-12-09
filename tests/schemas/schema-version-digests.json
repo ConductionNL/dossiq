@@ -612,7 +612,7 @@
         "digest": "24209f2f312a352f260402154452600da0d491caba9e72704f7046a33c7af328"
     },
     "lib/Settings/dossiq_register.json::caseCustody": {
-        "version": "1.0.0",
+        "version": "1.0.1",
         "digest": "1e292065ac93b0f59124ff10e9281de4c0e709f4055e1d70c413c74000dcf6cd"
     },
     "lib/Settings/dossiq_register.json::caseDocument": {
@@ -1871,6 +1871,14 @@
         "version": "1.90.1",
         "digest": "70f1286eb46fda2296236eaa322fac3fcb53dccc4bf542e7a55228f4cdd3341e"
     },
+    "lib/Settings/register.d/99-case-field-property-source.json::case": {
+        "version": "1.93.0",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-case-field-property-source.json::propertyDefinition": {
+        "version": "1.13.0",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
     "lib/Settings/register.d/99-case-form-layout-roles.json::case": {
         "version": "1.76.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
@@ -2223,6 +2231,90 @@
         "version": "1.7.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
+    "lib/Settings/register.d/99-personal-data-marks.json::beschikking": {
+        "version": "1.4.1",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-personal-data-marks.json::brpPerson": {
+        "version": "1.10.1",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-personal-data-marks.json::callbackRequest": {
+        "version": "1.0.2",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-personal-data-marks.json::case": {
+        "version": "1.93.1",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-personal-data-marks.json::caseBerichtenboxMessage": {
+        "version": "1.0.1",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-personal-data-marks.json::colleague": {
+        "version": "1.0.1",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-personal-data-marks.json::contactmoment": {
+        "version": "1.10.1",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-personal-data-marks.json::customerContact": {
+        "version": "1.1.1",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-personal-data-marks.json::dispatch": {
+        "version": "1.1.2",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-personal-data-marks.json::dwangsomUitbetaling": {
+        "version": "1.2.1",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-personal-data-marks.json::jeugdwetZaak": {
+        "version": "1.3.1",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-personal-data-marks.json::participatiewetZaak": {
+        "version": "1.3.1",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-personal-data-marks.json::partnerOrganization": {
+        "version": "1.1.2",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-personal-data-marks.json::portaalNotificatieVoorkeur": {
+        "version": "1.0.2",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-personal-data-marks.json::sociaalDomeinAuditLog": {
+        "version": "1.2.2",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-personal-data-marks.json::subsidieAanvraag": {
+        "version": "1.0.1",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-personal-data-marks.json::supplier": {
+        "version": "1.4.1",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-personal-data-marks.json::supplierUser": {
+        "version": "1.1.1",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-personal-data-marks.json::toestemming": {
+        "version": "1.2.1",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-personal-data-marks.json::wmoZaak": {
+        "version": "1.3.1",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-personal-data-marks.json::zgwCatalogus": {
+        "version": "1.0.2",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
     "lib/Settings/register.d/99-procurement-names-labels-and-search.json::supplier": {
         "version": "1.4.0",
         "digest": "a0f5e55752d55b519404d0c73b9641a5a1344435ed51ba781b78ac1612fa5279"
@@ -2265,6 +2357,14 @@
     },
     "lib/Settings/register.d/99-request-case-identifier.json::aanvullingsverzoek": {
         "version": "1.6.0",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-rights-kcc-records.json::callbackRequest": {
+        "version": "1.0.3",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-rights-kcc-records.json::customerContact": {
+        "version": "1.1.2",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
     "lib/Settings/register.d/99-role-portal-subject.json::role": {

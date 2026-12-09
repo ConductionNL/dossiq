@@ -254,6 +254,82 @@ class DoorverbindingServiceTest extends TestCase {
 	}//end testAcceptTransferMarksItAccepted()
 
 	/**
+	 * A store where only the owner reads a transfer with RBAC on, as OpenRegister
+	 * answers for a doorverbinding the agent created.
+	 *
+	 * @param array<string, mixed> $stored The stored transfer.
+	 *
+	 * @return object
+	 */
+	private function ownerOnlyStore(array $stored): object {
+		return new class($stored) {
+			public array $calls = [];
+
+			public function __construct(private array $stored) {
+			}
+
+			public function find(string $id, ?ObjectFindOptions $options = null, bool $_rbac = true, bool $_multitenancy = true): array {
+				$this->calls[] = ['find', $_rbac, $_multitenancy];
+				if ($_rbac === true) {
+					throw new RuntimeException('Object not found');
+				}
+
+				return $this->stored;
+			}
+
+			public function patchObject(ObjectPatch $patch, bool $_rbac = true, bool $_multitenancy = true): array {
+				$this->calls[] = ['patchObject', $_rbac, $_multitenancy, $patch->data];
+				if ($_rbac === true) {
+					throw new RuntimeException('Not authorized');
+				}
+
+				return array_merge($this->stored, $patch->data);
+			}
+		};
+	}//end ownerOnlyStore()
+
+	/**
+	 * The named specialist answers a transfer they may not read: read and written past their RBAC.
+	 *
+	 * @return void
+	 */
+	public function testTheAddresseeAnswersATransferTheyMayNotRead(): void {
+		$objects = $this->ownerOnlyStore(stored: ['id' => 'dv-1', 'toEmployeeId' => 'bob', 'fromEmployeeId' => 'agent']);
+
+		$result = $this->service(objectService: $objects)->acceptTransfer(doorverbindingId: 'dv-1', callerUid: 'bob');
+
+		$this->assertTrue($result['geaccepteerd']);
+		$this->assertSame(['find', true, true], $objects->calls[0]);
+		$this->assertSame(['find', false, true], $objects->calls[1]);
+		$this->assertSame(['patchObject', false, true], array_slice($objects->calls[2], 0, 3));
+
+		$this->settings = $this->createMock(SettingsService::class);
+		$rejected = $this->service(objectService: $this->ownerOnlyStore(stored: ['id' => 'dv-2', 'toEmployeeId' => 'bob']))
+			->rejectTransfer(doorverbindingId: 'dv-2', reason: 'Bezet', callerUid: 'bob');
+		$this->assertFalse($rejected['geaccepteerd']);
+	}//end testTheAddresseeAnswersATransferTheyMayNotRead()
+
+	/**
+	 * Anyone but the addressee keeps "not found" for a transfer they may not read, and nothing is written.
+	 *
+	 * @return void
+	 */
+	public function testAnotherEmployeeStillFindsNoTransferTheyMayNotRead(): void {
+		foreach ([['carol', ['toEmployeeId' => 'bob']], ['carol', ['toQueue' => 'kcc']], ['', ['toEmployeeId' => 'bob']]] as [$caller, $stored]) {
+			$objects = $this->ownerOnlyStore(stored: $stored + ['id' => 'dv-1']);
+			$this->settings = $this->createMock(SettingsService::class);
+			try {
+				$this->service(objectService: $objects)->acceptTransfer(doorverbindingId: 'dv-1', callerUid: $caller);
+				$this->fail('Expected not found for '.$caller);
+			} catch (RuntimeException $e) {
+				$this->assertSame('Doorverbinding not found', $e->getMessage());
+			}
+
+			$this->assertSame([], array_filter($objects->calls, static fn (array $c): bool => $c[0] === 'patchObject'));
+		}
+	}//end testAnotherEmployeeStillFindsNoTransferTheyMayNotRead()
+
+	/**
 	 * An unaddressed transfer, or one answered without a caller, can be accepted by anyone.
 	 *
 	 * @return void

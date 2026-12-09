@@ -62,7 +62,7 @@ class FakeBelplanObjectService {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 */
-	public function searchObjectsBySlug(string $register, string $schema, array $filters = []): array {
+	public function searchObjectsBySlug(string $register, string $schema, array $filters = [], bool $_rbac = true, bool $_multitenancy = true): array {
 		if ($schema === 'belplan-schema') {
 			return $this->belplannen;
 		}

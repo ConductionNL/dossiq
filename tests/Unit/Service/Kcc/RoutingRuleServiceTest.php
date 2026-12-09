@@ -119,6 +119,20 @@ class RoutingRuleServiceTest extends TestCase {
 			}
 
 			/**
+			 * Search objects of one register/schema, recording the read scope.
+			 *
+			 * @param array $query         The query, register and schema in @self.
+			 * @param bool  $_rbac         Whether the caller's RBAC applies.
+			 * @param bool  $_multitenancy Whether the organisation scope applies.
+			 *
+			 * @return array<int, mixed>
+			 */
+			public function searchObjects(array $query, bool $_rbac = true, bool $_multitenancy = true): array {
+				$this->calls[] = ['searchObjects', ['schema' => $query['@self']['schema'], '_rbac' => $_rbac, '_multitenancy' => $_multitenancy]];
+				return ($this->bySchema[(string)$query['@self']['schema']] ?? []);
+			}
+
+			/**
 			 * Save an object and return what would be stored.
 			 *
 			 * @param array       $object   The object.
@@ -377,6 +391,22 @@ class RoutingRuleServiceTest extends TestCase {
 
 		$this->assertSame(['matched' => false, 'suggestedAgents' => []], $result);
 	}//end testRouteWithoutAMatchingRule()
+
+	/**
+	 * Routing reads the rules past the caller's RBAC, within the organisation,
+	 * so an agent without a read grant on routing rules is still routed.
+	 *
+	 * @return void
+	 */
+	public function testRouteReadsTheRulesPastTheCallersReadRules(): void {
+		$this->configured();
+		$this->objects->bySchema['11'] = [$this->storedRule()];
+
+		$result = $this->service()->route(['subject' => 'Nieuw paspoort', 'summary' => '']);
+
+		$this->assertTrue($result['matched']);
+		$this->assertSame(['searchObjects', ['schema' => 11, '_rbac' => false, '_multitenancy' => true]], $this->objects->calls[0]);
+	}//end testRouteReadsTheRulesPastTheCallersReadRules()
 
 	/**
 	 * A matching rule routes to the available agents of its team, skilled agents first.

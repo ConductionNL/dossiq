@@ -327,7 +327,7 @@ class BelplanRoutingService implements BelplanRoutingServiceInterface {
 	}//end estimateWait()
 
 	/**
-	 * Load all belplan records.
+	 * Load all belplan records, for routing only.
 	 *
 	 * @return array<int, array<string, mixed>> The belplan records.
 	 */
@@ -337,9 +337,17 @@ class BelplanRoutingService implements BelplanRoutingServiceInterface {
 			return [];
 		}
 
+		// Belplannen are configuration, not personal data, and routing a call
+		// needs every active plan: read past the caller's RBAC (the agent who
+		// routes holds no read grant on belplan), within the organisation.
 		[$objectService, $register, $schema] = $source;
 		try {
-			$results = $this->searchObjectsAsArrays(objectService: $objectService, register: $register, schema: $schema, filters: ['_limit' => 200]);
+			$results = $this->searchObjectsAsArraysPastReadRules(
+				objectService: $objectService,
+				register: $register,
+				schema: $schema,
+				filters: ['_limit' => 200]
+			);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'Dossiq: failed to load belplannen: ' . $e->getMessage(),

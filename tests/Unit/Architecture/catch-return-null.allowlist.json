@@ -481,17 +481,17 @@
     },
     {
       "file": "lib/Service/Custody/CustodyRows.php",
-      "method": "find",
+      "method": "read",
       "occurrence": 1,
       "class": "degradation",
-      "reason": "`find()` answers `return []` when OpenRegister cannot be searched for custody holdings, either the chain of one case (`CaseCustodyChain::holdings`) or what one unit holds (`CaseCustodyQuery::heldBy`); the catch logs at warning naming the case or the unit. The chain is only meaningful whole, so an unreadable one draws nothing rather than a chain with a gap in it, and for a unit the empty list is \"could not look\", reported as no holdings rather than as a unit that holds nothing."
+      "reason": "`read()` (behind `find()` and `ofCase()`) answers `return []` when OpenRegister cannot be searched for custody holdings, either the chain of one case (`CaseCustodyChain::holdings`) or what one unit holds (`CaseCustodyQuery::heldBy`); the catch logs at warning naming the case or the unit. The chain is only meaningful whole, so an unreadable one draws nothing rather than a chain with a gap in it, and for a unit the empty list is \"could not look\", reported as no holdings rather than as a unit that holds nothing."
     },
     {
       "file": "lib/Service/Custody/TakeoverStore.php",
-      "method": "rows",
+      "method": "readRows",
       "occurrence": 1,
       "class": "degradation",
-      "reason": "`rows()` answers `return []` when OpenRegister cannot be searched for the takeover requests on a case; the catch logs at warning. The empty list is \"could not look\": a handler sees no request rather than being told nobody has asked for the case."
+      "reason": "`readRows()` (behind `rows()` and `rowsOfCase()`) answers `return []` when OpenRegister cannot be searched for the takeover requests on a case; the catch logs at warning. The empty list is \"could not look\": a handler sees no request rather than being told nobody has asked for the case."
     },
     {
       "file": "lib/Service/Custody/CaseTransferConsentGate.php",

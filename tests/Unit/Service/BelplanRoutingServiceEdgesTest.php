@@ -137,6 +137,13 @@ class BelplanRoutingServiceEdgesTest extends TestCase {
 			public array $searched = [];
 
 			/**
+			 * The read scope of the last search, per schema.
+			 *
+			 * @var array<string, array<string, bool>>
+			 */
+			public array $scopes = [];
+
+			/**
 			 * Mimic ObjectService::searchObjectsBySlug().
 			 *
 			 * @param string               $register The register slug.
@@ -145,8 +152,9 @@ class BelplanRoutingServiceEdgesTest extends TestCase {
 			 *
 			 * @return array<int, array<string, mixed>> The records.
 			 */
-			public function searchObjectsBySlug(string $register, string $schema, array $filters = []): array {
+			public function searchObjectsBySlug(string $register, string $schema, array $filters = [], bool $_rbac = true, bool $_multitenancy = true): array {
 				$this->searched[] = $schema;
+				$this->scopes[$schema] = ['_rbac' => $_rbac, '_multitenancy' => $_multitenancy];
 				return ($this->data[$schema] ?? []);
 			}
 		};
@@ -174,7 +182,7 @@ class BelplanRoutingServiceEdgesTest extends TestCase {
 				 *
 				 * @return array<int, array<string, mixed>> Never.
 				 */
-				public function searchObjectsBySlug(string $register, string $schema, array $filters = []): array {
+				public function searchObjectsBySlug(string $register, string $schema, array $filters = [], bool $_rbac = true, bool $_multitenancy = true): array {
 					throw new RuntimeException('register offline');
 				}
 			}
@@ -208,6 +216,20 @@ class BelplanRoutingServiceEdgesTest extends TestCase {
 
 		$this->assertSame('Nieuw', $this->service->getActiveBelplan(phoneNumber: ' 14000 ')['name']);
 	}//end testInactiveBelplanIsSkipped()
+
+	/**
+	 * Routing reads belplannen past the caller's RBAC (an agent holds no read
+	 * grant on them), within the organisation.
+	 *
+	 * @return void
+	 */
+	public function testBelplannenAreReadPastTheCallersReadRules(): void {
+		$this->configure();
+		$objects = $this->objectService(belplannen: [['name' => 'Hoofdnummer', 'triggerNumber' => ['14000']]]);
+
+		$this->assertSame('Hoofdnummer', $this->service->getActiveBelplan(phoneNumber: '14000')['name']);
+		$this->assertSame(['_rbac' => false, '_multitenancy' => true], $objects->scopes['belplan-schema']);
+	}//end testBelplannenAreReadPastTheCallersReadRules()
 
 	/**
 	 * Only an inactive match answers null.
