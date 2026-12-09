@@ -34,6 +34,7 @@ namespace OCA\Dossiq\Lifecycle;
 use OCA\Dossiq\AppInfo\Application;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\OpenRegisterCaseMovesInterface;
+use OCA\OpenRegister\Exception\HookStoppedException;
 use OCP\IUserManager;
 use Override;
 use Psr\Container\ContainerInterface;
@@ -68,6 +69,13 @@ final class OpenRegisterCaseMoves implements OpenRegisterCaseMovesInterface {
 	 * @var string
 	 */
 	public const OFF_EDGE_REFUSED = 'lifecycle-off-edge-refused';
+
+	/**
+	 * OpenRegister's codes for a status field no single lifecycle definition moves.
+	 *
+	 * @var list<string>
+	 */
+	private const NO_LIFECYCLE_CODES = ['lifecycle-edges-no-definition', 'lifecycle-edges-ambiguous-definition'];
 
 	/**
 	 * Constructor.
@@ -154,6 +162,8 @@ final class OpenRegisterCaseMoves implements OpenRegisterCaseMovesInterface {
 			$moved = $move->moveOffTheEdges($caseId, $toStatus, Application::APP_ID, $reason);
 		} catch (RuntimeException $e) {
 			throw self::offEdgeRefusal(e: $e);
+		} catch (HookStoppedException $e) {
+			throw self::noLifecycleRefusal(e: $e);
 		}
 
 		return $this->saved(object: $moved);
@@ -182,6 +192,31 @@ final class OpenRegisterCaseMoves implements OpenRegisterCaseMovesInterface {
 			previous: $e,
 		);
 	}//end offEdgeRefusal()
+
+	/**
+	 * OpenRegister's save refusal when no single lifecycle definition gives the status its moves, as a 409.
+	 *
+	 * The case type declares statuses but no (or more than one) status lifecycle,
+	 * so the save behind the move is stopped. A configuration the caller can fix,
+	 * not a failure of the server; any other stopped save is passed on unchanged.
+	 *
+	 * @param HookStoppedException $e What OpenRegister threw.
+	 *
+	 * @return \Exception The refusal, or the exception itself.
+	 */
+	private static function noLifecycleRefusal(HookStoppedException $e): \Exception {
+		$code = (string)($e->getErrors()['code'] ?? '');
+		if (in_array($code, self::NO_LIFECYCLE_CODES, true) === false) {
+			return $e;
+		}
+
+		return new RefusedException(
+			rule: 'no-status-lifecycle',
+			sentence: 'This case type has no status lifecycle that can move the case. Give the case type one status lifecycle.',
+			status: RefusedException::STATUS_REFUSED,
+			previous: $e,
+		);
+	}//end noLifecycleRefusal()
 
 	/**
 	 * The moves OpenRegister offers on a case, or null when it cannot be asked.
