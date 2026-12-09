@@ -124,10 +124,18 @@ const tabs = () => widget('case-panels').content.tabs
  * dossiq does not know; integriq does. Like Review it is conditional: it shows
  * only for a case a synchronization wrote and only with integriq installed,
  * so a case made in dossiq still reads fifteen. The ceiling is sixteen.
+ *
+ * Calls is the seventeenth (dossiq#3186, the case's integriq call log). It
+ * answers which outside calls integriq made for the case (a StUF or ZGW
+ * delivery, its retries and outcome), which Synced from cannot say (that is
+ * where the case came from, not what was sent out for it) and no other tab
+ * holds. Conditional like Synced from: it shows only with integriq installed
+ * and only once a call carries the case as its trace, so a case without calls
+ * still reads fifteen. The ceiling is seventeen.
  */
-const TAB_CEILING = 16
+const TAB_CEILING = 17
 
-/** The sixteen labels, in the order a handler reads them. */
+/** The seventeen labels, in the order a handler reads them. */
 const EXPECTED_TABS = [
 	['case-data-panel', 'Overview'],
 	['case-files', 'Files'],
@@ -145,6 +153,7 @@ const EXPECTED_TABS = [
 	['case-document-review', 'Review'],
 	['case-change-proposals', 'Proposals'],
 	['case-synced-from-panel', 'Synced from'],
+	['case-calls-panel', 'Calls'],
 ]
 
 /**
@@ -202,7 +211,7 @@ describe('the case page tab strip', () => {
 		expect(tabs()).toHaveLength(TAB_CEILING)
 	})
 
-	it('names the sixteen tabs, in order', () => {
+	it('names the seventeen tabs, in order', () => {
 		expect(tabs().map((tab) => [tab.widgetId, tab.label])).toEqual(EXPECTED_TABS)
 	})
 

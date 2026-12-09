@@ -314,6 +314,7 @@ describe('CaseDetail — the tab strip reads in work order (task 4.1)', () => {
 			'case-document-review',
 			'case-change-proposals',
 			'case-synced-from-panel',
+			'case-calls-panel',
 		])
 	})
 

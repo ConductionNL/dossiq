@@ -887,12 +887,12 @@ describe('the header and the side column', () => {
 	it('adds the tabs of a case type domain only for that category, each over records linked to this case', () => {
 		const find = (config, id) => config.widgets.find((widget) => widget.id === id)
 		const tabs = find(simple, 'case-panels').content.tabs
-		// Proposals is gated on waiting proposals and Synced from on integriq's
-		// provenance, not on a case type domain.
+		// Proposals is gated on waiting proposals, Synced from on integriq's
+		// provenance and Calls on integriq's call log, not on a case type domain.
 		// Investigation lists the case's own answer (investigationStepsTab.spec.js), not linked records.
 		// A grant case's Reports tab is a stack of the grant's own cards
 		// (grantAccountability.spec.js), not one list of linked records.
-		const gated = tabs.filter((tab) => tab.visibleWhen && tab.id !== 'case-grant-reports' && !['case-change-proposals', 'case-synced-from-panel', 'case-investigation-steps'].includes(tab.widgetId))
+		const gated = tabs.filter((tab) => tab.visibleWhen && tab.id !== 'case-grant-reports' && !['case-change-proposals', 'case-synced-from-panel', 'case-calls-panel', 'case-investigation-steps'].includes(tab.widgetId))
 		// A tab that stacks a panel over its list names itself by its id
 		// (Case meeting: DqSocialDomain's meeting panel over every meeting).
 		expect(gated.map((tab) => tab.widgetId || tab.id)).toEqual([
