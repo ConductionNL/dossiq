@@ -36,7 +36,9 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller;
 
 use InvalidArgumentException;
+use OCA\Dossiq\Controller\Support\CaseAccessRefusal;
 use OCA\Dossiq\Controller\Support\ReadsJsonRequests;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseDateNormaliserInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseTypeSlugResolverInterface;
 use OCA\Dossiq\Kernel\Contracts\DeadlineExtensionServiceInterface;
@@ -73,6 +75,7 @@ class TermijnController extends Controller {
 	 * @param CaseTypeSlugResolverInterface $caseTypeSlugs Case-type uuid-to-slug resolver.
 	 * @param IUserSession $userSession User session.
 	 * @param LoggerInterface $logger Logger.
+	 * @param CaseAccessQuestionInterface|null $caseAccess Per-case authorization for starting a term (fails closed).
 	 */
 	public function __construct(
 		string $appName,
@@ -84,6 +87,7 @@ class TermijnController extends Controller {
 		private readonly CaseTypeSlugResolverInterface $caseTypeSlugs,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
+		private readonly ?CaseAccessQuestionInterface $caseAccess = null,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 	}//end __construct()
@@ -130,6 +134,16 @@ class TermijnController extends Controller {
 		$caseTypeRef = (string)($body['caseType'] ?? '');
 		if ($caseId === '' || $caseTypeRef === '') {
 			return $this->badRequest(msg: 'zaakId and zaaktype are required');
+		}
+
+		// Starting a term changes the case, so it asks the same right as the
+		// other case writes. Without it a caller who may not handle the case
+		// reached the store and got a 400 'could not persist' for a 403.
+		if ($this->caseAccess !== null) {
+			$refusal = (new CaseAccessRefusal(userSession: $this->userSession, guard: $this->caseAccess))->writer(caseId: $caseId);
+			if ($refusal instanceof JSONResponse) {
+				return $refusal;
+			}
 		}
 
 		// A caller holding a case reads its `caseType` as a uuid, while a
