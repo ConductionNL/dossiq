@@ -32,7 +32,7 @@ Een vergunningaanvraag uit het Omgevingsloket noemt de aanvrager. Dossiq zoekt d
 
 ## Wat het nodig heeft
 
-**Voor opzoeken op BSN en KvK:** een personen- of bedrijvenregister dat in OpenRegister is gekoppeld. Dossiq gebruikt de BRP- en KvK-zoekfuncties van OpenRegister, die naar de ingestelde bron gaan.
+**Voor opzoeken op BSN en KvK:** een personen- of bedrijvenregister dat in OpenRegister is gekoppeld, of Integriq met een BRP- of KvK-bron. Dossiq vraagt eerst de BRP- en KvK-zoekfuncties van OpenRegister. Is daar niets gekoppeld, dan vraagt Dossiq de BRP- of KvK-bron van Integriq. In beide gevallen komt de persoon of het bedrijf op dezelfde manier in het register.
 
 **Voor de controle op belangenverstrengeling:** een BRP-bron in Integriq, gemaakt met het sjabloon Haal Centraal BRP. Een beheerder stelt `relationFields` in op die bron.
 
@@ -45,7 +45,7 @@ Een vergunningaanvraag uit het Omgevingsloket noemt de aanvrager. Dossiq zoekt d
 - **Geen relatievelden op de BRP-bron.** Het lezen voor de controle op belangenverstrengeling blijft uit. De pagina Koppelingen meldt dat op de regel BRP.
 - **Een mislukte zoekvraag bij de DSO-intake.** De zaak opent toch. Ze krijgt de markering "Wacht op handmatig koppelen van de initiatiefnemer".
 
-Op de pagina Koppelingen staat de regel KvK als niet beschikbaar. Die regel beschrijft een KvK-client binnen Dossiq, en die bestaat niet. De kiezer zoekt in plaats daarvan via OpenRegister.
+Op de pagina Koppelingen staat de regel KvK als niet beschikbaar. Die regel beschrijft een KvK-client binnen Dossiq, en die bestaat niet. De kiezer zoekt via OpenRegister, of via Integriq als in OpenRegister geen register is gekoppeld.
 
 ## Testgegevens
 

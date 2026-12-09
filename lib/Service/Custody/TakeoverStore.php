@@ -78,13 +78,78 @@ class TakeoverStore {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function rows(array $filters): array {
+		return $this->readRows(filters: $filters, pastReadRules: false);
+	}//end rows()
+
+	/**
+	 * Read the takeover rows of one case, past the caller's read rules.
+	 *
+	 * Only for a caller the case access guard already let in: the takeover
+	 * schema declares no authorization, so a case holder would otherwise not
+	 * see a request a colleague asked.
+	 *
+	 * @param string $caseId The case, trimmed and not empty.
+	 * @param int    $limit  The page size.
+	 *
+	 * @return array<int, array<string, mixed>> The rows.
+	 *
+	 * @spec openspec/specs/case-management/spec.md#requirement-a-colleague-may-ask-the-holder-for-a-case-req-cus-02
+	 */
+	public function rowsOfCase(string $caseId, int $limit): array {
+		return $this->readRows(filters: ['caseId' => $caseId, '_limit' => $limit], pastReadRules: true);
+	}//end rowsOfCase()
+
+	/**
+	 * Read one takeover request by its uuid, past the caller's read rules.
+	 *
+	 * Only for a caller the case access guard already let in; the caller
+	 * checks that the request belongs to that case.
+	 *
+	 * @param string $takeoverId The request's uuid.
+	 *
+	 * @return array<string, mixed>|null The request, or null when there is none.
+	 *
+	 * @throws Throwable When the store cannot be read.
+	 *
+	 * @spec openspec/specs/case-management/spec.md#requirement-a-colleague-may-ask-the-holder-for-a-case-req-cus-02
+	 */
+	public function findOnGuardedCase(string $takeoverId): ?array {
+		[$objectService, $register] = $this->context();
+
+		return $this->findObjectAsArrayUnscoped(
+			objectService: $objectService,
+			register: $register,
+			schema: $this->schema(key: 'case_takeover_schema'),
+			id: $takeoverId,
+		);
+	}//end findOnGuardedCase()
+
+	/**
+	 * The one search both row reads share.
+	 *
+	 * @param array<string, mixed> $filters       The filters.
+	 * @param bool                 $pastReadRules Whether to read past the caller's RBAC and organisation.
+	 *
+	 * @return array<int, array<string, mixed>> The rows.
+	 */
+	private function readRows(array $filters, bool $pastReadRules): array {
 		try {
 			[$objectService, $register] = $this->context();
+			$schema = $this->schema(key: 'case_takeover_schema');
+
+			if ($pastReadRules === true) {
+				return $this->searchObjectsAsArraysUnscoped(
+					objectService: $objectService,
+					register: $register,
+					schema: $schema,
+					filters: $filters,
+				);
+			}
 
 			return $this->searchObjectsAsArrays(
 				objectService: $objectService,
 				register: $register,
-				schema: $this->schema(key: 'case_takeover_schema'),
+				schema: $schema,
 				filters: $filters,
 			);
 		} catch (Throwable $e) {
@@ -95,7 +160,7 @@ class TakeoverStore {
 
 			return [];
 		}
-	}//end rows()
+	}//end readRows()
 
 	/**
 	 * Store a request, new or existing.

@@ -198,7 +198,7 @@ class DoorverbindingServiceTest extends TestCase {
 		$this->assertSame('Specialist', $record['transferReason']);
 		$this->assertSame('', $record['contextTransfer']);
 		$this->assertSame('{}', $record['contextSnapshot']);
-		$this->assertNull($record['accepted']);
+		$this->assertNull($record['geaccepteerd']);
 		$this->assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2}T/', $record['warmTransferStarted']);
 	}//end testInitiateWarmTransferSavesAnOpenTransfer()
 
@@ -243,14 +243,14 @@ class DoorverbindingServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAcceptTransferMarksItAccepted(): void {
-		$objects = $this->objectService(stored: ['id' => 'dv-1', 'accepted' => null, 'toEmployeeId' => 'bob']);
+		$objects = $this->objectService(stored: ['id' => 'dv-1', 'geaccepteerd' => null, 'toEmployeeId' => 'bob']);
 
 		$result = $this->service(objectService: $objects)->acceptTransfer(doorverbindingId: 'dv-1', callerUid: 'bob');
 
-		$this->assertTrue($result['accepted']);
+		$this->assertTrue($result['geaccepteerd']);
 		$this->assertSame(['find', 'dv-1', 'dossiq', 'doorverbinding'], $objects->calls[0]);
 		$this->assertSame('patchObject', $objects->calls[1][0]);
-		$this->assertSame(['accepted', 'acceptanceTime'], array_keys($objects->calls[1][2]));
+		$this->assertSame(['geaccepteerd', 'acceptanceTime'], array_keys($objects->calls[1][2]));
 	}//end testAcceptTransferMarksItAccepted()
 
 	/**
@@ -262,7 +262,7 @@ class DoorverbindingServiceTest extends TestCase {
 		$result = $this->service(objectService: $this->objectService(stored: ['id' => 'dv-1', 'toQueue' => 'kcc']))
 			->acceptTransfer(doorverbindingId: 'dv-1', callerUid: 'carol');
 
-		$this->assertTrue($result['accepted']);
+		$this->assertTrue($result['geaccepteerd']);
 	}//end testAnUnaddressedTransferCanBeAcceptedByAnyone()
 
 	/**
@@ -271,7 +271,7 @@ class DoorverbindingServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnotherEmployeeCannotAccept(): void {
-		$objects = $this->objectService(stored: ['id' => 'dv-1', 'accepted' => null, 'toEmployeeId' => 'bob']);
+		$objects = $this->objectService(stored: ['id' => 'dv-1', 'geaccepteerd' => null, 'toEmployeeId' => 'bob']);
 
 		try {
 			$this->service(objectService: $objects)->acceptTransfer(doorverbindingId: 'dv-1', callerUid: 'mallory');
@@ -289,7 +289,7 @@ class DoorverbindingServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnAnsweredTransferCannotBeAnsweredAgain(): void {
-		$service = $this->service(objectService: $this->objectService(stored: ['id' => 'dv-1', 'accepted' => false]));
+		$service = $this->service(objectService: $this->objectService(stored: ['id' => 'dv-1', 'geaccepteerd' => false]));
 
 		foreach ([fn () => $service->acceptTransfer(doorverbindingId: 'dv-1'), fn () => $service->rejectTransfer(doorverbindingId: 'dv-1', reason: 'busy')] as $answer) {
 			try {
@@ -311,8 +311,8 @@ class DoorverbindingServiceTest extends TestCase {
 
 		$result = $this->service(objectService: $objects)->rejectTransfer(doorverbindingId: 'dv-1', reason: '  In a meeting ', callerUid: 'bob');
 
-		$this->assertFalse($result['accepted']);
-		$this->assertSame(['accepted' => false, 'rejectedReason' => 'In a meeting'], $objects->calls[1][2]);
+		$this->assertFalse($result['geaccepteerd']);
+		$this->assertSame(['geaccepteerd' => false, 'rejectedReason' => 'In a meeting'], $objects->calls[1][2]);
 	}//end testRejectTransferStoresTheReason()
 
 	/**
@@ -426,4 +426,16 @@ class DoorverbindingServiceTest extends TestCase {
 		$this->service(objectService: $this->objectService(), schema: '')
 			->initiateWarmTransfer(data: ['interactionId' => 'cm-1', 'fromEmployeeId' => 'alice']);
 	}//end testAnUnconfiguredSchemaIsReported()
+	/**
+	 * A transfer answered before the field was named `geaccepteerd` still counts as answered.
+	 *
+	 * @return void
+	 */
+	public function testARowAnsweredUnderTheOldFieldCannotBeAnsweredAgain(): void {
+		$service = $this->service(objectService: $this->objectService(stored: ['id' => 'dv-1', 'accepted' => true]));
+
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('Doorverbinding already answered');
+		$service->acceptTransfer(doorverbindingId: 'dv-1', callerUid: 'bob');
+	}//end testARowAnsweredUnderTheOldFieldCannotBeAnsweredAgain()
 }//end class
