@@ -295,11 +295,37 @@ class CaseTakeoverAnswerTest extends TestCase {
 		self::assertSame([$this->request['id']], array_column($takeovers->onCase(caseId: 'case-1'), 'id'));
 		self::assertCount(1, $this->chain()->holdings(caseId: 'case-1'));
 
-		$this->store->refusedToCaller = [];
+		// The caller may not write the rows either: the answer is saved past their rules.
 		$answered = $takeovers->refuse(takeoverId: $this->request['id'], reason: 'Nee', refusedBy: 'jan', caseId: 'case-1');
 		self::assertSame('refused', $answered['status']);
+		self::assertSame('jan', $answered['answeredBy']);
 		self::assertContains('caseTakeover/'.$this->request['id'], $this->store->unscopedReads, 'The request is read past the caller\'s rules.');
 	}//end testAHolderWithoutReadRightsOnTheRowsStillSeesAndAnswersARequest()
+
+	/**
+	 * A holder who may not write the takeover or custody rows still hands the case over.
+	 *
+	 * The acceptance writes the request and the next holding past the caller's
+	 * write rules, after the case access guard let the holder in.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-management/spec.md#requirement-a-colleague-may-ask-the-holder-for-a-case-req-cus-02
+	 */
+	public function testAHolderWithoutWriteRightsOnTheRowsStillAcceptsARequest(): void {
+		$this->store->refusedToCaller = ['caseTakeover', 'caseCustody'];
+		$this->store->hiddenFromCaller = ['caseTakeover', 'caseCustody'];
+
+		$answered = $this->takeovers()->accept(takeoverId: $this->request['id'], acceptedBy: 'jan', caseId: 'case-1');
+
+		self::assertSame('accepted', $answered['status']);
+		self::assertSame('jan', $answered['answeredBy']);
+		$holdings = $this->chain()->holdings(caseId: 'case-1');
+		self::assertCount(2, $holdings);
+		$open = array_values(array_filter($holdings, static fn (array $h): bool => ($h['open'] ?? false) === true));
+		self::assertCount(1, $open, 'The old holding is closed, the new one open.');
+		self::assertSame('jan', $open[0]['movedBy']);
+	}//end testAHolderWithoutWriteRightsOnTheRowsStillAcceptsARequest()
 
 	/**
 	 * The takeover service under test.

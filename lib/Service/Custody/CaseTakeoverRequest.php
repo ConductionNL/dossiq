@@ -314,13 +314,17 @@ class CaseTakeoverRequest implements CaseTakeoverRequestInterface {
 		$asker = trim((string)($record['requestedBy'] ?? ''));
 		$unit = trim((string)($record['holdingUnit'] ?? ''));
 
-		$this->custody->move(
-			caseId: $caseId,
-			organisationUnit: $unit,
-			handler: $asker,
-			reason: trim((string)($record['reason'] ?? '')),
-			movedBy: trim($acceptedBy),
-		);
+		// The holder answering may be a non-admin: the case access guard let
+		// them in, and caseCustody declares no authorization, so the chain is
+		// written past their write rules.
+		$move = new CustodyMove();
+		$move->caseId = $caseId;
+		$move->organisationUnit = $unit;
+		$move->handler = $asker;
+		$move->reason = trim((string)($record['reason'] ?? ''));
+		$move->movedBy = trim($acceptedBy);
+		$move->pastWriteRules = true;
+		$this->custody->moveCase(move: $move);
 
 		$case = $this->store->requireCase(caseId: $caseId);
 		$this->store->writeCase(case: $case, changes: ['assignee' => $asker]);
@@ -329,7 +333,7 @@ class CaseTakeoverRequest implements CaseTakeoverRequestInterface {
 		$record['answeredBy'] = trim($acceptedBy);
 		$record['answeredAt'] = (new DateTimeImmutable())->format('c');
 
-		return $this->store->write(record: $record, uuid: $this->store->uuidOf(row: $record));
+		return $this->store->writeAnswer(record: $record);
 	}//end acceptOpen()
 
 	/**
@@ -377,7 +381,7 @@ class CaseTakeoverRequest implements CaseTakeoverRequestInterface {
 			['caseId' => ($record['caseId'] ?? ''), 'refusedBy' => $refusedBy],
 		);
 
-		return $this->store->write(record: $record, uuid: $this->store->uuidOf(row: $record));
+		return $this->store->writeAnswer(record: $record);
 	}//end refuseOpen()
 
 	/**

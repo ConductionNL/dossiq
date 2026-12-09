@@ -45,7 +45,7 @@ interface PersonalAgendaItemServiceInterface {
 	 * @param string $startsAt When it starts, any format DateTimeImmutable reads.
 	 * @param string $template Which template it came from, or an empty string.
 	 *
-	 * @return array{uid: string, startsAt: string, minutes: int} What was written.
+	 * @return array{uid: string, startsAt: string, minutes: int, calendar: string, davPath: string} What was written.
 	 *
 	 * @throws RuntimeException When the person has no writable calendar, or the moment is unreadable.
 	 *
