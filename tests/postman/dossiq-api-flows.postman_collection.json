@@ -1076,8 +1076,8 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"answers 422\", function () {",
-									"    pm.response.to.have.status(422);",
+									"pm.test(\"answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
 									"});",
 									"pm.test(\"the goal is not found\", function () {",
 									"    pm.expect(pm.response.json().code).to.eql('goal_not_found');",

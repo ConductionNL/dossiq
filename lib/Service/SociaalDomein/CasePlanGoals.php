@@ -260,12 +260,21 @@ class CasePlanGoals implements CasePlanGoalsInterface {
 	 *
 	 * @return array<string, mixed> The closed goal.
 	 *
-	 * @throws RefusedException When the state is not a closing one, or nothing was observed.
+	 * @throws RefusedException When the goal is already closed (409), the state is not a closing one, or nothing was observed.
 	 *
 	 * @spec openspec/changes/archive/2026-11-16-case-goals/tasks.md#2.1
 	 */
 	private function closeRead(array $goal, array $closing): array {
 		['state' => $state, 'onDate' => $onDate] = $closing;
+		// A closed goal keeps its first closing: closing it again overwrote what was seen.
+		if ($this->stateOf(goal: $goal) !== 'open') {
+			throw new RefusedException(
+				rule: 'goal-already-closed',
+				sentence: 'This goal is already closed.',
+				status: RefusedException::STATUS_REFUSED,
+			);
+		}
+
 		self::refuseUnlessClosing(state: $state);
 		$observation = trim($closing['observation']);
 		self::refuseWithoutObservation(goal: $goal, observation: $observation);
@@ -284,14 +293,14 @@ class CasePlanGoals implements CasePlanGoalsInterface {
 	 *
 	 * @return array<string, mixed> The goal.
 	 *
-	 * @throws RefusedException When the goal could not be found.
+	 * @throws RefusedException When the goal could not be found (404).
 	 */
 	private static function found(?array $goal): array {
 		if ($goal === null) {
 			throw new RefusedException(
 				rule: 'goal-not-found',
 				sentence: 'That goal could not be found.',
-				status: RefusedException::STATUS_UNPROCESSABLE,
+				status: 404,
 			);
 		}
 
