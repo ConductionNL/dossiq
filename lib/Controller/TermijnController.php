@@ -190,6 +190,11 @@ class TermijnController extends Controller {
 			return $denied;
 		}
 
+		$settled = $this->refuseSettled(id: $id);
+		if ($settled !== null) {
+			return $settled;
+		}
+
 		$body = $this->jsonBody();
 		$durationDays = (int)($body['duurDagen'] ?? 0);
 		$rationale = (string)($body['rationale'] ?? '');
@@ -230,6 +235,11 @@ class TermijnController extends Controller {
 			return $denied;
 		}
 
+		$settled = $this->refuseSettled(id: $id);
+		if ($settled !== null) {
+			return $settled;
+		}
+
 		$body = $this->jsonBody();
 		$when = (string)($body['aanvullingDatum'] ?? '');
 		$resumeAt = null;
@@ -264,6 +274,11 @@ class TermijnController extends Controller {
 		$denied = $this->ensureAuthenticated();
 		if ($denied !== null) {
 			return $denied;
+		}
+
+		$settled = $this->refuseSettled(id: $id);
+		if ($settled !== null) {
+			return $settled;
 		}
 
 		$body = $this->jsonBody();
@@ -344,6 +359,11 @@ class TermijnController extends Controller {
 			return $denied;
 		}
 
+		$settled = $this->refuseSettled(id: $id);
+		if ($settled !== null) {
+			return $settled;
+		}
+
 		$body = $this->jsonBody();
 		$when = (string)($body['voltooiDatum'] ?? '');
 		$documentLink = (string)($body['documentLink'] ?? '');
@@ -402,6 +422,36 @@ class TermijnController extends Controller {
 
 		return new JSONResponse($row);
 	}//end completeTermijn()
+
+	/**
+	 * The 409 refusal for an act on a term that is already completed, else null.
+	 *
+	 * A completed term is settled: completing it again overwrote its
+	 * completion date and journalled a second completion, and a pause or an
+	 * extension moved the end date of a term nobody is running any more.
+	 *
+	 * @param string $id The termijn instance.
+	 *
+	 * @return JSONResponse|null The refusal, or null when the term may still change.
+	 */
+	private function refuseSettled(string $id): ?JSONResponse {
+		// A read that fails here is left to the act itself, which answers
+		// its own error for the same cause.
+		try {
+			$row = $this->term->getTermijnInstance($id);
+		} catch (Throwable) {
+			return null;
+		}
+
+		if (($row['status'] ?? null) !== 'completed') {
+			return null;
+		}
+
+		return new JSONResponse(
+			['message' => 'This term is already completed.', 'rule' => 'term-completed'],
+			Http::STATUS_CONFLICT
+		);
+	}//end refuseSettled()
 
 	/**
 	 * Build a 404 Not Found response.

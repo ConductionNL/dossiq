@@ -5,6 +5,12 @@
     },
     "calls": [
         {
+            "call": "term::getTermijnInstance",
+            "args": [
+                "inst-1"
+            ]
+        },
+        {
             "call": "term::markTermijnCompleted",
             "args": [
                 "inst-1",

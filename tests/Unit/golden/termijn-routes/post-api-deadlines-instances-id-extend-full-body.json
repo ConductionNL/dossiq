@@ -6,6 +6,12 @@
     },
     "calls": [
         {
+            "call": "term::getTermijnInstance",
+            "args": [
+                "inst-1"
+            ]
+        },
+        {
             "call": "extension::requestSupervisorExtension",
             "args": [
                 "inst-1",

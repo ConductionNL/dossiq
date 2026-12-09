@@ -222,7 +222,7 @@ class CaseEndingActs {
 	 *
 	 * @return array<string, mixed> The loaded case.
 	 *
-	 * @throws RefusedException When the caller may not archive, or the case is still open.
+	 * @throws RefusedException When the caller may not archive, the case is still open or already archived.
 	 *
 	 * @spec exclude the guards of archive(), which carries the requirement
 	 */
@@ -231,6 +231,17 @@ class CaseEndingActs {
 		$this->requireReason(reason: $reason);
 		$this->gate->require(act: 'archive', case: $case);
 		$this->requireEnded(case: $case);
+
+		// An archived object refuses every write, so a second archive would
+		// fail at the save as a 500. Refuse it here, as restore refuses a
+		// case that is not in the archive.
+		if ($this->archiveState->isArchived(case: $case) === true) {
+			throw new RefusedException(
+				rule: 'case-already-archived',
+				sentence: 'This case is already in the archive.',
+				status: RefusedException::STATUS_REFUSED,
+			);
+		}
 
 		return $case;
 	}//end archivableCase()
