@@ -32304,6 +32304,2197 @@
 			]
 		},
 		{
+			"name": "24 seeded: KCC routing rules (refusals, priority, escalation, agent ranking, switched off, deleted)",
+			"item": [
+				{
+					"name": "seed an available agent with the domain skill and three open cases",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/kccAgent",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"dossiq",
+								"kccAgent"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"userRef\": \"newman-agent-skilled-{{flow_kcc_run}}\", \"team\": \"newman-team-a-{{flow_kcc_run}}\", \"currentStatus\": \"available\", \"skills\": [\"newmandomain\"], \"currentWorkload\": 3, \"lastContactCustomerRef\": \"\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.collectionVariables.set('flow_kcc_run', Date.now().toString(36));"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"pm.test(\"the agent is stored available in its team\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.userRef).to.eql(\"newman-agent-skilled-\" + pm.collectionVariables.get('flow_kcc_run'));",
+									"    pm.expect(b.currentStatus).to.eql('available');",
+									"    pm.collectionVariables.set('flow_kcc_agent_1', b.id);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "seed an available agent without the skill, one open case, who spoke this customer last",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/kccAgent",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"dossiq",
+								"kccAgent"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"userRef\": \"newman-agent-known-{{flow_kcc_run}}\", \"team\": \"newman-team-a-{{flow_kcc_run}}\", \"currentStatus\": \"available\", \"skills\": [], \"currentWorkload\": 1, \"lastContactCustomerRef\": \"123456789\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"pm.test(\"the agent is stored available in its team\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.userRef).to.eql(\"newman-agent-known-\" + pm.collectionVariables.get('flow_kcc_run'));",
+									"    pm.expect(b.currentStatus).to.eql('available');",
+									"    pm.collectionVariables.set('flow_kcc_agent_2', b.id);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "seed an available agent in the escalation team",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/kccAgent",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"dossiq",
+								"kccAgent"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"userRef\": \"newman-agent-escalation-{{flow_kcc_run}}\", \"team\": \"newman-team-esc-{{flow_kcc_run}}\", \"currentStatus\": \"available\", \"skills\": [], \"currentWorkload\": 0, \"lastContactCustomerRef\": \"\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"pm.test(\"the agent is stored available in its team\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.userRef).to.eql(\"newman-agent-escalation-\" + pm.collectionVariables.get('flow_kcc_run'));",
+									"    pm.expect(b.currentStatus).to.eql('available');",
+									"    pm.collectionVariables.set('flow_kcc_agent_3', b.id);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a rule without a name is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/kcc/routing-rules",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"kcc",
+								"routing-rules"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"  \", \"matchConditions\": [{\"type\": \"keyword\", \"value\": \"newmanflowkw{{flow_kcc_run}}\"}]}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"the refusal says why\", function () {",
+									"    pm.expect(pm.response.json().error).to.eql(\"Rule name is required\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a rule with an unknown condition type is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/kcc/routing-rules",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"kcc",
+								"routing-rules"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"x\", \"matchConditions\": [{\"type\": \"weather\", \"value\": \"rain\"}]}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"the refusal says why\", function () {",
+									"    pm.expect(pm.response.json().error).to.eql(\"Invalid condition type: weather\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a rule whose conditions are not a list is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/kcc/routing-rules",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"kcc",
+								"routing-rules"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"x\", \"matchConditions\": \"keyword\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"the refusal says why\", function () {",
+									"    pm.expect(pm.response.json().error).to.eql(\"matchConditions must be an array\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a non-admin cannot create a rule",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/kcc/routing-rules",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"kcc",
+								"routing-rules"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"Newman rule A {{flow_kcc_run}}\", \"priority\": -100, \"matchConditions\": [{\"type\": \"keyword\", \"value\": \"newmanflowkw{{flow_kcc_run}}\"}], \"assignedDomain\": \"newmandomain\", \"assignedTeam\": \"newman-team-a-{{flow_kcc_run}}\", \"escalationTeam\": \"newman-team-esc-{{flow_kcc_run}}\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 403\", function () {",
+									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test(\"the refusal names the admin setting\", function () {",
+									"    pm.expect(pm.response.json().message).to.match(/must be an admin/);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "an anonymous caller cannot create a rule",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/kcc/routing-rules",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"kcc",
+								"routing-rules"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"Newman rule A {{flow_kcc_run}}\", \"priority\": -100, \"matchConditions\": [{\"type\": \"keyword\", \"value\": \"newmanflowkw{{flow_kcc_run}}\"}], \"assignedDomain\": \"newmandomain\", \"assignedTeam\": \"newman-team-a-{{flow_kcc_run}}\", \"escalationTeam\": \"newman-team-esc-{{flow_kcc_run}}\"}"
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 401\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"no rule data is returned\", function () {",
+									"    pm.expect(pm.response.json()).to.not.have.property('results');",
+									"    pm.expect(pm.response.json()).to.not.have.property('id');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "create rule A: the keyword sends a contact to team A",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/kcc/routing-rules",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"kcc",
+								"routing-rules"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"Newman rule A {{flow_kcc_run}}\", \"priority\": -100, \"matchConditions\": [{\"type\": \"keyword\", \"value\": \"newmanflowkw{{flow_kcc_run}}\"}], \"assignedDomain\": \"newmandomain\", \"assignedTeam\": \"newman-team-a-{{flow_kcc_run}}\", \"escalationTeam\": \"newman-team-esc-{{flow_kcc_run}}\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"pm.test(\"the rule is stored as sent, enabled by default\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.name).to.eql('Newman rule A ' + pm.collectionVariables.get('flow_kcc_run'));",
+									"    pm.expect(b.priority).to.eql(-100);",
+									"    pm.expect(b.enabled).to.eql(true);",
+									"    pm.expect(b.matchConditions).to.have.lengthOf(1);",
+									"    pm.expect(b.assignedTeam).to.eql('newman-team-a-' + pm.collectionVariables.get('flow_kcc_run'));",
+									"    pm.collectionVariables.set('flow_kcc_rule_a', b.id);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "create rule B: the keyword at the counter sends it to team B, ahead of A",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/kcc/routing-rules",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"kcc",
+								"routing-rules"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"Newman rule B {{flow_kcc_run}}\", \"priority\": -200, \"matchConditions\": [{\"type\": \"keyword\", \"value\": \"newmanflowkw{{flow_kcc_run}}\"}, {\"type\": \"channel\", \"value\": \"in_person\"}], \"assignedDomain\": \"newmandomain\", \"assignedTeam\": \"newman-team-b-{{flow_kcc_run}}\", \"escalationTeam\": \"newman-team-esc-{{flow_kcc_run}}\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"pm.test(\"the rule is stored with both conditions\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.priority).to.eql(-200);",
+									"    pm.expect(b.matchConditions.map(c => c.type)).to.eql(['keyword', 'channel']);",
+									"    pm.collectionVariables.set('flow_kcc_rule_b', b.id);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "both rules are listed",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/kcc/routing-rules",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"kcc",
+								"routing-rules"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"rule A and rule B are in the list\", function () {",
+									"    const ids = pm.response.json().results.map(r => r.id);",
+									"    pm.expect(ids).to.include(pm.collectionVariables.get('flow_kcc_rule_a'));",
+									"    pm.expect(ids).to.include(pm.collectionVariables.get('flow_kcc_rule_b'));",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a non-admin may read the rule list",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/kcc/routing-rules",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"kcc",
+								"routing-rules"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the answer is a list\", function () {",
+									"    pm.expect(pm.response.json().results).to.be.an('array');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "an anonymous caller cannot read the rules",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/kcc/routing-rules",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"kcc",
+								"routing-rules"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 401\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"no rule data is returned\", function () {",
+									"    pm.expect(pm.response.json()).to.not.have.property('results');",
+									"    pm.expect(pm.response.json()).to.not.have.property('id');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a phone call about the keyword goes to team A, skilled agent first",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/kcc/routing/evaluate",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"kcc",
+								"routing",
+								"evaluate"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"subject\": \"Vraag over Newmanflowkw{{flow_kcc_run}}\", \"channel\": \"phone\", \"customerRef\": \"123456789\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"rule A matches and ranks team A's available agents\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.matched).to.eql(true);",
+									"    pm.expect(b.rule).to.eql('Newman rule A ' + pm.collectionVariables.get('flow_kcc_run'));",
+									"    pm.expect(b.assignedTeam).to.eql('newman-team-a-' + pm.collectionVariables.get('flow_kcc_run'));",
+									"    pm.expect(b.assignedDomain).to.eql('newmandomain');",
+									"    pm.expect(b.escalated).to.eql(false);",
+									"    pm.expect(b.suggestedAgents.map(a => a.userRef)).to.eql(['newman-agent-skilled-', 'newman-agent-known-'].map(u => u + pm.collectionVariables.get('flow_kcc_run')));",
+									"    pm.expect(b.suggestedAgents[0].skillMatch).to.eql(true);",
+									"    pm.expect(b.suggestedAgents[0].workload).to.eql(3);",
+									"    pm.expect(b.suggestedAgents[1].continuity).to.eql(true);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "the same question at the counter goes to team B, and escalates when nobody there is available",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/kcc/routing/evaluate",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"kcc",
+								"routing",
+								"evaluate"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"subject\": \"balie\", \"summary\": \"iemand vraagt naar newmanflowkw{{flow_kcc_run}}\", \"channel\": \"in_person\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"rule B wins on priority and falls back to the escalation team\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.matched).to.eql(true);",
+									"    pm.expect(b.rule).to.eql('Newman rule B ' + pm.collectionVariables.get('flow_kcc_run'));",
+									"    pm.expect(b.assignedTeam).to.eql('newman-team-b-' + pm.collectionVariables.get('flow_kcc_run'));",
+									"    pm.expect(b.escalated).to.eql(true);",
+									"    pm.expect(b.suggestedAgents.map(a => a.userRef)).to.eql(['newman-agent-escalation-' + pm.collectionVariables.get('flow_kcc_run')]);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a contact without the keyword matches neither rule",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/kcc/routing/evaluate",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"kcc",
+								"routing",
+								"evaluate"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"subject\": \"een heel andere vraag\", \"channel\": \"phone\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"no rule of this run is chosen\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.rule || '').to.not.match(/^Newman rule/);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "an anonymous caller cannot evaluate routing",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/kcc/routing/evaluate",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"kcc",
+								"routing",
+								"evaluate"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"subject\": \"newmanflowkw{{flow_kcc_run}}\", \"channel\": \"phone\"}"
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 401\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"no rule data is returned\", function () {",
+									"    pm.expect(pm.response.json()).to.not.have.property('results');",
+									"    pm.expect(pm.response.json()).to.not.have.property('id');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "an update without a name is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/kcc/routing-rules/{{flow_kcc_rule_b}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"kcc",
+								"routing-rules",
+								"{{flow_kcc_rule_b}}"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"priority\": 0}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"the refusal says why\", function () {",
+									"    pm.expect(pm.response.json().error).to.eql(\"Rule name is required\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a non-admin cannot update a rule",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/kcc/routing-rules/{{flow_kcc_rule_b}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"kcc",
+								"routing-rules",
+								"{{flow_kcc_rule_b}}"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"Newman rule B {{flow_kcc_run}}\", \"priority\": -200, \"matchConditions\": [{\"type\": \"keyword\", \"value\": \"newmanflowkw{{flow_kcc_run}}\"}, {\"type\": \"channel\", \"value\": \"in_person\"}], \"assignedDomain\": \"newmandomain\", \"assignedTeam\": \"newman-team-b-{{flow_kcc_run}}\", \"escalationTeam\": \"newman-team-esc-{{flow_kcc_run}}\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 403\", function () {",
+									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test(\"the refusal names the admin setting\", function () {",
+									"    pm.expect(pm.response.json().message).to.match(/must be an admin/);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "an anonymous caller cannot update a rule",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/kcc/routing-rules/{{flow_kcc_rule_b}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"kcc",
+								"routing-rules",
+								"{{flow_kcc_rule_b}}"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"Newman rule B {{flow_kcc_run}}\", \"priority\": -200, \"matchConditions\": [{\"type\": \"keyword\", \"value\": \"newmanflowkw{{flow_kcc_run}}\"}, {\"type\": \"channel\", \"value\": \"in_person\"}], \"assignedDomain\": \"newmandomain\", \"assignedTeam\": \"newman-team-b-{{flow_kcc_run}}\", \"escalationTeam\": \"newman-team-esc-{{flow_kcc_run}}\"}"
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 401\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"no rule data is returned\", function () {",
+									"    pm.expect(pm.response.json()).to.not.have.property('results');",
+									"    pm.expect(pm.response.json()).to.not.have.property('id');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "rule B moves behind rule A",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/kcc/routing-rules/{{flow_kcc_rule_b}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"kcc",
+								"routing-rules",
+								"{{flow_kcc_rule_b}}"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"Newman rule B {{flow_kcc_run}}\", \"priority\": 0, \"matchConditions\": [{\"type\": \"keyword\", \"value\": \"newmanflowkw{{flow_kcc_run}}\"}, {\"type\": \"channel\", \"value\": \"in_person\"}], \"assignedDomain\": \"newmandomain\", \"assignedTeam\": \"newman-team-b-{{flow_kcc_run}}\", \"escalationTeam\": \"newman-team-esc-{{flow_kcc_run}}\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the new priority is stored\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.id).to.eql(pm.collectionVariables.get('flow_kcc_rule_b'));",
+									"    pm.expect(b.priority).to.eql(0);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "now the counter question goes to team A",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/kcc/routing/evaluate",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"kcc",
+								"routing",
+								"evaluate"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"subject\": \"newmanflowkw{{flow_kcc_run}}\", \"channel\": \"in_person\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"rule A comes first\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.rule).to.eql('Newman rule A ' + pm.collectionVariables.get('flow_kcc_run'));",
+									"    pm.expect(b.escalated).to.eql(false);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "rule A is switched off",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/kcc/routing-rules/{{flow_kcc_rule_a}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"kcc",
+								"routing-rules",
+								"{{flow_kcc_rule_a}}"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"Newman rule A {{flow_kcc_run}}\", \"priority\": -100, \"matchConditions\": [{\"type\": \"keyword\", \"value\": \"newmanflowkw{{flow_kcc_run}}\"}], \"assignedDomain\": \"newmandomain\", \"assignedTeam\": \"newman-team-a-{{flow_kcc_run}}\", \"escalationTeam\": \"newman-team-esc-{{flow_kcc_run}}\", \"enabled\": false}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the rule is stored disabled\", function () {",
+									"    pm.expect(pm.response.json().enabled).to.eql(false);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "with A off, the counter question goes to B again",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/kcc/routing/evaluate",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"kcc",
+								"routing",
+								"evaluate"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"subject\": \"newmanflowkw{{flow_kcc_run}}\", \"channel\": \"in_person\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"rule B is the first enabled match\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.rule).to.eql('Newman rule B ' + pm.collectionVariables.get('flow_kcc_run'));",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "with A off, a phone call about the keyword matches no rule of this run",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/kcc/routing/evaluate",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"kcc",
+								"routing",
+								"evaluate"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"subject\": \"newmanflowkw{{flow_kcc_run}}\", \"channel\": \"phone\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the disabled rule is skipped\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.rule || '').to.not.match(/^Newman rule/);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a non-admin cannot delete a rule",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/kcc/routing-rules/{{flow_kcc_rule_a}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"kcc",
+								"routing-rules",
+								"{{flow_kcc_rule_a}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 403\", function () {",
+									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test(\"the refusal names the admin setting\", function () {",
+									"    pm.expect(pm.response.json().message).to.match(/must be an admin/);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "an anonymous caller cannot delete a rule",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/kcc/routing-rules/{{flow_kcc_rule_a}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"kcc",
+								"routing-rules",
+								"{{flow_kcc_rule_a}}"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 401\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"no rule data is returned\", function () {",
+									"    pm.expect(pm.response.json()).to.not.have.property('results');",
+									"    pm.expect(pm.response.json()).to.not.have.property('id');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "delete rule A",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/kcc/routing-rules/{{flow_kcc_rule_a}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"kcc",
+								"routing-rules",
+								"{{flow_kcc_rule_a}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the delete is confirmed\", function () {",
+									"    pm.expect(pm.response.json().success).to.eql(true);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "delete rule B",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/kcc/routing-rules/{{flow_kcc_rule_b}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"kcc",
+								"routing-rules",
+								"{{flow_kcc_rule_b}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the delete is confirmed\", function () {",
+									"    pm.expect(pm.response.json().success).to.eql(true);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "neither rule is listed any more",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/kcc/routing-rules",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"kcc",
+								"routing-rules"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"both rules are gone\", function () {",
+									"    const ids = pm.response.json().results.map(r => r.id);",
+									"    pm.expect(ids).to.not.include(pm.collectionVariables.get('flow_kcc_rule_a'));",
+									"    pm.expect(ids).to.not.include(pm.collectionVariables.get('flow_kcc_rule_b'));",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "with both rules gone, the counter question matches no rule of this run",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/kcc/routing/evaluate",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"kcc",
+								"routing",
+								"evaluate"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"subject\": \"newmanflowkw{{flow_kcc_run}}\", \"channel\": \"in_person\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"nothing of this run is chosen\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.rule || '').to.not.match(/^Newman rule/);",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
 			"name": "98 cleanup",
 			"item": [
 				{
@@ -34596,6 +36787,195 @@
 							}
 						}
 					]
+				},
+				{
+					"name": "delete the skilled agent",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/kccAgent/{{flow_kcc_agent_1}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"dossiq",
+								"kccAgent",
+								"{{flow_kcc_agent_1}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers one of 204, 200\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "delete the agent who spoke the customer last",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/kccAgent/{{flow_kcc_agent_2}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"dossiq",
+								"kccAgent",
+								"{{flow_kcc_agent_2}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers one of 204, 200\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "delete the escalation agent",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/kccAgent/{{flow_kcc_agent_3}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"dossiq",
+								"kccAgent",
+								"{{flow_kcc_agent_3}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers one of 204, 200\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});"
+								]
+							}
+						}
+					]
 				}
 			]
 		},
@@ -35102,6 +37482,30 @@
 		},
 		{
 			"key": "flow_sub_again",
+			"value": ""
+		},
+		{
+			"key": "flow_kcc_run",
+			"value": ""
+		},
+		{
+			"key": "flow_kcc_agent_1",
+			"value": ""
+		},
+		{
+			"key": "flow_kcc_agent_2",
+			"value": ""
+		},
+		{
+			"key": "flow_kcc_agent_3",
+			"value": ""
+		},
+		{
+			"key": "flow_kcc_rule_a",
+			"value": ""
+		},
+		{
+			"key": "flow_kcc_rule_b",
 			"value": ""
 		}
 	]
