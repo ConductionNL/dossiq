@@ -129,6 +129,43 @@ class GovernanceBodyReader {
 	}//end resolve()
 
 	/**
+	 * Whether decidiq knows a governance body by its own id.
+	 *
+	 * True when decidiq found it, false only when decidiq answered and holds no
+	 * such body, null when decidiq is absent or its read failed: an outage is
+	 * not a "no".
+	 *
+	 * @param string $bodyId decidiq's governance body id.
+	 *
+	 * @return bool|null
+	 *
+	 * @spec openspec/specs/besluitvorming-leaf/spec.md#requirement-a-case-is-gated-by-the-approval-outcome-decidiq-walks-req-dec-01
+	 */
+	public function knownToDecidiq(string $bodyId): ?bool {
+		$eventClass = self::STATE_EVENT;
+		if (trim($bodyId) === '' || class_exists($eventClass) === false) {
+			return null;
+		}
+
+		try {
+			$event = new $eventClass(self::SOURCE_APP, '', trim($bodyId));
+			$this->eventDispatcher->dispatchTyped($event);
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'Dossiq governance bodies: the read from decidiq failed',
+				['governanceBodyId' => $bodyId, 'error' => $e->getMessage()]
+			);
+			return null;
+		}
+
+		if ($event->isHandled() === false) {
+			return null;
+		}
+
+		return $event->isFound();
+	}//end knownToDecidiq()
+
+	/**
 	 * Ask decidiq for the body, or null when it cannot or does not answer.
 	 *
 	 * @param array<string, mixed> $row The local row.
