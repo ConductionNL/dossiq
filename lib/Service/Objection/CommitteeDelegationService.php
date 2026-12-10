@@ -41,7 +41,7 @@ use Override;
  * deliberately: same class_exists guard, same positional construction through a
  * class-string, same fail-closed reading of the result slots.
  *
- * @spec openspec/changes/migrate-committees-to-decidiq/specs/migrate-committees-to-decidiq/spec.md
+ * @spec openspec/specs/migrate-committees-to-decidiq/spec.md
  */
 class CommitteeDelegationService implements CommitteeDelegationServiceInterface {
 
@@ -115,7 +115,7 @@ class CommitteeDelegationService implements CommitteeDelegationServiceInterface 
 	 *
 	 * @return boolean True when a command can be dispatched.
 	 *
-	 * @spec openspec/changes/migrate-committees-to-decidiq/specs/migrate-committees-to-decidiq/spec.md
+	 * @spec openspec/specs/migrate-committees-to-decidiq/spec.md
 	 */
 	#[Override]
 	public function isAvailable(): bool {
@@ -137,7 +137,7 @@ class CommitteeDelegationService implements CommitteeDelegationServiceInterface 
 	 *
 	 * @throws RuntimeException When the decision app is absent or refused.
 	 *
-	 * @spec openspec/changes/migrate-committees-to-decidiq/specs/migrate-committees-to-decidiq/spec.md
+	 * @spec openspec/specs/migrate-committees-to-decidiq/spec.md
 	 */
 	#[Override]
 	public function ensureGovernanceBody(array $committee, string $actorId = ''): string {
