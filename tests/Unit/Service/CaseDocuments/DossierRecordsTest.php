@@ -93,9 +93,9 @@ class DossierRecordsTest extends TestCase {
 		$first = $this->records()->link(caseId: 'case-1', infoObjectId: 'doc-1');
 		$second = $this->records()->link(caseId: 'case-1', infoObjectId: 'doc-1');
 
-		$this->assertTrue(condition: $first['duplicated']);
+		$this->assertFalse(condition: $first['duplicated']);
 		$this->assertNotSame(expected: '', actual: $first['id']);
-		$this->assertFalse(condition: $second['duplicated']);
+		$this->assertTrue(condition: $second['duplicated']);
 		$this->assertSame(expected: $first['id'], actual: $second['id']);
 		$this->assertCount(expectedCount: 1, haystack: $this->register->all('zio'));
 		$this->assertSame(expected: 'doc-1', actual: array_values($this->register->all('zio'))[0]['informatieobject']);
