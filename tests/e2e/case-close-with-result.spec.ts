@@ -21,6 +21,11 @@
  *   type;
  * - the case carries the archival nomination the result type prescribes.
  *
+ * Closing with a result whose rule is to destroy (CM-15c) records the
+ * nomination and the date the archive action is due (end date plus the
+ * result type's period) on the case, and the case's Audit trail carries that
+ * determination in the closing update.
+ *
  * The status-transition-engine scenarios for the same dialog live in
  * case-lifecycle-on-the-page.spec.ts; this file is the case-management view
  * of it (end date, closed, the archival rule recorded).
@@ -30,6 +35,7 @@ import type { APIRequestContext, Locator, Page } from '@playwright/test'
 import type { StateMachine } from './helpers/fixtures.ts'
 
 import { expect, test } from '@playwright/test'
+import { openCaseSidebar } from './helpers/case-panels.ts'
 import {
 	cleanupRunObjects,
 	createObject,
@@ -39,6 +45,7 @@ import {
 	seedCase,
 	seedStateMachine,
 	showObject,
+	updateObject,
 } from './helpers/fixtures.ts'
 import { dismissSupportDialog, PAGE_LOAD } from './helpers/nav.ts'
 
@@ -48,6 +55,8 @@ let sm: StateMachine
 let granted = ''
 let refused = ''
 let foreign = ''
+/** Cases closed for destruction: their retention holds them until teardown lifts it. */
+const heldByRetention: string[] = []
 
 const GRANTED = `${RUN_PREFIX} Vergunning verleend`
 const REFUSED = `${RUN_PREFIX} Vergunning geweigerd`
@@ -141,6 +150,8 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 		caseType: sm.caseTypeId,
 		archivalAction: 'vernietigen',
 		archivalPeriod: 'P10Y',
+		// The base date is the case's end date ("case_completed").
+		sourceDateArchiveProcedure: JSON.stringify({ afleidingswijze: 'afgehandeld' }),
 	}))
 
 	// A result type of a different case type: the picker must not offer it.
@@ -154,6 +165,12 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 })
 
 test.afterAll(async () => {
+	// A closed case whose destruction date lies ahead is held by its
+	// retention (CaseDeleteGuardListener), and the purge refuses it even with
+	// --force. Moving that date into the past is what lets the fixture go.
+	for (const id of heldByRetention) {
+		await updateObject(api, token, 'case', id, { archiveActionDate: '2000-01-01' })
+	}
 	await cleanupRunObjects(api, token)
 	await api.dispose()
 })
@@ -230,5 +247,53 @@ test.describe('REQ-CM-14 / REQ-CM-15: closing a case at its final status', () =>
 		// AND the result type's archival rule is recorded on the case:
 		// keep permanently, so no destruction date.
 		expect(closed.archiveNomination).toBe('blijvend_bewaren')
+	})
+
+	// @e2e case-management::cm-15c-result-triggers-archival-rules-v1
+	test('a destroy result records the destruction date ten years after the end date, and the audit trail shows it', async ({ page }) => {
+		const id = await openCaseInProgress(page, 'Sluiten met vernietigen')
+		heldByRetention.push(id)
+		await stageRow(page, sm.statusDone).click()
+		const dialog = transitionDialog(page)
+		await expect(dialog).toBeVisible({ timeout: 15_000 })
+		const options = await openResultPicker(page, dialog)
+		await options.filter({ hasText: REFUSED }).first().click()
+		await confirmButton(dialog).click()
+		await expect(dialog).toHaveCount(0, { timeout: 25_000 })
+		await expect(stageRow(page, sm.statusDone)).toHaveAttribute('aria-current', 'step', { timeout: 20_000 })
+
+		// THEN: archive action destroy, due the end date plus 10 years.
+		const closed = await showObject(api, 'case', id)
+		const endDate = String(closed.endDate ?? '').slice(0, 10)
+		expect(endDate).toBe(today())
+		const due = `${Number(endDate.slice(0, 4)) + 10}${endDate.slice(4)}`
+		expect(closed.archiveNomination).toBe('vernietigen')
+		expect(String(closed.archiveActionDate ?? '').slice(0, 10)).toBe(due)
+		const result = await showObject(api, 'result', String(closed.result))
+		expect(String(result.resultType ?? '')).toBe(refused)
+
+		// AND the audit trail records the determination: the closing update
+		// sets the nomination and the action date.
+		await page.reload(PAGE_LOAD)
+		await dismissSupportDialog(page)
+		const sidebar = await openCaseSidebar(page)
+		await sidebar.getByRole('tab', { name: 'Audit trail' }).click()
+		await sidebar.getByRole('combobox', { name: 'Action' }).click()
+		await page.getByRole('option', { name: 'update', exact: true }).click()
+		await page.keyboard.press('Escape')
+		const entries = sidebar.getByRole('listitem').filter({ has: page.getByRole('link') })
+		await expect(entries.first()).toContainText('update', PAGE_LOAD)
+		const text = async (): Promise<string> => (await sidebar.innerText()).replace(/\s+/g, ' ')
+		// The closing update is the newest one.
+		await entries.first().getByRole('link').click()
+		await expect(sidebar.getByText('Changes', { exact: true })).toBeVisible(PAGE_LOAD)
+		const found = await text()
+		// Fields the close writes for the first time are listed with their
+		// value alone; fields it changes read `old → new`.
+		expect(found).toContain('isFinalStatus false → true')
+		expect(found).toContain('archiveNomination vernietigen')
+		expect(found).toContain(`archiveActionDate ${due}`)
+		expect(found).toContain(`endDate ${endDate}`)
+		expect(found).toContain(`User ${process.env.ADMIN_USER ?? 'admin'}`)
 	})
 })
