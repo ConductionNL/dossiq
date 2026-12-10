@@ -348,9 +348,14 @@ test.describe('handing a case over', () => {
 		// The identifier is on the data card and in the stage strip's reason
 		// line ('handled in Suite4Sociaal Domein, as ...'); either says it.
 		await expect(page.getByText(`${RUN_PREFIX}-SD-4417`).first()).toBeVisible()
-		// AND it SHALL offer the link: 'Link to the work' is a link to the home
-		// that opens in a new tab, not an editable text cell.
+		// AND it SHALL offer the link: 'Link to the work' in the Handled
+		// elsewhere section (the Publication tab in the shipped layout, the
+		// Overview's data sections in the full one) is a link to the home that
+		// opens in a new tab, not an editable text cell.
 		const home = page.locator('[data-testid="cn-object-data-link-externalUrl"]')
+		if ((await home.count()) === 0) {
+			await openCaseTab(page, /^(Publication|Publicatie)\b/)
+		}
 		await expect(home).toBeVisible()
 		await expect(home).toHaveAttribute('href', 'https://suite.example.org/zaken/4417')
 		await expect(home).toHaveAttribute('target', '_blank')
