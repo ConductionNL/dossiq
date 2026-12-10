@@ -105,6 +105,7 @@ class CaseTypeValidityGuardTest extends TestCase {
 		$this->guard()->handle($expired);
 		$this->assertSame(expected: "Case type 'Bouwvergunning 2024' expired on 2000-12-31", actual: $expired->getErrors()['message']);
 		$this->assertSame(expected: [CaseTypeValidityGuard::EXPIRED], actual: $expired->getErrors()['codes']);
+		$this->assertTrue(condition: $expired->isPropagationStopped(), message: 'the refusal stops the save');
 
 		$future = $this->creating(type: 'ct-future');
 		$this->guard()->handle($future);
@@ -122,6 +123,7 @@ class CaseTypeValidityGuardTest extends TestCase {
 			$event = $this->creating(type: $type);
 			$this->guard()->handle($event);
 			$this->assertSame(expected: [], actual: $event->getErrors(), message: $type);
+			$this->assertFalse(condition: $event->isPropagationStopped(), message: $type);
 		}
 	}//end testATypeInsideItsWindowPasses()
 
