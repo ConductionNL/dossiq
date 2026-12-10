@@ -232,4 +232,69 @@ class CaseTypePartDeleteGuardTest extends TestCase {
 		$this->assertTrue(condition: $event->isPropagationStopped());
 		$this->assertSame(expected: 'result-type-unchecked', actual: $event->getErrors()['error']);
 	}//end testAnUncheckableDeleteIsRefused()
+
+	/**
+	 * When the search for users fails, the delete is refused as unchecked.
+	 *
+	 * @return void
+	 */
+	public function testAFailingSearchRefusesTheDeleteAsUnchecked(): void {
+		$this->store->missingSchemas = ['role'];
+		$event = $this->deleteOf(schema: 'roleType', uuid: 'rot-1', name: 'Technisch adviseur');
+
+		$this->guard()->handle($event);
+
+		$this->assertTrue(condition: $event->isPropagationStopped());
+		$this->assertSame(expected: 'role-type-unchecked', actual: $event->getErrors()['error']);
+	}//end testAFailingSearchRefusesTheDeleteAsUnchecked()
+
+	/**
+	 * A part without a name is named by its id in the refusal.
+	 *
+	 * @return void
+	 */
+	public function testANamelessPartIsNamedByItsId(): void {
+		$event = $this->deleteOf(schema: 'resultType', uuid: 'rt-1', name: '');
+
+		$this->guard()->handle($event);
+
+		$this->assertSame(expected: "Cannot delete result type 'rt-1': referenced by 1 case", actual: $event->getErrors()['message']);
+	}//end testANamelessPartIsNamedByItsId()
+
+	/**
+	 * At the cap the count is shown with a plus.
+	 *
+	 * @return void
+	 */
+	public function testACountAtTheCapIsShownWithAPlus(): void {
+		for ($i = 0; $i < CaseTypePartDeleteGuard::COUNT_CAP + 1; $i++) {
+			$this->store->seed(schema: 'case', uuid: 'cap-'.$i, row: ['caseType' => 'ct-1', 'status' => 'st-5']);
+		}
+
+		$event = $this->deleteOf(schema: 'statusType', uuid: 'st-5', name: 'Druk');
+
+		$this->guard()->handle($event);
+
+		$this->assertSame(expected: CaseTypePartDeleteGuard::COUNT_CAP, actual: $event->getErrors()['count']);
+		$this->assertSame(
+			expected: "Cannot delete status type 'Druk': 500+ cases are currently at this status",
+			actual: $event->getErrors()['message']
+		);
+	}//end testACountAtTheCapIsShownWithAPlus()
+
+	/**
+	 * An object without a schema, and any other event, pass untouched.
+	 *
+	 * @return void
+	 */
+	public function testNoSchemaAndOtherEventsPass(): void {
+		$event = $this->deleteOf(schema: '', uuid: 'st-1', name: 'x');
+		$this->guard()->handle($event);
+		$this->assertFalse(condition: $event->isPropagationStopped());
+
+		$other = new class extends \OCP\EventDispatcher\Event {
+		};
+		$this->guard()->handle($other);
+		$this->assertFalse(condition: $other->isPropagationStopped());
+	}//end testNoSchemaAndOtherEventsPass()
 }//end class
