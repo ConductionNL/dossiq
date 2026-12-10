@@ -63,6 +63,8 @@ dossiq#9238, nextcloud-vue#3396, dossiq#9242).
 - [ ] 6.2 Depth-study rows A6, A7, A8 and B1 updated.
       Not found in this repo on 9 Dec (dossiq-a4); the study lives with the
       coordinator. Left open.
+      Archived 10 Dec 2026 with 6.2 unticked: depth-study rows updated off-fleet
+      by the laptop coordinator (coordinator DECISION 10 Dec 21:12:10Z).
 
 ## 7. Live
 

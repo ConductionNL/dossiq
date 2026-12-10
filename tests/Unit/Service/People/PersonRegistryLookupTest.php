@@ -182,7 +182,7 @@ class PersonRegistryLookupTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/registry-backed-fields-take-over-the-fixed-slots/specs/initiator-selection/spec.md
+	 * @spec openspec/specs/initiator-selection/spec.md
 	 */
 	public function testIntegriqAnswersWhenOpenRegistersLookupIsNotConnected(): void {
 		$source = $this->createMock(RegistryPropertySource::class);

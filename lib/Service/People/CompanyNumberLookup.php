@@ -148,7 +148,7 @@ class CompanyNumberLookup implements CompanyNumberLookupInterface {
 	 *
 	 * @return array<string, mixed>|null The answer with its `results`, or null when no registry answers.
 	 *
-	 * @spec openspec/changes/registry-backed-fields-take-over-the-fixed-slots/specs/initiator-selection/spec.md
+	 * @spec openspec/specs/initiator-selection/spec.md
 	 */
 	private function registryAnswer(string $kvkNumber): ?array {
 		$lookup = $this->settingsService->getOpenRegisterClass(class: self::KVK_LOOKUP);
