@@ -17,12 +17,14 @@ use OCA\Dossiq\Kernel\Contracts\ContractDecisionDelegationInterface;
 use OCA\Dossiq\Service\Access\ObjectActionRight;
 use OCA\Dossiq\Service\Contract\ContractDecisionRequester;
 use OCA\Dossiq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * A contract asks decidiq for its renewal or termination, and waits on it (#6041).
  */
+#[CoversClass(ContractDecisionRequester::class)]
 class ContractDecisionRequesterTest extends TestCase {
 
 	/**
@@ -59,6 +61,13 @@ class ContractDecisionRequesterTest extends TestCase {
 	 * @var bool
 	 */
 	private bool $decidiqAnswers = true;
+
+	/**
+	 * How the register misbehaves: '', 'no-service', 'find-throws', 'save-throws' or 'save-scalar'.
+	 *
+	 * @var string
+	 */
+	private string $registerFault = '';
 
 	/**
 	 * An active contract with no case.
@@ -185,6 +194,67 @@ class ContractDecisionRequesterTest extends TestCase {
 	}//end testAnUnreadableContractIsNotFound()
 
 	/**
+	 * A contract the register fails to read is not found, and decidiq is not asked.
+	 *
+	 * @return void
+	 */
+	public function testAContractTheRegisterFailsToReadIsNotFound(): void {
+		$this->registerFault = 'find-throws';
+
+		$refusal = $this->refusal(kind: 'renewal');
+
+		$this->assertSame(404, $refusal->getStatus());
+		$this->assertSame('contract-not-found', $refusal->getRule());
+		$this->assertSame([], $this->raised);
+	}//end testAContractTheRegisterFailsToReadIsNotFound()
+
+	/**
+	 * Without OpenRegister nothing is asked.
+	 *
+	 * @return void
+	 */
+	public function testWithoutOpenRegisterNothingIsAsked(): void {
+		$this->registerFault = 'no-service';
+
+		$refusal = $this->refusal(kind: 'renewal');
+
+		$this->assertSame(RefusedException::STATUS_INDETERMINATE, $refusal->getStatus());
+		$this->assertSame('register-unavailable', $refusal->getRule());
+		$this->assertSame([], $this->raised);
+	}//end testWithoutOpenRegisterNothingIsAsked()
+
+	/**
+	 * When the contract cannot be marked after decidiq took the request, the refusal says so and keeps the cause.
+	 *
+	 * @return void
+	 */
+	public function testAFailedSaveAfterDecidiqTookItIsIndeterminate(): void {
+		$this->registerFault = 'save-throws';
+
+		$refusal = $this->refusal(kind: 'termination');
+
+		$this->assertSame(RefusedException::STATUS_INDETERMINATE, $refusal->getStatus());
+		$this->assertSame('contract-decision-not-recorded', $refusal->getRule());
+		$this->assertInstanceOf(RuntimeException::class, $refusal->getPrevious());
+		$this->assertSame('disk full', $refusal->getPrevious()->getMessage());
+		$this->assertCount(1, $this->raised, 'decidiq already has the request');
+	}//end testAFailedSaveAfterDecidiqTookItIsIndeterminate()
+
+	/**
+	 * A save answer that is not an object's data reads as an empty contract.
+	 *
+	 * @return void
+	 */
+	public function testASaveAnswerThatIsNoObjectReadsAsEmpty(): void {
+		$this->registerFault = 'save-scalar';
+
+		$answer = $this->requester()->request(contractId: 'c-1', kind: 'renewal', userId: 'anna');
+
+		$this->assertSame([], $answer['contract']);
+		$this->assertSame('dec-1', $answer['decisionRef']);
+	}//end testASaveAnswerThatIsNoObjectReadsAsEmpty()
+
+	/**
 	 * The refusal a request answers with.
 	 *
 	 * @param string $kind The kind asked for.
@@ -208,7 +278,7 @@ class ContractDecisionRequesterTest extends TestCase {
 	 */
 	private function requester(): ContractDecisionRequester {
 		$settings = $this->createMock(SettingsService::class);
-		$settings->method('getObjectService')->willReturn($this->objectService());
+		$settings->method('getObjectService')->willReturn($this->registerFault === 'no-service' ? null : $this->objectService());
 		$settings->method('getConfigValue')->willReturnCallback(fn (string $key): string => $key === 'register' ? 'dossiq' : '');
 
 		$right = $this->createMock(ObjectActionRight::class);
@@ -254,6 +324,10 @@ class ContractDecisionRequesterTest extends TestCase {
 			 * @return JsonSerializable The contract.
 			 */
 			public function find(string $id, mixed $options = null): JsonSerializable {
+				if ($this->test->fault() === 'find-throws') {
+					throw new RuntimeException('database gone');
+				}
+
 				return $this->test->stored();
 			}
 
@@ -263,13 +337,30 @@ class ContractDecisionRequesterTest extends TestCase {
 			 * @param array<string, mixed> $object  The object.
 			 * @param mixed                $options The options.
 			 *
-			 * @return JsonSerializable The object as stored.
+			 * @return mixed The object as stored.
 			 */
-			public function saveObject(array $object, mixed $options = null): JsonSerializable {
+			public function saveObject(array $object, mixed $options = null): mixed {
+				if ($this->test->fault() === 'save-throws') {
+					throw new RuntimeException('disk full');
+				}
+
+				if ($this->test->fault() === 'save-scalar') {
+					return true;
+				}
+
 				return $this->test->recordSave(object: $object, uuid: $options->uuid ?? null);
 			}
 		};
 	}//end objectService()
+
+	/**
+	 * How the register misbehaves in this test.
+	 *
+	 * @return string The fault, or '' for none.
+	 */
+	public function fault(): string {
+		return $this->registerFault;
+	}//end fault()
 
 	/**
 	 * The contract as the register returns it.
