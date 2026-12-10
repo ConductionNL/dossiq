@@ -257,7 +257,7 @@ class TermEventEntry {
 		}
 
 		// A handler's resume: days suspended and the handler's own words (CM-17b).
-		if (preg_match('/^Termijn hervat na (\d+) dagen? opschorting: (.+)$/s', $message, $resumed) === 1) {
+		if (preg_match('/^Termijn hervat na (\d+) (?:dag|dagen) opschorting: (.+)$/s', $message, $resumed) === 1) {
 			$key = 'The deadline runs again after {days} days suspended: {reason}';
 			if ($resumed[1] === '1') {
 				$key = 'The deadline runs again after 1 day suspended: {reason}';
