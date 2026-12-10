@@ -150,4 +150,48 @@ class DecisionDocumentStepsTest extends TestCase {
 		$this->expectExceptionMessage(message: 'invalid_transition');
 		(new DecisionDocumentSteps(kinds: $kinds, lifecycle: $lifecycle, moves: $moves))->prepareSend(run: $run);
 	}//end testASendTheDeclaredLifecycleRefusesNeverReachesTheCore()
+	/**
+	 * Archiving is asked of the core as the system's own move and logged as automatic.
+	 *
+	 * @return void
+	 */
+	public function testAnArchiveIsTheSystemsOwnMove(): void {
+		$decision = ['id' => 'dec-1', 'currentStatus' => 'sent'];
+		$definition = new DecisionDocumentDefinition(kind: 'beschikking', block: MandaatVerifier::DEFAULTS);
+		$kinds = $this->createMock(originalClassName: MandaatVerifier::class);
+		$kinds->method('definitionFor')->willReturn($definition);
+		$lifecycle = $this->createMock(originalClassName: DecisionDocumentLifecycle::class);
+		$lifecycle->expects($this->once())->method('transition')
+			->with($definition, $decision, 'archived', DecisionDocumentSteps::SYSTEM)
+			->willReturn(['currentStatus' => 'archived']);
+		$moves = $this->createMock(originalClassName: DecisionMoves::class);
+		$moves->method('allowsMove')->with(decisionId: 'dec-1', nextStatus: 'archived')->willReturn(true);
+		$moves->expects($this->once())->method('logTransition')
+			->with('dec-1', 'sent', 'archived', ['actor' => 'systeem', 'actorType' => 'systeem', 'trigger' => 'automatic']);
+
+		$steps = new DecisionDocumentSteps(kinds: $kinds, lifecycle: $lifecycle, moves: $moves);
+		$this->assertSame(expected: 'archived', actual: $steps->prepareArchive(decisionId: 'dec-1', decision: $decision));
+		$steps->logArchived(decisionId: 'dec-1', from: 'sent', stored: 'archived');
+	}//end testAnArchiveIsTheSystemsOwnMove()
+
+	/**
+	 * A concluded signature answers the core's status, or null when the move is refused.
+	 *
+	 * @return void
+	 */
+	public function testASignatureAnswersTheStatusOrNullOnARefusal(): void {
+		$kinds = $this->createMock(originalClassName: MandaatVerifier::class);
+		$kinds->method('definitionFor')->willReturn(new DecisionDocumentDefinition(kind: 'beschikking', block: MandaatVerifier::DEFAULTS));
+		$lifecycle = $this->createMock(originalClassName: DecisionDocumentLifecycle::class);
+		$lifecycle->expects($this->once())->method('transition')
+			->with($this->anything(), ['id' => 'dec-1'], 'signed', 'bob')
+			->willReturn(['currentStatus' => 'signed']);
+		$moves = $this->createMock(originalClassName: DecisionMoves::class);
+		$moves->method('allowsMove')->willReturnCallback(static fn (string $decisionId): bool => $decisionId === 'dec-1');
+
+		$steps = new DecisionDocumentSteps(kinds: $kinds, lifecycle: $lifecycle, moves: $moves);
+
+		$this->assertSame(expected: 'signed', actual: $steps->signedStatus(decisionId: 'dec-1', decision: ['id' => 'dec-1'], signatory: 'bob'));
+		$this->assertNull(actual: $steps->signedStatus(decisionId: 'dec-2', decision: ['id' => 'dec-2'], signatory: 'bob'));
+	}//end testASignatureAnswersTheStatusOrNullOnARefusal()
 }//end class
