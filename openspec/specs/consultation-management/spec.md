@@ -161,6 +161,16 @@ The system SHALL support an independent consultation lifecycle with status progr
 - **AND** the acknowledgment timestamp and user MUST be recorded
 - **AND** the requesting case worker MUST receive a notification: "Adviesaanvraag ADV-2026-0015 ontvangen door Brandweer"
 
+#### Scenario: The assignee answers a request outside their organisation's read rules
+
+@e2e exclude Backend storage boundary with no browser surface; covered by `ConsultationRepositoryTest::testOneConsultationIsReadPastTheCallersReadRules` and the consultation service tests of the whole-row write; the flows collection asserts it as the non-admin assignee.
+
+- **GIVEN** consultation `ADV-2026-0015` whose `assignee` is a Brandweer user, stored in an organisation or under read rules that do not show the row to that user
+- **WHEN** the assignee opens it, moves its status, answers it or asks for an extension
+- **THEN** the system MUST read the request past the caller's read rules and let `ConsultationAccessGuard` decide (aanvrager, assignee or admin)
+- **AND** it MUST write the change past the caller's write rules, so the assignee is not answered 404 on their own request
+- **AND** any other non-admin user MUST still be refused with 403
+
 #### Scenario: Deadline warning at 5 days before due
 - **GIVEN** consultation `ADV-2026-0015` has `uiterlijkeReactiedatum` of 2026-04-15
 - **AND** the current date is 2026-04-10
