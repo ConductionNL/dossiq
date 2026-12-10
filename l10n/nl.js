@@ -6745,6 +6745,7 @@ OC.L10N.register(
         "No notice of this tender is on TED yet": "Deze aanbesteding heeft nog geen aankondiging op TED",
         "No notifications to set": "Geen meldingen om in te stellen",
         "No number yet": "Nog geen nummer",
+        "No object types yet. Type the object type.": "Nog geen objecttypen. Typ het objecttype.",
         "No objection recorded on this case": "Geen bezwaar vastgelegd op deze zaak",
         "No objects linked to this case yet": "Nog geen objecten aan deze zaak gekoppeld",
         "No officers registered": "Geen functionarissen ingeschreven",
