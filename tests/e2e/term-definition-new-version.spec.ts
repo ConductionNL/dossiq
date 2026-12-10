@@ -112,7 +112,7 @@ test.describe('An administrator creates and versions a term definition', () => {
 			.filter({ has: page.locator('td', { hasText: slug }) })
 		await expect(row).toHaveCount(1, { timeout: 30_000 })
 		expect(await cells(row)).toEqual([
-			slug, 'Awb 7:10', '42 days', 'v1', 'Calendar days', '—', `${TOMORROW} → ∞`, 'Inactive', 'New version',
+			slug, 'Awb 7:10', '42 days', 'v1', 'Calendar days', 'Moves off a closed day', `${TOMORROW} → ∞`, 'Inactive', 'New version',
 		])
 
 		const [stored] = await storedVersions(slug)
