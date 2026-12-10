@@ -492,6 +492,30 @@ class StatusTransitionServiceRouteSeamTest extends TestCase {
 	}//end testFreeFormBetweenOpenStatusesWritesNoEnding()
 
 	/**
+	 * 🔴 A free-form move OpenRegister announces is recorded once, as free-form.
+	 *
+	 * A move off the edges that follows a declared transition is announced as
+	 * that transition and the listener records it; the free-form move recorded
+	 * it again, so the history held the move twice.
+	 *
+	 * @return void
+	 */
+	public function testAnAnnouncedFreeFormMoveIsRecordedOnce(): void {
+		$this->groupManager->method('isInGroup')->willReturn(true);
+		$this->dispatcher->method('dispatch')->willReturn([]);
+		$this->fakeOpenRegister()->announcesOffEdgeMoves = true;
+
+		$result = $this->service->executeFreeForm(caseId: 'case-1', toStatusId: 'st-behandeling', comment: 'Bij de hand', userId: 'alice');
+
+		// A record is created once (no id) and written back with its actions (with its id).
+		$records = array_values(array_filter($this->saved, static fn (array $object): bool => array_key_exists('transitionLabel', $object) && array_key_exists('id', $object) === false));
+		self::assertCount(1, $records);
+		self::assertSame('Free-form transition', $records[0]['transitionLabel']);
+		self::assertSame('Bij de hand', $records[0]['description']);
+		self::assertSame('ok', $result['status']);
+	}//end testAnAnnouncedFreeFormMoveIsRecordedOnce()
+
+	/**
 	 * The first case payload saved for a case id.
 	 *
 	 * @param string $id The case id

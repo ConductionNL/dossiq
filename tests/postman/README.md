@@ -404,6 +404,21 @@ API, then on those real cases:
   besluit in the journal). A case is never deleted by hand (403
   `cases_are_archival`). Non-admin 403 or 404, anonymous 401. The lifecycle is
   deleted in cleanup.
+- Status moves (part 47: `/api/case/{caseId}/available-transitions`,
+  `/transition`, `/transition-freeform`, `/transition-history`). A type with
+  three statuses, a result type and a two-edge lifecycle: the open case offers
+  only the start; a move needs a transition (400), an unknown one is 404, one
+  from another status 409 `transition-from-status-mismatch`; start (the record
+  carries label, comment and actor), the closing move offered with the type's
+  result; closing without a result 422 `result-type-required`, with another
+  type's result 422 `result-type-unknown`, both leaving the case open; close
+  with the result (end date today, the result of the chosen type), no moves
+  left; the history replays both. By hand: no status 400, a status of no type
+  400, non-admin 403, anonymous 401; set back out of the final status (end
+  date and ending withdrawn), closed again by hand without a result 422 and
+  with one (end date and result); the history holds four moves, each once.
+  Non-admin 403/404 on every read and move, anonymous 401. The lifecycle is
+  deleted in cleanup.
 
 Every write is also refused for the non-admin `newman-reach-user` (403, or 404
 "case-not-readable") and for an anonymous caller (401). The goal, the finding, the hearings, the checklist template, the organisation role, the scoring formula,
