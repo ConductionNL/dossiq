@@ -2477,7 +2477,7 @@ team that cannot be resolved SHALL be refused rather than leaving the case
 unowned.
 
 #### Scenario: Vergunningen hands a case to Toezicht
-@e2e tests/e2e/handing-a-case-over.spec.ts
+@e2e tests/e2e/case-hand-over-from-the-page.spec.ts
 
 - **GIVEN** an open case owned by Vergunningen
 - **WHEN** a handler hands it to Toezicht with a reason
@@ -2537,7 +2537,7 @@ the applicant.
 - **THEN** the applicant SHALL be told the case moved and to whom
 
 #### Scenario: an internal move is not announced
-@e2e tests/e2e/handing-a-case-over.spec.ts
+@e2e tests/e2e/case-hand-over-from-the-page.spec.ts
 
 - **GIVEN** a case handed from one internal team to another, not marked a doorzending
 - **WHEN** the handover completes
