@@ -72,10 +72,14 @@ class SettingsReadersObjectStore {
 	 * @param string               $register The register.
 	 * @param string               $schema   The schema.
 	 * @param array<string, mixed> $filters  The filters.
+	 * @param bool                 $_rbac    Unused: the double has no read rules.
 	 *
 	 * @return array<int, array<string, mixed>>
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
 	 */
-	public function searchObjectsBySlug(string $register, string $schema, array $filters): array {
+	public function searchObjectsBySlug(string $register, string $schema, array $filters, bool $_rbac = true): array {
 		return array_values(array_filter($this->rows, static fn (array $row): bool => isset($filters['status']) === false || ($row['status'] ?? '') === $filters['status']));
 	}//end searchObjectsBySlug()
 
