@@ -35,7 +35,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#1-ask-decidiq
+ * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
  */
 
 declare(strict_types=1);
@@ -50,7 +50,7 @@ use Throwable;
 /**
  * Asks decidiq who holds which mandate, and records a use.
  *
- * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#1-ask-decidiq
+ * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
  */
 class DecidiqMandates {
 
@@ -80,7 +80,7 @@ class DecidiqMandates {
 	 *
 	 * @return array{authorised: bool, allocation: string, reason: string}|null
 	 *
-	 * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#1-ask-decidiq
+	 * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
 	 */
 	public function check(string $actor, string $act, ?int $amountCents=null): ?array {
 		if ($this->local !== null && $this->service(relative: 'Service\\DelegatedAuthorityCheck') === null) {
@@ -115,7 +115,7 @@ class DecidiqMandates {
 	 *
 	 * @return array<int, array<string, mixed>>|null Each: allocation, acts, ceilingCents, validTo, delegateGroup.
 	 *
-	 * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#1-ask-decidiq
+	 * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
 	 */
 	public function heldBy(string $actor): ?array {
 		if ($this->localAnswers() === true) {
@@ -153,7 +153,7 @@ class DecidiqMandates {
 	 *
 	 * @return array{users: array<int, string>, groups: array<int, string>}|null
 	 *
-	 * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#1-ask-decidiq
+	 * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
 	 */
 	public function holdersOf(string $act, ?int $amountCents=null): ?array {
 		if ($this->localAnswers() === true) {
@@ -185,7 +185,7 @@ class DecidiqMandates {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#1-ask-decidiq
+	 * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
 	 */
 	public function recordUse(string $actor, string $act, string $caseId, ?int $amountCents=null): bool {
 		$log  = $this->service(relative: 'Service\\AuthorityUseLog');
@@ -219,7 +219,7 @@ class DecidiqMandates {
 	 *
 	 * @return array<int, array<string, mixed>>|null
 	 *
-	 * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#1-ask-decidiq
+	 * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
 	 */
 	public function usesOf(string $caseId): ?array {
 		$log = $this->service(relative: 'Service\\AuthorityUseLog');

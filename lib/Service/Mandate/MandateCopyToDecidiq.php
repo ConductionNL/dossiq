@@ -26,7 +26,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#2-move-the-rows
+ * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use Throwable;
 /**
  * Writes one decidiq delegation per role assignment and local mandate.
  *
- * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#2-move-the-rows
+ * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
  */
 class MandateCopyToDecidiq {
 	use SearchesObjects;
@@ -93,7 +93,7 @@ class MandateCopyToDecidiq {
 	 *
 	 * @return array{status: string, message: string, copied: int, alreadyThere: int, failed: int, skipped: array<string, int>}
 	 *
-	 * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#2-move-the-rows
+	 * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
 	 */
 	public function copy(bool $write, string $today): array {
 		$summary = ['status' => 'ok', 'message' => '', 'copied' => 0, 'alreadyThere' => 0, 'failed' => 0, 'skipped' => []];
@@ -127,7 +127,7 @@ class MandateCopyToDecidiq {
 	 *
 	 * @return array<int, array<string, mixed>>|null
 	 *
-	 * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#3-retire-the-local-matrix
+	 * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
 	 */
 	public function localDelegations(string $today): ?array {
 		$objectService = $this->settingsService->getObjectService();

@@ -24,7 +24,7 @@ use RuntimeException;
 /**
  * Without decidiq, the mandate questions are answered from the local matrix (Ruben, 10 Dec 2026).
  *
- * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#3-retire-the-local-matrix
+ * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
  */
 class LocalMandatesTest extends TestCase {
 

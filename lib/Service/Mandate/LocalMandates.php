@@ -28,7 +28,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#3-retire-the-local-matrix
+ * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ namespace OCA\Dossiq\Service\Mandate;
 /**
  * Answers check, heldBy and holdersOf from the local mandate matrix.
  *
- * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#3-retire-the-local-matrix
+ * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
  */
 class LocalMandates {
 
@@ -68,7 +68,7 @@ class LocalMandates {
 	 *
 	 * @return array{authorised: bool, allocation: string, reason: string}|null
 	 *
-	 * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#3-retire-the-local-matrix
+	 * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
 	 */
 	public function check(string $actor, string $act, ?int $amountCents=null): ?array {
 		$held = $this->delegationsOf(actor: $actor);
@@ -104,7 +104,7 @@ class LocalMandates {
 	 *
 	 * @return array<int, array<string, mixed>>|null Each: allocation, acts, ceilingCents, validTo, delegateGroup.
 	 *
-	 * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#3-retire-the-local-matrix
+	 * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
 	 */
 	public function heldBy(string $actor): ?array {
 		$held = $this->delegationsOf(actor: $actor);
@@ -134,7 +134,7 @@ class LocalMandates {
 	 *
 	 * @return array{users: array<int, string>, groups: array<int, string>}|null
 	 *
-	 * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#3-retire-the-local-matrix
+	 * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
 	 */
 	public function holdersOf(string $act, ?int $amountCents=null): ?array {
 		$all = $this->current();

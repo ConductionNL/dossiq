@@ -21,7 +21,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#2-move-the-rows
+ * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 /**
  * Copies dossiq's mandates into decidiq.
  *
- * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#2-move-the-rows
+ * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
  */
 class CopyMandatesToDecidiqCommand extends Command {
 
@@ -58,7 +58,7 @@ class CopyMandatesToDecidiqCommand extends Command {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#2-move-the-rows
+	 * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
 	 */
 	#[Override]
 	protected function configure(): void {
@@ -79,7 +79,7 @@ class CopyMandatesToDecidiqCommand extends Command {
 	 *
 	 * @return int
 	 *
-	 * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#2-move-the-rows
+	 * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
 	 */
 	#[Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {

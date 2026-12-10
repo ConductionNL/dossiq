@@ -257,7 +257,7 @@ class CaseMoveLedgerTest extends TestCase {
 	/**
 	 * Recording the committed move hands its guard snapshots to the mandate use recorder, before the record is written.
 	 *
-	 * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#1-ask-decidiq
+	 * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
 	 *
 	 * @return void
 	 */
