@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
+use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Controller\AccruingAmountController;
 use OCA\Dossiq\Kernel\Contracts\AccruingAmountSettlerInterface;
 use OCA\Dossiq\Kernel\Contracts\AmountObjectionServiceInterface;
@@ -325,4 +326,29 @@ class AccruingAmountControllerVerbsTest extends TestCase {
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 		$this->assertSame(['message' => 'newBedragCents required and must be >= 0'], $response->getData());
 	}//end testReconsiderWithoutANewAmountIsABadRequest()
+
+	/**
+	 * A step the amount's state does not allow answers 409 with the rule and its sentence.
+	 *
+	 * @return void
+	 */
+	public function testAStepTheStateRefusesIsAConflict(): void {
+		$this->objection->method('registerObjection')->willThrowException(
+			new RefusedException(rule: 'objection-already-lodged', sentence: 'An objection against this amount is already running.')
+		);
+		$this->settler->method('settle')->willThrowException(
+			new RefusedException(rule: 'amount-already-locked', sentence: 'The amount was decided already, so it cannot be settled again.')
+		);
+
+		$settled = $this->controller()->settle(id: 'calc-1');
+		$this->assertSame(Http::STATUS_CONFLICT, $settled->getStatus());
+		$this->assertSame(
+			['error' => 'amount-already-locked', 'message' => 'The amount was decided already, so it cannot be settled again.'],
+			$settled->getData()
+		);
+
+		$objected = $this->controller()->objection(id: 'calc-1');
+		$this->assertSame(Http::STATUS_CONFLICT, $objected->getStatus());
+		$this->assertSame('objection-already-lodged', $objected->getData()['error']);
+	}//end testAStepTheStateRefusesIsAConflict()
 }//end class
