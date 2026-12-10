@@ -57,12 +57,15 @@ async function remind(page: Page, fields: { title: string, date: string, assigne
 	const dialog = page.getByTestId('case-remind-dialog')
 	await expect(dialog).toBeVisible({ timeout: 20_000 })
 
-	await dialog.getByTestId('case-remind-title').locator('input').fill(fields.title)
+	await dialog.getByRole('textbox', { name: /^(What to remind about|Waaraan herinneren)/ }).fill(fields.title)
 	const date = dialog.getByTestId('case-remind-date').locator('input').first()
+	await date.click()
 	await date.fill(fields.date)
 	await date.press('Enter')
-	const assignee = dialog.getByTestId('case-remind-assignee').locator('input')
-	await assignee.fill(fields.assignee)
+	const [year, month, day] = fields.date.split('-').map(Number)
+	const shown = new Date(Date.UTC(year, month - 1, day)).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
+	await expect(date, 'the picker holds the day that was typed').toHaveValue(shown)
+	await dialog.getByRole('textbox', { name: /^(Colleague|Collega)/ }).fill(fields.assignee)
 
 	await dialog.getByTestId('case-remind-confirm').click()
 	await expect(dialog, 'the dialog closes once the reminder is saved').toBeHidden({ timeout: 30_000 })
