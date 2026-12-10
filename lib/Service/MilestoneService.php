@@ -149,6 +149,11 @@ class MilestoneService implements MilestoneServiceInterface {
 			return null;
 		}
 
+		// An empty id names no definition; without this a definition lacking both id and uuid matched it.
+		if ($definitionId === '') {
+			return false;
+		}
+
 		foreach ($this->getMilestones(caseTypeId: $caseTypeId) as $def) {
 			if (($def['id'] ?? $def['uuid'] ?? '') === $definitionId) {
 				return true;

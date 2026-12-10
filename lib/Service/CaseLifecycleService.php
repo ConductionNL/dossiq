@@ -130,9 +130,9 @@ class CaseLifecycleService implements CaseLifecycleServiceInterface {
 
 		return [
 			'suspended' => $suspended,
-			'canSuspend' => ($caseType['suspensionAllowed'] === true && $suspended === false && $isFinal === false),
+			'canSuspend' => (($caseType['suspensionAllowed'] ?? false) === true && $suspended === false && $isFinal === false),
 			'canResume' => $suspended,
-			'canExtend' => ($caseType['extensionAllowed'] === true && $isFinal === false
+			'canExtend' => (($caseType['extensionAllowed'] ?? false) === true && $isFinal === false
 				&& $this->extensionsUsedUp(case: $case, caseType: $caseType) === false),
 			'canReopen' => $isFinal,
 			'isFinalStatus' => $isFinal,
@@ -384,7 +384,7 @@ class CaseLifecycleService implements CaseLifecycleServiceInterface {
 	 */
 	private function extendableCaseType(array $case): array {
 		$caseType = $this->caseTypes->read(caseTypeId: (string)($case['caseType'] ?? ''));
-		if ($caseType['extensionAllowed'] !== true) {
+		if (($caseType['extensionAllowed'] ?? false) !== true) {
 			throw new RuntimeException('extension_not_allowed');
 		}
 
