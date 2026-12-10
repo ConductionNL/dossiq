@@ -1,0 +1,22 @@
+{
+  "_note": "cov-newman-4 NOTE 8 Dec 2026: a refused team handover stored the refusing user in acceptedBy. A refusal now names who refused in rejectedBy and leaves acceptedBy empty, so acceptedBy only ever names who accepted. Version raised one minor over 99-case-share-federatable's 1.3.0 so the import picks the field up.",
+  "components": {
+    "schemas": {
+      "casetransfer": {
+        "version": "1.4.0",
+        "properties": {
+          "acceptedBy": {
+            "type": "string",
+            "description": "User id of whoever accepted the handover on the receiving team's behalf. Empty when it was refused.",
+            "title": "Accepted By"
+          },
+          "rejectedBy": {
+            "type": "string",
+            "description": "User id of whoever refused the handover on the receiving team's behalf. Empty when it was accepted.",
+            "title": "Refused By"
+          }
+        }
+      }
+    }
+  }
+}

@@ -187,7 +187,7 @@ class DeadlineReportingService implements DeadlineReportingServiceInterface {
 		$rows = $this->listInstances(from: $bounds['from'], until: $bounds['until']);
 		$types = $this->caseTypes->resolve(rows: $rows);
 		$perType = $this->reducePerType(
-			byType: $this->aggregateByType(rows: $this->inDepartment(rows: $rows, department: $department), types: $types['byRow'])
+			byType: $this->aggregateByType(rows: $this->inDepartment(rows: $rows, department: $department, types: $types['byRow']), types: $types['byRow'])
 		);
 
 		return [
@@ -272,21 +272,35 @@ class DeadlineReportingService implements DeadlineReportingServiceInterface {
 	/**
 	 * The instance rows of one department, keeping their row index; every row without a department filter.
 	 *
-	 * @param array<int, array<string, mixed>> $rows       Instance rows.
-	 * @param string|null                      $department Optional department filter.
+	 * A term has no department of its own: it is the responsible unit of its
+	 * case's case type. A row that carries a `department` itself still counts
+	 * by that.
+	 *
+	 * @param array<int, array<string, mixed>>                                      $rows       Instance rows.
+	 * @param string|null                                                           $department Optional department filter.
+	 * @param array<int, array{key: string, title: string, department?: string}>    $types      Each row's case type, by row index.
 	 *
 	 * @return array<int, array<string, mixed>> The rows in the department.
 	 *
 	 * @spec openspec/specs/termijn-reporting/spec.md
 	 */
-	private function inDepartment(array $rows, ?string $department): array {
+	private function inDepartment(array $rows, ?string $department, array $types = []): array {
 		if ($department === null) {
 			return $rows;
 		}
 
-		// $row['department'] is a SCHEMA PROPERTY — OpenRegister materialises
-		// it as a real column. It moves with a data migration, not here.
-		return array_filter($rows, static fn (array $row): bool => (string)($row['department'] ?? '') === $department);
+		return array_filter(
+			$rows,
+			static function (array $row, int $index) use ($department, $types): bool {
+				$unit = (string)($row['department'] ?? '');
+				if ($unit === '') {
+					$unit = ($types[$index]['department'] ?? '');
+				}
+
+				return $unit === $department;
+			},
+			ARRAY_FILTER_USE_BOTH
+		);
 	}//end inDepartment()
 
 	/**
@@ -497,7 +511,8 @@ class DeadlineReportingService implements DeadlineReportingServiceInterface {
 		$rows = $this->listInstances(from: '1970-01-01', until: '2999-12-31');
 
 		$totals = $this->figures->tally(rows: $rows, filters: $filters);
-		$kpi = $this->kpiFigures(totals: $totals);
+		$penalty = $this->figures->penaltyCents(rows: $rows, filters: $filters, accruals: $this->accrualsByInstance());
+		$kpi = $this->kpiFigures(totals: $totals, penaltyCents: $penalty);
 
 		return self::genericKeys(row: $kpi) + $this->dashboardFigures(
 			rows: $rows,
@@ -509,16 +524,15 @@ class DeadlineReportingService implements DeadlineReportingServiceInterface {
 	/**
 	 * The headline KPI figures from the tallied counters.
 	 *
-	 * @param array<string, mixed> $totals The tallied counters.
+	 * @param array<string, mixed> $totals       The tallied counters.
+	 * @param int                  $penaltyCents The penalty total of the counted terms, in cents.
 	 *
 	 * @return array<string, mixed> The figures.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-09-reporting-dashboard/tasks.md
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
-	private function kpiFigures(array $totals): array {
-		$dwTotal = 0;
-
+	private function kpiFigures(array $totals, int $penaltyCents): array {
 		$withinTermPercent = $this->outcomes->shareMet(met: $totals['within'], missed: $totals['missed']);
 
 		return [
@@ -526,7 +540,7 @@ class DeadlineReportingService implements DeadlineReportingServiceInterface {
 			'withinTermijnPercent' => $withinTermPercent,
 			'avgDurationDays' => $this->perTypeRows->averageDays(durations: $totals['durations']),
 			'overrunCount' => $totals['overrun'],
-			'dwangsomTotalCents' => $dwTotal,
+			'dwangsomTotalCents' => $penaltyCents,
 		];
 	}//end kpiFigures()
 

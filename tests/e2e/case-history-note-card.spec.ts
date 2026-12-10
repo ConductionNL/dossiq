@@ -116,6 +116,40 @@ test.describe('the History tab and its note card', () => {
 		await expect(note.getByTestId('cn-timeline-draft')).toHaveValue('')
 	})
 
+	// @e2e case-management::cm-13b-add-note-to-activity
+	test('a note added on the case stands in its history with today and the writer, and stays after a reload', async ({ page }) => {
+		await openHistory(page)
+		const history = page.locator('.cn-widget-wrapper').filter({ has: page.getByText('History of the case', { exact: true }) }).first()
+		const note = page.locator('.cn-widget-wrapper').filter({ has: page.getByTestId('cn-timeline-composer') }).last()
+		await expect(history).toBeVisible({ timeout: 60_000 })
+
+		const text = `${RUN_PREFIX} Wachten op welstandsadvies van externe partij`
+		await history.getByTestId('cn-timeline-add-note').click()
+		await note.getByTestId('cn-timeline-draft').fill(text)
+		await note.getByTestId('cn-timeline-save').click()
+
+		// The moment as the timeline writes it, in the browser's own locale:
+		// the full local date and time, or the short "10 dec, 13:20" form.
+		const today = await page.evaluate(() => {
+			const now = new Date()
+			return [
+				now.toLocaleDateString(),
+				now.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }).replace(/\.$/, ''),
+			]
+		})
+		const entry = history.getByTestId('cn-timeline-entry').filter({ hasText: text })
+		await expect(entry).toHaveCount(1, { timeout: 30_000 })
+		await expect(entry.locator('.cn-timeline-manage__author')).toHaveText(/\badmin\b/i)
+		await expect(entry.locator('.cn-timeline-manage__moment')).toHaveText(new RegExp(today.map((d) => d.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')))
+
+		// Stored, not only drawn: a fresh load of the case lists it again.
+		await openHistory(page)
+		await expect(
+			page.locator('.cn-widget-wrapper').filter({ has: page.getByText('History of the case', { exact: true }) }).first()
+				.getByTestId('cn-timeline-entry').filter({ hasText: text }),
+		).toHaveCount(1, { timeout: 60_000 })
+	})
+
 	// @e2e case-page::notities-in-the-menu
 	test('the Notes tab in the Actions menu draws its icon', async ({ page }) => {
 		await page.goto(`${APP_URL}cases/${caseId}`, PAGE_LOAD)

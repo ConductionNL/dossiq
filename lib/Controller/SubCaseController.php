@@ -238,7 +238,8 @@ class SubCaseController extends Controller {
 		$parent = (string)$this->request->getParam('parentCaseUuid', '');
 		$child  = (string)$this->request->getParam('childCaseTypeId', '');
 		$object = $this->request->getParam('object', []);
-		if ($parent === '' || $child === '' || is_array($object) === false) {
+		// An absent `object` reads as [], which passed and failed later as 409 create_failed.
+		if ($parent === '' || $child === '' || is_array($object) === false || $object === []) {
 			return null;
 		}
 

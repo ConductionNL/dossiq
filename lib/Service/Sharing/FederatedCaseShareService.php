@@ -414,8 +414,14 @@ class FederatedCaseShareService {
 
 		[$register, $shareSchema] = $target;
 
-		$shareObj = $objectService->find($shareId, new ObjectFindOptions(register: (int)$register, schema: (int)$shareSchema));
+		try {
+			$shareObj = $objectService->find($shareId, new ObjectFindOptions(register: (int)$register, schema: (int)$shareSchema));
+		} catch (\OCP\AppFramework\Db\DoesNotExistException) {
+			$shareObj = null;
+		}
+
 		if ($shareObj === null) {
+			// The text is CaseSharingServiceInterface::SHARE_NOT_FOUND, which the controller answers as 404.
 			return ['error' => 'Federated share not found'];
 		}
 

@@ -85,6 +85,7 @@ The system MUST provide a single integrated view that combines all case-related 
 **Feature tier**: MVP
 
 #### Scenario CDV-01a: Load case dashboard
+@e2e tests/e2e/case-working-screen.spec.ts
 
 - GIVEN case "Bouwvergunning Keizersgracht 100" (identifier "2026-042")
 - WHEN the behandelaar navigates to the case (from case list, My Work, or direct URL)
@@ -105,6 +106,7 @@ The system MUST provide a single integrated view that combines all case-related 
 - AND the "Back" button MUST navigate to the entry point (not always the case list)
 
 #### Scenario CDV-01c: Case not found
+@e2e tests/e2e/case-working-screen.spec.ts
 
 - GIVEN a user navigates to `/apps/dossiq/cases/nonexistent-id`
 - THEN the system MUST display a 404 state: "Zaak niet gevonden"
@@ -177,6 +179,7 @@ The case dashboard MUST provide quick actions for the most common operations wit
 - AND if the selected status is final (isFinal=true), a result prompt MUST appear
 
 #### Scenario CDV-03b: Quick note addition
+@e2e tests/e2e/case-working-screen.spec.ts
 
 - GIVEN the activity timeline panel
 - WHEN the behandelaar types in the "Add note" input and presses Enter
@@ -193,6 +196,7 @@ The case dashboard MUST provide quick actions for the most common operations wit
 - AND the task MUST be navigable to its detail page
 
 #### Scenario CDV-03d: Quick handler assignment
+@e2e tests/e2e/case-working-screen.spec.ts
 
 - GIVEN the participants section shows no handler assigned
 - WHEN the behandelaar types a username in the handler field
@@ -420,6 +424,7 @@ The case dashboard MUST validate edits before saving and provide clear feedback 
 - AND the error MUST appear inline next to the title field (not as a toast)
 
 #### Scenario CDV-10b: Successful save
+@e2e tests/e2e/case-working-screen.spec.ts
 
 - GIVEN the behandelaar edits the title and description and clicks Save
 - THEN the system MUST persist via `objectStore.saveObject('case', updateData)`

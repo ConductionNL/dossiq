@@ -322,8 +322,9 @@ describe('the records the tab reads', () => {
 		)
 		expect(
 			custody.required,
-			'A holding with no case or no start cannot take part in a chain.',
-		).toEqual(expect.arrayContaining(['caseId', 'organisationUnit', 'from']))
+			'A holding with no case or no start cannot take part in a chain; the unit stays optional for a case registered with only a handler.',
+		).toEqual(expect.arrayContaining(['caseId', 'from']))
+		expect(custody.required).not.toContain('organisationUnit')
 	})
 
 	it('declares a takeover whose refusal can carry a reason', () => {

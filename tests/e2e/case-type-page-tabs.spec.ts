@@ -8,8 +8,13 @@
  * in a More menu, Overview active, Edit and Download in the header; and the
  * Statuses tab lists the type's statuses.
  *
- * WHAT THIS SPEC WRITES: nothing. It reads the first published case type the
- * instance ships.
+ * WHAT THIS SPEC WRITES: the structure profile, for the length of the spec.
+ * The tabs are the default (simple) profile's CaseTypeDetail
+ * (src/menu-layout.simple.json, `case-type-panels`); the suite's baseline is
+ * the full profile (ci-seed.sh sets `menu_structure=full`), which keeps the
+ * titled cards down one grid. So the spec pins `simple` and puts the
+ * instance's own profile back afterwards. It reads the first published case
+ * type the instance ships.
  *
  * Locale: nothing forces the language of the E2E instance, so every label is
  * matched in English or Dutch (the board's words).
@@ -21,7 +26,8 @@ import type { APIRequestContext, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 import { STORAGE_STATE } from './helpers/auth.ts'
-import { adoptableCaseTypes, listObjects, objectId } from './helpers/fixtures.ts'
+import { adoptableCaseTypes, getRequestToken, listObjects, objectId } from './helpers/fixtures.ts'
+import { pinMenuStructure, saveMenuStructure } from './helpers/menu-structure.ts'
 import { dismissSupportDialog } from './helpers/nav.ts'
 
 /** The board's tabs, each in English or the board's Dutch. */
@@ -41,7 +47,9 @@ const BOARD_TABS: Record<string, RegExp> = {
 const MORE = /^\s*(More|Meer)\s*$/
 
 let api: APIRequestContext
+let token = ''
 let caseTypeId = ''
+let menuBefore: 'full' | 'simple' = 'simple'
 
 /**
  * The labels the page offers as tabs, the More menu's entries included.
@@ -69,12 +77,15 @@ test.describe('Case type page tabs', () => {
 
 	test.beforeAll(async ({ playwright, baseURL }) => {
 		api = await playwright.request.newContext({ baseURL, storageState: STORAGE_STATE })
+		token = await getRequestToken(api)
+		menuBefore = await pinMenuStructure(api, token, 'simple')
 		const chosen = (await adoptableCaseTypes(api))[0]
 		expect(chosen, 'the instance must ship at least one published case type').toBeTruthy()
 		caseTypeId = objectId(chosen)
 	})
 
 	test.afterAll(async () => {
+		await saveMenuStructure(api, token, menuBefore)
 		await api.dispose()
 	})
 

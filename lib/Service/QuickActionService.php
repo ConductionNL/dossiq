@@ -31,13 +31,13 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service;
 
 use OCA\Dossiq\Kernel\AppIdentity;
+use OCA\Dossiq\Kernel\Contracts\CaseRelationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\QuickActionServiceInterface;
 use OCA\Dossiq\Service\CaseType\CaseTypeReferenceResolver;
 use OCA\Dossiq\Service\Support\CastArray;
 use OCA\Dossiq\Service\Support\RequiresObjectService;
+use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
@@ -50,6 +50,7 @@ use Throwable;
 class QuickActionService implements QuickActionServiceInterface {
 
 	use RequiresObjectService;
+	use SearchesObjects;
 
 	/**
 	 * Case type identifier used for klacht cases (Awb hoofdstuk 9).
@@ -73,6 +74,7 @@ class QuickActionService implements QuickActionServiceInterface {
 	 * @param CaseTypeReferenceResolver $caseTypes The case type code, to its row.
 	 * @param TermTimerService|null $timerService The engine calendar bridge; a
 	 *        statutory term end lands on a day the administered calendar works.
+	 * @param CaseRelationServiceInterface|null $relations Links a complaint to the case it is about, on both sides.
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
@@ -81,6 +83,7 @@ class QuickActionService implements QuickActionServiceInterface {
 		private readonly CaseDateNormaliser $dates,
 		private readonly CaseTypeReferenceResolver $caseTypes,
 		private readonly ?TermTimerService $timerService = null,
+		private readonly ?CaseRelationServiceInterface $relations = null,
 	) {
 	}//end __construct()
 
@@ -157,12 +160,7 @@ class QuickActionService implements QuickActionServiceInterface {
 	private function createdCaseId(array $store, array $record): string {
 		[$objectService, $register, $caseSchema] = $store;
 		try {
-			$created = $this->toArray(
-				result: $objectService->saveObject(
-					object: $record,
-					options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $caseSchema))
-				)
-			);
+			$created = ($this->saveObjectAsArray(objectService: $objectService, register: $register, schema: $caseSchema, object: $record) ?? []);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'Dossiq: failed to create case via quick-action: ' . $e->getMessage(),
@@ -196,18 +194,14 @@ class QuickActionService implements QuickActionServiceInterface {
 		$record = $this->klachtRecord(summary: $summary, burgerId: $burgerId, deadline: $deadline);
 
 		try {
-			$created = $this->toArray(
-				result: $objectService->saveObject(
-					object: $record,
-					options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $caseSchema))
-				)
-			);
+			$created = ($this->saveObjectAsArray(objectService: $objectService, register: $register, schema: $caseSchema, object: $record) ?? []);
 		} catch (Throwable $e) {
 			throw $this->klachtNotRegistered(error: $e);
 		}
 
 		$complaintId = (string)($created['id'] ?? ($created['uuid'] ?? ''));
 		$this->noteKlachtOnCase(caseId: $caseId, complaintId: $complaintId);
+		$this->relateKlachtToCase(caseId: $caseId, complaintId: $complaintId);
 
 		return ['klachtCaseId' => $complaintId, 'deadline' => $deadline];
 	}//end executeKlachtRegistreren()
@@ -327,6 +321,39 @@ class QuickActionService implements QuickActionServiceInterface {
 			);
 		}
 	}//end noteKlachtOnCase()
+
+	/**
+	 * Link the klacht to the case it is about, as a related case on both sides.
+	 *
+	 * The complained-about case is the subject of the klacht (RGBZ aard
+	 * `onderwerp`). The klacht stands whether or not the link lands: a refused
+	 * link is logged, not thrown.
+	 *
+	 * @param string $caseId      The case being complained about (may be empty).
+	 * @param string $complaintId The klacht case id (may be empty).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/kcc-werkplek-zaaksysteem-bridge/spec.md
+	 */
+	private function relateKlachtToCase(string $caseId, string $complaintId): void {
+		if ($caseId === '' || $complaintId === '' || $this->relations === null) {
+			return;
+		}
+
+		try {
+			$result = $this->relations->addRelation(caseId: $complaintId, targetId: $caseId, natureRelationship: 'onderwerp');
+		} catch (Throwable $e) {
+			$result = ['ok' => false, 'reason' => $e->getMessage()];
+		}
+
+		if (($result['ok'] ?? false) !== true) {
+			$this->logger->warning(
+				'Dossiq: the klacht could not be linked to its case',
+				['case' => $caseId, 'klacht' => $complaintId, 'reason' => ($result['reason'] ?? '')]
+			);
+		}
+	}//end relateKlachtToCase()
 
 	/**
 	 * Schedule a callback (bel terug inplannen) for the burger.

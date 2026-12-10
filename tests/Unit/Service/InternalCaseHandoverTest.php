@@ -196,6 +196,9 @@ class InternalCaseHandoverTest extends TestCase {
 
 		self::assertSame('rejected', $settled['status']);
 		self::assertSame('Dit is wel degelijk een vergunning', $settled['rejectionReason']);
+		// The refusal names its author in rejectedBy; acceptedBy only ever names who accepted.
+		self::assertSame('sofie', $settled['rejectedBy']);
+		self::assertSame('', $settled['acceptedBy']);
 		self::assertSame(
 			['initiated', 'rejected'],
 			array_column($settled['custodyAuditTrail'], 'event'),

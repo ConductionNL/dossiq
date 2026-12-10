@@ -55,6 +55,9 @@
                     "columns": [
                         "2026-W10"
                     ],
+                    "labels": [
+                        "2026 W10"
+                    ],
                     "rows": [
                         {
                             "statusId": "st-in",

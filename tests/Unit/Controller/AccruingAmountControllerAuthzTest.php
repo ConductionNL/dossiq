@@ -320,4 +320,25 @@ class AccruingAmountControllerAuthzTest extends TestCase {
 
 		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $controller->settle(self::BEREKENING_ID)->getStatus());
 	}//end testWriteVerbsConsultMutationAccess()
+
+	/**
+	 * A made-up id (no owning case, nothing stored) answers 404 on every verb, and no service is reached.
+	 *
+	 * @return void
+	 */
+	public function testAMadeUpIdIsNotFound(): void {
+		$owningCase = $this->createMock(OwningCaseResolver::class);
+		$owningCase->method('resolveVia')->willReturn(null);
+
+		$calc = $this->createMock(AccruingAmountSettler::class);
+		$calc->expects($this->never())->method('settle');
+		$objection = $this->createMock(originalClassName: AmountObjectionService::class);
+		$objection->expects($this->never())->method('registerObjection');
+
+		$controller = $this->makeController($owningCase, $this->createMock(CaseAccessQuestion::class), $calc, $objection, null);
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $controller->show('made-up')->getStatus());
+		$this->assertSame(Http::STATUS_NOT_FOUND, $controller->settle('made-up')->getStatus());
+		$this->assertSame(Http::STATUS_NOT_FOUND, $controller->objection('made-up')->getStatus());
+	}//end testAMadeUpIdIsNotFound()
 }//end class

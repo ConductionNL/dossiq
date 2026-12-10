@@ -683,4 +683,71 @@ class DeadlineReportingServiceTest extends TestCase {
 		self::assertSame(['received' => 3], DeadlineReportingService::genericKeys(row: ['received' => 3]));
 		self::assertSame(['title' => 'T', 'total' => 3], DeadlineReportingService::genericKeys(row: ['title' => 'T', 'totaal' => 3]));
 	}
+
+	/**
+	 * The KPI penalty total adds up the accruing amounts of the counted terms (definitive, else accrued so far).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/termijn-reporting/spec.md
+	 */
+	public function testKpiPenaltyTotalCountsTheAccruingAmounts(): void {
+		$this->objects->seed(
+			'penaltyPaymentCalculation',
+			['id' => 'pp-1', 'deadlineInstance' => 'ti-q2-4', 'definitiveAmount' => 144200, 'cumulativeAmount' => 144200]
+		);
+		$this->objects->seed('penaltyPaymentCalculation', ['id' => 'pp-2', 'deadlineInstance' => 'ti-q2-5', 'cumulativeAmount' => 20700]);
+
+		$k = (new DeadlineReportingService(settingsService: $this->withAccruals()))->getTermijnKpi();
+
+		self::assertSame(expected: 164900, actual: $k['penaltyTotalCents']);
+	}//end testKpiPenaltyTotalCountsTheAccruingAmounts()
+
+	/**
+	 * A department is the responsible unit of the term's case type: the quarterly report keeps only those terms.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/termijn-reporting/spec.md
+	 */
+	public function testQuarterlyReportFiltersOnTheCaseTypesResponsibleUnit(): void {
+		$this->objects->seed(
+			'caseType',
+			['id' => 'ct-omv', 'identifier' => 'omgevingsvergunning-regulier', 'title' => 'Omgevingsvergunning (regulier)', 'responsibleUnit' => 'Vergunningen']
+		);
+		$this->objects->seed('case', ['id' => 'case-woo-q2', 'caseType' => 'ct-woo']);
+		$this->objects->seed(
+			'deadlineInstance',
+			['id' => 'ti-woo-q2', 'case' => 'case-woo-q2', 'startDate' => '2026-05-10T10:00:00+00:00', 'endDateCurrent' => '2026-06-10', 'status' => 'lopend']
+		);
+
+		$report = $this->service->generateQuarterlyReport(period: '2026-Q2', department: 'Vergunningen');
+
+		self::assertSame(expected: ['omgevingsvergunning-regulier'], actual: array_keys($report['perType']));
+		self::assertSame(expected: 5, actual: $report['perType']['omgevingsvergunning-regulier']['total']);
+		self::assertSame(expected: [], actual: $this->service->generateQuarterlyReport(period: '2026-Q2', department: 'Burgerzaken')['perType']);
+	}//end testQuarterlyReportFiltersOnTheCaseTypesResponsibleUnit()
+
+	/**
+	 * Settings that also name the accruing amount schema.
+	 *
+	 * @return SettingsService The settings.
+	 */
+	private function withAccruals(): SettingsService {
+		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings->method('getObjectService')->willReturn($this->objects);
+		$settings->method('getConfigValue')->willReturnCallback(
+			static fn (string $key): string => match ($key) {
+				'register' => 'dossiq',
+				'termijn_instance_schema' => 'deadlineInstance',
+				'termijn_definitie_schema' => 'deadlineDefinition',
+				'case_type_schema' => 'caseType',
+				'case_schema' => 'case',
+				'accruing_amount_schema' => 'penaltyPaymentCalculation',
+				default => '',
+			},
+		);
+
+		return $settings;
+	}//end withAccruals()
 }

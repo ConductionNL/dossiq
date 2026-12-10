@@ -69,6 +69,10 @@ class CaseFederationShareGateGoldenTest extends TestCase {
 		$sharing->method('revokeFederatedShare')->willReturnCallback(
 			function (string $shareId, string $user) use ($fails): array {
 				$this->calls[] = 'revoke ' . $shareId . ' as ' . $user;
+				if ($shareId === 'missing') {
+					return ['error' => 'Federated share not found'];
+				}
+
 				return ($fails === true ? ['error' => 'remote down'] : ['id' => $shareId, 'revoked' => true]);
 			}
 		);
@@ -174,7 +178,7 @@ class CaseFederationShareGateGoldenTest extends TestCase {
 	}//end testACallerWhoMayNotReachTheCaseIsRefused()
 
 	/**
-	 * A caller who may reach the case is let through, and so is any caller on a share without a case.
+	 * A caller who may reach the case is let through.
 	 *
 	 * @return void
 	 */
@@ -185,7 +189,7 @@ class CaseFederationShareGateGoldenTest extends TestCase {
 		);
 		self::assertSame(
 			[200, ['success' => true, 'activity' => ['message' => 'Hallo']]],
-			$this->call(controller: $this->controller(uid: 'sanne', caseId: null), endpoint: 'post')
+			$this->call(controller: $this->controller(uid: 'sanne', caseId: 'c-1'), endpoint: 'post')
 		);
 		self::assertSame(
 			[200, ['success' => true, 'entries' => [['message' => 'eerder']]]],
@@ -194,7 +198,7 @@ class CaseFederationShareGateGoldenTest extends TestCase {
 		self::assertSame(
 			[
 				'case of fs-1', 'reach c-1 as sanne', 'revoke fs-1 as sanne',
-				'case of fs-1', 'post Hallo on fs-1 as sanne',
+				'case of fs-1', 'reach c-1 as sanne', 'post Hallo on fs-1 as sanne',
 				'case of fs-1', 'reach c-1 as sanne', 'list fs-1',
 			],
 			$this->calls
@@ -220,4 +224,21 @@ class CaseFederationShareGateGoldenTest extends TestCase {
 			$this->call(controller: $this->controller(uid: 'sanne', caseId: 'c-1', fails: true), endpoint: 'revoke')
 		);
 	}//end testPastTheGate()
+
+	/**
+	 * A share whose case cannot be resolved (unknown, unreadable, or without a case) is acted on by nobody: 404, nothing reached.
+	 *
+	 * @param string $endpoint The endpoint.
+	 *
+	 * @return void
+	 *
+	 * @dataProvider endpoints
+	 */
+	public function testAShareWithoutAResolvableCaseIsNotFound(string $endpoint): void {
+		self::assertSame(
+			[404, ['success' => false, 'error' => 'Federated share not found']],
+			$this->call(controller: $this->controller(uid: 'sanne', caseId: null), endpoint: $endpoint)
+		);
+		self::assertSame(['case of fs-1'], $this->calls);
+	}//end testAShareWithoutAResolvableCaseIsNotFound()
 }//end class

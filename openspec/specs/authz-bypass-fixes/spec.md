@@ -38,6 +38,20 @@ transition whose caller relationship cannot be established MUST be rejected.
   `alice`
 - **THEN** the system MUST allow the transition
 
+#### Scenario: The adviseur answers a request outside their organisation's read rules
+
+@e2e exclude Backend storage boundary with no browser surface; covered by `AdviceRepositoryTest::testFindReturnsTheRecordFromTheConfiguredRegisterAndSchema` and `AdviceRepositoryTest::testSaveWritesTheStoredRowWithTheUpdatePastTheCallersRules`; the flows collection asserts it as the non-admin adviseur.
+
+- **GIVEN** an advice request whose `adviseur` is `alice`, stored in an organisation
+  or under read rules that do not show the row to `alice`
+- **WHEN** `alice` moves it to `ontvangen` or asks for a reminder
+- **THEN** the system MUST read the request past the caller's read rules and let
+  the guard decide on the relationship (adviseur, case handler or admin)
+- **AND** it MUST write the transition past the caller's write rules, so `alice`
+  is not refused her own request
+- **AND** an unrelated user MUST still be refused with the same
+  `Advice request not accessible` answer as for an unknown id
+
 #### Scenario: The expiry transition is not reachable over HTTP
 
 @e2e exclude Backend authorisation boundary with no browser surface; covered by `AdviceServiceAuthorizationTest::testExpiryTransitionIsRejectedOverTheHttpPath`.

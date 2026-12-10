@@ -268,4 +268,45 @@ final class QuickActionServiceActsTest extends TestCase {
 			$this->service(null, logger: $logger)->executeBelTerug('bsn-1', 'middag')
 		);
 	}//end testACallBackIsScheduled()
+
+	/**
+	 * A registered complaint is linked to the case it is about (aard onderwerp); a refused link leaves the complaint standing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/kcc-werkplek-zaaksysteem-bridge/spec.md
+	 */
+	public function testAComplaintIsLinkedToItsCase(): void {
+		$base = $this->service($this->store([], ['id' => 'k-1']));
+		$relations = $this->createMock(\OCA\Dossiq\Kernel\Contracts\CaseRelationServiceInterface::class);
+		$relations->expects($this->once())->method('addRelation')
+			->with(caseId: 'k-1', targetId: 'case-1', natureRelationship: 'onderwerp')
+			->willReturn(['ok' => false, 'reason' => 'not readable']);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')
+			->with('Dossiq: the klacht could not be linked to its case', ['case' => 'case-1', 'klacht' => 'k-1', 'reason' => 'not readable']);
+
+		$service = new QuickActionService(
+			...array_merge($this->constructorArgs(service: $base), ['logger' => $logger, 'relations' => $relations])
+		);
+
+		self::assertSame('k-1', $service->executeKlachtRegistreren('case-1', 'Te lang gewacht', 'bsn-1')['klachtCaseId']);
+	}//end testAComplaintIsLinkedToItsCase()
+
+	/**
+	 * The constructor arguments a built service holds, by name.
+	 *
+	 * @param QuickActionService $service The service.
+	 *
+	 * @return array<string, mixed> The arguments.
+	 */
+	private function constructorArgs(QuickActionService $service): array {
+		$args = [];
+		foreach ((new \ReflectionClass(QuickActionService::class))->getConstructor()->getParameters() as $parameter) {
+			$property = new \ReflectionProperty(QuickActionService::class, $parameter->getName());
+			$args[$parameter->getName()] = $property->getValue($service);
+		}
+
+		return $args;
+	}//end constructorArgs()
 }//end class

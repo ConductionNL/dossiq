@@ -295,6 +295,9 @@ class RefusalOutcome implements RefusalOutcomeInterface {
 		$team = $this->teamFor(destination: $destination);
 		if ($team !== '') {
 			$changes['assignedGroup'] = $team;
+			// The case moves to that team's queue unclaimed: the handler who
+			// refused it no longer holds it (decision dossiq-a5, 10 Dec 2026).
+			$changes['assignee'] = '';
 		}
 
 		return $changes;

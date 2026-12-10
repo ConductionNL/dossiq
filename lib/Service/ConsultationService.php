@@ -299,7 +299,7 @@ class ConsultationService implements ConsultationServiceInterface {
 
 		$updateData = $this->statusChanges(newStatus: $newStatus);
 
-		$this->patchObjectAsArray(objectService: $objectService, register: $register, schema: $schema, id: (string)$consultationId, changes: $updateData);
+		$this->patchObjectAsArrayUnscoped(objectService: $objectService, target: [$register, $schema], id: (string)$consultationId, changes: $updateData);
 		// Advice-onto-task 4.3: an answer or a withdrawal follows onto the consultation's task while both stores are written.
 		$this->records->taskStore?->consultationFollower()->follow(rowId: (string)$consultationId, update: $updateData);
 
@@ -386,16 +386,15 @@ class ConsultationService implements ConsultationServiceInterface {
 		// OpenRegister's lifecycle check passes and the trail shows them.
 		$stored = $this->getConsultation(consultationId: $consultationId);
 		foreach ($this->rules->stepsBeforeAnswer(current: (string)($stored['status'] ?? '')) as $step) {
-			$this->patchObjectAsArray(
+			$this->patchObjectAsArrayUnscoped(
 				objectService: $objectService,
-				register: $register,
-				schema: $schema,
+				target: [$register, $schema],
 				id: (string)$consultationId,
 				changes: ['status' => $step]
 			);
 		}
 
-		$this->patchObjectAsArray(objectService: $objectService, register: $register, schema: $schema, id: (string)$consultationId, changes: $updateData);
+		$this->patchObjectAsArrayUnscoped(objectService: $objectService, target: [$register, $schema], id: (string)$consultationId, changes: $updateData);
 		// The answer is what the obligation waits on, as for a status move: an
 		// answered mandatory advice that left its obligation open withheld the
 		// step to the decision for ever (case-type-advice-types 4.1, live).
@@ -643,7 +642,7 @@ class ConsultationService implements ConsultationServiceInterface {
 			'extensionApproved' => false,
 		];
 
-		$this->patchObjectAsArray(objectService: $objectService, register: $register, schema: $schema, id: (string)$consultationId, changes: $updateData);
+		$this->patchObjectAsArrayUnscoped(objectService: $objectService, target: [$register, $schema], id: (string)$consultationId, changes: $updateData);
 
 		$this->logger->info(
 			'Extension requested for consultation ' . $consultationId,
@@ -684,7 +683,7 @@ class ConsultationService implements ConsultationServiceInterface {
 			'extensionApproved' => true,
 		];
 
-		$this->patchObjectAsArray(objectService: $objectService, register: $register, schema: $schema, id: (string)$consultationId, changes: $updateData);
+		$this->patchObjectAsArrayUnscoped(objectService: $objectService, target: [$register, $schema], id: (string)$consultationId, changes: $updateData);
 
 		$this->logger->info(
 			'Extension approved for consultation ' . $consultationId . ', new deadline: ' . $newDeadline,

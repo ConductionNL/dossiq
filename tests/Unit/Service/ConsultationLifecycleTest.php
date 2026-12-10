@@ -37,6 +37,7 @@ use OCA\Dossiq\Service\Obligations\ObligationService;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -147,7 +148,18 @@ class ConsultationLifecycleTest extends TestCase {
 			 *
 			 * @return mixed
 			 */
-			public function saveObject(array $object, mixed $options = null): mixed {
+			public function saveObject(array $object, mixed $options = null, bool $_rbac = true): mixed {
+				$uuid = ($options instanceof ObjectSaveOptions) ? $options->uuid : null;
+				if ($uuid !== null) {
+					// A partial write past the caller's rules: the stored row saved whole.
+					if (($object['status'] ?? null) === $this->status) {
+						unset($object['status']);
+					}
+
+					$this->patches[] = [$uuid, $object];
+					return ['id' => $uuid] + $object;
+				}
+
 				$this->savedObject = $object;
 				return $this->saved;
 			}//end saveObject()
@@ -160,7 +172,7 @@ class ConsultationLifecycleTest extends TestCase {
 			 *
 			 * @return array<string, mixed>
 			 */
-			public function find(string $id, ?ObjectFindOptions $options = null): array {
+			public function find(string $id, ?ObjectFindOptions $options = null, bool $_rbac = true, bool $_multitenancy = true): array {
 				return ['id' => $id, 'status' => $this->status];
 			}//end find()
 

@@ -55,11 +55,11 @@ class CaseTypePartDeleteGuardTest extends TestCase {
 	/**
 	 * @param string $schema The schema of the deleted object.
 	 * @param string $uuid   Its id.
-	 * @param string $name   Its name.
+	 * @param string|array<string, string> $name Its name, or a language map.
 	 *
 	 * @return ObjectDeletingEvent The event.
 	 */
-	private function deleteOf(string $schema, string $uuid, string $name): ObjectDeletingEvent {
+	private function deleteOf(string $schema, string $uuid, string|array $name): ObjectDeletingEvent {
 		$entity = new ObjectEntity();
 		$entity->setObject(['name' => $name, 'caseType' => 'ct-1']);
 		$entity->setSchema($schema);
@@ -87,6 +87,7 @@ class CaseTypePartDeleteGuardTest extends TestCase {
 		$settings->method('getObjectService')->willReturnCallback(fn (): ?InMemoryRegister => $this->reachableStore());
 
 		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n->method('getLanguageCode')->willReturn('en');
 		$l10n->method('t')->willReturnCallback(static fn (string $text, $parameters = []): string => vsprintf($text, (array)$parameters));
 		$l10n->method('n')->willReturnCallback(
 			static function (string $single, string $plural, int $count, array $parameters = []): string {
@@ -128,6 +129,39 @@ class CaseTypePartDeleteGuardTest extends TestCase {
 			actual: $event->getErrors()['message']
 		);
 	}//end testAStatusThatCasesAreAtIsNotDeleted()
+
+	/**
+	 * A translatable status name is stored as a language map; the refusal
+	 * names it in the reader's language, not as 'Array'.
+	 *
+	 * @return void
+	 */
+	public function testARefusalNamesATranslatedStatusInTheReadersLanguage(): void {
+		$event = $this->deleteOf(schema: 'statusType', uuid: 'st-1', name: ['nl' => 'In behandeling', 'en' => 'In progress']);
+
+		$this->guard()->handle($event);
+
+		$this->assertSame(
+			expected: "Cannot delete status type 'In progress': 2 cases are currently at this status",
+			actual: $event->getErrors()['message']
+		);
+	}//end testARefusalNamesATranslatedStatusInTheReadersLanguage()
+
+	/**
+	 * A language map without the reader's language falls back to Dutch.
+	 *
+	 * @return void
+	 */
+	public function testARefusalFallsBackToTheDutchName(): void {
+		$event = $this->deleteOf(schema: 'statusType', uuid: 'st-1', name: ['de' => 'In Bearbeitung', 'nl' => 'In behandeling']);
+
+		$this->guard()->handle($event);
+
+		$this->assertSame(
+			expected: "Cannot delete status type 'In behandeling': 2 cases are currently at this status",
+			actual: $event->getErrors()['message']
+		);
+	}//end testARefusalFallsBackToTheDutchName()
 
 	/**
 	 * @return void

@@ -125,6 +125,12 @@ final class AdviceWrites {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function request(string $id, string $uid, array $data): JSONResponse {
+		// The advisor is required by the schema; refusing it here keeps a half-made request (saved, then refused when
+		// its decision is stored) off the case and answers 400 instead of 500.
+		if (trim((string)($data['advisor'] ?? '')) === '') {
+			return new JSONResponse(['error' => 'advisor is required'], Http::STATUS_BAD_REQUEST);
+		}
+
 		$data['caseRef'] = $id;
 		$data['requestedBy'] = $uid;
 		$data['status'] = 'open';

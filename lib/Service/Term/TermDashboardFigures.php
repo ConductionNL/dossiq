@@ -311,6 +311,32 @@ class TermDashboardFigures {
 	}//end onTime()
 
 	/**
+	 * The penalty the counted terms owe, in cents: what each term's accruing amounts hold.
+	 *
+	 * Counts the same rows as {@see self::tally()}: every term, or those of one case type.
+	 *
+	 * @param array<int, array<string, mixed>>        $rows     Instance rows.
+	 * @param array<string, mixed>                    $filters  Optional filters (caseType).
+	 * @param array<string, array<string, mixed>>     $accruals Per instance id: `cents`, the definitive (else accrued) amount.
+	 *
+	 * @return int The total in cents.
+	 *
+	 * @spec openspec/specs/termijn-reporting/spec.md
+	 */
+	public function penaltyCents(array $rows, array $filters, array $accruals): int {
+		$total = 0;
+		foreach ($rows as $row) {
+			if (isset($filters['caseType']) === true && (string)($row['caseType'] ?? '') !== $filters['caseType']) {
+				continue;
+			}
+
+			$total += (int)($accruals[(string)($row['id'] ?? '')]['cents'] ?? 0);
+		}
+
+		return $total;
+	}//end penaltyCents()
+
+	/**
 	 * Tally the dashboard KPI counters over the instance rows.
 	 *
 	 * @param array<int, array<string, mixed>> $rows    Instance rows.

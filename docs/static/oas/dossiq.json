@@ -798,6 +798,18 @@
         {
             "name": "zgw-mapping",
             "description": "Controller for managing ZGW API mapping configurations."
+        },
+        {
+            "name": "locations",
+            "description": "The locations on a case: whether a saved location is checked against the BAG."
+        },
+        {
+            "name": "priority-raise-rule",
+            "description": "The instance's rule that raises a case's priority as its term nears."
+        },
+        {
+            "name": "contract-decision",
+            "description": "Contracts that ask decidiq for a renewal or termination decision."
         }
     ],
     "paths": {
@@ -4122,6 +4134,77 @@
                     },
                     "403": {
                         "$ref": "#/components/responses/Problem403"
+                    }
+                }
+            }
+        },
+        "/case-types/{id}/list-columns/{name}": {
+            "put": {
+                "operationId": "case-type-list-column",
+                "summary": "Show or hide a field of a case type in its case list",
+                "description": "The In the list switch of the case type Fields table (dossiq#6402). Adds the field's name to the case type's x-index.columns, or takes it off; a case type without columns of its own starts from the shared ones. Answers the case type as saved. Admin only.",
+                "tags": [
+                    "case-type"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The case type id.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "name",
+                        "in": "path",
+                        "required": true,
+                        "description": "The field's name.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "shown": {
+                                        "type": "boolean",
+                                        "description": "Whether the case list shows the field."
+                                    }
+                                },
+                                "additionalProperties": false
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
                     }
                 }
             }
@@ -18558,6 +18641,49 @@
                 }
             }
         },
+        "/locations/bag-check": {
+            "get": {
+                "operationId": "locationBagCheck-state",
+                "summary": "Whether a saved location is checked against the BAG",
+                "description": "Answers { state, reason }: off when integration.bag.check is not on; on when it is and integriq can read the BAG; unavailable with the reason (integriq-not-installed, integriq-has-no-bag-read) when it is on and integriq cannot. Asks the BAG nothing. The Add location dialog shows it before saving. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "locations"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "state": {
+                                            "type": "string",
+                                            "enum": [
+                                                "on",
+                                                "off",
+                                                "unavailable"
+                                            ]
+                                        },
+                                        "reason": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    }
+                }
+            }
+        },
         "/external/woz/value": {
             "get": {
                 "operationId": "woz-value",
@@ -29647,6 +29773,181 @@
                     },
                     "404": {
                         "$ref": "#/components/responses/Problem404"
+                    }
+                }
+            }
+        },
+        "/priority/raise-rule": {
+            "get": {
+                "operationId": "priority-raise-rule-index",
+                "summary": "Read the instance's priority raise rule",
+                "description": "The thresholds of the rule as label and value rows, nearest the term last, and the instance's priorities in queue order with their colour (`levels`, highest first). Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "priority-raise-rule"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    }
+                }
+            }
+        },
+        "/contracts/{id}/decision-request": {
+            "post": {
+                "operationId": "contract-decision-request",
+                "summary": "Ask decidiq to decide on renewing or terminating a contract",
+                "description": "Raises a decision in decidiq for the contract's renewal or termination and marks the contract. Body: `kind` is `renewal` or `termination`. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "contract-decision"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The contract's id.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "kind": {
+                                        "type": "string",
+                                        "enum": [
+                                            "renewal",
+                                            "termination"
+                                        ]
+                                    }
+                                },
+                                "additionalProperties": true
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Problem409"
+                    }
+                }
+            }
+        },
+        "/starter/case-types/{caseTypeId}/steps": {
+            "post": {
+                "operationId": "starter-content-save-step",
+                "summary": "Save a step of a case type as a reusable step",
+                "description": "The step menu's \"Save as reusable\". Answers the new step's id, 404 for an unknown case type, 409 when it could not be saved. Needs an administrator, or a user the matching admin setting is delegated to.",
+                "tags": [
+                    "starter-content"
+                ],
+                "parameters": [
+                    {
+                        "name": "caseTypeId",
+                        "in": "path",
+                        "required": true,
+                        "description": "The case type's id.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "name": {
+                                        "type": "string"
+                                    },
+                                    "description": {
+                                        "type": "string"
+                                    },
+                                    "leadTimeDays": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ]
+                                    },
+                                    "assigneeRole": {
+                                        "type": "string"
+                                    }
+                                },
+                                "additionalProperties": true
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Problem409"
                     }
                 }
             }

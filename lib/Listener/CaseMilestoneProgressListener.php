@@ -33,6 +33,7 @@ use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Listener\Support\SavedObjectPayload;
 use OCA\Dossiq\Service\CaseFieldWriter;
 use OCA\Dossiq\Service\Milestone\MilestoneProgressLine;
+use OCA\OpenRegister\Service\ReadOnlyStamp;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
@@ -119,6 +120,8 @@ class CaseMilestoneProgressListener implements IEventListener {
 	 * @param string $caseId The case id.
 	 *
 	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReadOnlyStamp::run() is OpenRegister's request-wide scope frame; there is no instance to inject.
 	 */
 	private function writeLine(string $caseId): void {
 		$objectService = $this->settingsService->getObjectService();
@@ -128,13 +131,28 @@ class CaseMilestoneProgressListener implements IEventListener {
 			return;
 		}
 
-		$line = (new MilestoneProgressLine())->lineFor(progress: $this->milestones->getCaseProgressForCase(caseId: $caseId));
-		$this->writer->write(
-			objectService: $objectService,
-			register: $register,
-			schema: $schema,
-			case: ['id' => $caseId],
-			changes: ['milestoneProgress' => $line]
-		);
+		$line  = (new MilestoneProgressLine())->lineFor(progress: $this->milestones->getCaseProgressForCase(caseId: $caseId));
+		$write = function () use ($objectService, $register, $schema, $caseId, $line): void {
+			$this->writer->write(
+				objectService: $objectService,
+				register: $register,
+				schema: $schema,
+				case: ['id' => $caseId],
+				changes: ['milestoneProgress' => $line]
+			);
+		};
+
+		// `case.milestoneProgress` is readOnly so no client can write it, and
+		// this listener is its only author. OpenRegister refuses a readOnly
+		// field in a plain write ("Cannot modify readOnly property"), so the
+		// line was never stored and the Milestones column stayed blank. The
+		// stamp lifts the readOnly check for this one field on this one case
+		// only; RBAC and every other rule still apply.
+		if (class_exists(ReadOnlyStamp::class) === false) {
+			$write();
+			return;
+		}
+
+		ReadOnlyStamp::run($caseId, ['milestoneProgress'], $write);
 	}//end writeLine()
 }//end class

@@ -217,6 +217,21 @@ class SubCaseControllerContractTest extends TestCase {
 	}//end testCreateRefusesAnIncompleteBodyWith400()
 
 	/**
+	 * create() refuses a body without `object` with 400, not a later 409 create_failed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/deelzaak-support/spec.md
+	 */
+	public function testCreateRefusesABodyWithoutAnObjectWith400(): void {
+		$this->signIn();
+		$this->withRequestParams(['parentCaseUuid' => 'parent-1', 'childCaseTypeId' => 'type-1']);
+		$this->subCaseService->expects($this->never())->method('createSubCase');
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $this->controller->create()->getStatus());
+	}//end testCreateRefusesABodyWithoutAnObjectWith400()
+
+	/**
 	 * Both endpoints refuse an anonymous caller with 401 and read nothing.
 	 *
 	 * @return void
