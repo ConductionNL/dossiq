@@ -13,10 +13,8 @@
  *   Once confirmed with a reason, the Terms tab draws the statutory clock as
  *   suspended and the History tab carries the suspension, its reason and who
  *   did it. Resuming from the lifecycle menu takes the suspension off the
- *   clock, keeps the remaining term, and writes its own entry ("the deadline
- *   runs again") by the handler. That entry does not carry the handler's
- *   resume reason or the suspended duration CM-17b names; the test asserts
- *   what is drawn, and the gap is queued for the app.
+ *   clock, keeps the remaining term, and writes its own entry by the handler
+ *   that names the days suspended and the handler's resume reason (CM-17b).
  *
  * Two throwaway case types from `seedStateMachine`: one that allows a 28-day
  * extension and suspension, one that allows neither. The simple menu
@@ -266,10 +264,11 @@ test.describe('REQ-CM-17: suspending and resuming the term from the case page', 
 		// above the suspension it ends.
 		const list = await history(page, ids.suspend)
 		const entries = list.getByTestId('cn-timeline-entry')
-		const resumed = entries.filter({ hasText: /deadline runs again|termijn loopt weer/i })
+		const resumed = entries.filter({ hasText: /deadline runs again after 0 days suspended|termijn hervat na 0 dagen opschorting/i })
 		await expect(resumed).toHaveCount(1, PAGE_LOAD)
+		await expect(resumed).toContainText(resumeReason)
 		await expect(resumed.locator('.cn-timeline-manage__author')).toHaveText(process.env.ADMIN_USER ?? 'admin')
-		await expect(entries.first()).toContainText(/deadline runs again|termijn loopt weer/i)
+		await expect(entries.first()).toContainText(/deadline runs again|termijn hervat/i)
 		await expect(entries.nth(1)).toContainText('wachten op aanvullende gegevens')
 	})
 })
