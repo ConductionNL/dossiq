@@ -541,6 +541,15 @@ class CaseEndingActs {
 	private function endableCase(string $act, array $request): array {
 		$case = $this->load(caseId: $request['caseId']);
 		$this->requireReason(reason: $request['reason']);
+		if ($this->isEnded(case: $case) === true) {
+			// A second ending would journal an act that changed nothing.
+			throw new RefusedException(
+				rule: 'case-already-ended',
+				sentence: 'This case has already ended. Reopen it first.',
+				status: RefusedException::STATUS_REFUSED,
+			);
+		}
+
 		$this->gate->require(act: $act, case: $case);
 
 		if ($act === 'finish') {

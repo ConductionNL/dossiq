@@ -643,6 +643,23 @@ class CaseEndingActsTest extends TestCase {
 	}//end testAnEndingWithoutAReasonIsRefused()
 
 	/**
+	 * A case that already ended is refused a second ending, and nothing is saved.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-management/spec.md
+	 */
+	public function testAnEndedCaseIsRefusedASecondEnding(): void {
+		$this->case['endingAct'] = 'finish';
+		$this->store->expects($this->never())->method('saveCase');
+
+		$this->expectException(exception: RefusedException::class);
+		$this->expectExceptionMessage(message: 'case_already_ended');
+
+		$this->acts->abort(caseId: 'case-1', reason: 'Withdrawn', resultTypeId: 'rt-granted');
+	}//end testAnEndedCaseIsRefusedASecondEnding()
+
+	/**
 	 * Under the edges an ending is saved with the status unchanged and moves off the edges.
 	 *
 	 * OpenRegister refuses a save that changes the status along no edge, and
