@@ -24,6 +24,7 @@ When OpenRegister announces a person link on a case object, dossiq SHALL keep on
 - **AND** a `role` record that names no linked person MUST be untouched
 
 #### Scenario: REQ-POC-001c A link whose role names no role type writes nothing
+@e2e exclude Its outcome is an absence and a log line, neither on any screen: a link with a role that is not a role type uuid cannot be made from the page (the picker offers only the vocabulary's keys) and the projection writes nothing. Pinned by tests/Unit/Service/People/CaseRoleProjectionTest.php testARoleThatNamesNoRoleTypeWritesNothing and testALinkWithNoRoleWritesNothing.
 - **GIVEN** a link whose role is not the uuid of a role type
 - **WHEN** the projection runs
 - **THEN** no `role` record MUST be created and the reason MUST be logged
@@ -89,6 +90,7 @@ The Files tab's New menu SHALL offer "Request a file from a party". The dialog S
 - **THEN** that person MUST be listed, not selectable, with the reason beside them
 
 #### Scenario: REQ-POC-005c A person who is not on the case is refused
+@e2e exclude The file request dialog lists only the people linked to the case, so a browser cannot name somebody who is not on it; the refusal is an API answer (404, no share). Pinned by tests/Unit/Service/People/FileRequestServiceTest.php testSomebodyWhoIsNotOnTheCaseIsRefused; the 404 belongs in the Newman collection.
 - **WHEN** a request names a person with no link to the case
 - **THEN** the response MUST be 404 and no share MUST be created
 
