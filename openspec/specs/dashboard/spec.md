@@ -530,14 +530,10 @@ The dashboard SHALL render `CaseTypeChart.vue`: a horizontal CSS bar chart of op
 - WHEN the user views the Cases by Type chart
 - THEN the chart MUST display a message "No open cases" rather than an empty chart area
 
-### Requirement: REQ-DASH-010 Doorlooptijd Navigation Link [V1]
-
-The dashboard SHALL provide an "Analytics" navigation item in the left sidebar (MainMenu.vue) pointing to `/dashboard/analytics`. The main dashboard header MUST also display a "View Analytics" link that navigates to the same route.
-
-#### Scenario DASH-010a: Analytics navigation from main dashboard
-- GIVEN the user is on the main dashboard
-- WHEN they click the "View Analytics" link or the sidebar "Analytics" item
-- THEN the system MUST navigate to the `/dashboard/analytics` route
+<!-- A second "REQ-DASH-010 Doorlooptijd Navigation Link" stood here, with a DASH-010a that
+required an "Analytics" sidebar item and a "View Analytics" link to /dashboard/analytics. Neither
+exists: the Analytics entry is retired in both menu profiles and no /dashboard/analytics route is
+declared. Removed 10 Dec 2026; the requirement is the REQ-DASH-010 under REQ-DASH-001 above. -->
 
 ### Requirement: REQ-DASH-V1-001 Signalering: Deadline Alerts Widget [V1]
 
