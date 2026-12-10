@@ -109,9 +109,11 @@ describe('the stage', () => {
 		const calculation =
 			caseSchema.configuration['x-openregister-calculations'].statusRole
 		expect(calculation.materialise).toBe(true)
-		// No coalesce: a status without a role must leave the stage EMPTY, so
-		// the page degrades instead of pretending the case is in handling.
-		expect(calculation.expression).toEqual({ prop: '@ref.statusType.role' })
+		// Never another role: a status without a role must leave the stage
+		// EMPTY, so the page degrades instead of pretending the case is in
+		// handling. The empty-string fallback (#9446) clears the role a
+		// previous status left; a bare null would keep it.
+		expect(calculation.expression).toEqual({ coalesce: [{ prop: '@ref.statusType.role' }, ''] })
 		expect(caseSchema.properties.statusRole).toMatchObject({
 			type: 'string',
 			readOnly: true,
