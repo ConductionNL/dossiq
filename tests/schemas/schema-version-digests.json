@@ -1180,7 +1180,7 @@
         "digest": "242247a5a7a881d3c8d4be5d2e774d95668320473031f27d9cfbdf1fa939ecf4"
     },
     "lib/Settings/register.d/50-subsidie.json::subsidieBeschikking": {
-        "version": "1.0.1",
+        "version": "1.1.0",
         "digest": "9e2e8d8aa41391b2b9d10c429f684fb600cb17b1f03c69098838039b66ca2014"
     },
     "lib/Settings/register.d/50-subsidie.json::subsidieRegeling": {
