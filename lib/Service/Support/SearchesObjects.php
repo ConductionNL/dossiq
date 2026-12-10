@@ -363,6 +363,42 @@ trait SearchesObjects {
 	}//end saveObjectAsArrayUnscoped()
 
 	/**
+	 * Write a partial update past the caller's read and write rules.
+	 *
+	 * For a row a guard already let the caller act on: OpenRegister's
+	 * patchObject() looks its target up under the caller's read rules whatever
+	 * the flags, so the row is read past RBAC and multitenancy and saved whole.
+	 *
+	 * @param object               $objectService The OpenRegister object service.
+	 * @param array{0: int|string, 1: int|string} $target Register and schema.
+	 * @param string               $id            The object UUID.
+	 * @param array<string, mixed> $changes       The fields to write.
+	 *
+	 * @return array<string, mixed>|null The stored object.
+	 *
+	 * @throws RuntimeException When the row is not there.
+	 *
+	 * @spec openspec/specs/consultation-management/spec.md
+	 */
+	protected function patchObjectAsArrayUnscoped(object $objectService, array $target, string $id, array $changes): ?array {
+		[$register, $schema] = $target;
+		$stored = $this->findObjectAsArrayUnscoped(objectService: $objectService, register: $register, schema: $schema, id: $id);
+		if ($stored === null) {
+			throw new RuntimeException('object_not_found_for_partial_write');
+		}
+
+		unset($stored['@self'], $stored['id'], $stored['uuid']);
+
+		return $this->saveObjectAsArrayUnscoped(
+			objectService: $objectService,
+			register: $register,
+			schema: $schema,
+			object: array_merge($stored, $changes),
+			uuid: $id
+		);
+	}//end patchObjectAsArrayUnscoped()
+
+	/**
 	 * Write only these fields onto a stored object, and return it as an array.
 	 *
 	 * `saveObject()` with a uuid is PUT-semantic: the payload IS the new

@@ -108,7 +108,7 @@ class SettingsReadersObjectStore {
 	 *
 	 * @return array<string, mixed>|null
 	 */
-	public function find(string $id, mixed $options = null): ?array {
+	public function find(string $id, mixed $options = null, bool $_rbac = true, bool $_multitenancy = true): ?array {
 		foreach ($this->rows as $row) {
 			if (($row['id'] ?? null) === $id) {
 				return $row;
@@ -324,7 +324,7 @@ class ConsultationSettingsReadersTest extends TestCase {
 		);
 
 		$store = new SettingsReadersObjectStore();
-		$store->rows = [['id' => 'cn-2', 'status' => 'open']];
+		$store->rows = [['id' => 'cn-1', 'status' => 'open'], ['id' => 'cn-2', 'status' => 'open'], ['id' => 'cn-3', 'status' => 'open']];
 		$taskStore = $this->createMock(originalClassName: AdviceTaskStore::class);
 		$taskStore->method('consultationFollower')->willReturn($follower);
 		$service = $this->service(store: $store, taskStore: $taskStore);
@@ -356,7 +356,9 @@ class ConsultationSettingsReadersTest extends TestCase {
 	 */
 	public function testAnAnswerSettlesTheAdviceObligation(): void {
 		$settings = $this->createMock(originalClassName: SettingsService::class);
-		$settings->method('getObjectService')->willReturn(new SettingsReadersObjectStore());
+		$store = new SettingsReadersObjectStore();
+		$store->rows = [['id' => 'cn-1', 'status' => 'open']];
+		$settings->method('getObjectService')->willReturn($store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (['register' => 'dossiq', 'consultation_schema' => 'consultation'][$key] ?? $default)
 		);

@@ -153,7 +153,10 @@ class ConsultationRepository {
 			return null;
 		}
 
-		return $this->findObjectAsArray(
+		// Past the caller's read rules: every caller is behind
+		// ConsultationAccessGuard (aanvrager, assignee or admin) or a system
+		// path, and the assignee is often outside the row's organisation.
+		return $this->findObjectAsArrayUnscoped(
 			objectService: $objectService,
 			register: $register,
 			schema: $schema,
