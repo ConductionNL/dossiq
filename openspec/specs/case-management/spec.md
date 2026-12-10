@@ -2511,6 +2511,7 @@ sending team as outstanding.
 - **WHEN** Toezicht refuses it with a reason
 - **THEN** the case SHALL return to the sending team
 - **AND** the reason SHALL be on the custody trail
+- **AND** the transfer record SHALL name who refused it in `rejectedBy` and leave `acceptedBy` empty
 
 #### Scenario: an unaccepted handover does not vanish
 @e2e tests/e2e/handing-a-case-over.spec.ts

@@ -17309,6 +17309,8 @@
 									"    pm.expect(b.rejectionReason).to.eql('No capacity this week');",
 									"    pm.expect(b.completedAt).to.be.a('string').and.not.empty;",
 									"    pm.expect(b.custodyAuditTrail.map(e => e.event)).to.eql(['initiated', 'rejected']);",
+									"    pm.expect(b.rejectedBy).to.eql(pm.collectionVariables.get('admin_user'));",
+									"    pm.expect(b.acceptedBy || '').to.eql('');",
 									"});"
 								]
 							}
