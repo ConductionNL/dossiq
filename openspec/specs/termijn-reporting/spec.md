@@ -33,6 +33,13 @@ The system SHALL produce a quarterly termijn-KPI report per zaaktype and an annu
 - **WHEN** `GET /api/dossiq/dashboard/termijn-kpi` is called
 - **THEN** the response SHALL return totalZaken, withinTermijnPercent, avgDurationDays, overrunCount, dwangsomTotal, and lastUpdated
 - **AND** the aggregate SHALL be cached and refreshed at least hourly
+- **AND** the penalty total SHALL add up the accruing amounts of the counted terms: each one's definitive amount, else what it accrued so far
+
+#### Scenario: Quarterly report for one department
+
+- **GIVEN** the case type Omgevingsvergunning names `Vergunningen` as its responsible unit, and Woo-verzoek names none
+- **WHEN** the kwartaalrapport is asked for department `Vergunningen`
+- **THEN** it counts only the terms of Omgevingsvergunning cases: a term's department is the responsible unit of its case's case type
 
 ### Requirement: Progress and days left are computed at read time (REQ-TERM-068)
 
