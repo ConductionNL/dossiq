@@ -148,4 +148,62 @@ class StarterContentControllerCoverageTest extends TestCase {
 		self::assertSame(expected: Http::STATUS_INTERNAL_SERVER_ERROR, actual: $response->getStatus());
 		self::assertSame(expected: ['error' => 'The request could not be completed'], actual: $response->getData());
 	}//end testAThrownActionIs500AndLogged()
+
+	/**
+	 * A controller whose request answers the given params.
+	 *
+	 * @param array<string, mixed> $params The request params.
+	 *
+	 * @return StarterContentController
+	 */
+	private function controllerWith(array $params): StarterContentController {
+		$request = $this->createMock(originalClassName: IRequest::class);
+		$request->method('getParam')->willReturnCallback(
+			static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
+		);
+
+		return new StarterContentController(
+			request: $request,
+			shipped: $this->createMock(originalClassName: ShippedConfigurationServiceInterface::class),
+			retirement: $this->createMock(originalClassName: CaseTypeRetirementServiceInterface::class),
+			domains: $this->domains,
+			steps: $this->steps,
+			logger: $this->logger,
+		);
+	}//end controllerWith()
+
+	/**
+	 * Saving a step as reusable passes the body's step and answers the new step.
+	 *
+	 * @return void
+	 */
+	public function testSavingAStepAsReusablePassesTheStep(): void {
+		$result = ['ok' => true, 'reason' => '', 'id' => 'step-9'];
+		$this->steps->expects($this->once())->method('saveAsReusable')
+			->with('ct-1', ['name' => 'Intake', 'description' => 'Eerste contact', 'leadTimeDays' => 5, 'assigneeRole' => 'behandelaar'])
+			->willReturn($result);
+
+		$response = $this->controllerWith(
+			params: ['name' => 'Intake', 'description' => 'Eerste contact', 'leadTimeDays' => 5, 'assigneeRole' => 'behandelaar']
+		)->saveStep(caseTypeId: 'ct-1');
+
+		self::assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
+		self::assertSame(expected: $result, actual: $response->getData());
+	}//end testSavingAStepAsReusablePassesTheStep()
+
+	/**
+	 * A step body without fields falls back to the defaults; an unknown case type is 404, a failed save 409.
+	 *
+	 * @return void
+	 */
+	public function testSavingAStepOfAnUnknownCaseTypeIs404AndAFailedSave409(): void {
+		$this->steps->expects($this->exactly(2))->method('saveAsReusable')
+			->with('ct-x', ['name' => '', 'description' => '', 'leadTimeDays' => null, 'assigneeRole' => ''])
+			->willReturnOnConsecutiveCalls(['ok' => false, 'reason' => 'not_found', 'id' => ''], ['ok' => false, 'reason' => 'write_failed', 'id' => '']);
+
+		$controller = $this->controllerWith(params: []);
+
+		self::assertSame(expected: Http::STATUS_NOT_FOUND, actual: $controller->saveStep(caseTypeId: 'ct-x')->getStatus());
+		self::assertSame(expected: Http::STATUS_CONFLICT, actual: $controller->saveStep(caseTypeId: 'ct-x')->getStatus());
+	}//end testSavingAStepOfAnUnknownCaseTypeIs404AndAFailedSave409()
 }//end class
