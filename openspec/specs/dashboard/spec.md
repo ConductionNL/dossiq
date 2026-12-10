@@ -457,6 +457,8 @@ The dashboard SHALL display an SLA compliance metric showing the percentage of c
 
 ### REQ-DASH-013: Workload Distribution [V1]
 
+**Relocated (reconciled 10 Dec 2026 after the cov-unit-7 NOTE):** the Dashboard carries no workload widget. The team's workload is the "Team today" side panel of the team queue view (`queue-team-today`, library `team-workload` over `GET /apps/dossiq/api/work-queue/workload`): open cases per handler against a capacity of 12, and My work's team chips. What that panel does not do yet stays open here: the overdue split per handler (DASH-013b) and an "Unassigned" bar (DASH-013a); the scenarios below remain the contract for those parts.
+
 The dashboard SHALL display how cases are distributed across team members to enable workload balancing.
 
 #### Scenario DASH-013a: Workload by handler
