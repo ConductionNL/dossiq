@@ -65,7 +65,10 @@ class RegistryPropertySource {
 	 * @spec openspec/changes/registry-backed-fields-take-over-the-fixed-slots/tasks.md
 	 */
 	public function record(string $provider, string $identifier): ?array {
-		if (interface_exists(self::RESOLVER) === false || $this->container->has(self::RESOLVER) === false) {
+		// No has() gate: an app container answers false for a service another app
+		// registers (Nextcloud's DIContainer::has() does not look in other apps'
+		// containers), while get() does resolve it. The gate kept integriq out.
+		if (interface_exists(self::RESOLVER) === false) {
 			return null;
 		}
 

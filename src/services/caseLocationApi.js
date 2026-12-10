@@ -73,8 +73,8 @@ export function caseLocationRecord(caseId, chosen, description = '') {
 		case: caseId,
 		label: address,
 		formattedAddress: address,
-		latitude: finiteOrNull(coordinates.lat),
-		longitude: finiteOrNull(coordinates.lng),
+		latitude: coordinateOf(coordinates.lat),
+		longitude: coordinateOf(coordinates.lng),
 		...bagFields(result),
 		...descriptionField(description),
 	}
@@ -148,6 +148,18 @@ function addressText(chosen, result) {
  */
 function finiteOrNull(value) {
 	return Number.isFinite(value) ? value : null
+}
+
+/**
+ * A WGS84 coordinate at the 6 decimals OpenRegister stores (about 10 cm), or
+ * null. PDOK answers with 8 or more, which the store refuses rather than round.
+ *
+ * @param {unknown} value The coordinate.
+ * @return {number|null} The coordinate.
+ */
+function coordinateOf(value) {
+	const coordinate = finiteOrNull(value)
+	return coordinate === null ? null : Math.round(coordinate * 1e6) / 1e6
 }
 
 /**
