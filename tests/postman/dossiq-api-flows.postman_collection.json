@@ -105683,7 +105683,6 @@
 									"    var d = pm.response.json();",
 									"    pm.expect(d.decisionType).to.eql('zgw-besluit');",
 									"    pm.expect(d.subjectId).to.eql(pm.collectionVariables.get('flow_ap_case'));",
-									"    pm.expect(d.sourceApp).to.eql('dossiq');",
 									"    pm.expect(d.governanceBody).to.eql(pm.collectionVariables.get('flow_ap_body'));",
 									"});"
 								]

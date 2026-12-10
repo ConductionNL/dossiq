@@ -113,15 +113,15 @@
 		},
 		{
 			"request": "POST /index.php/apps/openregister/api/objects/dossiq/case",
-			"budgetMs": 350,
+			"budgetMs": 502,
 			"expires": "2027-03-01",
-			"reason": "Newman dossiq-api-flows (cov-newman-4, 8 Dec 2026): max of 3 runs on a sandbox NC34+PG16 behind php -S x1.6; seeding a case through the OpenRegister objects API (case schema hooks, identifier, deadlines); setup of the flow, not a dossiq page request."
+			"reason": "Newman dossiq-api-flows (cov-newman-4, 8 Dec 2026): max of 3 runs on a sandbox NC34+PG16 behind php -S x1.6; seeding a case through the OpenRegister objects API (case schema hooks, identifier, deadlines); setup of the flow, not a dossiq page request. Raised by part 50 (cov-newman-5 run 8, 10 Dec 2026): up to 942 ms, a case type with approval gates and a case of it."
 		},
 		{
 			"request": "POST /index.php/apps/openregister/api/objects/dossiq/caseType",
-			"budgetMs": 190,
+			"budgetMs": 345,
 			"expires": "2027-03-01",
-			"reason": "Newman dossiq-api-flows (cov-newman-4, 8 Dec 2026): max of 3 runs on a sandbox NC34+PG16 behind php -S x1.6; seeding a case type through the OpenRegister objects API; setup of the flow."
+			"reason": "Newman dossiq-api-flows (cov-newman-4, 8 Dec 2026): max of 3 runs on a sandbox NC34+PG16 behind php -S x1.6; seeding a case type through the OpenRegister objects API; setup of the flow. Raised by part 50 (cov-newman-5 run 8, 10 Dec 2026): up to 646 ms, a case type with approval gates and a case of it."
 		},
 		{
 			"request": "DELETE /index.php/apps/dossiq/api/cases/*/relations/*/*",
@@ -546,6 +546,10 @@
 		{"request": "POST /index.php/apps/dossiq/api/case/*/plan", "budgetMs": 214, "expires": "2027-03-01", "reason": "dossiq-api-flows part 48 (case actions): measured up to 400 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 6, 10 Dec 2026, max of three runs, x1.6): planning writes and publishes a scheduled flow in OpenRegister's flow store. Needs a speed pass."},
 		{"request": "POST /index.php/apps/dossiq/api/case/*/planned/*/stop", "budgetMs": 202, "expires": "2027-03-01", "reason": "dossiq-api-flows part 48 (case actions): measured up to 378 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 6, 10 Dec 2026, max of three runs, x1.6): stopping a series reads the flow and saves it switched off. Needs a speed pass."},
 		{"request": "GET /index.php/apps/dossiq/api/case/*/acknowledgement", "budgetMs": 212, "expires": "2027-03-01", "reason": "dossiq-api-flows part 49 (acknowledgement of receipt): measured up to 396 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 6, 10 Dec 2026, max of three runs, x1.6): the duty read checks case access and reads the case through OpenRegister. Needs a speed pass."},
-		{"request": "POST /index.php/apps/dossiq/api/case/*/acknowledgement/met", "budgetMs": 384, "expires": "2027-03-01", "reason": "dossiq-api-flows part 49 (acknowledgement of receipt): measured up to 720 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 6, 10 Dec 2026, max of three runs, x1.6): recording a confirmation checks the handler, reads the case and saves the duty and the hand record through OpenRegister. Needs a speed pass."}
+		{"request": "POST /index.php/apps/dossiq/api/case/*/acknowledgement/met", "budgetMs": 384, "expires": "2027-03-01", "reason": "dossiq-api-flows part 49 (acknowledgement of receipt): measured up to 720 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 6, 10 Dec 2026, max of three runs, x1.6): recording a confirmation checks the handler, reads the case and saves the duty and the hand record through OpenRegister. Needs a speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/case/*/approvals/*", "budgetMs": 539, "expires": "2027-03-01", "reason": "dossiq-api-flows part 50 (asking decidiq for an approval): measured up to 1011 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 8, 10 Dec 2026, max of three runs, x1.6): asking checks the handler, reads the case and its effective case type, raises the decision in decidiq over the event bus (decidiq saves it through OpenRegister) and saves the link on the case. Needs a speed pass."},
+		{"request": "POST /index.php/apps/openregister/api/objects/decidiq/governance-body", "budgetMs": 250, "expires": "2027-03-01", "reason": "dossiq-api-flows part 50 (asking decidiq for an approval): measured up to 469 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 8, 10 Dec 2026, max of three runs, x1.6): Newman seed only, a decidiq governance body through the OpenRegister objects API; not a dossiq page request."},
+		{"request": "DELETE /index.php/apps/openregister/api/objects/decidiq/decision/*", "budgetMs": 296, "expires": "2027-03-01", "reason": "dossiq-api-flows part 50 (asking decidiq for an approval): measured up to 555 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 8, 10 Dec 2026, max of three runs, x1.6): Newman cleanup only, removing the decidiq decision part 50 raised; not a dossiq page request."},
+		{"request": "DELETE /index.php/apps/openregister/api/objects/decidiq/governance-body/*", "budgetMs": 286, "expires": "2027-03-01", "reason": "dossiq-api-flows part 50 (asking decidiq for an approval): measured up to 536 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 8, 10 Dec 2026, max of three runs, x1.6): Newman cleanup only, removing the governance body part 50 seeded; not a dossiq page request."}
 	]
 }
