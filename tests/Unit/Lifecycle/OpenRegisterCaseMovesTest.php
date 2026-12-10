@@ -338,4 +338,29 @@ class OpenRegisterCaseMovesTest extends TestCase {
 		$this->expectException(\OCA\OpenRegister\Exception\HookStoppedException::class);
 		$this->moves(service: $stopped)->move('c1', 'e1');
 	}//end testAStopWithoutARefusalStatusStaysAsItIs()
+
+	/**
+	 * An answer that is no list offers no moves, and a move that answers no case fails loudly.
+	 *
+	 * @return void
+	 */
+	public function testANonArrayAnswerIsNoMovesAndNoCase(): void {
+		$odd = new class {
+			/** @return string */
+			public function availableActions(string $id): string {
+				return 'none';
+			}
+
+			/** @return null */
+			public function transitionAsSystem(string $id, string $action, string $app, array $data = []): mixed {
+				return null;
+			}
+		};
+
+		self::assertNull($this->moves(service: $odd)->offeredMoves('c1'));
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('OpenRegister answered no case after the move.');
+		$this->moves(service: $odd)->moveAsSystem('c1', 'e1');
+	}//end testANonArrayAnswerIsNoMovesAndNoCase()
 }//end class

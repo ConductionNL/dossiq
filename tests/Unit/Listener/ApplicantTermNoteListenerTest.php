@@ -436,4 +436,35 @@ class ApplicantTermNoteListenerTest extends TestCase {
 		$again = $this->update(array_merge($base, ['status' => 'st-name', 'portalTranslations' => ['en' => ['statusPublicLabel' => 'Received']]]))->getModifiedData();
 		self::assertArrayNotHasKey('portalTranslations', $again);
 	}//end testOnlyThePublicLabelsLanguagesCount()
+
+	/**
+	 * Another event is ignored, and an object that cannot be read leaves the save as it was.
+	 *
+	 * @return void
+	 */
+	public function testAnotherEventOrAnUnreadableObjectWritesNothing(): void {
+		$this->listener->handle(new \OCP\EventDispatcher\Event());
+
+		$entity = $this->getMockBuilder(ObjectEntity::class)->onlyMethods(['jsonSerialize'])->getMock();
+		$entity->method('jsonSerialize')->willThrowException(new \RuntimeException('broken'));
+		$event = new ObjectUpdatingEvent($entity, null);
+		$this->listener->handle($event);
+
+		self::assertSame([], $event->getModifiedData());
+	}//end testAnotherEventOrAnUnreadableObjectWritesNothing()
+
+	/**
+	 * The status id is read from a reference, an expanded object or nothing usable.
+	 *
+	 * @return void
+	 */
+	public function testTheStatusIdIsReadFromEveryShape(): void {
+		$statusId = new \ReflectionMethod($this->listener, 'statusId');
+
+		self::assertSame('st-1', $statusId->invoke($this->listener, ['status' => ' st-1 ']));
+		self::assertSame('st-2', $statusId->invoke($this->listener, ['status' => ['uuid' => 'st-2']]));
+		self::assertSame('st-3', $statusId->invoke($this->listener, ['status' => ['@self' => ['id' => 'st-3']]]));
+		self::assertSame('', $statusId->invoke($this->listener, ['status' => 7]));
+		self::assertSame('', $statusId->invoke($this->listener, []));
+	}//end testTheStatusIdIsReadFromEveryShape()
 }//end class
