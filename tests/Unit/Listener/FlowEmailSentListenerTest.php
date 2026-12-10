@@ -195,4 +195,34 @@ class FlowEmailSentListenerTest extends TestCase {
 
 		self::assertSame([], $this->lines);
 	}//end testAFailedRecordDoesNotFailTheSend()
+	/**
+	 * A user without an address is recorded under their uid, never under nobody.
+	 *
+	 * @return void
+	 */
+	public function testAMailToAUserWithoutAnAddressIsRecordedUnderTheirUid(): void {
+		$this->listener()->handle($this->event('piet', FlowEmailSentEvent::KIND_USER));
+
+		self::assertSame('piet', $this->stored[0]['to']);
+	}//end testAMailToAUserWithoutAnAddressIsRecordedUnderTheirUid()
+
+	/**
+	 * Another event, or a mail about no object, records nothing.
+	 *
+	 * @return void
+	 */
+	public function testAMailAboutNoObjectAndOtherEventsAreIgnored(): void {
+		$listener = $this->listener();
+		$listener->handle(new \OCP\EventDispatcher\Event());
+		$listener->handle(
+			new FlowEmailSentEvent(
+				item: new FlowEmailItem(register: '12', schema: '34', objectUuid: '  '),
+				message: new FlowEmailMessage(recipient: 'a@example.org', channelKind: FlowEmailSentEvent::KIND_EXTERNAL, subject: 'S', body: 'B'),
+				origin: new FlowEmailOrigin(flowId: 'flow-1', runId: 'run-1', stepName: 'mail', actingUser: 'jan')
+			)
+		);
+
+		self::assertSame([], $this->stored);
+		self::assertSame([], $this->lines);
+	}//end testAMailAboutNoObjectAndOtherEventsAreIgnored()
 }//end class
