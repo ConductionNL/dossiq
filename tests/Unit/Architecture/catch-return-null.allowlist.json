@@ -1,8 +1,9 @@
 {
-  "ceiling": 236,
+  "ceiling": 237,
   "measured": "2026-09-19",
   "window": 3,
   "about": [
+    "2026-12-10, dossiq-a5 (dossiq#9386, REQ-DEC-01): one site arrived without its entry, which turned this test red. `Governance/GovernanceBodyReader::knownToDecidiq` is a degradation: when decidiq's read event throws, the catch logs at warning naming the body and answers null, which the approval gate turns into 503 (decidiq cannot answer), never into 422 (decidiq holds no such body). The ceiling went 236 to 237.",
     "2026-12-10, dossiq-a5 (RUBEN-DECISIONS 3, decidiq optional): one site added on purpose. `Mandate/MandateCopyToDecidiq::localDelegations` answers null when the local mandate matrix cannot be read; the catch logs at warning. Null is the same 'cannot answer' every mandate caller already turns into a refusal (register-absent, 503), never an empty list read as 'nobody holds a mandate'. The ceiling went 235 to 236.",
     "2026-12-09, dossiq-a4 (dossiq#3188 part 3): one site added on purpose. `People/RegistryPropertySource::record` is a degradation: integriq is optional, so a resolve that fails is logged at warning naming the provider and the KvK lookup keeps answering 'no registry connected' instead of a 500. The ceiling went 234 to 235.",
     "2026-12-09, dossiq-a4: two sites arrived with dossiq#9205 (`CaseType/CaseTypeListColumns::setShown`, the In the list switch) and dossiq#9217 (`Lifecycle/CaseDeclaredFields::namesFor`, the unknown-field check on the case acts), both degradations, without their entries, which turned this test red. Entries added, the second catch now logs at warning naming the case type. The ceiling went 232 to 234.",
@@ -1550,6 +1551,13 @@
       "occurrence": 1,
       "class": "degradation",
       "reason": "`ask()` answers `return null` when decidiq's read event throws; the catch logs at warning (\"the read from decidiq failed; using the local row\") and `resolve()` keeps the local committee row, so a failing decision app never makes a live committee read as archived."
+    },
+    {
+      "file": "lib/Service/Governance/GovernanceBodyReader.php",
+      "method": "knownToDecidiq",
+      "occurrence": 1,
+      "class": "degradation",
+      "reason": "`knownToDecidiq()` answers null when decidiq's read event throws; the catch logs at warning naming the body. Null means 'decidiq cannot answer' and the approval gate refuses with 503 on it, so an outage is never read as 'decidiq holds no such body' (422)."
     },
     {
       "file": "lib/Service/Zgw/ZgwParentStateResolver.php",
