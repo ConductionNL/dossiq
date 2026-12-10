@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * One date in, one stored value out, across the write paths that set a case
- * date (openspec/changes/one-date-write-path, proposed register row 8.22).
+ * date (openspec/changes/archive/2026-10-07-one-date-write-path, proposed register row 8.22).
  *
  * Why this runs against a live instance rather than only in PHPUnit
  * ----------------------------------------------------------------

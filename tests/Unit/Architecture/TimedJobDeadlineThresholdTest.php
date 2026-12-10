@@ -75,7 +75,7 @@ class TimedJobDeadlineThresholdTest extends TestCase {
 	 */
 	private const ALLOWLIST = [
 		'PauseChaseJob' => 'the reminder sweep on a suspended term. Its PRIMARY path is already the engine: '
-			. 'openspec/changes/pause-reason-with-chasing arms one preBreach rung per reminder on the hersteltermijn helper that '
+			. 'openspec/changes/archive/2026-10-07-pause-reason-with-chasing arms one preBreach rung per reminder on the hersteltermijn helper that '
 			. 'phase 1 of openspec/changes/archive/2026-11-21-termijnbewaking-op-engine-timers introduced, '
 			. 'and TermTimerFiredListener consumes the fire. '
 			. 'This job is the fallback while OpenRegister remains an OPTIONAL runtime dependency, because '

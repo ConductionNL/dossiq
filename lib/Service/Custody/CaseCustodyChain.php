@@ -525,7 +525,7 @@ class CaseCustodyChain implements CaseCustodyChainInterface {
 		// Read through CaseDateNormaliser and not parsed here. A holding is a
 		// case date, and a second rule for what a date is, is how one moment
 		// on the chain ends up in the server zone and the next in the
-		// administered one (openspec/changes/one-date-write-path). An
+		// administered one (openspec/changes/archive/2026-10-07-one-date-write-path). An
 		// unreadable value reads as now, which is what it read as before.
 		$parsed = $this->dates->tryParse($candidate);
 		if ($parsed === null) {
