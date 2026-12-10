@@ -4007,7 +4007,7 @@ anyone else sees, and SHALL NOT be the default. A list with no held order
 SHALL sort as it does today.
 
 #### Scenario: one person's order is not everyone's
-@e2e tests/e2e/case-page-and-list-as-a-place.spec.ts
+@e2e tests/e2e/case-list-held-order-is-personal.spec.ts
 
 - **GIVEN** a handler who has ordered a list by hand
 - **WHEN** a colleague opens the same list
