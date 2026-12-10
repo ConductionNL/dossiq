@@ -564,7 +564,7 @@ class DeadlinePauseService implements DeadlinePauseServiceInterface {
 			termInstanceId: $termInstanceId,
 			type: 'hervat',
 			basis: 'AWB 4:15',
-			rationale: self::resumeRationale(instance: $instance, received: $aanvullingDatum, reason: $reason),
+			rationale: $this->resumeRationale(instance: $instance, received: $aanvullingDatum, reason: $reason),
 			daysImpact: (-1 * $unused),
 			moment: $aanvullingDatum,
 		);
@@ -587,14 +587,14 @@ class DeadlinePauseService implements DeadlinePauseServiceInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
-	private static function resumeRationale(array $instance, DateTimeImmutable $received, string $reason): string {
+	private function resumeRationale(array $instance, DateTimeImmutable $received, string $reason): string {
 		$reason = trim($reason);
 		if ($reason === '') {
 			return 'Aanvulling ontvangen; termijn hervat';
 		}
 
 		$start = new DateTimeImmutable((string)($instance['pauzeStartDatum'] ?? $received->format('Y-m-d')));
-		$days = max(0, (int)$start->setTime(0, 0)->diff($received->setTime(0, 0))->format('%r%a'));
+		$days = max(0, $this->days->between(from: $start, to: $received));
 
 		$unit = 'dagen';
 		if ($days === 1) {

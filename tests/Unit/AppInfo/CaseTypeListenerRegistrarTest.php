@@ -73,6 +73,7 @@ class CaseTypeListenerRegistrarTest extends TestCase {
 		}
 
 		$expected[] = [ObjectCreatingEvent::class, CaseTypeIdentifierListener::class, 0];
+		$expected[] = [ObjectCreatingEvent::class, 'OCA\\Dossiq\\Listener\\CaseTypeValidityGuard', 0];
 		$expected[] = [ObjectCreatingEvent::class, CaseOpeningDefaultsListener::class, 0];
 		$expected[] = [ObjectCreatingEvent::class, CaseFlowPinListener::class, 0];
 		$expected[] = [ObjectCreatingEvent::class, RequestCaseFactsListener::class, 0];
