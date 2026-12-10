@@ -164,4 +164,40 @@ class MandatoryAdviceRequestsTest extends TestCase {
 
 		self::assertSame(expected: [], actual: $this->created);
 	}//end testNothingMandatoryPlacesNothing()
+
+	/**
+	 * A case type whose advice types are not a list places nothing and reads nothing on the case.
+	 *
+	 * @return void
+	 */
+	public function testAdviceTypesThatAreNotAListPlaceNothing(): void {
+		$resolver = $this->createMock(originalClassName: CaseTypeResolverInterface::class);
+		$resolver->method('effectiveCaseType')->with('ct-1')->willReturn(['id' => 'ct-1', 'adviceTypes' => 'Brandveiligheid']);
+		$consultations = $this->createMock(originalClassName: ConsultationServiceInterface::class);
+		$consultations->expects($this->never())->method('getConsultationsForCase');
+		$consultations->expects($this->never())->method('createConsultation');
+
+		$requests = new MandatoryAdviceRequests(
+			resolver: $resolver,
+			consultations: $consultations,
+			bodies: $this->createMock(originalClassName: AdvisoryBodyServiceInterface::class)
+		);
+
+		self::assertSame(expected: [], actual: $requests->placeFor(caseId: 'case-1', caseTypeId: 'ct-1', today: new DateTimeImmutable('2026-12-07')));
+	}//end testAdviceTypesThatAreNotAListPlaceNothing()
+
+	/**
+	 * A default term too long for a date interval leaves the deadline to the instance's default term.
+	 *
+	 * @return void
+	 */
+	public function testATermThatOverflowsLeavesTheDeadlineEmpty(): void {
+		$placed = $this->requests(
+			adviceTypes: [['name' => 'Geluid', 'mandatory' => true, 'defaultTerm' => 'P99999999999999999999D']]
+		)->placeFor(caseId: 'case-1', caseTypeId: 'ct-1', today: new DateTimeImmutable('2026-12-07'));
+
+		self::assertSame(expected: ['Geluid'], actual: $placed);
+		self::assertSame(expected: '', actual: $this->created[0]['latestResponseDate']);
+		self::assertSame(expected: 'Geluid', actual: $this->created[0]['adviceAuthority']);
+	}//end testATermThatOverflowsLeavesTheDeadlineEmpty()
 }//end class
