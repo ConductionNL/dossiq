@@ -309,6 +309,21 @@ class PartnerMigrationServiceTest extends TestCase {
 	}//end testAPartnerWithNoSlugStillMigrates()
 
 	/**
+	 * A partner without a name is named after its slug, so the Organisation is never nameless.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/partner-organisations/spec.md
+	 */
+	public function testAPartnerWithNoNameIsNamedAfterItsSlug(): void {
+		$summary = $this->service([$this->partner(['name' => ' ', 'slug' => ''])])->migrate();
+
+		$this->assertSame(1, $summary['migrated']);
+		$this->assertSame('partner-partner-uuid-1', $this->mapper->inserted[0]->getName());
+
+	}//end testAPartnerWithNoNameIsNamedAfterItsSlug()
+
+	/**
 	 * A row with no id is refused, because the id is the idempotency key.
 	 *
 	 * @return void
