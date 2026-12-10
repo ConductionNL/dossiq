@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#2-move-the-rows
+ * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
  */
 
 declare(strict_types=1);
@@ -107,7 +107,7 @@ final class MandateCopyObjectServiceFake {
 /**
  * The copy of the mandate matrix into decidiq.
  *
- * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#2-move-the-rows
+ * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
  */
 final class MandateCopyToDecidiqTest extends TestCase {
 

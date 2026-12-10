@@ -1,0 +1,49 @@
+---
+status: done
+status-note: Synced 2026-12-10 from the archived change mandate-matrix-asks-decidiq (dossiq#8879, #9337).
+---
+# mandate-matrix Specification
+
+## Purpose
+Every mandate question dossiq asks (may this person perform this act for this amount, which authorities a person holds, who may perform an act the requester may not, and the record of a use) is answered by decidiq's delegatie- en mandaatregister when decidiq is installed, and by dossiq's own mandate matrix as the fallback when it is not. Both paths fail closed.
+
+## Requirements
+### Requirement: Every mandate question is asked of decidiq
+
+dossiq MUST answer every mandate question (may this person perform this act for this amount, which authorities does a person hold, who may perform an act the requester may not, and the record of a use) by asking decidiq's delegatie- en mandaatregister in-process when decidiq is installed. Decidiq stays optional (Ruben, 10 Dec 2026): when it is not installed, dossiq MUST answer the check, the held authorities and the holders from its own mandate matrix, projected exactly as the copy to decidiq projects it, so a mandate narrowed by case type, case-type group or confidentiality grants nothing. When decidiq is installed but cannot be read, or the local matrix cannot be read, the question MUST be refused (fail closed).
+
+#### Scenario: The guard asks decidiq and records the use
+
+- GIVEN a case type whose transition requires the act of its `mandaatCategorie`, and a person decidiq authorises for that act
+- WHEN the person makes the transition
+- THEN the transition proceeds and decidiq's use log holds one use naming the person, the act, the case and the delegation
+
+#### Scenario: A refused act goes to someone who may
+
+- GIVEN a person decidiq refuses for an act on a case
+- WHEN they escalate
+- THEN an OpenRegister user task opens on the case whose candidates are the accounts and groups decidiq names as holders of that act for that amount
+
+#### Scenario: No decidiq, the local matrix answers
+
+- GIVEN decidiq is not installed, and dossiq's matrix gives a person's role a mandate for an act up to 1,000 euro through a role assignment whose window is open today
+- WHEN the person makes a transition that requires that act for 900 euro
+- THEN the transition proceeds; for 1,001 euro it is refused as above the ceiling
+
+#### Scenario: No decidiq and no readable matrix, no mandate
+
+- GIVEN decidiq is not installed and the local matrix cannot be read
+- WHEN any mandate question is asked
+- THEN it is refused
+
+#### Scenario: A beschikking is approved under the act its case type declares
+
+- GIVEN a case type whose `decisionActs` names `vergunning-toekennen` for a toekenning, and an approver decidiq authorises for that act up to the beschikking's levy
+- WHEN the approver approves the beschikking
+- THEN it moves to approved under mandate, and its `mandateGranted` names decidiq's allocation and the act
+
+#### Scenario: A kind of decision without a declared act is not approved under mandate
+
+- GIVEN a case type whose `decisionActs` names no act for a rejection
+- WHEN an approver approves a rejection beschikking on one of its cases
+- THEN the approval is refused without asking decidiq, because a fleet-wide verb is never an organisation-wide mandate

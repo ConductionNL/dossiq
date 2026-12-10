@@ -425,14 +425,15 @@ The system MUST provide a comprehensive detail view for each case. See wireframe
 
 - GIVEN a case type with `extensionAllowed = true` and `extensionPeriod = "P28D"`
 - WHEN the user views the deadline panel
-- THEN a "Request Extension" button MUST be visible
+- THEN an "Extend" button MUST be visible
 - AND the panel MUST show "Extension: allowed (+28 days)"
+- AND the panel reads both from the case, which carries its case type's `extensionAllowed` and `extensionPeriod` from every save (a complaint keeps its own Deferral row instead)
 
 #### Scenario CM-06f: Extension button hidden when not allowed
 
 - GIVEN a case type with `extensionAllowed = false`
 - WHEN the user views the deadline panel
-- THEN no "Request Extension" button MUST be displayed
+- THEN no "Extend" button MUST be displayed
 - AND the panel MUST show "Extension: not allowed"
 
 #### Scenario CM-06g: Case detail shows sub-cases section
@@ -4642,14 +4643,15 @@ The system MUST provide a comprehensive detail view for each case. The detail vi
 
 - GIVEN a case type with `extensionAllowed = true` and `extensionPeriod = "P28D"`
 - WHEN the user views the deadline panel
-- THEN a "Request Extension" button MUST be visible
+- THEN an "Extend" button MUST be visible
 - AND the panel MUST show "Extension: allowed (+28 days)"
+- AND the panel reads both from the case, which carries its case type's `extensionAllowed` and `extensionPeriod` from every save (a complaint keeps its own Deferral row instead)
 
 #### Scenario CM-06f: Extension button hidden when not allowed
 
 - GIVEN a case type with `extensionAllowed = false`
 - WHEN the user views the deadline panel
-- THEN no "Request Extension" button MUST be displayed
+- THEN no "Extend" button MUST be displayed
 - AND the panel MUST show "Extension: not allowed"
 
 ---
