@@ -1,4 +1,22 @@
 {
+    "advice_bottleneck": {
+        "empty": [
+            "Advice is piling up at an advisory body",
+            "Overdue advice requests: 0. Average response time in days: –, the 30 days before: –."
+        ],
+        "filled": [
+            "Advice is piling up at an advisory body",
+            "Overdue advice requests: 0. Average response time in days: –, the 30 days before: –."
+        ],
+        "one": [
+            "Advice is piling up at an advisory body",
+            "Overdue advice requests: 0. Average response time in days: –, the 30 days before: –."
+        ],
+        "negative": [
+            "Advice is piling up at an advisory body",
+            "Overdue advice requests: 0. Average response time in days: –, the 30 days before: –."
+        ]
+    },
     "advies_ontvangen": {
         "empty": [
             "Your advice request was answered",
