@@ -1018,7 +1018,9 @@ export async function ensureCaseType(
  *
  * @param api    Authenticated request context.
  * @param token  CSRF request-token.
- * @param fields Case fields (must satisfy required title + caseType).
+ * @param fields Case fields (must satisfy required title + caseType); an
+ *               optional `resultTypeId` is the result a move into a final
+ *               status records.
  */
 export async function seedCase(
 	api: APIRequestContext,
@@ -1031,7 +1033,10 @@ export async function seedCase(
 	// and then moves it with a PATCH of the status alone. A PATCH, not
 	// updateObject's whole-object PUT: the stored case carries its JSON-encoded
 	// properties decoded, and a PUT of them back is refused by validation.
-	const { status, ...atCreate } = fields
+	// A move into a final status on a case type with result types must name
+	// the result (422 result-type-required otherwise), so a fixture seeding a
+	// closed case passes `resultTypeId`; it travels with the move, not the create.
+	const { status, resultTypeId, ...atCreate } = fields
 	const created = await createCase(api, token, atCreate)
 	if (
 		status === undefined
@@ -1048,7 +1053,11 @@ export async function seedCase(
 	// the edges: dossiq's free-form move, audited and recorded.
 	const moved = await api.post(`/index.php/apps/dossiq/api/case/${id}/transition-freeform`, {
 		headers: writeHeaders(token),
-		data: { toStatusId: status, comment: 'e2e fixture' },
+		data: {
+			toStatusId: status,
+			comment: 'e2e fixture',
+			...(resultTypeId ? { resultTypeId } : {}),
+		},
 	})
 	expect(
 		moved.ok(),

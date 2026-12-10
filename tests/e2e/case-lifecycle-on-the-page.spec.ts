@@ -278,7 +278,7 @@ test.describe('Case lifecycle on the case page', () => {
 			]),
 		})
 
-		const seed = async (key: string, status: string) => {
+		const seed = async (key: string, status: string, resultTypeId = '') => {
 			// Created in its lifecycle's initial state, THEN moved to this run's
 			// status: OpenRegister refuses a create that sets any other state
 			// ("A new object starts in <initial>; <status> cannot be set when it
@@ -290,6 +290,7 @@ test.describe('Case lifecycle on the case page', () => {
 				startDate: new Date().toISOString().slice(0, 10),
 				plannedEndDate: weekdayEnd(),
 				status,
+				resultTypeId,
 			})
 			cases[key] = objectId(row)
 		}
@@ -299,7 +300,8 @@ test.describe('Case lifecycle on the case page', () => {
 		await seed('roles', statusProgress)
 		await seed('close', statusProgress)
 		await seed('noresult', statusProgress)
-		await seed('closed', statusDone)
+		// A closed case on a type with result types carries its result.
+		await seed('closed', statusDone, resultGranted)
 		await seed('suspend', statusReceived)
 		await seed('extend', statusReceived)
 
