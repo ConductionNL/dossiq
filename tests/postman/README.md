@@ -214,6 +214,23 @@ API, then on those real cases:
   status, rows oldest first. The non-admin reads only cases it may read (the
   seeded status is not in its figures); anonymous 401.
 
+- Notices of default and the accruing amount (`/api/notices-of-default`,
+  `/api/cases/{id}/notices-of-default`, `/api/accruing-amounts/{id}` with
+  objection, reconsider, settle and payout): four cases of a fresh type, two
+  with an exceeded statutory term, one with a term running into 2027, one with
+  none. A notice without a channel, case or readable date is 400, on a case
+  without a term 404, while the term runs 409 `term-running`. A valid notice
+  starts an amount from two weeks after receipt (ceiling EUR 1442); a second
+  notice on the term starts none. The notice reads back, the case lists both
+  (newest first). The amount reads back, an objection freezes it, a
+  reconsideration without or below zero is 400, reconsidered to EUR 300 it is
+  definitive; a payout to an invalid IBAN is 400, the payout of EUR 300 is
+  prepared under Awb 4:17. The second amount is settled by the decision and has
+  nothing to pay (400). Non-admin 403/404, anonymous 401/403 throughout.
+  Not asserted (open findings): reconsider without a lodged objection succeeds,
+  settle overwrites a reconsidered definitive amount with 0, an objection on a
+  settled amount reopens it.
+
 Every write is also refused for the non-admin `newman-reach-user` (403, or 404
 "case-not-readable") and for an anonymous caller (401). The goal, the finding, the hearings, the checklist template, the organisation role, the scoring formula,
 the supplier, the bids, the evaluations, the incident, the handovers, the KCC agents, contact moments, callback, call plan and specialists are deleted at the
