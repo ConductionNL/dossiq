@@ -222,6 +222,34 @@ class CaseLastActivityListenerTest extends TestCase {
 	}//end testAFailingCapacityStampIsSwallowed()
 
 	/**
+	 * A completed task and an added note are capacity-stamped under their own action labels.
+	 *
+	 * @return void
+	 */
+	public function testTaskAndNoteWorkCarryTheirOwnCapacityAction(): void {
+		$calls    = [];
+		$capacity = $this->createMock(originalClassName: SubstitutionAuditServiceInterface::class);
+		$capacity->method('stampIfSubstituted')->willReturnCallback(
+			static function (string $caseId, string $actorId, string $action) use (&$calls): ?array {
+				$calls[] = [$caseId, $actorId, $action];
+				return null;
+			}
+		);
+		$user = $this->createMock(originalClassName: IUser::class);
+		$user->method('getUID')->willReturn('marieke');
+		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+		$resolver = $this->createMock(originalClassName: ObjectSchemaSlugResolver::class);
+		$stamp = $this->createMock(originalClassName: CaseActivityStamp::class);
+
+		$listener = new CaseLastActivityListener(stamp: $stamp, slugResolver: $resolver, capacity: $capacity, userSession: $session);
+		$listener->handle($this->task(state: 'completed', caseId: 'case-5', committed: true));
+		$listener->handle($this->comment(kind: 'add', objectType: 'openregister', objectId: 'case-3'));
+
+		self::assertSame(expected: [['case-5', 'marieke', 'task-completed'], ['case-3', 'marieke', 'note-added']], actual: $calls);
+	}//end testTaskAndNoteWorkCarryTheirOwnCapacityAction()
+
+	/**
 	 * An entity whose payload is this record in this schema.
 	 *
 	 * @param array<string, mixed> $record The fields.

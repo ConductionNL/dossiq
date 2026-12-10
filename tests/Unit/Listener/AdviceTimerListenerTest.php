@@ -198,4 +198,23 @@ class AdviceTimerListenerTest extends TestCase {
 			event: new ObjectCreatedEvent($this->entity(data: ['status' => 'requested', 'deadline' => '2026-10-01']))
 		);
 	}//end testAnOverdueRequestIsExpiredNow()
+	/**
+	 * A timer that cannot be synced is logged and the save goes on: nothing expires.
+	 *
+	 * @return void
+	 */
+	public function testATimerThatCannotBeSyncedIsLoggedAndSwallowed(): void {
+		$this->timer->method('sync')->willThrowException(new \RuntimeException('engine down'));
+		$this->advice->expects($this->never())->method('expireAdvice');
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')
+			->with('Dossiq advice: the advice timer could not be synced: engine down');
+		$settings = $this->createMock(SettingsService::class);
+		$settings->method('getConfigValue')
+			->willReturnCallback(static fn (string $key): string => $key === 'advies_aanvraag_schema' ? '42' : '');
+
+		(new AdviceTimerListener(settingsService: $settings, timer: $this->timer, adviceService: $this->advice, logger: $logger))->handle(
+			event: new ObjectCreatedEvent($this->entity(data: ['status' => 'requested', 'deadline' => '2026-10-20']))
+		);
+	}//end testATimerThatCannotBeSyncedIsLoggedAndSwallowed()
 }//end class

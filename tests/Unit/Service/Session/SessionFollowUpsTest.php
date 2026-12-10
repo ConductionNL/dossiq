@@ -28,6 +28,7 @@ use OCA\Dossiq\Kernel\Contracts\TimelineKindsInterface;
 use OCA\Dossiq\Service\Session\CaseSessionMarks;
 use OCA\Dossiq\Service\Session\SessionDefinition;
 use OCA\Dossiq\Service\Session\SessionFollowUps;
+use OCA\Dossiq\Service\Session\SessionMeeting;
 use OCA\Dossiq\Service\Session\SessionWrite;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -98,6 +99,43 @@ class SessionFollowUpsTest extends TestCase {
 		$followUps->recordPlanned(write: $this->write(label: 'Hearing'), session: ['id' => 's-1']);
 		$followUps->recordMinutes(session: ['id' => 's-1', 'case' => 'case-1']);
 	}//end testPlanningAndMinutesMarkTheCase()
+
+	/**
+	 * A planned session opens as a meeting, and the meeting's id is answered.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-04-case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-a-planned-session-opens-as-a-meeting-in-the-decision-app-req-css-6
+	 */
+	public function testAPlannedSessionOpensAsAMeeting(): void {
+		$meetings = $this->createMock(originalClassName: SessionMeeting::class);
+		$meetings->expects($this->once())->method('open')
+			->with(['id' => 's-1'], ['dossiq', 'hearingSession'])
+			->willReturn('meeting-7');
+
+		self::assertSame(expected: 'meeting-7', actual: (new SessionFollowUps(meetings: $meetings))->openMeeting(session: ['id' => 's-1'], location: ['dossiq', 'hearingSession']));
+	}//end testAPlannedSessionOpensAsAMeeting()
+
+	/**
+	 * Minutes on a session whose case is an embedded object mark that case by its id, or else its uuid.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/complaint-management/spec.md#requirement-a-session-marks-its-case-req-cmp-ct-05
+	 */
+	public function testMinutesOnAnEmbeddedCaseMarkItsId(): void {
+		$marks = $this->createMock(originalClassName: CaseSessionMarks::class);
+		$marks->expects($this->exactly(2))->method('minutesRecorded')
+			->willReturnCallback(function (string $caseId): bool {
+				static $expected = ['case-2', 'case-3'];
+				$this->assertSame(array_shift($expected), $caseId);
+				return true;
+			});
+
+		$followUps = new SessionFollowUps(marks: $marks);
+		$followUps->recordMinutes(session: ['case' => ['id' => 'case-2']]);
+		$followUps->recordMinutes(session: ['case' => ['uuid' => 'case-3']]);
+	}//end testMinutesOnAnEmbeddedCaseMarkItsId()
 
 	/**
 	 * A refused session is logged with the case and the register's own words.

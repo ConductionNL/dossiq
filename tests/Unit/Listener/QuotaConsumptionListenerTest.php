@@ -29,6 +29,7 @@ use OCA\Dossiq\Service\TenantQuotaService;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
+use OCP\EventDispatcher\Event;
 use OCP\IL10N;
 use OCP\Notification\IManager as INotificationManager;
 use OCP\Notification\INotification;
@@ -283,6 +284,22 @@ class QuotaConsumptionListenerTest extends TestCase {
 		$this->assertSame(Notifier::SUBJECT_QUOTA_SOFT_LIMIT, $this->sent[0]['subject']);
 		$this->assertSame(['quotaType' => 'cases_per_month', 'used' => 400, 'limit' => 500], $this->sent[0]['params']);
 	}//end testCrossingTheSoftLimitNotifiesTheAdministratorsOnce()
+
+	/**
+	 * An event that is no object create is ignored: nothing is counted or refused.
+	 *
+	 * @return void
+	 */
+	public function testAnotherEventIsIgnored(): void {
+		$this->quota['currentUsage'] = 500;
+		$event = new Event();
+
+		$this->listener->handle($event);
+
+		$this->assertFalse($event->isPropagationStopped());
+		$this->assertSame(500, $this->quota['currentUsage']);
+		$this->assertSame([], $this->sent);
+	}//end testAnotherEventIsIgnored()
 
 	/**
 	 * A created object of the given schema.

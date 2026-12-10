@@ -163,4 +163,35 @@ class CaseFileCollectorTest extends TestCase {
 		);
 		self::assertSame(['source' => 'files'], $this->saved[1]['provenance']);
 	}//end testAMailIsPlacedInItsConversation()
+
+	/**
+	 * A collected mail whose stored file is in hand gets the headers its reader reads; a folder
+	 * holding no file under that id leaves it unreadable without asking the reader.
+	 *
+	 * @return void
+	 */
+	public function testAStoredMailIsReadForItsHeaders(): void {
+		$file = $this->createMock(File::class);
+		$notAFile = $this->createMock(Folder::class);
+		$folder = $this->createMock(Folder::class);
+		$folder->method('getById')->willReturnOnConsecutiveCalls([$file], [$notAFile]);
+		$this->store->method('storeFileOnObject')->willReturn(5);
+		$this->store->method('findRecord')->willReturn(['title' => 'bericht']);
+		$this->projection->method('folderOf')->willReturn($folder);
+		$headers = $this->createMock(MailHeaderReader::class);
+		$headers->method('isMail')->willReturn(true);
+		$headers->expects(self::once())->method('read')->with($file)->willReturn(['from' => 'a@x', 'subject' => 'Vraag']);
+
+		$collector = new CaseFileCollector(
+			store: $this->store,
+			projection: $this->projection,
+			mailHeaders: $headers,
+			mailThreads: $this->mailThreads,
+		);
+		$collector->collect(caseId: self::CASE_ID, fileName: 'vraag.eml', content: 'x', provenance: ['source' => 'm']);
+		$collector->collect(caseId: self::CASE_ID, fileName: 'vraag.eml', content: 'x', provenance: ['source' => 'm']);
+
+		self::assertSame(['from' => 'a@x', 'subject' => 'Vraag'], $this->saved[0]['provenance']['mail']);
+		self::assertSame(['unreadable' => true], $this->saved[1]['provenance']['mail']);
+	}//end testAStoredMailIsReadForItsHeaders()
 }//end class

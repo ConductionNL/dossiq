@@ -89,7 +89,7 @@ class PipelinqContactMomentControllerCoverageTest extends TestCase {
 	}//end controller()
 
 	/**
-	 * Signed out, listing, filing and unfiling are all refused as not signed in.
+	 * Signed out, listing, logging, filing and unfiling are all refused as not signed in.
 	 *
 	 * @return void
 	 */
@@ -100,6 +100,7 @@ class PipelinqContactMomentControllerCoverageTest extends TestCase {
 			$controller->contactMoments(caseId: 'case-1'),
 			$controller->fileContactMoment(caseId: 'case-1', momentId: 'm-1', targetCaseId: 'case-2'),
 			$controller->unfileContactMoment(caseId: 'case-1', momentId: 'm-1'),
+			$controller->logContactMoment(caseId: 'case-1'),
 		];
 
 		foreach ($answers as $answer) {
