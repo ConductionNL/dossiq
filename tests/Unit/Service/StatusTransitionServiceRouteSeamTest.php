@@ -49,6 +49,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use OCA\Dossiq\Tests\Support\MakesStatusDeclarations;
 use OCA\Dossiq\Tests\Support\MakesTransitionDeclarations;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Service\Lifecycle\ProcessOwnedStatusRule;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -476,6 +477,35 @@ class StatusTransitionServiceRouteSeamTest extends TestCase {
 		self::assertNull($case['archiveNomination']);
 		self::assertNull($case['archiveActionDate']);
 	}//end testFreeFormOutOfAFinalStatusWithdrawsTheEnding()
+
+	/**
+	 * 🔴 A free-form close OpenRegister refuses leaves the case as it was.
+	 *
+	 * The ending is saved before OpenRegister moves the status. When the
+	 * case type's lifecycle refused the move (409 lifecycle-off-edge-refused),
+	 * the case kept its end date on a status that never moved: reports read
+	 * an open case as closed.
+	 *
+	 * @return void
+	 */
+	public function testARefusedFreeFormCloseIsPutBack(): void {
+		$this->groupManager->method('isInGroup')->willReturn(true);
+		$this->dispatcher->method('dispatch')->willReturn([]);
+		$this->fakeOpenRegister()->refusesOffEdgeMoves = new RuntimeException('lifecycle-off-edge-refused');
+
+		try {
+			$this->service->executeFreeForm(caseId: 'case-1', toStatusId: 'st-afgehandeld', comment: null, userId: 'alice');
+			self::fail('The refusal must reach the caller');
+		} catch (RuntimeException $e) {
+			self::assertSame('lifecycle-off-edge-refused', $e->getMessage());
+		}
+
+		$cases = array_values(array_filter($this->saved, static fn (array $object): bool => ($object['id'] ?? '') === 'case-1'));
+		self::assertCount(2, $cases, 'The ending is saved, then put back');
+		self::assertSame(date('Y-m-d'), $cases[0]['endDate']);
+		self::assertArrayNotHasKey('endDate', $cases[1]);
+		self::assertSame('st-constatering', $cases[1]['status']);
+	}//end testARefusedFreeFormCloseIsPutBack()
 
 	/**
 	 * A free-form move between open statuses leaves the ending fields alone.
