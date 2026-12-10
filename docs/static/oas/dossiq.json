@@ -4142,7 +4142,7 @@
             "put": {
                 "operationId": "case-type-list-column",
                 "summary": "Show or hide a field of a case type in its case list",
-                "description": "The In the list switch of the case type Fields table (dossiq#6402). Adds the field's name to the case type's x-index.columns, or takes it off; a case type without columns of its own starts from the shared ones. Answers the case type as saved. Admin only.",
+                "description": "The In the list switch of the case type Fields table (dossiq#6402). Adds the field's name to the case type's x-index.columns, or takes it off; a case type without columns of its own starts from the shared ones. Answers the case type as saved. Admin only. Showing a name that is no field of the case type (own, shared or inherited), no shared column and no column it already has answers 422; hiding is always allowed.",
                 "tags": [
                     "case-type"
                 ],
@@ -4205,6 +4205,9 @@
                     },
                     "404": {
                         "$ref": "#/components/responses/Problem404"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem422"
                     }
                 }
             }

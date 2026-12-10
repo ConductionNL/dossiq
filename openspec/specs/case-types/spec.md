@@ -1892,6 +1892,14 @@ case type shows the field.
 - **AND** the Cases list narrowed to that case type shows a Welstandsgebied column with each case's answer
 - **AND** unticking takes it off again; a reader who cannot edit the case type sees the switch read only
 
+#### Scenario: A name that is no field of the case type is not put in its list
+@e2e exclude a write refusal on the API, asserted by tests/postman/dossiq-api-flows (cov-newman); no screen offers a name that is not a field.
+
+- **GIVEN** a case type whose fields (own, shared and inherited) have no field "nonsense"
+- **WHEN** an admin asks to show "nonsense" in its case list
+- **THEN** the write is refused with 422 naming the name, and the case type's list columns stay as they were
+- **AND** hiding a name is always allowed, so a stale column can be taken off
+
 ### Requirement: The Statuses tab reads as the board
 
 The Statuses tab SHALL subtitle Statuses and Results with what each list is for, SHALL label each Add with what it adds,
