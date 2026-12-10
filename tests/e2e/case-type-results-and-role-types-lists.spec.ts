@@ -39,9 +39,12 @@ import {
 	getRequestToken,
 	listObjects,
 	objectId,
+	patchObject,
+	purgeObject,
 	RUN_PREFIX,
 	seedCase,
 	seedStateMachine,
+	showObject,
 	trackCreatedObject,
 } from './helpers/fixtures.ts'
 import { pinMenuStructure, saveMenuStructure } from './helpers/menu-structure.ts'
@@ -217,6 +220,57 @@ test.describe('Results and role types on the case type page', () => {
 		await expect.poll(async () => (await listObjects(api, 'resultType', { caseType: caseTypeId, _limit: 50 }))
 			.map((r: any) => String(r.name).replace(`${RUN_PREFIX} `, '')).sort(), { timeout: 30_000 })
 			.toEqual(['Vergunning geweigerd', 'Vergunning verleend'])
+	})
+
+	// @e2e case-types::ct-07d-delete-result-type-in-use-blocked
+	test('deleting a result five closed cases carry is refused with the count, and the result stays', async ({ page }) => {
+		const sm = await seedStateMachine(api, token)
+		caseTypes.push(sm.caseTypeId)
+		const name = 'Vergunning verleend'
+		const made = await createObject(api, token, 'resultType', {
+			name: `${RUN_PREFIX} ${name}`,
+			caseType: sm.caseTypeId,
+		})
+		const resultId = trackCreatedObject('resultType', objectId(made))
+		const closed: string[] = []
+		for (let i = 1; i <= 5; i++) {
+			const done = await seedCase(api, token, {
+				title: `${RUN_PREFIX} Afgehandelde vergunning ${i}`,
+				caseType: sm.caseTypeId,
+				status: sm.statusDone,
+				resultTypeId: resultId,
+			})
+			closed.push(objectId(done))
+		}
+		try {
+			const list = await openList(page, sm.caseTypeId, /^(Results|Resultaten)$/)
+			await expect(row(list, name)).toHaveCount(1, { timeout: 30_000 })
+			await row(list, name).getByRole('button', { name: /^(Actions|Acties)$/ }).click()
+			await page.getByRole('menuitem', { name: /^(Delete|Verwijderen)$/ }).click()
+			const confirm = page.getByRole('dialog').getByRole('button', { name: /^(Delete|Verwijderen|Confirm|Bevestigen|Yes|Ja)$/ })
+			if (await confirm.first().isVisible({ timeout: 3_000 }).catch(() => false)) {
+				await confirm.first().click()
+			}
+
+			await expect(page.getByText(new RegExp(
+				`Cannot delete result type '${RUN_PREFIX} ${name}': referenced by 5 cases`,
+			)).first()).toBeVisible({ timeout: 30_000 })
+			await expect(row(list, name)).toHaveCount(1)
+			expect((await listObjects(api, 'resultType', { caseType: sm.caseTypeId, _limit: 50 })).map((r: any) => objectId(r)))
+				.toContain(resultId)
+		} finally {
+			// The result type stays in use while its results exist, so the
+			// cases and their results go first. A closed case whose archive date
+			// lies ahead is held by retention; date it in the past before the purge.
+			for (const id of closed) {
+				const stored = await showObject(api, 'case', id).catch(() => null)
+				await patchObject(api, token, 'case', id, { archiveActionDate: '2000-01-01' }).catch(() => undefined)
+				await purgeObject(api, token, 'case', id)
+				if (stored !== null && typeof stored.result === 'string' && stored.result !== '') {
+					await purgeObject(api, token, 'result', stored.result)
+				}
+			}
+		}
 	})
 
 	// @e2e case-types::ct-08a-add-role-types-to-a-case-type

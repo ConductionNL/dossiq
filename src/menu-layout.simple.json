@@ -12638,16 +12638,8 @@
 							],
 							"emptyText": "This case type has no results yet",
 							"rowRoute": "ResultTypeDetail",
-							"rowActions": [
-								{
-									"id": "case-type-results-delete",
-									"label": "Delete",
-									"icon": "Delete",
-									"type": "object-op",
-									"op": "delete",
-									"destructive": true
-								}
-							]
+							"_deletableNote": "Delete through the list's own `deletable` (as on the Statuses card), not an `object-op` row action: the object-op path reads a refusal as a bare false and toasts 'The delete failed', so a result type cases use was refused without saying why. `deletable` toasts the server's sentence ('Cannot delete result type ...: referenced by N cases', CT-07d) and offers Undo after a delete that went through.",
+							"deletable": true
 						}
 					},
 					{
@@ -12752,16 +12744,8 @@
 							],
 							"emptyText": "This case type has no roles yet",
 							"rowRoute": "RoleTypeDetail",
-							"rowActions": [
-								{
-									"id": "case-type-roles-delete",
-									"label": "Delete",
-									"icon": "Delete",
-									"type": "object-op",
-									"op": "delete",
-									"destructive": true
-								}
-							]
+							"_deletableNote": "Delete through the list's own `deletable`, as on the Results card: a role type cases use is refused by the server, and only this path shows its sentence instead of 'The delete failed'.",
+							"deletable": true
 						}
 					},
 					{
