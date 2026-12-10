@@ -486,6 +486,49 @@ class SettlementOverviewTest extends TestCase {
 	}//end testWithoutReportsOrRecoveriesTheAccountabilityIsEmpty()
 
 	/**
+	 * An application without an execution has nothing granted to account for, even with a decision on it.
+	 *
+	 * @return void
+	 */
+	public function testAnApplicationWithoutExecutionGrantsNothingToAccountFor(): void {
+		$this->register->seed(schema: 'subsidieAanvraag', id: 'application-3', row: ['case' => 'case-3']);
+		$this->register->seed(schema: 'subsidieBeschikking', id: 'decision-3', row: ['subsidieaanvraag' => 'application-3', 'grantedAmount' => 9000]);
+
+		$reads = new class($this->register) {
+			/**
+			 * The schemas read, in order.
+			 *
+			 * @var list<string>
+			 */
+			public array $schemas = [];
+
+			/**
+			 * @param AnonymousRefusingRegister $register The register read through.
+			 */
+			public function __construct(private AnonymousRefusingRegister $register) {
+			}
+
+			/**
+			 * @param array<string, mixed> $config The query.
+			 *
+			 * @return array<int, mixed>
+			 */
+			public function findAll(array $config = []): array {
+				$this->schemas[] = (string)($config['filters']['schema'] ?? '');
+				return $this->register->findAll($config);
+			}
+		};
+		$settings = $this->createMock(SettingsService::class);
+		$settings->method('getObjectService')->willReturn($reads);
+
+		$this->assertSame(
+			expected: ['empty' => true, 'interimReports' => [], 'recoveries' => [], 'evidence' => []],
+			actual: (new SettlementOverview(settings: $settings))->accountabilityForCase(caseId: 'case-3')
+		);
+		$this->assertNotContains(needle: 'subsidieBeschikking', haystack: $reads->schemas);
+	}//end testAnApplicationWithoutExecutionGrantsNothingToAccountFor()
+
+	/**
 	 * The rows the grant chain reads beside the settlements of setUp().
 	 *
 	 * @return void
