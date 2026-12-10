@@ -117,6 +117,15 @@ class AdviceRepositoryTest extends TestCase {
 		$this->assertSame(['id' => 'a2'], $repository->find('a2'));
 	}//end testFindSerialisesAnEntityResult()
 
+	public function testFindIsNullForARowThatIsNotThere(): void {
+		$service = $this->objectService(['find' => static fn (): ?array => null]);
+		$repository = new AdviceRepository($this->settings($service), $this->createMock(LoggerInterface::class));
+
+		// Null, not []: the reminder and the transition refuse on null, and an
+		// empty array let an admin "remind" a request that does not exist.
+		$this->assertNull($repository->find('missing'));
+	}//end testFindIsNullForARowThatIsNotThere()
+
 	public function testFindIsNullWithoutAnObjectService(): void {
 		$repository = new AdviceRepository($this->settings(null), $this->createMock(LoggerInterface::class));
 
