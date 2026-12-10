@@ -5678,6 +5678,35 @@
 						"content": {
 							"sections": [
 								{
+									"widget": {
+										"id": "case-split-reference",
+										"type": "banner",
+										"title": "Split",
+										"_note": "case-management REQ-CM-50 'the original SHALL show a reference to what moved', full profile (the simple profile carries the same banner on its Related tab). An untitled first section, so the sections widget hides it on a case never split: the one line the split wrote (splitNote, CaseSplitPlan::noteFor) and a link to the new case (splitInto).",
+										"content": {
+											"variant": "info",
+											"icon": "CallSplit",
+											"lead": "Part of this case moved.",
+											"text": "{subject.splitNote}",
+											"visibleWhen": {
+												"field": "splitNote",
+												"op": "notEmpty"
+											},
+											"actions": [
+												{
+													"label": "Open the new case",
+													"route": {
+														"name": "CaseDetail",
+														"params": {
+															"id": "@subject.splitInto"
+														}
+													}
+												}
+											]
+										}
+									}
+								},
+								{
 									"label": "Related cases",
 									"widget": {
 										"id": "case-related",
