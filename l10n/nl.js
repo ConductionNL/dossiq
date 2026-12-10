@@ -7699,6 +7699,7 @@ OC.L10N.register(
         "Park it internally, the term keeps running.": "Intern parkeren, de termijn loopt door.",
         "Part": "Deel",
         "Part of the register": "Onderdeel",
+        "Part of this case moved.": "Een deel van deze zaak is verplaatst.",
         "Partial": "Gedeeltelijk",
         "Partially conform": "Gedeeltelijk conform",
         "Partially upheld": "Gedeeltelijk gegrond",
