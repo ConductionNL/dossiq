@@ -113,10 +113,12 @@ class PlannedFollowUpDocument {
 	 *
 	 * @param PlannedSeriesCalendar $calendar    Answers which days a recurrence fires on.
 	 * @param ITimeFactory|null     $timeFactory The clock that says what today is; the system clock when null.
+	 * @param PlannedCaseTypeCheck  $caseTypeCheck Refuses a planned case type that names none.
 	 */
 	public function __construct(
 		private readonly PlannedSeriesCalendar $calendar = new PlannedSeriesCalendar(),
 		private readonly ?ITimeFactory $timeFactory = null,
+		private readonly PlannedCaseTypeCheck $caseTypeCheck = new PlannedCaseTypeCheck(),
 	) {
 	}//end __construct()
 
@@ -301,6 +303,24 @@ class PlannedFollowUpDocument {
 
 		return $due;
 	}//end upcomingDueDate()
+
+	/**
+	 * Refuse a planned case type that is empty or names no case type.
+	 *
+	 * The scheduled flow creates a case of this type when it fires; without
+	 * one it was stored all the same and could only fail on the day.
+	 *
+	 * @param string $caseTypeId The planned case's type.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException `invalid_case_type`.
+	 *
+	 * @spec openspec/specs/workflow-definition-engine/spec.md
+	 */
+	public function knownCaseType(string $caseTypeId): void {
+		$this->caseTypeCheck->check(caseTypeId: $caseTypeId);
+	}//end knownCaseType()
 
 	/**
 	 * Today's date as `Y-m-d`, from the injected clock when there is one.
