@@ -27,6 +27,8 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Grant;
 
 use OCA\Dossiq\Service\SettingsService;
+use OCA\Dossiq\Service\Grant\DecisionStatusMoves;
+use OCA\Dossiq\Tests\Unit\Support\BareDecisionDocumentLifecycle;
 use OCA\Dossiq\Service\Grant\GrantDecisionService;
 use OCA\Dossiq\Service\Grant\GrantService;
 use OCA\Dossiq\Tests\Unit\Service\FakeStoredObject;
@@ -140,7 +142,8 @@ class BeschikkingPublishTest extends TestCase {
 			settingsService: $settings,
 			subsidyService: new GrantService(settingsService: $settings, logger: $logger),
 			userSession: $this->createMock(originalClassName: IUserSession::class),
-			logger: $logger
+			logger: $logger,
+			moves: new DecisionStatusMoves(lifecycle: BareDecisionDocumentLifecycle::make())
 		);
 	}//end service()
 
@@ -176,7 +179,32 @@ class BeschikkingPublishTest extends TestCase {
 		self::assertSame('wethouder', $this->saved[0]['signedBy']);
 		self::assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2}$/', $this->saved[0]['publicationDate']);
 		self::assertGreaterThan($this->saved[0]['publicationDate'], $this->saved[0]['objectionPeriodEnd']);
+		self::assertSame('granted', $this->saved[0]['currentStatus']);
+		self::assertArrayHasKey('sentAt', $this->saved[0]);
 	}//end testASignedBeschikkingIsPublished()
+
+	/**
+	 * A grant signed on the lifecycle is granted there; a granted or withdrawn one is not granted again.
+	 *
+	 * @return void
+	 */
+	public function testGrantingIsTheLifecycleSentMove(): void {
+		$this->store['b-4'] = ['id' => 'b-4', 'status' => 'draft', 'currentStatus' => 'signed', 'signedBy' => 'wethouder'];
+		$this->store['b-5'] = ['id' => 'b-5', 'status' => 'granted', 'currentStatus' => 'granted', 'signedBy' => 'wethouder'];
+		$this->store['b-6'] = ['id' => 'b-6', 'status' => 'withdrawn', 'currentStatus' => 'withdrawn', 'signedBy' => 'wethouder'];
+
+		self::assertSame(
+			['published', 'A decision cannot move from sent to sent.', 'A decision cannot move from archived to sent.'],
+			[
+				self::outcome($this->service(), 'b-4'),
+				self::outcome($this->service(), 'b-5'),
+				self::outcome($this->service(), 'b-6'),
+			]
+		);
+		self::assertCount(1, $this->saved);
+		self::assertSame('granted', $this->saved[0]['currentStatus']);
+		self::assertSame('granted', $this->saved[0]['status']);
+	}//end testGrantingIsTheLifecycleSentMove()
 
 	/**
 	 * Unknown, unreadable, unsigned and unsaved publishes are each refused.

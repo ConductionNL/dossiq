@@ -23,10 +23,14 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Grant;
 
 use DateTimeImmutable;
+use OCA\Dossiq\Service\Grant\DecisionStatusMoves;
+use OCA\Dossiq\Tests\Unit\Support\BareDecisionDocumentLifecycle;
+use OCA\Dossiq\Tests\Unit\Service\FakeStoredObject;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Grant\GrantDecisionService;
 use OCA\Dossiq\Service\Grant\StaatssteunClassifier;
 use OCA\Dossiq\Service\Grant\GrantService;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\OCS\OCSBadRequestException;
@@ -49,12 +53,13 @@ class BeschikkingSignAndDraftTest extends TestCase {
 	/**
 	 * An in-memory object service that records patches and saves.
 	 *
-	 * @param bool $fail Whether every write throws.
+	 * @param bool                 $fail   Whether every write throws.
+	 * @param array<string, mixed> $stored The beschikking every find answers; a draft when empty.
 	 *
 	 * @return object The stub.
 	 */
-	private static function objectService(bool $fail = false): object {
-		return new class($fail) {
+	private static function objectService(bool $fail = false, array $stored = []): object {
+		return new class($fail, $stored) {
 			/**
 			 * Patches received.
 			 *
@@ -74,7 +79,20 @@ class BeschikkingSignAndDraftTest extends TestCase {
 			 *
 			 * @param bool $fail Whether every write throws.
 			 */
-			public function __construct(private readonly bool $fail) {
+			public function __construct(private readonly bool $fail, private readonly array $stored) {
+			}
+
+			/**
+			 * Read one stored beschikking.
+			 *
+			 * @param int|string             $id      The id.
+			 * @param ObjectFindOptions|null $options Unused.
+			 *
+			 * @return FakeStoredObject The row.
+			 */
+			public function find(int|string $id, ?ObjectFindOptions $options = null): FakeStoredObject {
+				unset($options);
+				return new FakeStoredObject(array_merge(['id' => (string)$id, 'status' => 'draft'], $this->stored));
 			}
 
 			/**
@@ -159,6 +177,7 @@ class BeschikkingSignAndDraftTest extends TestCase {
 			subsidyService: new GrantService(settingsService: $settings, logger: $logger),
 			userSession: $session,
 			logger: $logger,
+			moves: new DecisionStatusMoves(lifecycle: BareDecisionDocumentLifecycle::make()),
 			stateAid: ($classifier ?? new StaatssteunClassifier()),
 		);
 	}//end service()
@@ -211,14 +230,61 @@ class BeschikkingSignAndDraftTest extends TestCase {
 		$this->assertSame(expected: 'b-7', actual: $patch->objectId);
 		$this->assertSame(expected: 'dossiq', actual: $patch->target->register);
 		$this->assertSame(expected: 'beschikking', actual: $patch->target->schema);
-		$this->assertSame(expected: ['signedBy', 'signedOn'], actual: array_keys($patch->data));
+		$keys = array_keys($patch->data);
+		sort($keys);
+		$this->assertSame(
+			expected: ['approvedAt', 'approvedBy', 'currentStatus', 'signedAt', 'signedBy', 'signedOn', 'status'],
+			actual: $keys
+		);
 		$this->assertSame(expected: 'jdevries', actual: $patch->data['signedBy']);
+		$this->assertSame(expected: 'jdevries', actual: $patch->data['approvedBy']);
+		$this->assertSame(expected: 'signed', actual: $patch->data['currentStatus']);
+		$this->assertSame(expected: 'draft', actual: $patch->data['status']);
 		$signedOn = DateTimeImmutable::createFromFormat(DateTimeImmutable::ATOM, $patch->data['signedOn']);
 		$this->assertNotFalse(condition: $signedOn);
 		$this->assertGreaterThanOrEqual(expected: $before->getTimestamp(), actual: $signedOn->getTimestamp());
 		$this->assertSame(expected: 'b-7', actual: $result['id']);
 		$this->assertSame(expected: 'jdevries', actual: $result['signedBy']);
 	}//end testSigningPatchesTheSessionUserAndTheMoment()
+
+	/**
+	 * A grant that is signed already, or granted, is not signed again: the core refuses the move.
+	 *
+	 * @return void
+	 */
+	public function testASignedOrGrantedBeschikkingIsNotSignedAgain(): void {
+		$stored = [
+			['currentStatus' => 'signed', 'signedBy' => 'adejong'],
+			['status' => 'draft', 'signedBy' => 'adejong'],
+			['status' => 'granted', 'signedBy' => 'adejong'],
+			['currentStatus' => 'withdrawn'],
+		];
+		foreach ($stored as $row) {
+			$store = self::objectService(stored: $row);
+			try {
+				$this->service(objectService: $store, user: $this->user(uid: 'jdevries'))->sign(decisionId: 'b-7');
+				$this->fail(message: 'Expected the signature to be refused for ' . json_encode($row));
+			} catch (OCSBadRequestException $e) {
+				$this->assertStringStartsWith(prefix: 'A decision cannot move from ', string: $e->getMessage());
+			}
+
+			$this->assertSame(expected: [], actual: $store->patches);
+		}
+	}//end testASignedOrGrantedBeschikkingIsNotSignedAgain()
+
+	/**
+	 * A stored grant's status: its currentStatus, else its older status, where a signed draft is signed.
+	 *
+	 * @return void
+	 */
+	public function testTheStoredStatusOfAGrantFromBeforeTheLifecycle(): void {
+		$this->assertSame(expected: 'approved', actual: (new DecisionStatusMoves(lifecycle: BareDecisionDocumentLifecycle::make()))->storedStatusOf(decision: ['currentStatus' => 'approved', 'status' => 'draft']));
+		$this->assertSame(expected: 'draft', actual: (new DecisionStatusMoves(lifecycle: BareDecisionDocumentLifecycle::make()))->storedStatusOf(decision: []));
+		$this->assertSame(expected: 'draft', actual: (new DecisionStatusMoves(lifecycle: BareDecisionDocumentLifecycle::make()))->storedStatusOf(decision: ['status' => 'draft']));
+		$this->assertSame(expected: 'signed', actual: (new DecisionStatusMoves(lifecycle: BareDecisionDocumentLifecycle::make()))->storedStatusOf(decision: ['status' => 'draft', 'signedBy' => 'adejong']));
+		$this->assertSame(expected: 'granted', actual: (new DecisionStatusMoves(lifecycle: BareDecisionDocumentLifecycle::make()))->storedStatusOf(decision: ['status' => 'granted', 'signedBy' => 'adejong']));
+		$this->assertSame(expected: 'withdrawn', actual: (new DecisionStatusMoves(lifecycle: BareDecisionDocumentLifecycle::make()))->storedStatusOf(decision: ['status' => 'withdrawn']));
+	}//end testTheStoredStatusOfAGrantFromBeforeTheLifecycle()
 
 	/**
 	 * A failing patch is logged and answered with a neutral refusal.
@@ -256,6 +322,7 @@ class BeschikkingSignAndDraftTest extends TestCase {
 
 		$this->assertSame(expected: 'agvv', actual: $created['stateAidCategory']);
 		$this->assertSame(expected: 'aanvraag-1', actual: $store->saved[0]['subsidieaanvraag']);
+		$this->assertSame(expected: 'draft', actual: $store->saved[0]['currentStatus']);
 		$this->assertSame(expected: 'draft', actual: $store->saved[0]['status']);
 		$this->assertMatchesRegularExpression(pattern: '/^SUB-\d{4}-000004$/', string: $store->saved[0]['beschikkingnummer']);
 	}//end testADeclaredStateAidCategoryIsKept()

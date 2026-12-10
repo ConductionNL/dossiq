@@ -62,6 +62,7 @@ class GrantDecisionService {
 	 * @param GrantService $subsidyService Core service (voorschot validation, nummers).
 	 * @param IUserSession $userSession Acting identity source.
 	 * @param LoggerInterface $logger Logger.
+	 * @param DecisionStatusMoves $moves The grant on the decision-document core: which status it may move to.
 	 * @param TermTimerService|null $timerService The engine calendar bridge; a
 	 *        statutory term end lands on a day the administered calendar works.
 	 * @param StaatssteunClassifier $stateAid Which state-aid ground a grant sits
@@ -73,6 +74,7 @@ class GrantDecisionService {
 		private readonly GrantService $subsidyService,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
+		private readonly DecisionStatusMoves $moves,
 		private readonly ?TermTimerService $timerService = null,
 		private readonly StaatssteunClassifier $stateAid = new StaatssteunClassifier(),
 	) {
@@ -162,10 +164,13 @@ class GrantDecisionService {
 				'beschikkingnummer' => $this->subsidyService->generateBeschikkingnummer(sequence: $numbering['sequence']),
 				'beschikkingtype' => (string)($payload['beschikkingtype'] ?? 'verleningsbeschikking'),
 				'status' => 'draft',
+				'currentStatus' => 'draft',
 				'stateAidCategory' => $this->stateAidCategoryFor(payload: $payload),
 			]
 		);
-		unset($record['signedBy'], $record['signedOn'], $record['publicationDate']);
+		foreach (['signedBy', 'signedOn', 'publicationDate', 'approvedBy', 'approvedAt', 'signedAt', 'sentAt'] as $unsigned) {
+			unset($record[$unsigned]);
+		}
 
 		return $record;
 	}//end draftRecord()
@@ -250,11 +255,10 @@ class GrantDecisionService {
 		}
 
 		[$objectService, $register, $schema] = $this->resolve();
+		$current = $this->stored(store: [$objectService, $register, $schema], decisionId: $decisionId, action: 'sign');
 
-		$patch = [
-			'signedBy' => $user->getUID(),
-			'signedOn' => (new DateTimeImmutable())->format(DateTimeImmutable::ATOM),
-		];
+		$now = new DateTimeImmutable();
+		$patch = $this->signingPatch(current: $current, signer: $user->getUID(), now: $now);
 
 		try {
 			return ($this->patchObjectAsArray(
@@ -263,12 +267,67 @@ class GrantDecisionService {
 				schema: $schema,
 				id: (string)$decisionId,
 				changes: $patch
-			) ?? $patch);
+			) ?? array_merge($current, $patch));
 		} catch (Throwable $e) {
 			$this->logger->error('Dossiq subsidie: sign beschikking failed: ' . $e->getMessage());
 			throw new OCSBadRequestException('Kon beschikking niet ondertekenen');
 		}
 	}//end sign()
+
+	/**
+	 * The patch that signs a draft grant: the core approves it as the signer and then marks it signed.
+	 *
+	 * @param array<string, mixed> $current The stored beschikking.
+	 * @param string               $signer  The signer's UID, from the session.
+	 * @param DateTimeImmutable    $now     The moment of signing.
+	 *
+	 * @return array<string, mixed> The patch.
+	 *
+	 * @throws OCSBadRequestException When the core refuses the move (an already signed or granted grant).
+	 *
+	 * @spec openspec/changes/procedures-are-configuration-dossiq/tasks.md#T08
+	 */
+	private function signingPatch(array $current, string $signer, DateTimeImmutable $now): array {
+		$document = array_merge($current, ['currentStatus' => $this->moves->storedStatusOf(decision: $current)]);
+		$approved = $this->moves->move(document: $document, to: 'approved', actor: $signer, now: $now);
+		$signed = $this->moves->move(document: array_merge($document, $approved), to: 'signed', actor: $signer, now: $now);
+
+		return $this->moves->withLegacyStatus(patch: array_merge(
+			$approved,
+			$signed,
+			['signedBy' => $signer, 'signedOn' => $now->format(DateTimeImmutable::ATOM)]
+		));
+	}//end signingPatch()
+
+	/**
+	 * The stored beschikking, or a 400 when it cannot be found.
+	 *
+	 * @param array{0: object, 1: string, 2: string} $store      ObjectService, register, schema.
+	 * @param string                                 $decisionId The beschikking id.
+	 * @param string                                 $action     What was being done, for the log.
+	 *
+	 * @return array<string, mixed> The beschikking.
+	 *
+	 * @throws OCSBadRequestException When it is not found.
+	 */
+	private function stored(array $store, string $decisionId, string $action): array {
+		[$objectService, $register, $schema] = $store;
+
+		// OpenRegister's find() THROWS on a missing object rather than returning a non-array,
+		// so the lookup sits inside a try and answers a clean 400.
+		try {
+			$current = $this->findObjectAsArray(objectService: $objectService, register: $register, schema: $schema, id: $decisionId);
+		} catch (Throwable $e) {
+			$this->logger->error('Dossiq subsidie: ' . $action . ' beschikking lookup failed: ' . $e->getMessage());
+			throw new OCSBadRequestException('Beschikking niet gevonden');
+		}
+
+		if ($current === null) {
+			throw new OCSBadRequestException('Beschikking niet gevonden');
+		}
+
+		return $current;
+	}//end stored()
 
 	/**
 	 * Publish a beschikking, stamping the publicatiedatum and bezwaartermijn.
@@ -283,22 +342,17 @@ class GrantDecisionService {
 	 */
 	public function publish(string $decisionId): array {
 		[$objectService, $register, $schema] = $this->resolve();
-
-		// The lookup is INSIDE a try because OpenRegister's find() THROWS on a
-		// missing object rather than returning a non-array. Outside one, that
-		// throw escaped the controller as an HTML 500 — and the `is_array()`
-		// guard below could never fire, so 'Beschikking niet gevonden' was a
-		// message no caller could ever receive. sign(), directly below, has
-		// always wrapped its call and answers a clean 400; this now matches it.
-		try {
-			$current = $this->findObjectAsArray(objectService: $objectService, register: $register, schema: $schema, id: $decisionId);
-		} catch (Throwable $e) {
-			$this->logger->error('Dossiq subsidie: publish beschikking lookup failed: ' . $e->getMessage());
-			throw new OCSBadRequestException('Beschikking niet gevonden');
-		}
+		$current = $this->stored(store: [$objectService, $register, $schema], decisionId: $decisionId, action: 'publish');
 
 		self::assertSigned(current: $current);
-		$patch = $this->publicationPatch(now: new DateTimeImmutable());
+		$now = new DateTimeImmutable();
+		$granted = $this->moves->move(
+			document: array_merge($current, ['currentStatus' => $this->moves->storedStatusOf(decision: $current)]),
+			to: 'sent',
+			actor: (string)($this->userSession->getUser()?->getUID() ?? ''),
+			now: $now
+		);
+		$patch = $this->moves->withLegacyStatus(patch: array_merge($this->publicationPatch(now: $now), $granted));
 
 		try {
 			return ($this->patchObjectAsArray(
@@ -315,19 +369,15 @@ class GrantDecisionService {
 	}//end publish()
 
 	/**
-	 * Refuse a beschikking that is not found or not yet signed.
+	 * Refuse a beschikking that is not yet signed.
 	 *
-	 * @param array<string, mixed>|null $current The stored beschikking, or null.
+	 * @param array<string, mixed> $current The stored beschikking.
 	 *
 	 * @return void
 	 *
-	 * @throws OCSBadRequestException When it is not found or not signed.
+	 * @throws OCSBadRequestException When it is not signed.
 	 */
-	private static function assertSigned(?array $current): void {
-		if ($current === null) {
-			throw new OCSBadRequestException('Beschikking niet gevonden');
-		}
-
+	private static function assertSigned(array $current): void {
 		if (((string)($current['signedBy'] ?? '')) === '') {
 			throw new OCSBadRequestException('Beschikking moet eerst worden ondertekend');
 		}
@@ -338,11 +388,10 @@ class GrantDecisionService {
 	 *
 	 * @param DateTimeImmutable $now The moment of publication.
 	 *
-	 * @return array{status: string, publicationDate: string, objectionPeriodEnd: string} The patch.
+	 * @return array{publicationDate: string, objectionPeriodEnd: string} The patch.
 	 */
 	private function publicationPatch(DateTimeImmutable $now): array {
 		return [
-			'status' => 'granted',
 			'publicationDate' => $now->format('Y-m-d'),
 			'objectionPeriodEnd' => $this->computeBezwaartermijn(publication: $now)->format('Y-m-d'),
 		];
