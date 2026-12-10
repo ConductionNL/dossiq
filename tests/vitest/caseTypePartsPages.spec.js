@@ -20,6 +20,9 @@ const appended = (id) => overlay.configAppend.widgets.find((w) => w.id === id)
 const page = (id) => fragment.pages.find((p) => p.id === id)
 const baseWidget = (id) => manifest.pages.find((p) => p.id === 'CaseTypeDetail').config.widgets.find((w) => w.id === id)
 
+/** The parts CaseTypePartDeleteGuard refuses to delete while cases use them. */
+const GUARDED = ['case-type-results', 'case-type-roles']
+
 describe('the parts of a case type', () => {
 	it.each([
 		['case-type-results', 'ResultTypeDetail', 'resultType'],
@@ -29,7 +32,14 @@ describe('the parts of a case type', () => {
 	])('%s opens %s and deletes a row', (widgetId, pageId, schema) => {
 		const content = appended(widgetId).content
 		expect(content.rowRoute).toBe(pageId)
-		expect(content.rowActions).toEqual([expect.objectContaining({ type: 'object-op', op: 'delete', destructive: true })])
+		if (GUARDED.includes(widgetId)) {
+			// A part cases use is refused by the server; the list's own delete
+			// shows that sentence, an object-op row action only 'The delete failed'.
+			expect(content.deletable).toBe(true)
+			expect(content.rowActions).toBeUndefined()
+		} else {
+			expect(content.rowActions).toEqual([expect.objectContaining({ type: 'object-op', op: 'delete', destructive: true })])
+		}
 		expect(page(pageId).config).toMatchObject({ register: 'dossiq', schema })
 		expect(appended(widgetId).content).toMatchObject({ register: 'dossiq', schema, filter: { caseType: '@objectId' } })
 	})

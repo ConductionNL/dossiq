@@ -40,9 +40,11 @@ import {
 	listObjects,
 	objectId,
 	patchObject,
+	purgeObject,
 	RUN_PREFIX,
 	seedCase,
 	seedStateMachine,
+	showObject,
 	trackCreatedObject,
 } from './helpers/fixtures.ts'
 import { pinMenuStructure, saveMenuStructure } from './helpers/menu-structure.ts'
@@ -257,10 +259,16 @@ test.describe('Results and role types on the case type page', () => {
 			expect((await listObjects(api, 'resultType', { caseType: sm.caseTypeId, _limit: 50 })).map((r: any) => objectId(r)))
 				.toContain(resultId)
 		} finally {
-			// A closed case whose archive date lies ahead is held by retention,
-			// and the teardown purge refuses it; date it in the past first.
+			// The result type stays in use while its results exist, so the
+			// cases and their results go first. A closed case whose archive date
+			// lies ahead is held by retention; date it in the past before the purge.
 			for (const id of closed) {
+				const stored = await showObject(api, 'case', id).catch(() => null)
 				await patchObject(api, token, 'case', id, { archiveActionDate: '2000-01-01' }).catch(() => undefined)
+				await purgeObject(api, token, 'case', id)
+				if (stored !== null && typeof stored.result === 'string' && stored.result !== '') {
+					await purgeObject(api, token, 'result', stored.result)
+				}
 			}
 		}
 	})
