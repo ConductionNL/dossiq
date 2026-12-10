@@ -338,6 +338,23 @@ API, then on those real cases:
   an unknown source is refused, a files query stored, listed with the SharePoint
   one and rerun (no rows); a query not on the case is 404. Non-admin 403,
   anonymous 401. The rows are deleted in cleanup.
+- Assessing and deciding a Woo request (`/api/cases/{id}/woo/assessment`,
+  `/extend-deadline`, `/decision`, `/publish`, `/withdraw`): a per-run type that
+  allows one extension, a statutory term of 28 days (Woo 4.4) and a fresh case
+  with two documents. An empty assessment counts both outstanding and a
+  decision is refused while they are; an assessment without a classification,
+  an unknown one, partly public without a refusal ground and a ground not on the
+  settled list are refused per document (422). The first document is assessed
+  public, the second partly public on 5.1.2.e. The term needs a reason to be
+  extended (422), is extended once from 28 to 42 days, and takes no second
+  extension (409); a case without a running term is 409. A letter that is not a
+  document of the case is refused; the decision is assembled with the summary
+  per classification and the ground cited. Publishing needs OpenCatalogi, which
+  CI does not install (503, with the `Deprecation` and `X-Dossiq-Successor`
+  headers); a non-handler is refused (403 `not-the-handler`); withdrawing a
+  publication that never happened is 422 `not-at-this-step`. Non-admin 403,
+  anonymous 401. Assessments, the term, its definition and the document links
+  are deleted in cleanup.
 
 Every write is also refused for the non-admin `newman-reach-user` (403, or 404
 "case-not-readable") and for an anonymous caller (401). The goal, the finding, the hearings, the checklist template, the organisation role, the scoring formula,
