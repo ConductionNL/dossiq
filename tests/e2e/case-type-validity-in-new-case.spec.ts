@@ -147,7 +147,8 @@ test.describe('The New case dialog offers a case type only inside its validity w
 			await picker.fill(title)
 			await page.waitForTimeout(1_500)
 			await expect(option(title)).toHaveCount(0)
+			await expect(page.getByRole('listbox').getByText(/No results|Geen resultaten/)).toBeVisible()
 		}
-		await expect(dialog.getByRole('button', { name: /^\s*(Create case|Zaak aanmaken)\s*$/ })).toBeDisabled()
+		await expect(dialog.getByRole('button', { name: /^\s*(Create|Create case|Aanmaken|Zaak aanmaken)\s*$/ })).toBeDisabled()
 	})
 })
