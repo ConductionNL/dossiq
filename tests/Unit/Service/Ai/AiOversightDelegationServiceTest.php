@@ -290,6 +290,23 @@ class AiOversightDelegationServiceTest extends TestCase {
 	}//end testMapValuesAreRendered()
 
 	/**
+	 * A string value is passed as it is, a scalar is cast, and an empty map is nothing.
+	 *
+	 * @return void
+	 */
+	public function testScalarAndEmptyValuesAreRenderedAsStrings(): void {
+		$this->service()->delegate($this->entry(['suggestion' => 'objectionProceeding', 'actualValue' => 42]));
+		$record = $this->dispatched->getRecord();
+		$this->assertSame('objectionProceeding', $record['suggestion']);
+		$this->assertSame('42', $record['actualValue']);
+
+		$this->service()->delegate($this->entry(['suggestion' => [], 'actualValue' => null]));
+		$record = $this->dispatched->getRecord();
+		$this->assertSame('', $record['suggestion']);
+		$this->assertSame('', $record['actualValue']);
+	}//end testScalarAndEmptyValuesAreRenderedAsStrings()
+
+	/**
 	 * The same entry always produces the same reference, so a repair replay is
 	 * idempotent rather than duplicating the trail.
 	 *

@@ -71,4 +71,40 @@ class CaseDeclaredFieldsTest extends TestCase {
 
 		$this->assertNull(actual: $names);
 	}//end testAnUnreadableTypeAnswersNull()
+
+	/**
+	 * A register without a case schema answers null, so no field is called unknown.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-management/spec.md
+	 */
+	public function testARegisterWithoutACaseSchemaAnswersNull(): void {
+		$fragments = $this->createMock(originalClassName: RegisterFragmentMerger::class);
+		$fragments->method('merge')->willReturn([['components' => ['schemas' => ['case' => ['properties' => []]]]], []]);
+		$types = $this->createMock(originalClassName: CaseTypeResolver::class);
+		$types->expects($this->never())->method('propertyDefinitionsFor');
+
+		$names = (new CaseDeclaredFields(fragments: $fragments, caseTypes: $types))->namesFor(case: ['caseType' => 'ct-1']);
+
+		$this->assertNull(actual: $names);
+	}//end testARegisterWithoutACaseSchemaAnswersNull()
+
+	/**
+	 * The case schema's fields are read from the register once and reused.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-management/spec.md
+	 */
+	public function testTheSchemaFieldsAreReadOnce(): void {
+		$fragments = $this->createMock(originalClassName: RegisterFragmentMerger::class);
+		$fragments->expects($this->once())->method('merge')
+			->willReturn([['components' => ['schemas' => ['case' => ['properties' => ['title' => [], 'status' => []]]]]], []]);
+		$types = $this->createMock(originalClassName: CaseTypeResolver::class);
+		$fields = new CaseDeclaredFields(fragments: $fragments, caseTypes: $types);
+
+		$this->assertSame(expected: ['title', 'status'], actual: $fields->namesFor(case: []));
+		$this->assertSame(expected: ['title', 'status'], actual: $fields->namesFor(case: ['caseType' => '']));
+	}//end testTheSchemaFieldsAreReadOnce()
 }//end class
