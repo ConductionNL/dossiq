@@ -230,4 +230,70 @@ final class CaseAttentionFlagWritePathTest extends TestCase {
 		$this->assertSame(expected: [], actual: $this->store->patches, message: 'no stamp is written when the caller\'s write was refused');
 		$this->assertFalse(condition: $this->store->cases[self::CASE_ID]['needsAttention']);
 	}//end testACallerWhoMayNotChangeTheCaseElevatesNothing()
+
+	/**
+	 * The state of a flagged case reads back the flag, the history and the counts.
+	 *
+	 * @return void
+	 */
+	public function testStateDescribesTheStoredFlag(): void {
+		$service = $this->service();
+		$service->raise(caseId: self::CASE_ID, userId: 'hanna', reason: 'Bezwaar dreigt');
+
+		$state = $service->state(caseId: self::CASE_ID);
+
+		$this->assertSame(expected: self::CASE_ID, actual: $state['caseId']);
+		$this->assertTrue(condition: $state['raised']);
+		$this->assertSame(expected: 'hanna', actual: $state['flag']['raisedBy']);
+		$this->assertSame(expected: 1, actual: $state['raisings']);
+		$this->assertSame(expected: 0, actual: $state['clearings']);
+	}//end testStateDescribesTheStoredFlag()
+
+	/**
+	 * A flag that is already standing cannot be raised again, and nothing is written.
+	 *
+	 * @return void
+	 */
+	public function testRaisingARaisedFlagIsRefused(): void {
+		$service = $this->service();
+		$service->raise(caseId: self::CASE_ID, userId: 'hanna', reason: 'Bezwaar dreigt');
+
+		try {
+			$service->raise(caseId: self::CASE_ID, userId: 'pieter', reason: 'Nogmaals');
+			$this->fail(message: 'a second raising must be refused');
+		} catch (RuntimeException $e) {
+			$this->assertSame(expected: 'already_raised', actual: $e->getMessage());
+		}
+
+		$this->assertCount(expectedCount: 2, haystack: $this->store->patches);
+	}//end testRaisingARaisedFlagIsRefused()
+
+	/**
+	 * A flag that is not standing cannot be cleared, and nothing is written.
+	 *
+	 * @return void
+	 */
+	public function testClearingAnUnraisedFlagIsRefused(): void {
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('not_raised');
+
+		try {
+			$this->service()->clear(caseId: self::CASE_ID, userId: 'hanna', reason: 'Niets aan de hand');
+		} finally {
+			$this->assertSame(expected: [], actual: $this->store->patches);
+		}
+	}//end testClearingAnUnraisedFlagIsRefused()
+
+	/**
+	 * A history that is not a list reads as no history, so the flag is down.
+	 *
+	 * @return void
+	 */
+	public function testAMalformedHistoryReadsAsNoHistory(): void {
+		$case = ['needsAttention' => true, 'attentionFlagHistory' => 'corrupted'];
+		$service = $this->service();
+
+		$this->assertSame(expected: [], actual: $service->history(case: $case));
+		$this->assertFalse(condition: $service->isRaised(case: $case));
+	}//end testAMalformedHistoryReadsAsNoHistory()
 }//end class
