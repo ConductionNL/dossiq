@@ -339,6 +339,10 @@ test.describe('Case type statuses editor', () => {
 	// @e2e case-types::ct-04e-cannot-delete-status-type-in-use
 	test('deleting a status three open cases stand on is refused with the count', async ({ page }) => {
 		const { id, title, status } = await seedCaseType('inuse', FOUR)
+		// A case is born in its case type's initial status, and the lifecycle
+		// refuses a move off its edges; so the cases are born at the status
+		// under test instead of being moved onto it.
+		await updateObject(api, token, 'caseType', id, { initialStatus: status['In behandeling'] })
 		for (let i = 1; i <= 3; i++) {
 			await seedCase(api, token, {
 				title: `${RUN_PREFIX} Statussen in gebruik ${i}`,
@@ -351,8 +355,10 @@ test.describe('Case type statuses editor', () => {
 		await rowAction(page, list, 'In behandeling', /^(Delete|Verwijderen)$/)
 		await confirmIfAsked(page)
 
+		// The refusal names the status as a reader knows it and counts the
+		// cases (it once read "status type 'Array'": the name is a language map).
 		await expect(page.getByText(new RegExp(
-			`(Cannot delete status type|kan niet worden verwijderd|Statustype).*${escape(RUN_PREFIX)} In behandeling.*\\b3\\b`,
+			`(Cannot delete status type|Status) '${escape(RUN_PREFIX)} In behandeling'.*\\b3 (cases|zaken)\\b`,
 		)).first()).toBeVisible({ timeout: 30_000 })
 		await expect(statusRow(list, 'In behandeling')).toHaveCount(1)
 		expect((await stored(id)).map((row) => row.name)).toEqual(FOUR_NAMES)
@@ -364,14 +370,18 @@ test.describe('Case type statuses editor', () => {
 		const list = await openStatuses(page, title)
 
 		const dialog = await fillNewStatus(page, list, '', 2)
-		const submit = dialog.getByRole('button', { name: /^(Save|Opslaan|Create|Aanmaken|Add status|Status toevoegen)$/ }).last()
-		if (await submit.isEnabled()) {
-			await submit.click()
-		}
-		// Refused: the dialog stays, the name field says it is required.
+		// Refused before it is sent: Create stays off and the form names the
+		// field it still needs.
+		const submit = dialog.getByRole('button', { name: /^(Create|Aanmaken)$/ }).last()
+		await expect(submit).toBeDisabled()
+		await expect(dialog).toContainText(/(Fill in|Vul in):\s*(Name|Naam)\b/)
+		await submit.click({ force: true }).catch(() => undefined)
 		await expect(dialog).toBeVisible()
-		await expect(field(dialog, 'name')).toContainText(/(required|verplicht)/i)
 		expect((await stored(id)).map((row) => row.name)).toEqual(['Ontvangen'])
+
+		// Typing a name is what lets it through.
+		await field(dialog, 'name').getByRole('textbox').fill(`${RUN_PREFIX} In behandeling`)
+		await expect(submit).toBeEnabled()
 	})
 
 	// @e2e case-types::ct-16c-duplicate-status-type-order
@@ -389,7 +399,12 @@ test.describe('Case type statuses editor', () => {
 		expect((await stored(id)).map((row) => row.name)).toEqual(['Ontvangen'])
 	})
 
-	// @e2e case-types::ct-16e-duplicate-status-name-on-one-case-type
+	// NOT cited to case-types::ct-16e-duplicate-status-name-on-one-case-type.
+	// The scenario wants the refusal ON THE NAME FIELD; the page shows it as
+	// the dialog's banner, because nextcloud-vue's object list hands the form
+	// only the server's message, not which field it is about. The refusal
+	// itself, its wording and the other case type's acceptance are pinned
+	// here; the anchor goes on once the message sits under the field.
 	test('a second status of the same name is refused on that case type and accepted on another', async ({ page }) => {
 		const { id, title } = await seedCaseType('samename', [{ name: 'Ontvangen', order: 1 }])
 		const other = await seedCaseType('samename-other', [{ name: 'Intake', order: 1 }])
@@ -402,9 +417,12 @@ test.describe('Case type statuses editor', () => {
 			await submit.click()
 		}
 		await expect(dialog).toBeVisible()
-		await expect(dialog).toContainText(/(already has a status called|heeft al een status|already|bestaat al)/i)
+		await expect(dialog).toContainText(new RegExp(
+			`(already has a status called|heeft al een status met de naam) ${escape(RUN_PREFIX)} ontvangen`,
+		))
 		expect((await stored(id)).map((row) => row.name)).toEqual(['Ontvangen'])
-		await dialog.getByRole('button', { name: /^(Cancel|Annuleren)$/ }).click()
+		await page.keyboard.press('Escape')
+		await expect(dialog).toBeHidden()
 
 		// The same name on another case type is fine.
 		const otherList = await openStatuses(page, other.title)
