@@ -105891,6 +105891,1412 @@
 			]
 		},
 		{
+			"name": "51 seeded: contact moments on a case without pipelinq (history unavailable, a call logged on the case, filing and unfiling refused with the reason, refusals)",
+			"item": [
+				{
+					"name": "seed a case type for contact moments on a case",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/caseType",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"dossiq",
+								"caseType"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"title\": \"Newman contact moment type\", \"identifier\": \"{{flow_pq_ident}}\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.collectionVariables.set('flow_pq_ident', 'newman-pq-' + Date.now().toString(36));"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"pm.test(\"a type\", function () {",
+									"    pm.collectionVariables.set('flow_pq_type', pm.response.json().id);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a case the customer calls about",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/case",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"dossiq",
+								"case"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"title\": \"Newman aanvraag met klantcontact\", \"caseType\": \"{{flow_pq_type}}\", \"assignee\": \"{{admin_user}}\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"pm.test(\"stored\", function () {",
+									"    pm.collectionVariables.set('flow_pq_case', pm.response.json().id);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a second case to file a moment on",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/case",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"dossiq",
+								"case"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"title\": \"Newman tweede aanvraag\", \"caseType\": \"{{flow_pq_type}}\", \"assignee\": \"{{admin_user}}\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"pm.test(\"stored\", function () {",
+									"    pm.collectionVariables.set('flow_pq_case_2', pm.response.json().id);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "without pipelinq the case says its contact history is unavailable",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/cases/{{flow_pq_case}}/pipelinq/contact-moments",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"cases",
+								"{{flow_pq_case}}",
+								"pipelinq",
+								"contact-moments"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"unavailable, empty\", function () {",
+									"    var j = pm.response.json();",
+									"    pm.expect(j.available).to.eql(false);",
+									"    pm.expect(j.moments).to.eql([]);",
+									"    pm.expect(j.indicators).to.eql([]);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a non-admin outside the case cannot read its contact history",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/cases/{{flow_pq_case}}/pipelinq/contact-moments",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"cases",
+								"{{flow_pq_case}}",
+								"pipelinq",
+								"contact-moments"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 403\", function () {",
+									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test(\"no moments\", function () {",
+									"    pm.expect(pm.response.json()).to.not.have.property('moments');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "an anonymous caller cannot read the contact history",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/cases/{{flow_pq_case}}/pipelinq/contact-moments",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"cases",
+								"{{flow_pq_case}}",
+								"pipelinq",
+								"contact-moments"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 401\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"no moments\", function () {",
+									"    pm.expect(pm.response.json()).to.not.have.property('moments');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "an anonymous caller cannot log a contact moment on the case",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/cases/{{flow_pq_case}}/pipelinq/contact-moments",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"cases",
+								"{{flow_pq_case}}",
+								"pipelinq",
+								"contact-moments"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"notificationChannel\": \"phone\", \"summary\": \"Newman anoniem\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 401\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"nothing logged\", function () {",
+									"    pm.expect(pm.response.json()).to.not.have.property('contactmoment');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a non-admin outside the case cannot log a contact moment on it",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/cases/{{flow_pq_case}}/pipelinq/contact-moments",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"cases",
+								"{{flow_pq_case}}",
+								"pipelinq",
+								"contact-moments"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"notificationChannel\": \"phone\", \"summary\": \"Newman buitenstaander\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 403\", function () {",
+									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test(\"nothing logged\", function () {",
+									"    pm.expect(pm.response.json()).to.not.have.property('contactmoment');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a contact moment without a channel is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/cases/{{flow_pq_case}}/pipelinq/contact-moments",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"cases",
+								"{{flow_pq_case}}",
+								"pipelinq",
+								"contact-moments"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"summary\": \"Newman zonder kanaal\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"names the channel\", function () {",
+									"    pm.expect(pm.response.json().error).to.include('kanaal');",
+									"    pm.expect(pm.response.json()).to.not.have.property('contactmoment');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "an inbound call is logged on the case",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/cases/{{flow_pq_case}}/pipelinq/contact-moments",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"cases",
+								"{{flow_pq_case}}",
+								"pipelinq",
+								"contact-moments"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"notificationChannel\": \"phone\", \"direction\": \"inbound\", \"summary\": \"Belde over de stand van de aanvraag\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"pm.test(\"the moment on this case\", function () {",
+									"    var m = pm.response.json().contactmoment;",
+									"    pm.expect(m.id).to.be.a('string').and.not.empty;",
+									"    pm.expect(m.case).to.eql(pm.collectionVariables.get('flow_pq_case'));",
+									"    pm.expect(m.relatedCases).to.eql([pm.collectionVariables.get('flow_pq_case')]);",
+									"    pm.expect(m.notificationChannel).to.eql('phone');",
+									"    pm.expect(m.direction).to.eql('inbound');",
+									"    pm.expect(m.summary).to.eql('Belde over de stand van de aanvraag');",
+									"    pm.expect(m.kccEmployeeId).to.eql(pm.collectionVariables.get('admin_user'));",
+									"    pm.collectionVariables.set('flow_pq_moment', m.id);",
+									"});",
+									"pm.test(\"the pipelinq side is reported\", function () {",
+									"    var j = pm.response.json();",
+									"    pm.expect(j.pipelinqRefusal).to.be.a('string');",
+									"    pm.expect(j.pipelinqIndicators).to.be.an('array');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "the logged moment is stored against the case",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/contactmoment/{{flow_pq_moment}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"dossiq",
+								"contactmoment",
+								"{{flow_pq_moment}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"on the case\", function () {",
+									"    pm.expect(pm.response.json().case).to.eql(pm.collectionVariables.get('flow_pq_case'));",
+									"    pm.expect(pm.response.json().notificationChannel).to.eql('phone');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "filing a moment without a target case is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/cases/{{flow_pq_case}}/pipelinq/contact-moments/{{flow_pq_moment}}/file",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"cases",
+								"{{flow_pq_case}}",
+								"pipelinq",
+								"contact-moments",
+								"{{flow_pq_moment}}",
+								"file"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"asks for another case\", function () {",
+									"    pm.expect(pm.response.json().error).to.include('another case');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "filing a moment on its own case is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/cases/{{flow_pq_case}}/pipelinq/contact-moments/{{flow_pq_moment}}/file",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"cases",
+								"{{flow_pq_case}}",
+								"pipelinq",
+								"contact-moments",
+								"{{flow_pq_moment}}",
+								"file"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"targetCaseId\": \"{{flow_pq_case}}\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"asks for another case\", function () {",
+									"    pm.expect(pm.response.json().error).to.include('another case');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a non-admin outside both cases cannot file the moment",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/cases/{{flow_pq_case}}/pipelinq/contact-moments/{{flow_pq_moment}}/file",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"cases",
+								"{{flow_pq_case}}",
+								"pipelinq",
+								"contact-moments",
+								"{{flow_pq_moment}}",
+								"file"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"targetCaseId\": \"{{flow_pq_case_2}}\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 403\", function () {",
+									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test(\"not filed\", function () {",
+									"    pm.expect(pm.response.json()).to.not.have.property('filed');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "an anonymous caller cannot file the moment",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/cases/{{flow_pq_case}}/pipelinq/contact-moments/{{flow_pq_moment}}/file",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"cases",
+								"{{flow_pq_case}}",
+								"pipelinq",
+								"contact-moments",
+								"{{flow_pq_moment}}",
+								"file"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"targetCaseId\": \"{{flow_pq_case_2}}\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 401\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"not filed\", function () {",
+									"    pm.expect(pm.response.json()).to.not.have.property('filed');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "without pipelinq filing on a second case is refused with the reason",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/cases/{{flow_pq_case}}/pipelinq/contact-moments/{{flow_pq_moment}}/file",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"cases",
+								"{{flow_pq_case}}",
+								"pipelinq",
+								"contact-moments",
+								"{{flow_pq_moment}}",
+								"file"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"targetCaseId\": \"{{flow_pq_case_2}}\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 409\", function () {",
+									"    pm.response.to.have.status(409);",
+									"});",
+									"pm.test(\"not filed, says why\", function () {",
+									"    var j = pm.response.json();",
+									"    pm.expect(j.filed).to.eql(false);",
+									"    pm.expect(j.error).to.include('pipelinq');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a non-admin outside the case cannot unfile the moment",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/cases/{{flow_pq_case}}/pipelinq/contact-moments/{{flow_pq_moment}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"cases",
+								"{{flow_pq_case}}",
+								"pipelinq",
+								"contact-moments",
+								"{{flow_pq_moment}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 403\", function () {",
+									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test(\"not unfiled\", function () {",
+									"    pm.expect(pm.response.json()).to.not.have.property('filed');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "an anonymous caller cannot unfile the moment",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/cases/{{flow_pq_case}}/pipelinq/contact-moments/{{flow_pq_moment}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"cases",
+								"{{flow_pq_case}}",
+								"pipelinq",
+								"contact-moments",
+								"{{flow_pq_moment}}"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 401\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"not unfiled\", function () {",
+									"    pm.expect(pm.response.json()).to.not.have.property('filed');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "without pipelinq unfiling is refused with the reason",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/cases/{{flow_pq_case}}/pipelinq/contact-moments/{{flow_pq_moment}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"cases",
+								"{{flow_pq_case}}",
+								"pipelinq",
+								"contact-moments",
+								"{{flow_pq_moment}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 409\", function () {",
+									"    pm.response.to.have.status(409);",
+									"});",
+									"pm.test(\"not unfiled, says why\", function () {",
+									"    var j = pm.response.json();",
+									"    pm.expect(j.filed).to.eql(false);",
+									"    pm.expect(j.error).to.include('pipelinq');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "the refused unfile left the moment on the case",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/contactmoment/{{flow_pq_moment}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"dossiq",
+								"contactmoment",
+								"{{flow_pq_moment}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"still on the case\", function () {",
+									"    pm.expect(pm.response.json().relatedCases).to.eql([pm.collectionVariables.get('flow_pq_case')]);",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
 			"name": "98 cleanup",
 			"item": [
 				{
@@ -113835,6 +115241,69 @@
 							}
 						}
 					]
+				},
+				{
+					"name": "delete the contact moment of part 51",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/contactmoment/{{flow_pq_moment}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"dossiq",
+								"contactmoment",
+								"{{flow_pq_moment}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers one of 200, 204\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
+									"});"
+								]
+							}
+						}
+					]
 				}
 			]
 		},
@@ -115217,6 +116686,26 @@
 		},
 		{
 			"key": "flow_ap_decision",
+			"value": ""
+		},
+		{
+			"key": "flow_pq_ident",
+			"value": ""
+		},
+		{
+			"key": "flow_pq_type",
+			"value": ""
+		},
+		{
+			"key": "flow_pq_case",
+			"value": ""
+		},
+		{
+			"key": "flow_pq_case_2",
+			"value": ""
+		},
+		{
+			"key": "flow_pq_moment",
 			"value": ""
 		}
 	]
