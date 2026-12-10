@@ -668,7 +668,7 @@ class CaseEndingActs {
 			} finally {
 				// A refused move puts the case back; the refusal still reaches the caller.
 				if ($moved === false) {
-					$this->store->saveCase(case: $before);
+					$this->putBack(caseId: $ending['caseId'], written: $case, before: $before);
 				}
 			}
 		}
@@ -684,6 +684,41 @@ class CaseEndingActs {
 			verdict: ['evaluatedGuards' => [], 'noWorkflowTemplate' => true],
 		);
 	}//end writeEnding()
+
+	/**
+	 * Undo the ending save after a refused move: only the fields it wrote go back.
+	 *
+	 * The case as loaded before the ending cannot be saved whole: the ending
+	 * save recalculated read-only properties (portalTurn follows the end date),
+	 * and writing their old values back is refused ("Cannot modify readOnly
+	 * property"). That refusal replaced the move's own refusal with a 500 and
+	 * left the case with an end date and an ending while its status never
+	 * moved. So the stored case is read again and only the fields the ending
+	 * changed get their earlier value.
+	 *
+	 * @param string               $caseId  The case UUID.
+	 * @param array<string, mixed> $written The case as the ending saved it.
+	 * @param array<string, mixed> $before  The case as loaded, before the ending.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude one step of writeEnding(), which carries the requirement
+	 */
+	private function putBack(string $caseId, array $written, array $before): void {
+		$restored = ($this->store->loadCase(caseId: $caseId) ?? $before);
+		foreach ($written as $field => $value) {
+			if (array_key_exists($field, $before) === false) {
+				unset($restored[$field]);
+				continue;
+			}
+
+			if ($before[$field] !== $value) {
+				$restored[$field] = $before[$field];
+			}
+		}
+
+		$this->store->saveCase(case: $restored);
+	}//end putBack()
 
 	/**
 	 * Whether the case has already been ended by one of these acts.

@@ -719,4 +719,67 @@ class CaseEndingActsTest extends TestCase {
 
 		$this->assertSame(expected: $before, actual: $this->case);
 	}//end testARefusedOffEdgeMoveLeavesTheCaseAsItWas()
+	/**
+	 * A refused move puts back only what the ending wrote, never a read-only field it recalculated.
+	 *
+	 * The register recalculates read-only properties on the ending save
+	 * (portalTurn follows the end date) and refuses a later save that writes
+	 * their old value. Saving the case as loaded turned the move's refusal
+	 * into a 500 and left an end date and an ending on a case whose status
+	 * never moved.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-management/spec.md
+	 */
+	public function testARefusedMovePutsBackOnlyWhatTheEndingWrote(): void {
+		$this->case['portalTurn'] = 'us';
+		$this->case['endDate'] = null;
+		$this->case['endingAct'] = null;
+		$store = $this->createMock(originalClassName: CaseStatusStore::class);
+		$store->method('loadCase')->willReturnCallback(fn (): array => $this->case);
+		$store->method('saveCase')->willReturnCallback(
+			function (array $case): array {
+				if (array_key_exists('portalTurn', $case) === true && $case['portalTurn'] !== $this->case['portalTurn']) {
+					throw new \RuntimeException('Cannot modify readOnly property: portalTurn');
+				}
+
+				$case['portalTurn'] = '';
+				if (($case['endDate'] ?? null) === null) {
+					$case['portalTurn'] = 'us';
+				}
+
+				$this->case = $case;
+				return $case;
+			}
+		);
+		$moves = $this->createMock(originalClassName: OpenRegisterCaseMovesInterface::class);
+		$moves->method('moveOffTheEdges')->willThrowException(
+			new RefusedException(rule: 'lifecycle-off-edge-refused', sentence: 'No lifecycle.', status: RefusedException::STATUS_REFUSED)
+		);
+
+		$acts = new CaseEndingActs(
+			store: $store,
+			results: $this->results,
+			statuses: $this->statuses,
+			gate: $this->gate,
+			incompleteness: $this->incompleteness(),
+			journal: new CaseJournal(userSession: $this->session(uid: 'ahmed')),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			archiveState: $this->archiveState(),
+			moves: $moves,
+		);
+
+		try {
+			$acts->finish(caseId: 'case-1', reason: 'Vergunning verleend', resultTypeId: 'rt-granted');
+			$this->fail(message: 'the refusal reaches the caller');
+		} catch (RefusedException $refused) {
+			$this->assertSame(expected: RefusedException::STATUS_REFUSED, actual: $refused->getStatus());
+		}
+
+		$this->assertNull(actual: $this->case['endDate']);
+		$this->assertNull(actual: $this->case['endingAct']);
+		$this->assertSame(expected: 'st-2', actual: $this->case['status']);
+		$this->assertSame(expected: 'us', actual: $this->case['portalTurn']);
+	}//end testARefusedMovePutsBackOnlyWhatTheEndingWrote()
 }//end class
