@@ -46,7 +46,9 @@ class CaseTypePartDeleteGuardTest extends TestCase {
 	protected function setUp(): void {
 		$this->store = new InMemoryRegister();
 		$this->reachable = true;
-		$this->store->seed(schema: 'case', uuid: 'c-1', row: ['caseType' => 'ct-1', 'status' => 'st-1', 'result' => 'rt-1']);
+		// A closed case points at its own result, and the result names the type.
+		$this->store->seed(schema: 'case', uuid: 'c-1', row: ['caseType' => 'ct-1', 'status' => 'st-1', 'result' => 'res-1']);
+		$this->store->seed(schema: 'result', uuid: 'res-1', row: ['case' => 'c-1', 'resultType' => 'rt-1']);
 		$this->store->seed(schema: 'case', uuid: 'c-2', row: ['caseType' => 'ct-1', 'status' => 'st-1']);
 		$this->store->seed(schema: 'case', uuid: 'c-3', row: ['caseType' => 'ct-1', 'status' => 'st-2']);
 		$this->store->seed(schema: 'role', uuid: 'r-1', row: ['roleType' => 'rot-1', 'name' => 'Technisch adviseur']);
@@ -76,6 +78,7 @@ class CaseTypePartDeleteGuardTest extends TestCase {
 			'register'           => 'dossiq',
 			'case_schema'        => 'case',
 			'role_schema'        => 'role',
+			'result_schema'      => 'result',
 			'status_type_schema' => 'statusType',
 			'result_type_schema' => 'resultType',
 			'role_type_schema'   => 'roleType',
@@ -175,6 +178,26 @@ class CaseTypePartDeleteGuardTest extends TestCase {
 		$this->assertSame(expected: 'result-type-in-use', actual: $event->getErrors()['error']);
 		$this->assertSame(expected: "Cannot delete result type 'Vergunning verleend': referenced by 1 case", actual: $event->getErrors()['message']);
 	}//end testAResultThatACaseHasIsNotDeleted()
+
+	/**
+	 * The case's own `result` field holds the result's id, never the type's:
+	 * a case whose `result` happened to equal a type id is not what is counted.
+	 *
+	 * @return void
+	 */
+	public function testAResultIsCountedThroughItsResultsNotTheCaseField(): void {
+		$this->store->seed(schema: 'result', uuid: 'res-2', row: ['case' => 'c-2', 'resultType' => 'rt-2']);
+		$this->store->seed(schema: 'result', uuid: 'res-3', row: ['case' => 'c-3', 'resultType' => 'rt-2']);
+		$this->store->seed(schema: 'case', uuid: 'c-4', row: ['caseType' => 'ct-1', 'result' => 'rt-3']);
+
+		$used = $this->deleteOf(schema: 'resultType', uuid: 'rt-2', name: 'Vergunning geweigerd');
+		$this->guard()->handle($used);
+		$this->assertSame(expected: "Cannot delete result type 'Vergunning geweigerd': referenced by 2 cases", actual: $used->getErrors()['message']);
+
+		$unused = $this->deleteOf(schema: 'resultType', uuid: 'rt-3', name: 'Ingetrokken');
+		$this->guard()->handle($unused);
+		$this->assertFalse(condition: $unused->isPropagationStopped());
+	}//end testAResultIsCountedThroughItsResultsNotTheCaseField()
 
 	/**
 	 * @return void
