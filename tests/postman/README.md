@@ -322,6 +322,22 @@ API, then on those real cases:
   is the second (number 2), then the last in the reader's language (number 3),
   then nothing; a type without statuses has no next. A made-up case and a
   non-admin outsider get 404, anonymous 401.
+- Collecting the documents of a Woo request (`/api/cases/{id}/woo/plan` GET and
+  PUT, `/collection`, `/documents/{documentRef}/exclude`, `/sources`,
+  `/sources/search`, `/sources/add`, `/collection/queries` GET and POST,
+  `/collection/queries/{queryId}/rerun`): a fresh case with two documents linked
+  through `zaakinformatieobject` rows. Before a plan, a source search is 409
+  `no_search_plan`. The plan is refused for each missing part (custodians, a
+  known system, a period that runs forwards, terms) and for a template that does
+  not exist, then recorded (an unknown system is dropped) and read back. The
+  collection counts both documents; one is set aside as a duplicate with a note
+  (an unknown reason 400, a document not on the case 404, a second time 409)
+  and the collection counts it. A platform source is searched through the
+  Nextcloud search (400), a search needs terms (400), SharePoint through integriq
+  answers `not-linked` on a clean instance; adding needs a pick (400). A query on
+  an unknown source is refused, a files query stored, listed with the SharePoint
+  one and rerun (no rows); a query not on the case is 404. Non-admin 403,
+  anonymous 401. The rows are deleted in cleanup.
 
 Every write is also refused for the non-admin `newman-reach-user` (403, or 404
 "case-not-readable") and for an anonymous caller (401). The goal, the finding, the hearings, the checklist template, the organisation role, the scoring formula,
