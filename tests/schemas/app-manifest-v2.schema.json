@@ -3,7 +3,7 @@
 	"$id": "https://raw.githubusercontent.com/ConductionNL/nextcloud-vue/main/src/schemas/app-manifest-v2.schema.json",
 	"title": "Conduction App Manifest v2",
 	"description": "v2 schema for the JSON-driven page and navigation manifest consumed by @conduction/nextcloud-vue. Introduces a uniform widgets[] array on every page type with a per-slot grid coordinate system, a typed actions[] discriminator, and the required $schema field for version detection. v1 manifests continue to validate against app-manifest.schema.json (unchanged).",
-	"version": "2.247.0",
+	"version": "2.248.0",
 	"type": "object",
 	"required": ["$schema", "version"],
 	"allOf": [
@@ -1316,8 +1316,9 @@
 									"schema": { "type": "string", "description": "objectCount / objectSum: OR schema slug." },
 										"field": { "type": "string", "description": "objectSum: the numeric object property to SUM." },
 									"groupBy": { "type": "array", "items": { "type": "string" }, "description": "Columns to GROUP BY (one label per column)." },
-									"labelMap": { "type": "object", "additionalProperties": { "type": "string" }, "description": "Rename a groupBy column to a different Prometheus label name." },
+									"labelMap": { "type": "object", "additionalProperties": { "type": "string" }, "description": "Rename a groupBy column (tableCount) or field (objectCount/objectSum) to a different Prometheus label name." },
 									"labelDefaults": { "type": "object", "additionalProperties": { "type": ["string", "number", "boolean"] }, "description": "Default label value for NULL/empty group columns." },
+									"zeroLabels": { "type": "array", "items": { "type": "object", "minProperties": 1, "additionalProperties": { "type": ["string", "number", "boolean"] } }, "description": "Grouped sources: label sets (published label names) emitted with value 0 when the count produced none of them." },
 									"filter": { "type": "object", "additionalProperties": true, "description": "Per-column operator filters (eq/neq/lt/lte/gt/gte/like)." },
 									"key": { "type": "string", "description": "appConfig: the config key whose numeric value is the sample." },
 									"id": { "type": "string", "description": "provider: the IMetricsProvider id to invoke." }

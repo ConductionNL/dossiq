@@ -44,10 +44,14 @@ describe('New case, case type picker', () => {
 		// `supersededBy: 'IS NULL'` offers only the current version of a
 		// versioned case type (zaaktype-versioning REQ-ZV-02): review on
 		// 11 Oct 2026 found Evenementenvergunning offered twice, v1 and v2.
-		// OpenRegister reads the literal `IS NULL` as a null test.
+		// OpenRegister reads the literal `IS NULL` as a null test. A type is
+		// offered only inside its validity window (CT-03b/03c); `orNull`
+		// keeps the types that carry no dates.
 		expect(caseTypeProperty['x-relation-filter']).toEqual({
 			isDraft: false,
 			supersededBy: 'IS NULL',
+			validFrom: { lte: '@today', orNull: true },
+			validUntil: { gte: '@today', orNull: true },
 		})
 	})
 
