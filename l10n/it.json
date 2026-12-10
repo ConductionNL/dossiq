@@ -94,6 +94,7 @@
         "Monthly SLA Trend": "Andamento mensile dello SLA",
         "Name": "Nome",
         "Normal": "Normale",
+        "Only published case types can be set as default": "Solo i tipi di caso pubblicati possono essere impostati come predefiniti",
         "Other": "Altro",
         "Outcome": "Esito",
         "pending": "in attesa",

@@ -65,6 +65,7 @@ class CaseTypeListenerRegistrarTest extends TestCase {
 			$expected[] = [$event, CaseTypePortalWithdrawalListener::class, 0];
 			$expected[] = [$event, CaseTypePortalJointFilingListener::class, 0];
 			$expected[] = [$event, CaseTypeStatusActionKeysListener::class, 0];
+			$expected[] = [$event, 'OCA\\Dossiq\\Listener\\CaseTypeDefaultGuard', 0];
 			$expected[] = [$event, MilestoneDependencyCycleListener::class, 0];
 			$expected[] = [$event, CasePortalThemeListener::class, 0];
 			$expected[] = [$event, CaseGovernanceBodyListener::class, 0];
@@ -74,6 +75,8 @@ class CaseTypeListenerRegistrarTest extends TestCase {
 
 		$expected[] = [ObjectCreatingEvent::class, CaseTypeIdentifierListener::class, 0];
 		$expected[] = [ObjectCreatingEvent::class, 'OCA\\Dossiq\\Listener\\CaseTypeValidityGuard', 0];
+		$expected[] = ['OCA\\OpenRegister\\Event\\ObjectCreatedEvent', 'OCA\\Dossiq\\Listener\\CaseTypeDefaultKeeper', 0];
+		$expected[] = ['OCA\\OpenRegister\\Event\\ObjectUpdatedEvent', 'OCA\\Dossiq\\Listener\\CaseTypeDefaultKeeper', 0];
 		$expected[] = [ObjectCreatingEvent::class, CaseOpeningDefaultsListener::class, 0];
 		$expected[] = [ObjectCreatingEvent::class, CaseFlowPinListener::class, 0];
 		$expected[] = [ObjectCreatingEvent::class, RequestCaseFactsListener::class, 0];

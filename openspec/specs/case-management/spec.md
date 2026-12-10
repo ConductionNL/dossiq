@@ -2600,6 +2600,7 @@ server before it posts.
 - **AND** it SHALL carry the guard's own sentence
 
 #### Scenario: an act a handler may not perform is not simply missing
+@e2e tests/e2e/case-act-refused-by-role-is-shown.spec.ts
 
 - **GIVEN** a handler without the archiving role
 - **WHEN** they open the menu
@@ -2653,7 +2654,7 @@ SHALL be refused. A close with a preset outcome SHALL still record its
 reason.
 
 #### Scenario: a niet-ontvankelijkverklaring arrives in phase two
-@e2e tests/e2e/lifecycle-acts-on-the-case.spec.ts
+@e2e tests/e2e/case-early-close-from-the-menu.spec.ts
 
 - **GIVEN** a case in phase two of five
 - **WHEN** a handler closes it as niet-ontvankelijk
@@ -2667,7 +2668,7 @@ reason.
 - **THEN** it SHALL be refused with the guard's sentence
 
 #### Scenario: a preset outcome still records a reason
-@e2e tests/e2e/lifecycle-acts-on-the-case.spec.ts
+@e2e tests/e2e/case-early-close-from-the-menu.spec.ts
 
 - **GIVEN** a quick close with a preset outcome
 - **WHEN** a handler uses it
@@ -2698,6 +2699,7 @@ field.
 - **THEN** the case SHALL be marked incomplete
 
 #### Scenario: an act that needs the field is refused
+@e2e tests/e2e/case-early-close-from-the-menu.spec.ts
 
 - **GIVEN** an incomplete case missing the applicant's address
 - **WHEN** a handler sends the besluit
@@ -2720,7 +2722,7 @@ case visible. The moment the draft was created SHALL be kept on the case.
 - **AND** the draft SHALL NOT be in the working list
 
 #### Scenario: a draft is private to its author
-@e2e tests/e2e/lifecycle-acts-on-the-case.spec.ts
+@e2e tests/e2e/case-draft-is-private-to-its-author.spec.ts
 
 - **GIVEN** a draft created by one handler
 - **WHEN** another handler searches for it
@@ -2757,6 +2759,7 @@ NOT stop any statutory term.
 - **THEN** the term SHALL keep running
 
 #### Scenario: it comes back on its date
+@e2e tests/e2e/case-hold-comes-back-on-its-date.spec.ts
 
 - **GIVEN** a case held until yesterday
 - **WHEN** the working queue is read

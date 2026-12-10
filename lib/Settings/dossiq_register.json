@@ -3,7 +3,7 @@
     "info": {
         "title": "Dossiq Case Management Register",
         "description": "Register containing all schemas for the Dossiq case management application. Defines case types, status types, role types, result types, decision types, document types, property definitions, automaticAction, and their instance counterparts. v0.19.2 marks `caseType` shareable (`configuration.x-openregister-shareable`), so OpenRegister's federated configuration sharing offers case types as a shareable type with no dossiq code. The number moves on purpose: OpenRegister's ImportHandler skips an app import when `version_compare(new, existing, '<=')` holds, so a schema change with this number left alone reaches a fresh CI install and no existing instance at all.",
-        "version": "0.20.132"
+        "version": "0.20.133"
     },
     "x-openregister": {
         "type": "application",
@@ -17,7 +17,7 @@
             "caseType": {
                 "slug": "caseType",
                 "icon": "FolderCogOutline",
-                "version": "1.47.0",
+                "version": "1.48.0",
                 "x-schema-org": "schema:Project",
                 "x-zgw-equivalent": "ZaakType",
                 "title": "Case Type",
@@ -283,6 +283,13 @@
                         "default": true,
                         "description": "Whether this case type is a draft (not yet published)",
                         "title": "Is Draft"
+                    },
+                    "isDefault": {
+                        "type": "boolean",
+                        "default": false,
+                        "description": "The case type New case pre-selects. One case type at a time, and only a published one: marking another as the default clears this one, and a draft is refused.",
+                        "title": "Default case type",
+                        "facetable": true
                     },
                     "shipped": {
                         "type": "boolean",

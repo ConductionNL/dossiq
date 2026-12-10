@@ -104,6 +104,7 @@
         "Name": "Ime",
         "Normal": "Običajno",
         "Onderwerp is verplicht": "Zadeva je obvezna",
+        "Only published case types can be set as default": "Kot privzete je mogoče nastaviti le objavljene vrste zadev",
         "Other": "Drugo",
         "Outcome": "Izid",
         "pending": "v čakanju",

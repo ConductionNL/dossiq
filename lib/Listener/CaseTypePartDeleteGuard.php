@@ -65,11 +65,19 @@ class CaseTypePartDeleteGuard implements IEventListener {
 	 * Per guarded part: its schema slug, the config key of its schema, the
 	 * config key of the schema that points at it, and the field that does.
 	 *
+	 * 🔴 A RESULT TYPE IS USED THROUGH A RESULT, NOT THROUGH THE CASE. Closing
+	 * a case writes a `result` object (CaseResultWriter) whose `resultType`
+	 * names the type, and `case.result` holds that object's id. Counting cases
+	 * whose `result` equals the result type's id found none for any case
+	 * closed through dossiq, so a type five closed cases carried was deleted
+	 * (found by the CT-07d browser test, 10 Dec 2026). Every result belongs to
+	 * one case, so counting results counts the cases.
+	 *
 	 * @var array<string, array{slug: string, own: string, user: string, field: string}>
 	 */
 	private const PARTS = [
 		'status' => ['slug' => 'statusType', 'own' => 'status_type_schema', 'user' => 'case_schema', 'field' => 'status'],
-		'result' => ['slug' => 'resultType', 'own' => 'result_type_schema', 'user' => 'case_schema', 'field' => 'result'],
+		'result' => ['slug' => 'resultType', 'own' => 'result_type_schema', 'user' => 'result_schema', 'field' => 'resultType'],
 		'role'   => ['slug' => 'roleType', 'own' => 'role_type_schema', 'user' => 'role_schema', 'field' => 'roleType'],
 	];
 

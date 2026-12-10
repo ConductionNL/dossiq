@@ -181,6 +181,10 @@
                         "assignedGroup": "team",
                         "assignee": "anna",
                         "urgency": "high",
+                        "followUpCases": [
+                            "new-2"
+                        ],
+                        "relatedCases": "[{\"caseId\":\"new-2\",\"aardRelatie\":\"vervolg\",\"notes\":\"Split into this case by jan\"}]",
                         "splitInto": "new-2",
                         "splitMovedItems": [
                             {
@@ -242,6 +246,10 @@
                     "assignedGroup": "team",
                     "assignee": "anna",
                     "urgency": "high",
+                    "followUpCases": [
+                        "new-2"
+                    ],
+                    "relatedCases": "[{\"caseId\":\"new-2\",\"aardRelatie\":\"vervolg\",\"notes\":\"Split into this case by jan\"}]",
                     "splitInto": "new-2",
                     "splitMovedItems": [
                         {
@@ -536,6 +544,10 @@
                         "assignedGroup": "team",
                         "assignee": "anna",
                         "urgency": "high",
+                        "followUpCases": [
+                            "new-2"
+                        ],
+                        "relatedCases": "[{\"caseId\":\"new-2\",\"aardRelatie\":\"vervolg\",\"notes\":\"Split into this case by jan\"}]",
                         "splitInto": "new-2",
                         "splitMovedItems": [
                             {
@@ -604,6 +616,10 @@
                     "assignedGroup": "team",
                     "assignee": "anna",
                     "urgency": "high",
+                    "followUpCases": [
+                        "new-2"
+                    ],
+                    "relatedCases": "[{\"caseId\":\"new-2\",\"aardRelatie\":\"vervolg\",\"notes\":\"Split into this case by jan\"}]",
                     "splitInto": "new-2",
                     "splitMovedItems": [
                         {
@@ -864,6 +880,10 @@
                         "assignedGroup": "team",
                         "assignee": "anna",
                         "urgency": "high",
+                        "followUpCases": [
+                            "new-2"
+                        ],
+                        "relatedCases": "[{\"caseId\":\"new-2\",\"aardRelatie\":\"vervolg\",\"notes\":\"Split into this case by jan\"}]",
                         "splitInto": "new-2",
                         "splitMovedItems": [
                             {
@@ -911,6 +931,10 @@
                     "assignedGroup": "team",
                     "assignee": "anna",
                     "urgency": "high",
+                    "followUpCases": [
+                        "new-2"
+                    ],
+                    "relatedCases": "[{\"caseId\":\"new-2\",\"aardRelatie\":\"vervolg\",\"notes\":\"Split into this case by jan\"}]",
                     "splitInto": "new-2",
                     "splitMovedItems": [
                         {
@@ -1125,6 +1149,10 @@
                         "assignedGroup": "team",
                         "assignee": "anna",
                         "urgency": "high",
+                        "followUpCases": [
+                            "new-2"
+                        ],
+                        "relatedCases": "[{\"caseId\":\"new-2\",\"aardRelatie\":\"vervolg\",\"notes\":\"Split into this case by jan\"}]",
                         "splitInto": "new-2",
                         "splitMovedItems": [],
                         "splitNote": ""
@@ -1164,6 +1192,10 @@
                     "assignedGroup": "team",
                     "assignee": "anna",
                     "urgency": "high",
+                    "followUpCases": [
+                        "new-2"
+                    ],
+                    "relatedCases": "[{\"caseId\":\"new-2\",\"aardRelatie\":\"vervolg\",\"notes\":\"Split into this case by jan\"}]",
                     "splitInto": "new-2",
                     "splitMovedItems": [],
                     "splitNote": "",
@@ -1402,6 +1434,10 @@
                         "assignedGroup": "team",
                         "assignee": "anna",
                         "urgency": "high",
+                        "followUpCases": [
+                            "new-2"
+                        ],
+                        "relatedCases": "[{\"caseId\":\"new-2\",\"aardRelatie\":\"vervolg\",\"notes\":\"Split into this case by jan\"}]",
                         "splitInto": "new-2",
                         "splitMovedItems": [
                             {
@@ -1449,6 +1485,10 @@
                     "assignedGroup": "team",
                     "assignee": "anna",
                     "urgency": "high",
+                    "followUpCases": [
+                        "new-2"
+                    ],
+                    "relatedCases": "[{\"caseId\":\"new-2\",\"aardRelatie\":\"vervolg\",\"notes\":\"Split into this case by jan\"}]",
                     "splitInto": "new-2",
                     "splitMovedItems": [
                         {
@@ -1974,6 +2014,10 @@
                         "assignedGroup": "team",
                         "assignee": "anna",
                         "urgency": "high",
+                        "followUpCases": [
+                            "new-2"
+                        ],
+                        "relatedCases": "[{\"caseId\":\"new-2\",\"aardRelatie\":\"vervolg\",\"notes\":\"Split into this case by jan\"}]",
                         "splitInto": "new-2",
                         "splitMovedItems": [
                             {
@@ -2021,6 +2065,10 @@
                     "assignedGroup": "team",
                     "assignee": "anna",
                     "urgency": "high",
+                    "followUpCases": [
+                        "new-2"
+                    ],
+                    "relatedCases": "[{\"caseId\":\"new-2\",\"aardRelatie\":\"vervolg\",\"notes\":\"Split into this case by jan\"}]",
                     "splitInto": "new-2",
                     "splitMovedItems": [
                         {
@@ -2242,6 +2290,10 @@
                         "assignedGroup": "team",
                         "assignee": "anna",
                         "urgency": "high",
+                        "followUpCases": [
+                            "new-2"
+                        ],
+                        "relatedCases": "[{\"caseId\":\"new-2\",\"aardRelatie\":\"vervolg\",\"notes\":\"Split into this case by jan\"}]",
                         "splitInto": "new-2",
                         "splitMovedItems": [
                             {
@@ -2289,6 +2341,10 @@
                     "assignedGroup": "team",
                     "assignee": "anna",
                     "urgency": "high",
+                    "followUpCases": [
+                        "new-2"
+                    ],
+                    "relatedCases": "[{\"caseId\":\"new-2\",\"aardRelatie\":\"vervolg\",\"notes\":\"Split into this case by jan\"}]",
                     "splitInto": "new-2",
                     "splitMovedItems": [
                         {
@@ -2490,6 +2546,10 @@
                         "assignedGroup": "team",
                         "assignee": "anna",
                         "urgency": "high",
+                        "followUpCases": [
+                            "new-2"
+                        ],
+                        "relatedCases": "[{\"caseId\":\"new-2\",\"aardRelatie\":\"vervolg\",\"notes\":\"Split into this case by jan\"}]",
                         "splitInto": "new-2",
                         "splitMovedItems": [],
                         "splitNote": ""
@@ -2529,6 +2589,10 @@
                     "assignedGroup": "team",
                     "assignee": "anna",
                     "urgency": "high",
+                    "followUpCases": [
+                        "new-2"
+                    ],
+                    "relatedCases": "[{\"caseId\":\"new-2\",\"aardRelatie\":\"vervolg\",\"notes\":\"Split into this case by jan\"}]",
                     "splitInto": "new-2",
                     "splitMovedItems": [],
                     "splitNote": "",
@@ -2924,6 +2988,10 @@
                         "assignedGroup": "team",
                         "assignee": "anna",
                         "urgency": "high",
+                        "followUpCases": [
+                            "new-2"
+                        ],
+                        "relatedCases": "[{\"caseId\":\"new-2\",\"aardRelatie\":\"vervolg\",\"notes\":\"Split into this case by jan\"}]",
                         "splitInto": "new-2",
                         "splitMovedItems": [
                             {
@@ -2971,6 +3039,10 @@
                     "assignedGroup": "team",
                     "assignee": "anna",
                     "urgency": "high",
+                    "followUpCases": [
+                        "new-2"
+                    ],
+                    "relatedCases": "[{\"caseId\":\"new-2\",\"aardRelatie\":\"vervolg\",\"notes\":\"Split into this case by jan\"}]",
                     "splitInto": "new-2",
                     "splitMovedItems": [
                         {
@@ -3283,6 +3355,10 @@
                         "assignedGroup": "team",
                         "assignee": "anna",
                         "urgency": "high",
+                        "followUpCases": [
+                            "new-2"
+                        ],
+                        "relatedCases": "[{\"caseId\":\"new-2\",\"aardRelatie\":\"vervolg\",\"notes\":\"Split into this case by jan\"}]",
                         "splitInto": "new-2",
                         "splitMovedItems": [
                             {
@@ -3332,6 +3408,10 @@
                     "assignedGroup": "team",
                     "assignee": "anna",
                     "urgency": "high",
+                    "followUpCases": [
+                        "new-2"
+                    ],
+                    "relatedCases": "[{\"caseId\":\"new-2\",\"aardRelatie\":\"vervolg\",\"notes\":\"Split into this case by jan\"}]",
                     "splitInto": "new-2",
                     "splitMovedItems": [
                         {
@@ -3738,6 +3818,10 @@
                         "assignedGroup": "team",
                         "assignee": "anna",
                         "urgency": "high",
+                        "followUpCases": [
+                            "new-2"
+                        ],
+                        "relatedCases": "[{\"caseId\":\"new-2\",\"aardRelatie\":\"vervolg\",\"notes\":\"Split into this case by jan\"}]",
                         "splitInto": "new-2",
                         "splitMovedItems": [
                             {
@@ -3785,6 +3869,10 @@
                     "assignedGroup": "team",
                     "assignee": "anna",
                     "urgency": "high",
+                    "followUpCases": [
+                        "new-2"
+                    ],
+                    "relatedCases": "[{\"caseId\":\"new-2\",\"aardRelatie\":\"vervolg\",\"notes\":\"Split into this case by jan\"}]",
                     "splitInto": "new-2",
                     "splitMovedItems": [
                         {
@@ -4000,6 +4088,10 @@
                         "assignedGroup": "team",
                         "assignee": "anna",
                         "urgency": "high",
+                        "followUpCases": [
+                            "new-2"
+                        ],
+                        "relatedCases": "[{\"caseId\":\"new-2\",\"aardRelatie\":\"vervolg\",\"notes\":\"Split into this case by jan\"}]",
                         "splitInto": "new-2",
                         "splitMovedItems": [
                             {
@@ -4044,6 +4136,10 @@
                     "assignedGroup": "team",
                     "assignee": "anna",
                     "urgency": "high",
+                    "followUpCases": [
+                        "new-2"
+                    ],
+                    "relatedCases": "[{\"caseId\":\"new-2\",\"aardRelatie\":\"vervolg\",\"notes\":\"Split into this case by jan\"}]",
                     "splitInto": "new-2",
                     "splitMovedItems": [
                         {
@@ -4208,6 +4304,10 @@
                     "object": {
                         "title": "Kaal",
                         "caseType": "  ",
+                        "followUpCases": [
+                            "new-2"
+                        ],
+                        "relatedCases": "[{\"caseId\":\"new-2\",\"aardRelatie\":\"vervolg\",\"notes\":\"Split into this case by jan\"}]",
                         "splitInto": "new-2",
                         "splitMovedItems": [
                             {
@@ -4250,6 +4350,10 @@
                 "case-1": {
                     "title": "Kaal",
                     "caseType": "  ",
+                    "followUpCases": [
+                        "new-2"
+                    ],
+                    "relatedCases": "[{\"caseId\":\"new-2\",\"aardRelatie\":\"vervolg\",\"notes\":\"Split into this case by jan\"}]",
                     "splitInto": "new-2",
                     "splitMovedItems": [
                         {
@@ -4399,6 +4503,10 @@
                 "save",
                 {
                     "object": {
+                        "followUpCases": [
+                            "new-2"
+                        ],
+                        "relatedCases": "[{\"caseId\":\"new-2\",\"aardRelatie\":\"vervolg\",\"notes\":\"Split into this case by jan\"}]",
                         "splitInto": "new-2",
                         "splitMovedItems": [
                             {
@@ -4439,6 +4547,10 @@
             },
             "case": {
                 "case-1": {
+                    "followUpCases": [
+                        "new-2"
+                    ],
+                    "relatedCases": "[{\"caseId\":\"new-2\",\"aardRelatie\":\"vervolg\",\"notes\":\"Split into this case by jan\"}]",
                     "splitInto": "new-2",
                     "splitMovedItems": [
                         {
@@ -4641,6 +4753,10 @@
                         "assignedGroup": "team",
                         "assignee": "anna",
                         "urgency": "high",
+                        "followUpCases": [
+                            "new-2"
+                        ],
+                        "relatedCases": "[{\"caseId\":\"new-2\",\"aardRelatie\":\"vervolg\",\"notes\":\"Split into this case by jan\"}]",
                         "splitInto": "new-2",
                         "splitMovedItems": [
                             {
@@ -4688,6 +4804,10 @@
                     "assignedGroup": "team",
                     "assignee": "anna",
                     "urgency": "high",
+                    "followUpCases": [
+                        "new-2"
+                    ],
+                    "relatedCases": "[{\"caseId\":\"new-2\",\"aardRelatie\":\"vervolg\",\"notes\":\"Split into this case by jan\"}]",
                     "splitInto": "new-2",
                     "splitMovedItems": [
                         {
@@ -5153,6 +5273,10 @@
                         "assignedGroup": "team",
                         "assignee": "anna",
                         "urgency": "high",
+                        "followUpCases": [
+                            "new-2"
+                        ],
+                        "relatedCases": "[{\"caseId\":\"new-2\",\"aardRelatie\":\"vervolg\",\"notes\":\"Split into this case by jan\"}]",
                         "splitInto": "new-2",
                         "splitMovedItems": [
                             {
@@ -5209,6 +5333,10 @@
                     "assignedGroup": "team",
                     "assignee": "anna",
                     "urgency": "high",
+                    "followUpCases": [
+                        "new-2"
+                    ],
+                    "relatedCases": "[{\"caseId\":\"new-2\",\"aardRelatie\":\"vervolg\",\"notes\":\"Split into this case by jan\"}]",
                     "splitInto": "new-2",
                     "splitMovedItems": [
                         {
@@ -5436,6 +5564,10 @@
                         "assignedGroup": "team",
                         "assignee": "anna",
                         "urgency": "high",
+                        "followUpCases": [
+                            "new-2"
+                        ],
+                        "relatedCases": "[{\"caseId\":\"new-2\",\"aardRelatie\":\"vervolg\",\"notes\":\"Split into this case by jan\"}]",
                         "splitInto": "new-2",
                         "splitMovedItems": [
                             {
@@ -5492,6 +5624,10 @@
                     "assignedGroup": "team",
                     "assignee": "anna",
                     "urgency": "high",
+                    "followUpCases": [
+                        "new-2"
+                    ],
+                    "relatedCases": "[{\"caseId\":\"new-2\",\"aardRelatie\":\"vervolg\",\"notes\":\"Split into this case by jan\"}]",
                     "splitInto": "new-2",
                     "splitMovedItems": [
                         {
@@ -5854,6 +5990,10 @@
                         "assignedGroup": "team",
                         "assignee": "anna",
                         "urgency": "high",
+                        "followUpCases": [
+                            "new-2"
+                        ],
+                        "relatedCases": "[{\"caseId\":\"new-2\",\"aardRelatie\":\"vervolg\",\"notes\":\"Split into this case by jan\"}]",
                         "splitInto": "new-2",
                         "splitMovedItems": [
                             {
@@ -5917,6 +6057,10 @@
                     "assignedGroup": "team",
                     "assignee": "anna",
                     "urgency": "high",
+                    "followUpCases": [
+                        "new-2"
+                    ],
+                    "relatedCases": "[{\"caseId\":\"new-2\",\"aardRelatie\":\"vervolg\",\"notes\":\"Split into this case by jan\"}]",
                     "splitInto": "new-2",
                     "splitMovedItems": [
                         {
@@ -6632,6 +6776,10 @@
                         "assignedGroup": "team",
                         "assignee": "anna",
                         "urgency": "high",
+                        "followUpCases": [
+                            "new-js"
+                        ],
+                        "relatedCases": "[{\"caseId\":\"new-js\",\"aardRelatie\":\"vervolg\",\"notes\":\"Split into this case by jan\"}]",
                         "splitInto": "new-js",
                         "splitMovedItems": [
                             {
@@ -6679,6 +6827,10 @@
                     "assignedGroup": "team",
                     "assignee": "anna",
                     "urgency": "high",
+                    "followUpCases": [
+                        "new-js"
+                    ],
+                    "relatedCases": "[{\"caseId\":\"new-js\",\"aardRelatie\":\"vervolg\",\"notes\":\"Split into this case by jan\"}]",
                     "splitInto": "new-js",
                     "splitMovedItems": [
                         {
@@ -6882,6 +7034,10 @@
                         "assignedGroup": "team",
                         "assignee": "anna",
                         "urgency": "high",
+                        "followUpCases": [
+                            "new-2"
+                        ],
+                        "relatedCases": "[{\"caseId\":\"new-2\",\"aardRelatie\":\"vervolg\",\"notes\":\"Split into this case by jan\"}]",
                         "splitInto": "new-2",
                         "splitMovedItems": [
                             {
@@ -7181,6 +7337,10 @@
                         "assignedGroup": "team",
                         "assignee": "anna",
                         "urgency": "high",
+                        "followUpCases": [
+                            "new-2"
+                        ],
+                        "relatedCases": "[{\"caseId\":\"new-2\",\"aardRelatie\":\"vervolg\",\"notes\":\"Split into this case by jan\"}]",
                         "splitInto": "new-2",
                         "splitMovedItems": [
                             {
@@ -7244,6 +7404,10 @@
                     "assignedGroup": "team",
                     "assignee": "anna",
                     "urgency": "high",
+                    "followUpCases": [
+                        "new-2"
+                    ],
+                    "relatedCases": "[{\"caseId\":\"new-2\",\"aardRelatie\":\"vervolg\",\"notes\":\"Split into this case by jan\"}]",
                     "splitInto": "new-2",
                     "splitMovedItems": [
                         {
@@ -7469,6 +7633,10 @@
                             }
                         ],
                         "splitInto": "new-2",
+                        "followUpCases": [
+                            "new-2"
+                        ],
+                        "relatedCases": "[{\"caseId\":\"new-2\",\"aardRelatie\":\"vervolg\",\"notes\":\"Split into this case by jan\"}]",
                         "splitNote": "Split off to new-2: 1 documents, 1 parties."
                     },
                     "register": "dossiq",
@@ -7523,6 +7691,10 @@
                         }
                     ],
                     "splitInto": "new-2",
+                    "followUpCases": [
+                        "new-2"
+                    ],
+                    "relatedCases": "[{\"caseId\":\"new-2\",\"aardRelatie\":\"vervolg\",\"notes\":\"Split into this case by jan\"}]",
                     "splitNote": "Split off to new-2: 1 documents, 1 parties.",
                     "id": "case-1"
                 },
@@ -7680,6 +7852,10 @@
                                 "movedAt": "<now>"
                             }
                         ],
+                        "followUpCases": [
+                            "new-2"
+                        ],
+                        "relatedCases": "[{\"caseId\":\"new-2\",\"aardRelatie\":\"vervolg\",\"notes\":\"Split into this case by jan\"}]",
                         "splitInto": "new-2",
                         "splitNote": "Split off to new-2: 1 documents."
                     },
@@ -7721,6 +7897,10 @@
                             "movedAt": "<now>"
                         }
                     ],
+                    "followUpCases": [
+                        "new-2"
+                    ],
+                    "relatedCases": "[{\"caseId\":\"new-2\",\"aardRelatie\":\"vervolg\",\"notes\":\"Split into this case by jan\"}]",
                     "splitInto": "new-2",
                     "splitNote": "Split off to new-2: 1 documents.",
                     "id": "case-1"

@@ -102,6 +102,7 @@
         "Name": "Név",
         "Normal": "Normál",
         "Onderwerp is verplicht": "A tárgy kötelező",
+        "Only published case types can be set as default": "Csak közzétett ügytípusok állíthatók be alapértelmezettként",
         "Other": "Egyéb",
         "Outcome": "Eredmény",
         "pending": "függőben",

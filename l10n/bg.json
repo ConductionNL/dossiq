@@ -100,6 +100,7 @@
         "Name": "Име",
         "Normal": "Нормален",
         "Onderwerp is verplicht": "Темата е задължителна",
+        "Only published case types can be set as default": "Само публикувани типове дела могат да бъдат зададени по подразбиране",
         "Other": "Друго",
         "Outcome": "Резултат",
         "pending": "в изчакване",

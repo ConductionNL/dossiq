@@ -664,6 +664,8 @@
 						"fieldOverrides": {
 							"caseType": {
 								"_note": "dossiq#5331: Case type has the first row to itself; Title and Requester share the second.",
+								"_defaultNote": "REQ-CT-13a: the case type marked as the default (isDefault) is pre-selected. CaseTypeDefaultKeeper records its id under the app config key default_case_type and the page reads it from initial state; unset, the sentinel resolves to null and nothing is pre-selected.",
+								"default": "@resolve:default_case_type",
 								"width": "full"
 							},
 							"gdprClassification": {
@@ -1578,6 +1580,8 @@
 						"fieldOverrides": {
 							"caseType": {
 								"_note": "dossiq#5331: Case type has the first row to itself; Title and Requester share the second.",
+								"_defaultNote": "REQ-CT-13a: the case type marked as the default (isDefault) is pre-selected. CaseTypeDefaultKeeper records its id under the app config key default_case_type and the page reads it from initial state; unset, the sentinel resolves to null and nothing is pre-selected.",
+								"default": "@resolve:default_case_type",
 								"width": "full"
 							},
 							"gdprClassification": {
@@ -3289,6 +3293,7 @@
 				"_formNote": "Same create form as the Queue page; see its `_formNote`.",
 				"includeFields": ["caseType", "title", "requester", "intakeChannel", "description", "plannedEndDate", "assignee", "confidentiality", "gdprClassification", "impact", "urgency"],
 				"fieldOverrides": {
+					"caseType": { "_note": "REQ-CT-13a: the default case type is pre-selected; see the Dashboard new-case form.", "default": "@resolve:default_case_type" },
 					"gdprClassification": { "_note": "social-domain-consent-and-safeguards 3.1: the special categories of personal data the case processes; see the Dashboard new-case form.", "enumLabels": { "health": "Health", "ethnicity": "Racial or ethnic origin", "religion": "Religion or belief", "politicalOpinion": "Political opinions", "criminal": "Criminal convictions and offences" } },
 					"description": { "widget": "textarea" },
 					"requester": { "widget": "party", "placeholder": "Name, BSN, trade name or KvK number", "testid": "initiator-picker-search", "sources": [{ "id": "person", "register": "dossiq", "schema": "brpPerson", "lookup": { "url": "/apps/dossiq/api/people/lookup", "when": "^[0-9]{9}$" }, "label": "Resident", "title": "{displayName}", "secondary": "{residence.street} {residence.houseNumber}" }, { "id": "company", "register": "dossiq", "schema": "kvkCompany", "lookup": { "url": "/apps/dossiq/api/companies/lookup", "when": "^[0-9]{8}$" }, "label": "Organisation", "title": "{tradeName}", "secondary": "CoC {kvkNumber}" }], "label": "Requester" },
@@ -4865,6 +4870,9 @@
 												"user": "Colleague",
 												"contact": "Contact"
 											}
+										},
+										"content": {
+											"view": "tab"
 										},
 										"_labelsNote": "Board DqCaseParties Partijen leads a person's details with their kind: \"Contact\" for a person, \"Organisatie\" for an organisation, \"Collega\" for a colleague or a Nextcloud user. Keyed by the link's partyKind, else its kind.",
 										"_note": "people-on-the-case: everyone involved in THIS case, read as OpenRegister person links rather than raw `role` rows. A person is a Nextcloud user or a contact, linked in one of the case schema's declared role types (SyncCaseRoleVocabulary writes them from the instance's role types), and PersonLinkListener projects the link onto a `role` record, so the resolver, the mandate matrix and the routing rules read what they always read. The contacts integration renders the people grouped by role type with avatar, email, validity window and note, and its picker offers users and contacts; the object-list this replaced showed a roleType uuid and a participant string nobody could act on."
@@ -15484,6 +15492,10 @@
 				],
 				"_shippedNote": "admin-tabs-carry-the-settings-board-blocks 2.4 (board DqCaseTypes): a case type a case definition package placed carries `shipped: true` and its `package` (2.3); a copy, or one the organisation made, carries `shipped: false`. The Origin column reads Shipped (as a pill) or Own, and the Shipped chip lists the current version of every shipped case type. Not counted: the board counts All, Published and Draft only.",
 				"_rowGroupsNote": "DqCaseTypes: one section per package that placed the case types (caseType.package), headed by the package's title and summary from /api/packages; the organisation's own case types (package empty) come last.",
+				"rowIndicators": [
+					{ "id": "default", "field": "isDefault", "in": [true, 1, "1", "true"], "icon": "Star", "text": "Default case type" }
+				],
+				"_rowIndicatorsNote": "REQ-CT-13a: the default case type carries a star in the list.",
 				"_paginationNote": "The sections count the rows on the page, so the page reads the whole catalogue at once: a 20-row page split a package's case types over pages and showed the first page under 'Own case types' only.",
 				"pagination": {
 					"limit": 200
@@ -15575,6 +15587,7 @@
 					"processingDeadline",
 					"validFrom",
 					"isDraft",
+					"isDefault",
 					"parentCaseType",
 					"description",
 					"purpose",
@@ -15601,6 +15614,7 @@
 					"serviceTarget": { "order": 6.5, "widget": "duration" },
 					"validFrom": { "order": 7 },
 					"isDraft": { "order": 8 },
+					"isDefault": { "order": 8.5, "_note": "REQ-CT-13: one published case type is the default New case pre-selects. Marking another clears this one (CaseTypeDefaultKeeper); a draft is refused (CaseTypeDefaultGuard)." },
 					"parentCaseType": { "order": 9 },
 					"description": { "order": 10, "widget": "textarea" },
 					"purpose": { "order": 11, "widget": "textarea" },
@@ -15726,7 +15740,7 @@
 				"register": "dossiq",
 				"schema": "caseType",
 				"_editFormNote": "#5842: the Edit dialog asked all 115 caseType properties in one column, among them what publishing, versioning and retiring write (version, previousVersion, supersededBy, versionDate, the lifecycle act fields, package, contributedBy, origin) and configuration that has its own tab (rules, field rights, rights, variants, workflow, overview and side cards). It now asks the create form's fields in the create form's order, two columns and large, without isDraft (publishing sets it) and origin (written by the package install). Everything left out is still on its own card or tab.",
-				"includeFields": ["title", "shortName", "identifier", "category", "handlingModel", "confidentiality", "processingDeadline", "validFrom", "parentCaseType", "description", "purpose", "trigger", "subject", "responsibleUnit", "handling.defaultGroup", "handling.teams", "handling.defaultHandler", "handling.automaticMessages", "handling.intakeScreen", "serviceTarget", "notificationDomain", "publicRestrictionType", "colour", "icon"],
+				"includeFields": ["title", "shortName", "identifier", "category", "handlingModel", "confidentiality", "processingDeadline", "validFrom", "isDefault", "parentCaseType", "description", "purpose", "trigger", "subject", "responsibleUnit", "handling.defaultGroup", "handling.teams", "handling.defaultHandler", "handling.automaticMessages", "handling.intakeScreen", "serviceTarget", "notificationDomain", "publicRestrictionType", "colour", "icon"],
 				"formSize": "large",
 				"formColumns": 2,
 				"_fieldOverridesNote": "case-type-colour-icon: the colour is a select over the NL Design System hues with a swatch per option, the icon a select over the case type icons the app registers (src/icons.js), each shown before its name. Both are the same as on the create form.",
