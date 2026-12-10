@@ -207,8 +207,10 @@ test.describe('REQ-CM-21 and REQ-CM-23: deadlines and search on the Cases list',
 		await openCases(page)
 		await search(page, `${RUN_PREFIX} PRINSENGRACHT`)
 		await expectOnly(page, ['tomorrow'])
+		await expect(row(page, 'tomorrow')).toBeVisible()
 		await search(page, `${RUN_PREFIX} keizersgracht`)
 		await expectOnly(page, ['ahead'])
+		await expect(row(page, 'ahead')).toBeVisible()
 	})
 
 	// @e2e case-management::cm-23c-search-by-description-content
