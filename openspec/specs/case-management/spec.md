@@ -2699,6 +2699,7 @@ field.
 - **THEN** the case SHALL be marked incomplete
 
 #### Scenario: an act that needs the field is refused
+@e2e tests/e2e/case-early-close-from-the-menu.spec.ts
 
 - **GIVEN** an incomplete case missing the applicant's address
 - **WHEN** a handler sends the besluit

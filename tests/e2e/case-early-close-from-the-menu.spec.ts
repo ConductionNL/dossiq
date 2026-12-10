@@ -166,7 +166,7 @@ test.describe('closing a case early from the lifecycle menu', () => {
 			presets: { body: TEMPLATE_BODY },
 		})
 
-		for (const key of ['early', 'preset']) {
+		for (const key of ['early', 'preset', 'incomplete']) {
 			// Created in the initial state, then moved: OpenRegister refuses a
 			// create that sets any other state (422).
 			const seeded = await seedCase(request, token, {
@@ -177,6 +177,20 @@ test.describe('closing a case early from the lifecycle menu', () => {
 			cases[key] = objectId(seeded)
 			await updateObject(request, token, 'case', cases[key], { status: machine.statusInProgress })
 		}
+
+		// A phone intake kept without the applicant's address (REQ-LIFE-13).
+		// The case type declares the field, so naming it as missing is allowed.
+		await createObject(request, token, 'propertyDefinition', {
+			name: 'applicantAddress',
+			definition: 'Adres van de aanvrager',
+			caseType: machine.caseTypeId,
+			format: 'text',
+		})
+		const marked = await request.post(`/index.php/apps/dossiq/api/case/${cases.incomplete}/incompleteness`, {
+			headers: { 'Content-Type': 'application/json', requesttoken: token, 'OCS-APIRequest': 'true' },
+			data: { fields: ['applicantAddress'] },
+		})
+		expect(marked.status(), await marked.text()).toBe(200)
 	})
 
 	test.afterAll(async ({ request }) => {
@@ -234,5 +248,29 @@ test.describe('closing a case early from the lifecycle menu', () => {
 			.reverse()
 			.find((row: Record<string, unknown>) => row.type === 'finish')
 		expect(entry?.reason, 'the preset outcome is recorded as the reason').toBe(TEMPLATE_BODY)
+	})
+
+	// @e2e case-management::an-act-that-needs-the-field-is-refused
+	test('finishing an incomplete case is refused in the close form, naming the missing field', async ({
+		page,
+		request,
+	}) => {
+		await openFinish(page, cases.incomplete)
+		await pickResult(page, 'Verleend')
+		await reasonField(page).fill('Besluit verzonden.')
+		const confirm = page.getByTestId('case-acts-confirm')
+		await expect(confirm).toBeEnabled({ timeout: 15_000 })
+		await confirm.click()
+
+		// THEN refused, on screen, naming the address; the form stays open.
+		const refusal = page.getByTestId('case-act-error')
+		await expect(refusal).toBeVisible({ timeout: 25_000 })
+		await expect(refusal).toContainText('applicantAddress')
+		await expect(page.getByTestId('case-acts-dialog')).toBeVisible()
+
+		// And nothing ended.
+		const after = await showObject(request, 'case', cases.incomplete)
+		expect(String(after.endingAct ?? '')).toBe('')
+		expect(after.isFinalStatus).not.toBe(true)
 	})
 })
