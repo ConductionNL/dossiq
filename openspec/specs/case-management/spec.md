@@ -2720,7 +2720,7 @@ case visible. The moment the draft was created SHALL be kept on the case.
 - **AND** the draft SHALL NOT be in the working list
 
 #### Scenario: a draft is private to its author
-@e2e tests/e2e/lifecycle-acts-on-the-case.spec.ts
+@e2e tests/e2e/case-draft-is-private-to-its-author.spec.ts
 
 - **GIVEN** a draft created by one handler
 - **WHEN** another handler searches for it
