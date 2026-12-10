@@ -102,6 +102,7 @@ class QuickActionCaseWritesMatchTheRealSchemaTest extends TestCase {
 			'logger' => $this->createMock(LoggerInterface::class),
 			'dates' => $dates,
 			'timerService' => null,
+			'relations' => null,
 		];
 		if (class_exists(CaseTypeReferenceResolver::class) === true) {
 			$available['caseTypes'] = new CaseTypeReferenceResolver(store: new CaseTypeStore(settingsService: $settings));
