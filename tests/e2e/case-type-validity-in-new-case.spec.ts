@@ -120,6 +120,8 @@ test.describe('The New case dialog offers a case type only inside its validity w
 
 	// @e2e case-types::ct-03b-case-type-expired
 	// @e2e case-types::ct-03c-case-type-not-yet-valid
+	// @e2e case-management::cm-01e-cannot-create-case-with-expired-case-type
+	// @e2e case-management::cm-01f-cannot-create-case-with-case-type-not-yet-valid
 	test('a type whose window ended or has not started is not offered; one without dates is', async ({ page }) => {
 		const expired = await seedType('Bouwvergunning verlopen', { validFrom: day(-400), validUntil: day(-1) })
 		const future = await seedType('Nieuwe subsidie', { validFrom: day(1) })
@@ -138,5 +140,14 @@ test.describe('The New case dialog offers a case type only inside its validity w
 		await expect(option(undated)).toHaveCount(1, { timeout: 20_000 })
 		await expect(option(expired)).toHaveCount(0)
 		await expect(option(future)).toHaveCount(0)
+
+		// CM-01e / CM-01f: searching for either by its own name finds nothing
+		// to pick, so the dialog cannot create a case of it.
+		for (const title of [expired, future]) {
+			await picker.fill(title)
+			await page.waitForTimeout(1_500)
+			await expect(option(title)).toHaveCount(0)
+		}
+		await expect(dialog.getByRole('button', { name: /^\s*(Create case|Zaak aanmaken)\s*$/ })).toBeDisabled()
 	})
 })
