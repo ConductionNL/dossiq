@@ -434,7 +434,7 @@ describe('the tabs', () => {
 		expect(relatedTab.widgetIds[0]).toBe('case-related-cases-card')
 		// planninq's Projecten card is the board's own, not one of the related panel's sections.
 		expect(relatedTab.widgetIds).toContain('case-projects-card')
-		const sectionCards = relatedTab.widgetIds.slice(1).filter((id) => id !== 'case-projects-card')
+		const sectionCards = relatedTab.widgetIds.slice(1).filter((id) => id !== 'case-projects-card' && id !== 'case-split-reference')
 		expect(sectionCards.map((id) => id.replace(/-card$/, ''))).toEqual(['case-related', 'case-sub-cases', 'case-objects', 'case-programme'])
 		// The object-type link is a link under the objects, as the board draws it.
 		expect(sectionCards.map((id) => id.replace(/-card$/, '')).concat('case-object-types-link').sort()).toEqual([...relatedSections].sort())
@@ -621,6 +621,8 @@ describe('the tabs', () => {
 		added.push('case-notices-of-default')
 		// Board DqZaakHistorie (#5378): the failed automatic actions, the History tab's last card.
 		added.push('case-failed-actions')
+		// case-management REQ-CM-50: the split note and a link to the new case, second in the Related tab of a split original.
+		added.push('case-split-reference')
 		expect(others(simple)).toEqual(others(original))
 		// DqSocialDomain: the Status card leaves the special-categories strip out;
 		// the side warning cards name the categories (social-domain 5.2).
