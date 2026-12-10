@@ -160,7 +160,7 @@ class RecallControllerEdgesTest extends TestCase {
 	 */
 	public function testJudgeWithoutVerdictIs422(): void {
 		$this->signIn();
-		$this->request->method('getParam')->willReturnMap([['inScope', null, 'maybe']]);
+		$this->request->method('getParam')->willReturnMap([['inScope', 'missing', 'maybe']]);
 		$this->samples->expects($this->never())->method('judge');
 
 		$response = $this->controller->judge('case-1', 's-1');
@@ -171,6 +171,22 @@ class RecallControllerEdgesTest extends TestCase {
 			$response->getData()
 		);
 	}//end testJudgeWithoutVerdictIs422()
+
+	/**
+	 * A judgement that names no verdict at all answers 422; it is not recorded as out of scope.
+	 *
+	 * @return void
+	 */
+	public function testJudgeWithNoVerdictGivenIs422(): void {
+		$this->signIn();
+		$this->request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default = null): mixed => $default);
+		$this->samples->expects($this->never())->method('judge');
+
+		$response = $this->controller->judge('case-1', 's-1');
+
+		$this->assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $response->getStatus());
+		$this->assertSame('review-recall-judgement-required', $response->getData()['error']);
+	}//end testJudgeWithNoVerdictGivenIs422()
 
 	/**
 	 * Sentence per refusal rule.
@@ -207,7 +223,7 @@ class RecallControllerEdgesTest extends TestCase {
 	public function testRefusalAnswersItsSentence(string $rule, string $sentence): void {
 		$this->signIn();
 		$this->request->method('getParam')->willReturnMap([
-			['inScope', null, 'true'],
+			['inScope', 'missing', 'true'],
 			['documentRef', '', 'doc-1'],
 		]);
 		$this->samples->expects($this->once())
