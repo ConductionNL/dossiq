@@ -66,5 +66,21 @@ dossiq#9238, nextcloud-vue#3396, dossiq#9242).
 
 ## 7. Live
 
-- [ ] 7.1 With integriq installed (no OpenRegister registry connected): pick a person, a company and an address on
+- [x] 7.1 With integriq installed (no OpenRegister registry connected): pick a person, a company and an address on
       a new case; the case card shows the same as with dossiq's own lookups.
+      - Live 10 Dec 2026 (integriq-a5; NC 34.0.6 + PostgreSQL 16, OpenRegister main 9decc964, integriq development
+        7e38667 + #4634, dossiq development 166ad5a9 + this PR; integriq sources `brp-haalcentraal` and `kvk` pointed at
+        a local Haal Centraal / KvK Zoeken stand-in, real PDOK). Path A, OpenRegister's BRP/KvK leaf answering: New case,
+        Requester Person 999992041 and Organisation 90123481. Path B, OpenRegister's `lookupByBsn`/`lookupByKvkNumber`
+        answering `unavailable` (no registry connected): the same flow with 999991723 and 90123473. The stand-in logged
+        OpenRegister's field list on A and integriq's `DEFAULT_FIELDS` on B, so each path really answered. Both paths
+        store the same `brpPerson` keys (birth, citizenServiceNumber, displayName, name, residence, indicatieGeheim) and
+        the same `kvkCompany` keys (kvkNumber, tradeName, address). Both case cards show the requester name with
+        Person/Company, and initiatorType/SourceId/DisplayName are set alike. Address: Add location, PDOK through
+        integriq, BAG address saved with its designation (`source: bag`, 201) on both cases.
+      - Found and fixed on the way: (1) path B never ran. `RegistryPropertySource` gated on the app container's `has()`,
+        which is false for a service another app registers (Nextcloud's DIContainer::has() does not look in other apps'
+        containers), while `get()` resolves it. The gate is gone; unit test red before, green after. (2) Every location
+        save was refused (400): PDOK's 8-decimal coordinates exceed OpenRegister's 6-decimal number column; the record
+        now rounds to 6 decimals (about 10 cm). Vitest red before, green after. (3) integriq's PDOK lookup served the
+        first stored address for any id, so a street was saved instead of the picked address (integriq#4634, merged).
