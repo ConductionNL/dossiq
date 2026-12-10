@@ -2600,6 +2600,7 @@ server before it posts.
 - **AND** it SHALL carry the guard's own sentence
 
 #### Scenario: an act a handler may not perform is not simply missing
+@e2e tests/e2e/case-act-refused-by-role-is-shown.spec.ts
 
 - **GIVEN** a handler without the archiving role
 - **WHEN** they open the menu
@@ -2757,6 +2758,7 @@ NOT stop any statutory term.
 - **THEN** the term SHALL keep running
 
 #### Scenario: it comes back on its date
+@e2e tests/e2e/case-hold-comes-back-on-its-date.spec.ts
 
 - **GIVEN** a case held until yesterday
 - **WHEN** the working queue is read
