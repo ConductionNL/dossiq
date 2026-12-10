@@ -2653,7 +2653,7 @@ SHALL be refused. A close with a preset outcome SHALL still record its
 reason.
 
 #### Scenario: a niet-ontvankelijkverklaring arrives in phase two
-@e2e tests/e2e/lifecycle-acts-on-the-case.spec.ts
+@e2e tests/e2e/case-early-close-from-the-menu.spec.ts
 
 - **GIVEN** a case in phase two of five
 - **WHEN** a handler closes it as niet-ontvankelijk
@@ -2667,7 +2667,7 @@ reason.
 - **THEN** it SHALL be refused with the guard's sentence
 
 #### Scenario: a preset outcome still records a reason
-@e2e tests/e2e/lifecycle-acts-on-the-case.spec.ts
+@e2e tests/e2e/case-early-close-from-the-menu.spec.ts
 
 - **GIVEN** a quick close with a preset outcome
 - **WHEN** a handler uses it
