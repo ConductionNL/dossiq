@@ -250,6 +250,16 @@ API, then on those real cases:
   simulated digital post, and removes the setting again in cleanup. Without it
   the ask answers 503 `aanvullingsverzoek-not-sent` (no adapter, and no mail
   sender address in CI).
+- Sub-cases (`/api/deelzaken`: validate, create, `{id}/children`, `{id}/parent`,
+  counts, `{id}/unlink`): a parent type whose `subCaseTypes` holds one child
+  type, and a type it does not allow. A check without a child type is 400, a
+  type the parent does not allow 409 `case_type_not_allowed`, a parent that does
+  not exist 403. The sub-case is made, listed, counted (a made-up id counts 0)
+  and reads its parent; a sub-case cannot take a sub-case of its own (409
+  `grandparenting_forbidden`). Unlinking detaches it (1 of 1, complete), after
+  which the parent lists none and the child has no parent; a second unlink does
+  nothing. Non-admin 403 (its counts are 0), anonymous 401. Not asserted: a
+  create without `object` answers 409 `create_failed`, not 400.
 
 Every write is also refused for the non-admin `newman-reach-user` (403, or 404
 "case-not-readable") and for an anonymous caller (401). The goal, the finding, the hearings, the checklist template, the organisation role, the scoring formula,
