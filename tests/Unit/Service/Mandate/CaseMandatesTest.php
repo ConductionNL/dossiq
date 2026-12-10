@@ -98,4 +98,44 @@ class CaseMandatesTest extends TestCase {
 		$this->assertRefuses('task-engine-unavailable', RefusedException::STATUS_INDETERMINATE, fn () => $this->mandates()->escalate('case-1', 'toekenning', 'alice', 'r'));
 		$this->assertRefuses('task-engine-unavailable', RefusedException::STATUS_INDETERMINATE, fn () => $this->mandates(false)->escalate('case-1', 'toekenning', 'alice', 'r'));
 	}//end testAnUnreachableDecidiqOrEngineRefusesAsUndetermined()
+
+	public function testHeldForWithoutADecisionTypeListsEveryAuthorityAsUnilateral(): void {
+		$this->decidiq->expects($this->once())->method('heldBy')->with('alice')
+			->willReturn([['allocation' => 'a-1', 'acts' => ['wmo-toekennen']], ['allocation' => 'a-2', 'unilateral' => false]]);
+		$this->acts->expects($this->never())->method('actFor');
+
+		$this->assertSame(
+			[['allocation' => 'a-1', 'acts' => ['wmo-toekennen'], 'unilateral' => true], ['allocation' => 'a-2', 'unilateral' => false]],
+			$this->mandates()->heldFor('alice', 'case-1')
+		);
+	}//end testHeldForWithoutADecisionTypeListsEveryAuthorityAsUnilateral()
+
+	public function testHeldForADecisionTypeKeepsOnlyTheAuthoritiesHoldingItsAct(): void {
+		$this->decidiq->method('heldBy')->willReturn(
+			[
+				['allocation' => 'a-1', 'acts' => ['wmo-toekennen', 'wmo-weigeren']],
+				['allocation' => 'a-2', 'acts' => ['wmo-weigeren']],
+				['allocation' => 'a-3'],
+				['allocation' => 'a-4', 'acts' => 'wmo-toekennen'],
+			]
+		);
+
+		$this->assertSame(
+			['a-1', 'a-4'],
+			array_column($this->mandates()->heldFor('alice', 'case-1', 'toekenning'), 'allocation')
+		);
+	}//end testHeldForADecisionTypeKeepsOnlyTheAuthoritiesHoldingItsAct()
+
+	public function testHeldForAnUnreachableDecidiqRefusesAsUndetermined(): void {
+		$this->decidiq->method('heldBy')->willReturn(null);
+
+		try {
+			$this->mandates()->heldFor('alice', 'case-1', 'toekenning');
+			$this->fail('must refuse');
+		} catch (RefusedException $e) {
+			$this->assertSame('mandate-register-unreadable', $e->getRule());
+			$this->assertSame(RefusedException::STATUS_INDETERMINATE, $e->getStatus());
+			$this->assertSame('The mandate register could not be asked, so your mandates cannot be listed right now.', $e->getSentence());
+		}
+	}//end testHeldForAnUnreachableDecidiqRefusesAsUndetermined()
 }//end class
