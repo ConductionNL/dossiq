@@ -1,0 +1,1 @@
+"use strict";(Array.isArray(globalThis.webpackChunkdossiq_docs)?globalThis.webpackChunkdossiq_docs:globalThis.webpackChunkdossiq_docs=[]).push([[293],{60293(s,a,e){e.d(a,{createEventModelingServices:()=>i.g});var i=e(46988);e(80184)}}]);

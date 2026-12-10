@@ -1,0 +1,1 @@
+"use strict";(Array.isArray(globalThis.webpackChunkdossiq_docs)?globalThis.webpackChunkdossiq_docs:globalThis.webpackChunkdossiq_docs=[]).push([[4678],{24678(s,a,i){i.d(a,{createPieServices:()=>c.f});var c=i(48701);i(80184)}}]);

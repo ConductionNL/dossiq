@@ -1,0 +1,1 @@
+"use strict";(Array.isArray(globalThis.webpackChunkdossiq_docs)?globalThis.webpackChunkdossiq_docs:globalThis.webpackChunkdossiq_docs=[]).push([[2194],{22194(s,a,e){e.d(a,{createTreemapServices:()=>c.d});var c=e(81048);e(80184)}}]);
