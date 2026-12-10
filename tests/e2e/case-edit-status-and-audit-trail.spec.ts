@@ -184,6 +184,41 @@ test.describe('REQ-CM-02 / REQ-CM-22: changing a case is recorded in its audit t
 		await expect.poll(detail, PAGE_LOAD).toContain(`assignee ${ADMIN} → ${OTHER_HANDLER}`)
 	})
 
+	// @e2e case-management::cm-02b-update-case-priority
+	test('raising the urgency on the page raises the priority from normal to high, and the trail records it', async ({ page }) => {
+		// Priority is not typed: the case type's matrix derives it from impact
+		// and urgency (case-priority), so the handler's change is the urgency.
+		const id = objectId(await seedCase(api, token, {
+			title: `${RUN_PREFIX} Prioriteit wijzigen`,
+			caseType: sm.caseTypeId,
+			impact: 'medium',
+			urgency: 'medium',
+		}))
+		expect((await showObject(api, 'case', id)).priority, 'medium and medium derive normal').toBe('normal')
+
+		await openCase(page, id)
+		await page.getByRole('button', { name: 'Edit Urgency' }).click()
+		const cell = page.locator('.cn-object-data-widget__cell')
+			.filter({ has: page.locator('.cn-object-data-widget__label', { hasText: /^Urgency$/ }) })
+		await cell.getByRole('combobox').click()
+		await page.getByRole('option', { name: /^High$/i }).first().click()
+		// Picking a value saves it; there is no separate Save.
+		await expect(cell.getByRole('combobox')).toHaveCount(0, { timeout: 20_000 })
+
+		// THEN the priority field is updated, in the store and on the page.
+		await expect.poll(async () => (await showObject(api, 'case', id)).priority, { timeout: 20_000 })
+			.toBe('high')
+		await openCase(page, id)
+		const priority = page.locator('.cn-object-data-widget__cell')
+			.filter({ has: page.locator('.cn-object-data-widget__label', { hasText: /^Priority$/ }) })
+		await expect(priority).toContainText(/high/i, { timeout: 20_000 })
+
+		// AND the trail records the change.
+		const entries = await auditEntries(page, 'update')
+		const detail = await entryDetail(page, entries.first())
+		await expect.poll(detail, PAGE_LOAD).toContain('priority normal → high')
+	})
+
 	// @e2e case-management::cm-14a-valid-status-change
 	// @e2e case-management::cm-22a-status-change-audit-entry
 	test('a click on the next stage moves the case and the trail records who moved it from which status to which', async ({ page }) => {
