@@ -635,7 +635,8 @@ describe('the tabs', () => {
 			_contentNote: expect.any(String),
 			content: {
 				...find(original, 'case-banner-stack').content,
-				sections: find(original, 'case-banner-stack').content.sections.filter((section) => section.widgetId !== 'case-special-categories'),
+				// The full profile's milestone strip (case-milestone-progress) is not on this card: DqCase's Status card draws no Voortgang.
+				sections: find(original, 'case-banner-stack').content.sections.filter((section) => section.widgetId !== 'case-special-categories' && section.widget?.id !== 'case-milestone-progress'),
 			},
 		})
 		// Its attention strip asks the reason behind one button, with the board's hint.
