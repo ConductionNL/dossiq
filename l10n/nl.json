@@ -352,6 +352,8 @@
         "Case not recognised for the document check": "Zaak niet herkend voor de documentcontrole",
         "Case number": "Zaaknummer",
         "Case type": "Zaaktype",
+        "Case type '%1$s' expired on %2$s": "Zaaktype '%1$s' is verlopen op %2$s",
+        "Case type '%1$s' is valid from %2$s": "Zaaktype '%1$s' is geldig vanaf %2$s",
         "Case type not found": "Zaaktype niet gevonden",
         "caseId is required": "caseId is verplicht",
         "Cases": "Zaken",

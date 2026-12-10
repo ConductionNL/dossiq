@@ -1927,6 +1927,8 @@ OC.L10N.register(
         "Case transfer request": "Verzoek tot zaakoverdracht",
         "Case Type": "Zaaktype",
         "Case type": "Zaaktype",
+        "Case type '%1$s' expired on %2$s": "Zaaktype '%1$s' is verlopen op %2$s",
+        "Case type '%1$s' is valid from %2$s": "Zaaktype '%1$s' is geldig vanaf %2$s",
         "Case type changed": "Zaaktype gewijzigd",
         "Case type complaint handling": "Zaaktype klachtbehandeling",
         "Case type created": "Zaaktype aangemaakt",
