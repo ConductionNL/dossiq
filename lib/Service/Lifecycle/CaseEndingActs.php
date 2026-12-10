@@ -649,6 +649,17 @@ class CaseEndingActs {
 	 * @spec exclude one step of end(), which carries the requirement
 	 */
 	private function writeEnding(array $case, array $ending, array $before): void {
+		if ($this->moves !== null && $ending['from'] === '') {
+			// Under the edges a status is only reached along an edge, and a
+			// case with no status stands on none, so OpenRegister would stop
+			// the save with a raw hook refusal. Say what is wrong instead.
+			throw new RefusedException(
+				rule: 'case-has-no-status',
+				sentence: 'This case has no status yet, so it cannot be ended. Give it its first status first.',
+				status: RefusedException::STATUS_REFUSED,
+			);
+		}
+
 		// Under the edges lifecycle a save may only follow an edge, and an
 		// ending may skip phases, so the ending is saved with the status
 		// unchanged and the status moves off the edges (design D-6 of
