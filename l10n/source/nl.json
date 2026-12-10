@@ -1351,7 +1351,7 @@
         "Alleen > 90 dagen open": "Alleen > 90 dagen open",
         "Alleen anonimiseerde summary": "Alleen anonimiseerde samenvatting",
         "Allowed": "Toegestaan",
-        "Allowed (+{extensionPeriod|termDuration})": "Toegestaan (+{extensionPeriod|termDuration})",
+        "Allowed (+{extensionPeriod|isoDuration})": "Toegestaan (+{extensionPeriod|isoDuration})",
         "Allowed handlers": "Toegestane behandelaars",
         "Allowed MIME Types": "Toegestane MIME-typen",
         "Allowed MIME types (JSON-encoded array)": "Toegestane MIME-typen (array in JSON)",
