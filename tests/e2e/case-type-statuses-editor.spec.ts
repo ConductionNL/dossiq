@@ -480,4 +480,35 @@ test.describe('Case type statuses editor', () => {
 		await expect(dialog).toBeVisible()
 		expect((await stored(id)).find((row) => row.name === 'Afgehandeld')?.isFinal).toBe(true)
 	})
+	// @e2e case-types::delete-a-field
+	test('a field deleted from its row is removed, and Undo brings it back', async ({ page }) => {
+		const { id, title } = await seedCaseType('field', [{ name: 'Ontvangen', order: 1 }])
+		const fieldName = `${RUN_PREFIX} Bouwkosten`
+		const fieldId = objectId(await createObject(api, token, 'propertyDefinition', {
+			name: fieldName,
+			caseType: id,
+			propertyType: 'number',
+		}))
+		await openCaseTypeTab(page, title, /^(Fields|Velden)/)
+		const fields = page.locator('.cn-widget-wrapper').filter({
+			has: page.getByRole('button', { name: /^(Add field|Veld toevoegen)$/ }),
+		})
+		const row = fields.getByTestId('cn-object-row').filter({ hasText: fieldName })
+		await expect(row).toHaveCount(1, { timeout: 30_000 })
+
+		await row.getByRole('button', { name: /^(Actions|Acties)$/ }).click()
+		await page.getByRole('menuitem', { name: /^(Delete|Verwijderen)$/ }).click()
+		await confirmIfAsked(page)
+
+		await expect(row).toHaveCount(0, { timeout: 30_000 })
+		await expect.poll(async () => (await listObjects(api, 'propertyDefinition', { caseType: id })).length, { timeout: 30_000 }).toBe(0)
+
+		// The toast names the field and offers Undo, which restores it.
+		const toast = page.locator('.toastify, [role="status"], [role="alert"]').filter({ hasText: fieldName })
+		await expect(toast.first()).toBeVisible({ timeout: 10_000 })
+		await toast.first().getByRole('button', { name: /^(Undo|Ongedaan maken)$/ }).click()
+		await expect(row).toHaveCount(1, { timeout: 30_000 })
+		await expect.poll(async () => (await listObjects(api, 'propertyDefinition', { caseType: id })).map(objectId), { timeout: 30_000 })
+			.toEqual([fieldId])
+	})
 })
