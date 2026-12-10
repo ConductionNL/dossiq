@@ -110,6 +110,14 @@ class AdviceRepository {
 			return null;
 		}
 
+		// A row that is not there is null, never an empty array: every caller
+		// reads null as "no such request" and refuses, and an empty array
+		// passed the admin through the guard (a reminder for a made-up id
+		// answered "reminded").
+		if ($advice === null) {
+			return null;
+		}
+
 		return $this->normalize(result: $advice);
 	}//end find()
 
