@@ -28,7 +28,15 @@
 
 ## 3. Retire the local matrix (after 2.1 reports zero on the reference instances)
 
-- [ ] 3.1 Delete `MandaatCheckService`, `MandaatEscalatieService`, `MandaatGebruikService`, `MandaatImportService`, `Mandaat/MandaatCsvParser`, `Mandaat/MandaatRepository`, `Mandaat/MandaatRegistryService`, `MandateCheck`, `MandateApproval`, `MandateImportTally`, their interfaces and `ContractBindings` rows, `MandaatMatrixController`, `MandaatRegistryController` and the `/api/mandate/*` routes.
-- [ ] 3.2 Remove `DelegationImportPanel`, `RoleAssignmentsTable`, `DelegationMatrixTab`; the settings page links to decidiq's delegations index.
-- [ ] 3.3 Deactivate the five schemas (rows stay readable) and retire the stored keys `mandaat_decidesk_connection`, `mandaat_default_extension_days`, `mandaat_auto_finalize_approved`.
-- [ ] 3.4 Tick `procedures-are-configuration-dossiq` T12.
+Decided 10 Dec 2026 (Ruben, decisions/RUBEN-DECISIONS.md 3, option (a)): decidiq stays optional and the local matrix
+stays as the fallback, the same rule as committees (8 Dec). 3.1 to 3.3 close as "fallback stays": nothing is deleted.
+`Mandate/LocalMandates` answers `check`, `heldBy` and `holdersOf` from the local matrix (read through
+`MandateCopyToDecidiq::localDelegations`, the copy's own projection) when decidiq is not installed; `DecidiqMandates`
+and `Transitions/DelegatedAuthorityGuard` ask it instead of refusing. Decidiq installed but unreadable, or a local
+matrix that cannot be read, still refuses.
+
+- [x] 3.1 (closed: fallback stays) Delete `MandaatCheckService`, `MandaatEscalatieService`, `MandaatGebruikService`, `MandaatImportService`, `Mandaat/MandaatCsvParser`, `Mandaat/MandaatRepository`, `Mandaat/MandaatRegistryService`, `MandateCheck`, `MandateApproval`, `MandateImportTally`, their interfaces and `ContractBindings` rows, `MandaatMatrixController`, `MandaatRegistryController` and the `/api/mandate/*` routes.
+- [x] 3.2 (closed: fallback stays) Remove `DelegationImportPanel`, `RoleAssignmentsTable`, `DelegationMatrixTab`; the settings page links to decidiq's delegations index.
+- [x] 3.3 (closed: fallback stays) Deactivate the five schemas (rows stay readable) and retire the stored keys `mandaat_decidesk_connection`, `mandaat_default_extension_days`, `mandaat_auto_finalize_approved`.
+- [x] 3.4 Tick `procedures-are-configuration-dossiq` T12.
+  (The ask side and the fallback are built; the three stored keys keep their values with the local matrix.)
