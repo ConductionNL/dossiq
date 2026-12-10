@@ -153,6 +153,8 @@ class CaseTypeValidityGuard implements IEventListener {
 		$refusal = $this->refusal(caseType: $caseType, today: date('Y-m-d'));
 		if ($refusal !== null) {
 			$event->setErrors($refusal);
+			// OpenRegister refuses the save only when propagation stops; errors alone are ignored.
+			$event->stopPropagation();
 		}
 	}//end inspect()
 
