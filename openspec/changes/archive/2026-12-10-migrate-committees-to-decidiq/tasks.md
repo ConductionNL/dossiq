@@ -85,14 +85,14 @@
 - **spec_ref**: all
 - **acceptance_criteria**:
   - Deferred until the fallback is provably unreachable on supported installs. Retiring it while any install still reads it removes a working feature.
-- [ ] Implement
+- [x] Implement — closed as 'fallback stays' (Ruben, 8 Dec 2026, coordinator DECISION 21:18:52Z): decidiq stays OPTIONAL, so dossiq keeps its local committee schema as the permanent fallback for installs without decidiq (REQ-MCD-003). The local schema is not retired.
   - Laptop demo host, 7 Dec 2026 (localhost-1; Ruben's 7 Dec decision: the laptop counts as the demo host; NC 34.0.0 + PostgreSQL 16, dossiq development 1ced3477, OpenRegister main 9b45fde8, zuiddrecht example set, 94 cases): not provable here: without decidiq the repair step says 'the decision app is not installed; committees stay local', so the local fallback is the path in use. It is unreachable only on installs that require decidiq, which is a support-policy call, not a measurement.
   - Laptop demo host, 8 Dec 2026 (localhost-1; dossiq development 088ad936, decidiq development fd965d8 installed,
     OpenRegister main 9491864d): with decidiq present the repair step runs and reports 'Dossiq committees: 0
     migrated, 0 already mapped, 0 failed'; the local `bezwaaradviescommissie` schema (110) holds 0 rows. So on
     this host retiring the schema removes no data. Whether the fallback may go stays the support-policy call
-    above: an install without decidiq still reads it (DECISION NEEDED in the coordinator queue).
-- [ ] Test
+    above: an install without decidiq still reads it (DECISION NEEDED in the coordinator queue; decided 8 Dec, see above).
+- [x] Test — nothing to test: no schema is retired. The fallback stays covered by `GovernanceBodyReaderTest` (absent, failing and not-migrated fall back to the local row).
 
 
 ### Task 5: A flow that runs one referral end to end

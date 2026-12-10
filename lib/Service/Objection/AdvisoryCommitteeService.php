@@ -369,7 +369,7 @@ class AdvisoryCommitteeService implements AdvisoryCommitteeServiceInterface {
 	 *
 	 * @throws RuntimeException When the committee is missing or archived.
 	 *
-	 * @spec openspec/changes/migrate-committees-to-decidiq/specs/migrate-committees-to-decidiq/spec.md#requirement-req-mcd-003-reads-resolve-from-decidiq-falling-back-locally
+	 * @spec openspec/specs/migrate-committees-to-decidiq/spec.md#requirement-req-mcd-003-reads-resolve-from-decidiq-falling-back-locally
 	 */
 	private function assertCommitteeAcceptsReferrals(array $committees, string $commissieId): void {
 		// Validate committee exists and is active. find() returns an
