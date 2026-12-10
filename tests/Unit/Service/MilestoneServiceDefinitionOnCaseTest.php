@@ -91,4 +91,15 @@ class MilestoneServiceDefinitionOnCaseTest extends TestCase {
 
 		$this->assertFalse($service->definitionOnCase(caseId: 'case-1', definitionId: 'm-9'));
 	}//end testADefinitionOfAnotherTypeIsNot()
+
+	/**
+	 * An empty id names no definition, even beside a definition with neither id nor uuid.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyIdIsNeverOnTheCase(): void {
+		$service = $this->service(caseTypeId: 'type-1', definitions: [['id' => 'm-1'], []]);
+
+		$this->assertFalse($service->definitionOnCase(caseId: 'case-1', definitionId: ''));
+	}//end testAnEmptyIdIsNeverOnTheCase()
 }//end class
