@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * Publishing a draft case type from its page (case-types CT-02b, CT-02c,
- * CT-02d). A functional administrator opens the case type, clicks Publish, and
+ * CT-02d, CT-16a). A functional administrator opens the case type, clicks Publish, and
  * the Publish dialog either names what stands in the way or asks for a change
  * note and publishes.
  *
@@ -51,10 +51,10 @@ let unit: unknown = 'Afdeling Vergunningen'
  * @param statuses The statuses to add, in order; `final` marks the closing one.
  * @return The case type id.
  */
-async function draft(label: string, statuses: Array<{ name: string, final: boolean }>): Promise<{ id: string, title: string }> {
+async function draft(label: string, statuses: Array<{ name: string, final: boolean }>, omit: string[] = []): Promise<{ id: string, title: string }> {
 	seq += 1
 	const title = `${RUN_PREFIX} ${label}`
-	const row = await createObject(api, token, 'caseType', {
+	const fields: Record<string, unknown> = {
 		title,
 		identifier: `${RUN_PREFIX.toLowerCase()}-pub-${seq}`,
 		purpose: 'Beoordelen aanvragen',
@@ -66,7 +66,11 @@ async function draft(label: string, statuses: Array<{ name: string, final: boole
 		responsibleUnit: unit,
 		validFrom: '2026-01-01',
 		isDraft: true,
-	})
+	}
+	for (const field of omit) {
+		delete fields[field]
+	}
+	const row = await createObject(api, token, 'caseType', fields)
 	const id = trackCreatedObject('caseType', objectId(row))
 	let first = ''
 	for (const [index, status] of statuses.entries()) {
@@ -212,5 +216,30 @@ test.describe('Publishing a draft case type from its page', () => {
 		await expect(picker).toBeVisible({ timeout: 15_000 })
 		await picker.fill(RUN_PREFIX)
 		await expect(page.getByRole('option').filter({ hasText: type.title })).toHaveCount(1, { timeout: 20_000 })
+	})
+	// @e2e case-types::ct-16a-publish-incomplete-case-type
+	test('a draft with a title and a deadline but no purpose, trigger or subject is refused: the dialog lists each missing field, and the type stays a draft', async ({ page }) => {
+		const type = await draft('Onvolledig', [
+			{ name: 'Ontvangen', final: false },
+			{ name: 'Afgerond', final: true },
+		], ['purpose', 'trigger', 'subject'])
+		const dialog = await openPublish(page, type.id)
+
+		const findings = dialog.getByTestId('case-type-publish-findings')
+		await expect(findings).toBeVisible({ timeout: 20_000 })
+		// Every missing field is named, each on its own line.
+		for (const phrase of ['a purpose', 'a trigger', 'a subject']) {
+			await expect(findings.getByRole('listitem').filter({ hasText: `Give the case type ${phrase}.` })).toHaveCount(1)
+		}
+		// What it does have is not asked for, and its statuses are in order.
+		for (const phrase of ['a title', 'a processing deadline', 'an origin', 'a confidentiality level', 'a responsible unit']) {
+			await expect(findings.getByRole('listitem').filter({ hasText: `Give the case type ${phrase}.` })).toHaveCount(0)
+		}
+		await expect(findings.getByRole('listitem').filter({ hasText: /status/ })).toHaveCount(0)
+		await expect(page.getByTestId('case-type-publish-confirm')).toHaveCount(0)
+
+		await page.getByTestId('case-type-publish-cancel').click()
+		await expect(dialog).toBeHidden()
+		expect(await isDraft(type.id)).toBe(true)
 	})
 })
