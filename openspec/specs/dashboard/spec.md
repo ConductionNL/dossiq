@@ -123,12 +123,14 @@ The dashboard MUST display a horizontal bar chart showing the distribution of op
 - THEN the system MUST aggregate cases by status name across case types
 - AND the chart MUST show "In behandeling" with count 7
 
-#### Scenario DASH-002d: Status chart color coding
+#### Scenario DASH-002d: Status chart bars share one colour
+Amended to board DqDashboard (design-system screens-src/zuiddrecht, 'Zaken per status'): every bar is drawn in the one primary colour; the label and the count tell the statuses apart, not the colour.
+
 - GIVEN the status chart displays 4 status types
 - WHEN the user views the chart
-- THEN each bar MUST use a distinct color from the Nextcloud theme palette
-- AND the colors MUST be consistent across dashboard refreshes
-- AND the colors MUST meet WCAG AA contrast requirements against the bar background
+- THEN every bar MUST use the same primary theme colour
+- AND each bar MUST carry its status label and its count as text
+- AND the bar colour MUST meet WCAG AA non-text contrast (3:1) against the bar track
 
 #### Scenario DASH-002e: Status chart click navigation
 - GIVEN a status bar "In behandeling" with count 7
