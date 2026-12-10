@@ -3,7 +3,7 @@
     "info": {
         "title": "Dossiq Case Management Register",
         "description": "Register containing all schemas for the Dossiq case management application. Defines case types, status types, role types, result types, decision types, document types, property definitions, automaticAction, and their instance counterparts. v0.19.2 marks `caseType` shareable (`configuration.x-openregister-shareable`), so OpenRegister's federated configuration sharing offers case types as a shareable type with no dossiq code. The number moves on purpose: OpenRegister's ImportHandler skips an app import when `version_compare(new, existing, '<=')` holds, so a schema change with this number left alone reaches a fresh CI install and no existing instance at all.",
-        "version": "0.20.129"
+        "version": "0.20.130"
     },
     "x-openregister": {
         "type": "application",
@@ -3347,7 +3347,15 @@
                         "facetable": true,
                         "x-relation-filter": {
                             "isDraft": false,
-                            "supersededBy": "IS NULL"
+                            "supersededBy": "IS NULL",
+                            "validFrom": {
+                                "lte": "@today",
+                                "orNull": true
+                            },
+                            "validUntil": {
+                                "gte": "@today",
+                                "orNull": true
+                            }
                         },
                         "x-openregister-prefill": {
                             "fields": {

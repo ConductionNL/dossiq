@@ -9,13 +9,11 @@
  * not rot: one inside its window and one with a start and no end. Both are
  * offered; a draft seeded beside them, the control, is not.
  *
- * NOT COVERED HERE, ON PURPOSE: CT-03b (expired) and CT-03c (not yet valid).
- * Measured on 10 Dec 2026, the picker still offers a type whose window ended
- * yesterday or starts tomorrow as an ordinary option: the case schema's
- * `x-relation-filter` scopes on isDraft and supersededBy only, and a
- * `validUntil[gte]=@today` filter would drop every type with no end date,
- * because the relation filter has no "or empty". Queued as a NOTE for the
- * coordinator; the test for them belongs with that fix.
+ * CT-03b (expired) and CT-03c (not yet valid): the case schema's
+ * `x-relation-filter` bounds validFrom by `lte @today` and validUntil by
+ * `gte @today`, each with OpenRegister's `orNull`, so a type whose window
+ * ended yesterday or starts tomorrow is not offered while a type without
+ * dates still is.
  */
 
 import type { APIRequestContext } from '@playwright/test'
@@ -118,5 +116,27 @@ test.describe('The New case dialog offers a case type only inside its validity w
 		// Picking the open-ended one is accepted by the form.
 		await option(openEnded).click()
 		await expect(dialog.getByText(/Cannot create a case with/)).toHaveCount(0)
+	})
+
+	// @e2e case-types::ct-03b-case-type-expired
+	// @e2e case-types::ct-03c-case-type-not-yet-valid
+	test('a type whose window ended or has not started is not offered; one without dates is', async ({ page }) => {
+		const expired = await seedType('Bouwvergunning verlopen', { validFrom: day(-400), validUntil: day(-1) })
+		const future = await seedType('Nieuwe subsidie', { validFrom: day(1) })
+		const undated = await seedType('Zonder data', {})
+
+		await page.goto('/apps/dossiq/cases', { timeout: 60_000 })
+		await dismissSupportDialog(page)
+		await page.getByRole('button', { name: /^(New case|Nieuwe zaak)$/i }).first().click()
+		const dialog = page.getByRole('dialog')
+		await expect(dialog).toBeVisible({ timeout: 15_000 })
+		const picker = dialog.getByRole('combobox', { name: /case ?type|zaaktype/i })
+		await expect(picker).toBeVisible({ timeout: 15_000 })
+		await picker.fill(RUN_PREFIX)
+
+		const option = (title: string) => page.getByRole('option').filter({ hasText: title })
+		await expect(option(undated)).toHaveCount(1, { timeout: 20_000 })
+		await expect(option(expired)).toHaveCount(0)
+		await expect(option(future)).toHaveCount(0)
 	})
 })
