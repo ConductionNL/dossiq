@@ -151,6 +151,13 @@ class StatusTransitionServiceRouteSeamTest extends TestCase {
 	private IGroupManager $groupManager;
 
 	/**
+	 * Every payload the store was asked to save, in order.
+	 *
+	 * @var array<int, array<string, mixed>>
+	 */
+	private array $saved = [];
+
+	/**
 	 * Wire the engine onto a loader we can watch, and a store that answers with
 	 * one case.
 	 *
@@ -173,6 +180,21 @@ class StatusTransitionServiceRouteSeamTest extends TestCase {
 					'status' => 'st-constatering',
 					'workflowTemplate' => 'spoed-1',
 				],
+				'case-closed' => [
+					'id' => 'case-closed',
+					'caseType' => 'ct-handhaving',
+					'status' => 'st-afgehandeld',
+					'endDate' => '2026-12-01',
+					'endingAct' => 'finish',
+					'archiveNomination' => 'vernietigen',
+					'archiveActionDate' => '2031-12-01',
+				],
+				'st-afgehandeld' => [
+					'id' => 'st-afgehandeld',
+					'name' => 'Afgehandeld',
+					'isFinal' => true,
+					'caseType' => 'ct-handhaving',
+				],
 				'ct-handhaving' => ['id' => 'ct-handhaving'],
 				// The status names its case type, which is the link the schema
 				// actually declares — see CaseStatusStoreOwnershipTest.
@@ -187,7 +209,10 @@ class StatusTransitionServiceRouteSeamTest extends TestCase {
 		);
 		$objectService->method('searchObjects')->willReturn([]);
 		$objectService->method('saveObject')->willReturnCallback(
-			static fn (array $object): array => array_merge(['id' => 'saved-1'], $object)
+			function (array $object): array {
+				$this->saved[] = $object;
+				return array_merge(['id' => 'saved-1'], $object);
+			}
 		);
 
 		$this->settingsService->method('getObjectService')->willReturn($objectService);
@@ -411,4 +436,99 @@ class StatusTransitionServiceRouteSeamTest extends TestCase {
 		// silently, which is the same green as a status that had room.
 		self::assertSame('st-behandeling', $seen[1]['toStatus']);
 	}//end testEveryTransitionIsCheckedAgainstTheStatusChecklist()
+	/**
+	 * 🔴 A free-form move into a final status closes the case.
+	 *
+	 * The move off the edges runs no move stamp of its own, so before this
+	 * the case sat in its final status with no end date: reports and the act
+	 * menu still read it as open.
+	 *
+	 * @return void
+	 */
+	public function testFreeFormIntoAFinalStatusSettlesTheEndDate(): void {
+		$this->groupManager->method('isInGroup')->willReturn(true);
+		$this->dispatcher->method('dispatch')->willReturn([]);
+
+		$this->service->executeFreeForm(caseId: 'case-1', toStatusId: 'st-afgehandeld', comment: null, userId: 'alice');
+
+		$case = $this->savedCase(id: 'case-1');
+		self::assertSame(date('Y-m-d'), $case['endDate']);
+	}//end testFreeFormIntoAFinalStatusSettlesTheEndDate()
+
+	/**
+	 * 🔴 A free-form move out of a final status withdraws the ending.
+	 *
+	 * Before this the case was open again while it kept its end date, its
+	 * ending act and its archival claim: an archivist was handed a due date
+	 * for a case still being worked.
+	 *
+	 * @return void
+	 */
+	public function testFreeFormOutOfAFinalStatusWithdrawsTheEnding(): void {
+		$this->groupManager->method('isInGroup')->willReturn(true);
+		$this->dispatcher->method('dispatch')->willReturn([]);
+
+		$this->service->executeFreeForm(caseId: 'case-closed', toStatusId: 'st-behandeling', comment: null, userId: 'alice');
+
+		$case = $this->savedCase(id: 'case-closed');
+		self::assertSame('', $case['endDate']);
+		self::assertNull($case['endingAct']);
+		self::assertNull($case['archiveNomination']);
+		self::assertNull($case['archiveActionDate']);
+	}//end testFreeFormOutOfAFinalStatusWithdrawsTheEnding()
+
+	/**
+	 * A free-form move between open statuses leaves the ending fields alone.
+	 *
+	 * @return void
+	 */
+	public function testFreeFormBetweenOpenStatusesWritesNoEnding(): void {
+		$this->groupManager->method('isInGroup')->willReturn(true);
+		$this->dispatcher->method('dispatch')->willReturn([]);
+
+		$this->service->executeFreeForm(caseId: 'case-1', toStatusId: 'st-behandeling', comment: null, userId: 'alice');
+
+		self::assertArrayNotHasKey('endDate', $this->savedCase(id: 'case-1'));
+	}//end testFreeFormBetweenOpenStatusesWritesNoEnding()
+
+	/**
+	 * 🔴 A free-form move OpenRegister announces is recorded once, as free-form.
+	 *
+	 * A move off the edges that follows a declared transition is announced as
+	 * that transition and the listener records it; the free-form move recorded
+	 * it again, so the history held the move twice.
+	 *
+	 * @return void
+	 */
+	public function testAnAnnouncedFreeFormMoveIsRecordedOnce(): void {
+		$this->groupManager->method('isInGroup')->willReturn(true);
+		$this->dispatcher->method('dispatch')->willReturn([]);
+		$this->fakeOpenRegister()->announcesOffEdgeMoves = true;
+
+		$result = $this->service->executeFreeForm(caseId: 'case-1', toStatusId: 'st-behandeling', comment: 'Bij de hand', userId: 'alice');
+
+		// A record is created once (no id) and written back with its actions (with its id).
+		$records = array_values(array_filter($this->saved, static fn (array $object): bool => array_key_exists('transitionLabel', $object) && array_key_exists('id', $object) === false));
+		self::assertCount(1, $records);
+		self::assertSame('Free-form transition', $records[0]['transitionLabel']);
+		self::assertSame('Bij de hand', $records[0]['description']);
+		self::assertSame('ok', $result['status']);
+	}//end testAnAnnouncedFreeFormMoveIsRecordedOnce()
+
+	/**
+	 * The first case payload saved for a case id.
+	 *
+	 * @param string $id The case id
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function savedCase(string $id): array {
+		foreach ($this->saved as $object) {
+			if (($object['id'] ?? '') === $id) {
+				return $object;
+			}
+		}
+
+		self::fail('No case '.$id.' was saved');
+	}//end savedCase()
 }//end class

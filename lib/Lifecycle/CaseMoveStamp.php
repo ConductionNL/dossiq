@@ -165,15 +165,21 @@ class CaseMoveStamp implements ContextLifecycleActionInterface {
 	/**
 	 * Whether the stored case was already ended with its result written.
 	 *
+	 * Ended means an ending act on it, or an end date: an administrator's
+	 * free-form move into a final status settles the end date and the result
+	 * before it moves the status off the edges, and asking for the result
+	 * again refused that move with a 500 after the result was written.
+	 *
 	 * @param array<string, mixed> $previous The case as stored before this save
 	 *
 	 * @return bool
 	 */
 	private static function endedWithResult(array $previous): bool {
 		$ended = trim((string)($previous[CaseEndingActs::ENDING_FIELD] ?? ''));
+		$endDate = trim((string)($previous['endDate'] ?? ''));
 		$result = $previous['result'] ?? '';
 
-		return ($ended !== '' && is_string($result) === true && trim($result) !== '');
+		return (($ended !== '' || $endDate !== '') && is_string($result) === true && trim($result) !== '');
 	}//end endedWithResult()
 
 	/**

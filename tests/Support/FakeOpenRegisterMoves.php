@@ -48,6 +48,13 @@ final class FakeOpenRegisterMoves implements OpenRegisterCaseMovesInterface {
 	public readonly CaseMoveNotes $notes;
 
 	/**
+	 * Whether a move off the edges is announced, as one that follows a declared transition is.
+	 *
+	 * @var boolean
+	 */
+	public bool $announcesOffEdgeMoves = false;
+
+	/**
 	 * Every call, as [method, caseId, edge or status, inputs or reason, user].
 	 *
 	 * @var array<int, array<int, mixed>>
@@ -122,6 +129,15 @@ final class FakeOpenRegisterMoves implements OpenRegisterCaseMovesInterface {
 		$this->calls[] = ['moveOffTheEdges', $caseId, $toStatus, $reason, null];
 		$case = ($this->ledger->load(caseId: $caseId) ?? ['id' => $caseId]);
 		[$saved] = $this->ledger->save(case: $case, toStatus: $toStatus);
+
+		if ($this->announcesOffEdgeMoves === true) {
+			// As OpenRegister does for a save that follows a declared transition:
+			// it is announced, and the move listener records it.
+			$move = (($this->notes->takeMove(caseId: $caseId) ?? []) + ['toStatus' => $toStatus]);
+			$outcome = (new CaseMoveAftermath(declarations: $this->declarations, specReader: new TransitionSpecReader(), ledger: $this->ledger))
+				->follow(caseId: $caseId, case: $saved, transition: [], move: $move);
+			$this->notes->keepOutcome(caseId: $caseId, outcome: $outcome);
+		}
 
 		return $saved;
 	}//end moveOffTheEdges()
