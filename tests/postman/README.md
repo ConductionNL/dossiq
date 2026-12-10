@@ -60,13 +60,14 @@ NC34 + PG16, 7 Dec 2026; each should be a 404 or 400. Their anonymous refusal is
 covered; add the admin error path once fixed. Still open (9 Dec 2026):
 
 `DELETE /api/federation/shares/{shareId}`, `POST /api/cases/{id}/advice-requests`
-(and `/api/vth/...`, needs decidiq), `PATCH /api/beschikkingen/{id}`,
-`DELETE /api/consultations/{id}`, `POST /api/consultations/{id}/extension`,
-`POST /api/email/{caseId}/send` (503), `POST /api/cases/{id}/woo/decision`.
+(and `/api/vth/...`, needs decidiq), `DELETE /api/consultations/{id}`,
+`POST /api/consultations/{id}/extension`, `POST /api/email/{caseId}/send` (503).
+`POST /api/cases/{id}/woo/decision` now meets the case access guard first, which
+refuses a case it cannot find (403); re-measure.
 
 Fixed since, by code (a made-up id now answers 404; not yet re-measured live):
 `DELETE /api/kcc/routing-rules/{id}` and `POST /api/cases/{id}/reroute` (#9279), `PUT /api/kcc/belplannen/{id}` (#9264), `PATCH /api/mandate/mandaten|rollen|toewijzingen/{id}`
-(#9267), `PATCH /api/deadlines/definitions/{id}` (#9275); `DELETE /api/mandate/rollen/{id}`,
+(#9267), `PATCH /api/deadlines/definitions/{id}` (#9275), `PATCH /api/beschikkingen/{id}` (#9291: OpenRegister's null for an unknown id was read as an empty beschikking and saved); `DELETE /api/mandate/rollen/{id}`,
 `PUT /api/email-templates/{templateId}`, `POST /api/dso/samenwerking/{samenwerkId}/respond`
 and `POST /api/substitutions/{id}/revoke` look the id up first and answer 404.
 
