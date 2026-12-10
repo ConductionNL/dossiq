@@ -1,8 +1,9 @@
 {
-  "ceiling": 235,
+  "ceiling": 236,
   "measured": "2026-09-19",
   "window": 3,
   "about": [
+    "2026-12-10, dossiq-a5 (RUBEN-DECISIONS 3, decidiq optional): one site added on purpose. `Mandate/MandateCopyToDecidiq::localDelegations` answers null when the local mandate matrix cannot be read; the catch logs at warning. Null is the same 'cannot answer' every mandate caller already turns into a refusal (register-absent, 503), never an empty list read as 'nobody holds a mandate'. The ceiling went 235 to 236.",
     "2026-12-09, dossiq-a4 (dossiq#3188 part 3): one site added on purpose. `People/RegistryPropertySource::record` is a degradation: integriq is optional, so a resolve that fails is logged at warning naming the provider and the KvK lookup keeps answering 'no registry connected' instead of a 500. The ceiling went 234 to 235.",
     "2026-12-09, dossiq-a4: two sites arrived with dossiq#9205 (`CaseType/CaseTypeListColumns::setShown`, the In the list switch) and dossiq#9217 (`Lifecycle/CaseDeclaredFields::namesFor`, the unknown-field check on the case acts), both degradations, without their entries, which turned this test red. Entries added, the second catch now logs at warning naming the case type. The ceiling went 232 to 234.",
     "2026-12-08, case-type-advice-types (f2db2cc6, dossiq#8817): one site arrived. `Obligations/DeclaredObligationBlocks::forCase` is a degradation of a case type read that fails, logged at warning naming the case and the obligation kind; an empty answer leaves the obligation blocking the closing statuses, as it did before the case type could declare its own blocks, so placing an advice request never fails on it. It reached development without its entry, which turned this test red. The ceiling went 231 to 232.",
@@ -1710,6 +1711,13 @@
       "occurrence": 1,
       "class": "degradation",
       "reason": "`record()` answers null when integriq's property-source resolver throws (unknown provider, unreachable registry, integriq misconfigured); the catch logs at warning naming the provider. dossiq does not depend on integriq, so null means 'integriq cannot answer' and the caller keeps its own notice that no registry is connected."
+    },
+    {
+      "file": "lib/Service/Mandate/MandateCopyToDecidiq.php",
+      "method": "localDelegations",
+      "occurrence": 1,
+      "class": "degradation",
+      "reason": "`localDelegations()` answers null when the local mandate matrix cannot be read (the fallback when decidiq is not installed); the catch logs at warning. LocalMandates passes the null on, and DecidiqMandates, the delegated-authority guard and the mandate endpoints refuse on it (fail closed), so an unreadable matrix is never read as 'nobody holds a mandate'."
     }
   ]
 }

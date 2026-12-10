@@ -160,6 +160,9 @@ class CaseTypeListenerRegistrar {
 			// A case carries its case type's governance body, the body a
 			// decision a flow raises about it in decidiq is decided under.
 			$context->registerEventListener(event: $event, listener: CaseGovernanceBodyListener::class);
+			// A case carries its case type's extension rule, the fields the
+			// deadline card reads to offer Extend (CM-06e/06f).
+			$context->registerEventListener(event: $event, listener: 'OCA\\Dossiq\\Listener\\CaseTypeExtensionStampListener');
 			$context->registerEventListener(
 				event: $event,
 				listener: CaseInheritedDeadlineListener::class,

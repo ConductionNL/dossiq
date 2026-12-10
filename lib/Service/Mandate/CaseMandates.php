@@ -31,7 +31,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#1-ask-decidiq
+ * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
  */
 
 declare(strict_types=1);
@@ -45,7 +45,7 @@ use OCA\Dossiq\Service\DecisionDocument\MandaatVerifier;
 /**
  * Lists an account's decidiq authorities for a case, and escalates a refused act to its holders.
  *
- * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#1-ask-decidiq
+ * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
  */
 class CaseMandates {
 
@@ -74,7 +74,7 @@ class CaseMandates {
 	 *
 	 * @throws RefusedException When decidiq cannot answer (503), or the case type names no act for the kind (409).
 	 *
-	 * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#1-ask-decidiq
+	 * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
 	 */
 	public function heldFor(string $userId, string $caseId, string $decisionType=''): array {
 		$held = $this->mandates->heldBy(actor: $userId);
@@ -116,7 +116,7 @@ class CaseMandates {
 	 *
 	 * @throws RefusedException When the case type names no act (409), nobody holds it (409), or decidiq or the task engine cannot answer (503).
 	 *
-	 * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#1-ask-decidiq
+	 * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
 	 */
 	public function escalate(string $caseId, string $decisionType, string $initiatorId, string $reason, ?int $amountCents=null): array {
 		$act     = $this->acts->actFor(decision: ['caseId' => $caseId, 'decisionType' => $decisionType]);

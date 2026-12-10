@@ -27,7 +27,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
- * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#1-ask-decidiq
+ * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
  */
 
 declare(strict_types=1);
@@ -45,7 +45,7 @@ use OCP\IL10N;
  * Reads decidiq's authorities into one Decide cell per role.
  *
  * @spec openspec/changes/archive/2026-12-04-case-type-rights-by-role/specs/case-types/spec.md
- * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#1-ask-decidiq
+ * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
  */
 class RoleMandateCeilings {
 
@@ -74,7 +74,7 @@ class RoleMandateCeilings {
 	 * @return array<string, string> The cell per role.
 	 *
 	 * @spec openspec/changes/archive/2026-12-04-case-type-rights-by-role/specs/case-types/spec.md
-	 * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#1-ask-decidiq
+	 * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
 	 */
 	public function byRole(array $caseType, array $roles): array {
 		$acts  = array_values(
