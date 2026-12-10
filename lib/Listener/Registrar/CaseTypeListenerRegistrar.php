@@ -166,5 +166,8 @@ class CaseTypeListenerRegistrar {
 				priority: self::INHERITED_DEADLINE_PRIORITY
 			);
 		}
+
+		// A new case type without an identifier gets one from its title (CT-01a).
+		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: 'OCA\\Dossiq\\Listener\\CaseTypeIdentifierListener');
 	}//end registerSavingListeners()
 }//end class
