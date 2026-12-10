@@ -231,6 +231,25 @@ API, then on those real cases:
   Not asserted (open findings): reconsider without a lodged objection succeeds,
   settle overwrites a reconsidered definitive amount with 0, an objection on a
   settled amount reopens it.
+- A request for information (`/api/cases/{id}/information-request`, its
+  `/received`, `/api/cases/{id}/aanvullingsverzoeken`, `/api/cases/{id}/terms`
+  and `/terms/citizen`): a case of a fresh type that allows a suspension, with a
+  56-day statutory term and a requester who is a person with a BSN, and a case
+  without a term. The terms and the citizen view show one running term; a
+  request that names nothing, or on a case without a running term, is 422; an
+  answer while nothing is asked is 409. The ask sends the letter, suspends the
+  term and records the request in one act; a second ask while it is open is
+  409. The list shows one open request, the term is paused and ends 14 days
+  later. A partial answer keeps the request open; the full answer closes it,
+  resumes the term to its old end and a second answer is 409. The term history
+  reads start, pause, information-requested, hervat, information-received.
+  Non-admin 403 (its request list is empty), anonymous 401.
+  The letter needs a channel that succeeds on a clean instance: the part sets
+  dossiq's `berichtenbox_adapter` to `mock` through the provisioning API (with
+  the account password, which that API asks to confirm) so the letter goes as
+  simulated digital post, and removes the setting again in cleanup. Without it
+  the ask answers 503 `aanvullingsverzoek-not-sent` (no adapter, and no mail
+  sender address in CI).
 
 Every write is also refused for the non-admin `newman-reach-user` (403, or 404
 "case-not-readable") and for an anonymous caller (401). The goal, the finding, the hearings, the checklist template, the organisation role, the scoring formula,
