@@ -197,6 +197,22 @@ API, then on those real cases:
   is past the overflow threshold the call escalates to the plan's fallback role
   with the average wait. A number no plan answers, and the plan once switched
   off, are 400.
+- First-response report (`/api/deadlines/reports/first-response`): five cases
+  of a fresh case type carry a stored outcome (met; missed by 3 and by 6 days;
+  pending; none), two of them for a per-run organisation. Per case type: one
+  met, two missed, 4.5 days on average; per organisation and with both filters:
+  one met, one missed, 3 days; a made-up type or an unknown organisation has no
+  figures. Reporting audience only: non-admin 403, anonymous 401. The outcome is
+  stored through the objects API because the act that writes it is a mail to the
+  requester, which needs a mail backend.
+- Open workload age (`/api/deadlines/reports/open-workload-age`): a fresh case
+  type with a per-run open and final status (the open one is its initialStatus)
+  and four cases started 10 and 4 days ago, in two days, and without a start
+  date (the schema starts it today); a second type whose cases start final, with
+  a case from 2020. The report counts four more open cases, one row for the open
+  status (4 cases, 4 days on average, median 2, oldest 10), no row for a final
+  status, rows oldest first. The non-admin reads only cases it may read (the
+  seeded status is not in its figures); anonymous 401.
 
 Every write is also refused for the non-admin `newman-reach-user` (403, or 404
 "case-not-readable") and for an anonymous caller (401). The goal, the finding, the hearings, the checklist template, the organisation role, the scoring formula,
