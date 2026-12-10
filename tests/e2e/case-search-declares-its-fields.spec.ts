@@ -227,11 +227,22 @@ test.describe('The case declares how each of its fields is searched', () => {
 	test('the Cases page shows no hint for a term it could read', async ({
 		page,
 	}) => {
-		await page.goto(
-			`/index.php/apps/dossiq/cases?_search=${encodeURIComponent(RUN_PREFIX)}`,
-			PAGE_LOAD,
-		)
+		const term = `${RUN_PREFIX} dakkapel`
+		// The term reaches the platform as typed: the list's own request
+		// carries it unchanged in `_search`.
+		const asked = page.waitForRequest((request) => {
+			const url = new URL(request.url())
+			return url.pathname.includes(`/objects/${REGISTER}/case`)
+				&& url.searchParams.get('_search') === term
+		}, PAGE_LOAD)
+		await page.goto('/index.php/apps/dossiq/cases', PAGE_LOAD)
+		const search = page.locator('.cn-index-page input[type="search"], .cn-index-page input[placeholder*="earch"], .cn-index-page input[placeholder*="oek"]').first()
+		await search.fill(term)
+		await search.press('Enter')
+		await asked
 
+		// It is answered with the case it names, and no hint is drawn.
+		await expect(page.locator('.cn-index-page tbody, .cn-index-page [role="table"]').first()).toContainText(`${RUN_PREFIX} dakkapel Dorpsstraat`, PAGE_LOAD)
 		await expect(page.getByTestId('cn-index-page-search-refusal')).toHaveCount(0)
 	})
 

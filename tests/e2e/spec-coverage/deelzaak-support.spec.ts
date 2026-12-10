@@ -933,6 +933,7 @@ test.describe('Deelzaak creation eligibility', () => {
 	})
 
 	// @e2e deelzaak-support::create-sub-case-from-parent-case-detail
+	// @e2e case-management::cm-18d-sub-case-type-restrictions-v1
 	test('an eligible parent offers Create sub-case, filtered to its own subCaseTypes, and the created case carries parentCase', async ({
 		page,
 	}) => {

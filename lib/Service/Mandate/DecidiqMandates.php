@@ -13,10 +13,13 @@
  * Amounts: dossiq stores integer euro cents (ADR-031), decidiq takes euro.
  * The conversion happens here and nowhere else.
  *
- * 🔴 FAIL CLOSED. No decidiq on the instance, a decidiq that throws, or an
- * answer that says the register could not be read all come back as null
- * (or false for a record), never as an empty list a caller could read as
- * "nobody holds anything".
+ * 🔴 FAIL CLOSED. A decidiq that throws, or an answer that says the register
+ * could not be read, comes back as null (or false for a record), never as an
+ * empty list a caller could read as "nobody holds anything".
+ *
+ * Decidiq stays optional (Ruben, 10 Dec 2026): with no decidiq on the
+ * instance, check, heldBy and holdersOf are answered by `LocalMandates` from
+ * dossiq's own matrix; a matrix that cannot be read is null as before.
  *
  * @category Service
  * @package  OCA\Dossiq\Service\Mandate
@@ -32,7 +35,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#1-ask-decidiq
+ * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
  */
 
 declare(strict_types=1);
@@ -47,7 +50,7 @@ use Throwable;
 /**
  * Asks decidiq who holds which mandate, and records a use.
  *
- * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#1-ask-decidiq
+ * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
  */
 class DecidiqMandates {
 
@@ -56,10 +59,12 @@ class DecidiqMandates {
 	 *
 	 * @param ContainerInterface $container The server container, for the decidiq lookup.
 	 * @param LoggerInterface    $logger    Logs a decidiq that could not be asked.
+	 * @param LocalMandates|null $local     Answers from the local matrix when decidiq is not installed.
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
+		private readonly ?LocalMandates $local=null,
 	) {
 	}//end __construct()
 
@@ -75,9 +80,13 @@ class DecidiqMandates {
 	 *
 	 * @return array{authorised: bool, allocation: string, reason: string}|null
 	 *
-	 * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#1-ask-decidiq
+	 * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
 	 */
 	public function check(string $actor, string $act, ?int $amountCents=null): ?array {
+		if ($this->local !== null && $this->service(relative: 'Service\\DelegatedAuthorityCheck') === null) {
+			return $this->local->check(actor: $actor, act: $act, amountCents: $amountCents);
+		}
+
 		$answer = $this->call(
 			relative: 'Service\\DelegatedAuthorityCheck',
 			question: 'check',
@@ -106,9 +115,13 @@ class DecidiqMandates {
 	 *
 	 * @return array<int, array<string, mixed>>|null Each: allocation, acts, ceilingCents, validTo, delegateGroup.
 	 *
-	 * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#1-ask-decidiq
+	 * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
 	 */
 	public function heldBy(string $actor): ?array {
+		if ($this->localAnswers() === true) {
+			return $this->local->heldBy(actor: $actor);
+		}
+
 		$answer = $this->ask(question: 'heldBy', arguments: ['actor' => $actor]);
 		if ($answer === null || is_array($answer['authorities'] ?? null) === false) {
 			return null;
@@ -140,9 +153,13 @@ class DecidiqMandates {
 	 *
 	 * @return array{users: array<int, string>, groups: array<int, string>}|null
 	 *
-	 * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#1-ask-decidiq
+	 * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
 	 */
 	public function holdersOf(string $act, ?int $amountCents=null): ?array {
+		if ($this->localAnswers() === true) {
+			return $this->local->holdersOf(act: $act, amountCents: $amountCents);
+		}
+
 		$answer = $this->ask(question: 'holdersOf', arguments: ['act' => $act, 'amount' => $this->euro(cents: $amountCents)]);
 		if ($answer === null) {
 			return null;
@@ -168,7 +185,7 @@ class DecidiqMandates {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#1-ask-decidiq
+	 * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
 	 */
 	public function recordUse(string $actor, string $act, string $caseId, ?int $amountCents=null): bool {
 		$log  = $this->service(relative: 'Service\\AuthorityUseLog');
@@ -202,7 +219,7 @@ class DecidiqMandates {
 	 *
 	 * @return array<int, array<string, mixed>>|null
 	 *
-	 * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#1-ask-decidiq
+	 * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
 	 */
 	public function usesOf(string $caseId): ?array {
 		$log = $this->service(relative: 'Service\\AuthorityUseLog');
@@ -223,6 +240,17 @@ class DecidiqMandates {
 
 		return array_values($rows);
 	}//end usesOf()
+
+	/**
+	 * Whether the local matrix answers the holder questions: decidiq's AuthorityHolders is not installed.
+	 *
+	 * @return bool
+	 *
+	 * @psalm-assert-if-true LocalMandates $this->local
+	 */
+	private function localAnswers(): bool {
+		return $this->local !== null && $this->service(relative: 'Service\\AuthorityHolders') === null;
+	}//end localAnswers()
 
 	/**
 	 * Ask decidiq's AuthorityHolders; null when it is absent, throws, or cannot read its register.

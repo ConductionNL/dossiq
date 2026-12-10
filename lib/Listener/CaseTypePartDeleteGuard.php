@@ -30,6 +30,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Listener;
 
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
+use OCA\Dossiq\Service\Support\LanguageMapText;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\OpenRegister\Event\ObjectDeletingEvent;
 use OCP\EventDispatcher\Event;
@@ -105,7 +106,15 @@ class CaseTypePartDeleteGuard implements IEventListener {
 		$entity = $event->getObject();
 		$payload = (array)($entity->getObject() ?? []);
 		$uuid = (string)$entity->getUuid();
-		$name = (string)($payload['name'] ?? ($payload['omschrijving'] ?? $uuid));
+		// A status name is translatable: stored as a language map, it read as
+		// 'Array' in the refusal. The reader's language first, then any text.
+		$name = (new LanguageMapText())->textOf(
+			value: ($payload['name'] ?? ($payload['omschrijving'] ?? null)),
+			language: $this->l10n->getLanguageCode()
+		);
+		if ($name === '') {
+			$name = $uuid;
+		}
 		$refusal = $this->refusal(part: $part, uuid: $uuid, name: $name);
 		if ($refusal === null) {
 			return;

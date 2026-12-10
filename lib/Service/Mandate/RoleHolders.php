@@ -23,7 +23,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#1-ask-decidiq
+ * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use Throwable;
 /**
  * Answers which accounts hold a role on a day.
  *
- * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#1-ask-decidiq
+ * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
  */
 class RoleHolders {
 
@@ -68,7 +68,7 @@ class RoleHolders {
 	 *
 	 * @throws RefusedException When the assignments could not be read (503): not knowing is not "nobody".
 	 *
-	 * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#1-ask-decidiq
+	 * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
 	 */
 	public function holdersOf(array $roleKeys, ?DateTimeImmutable $day=null): array {
 		$objectService = $this->settings->getObjectService();

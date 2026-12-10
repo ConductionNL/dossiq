@@ -378,6 +378,33 @@ class ChannelIntake implements ChannelIntakeInterface {
 	}//end writtenCaseId()
 
 	/**
+	 * The case's `intakeChannel` value for an integriq channel id.
+	 *
+	 * `intakeChannel` is an enum of dossiq's own channel words, and integriq
+	 * names its channels by id (`teams`, `form-submission`, ...). Writing the id
+	 * as it came made the case save refuse every channel message, so no routed
+	 * message ever opened a case. A channel the enum has a word for gets that
+	 * word; any other channel is `other`, and its id stays on the intake log
+	 * and on integriq's message.
+	 *
+	 * @param string $channelId The integriq channel id.
+	 *
+	 * @return string A value of the case's `intakeChannel` enum.
+	 *
+	 * @spec openspec/specs/intake-from-a-channel/spec.md
+	 */
+	public static function intakeChannelOf(string $channelId): string {
+		$channelId = strtolower(trim($channelId));
+
+		return match (true) {
+			$channelId === 'form-submission' || $channelId === 'forms' => 'forms',
+			$channelId === 'email' || str_starts_with($channelId, 'mail') => 'email',
+			$channelId === 'website' || $channelId === 'phone' || $channelId === 'post' => $channelId,
+			default => 'other',
+		};
+	}//end intakeChannelOf()
+
+	/**
 	 * The case a routed message opens, before it is written.
 	 *
 	 * @param string        $caseTypeId The case type the message routed to.
@@ -391,7 +418,7 @@ class ChannelIntake implements ChannelIntakeInterface {
 		$object = [
 			'title' => $this->facts->titleFor(message: $message, payload: $payload),
 			'caseType' => $caseTypeId,
-			'intakeChannel' => trim((string)($message['channelId'] ?? '')),
+			'intakeChannel' => self::intakeChannelOf(channelId: (string)($message['channelId'] ?? '')),
 			// The statutory clock starts the day it came in. `deadline` is
 			// dateAdd(startDate, caseType.processingDeadline), so a startDate
 			// left out means no deadline at all.

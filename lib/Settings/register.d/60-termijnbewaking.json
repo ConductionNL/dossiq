@@ -235,6 +235,13 @@
             "title": "Valid until",
             "description": "Definition stops applying on this date; null = current version"
           },
+          "version": {
+            "type": "integer",
+            "title": "Version",
+            "description": "Version number of this definition for its case type; a new version is one past the one it replaces",
+            "minimum": 1,
+            "default": 1
+          },
           "pickedByCaseType": {
             "type": "boolean",
             "default": false,

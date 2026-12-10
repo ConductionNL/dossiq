@@ -115,6 +115,7 @@ class StatusTypeUniqueNameListenerTest extends TestCase {
 		$this->assertTrue(condition: $event->isPropagationStopped());
 		$errors = $event->getErrors();
 		$this->assertSame(expected: [StatusTypeUniqueNameListener::ERROR_CODE], actual: $errors['codes']);
+		$this->assertSame(expected: ['name' => $errors['message']], actual: $errors['fields']);
 		$this->assertSame(expected: ['message'], actual: array_keys(array_filter($errors, 'is_string')));
 		$this->assertSame(expected: 'This case type already has a status called ontvangen; choose another name.', actual: $errors['message']);
 	}//end testANewStatusWithANameTheCaseTypeHasIsRefused()

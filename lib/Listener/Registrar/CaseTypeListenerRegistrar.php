@@ -160,11 +160,20 @@ class CaseTypeListenerRegistrar {
 			// A case carries its case type's governance body, the body a
 			// decision a flow raises about it in decidiq is decided under.
 			$context->registerEventListener(event: $event, listener: CaseGovernanceBodyListener::class);
+			// A case carries its case type's extension rule, the fields the
+			// deadline card reads to offer Extend (CM-06e/06f).
+			$context->registerEventListener(event: $event, listener: 'OCA\\Dossiq\\Listener\\CaseTypeExtensionStampListener');
 			$context->registerEventListener(
 				event: $event,
 				listener: CaseInheritedDeadlineListener::class,
 				priority: self::INHERITED_DEADLINE_PRIORITY
 			);
 		}
+
+		// A new case type without an identifier gets one from its title (CT-01a).
+		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: 'OCA\\Dossiq\\Listener\\CaseTypeIdentifierListener');
+		// A case posted over the API with an expired or not yet valid case
+		// type is refused (CT-03b/03c); imports and seeds pass.
+		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: 'OCA\\Dossiq\\Listener\\CaseTypeValidityGuard');
 	}//end registerSavingListeners()
 }//end class

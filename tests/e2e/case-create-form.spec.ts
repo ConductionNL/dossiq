@@ -40,7 +40,7 @@ const DASHBOARD_URL = '/apps/dossiq/'
  *
  * `priority` used to be here and is not any more: a priority is DERIVED from
  * impact and urgency, so the form asks for the two facts instead of the
- * answer. See openspec/changes/case-priority-impact-urgency.
+ * answer. See openspec/changes/archive/2026-10-10-case-priority-impact-urgency.
  */
 const CREATE_FIELDS = [
 	'caseType',

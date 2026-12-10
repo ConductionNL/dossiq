@@ -57,6 +57,20 @@ class ManifestColumnBindingTest extends TestCase {
 	private const OWN_REGISTER = 'dossiq';
 
 	/**
+	 * Columns a page's own `collectionUrl` adds to the schema's rows, by page id.
+	 *
+	 * Such a page reads its rows from that endpoint, not from the object list,
+	 * and the endpoint writes these keys onto every row. Each entry names the
+	 * code that writes it, so a key cannot sit here without a writer.
+	 *
+	 * @var array<string, array<int, string>>
+	 */
+	private const ENDPOINT_COLUMNS = [
+		// AdviceRequestBoard::inbox() sets `caseIdentifier` from the request's case.
+		'AdviceInbox' => ['caseIdentifier'],
+	];
+
+	/**
 	 * Every computed column the last sweep met.
 	 *
 	 * @var array<int, array{where: string, op: string, field: string, register: string, schema: string}>
@@ -142,11 +156,21 @@ class ManifestColumnBindingTest extends TestCase {
 			$pageSchema = (string)($config['schema'] ?? '');
 			$label = 'pages[' . $index . '] ' . (string)(((array)$page)['id'] ?? '?');
 
+			$added = [];
+			if (isset($config['collectionUrl']) === true) {
+				$added = (self::ENDPOINT_COLUMNS[(string)(((array)$page)['id'] ?? '')] ?? []);
+			}
+
 			$this->collect(
 				bindings: $bindings,
 				where: $label . '.config.columns',
 				schema: $pageSchema,
-				keys: (array)($config['columns'] ?? []),
+				keys: array_values(
+					array_filter(
+						(array)($config['columns'] ?? []),
+						static fn ($column): bool => in_array((is_array($column) === true ? ($column['key'] ?? null) : $column), $added, true) === false
+					)
+				),
 			);
 
 			foreach ((array)($config['widgets'] ?? []) as $widget) {

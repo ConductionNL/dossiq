@@ -42,26 +42,26 @@ class CaseMilestoneProgressListenerTest extends TestCase {
 		$this->milestones = $this->createMock(MilestoneServiceInterface::class);
 	}//end setUp()
 
-	private function listener(): CaseMilestoneProgressListener {
+	private function listener(?LoggerInterface $logger = null, bool $withStore = true): CaseMilestoneProgressListener {
 		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => ['milestone_record_schema' => '77', 'register' => '5', 'case_schema' => '9'][$key] ?? ''
 		);
-		$settings->method('getObjectService')->willReturn(new \stdClass());
+		$settings->method('getObjectService')->willReturn($withStore === true ? new \stdClass() : null);
 
 		return new CaseMilestoneProgressListener(
 			settingsService: $settings,
 			milestones: $this->milestones,
 			writer: $this->writer,
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $logger ?? $this->createMock(LoggerInterface::class),
 		);
 	}//end listener()
 
-	private function record(string $schema = '77'): ObjectEntity {
+	private function record(string $schema = '77', mixed $case = 'case-1'): ObjectEntity {
 		$entity = new ObjectEntity();
 		$entity->setUuid('ms-1');
 		$entity->setSchema($schema);
-		$entity->setObject(['case' => 'case-1', 'milestoneDefinition' => 'def-2']);
+		$entity->setObject(['case' => $case, 'milestoneDefinition' => 'def-2']);
 
 		return $entity;
 	}//end record()
@@ -101,4 +101,41 @@ class CaseMilestoneProgressListenerTest extends TestCase {
 
 		$this->listener()->handle(event: new ObjectCreatedEvent($this->record(schema: '12')));
 	}//end testAnotherSchemaIsLeftAlone()
+	public function testACaseReferenceObjectIsFollowedByItsId(): void {
+		$this->milestones->expects($this->once())->method('getCaseProgressForCase')->with('case-7')
+			->willReturn(['milestones' => [], 'reached' => 0, 'total' => 0]);
+		$this->writer->expects($this->once())->method('write')->with(
+			$this->anything(),
+			'5',
+			'9',
+			['id' => 'case-7'],
+			$this->anything()
+		);
+
+		$this->listener()->handle(event: new ObjectCreatedEvent($this->record(case: ['id' => 'case-7'])));
+	}//end testACaseReferenceObjectIsFollowedByItsId()
+
+	public function testARecordWithoutACaseIsLeftAlone(): void {
+		$this->milestones->expects($this->never())->method('getCaseProgressForCase');
+		$this->writer->expects($this->never())->method('write');
+
+		$this->listener()->handle(event: new ObjectCreatedEvent($this->record(case: '')));
+	}//end testARecordWithoutACaseIsLeftAlone()
+
+	public function testWithoutOpenRegisterNothingIsWritten(): void {
+		$this->milestones->expects($this->never())->method('getCaseProgressForCase');
+		$this->writer->expects($this->never())->method('write');
+
+		$this->listener(withStore: false)->handle(event: new ObjectCreatedEvent($this->record()));
+	}//end testWithoutOpenRegisterNothingIsWritten()
+
+	public function testAFailingWriteIsLoggedAndSwallowed(): void {
+		$this->milestones->method('getCaseProgressForCase')->willReturn(['milestones' => [], 'reached' => 0, 'total' => 3]);
+		$this->writer->method('write')->willThrowException(new \RuntimeException('readOnly'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')
+			->with('Dossiq milestone: the progress line could not be written: readOnly');
+
+		$this->listener(logger: $logger)->handle(event: new ObjectCreatedEvent($this->record()));
+	}//end testAFailingWriteIsLoggedAndSwallowed()
 }//end class

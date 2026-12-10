@@ -63,6 +63,13 @@ class AppointmentServiceTest extends TestCase {
 	private array $saved = [];
 
 	/**
+	 * What a backend DELETE throws, null when it succeeds.
+	 *
+	 * @var \Exception|null
+	 */
+	private ?\Exception $deleteFails = null;
+
+	/**
 	 * An entity double serialising to the given data.
 	 *
 	 * @param array<string, mixed> $data The data.
@@ -135,6 +142,9 @@ class AppointmentServiceTest extends TestCase {
 			$client->method($verb)->willReturnCallback(
 				function (string $url, array $options) use ($verb, $response, $body): IResponse {
 					$this->http[] = [$verb, $url, $options];
+					if ($verb === 'delete' && $this->deleteFails !== null) {
+						throw $this->deleteFails;
+					}
 					if ($body instanceof \Throwable) {
 						throw $body;
 					}
@@ -225,6 +235,60 @@ class AppointmentServiceTest extends TestCase {
 		$this->assertSame('post', $this->http[0][0]);
 		$this->assertSame(['delete', 'https://afspraak.example/appointments/ext-7'], array_slice($this->http[1], 0, 2));
 	}//end testAStoreFailureCancelsTheBackendBooking()
+
+	/**
+	 * A store failure with no backend booking id has nothing to cancel.
+	 *
+	 * @return void
+	 */
+	public function testAStoreFailureWithoutABookingIdCancelsNothing(): void {
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->method('saveObject')->willThrowException(new RuntimeException('store down'));
+		$service = $this->service($objects, 'jcc', '{}');
+
+		try {
+			$service->bookAppointment('case-1', ['dateTime' => '2026-12-08T09:00']);
+			$this->fail('The store failure must reach the caller');
+		} catch (RuntimeException $e) {
+			$this->assertSame('store down', $e->getMessage());
+		}
+
+		$this->assertSame(['post'], array_column($this->http, 0));
+	}//end testAStoreFailureWithoutABookingIdCancelsNothing()
+
+	/**
+	 * A booking that can be neither stored nor cancelled is logged; the store failure still reaches the caller.
+	 *
+	 * @return void
+	 */
+	public function testAFailedReleaseIsLogged(): void {
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->method('saveObject')->willThrowException(new RuntimeException('store down'));
+		$this->deleteFails = new \Exception('backend gone');
+		$logger = $this->createMock(LoggerInterface::class);
+		$errors = [];
+		$logger->expects($this->exactly(2))->method('error')->willReturnCallback(
+			function (string $message, array $context = []) use (&$errors): void {
+				$errors[] = [$message, $context];
+			}
+		);
+		$service = $this->service($objects, 'jcc', '{"externalId":"ext-7"}', $logger);
+
+		try {
+			$service->bookAppointment('case-1', ['dateTime' => '2026-12-08T09:00']);
+			$this->fail('The store failure must reach the caller');
+		} catch (RuntimeException $e) {
+			$this->assertSame('store down', $e->getMessage());
+		}
+
+		$this->assertSame(
+			[
+				['JCC cancel error: backend gone', []],
+				['Dossiq: an appointment was booked but not stored, and the backend booking could not be cancelled', ['caseId' => 'case-1', 'externalId' => 'ext-7']],
+			],
+			$errors
+		);
+	}//end testAFailedReleaseIsLogged()
 
 	/**
 	 * A failing backend still stores the appointment, without an external id, and logs the error.

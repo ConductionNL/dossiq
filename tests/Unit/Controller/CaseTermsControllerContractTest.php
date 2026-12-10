@@ -358,6 +358,7 @@ class CaseTermsControllerContractTest extends TestCase {
 	 * @spec openspec/specs/termijn-pause-extension/spec.md
 	 */
 	public function testTheRequestsReadAnswersWhatIsWaiting(): void {
+		$this->guard->method('allowsRead')->willReturn(true);
 		$this->aanvullingen->method('forCase')->willReturn(
 			[
 				['state' => 'answered', 'requestedAt' => '2026-08-01T09:00:00+00:00'],
@@ -388,6 +389,23 @@ class CaseTermsControllerContractTest extends TestCase {
 			message: 'a closed request is not still counting'
 		);
 	}//end testTheRequestsReadAnswersWhatIsWaiting()
+
+	/**
+	 * The requests read is refused, and reads nothing, for a caller who may not read the case.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/termijn-pause-extension/spec.md
+	 */
+	public function testTheRequestsReadRefusesACallerWhoMayNotReadTheCase(): void {
+		$this->guard->method('allowsRead')->willReturn(false);
+		$this->aanvullingen->expects(self::never())->method('forCase');
+
+		$response = $this->controller->aanvullingsverzoeken(caseId: 'c1');
+
+		self::assertSame(expected: Http::STATUS_FORBIDDEN, actual: $response->getStatus());
+		self::assertSame(expected: 'case-read-refused', actual: $response->getData()['error']);
+	}//end testTheRequestsReadRefusesACallerWhoMayNotReadTheCase()
 
 	/**
 	 * The requests read is refused to a caller with no session.
@@ -451,6 +469,7 @@ class CaseTermsControllerContractTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheRequestsOnACaseSayWhichOnesWait(): void {
+		$this->guard->method('allowsRead')->willReturn(true);
 		$this->aanvullingen->method('forCase')->with('case-1')->willReturn(
 			[
 				['id' => 'r-1', 'state' => 'open'],
@@ -486,6 +505,7 @@ class CaseTermsControllerContractTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoOpenRequestAndAnUnreadableList(): void {
+		$this->guard->method('allowsRead')->willReturn(true);
 		$this->aanvullingen->method('forCase')->willReturnOnConsecutiveCalls(
 			[['id' => 'r-2', 'state' => 'answered']],
 			$this->throwException(new \RuntimeException('register down'))

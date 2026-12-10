@@ -57,13 +57,14 @@ two runs on the same instance (a write that upserts the made-up id) are left out
 
 Answer 500 (or 503) to an admin call with a made-up id, measured on a clean
 NC34 + PG16, 7 Dec 2026; each should be a 404 or 400. Their anonymous refusal is
-covered; add the admin error path once fixed. Still open (9 Dec 2026):
-
-`POST /api/cases/{id}/advice-requests`
-(and `/api/vth/...`, needs decidiq), `DELETE /api/consultations/{id}`,
-`POST /api/consultations/{id}/extension`, `POST /api/email/{caseId}/send` (503).
-`POST /api/cases/{id}/woo/decision` now meets the case access guard first, which
-refuses a case it cannot find (403); re-measure.
+covered; add the admin error path once fixed. Still open (10 Dec 2026):
+`POST /api/email/{caseId}/send` (500 on a clean NC34 + PG16 with integriq and
+decidiq). Re-measured on 10 Dec 2026 with decidiq installed, as CI does: a made-up
+id answers 404 on `DELETE /api/consultations/{id}` and
+`POST /api/consultations/{id}/extension`, and 403 (the case access guard) on
+`POST /api/cases/{id}/advice-requests`, `/api/vth/...` and
+`POST /api/cases/{id}/woo/decision`; the consultation routes are covered on a
+seeded request in dossiq-api-flows part 36.
 
 Fixed since, by code (a made-up id now answers 404; not yet re-measured live):
 `DELETE /api/kcc/routing-rules/{id}` and `POST /api/cases/{id}/reroute` (#9279), `PUT /api/kcc/belplannen/{id}` (#9264), `PATCH /api/mandate/mandaten|rollen|toewijzingen/{id}`
@@ -231,10 +232,215 @@ API, then on those real cases:
   Not asserted (open findings): reconsider without a lodged objection succeeds,
   settle overwrites a reconsidered definitive amount with 0, an objection on a
   settled amount reopens it.
+- A request for information (`/api/cases/{id}/information-request`, its
+  `/received`, `/api/cases/{id}/aanvullingsverzoeken`, `/api/cases/{id}/terms`
+  and `/terms/citizen`): a case of a fresh type that allows a suspension, with a
+  56-day statutory term and a requester who is a person with a BSN, and a case
+  without a term. The terms and the citizen view show one running term; a
+  request that names nothing, or on a case without a running term, is 422; an
+  answer while nothing is asked is 409. The ask sends the letter, suspends the
+  term and records the request in one act; a second ask while it is open is
+  409. The list shows one open request, the term is paused and ends 14 days
+  later. A partial answer keeps the request open; the full answer closes it,
+  resumes the term to its old end and a second answer is 409. The term history
+  reads start, pause, information-requested, hervat, information-received.
+  Non-admin 403 (its request list is empty), anonymous 401.
+  The letter needs a channel that succeeds on a clean instance: the part sets
+  dossiq's `berichtenbox_adapter` to `mock` through the provisioning API (with
+  the account password, which that API asks to confirm) so the letter goes as
+  simulated digital post, and removes the setting again in cleanup. Without it
+  the ask answers 503 `aanvullingsverzoek-not-sent` (no adapter, and no mail
+  sender address in CI).
+- Sub-cases (`/api/deelzaken`: validate, create, `{id}/children`, `{id}/parent`,
+  counts, `{id}/unlink`): a parent type whose `subCaseTypes` holds one child
+  type, and a type it does not allow. A check without a child type is 400, a
+  type the parent does not allow 409 `case_type_not_allowed`, a parent that does
+  not exist 403. The sub-case is made, listed, counted (a made-up id counts 0)
+  and reads its parent; a sub-case cannot take a sub-case of its own (409
+  `grandparenting_forbidden`). Unlinking detaches it (1 of 1, complete), after
+  which the parent lists none and the child has no parent; a second unlink does
+  nothing. Non-admin 403 (its counts are 0), anonymous 401. Not asserted: a
+  create without `object` answers 409 `create_failed`, not 400.
+- Advice requests (`/api/consultations`: create, `case/{caseId}`, `{id}`,
+  `{id}/status`, `{id}/extension`, `{id}/extension/approve`, `{id}/external-link`,
+  `{id}/advice`, `{id}/response`, delete, `due-soon`, `overdue`, `bottlenecks`,
+  `board`, `inbox`): three requests to a per-run advisory body on a fresh case,
+  one due in two days, one ten days late and one without a deadline (it gets the
+  default term). A request without a body, a question or a case is 400; an
+  unknown status, a skipped step (`open -> in_handling`), a deadline that is not
+  `Y-m-d` and an unknown kind of advice are 400 with their message. The first
+  request is received, asks for more time, is granted a new deadline, gets an
+  external link for the body (a live case share, revoked in cleanup), has nothing
+  to collect yet, is answered positive with terms (stored with the advice date),
+  cannot be withdrawn once answered, is closed and then takes no answer. The
+  request without a deadline is withdrawn, does not move again, and is deleted
+  (gone afterwards, a second delete 404). Due soon and overdue each hold the right
+  request; the bottleneck report counts the body as three requests, one late,
+  flagged above the 20% threshold; the coordinator's board shows it with one
+  answer on time. Non-admin: 403 on create (it was a 500 page until this part:
+  OpenRegister's refusal of the schema now answers 403), 404 on every request,
+  none listed on the case, in the reports or the inbox, 403 on the bottleneck
+  report; anonymous 401. Needs decidiq: each request raises an advice Decision
+  there. Not asserted: every request is numbered `ADV-<year>-0001`, and an
+  assignee named on a request cannot read it (404).
+- Beschikkingen (`/api/beschikkingen`: compose, `{id}`, change, `akkoord`,
+  `onderteken`, `verzend`, `audit-pakket`, `successor`): a case type whose
+  beschikking needs no mandate act (`decisionDocuments.beschikking.authorityRequired`
+  false) and a case of a person with a BSN. Compose without a case is 400; a
+  numbered draft is composed, read back and changed (the number and the status
+  in the body are ignored, the draft version goes up). A draft cannot be sent or
+  signed (409), signing needs a provider (400), a correction must be an
+  amendment or a withdrawal (422) and a draft takes none (409); a beschikking on
+  the plain flows type cannot be approved (409 `decision-authority-undeclared`).
+  The draft is approved (once), signing answers filinq's 503 (CI does not install
+  filinq), and the collection writes the signed state through the OpenRegister
+  objects API in filinq's place. Signed, it cannot be changed (409) or deleted
+  (409); its audit packet is a zip; it is sent as digital post through the
+  simulating Berichtenbox adapter (set for the part, removed in cleanup) with an
+  objection term of six weeks, and not sent twice. A wijzigingsbeschikking gets
+  its own number and supersedes it; the original points at it and takes no
+  second correction (409 `already-superseded`). Non-admin: 403 on compose (it
+  was a 500 until this part: OpenRegister's refusal now answers as such), 404 on
+  every beschikking; anonymous 401. The signed beschikking stays; the drafts
+  are deleted.
+- Advice asked from a case (`/api/cases/{id}/advice-requests` and the old
+  `/api/vth/cases/{id}/advice-requests`, `/api/advice/{id}/transition` and
+  `/remind`): a request without an advisor is 400 `advisor is required` (it was
+  a 500 that left a half-made request on the case until this part: it is now
+  refused before anything is stored, and the case still lists none), a deadline
+  that is not a date 400. An internal and an external advisor are asked (the
+  status and requester in the body are ignored), a third through the old
+  address; both addresses list the three. A transition needs a known target
+  (400), a made-up request is "not accessible" (400 on a move, 403 on a
+  reminder); the external advisor is reminded; the internal advice is received
+  with its text and does not go back to requested. Non-admin 403 (or "not
+  accessible"), anonymous 401. The requests are deleted in cleanup. Each request
+  raises an advice Decision in decidiq.
+- Next status (`/api/cases/{id}/next-status`): a type with three status types
+  created out of order, the last named per language, and cases started at the
+  first, the second and the last through the type's `initialStatus`: the next
+  is the second (number 2), then the last in the reader's language (number 3),
+  then nothing; a type without statuses has no next. A made-up case and a
+  non-admin outsider get 404, anonymous 401.
+- Collecting the documents of a Woo request (`/api/cases/{id}/woo/plan` GET and
+  PUT, `/collection`, `/documents/{documentRef}/exclude`, `/sources`,
+  `/sources/search`, `/sources/add`, `/collection/queries` GET and POST,
+  `/collection/queries/{queryId}/rerun`): a fresh case with two documents linked
+  through `zaakinformatieobject` rows. Before a plan, a source search is 409
+  `no_search_plan`. The plan is refused for each missing part (custodians, a
+  known system, a period that runs forwards, terms) and for a template that does
+  not exist, then recorded (an unknown system is dropped) and read back. The
+  collection counts both documents; one is set aside as a duplicate with a note
+  (an unknown reason 400, a document not on the case 404, a second time 409)
+  and the collection counts it. A platform source is searched through the
+  Nextcloud search (400), a search needs terms (400), SharePoint through integriq
+  answers `not-linked` on a clean instance; adding needs a pick (400). A query on
+  an unknown source is refused, a files query stored, listed with the SharePoint
+  one and rerun (no rows); a query not on the case is 404. Non-admin 403,
+  anonymous 401. The rows are deleted in cleanup.
+- Assessing and deciding a Woo request (`/api/cases/{id}/woo/assessment`,
+  `/extend-deadline`, `/decision`, `/publish`, `/withdraw`): a per-run type that
+  allows one extension, a statutory term of 28 days (Woo 4.4) and a fresh case
+  with two documents. An empty assessment counts both outstanding and a
+  decision is refused while they are; an assessment without a classification,
+  an unknown one, partly public without a refusal ground and a ground not on the
+  settled list are refused per document (422). The first document is assessed
+  public, the second partly public on 5.1.2.e. The term needs a reason to be
+  extended (422), is extended once from 28 to 42 days, and takes no second
+  extension (409); a case without a running term is 409. A letter that is not a
+  document of the case is refused; the decision is assembled with the summary
+  per classification and the ground cited. Publishing needs OpenCatalogi, which
+  CI does not install (503, with the `Deprecation` and `X-Dossiq-Successor`
+  headers); a non-handler is refused (403 `not-the-handler`); withdrawing a
+  publication that never happened is 422 `not-at-this-step`. Non-admin 403,
+  anonymous 401. Assessments, the term, its definition and the document links
+  are deleted in cleanup.
+- Reviewing the documents of a Woo request (`/api/cases/{id}/review/...`:
+  `summary`, `verdicts`, `documents/{documentRef}/relevance`, `pages-seen`,
+  `batches` GET and POST, `triage/rules` GET, POST, PUT, DELETE, `triage/apply`,
+  `stopping-rule`, `recall`, `recall/samples`, `recall/samples/{sampleId}/judgements`):
+  a fresh case with two documents. The stopping rule is refused out of range
+  and declared before review; once a document is marked it is locked (409) and
+  cannot be removed (422, so it stays with the case). A mark needs a known
+  relevance (422); the first document is set out of scope with its pages seen,
+  the second goes into a named batch (a batch needs a name, a document in an
+  open batch cannot go into another: 409 naming the batch). A triage rule is
+  refused without a name, with an unknown condition, without conditions and
+  without an effect, made, refused under the same name (409), renamed and
+  switched off, applied (nothing marked), deleted (404 afterwards). With the
+  second document in scope, a recall sample of size 1 draws the one document
+  set aside (size 0 is 422); a document outside the sample (422) and a judgement
+  without a verdict (422; it was recorded as out of scope until this part) are
+  refused; the judgement estimates the recall and closes the sample (409).
+  Non-admin 403 `no-case-access`, anonymous 401. Rows other than the stopping
+  rule are deleted in cleanup.
+- The admin settings (part 45: `/api/settings/background-service-account` PUT,
+  `/api/settings/widget-audience` PUT, `/api/settings/notice-texts/{key}` PUT,
+  `/preview` and `/restore`, `/api/settings/email` PUT,
+  `/api/settings/email-case-matching` and `/instance` PUT). A fresh account is
+  made and assigned to the background jobs (an empty or unknown user id is 400;
+  assigning twice changes nothing; it joins `dossiq-background-service`); it is
+  deleted in cleanup and then reads back as not usable. Two widget audiences are
+  limited (a text list and a list, trimmed, an unknown widget ignored) and given
+  back as remembered. A resident notice is refused for an unknown key, an empty
+  subject or text and a placeholder it does not fill; the receipt is changed,
+  read back, previewed (with a case number and with the example number), and
+  restored to its standard text. The mail intake settings and the instance
+  email-to-case matching are saved, read back (the blocklist without spaces; a
+  pattern that does not compile or has no capture group is 400) and given back
+  as remembered; a user cannot switch matching on without a Mail account (400)
+  or with someone else's (403). Non-admin 403 on every admin setting (a
+  non-admin keeps their own matching off: 200), anonymous 401.
+- Ending a case (part 46: `/api/case/{caseId}/finish`, `/abort`, `/reopen`,
+  `/delete`). A case type with an open status and two final ones, whose cases
+  start open. Before the type has a status lifecycle (a `workflowTemplate`),
+  finishing is refused (409 `lifecycle_off_edge_refused`) and the case is left
+  open with no end date or ending (until this part it answered 500 and left
+  both behind). With the lifecycle: the act menu offers finish and abort; a
+  finish needs a reason (422); a case that is not closed cannot be reopened
+  (409 `case_not_closed`); finish (the final status, today's end date, the
+  journalled reason, the `X-Dossiq-Successor` header), reopen (a reason is
+  needed, back on the open status without end date; twice is 409), abort (no
+  besluit in the journal). A case is never deleted by hand (403
+  `cases_are_archival`). Non-admin 403 or 404, anonymous 401. The lifecycle is
+  deleted in cleanup.
+- Status moves (part 47: `/api/case/{caseId}/available-transitions`,
+  `/transition`, `/transition-freeform`, `/transition-history`). A type with
+  three statuses, a result type and a two-edge lifecycle: the open case offers
+  only the start; a move needs a transition (400), an unknown one is 404, one
+  from another status 409 `transition-from-status-mismatch`; start (the record
+  carries label, comment and actor), the closing move offered with the type's
+  result; closing without a result 422 `result-type-required`, with another
+  type's result 422 `result-type-unknown`, both leaving the case open; close
+  with the result (end date today, the result of the chosen type), no moves
+  left; the history replays both. By hand: no status 400, a status of no type
+  400, non-admin 403, anonymous 401; set back out of the final status (end
+  date and ending withdrawn), closed again by hand without a result 422 and
+  with one (end date and result); the history holds four moves, each once.
+  Non-admin 403/404 on every read and move, anonymous 401. The lifecycle is
+  deleted in cleanup.
+- Case actions (part 48: `/api/case/{caseId}/copy`, `/startable-flows`,
+  `/plan`, `/planned`, `/planned/{flowId}/stop`). A type without startable
+  flows offers none; a copy under a new title is a new open case of the type
+  related to the source, without a title it is "Copy of" the source; a
+  follow-up needs a case type (400 `invalid_case_type`), a date
+  (`invalid_date`), a known recurrence (`invalid_recurrence`) and an end not
+  before it starts and not both a date and a count (`invalid_end`); planned
+  once (an end asked for is dropped) and yearly three times, both listed;
+  the series stopped (twice is the same answer) and no longer listed.
+  Non-admin 403, anonymous 401, a made-up case 403/404. The single follow-up
+  is stopped in cleanup.
+- The acknowledgement of receipt (part 49: `/api/case/{caseId}/acknowledgement`,
+  `/acknowledgement/met`). A case with none recorded reads an empty duty;
+  confirming needs to say how (422 `acknowledgement-needs-a-reason`); a
+  handler records it was confirmed by post (met, by whom, today, how; one
+  `recorded-by-hand` message on the case); a second confirmation is refused
+  (409 `acknowledgement-already-met`) and the first record stays. Non-admin
+  403, anonymous 401, a made-up case 403/404.
 
 Every write is also refused for the non-admin `newman-reach-user` (403, or 404
 "case-not-readable") and for an anonymous caller (401). The goal, the finding, the hearings, the checklist template, the organisation role, the scoring formula,
-the supplier, the bids, the evaluations, the incident, the handovers, the KCC agents, contact moments, callback, call plan and specialists are deleted at the
+the supplier, the bids, the evaluations, the incident, the handovers, the KCC agents, contact moments, callback, call plan and specialists, the advice requests and their external link, the draft beschikkingen and the advice requests asked from a case are deleted at the
 end; the cases stay, because the case schema is archival (a hand delete answers
 403 `SCHEMA_ARCHIVAL_IMMUTABLE`, which the collection asserts), and each run seeds
 fresh ones, so it reruns. Generated by `cov/tools/newman-flows/gen_dq.py` on the

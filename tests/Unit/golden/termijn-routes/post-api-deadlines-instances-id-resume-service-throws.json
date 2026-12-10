@@ -14,7 +14,8 @@
             "call": "pause::resumeAfterPauze",
             "args": [
                 "inst-1",
-                null
+                null,
+                ""
             ]
         },
         {

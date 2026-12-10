@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/migrate-committees-to-decidiq/specs/migrate-committees-to-decidiq/spec.md#requirement-req-mcd-003-reads-resolve-from-decidiq-falling-back-locally
+ * @spec openspec/specs/migrate-committees-to-decidiq/spec.md#requirement-req-mcd-003-reads-resolve-from-decidiq-falling-back-locally
  */
 
 declare(strict_types=1);
@@ -215,4 +215,18 @@ class GovernanceBodyReaderTest extends TestCase {
 
 		self::assertSame(expected: 'assigned', actual: $saved['status']);
 	}//end testWithoutDecidiqTheLocalRowDecides()
+	/**
+	 * knownToDecidiq: true found, false only for decidiq's explicit "not found",
+	 * null for an absent or failing decidiq and for no id; asked by decidiq's id.
+	 *
+	 * @return void
+	 */
+	public function testKnownToDecidiqKeepsAnOutageApartFromANo(): void {
+		self::assertTrue(condition: $this->reader(mode: 'found', body: ['id' => 'gb-9'])->knownToDecidiq(bodyId: 'gb-9'));
+		self::assertSame(expected: 'gb-9', actual: $this->asked[0]->getGovernanceBodyId());
+		self::assertFalse(condition: $this->reader(mode: 'missing')->knownToDecidiq(bodyId: 'gb-0'));
+		self::assertNull(actual: $this->reader(mode: 'absent')->knownToDecidiq(bodyId: 'gb-9'));
+		self::assertNull(actual: $this->reader(mode: 'throws')->knownToDecidiq(bodyId: 'gb-9'));
+		self::assertNull(actual: $this->reader(mode: 'found', body: ['id' => 'gb-9'])->knownToDecidiq(bodyId: ' '));
+	}//end testKnownToDecidiqKeepsAnOutageApartFromANo()
 }//end class

@@ -160,7 +160,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
             for cases with a literal status 'planned', which case.status
             (a statusType reference) can never hold, and the only writer of
             such cases was removed earlier. Nothing migrated to a timer.
-            See openspec/changes/case-status-onto-engine-lifecycle.
+            See openspec/changes/archive/2026-09-09-case-status-onto-engine-lifecycle.
         -->
         <!--
             WOODeadlineCheckJob is RETIRED: a Woo request's statutory term is
@@ -239,7 +239,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
         <!-- Hourly, not daily: the hour a digest arrives is the reader's own
              choice, and a job that wakes once a day sends everybody's at
              whatever hour the runner happened to fire.
-             See openspec/changes/one-personal-queue. -->
+             See openspec/changes/archive/2026-10-07-one-personal-queue. -->
         <job>OCA\Dossiq\BackgroundJob\DailyDigestJob</job>
         <!-- Daily: an intake obligation past its due date is marked expired and
              its kind's whenUnmet rule applied (obligations-placed-at-intake). -->

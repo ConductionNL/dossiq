@@ -77,4 +77,24 @@ class DeclaredLifecycleMovesTest extends TestCase {
 		$moves = $this->moves(answer: [], available: false, logger: $logger);
 		$this->assertTrue($moves->allows(objectId: 'b-1', to: 'sent'));
 	}//end testWithoutThePortTheSaveIsLeftToRefuse()
+
+	/**
+	 * The real port probe: this unit suite has no LifecycleActionsInterface, so the move is allowed and the container is never asked.
+	 *
+	 * @return void
+	 */
+	public function testTheRealProbeFindsNoPortWithoutOpenRegister(): void {
+		$this->assertFalse(interface_exists(DeclaredLifecycleMoves::PORT));
+		$container = $this->createMock(ContainerInterface::class);
+		$container->expects($this->never())->method('get');
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			'Dossiq: OpenRegister has no LifecycleActionsInterface; the move is left to the save to refuse',
+			['to' => 'sent']
+		);
+
+		$moves = new DeclaredLifecycleMoves(container: $container, logger: $logger);
+
+		$this->assertTrue($moves->allows(objectId: 'b-1', to: 'sent'));
+	}//end testTheRealProbeFindsNoPortWithoutOpenRegister()
 }//end class

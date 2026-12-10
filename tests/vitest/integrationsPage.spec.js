@@ -314,7 +314,7 @@ describe('the connection declaration', () => {
 // (REQ-ADMIN-028, dossiq#2716); RemoveRetiredIntegrationRows deletes its rows.
 describe('the old integration schema', () => {
 	const retired = (schemas) => Object.entries(schemas ?? {}).filter(
-		([, schema]) => schema?._meta?.change === 'openspec/changes/adopt-connection-registry'
+		([, schema]) => schema?._meta?.change === 'openspec/changes/archive/2026-10-10-adopt-connection-registry'
 			|| schema?.title === 'Integration',
 	).map(([slug]) => slug)
 

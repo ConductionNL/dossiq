@@ -604,7 +604,7 @@ class StatusTransitionServiceOrderTest extends TestCase {
 	 * A free-form move is refused to anyone but an administrator, where the process owns the status,
 	 * and for a status of another case type, in that order and before any write.
 	 *
-	 * Control: an administrator on a hand-set case type moves the case, stamped, without a closing result.
+	 * Control: an administrator on a hand-set case type moves the case into a final status, stamped and closed.
 	 *
 	 * @return void
 	 */
@@ -632,7 +632,10 @@ class StatusTransitionServiceOrderTest extends TestCase {
 		$this->assertSame(['saveCase', 'saveCase', 'retime', 'writeStatusRecord', 'dispatch'], $this->callNames());
 		$this->assertSame('st-open', $this->calls[0][1]['status']);
 		$this->assertSame('stamped for st-elsewhere', $this->calls[0][1]['statusEnteredAt']);
-		$this->assertArrayNotHasKey('result', $this->calls[0][1], 'a free-form move records no closing result');
+		// Into a final status the move closes the case as a guarded move does:
+		// before, it wrote no end date and the case sat final but open.
+		$this->assertSame(date('Y-m-d'), $this->calls[0][1]['endDate'], 'a free-form move into a final status closes the case');
+		$this->assertSame('result-1', $this->calls[0][1]['result']);
 		$this->assertSame('st-elsewhere', $this->calls[1][1]['status']);
 		$this->assertSame(['moveOffTheEdges', 'case-1', 'st-elsewhere', 'Free-form status change by administrator jan', null], $this->fakeOpenRegister()->calls[0]);
 		$this->assertSame('Free-form transition', $this->calls[3][1]['label']);

@@ -38,6 +38,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller;
 
+use OCA\Dossiq\Controller\Support\AnswersUnexpectedFailures;
 use OCA\Dossiq\Controller\Support\ComposeRequestBody;
 use OCA\Dossiq\Controller\Support\JsonRequestBody;
 use OCA\Dossiq\Controller\Support\RequiresSignedInUid;
@@ -61,6 +62,7 @@ use Throwable;
  * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T05
  */
 class BeschikkingController extends Controller {
+	use AnswersUnexpectedFailures;
 	use RequiresSignedInUid;
 	use TranslatesRefusals;
 
@@ -503,7 +505,7 @@ class BeschikkingController extends Controller {
 	}//end runtimeMessage()
 
 	/**
-	 * Log an unexpected failure and return a generic 500.
+	 * Answer an OpenRegister refusal as such; log any other failure and return a generic 500.
 	 *
 	 * @param string $op The operation name.
 	 * @param \Throwable $e The exception.
@@ -511,10 +513,7 @@ class BeschikkingController extends Controller {
 	 * @return JSONResponse
 	 */
 	private function fail(string $op, \Throwable $e): JSONResponse {
-		$this->logger->error(
-			'BeschikkingController: ' . $op . ' failed',
-			['exception' => $e->getMessage()],
-		);
-		return new JSONResponse(['error' => 'Could not complete the request'], Http::STATUS_INTERNAL_SERVER_ERROR);
+		// OpenRegister refusing the caller (403) or the record (400) is an answer, not a failure.
+		return $this->unexpectedFailure(context: 'BeschikkingController: ' . $op, failure: $e, logger: $this->logger);
 	}//end fail()
 }//end class

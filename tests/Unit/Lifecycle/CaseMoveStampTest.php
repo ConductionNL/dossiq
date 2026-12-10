@@ -164,4 +164,34 @@ class CaseMoveStampTest extends TestCase {
 		$this->assertSame('st-afgehandeld', $saved['status']);
 		$this->assertSame('res-1', $saved['result']);
 	}
+
+	/**
+	 * A case closed by hand with its end date and result moves off the edges without being asked for the result again.
+	 */
+	public function testACaseClosedByHandKeepsItsResultOnTheOffEdgeMove(): void {
+		$this->ledger->expects($this->never())->method('close');
+		$this->declarations->expects($this->once())->method('stamp')->willReturnArgument(0);
+
+		$before = ['id' => 'case-1', 'status' => 'st-behandeling', 'result' => 'res-1', 'endDate' => '2026-12-10'];
+		$after = ['status' => 'st-afgehandeld'] + $before;
+
+		$saved = (new CaseMoveStamp(ledger: $this->ledger, declarations: $this->declarations))
+			->execute(context: $this->context(after: $after, before: $before));
+
+		$this->assertSame('res-1', $saved['result']);
+		$this->assertSame('2026-12-10', $saved['endDate']);
+	}
+
+	/**
+	 * A result without an end date is not an ending: the closing move still asks the ledger.
+	 */
+	public function testAResultWithoutAnEndDateIsStillClosed(): void {
+		$this->ledger->expects($this->once())->method('close')->willReturnArgument(0);
+		$this->declarations->method('stamp')->willReturnArgument(0);
+
+		$before = ['id' => 'case-1', 'status' => 'st-behandeling', 'result' => 'res-1'];
+
+		(new CaseMoveStamp(ledger: $this->ledger, declarations: $this->declarations))
+			->execute(context: $this->context(after: ['status' => 'st-afgehandeld'] + $before, before: $before));
+	}
 }

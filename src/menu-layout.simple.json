@@ -2766,6 +2766,15 @@
 										"Not sent yet"
 									],
 									"visibleWhen": { "field": "caseTypeIdentifier", "value": "klacht-behandeling" }
+								},
+								{
+									"label": "Extension",
+									"cases": [
+										{ "when": { "all": [{ "field": "extensionAllowed", "value": true }, { "field": "extensionPeriod", "op": "notEmpty" }] }, "text": "Allowed (+{extensionPeriod|isoDuration})" },
+										{ "when": { "field": "extensionAllowed", "value": true }, "text": "Allowed" }
+									],
+									"text": "Not allowed",
+									"visibleWhen": { "field": "caseTypeIdentifier", "op": "neq", "value": "klacht-behandeling" }
 								}
 							],
 							"action": {
@@ -2786,7 +2795,8 @@
 										"caseId": "@objectId",
 										"act": "extend"
 									},
-									"hiddenIn": ["settled"]
+									"hiddenIn": ["settled"],
+									"visibleWhen": { "field": "extensionAllowed", "value": true }
 								},
 								{
 									"label": "Suspend deadline",
@@ -6897,6 +6907,9 @@
 							"representationUntil": "Authorisation until {date}",
 							"roleLabels": {
 								"aanvrager": "Requester",
+								"behandelaar": "Handler",
+								"adviseur": "Advisor",
+								"initiator": "Initiator",
 								"gemachtigde": "Authorised representative",
 								"belanghebbende": "Interested party",
 								"afzender": "Sender",
@@ -7855,7 +7868,8 @@
 											"url": "/apps/dossiq/api/case-objects/types",
 											"responsePath": "results",
 											"valueField": "value",
-											"labelField": "label"
+											"labelField": "label",
+											"emptyText": "No object types yet. Type the object type."
 										}
 									},
 									"objectIdentification": {

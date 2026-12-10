@@ -124,4 +124,30 @@ class ZrcCaseBodyChecksTest extends TestCase {
 
 		$this->assertNull(actual: $this->checks(body: null, logger: $logger)->bodyRefusal());
 	}//end testAnUnreadableBodyLetsTheWriteGoOn()
+
+	/**
+	 * Products with a case type and a store are checked against the case type the body names under `caseType`.
+	 *
+	 * @return void
+	 */
+	public function testProductsAreCheckedAgainstTheNamedCaseType(): void {
+		$zgw = $this->createMock(originalClassName: ZgwServiceInterface::class);
+		$this->partsOf($zgw)->method('body')->willReturn(
+			['productenOfDiensten' => ['https://p/1'], 'caseType' => 'https://zt/zaaktypen/0b1c2d3e-4f50-4a6b-8c9d-0e1f2a3b4c5d']
+		);
+		$this->bridgeOf($zgw)->method('objectService')->willReturn(new \stdClass());
+		$mappings = $this->createMock(originalClassName: ZgwMappingServiceInterface::class);
+		$mappings->expects($this->once())->method('getMapping')->with('caseType')->willReturn(null);
+
+		$checks = new ZrcCaseBodyChecks(
+			zgwService: $zgw,
+			request: $this->createMock(originalClassName: IRequest::class),
+			l10n: $this->createMock(originalClassName: IL10N::class),
+			mappings: $mappings,
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			openRegister: $this->bridgeOf($zgw)
+		);
+
+		$this->assertNull(actual: $checks->bodyRefusal());
+	}//end testProductsAreCheckedAgainstTheNamedCaseType()
 }//end class

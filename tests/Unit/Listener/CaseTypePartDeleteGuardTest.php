@@ -55,11 +55,11 @@ class CaseTypePartDeleteGuardTest extends TestCase {
 	/**
 	 * @param string $schema The schema of the deleted object.
 	 * @param string $uuid   Its id.
-	 * @param string $name   Its name.
+	 * @param string|array<string, string> $name Its name, or a language map.
 	 *
 	 * @return ObjectDeletingEvent The event.
 	 */
-	private function deleteOf(string $schema, string $uuid, string $name): ObjectDeletingEvent {
+	private function deleteOf(string $schema, string $uuid, string|array $name): ObjectDeletingEvent {
 		$entity = new ObjectEntity();
 		$entity->setObject(['name' => $name, 'caseType' => 'ct-1']);
 		$entity->setSchema($schema);
@@ -87,6 +87,7 @@ class CaseTypePartDeleteGuardTest extends TestCase {
 		$settings->method('getObjectService')->willReturnCallback(fn (): ?InMemoryRegister => $this->reachableStore());
 
 		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n->method('getLanguageCode')->willReturn('en');
 		$l10n->method('t')->willReturnCallback(static fn (string $text, $parameters = []): string => vsprintf($text, (array)$parameters));
 		$l10n->method('n')->willReturnCallback(
 			static function (string $single, string $plural, int $count, array $parameters = []): string {
@@ -128,6 +129,39 @@ class CaseTypePartDeleteGuardTest extends TestCase {
 			actual: $event->getErrors()['message']
 		);
 	}//end testAStatusThatCasesAreAtIsNotDeleted()
+
+	/**
+	 * A translatable status name is stored as a language map; the refusal
+	 * names it in the reader's language, not as 'Array'.
+	 *
+	 * @return void
+	 */
+	public function testARefusalNamesATranslatedStatusInTheReadersLanguage(): void {
+		$event = $this->deleteOf(schema: 'statusType', uuid: 'st-1', name: ['nl' => 'In behandeling', 'en' => 'In progress']);
+
+		$this->guard()->handle($event);
+
+		$this->assertSame(
+			expected: "Cannot delete status type 'In progress': 2 cases are currently at this status",
+			actual: $event->getErrors()['message']
+		);
+	}//end testARefusalNamesATranslatedStatusInTheReadersLanguage()
+
+	/**
+	 * A language map without the reader's language falls back to Dutch.
+	 *
+	 * @return void
+	 */
+	public function testARefusalFallsBackToTheDutchName(): void {
+		$event = $this->deleteOf(schema: 'statusType', uuid: 'st-1', name: ['de' => 'In Bearbeitung', 'nl' => 'In behandeling']);
+
+		$this->guard()->handle($event);
+
+		$this->assertSame(
+			expected: "Cannot delete status type 'In behandeling': 2 cases are currently at this status",
+			actual: $event->getErrors()['message']
+		);
+	}//end testARefusalFallsBackToTheDutchName()
 
 	/**
 	 * @return void
@@ -198,4 +232,69 @@ class CaseTypePartDeleteGuardTest extends TestCase {
 		$this->assertTrue(condition: $event->isPropagationStopped());
 		$this->assertSame(expected: 'result-type-unchecked', actual: $event->getErrors()['error']);
 	}//end testAnUncheckableDeleteIsRefused()
+
+	/**
+	 * When the search for users fails, the delete is refused as unchecked.
+	 *
+	 * @return void
+	 */
+	public function testAFailingSearchRefusesTheDeleteAsUnchecked(): void {
+		$this->store->missingSchemas = ['role'];
+		$event = $this->deleteOf(schema: 'roleType', uuid: 'rot-1', name: 'Technisch adviseur');
+
+		$this->guard()->handle($event);
+
+		$this->assertTrue(condition: $event->isPropagationStopped());
+		$this->assertSame(expected: 'role-type-unchecked', actual: $event->getErrors()['error']);
+	}//end testAFailingSearchRefusesTheDeleteAsUnchecked()
+
+	/**
+	 * A part without a name is named by its id in the refusal.
+	 *
+	 * @return void
+	 */
+	public function testANamelessPartIsNamedByItsId(): void {
+		$event = $this->deleteOf(schema: 'resultType', uuid: 'rt-1', name: '');
+
+		$this->guard()->handle($event);
+
+		$this->assertSame(expected: "Cannot delete result type 'rt-1': referenced by 1 case", actual: $event->getErrors()['message']);
+	}//end testANamelessPartIsNamedByItsId()
+
+	/**
+	 * At the cap the count is shown with a plus.
+	 *
+	 * @return void
+	 */
+	public function testACountAtTheCapIsShownWithAPlus(): void {
+		for ($i = 0; $i < CaseTypePartDeleteGuard::COUNT_CAP + 1; $i++) {
+			$this->store->seed(schema: 'case', uuid: 'cap-'.$i, row: ['caseType' => 'ct-1', 'status' => 'st-5']);
+		}
+
+		$event = $this->deleteOf(schema: 'statusType', uuid: 'st-5', name: 'Druk');
+
+		$this->guard()->handle($event);
+
+		$this->assertSame(expected: CaseTypePartDeleteGuard::COUNT_CAP, actual: $event->getErrors()['count']);
+		$this->assertSame(
+			expected: "Cannot delete status type 'Druk': 500+ cases are currently at this status",
+			actual: $event->getErrors()['message']
+		);
+	}//end testACountAtTheCapIsShownWithAPlus()
+
+	/**
+	 * An object without a schema, and any other event, pass untouched.
+	 *
+	 * @return void
+	 */
+	public function testNoSchemaAndOtherEventsPass(): void {
+		$event = $this->deleteOf(schema: '', uuid: 'st-1', name: 'x');
+		$this->guard()->handle($event);
+		$this->assertFalse(condition: $event->isPropagationStopped());
+
+		$other = new class extends \OCP\EventDispatcher\Event {
+		};
+		$this->guard()->handle($other);
+		$this->assertFalse(condition: $other->isPropagationStopped());
+	}//end testNoSchemaAndOtherEventsPass()
 }//end class

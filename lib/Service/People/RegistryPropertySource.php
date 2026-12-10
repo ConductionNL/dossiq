@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/registry-backed-fields-take-over-the-fixed-slots/tasks.md
+ * @spec openspec/changes/archive/2026-12-10-registry-backed-fields-take-over-the-fixed-slots/tasks.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use Throwable;
  * unreachable registry or any failure, the answer is null and the caller keeps
  * its own way of looking the record up (dossiq#3188 part 3).
  *
- * @spec openspec/changes/registry-backed-fields-take-over-the-fixed-slots/tasks.md
+ * @spec openspec/changes/archive/2026-12-10-registry-backed-fields-take-over-the-fixed-slots/tasks.md
  */
 class RegistryPropertySource {
 
@@ -62,10 +62,13 @@ class RegistryPropertySource {
 	 *
 	 * @return array<string, mixed>|null The record as the registry holds it.
 	 *
-	 * @spec openspec/changes/registry-backed-fields-take-over-the-fixed-slots/tasks.md
+	 * @spec openspec/changes/archive/2026-12-10-registry-backed-fields-take-over-the-fixed-slots/tasks.md
 	 */
 	public function record(string $provider, string $identifier): ?array {
-		if (interface_exists(self::RESOLVER) === false || $this->container->has(self::RESOLVER) === false) {
+		// No has() gate: an app container answers false for a service another app
+		// registers (Nextcloud's DIContainer::has() does not look in other apps'
+		// containers), while get() does resolve it. The gate kept integriq out.
+		if (interface_exists(self::RESOLVER) === false) {
 			return null;
 		}
 

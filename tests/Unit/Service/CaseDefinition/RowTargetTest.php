@@ -48,4 +48,36 @@ class RowTargetTest extends TestCase {
 		$this->assertSame('dossiq', $target->register);
 		$this->assertSame('case', $target->schema);
 	}//end testInRegisterReplacesRegisterAndSchemaOnly()
+
+	public function testAsSystemRunsTheWriteInsideTheServicesSystemContext(): void {
+		$service = new class {
+			public bool $inSystem = false;
+			public array $seen = [];
+
+			public function runAsSystem(callable $operation): mixed {
+				$this->inSystem = true;
+				$result = $operation();
+				$this->inSystem = false;
+				return $result;
+			}
+		};
+		$target = new RowTarget(objectService: $service, register: 'dossiq', schema: 'case', strategy: 'skip');
+
+		$target->asSystem(function () use ($service): void {
+			$service->seen[] = $service->inSystem;
+		});
+
+		$this->assertSame([true], $service->seen);
+	}//end testAsSystemRunsTheWriteInsideTheServicesSystemContext()
+
+	public function testAsSystemRunsTheWriteDirectlyWithoutASystemContext(): void {
+		$calls = 0;
+		$target = new RowTarget(objectService: new stdClass(), register: 'dossiq', schema: 'case', strategy: 'skip');
+
+		$target->asSystem(function () use (&$calls): void {
+			$calls++;
+		});
+
+		$this->assertSame(1, $calls);
+	}//end testAsSystemRunsTheWriteDirectlyWithoutASystemContext()
 }//end class

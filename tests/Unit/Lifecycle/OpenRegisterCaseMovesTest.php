@@ -271,4 +271,96 @@ class OpenRegisterCaseMovesTest extends TestCase {
 		$this->expectException(\OCA\OpenRegister\Exception\HookStoppedException::class);
 		$this->moves(service: $stopped('immutable'))->moveOffTheEdges('c1', 'closed', 'why');
 	}//end testAStatusWithoutALifecycleIsA409()
+	/**
+	 * A save the move stamp stopped with a refusal reaches the caller as that refusal, on every kind of move.
+	 *
+	 * @return void
+	 */
+	public function testAStampRefusalIsTheRefusalAgain(): void {
+		$stopped = new class {
+			/** @return never */
+			private function stop(): never {
+				throw new \OCA\OpenRegister\Exception\HookStoppedException(
+					message: 'Pick a result before closing this case.',
+					errors: ['code' => 'result-type-required', 'status' => 422]
+				);
+			}
+
+			/** @return never */
+			public function transition(string $id, string $action, array $data = [], ?IUser $actor = null): never {
+				$this->stop();
+			}
+
+			/** @return never */
+			public function transitionAsSystem(string $id, string $action, string $app, array $data = []): never {
+				$this->stop();
+			}
+
+			/** @return never */
+			public function moveOffTheEdges(string $id, string $to, string $app, string $reason): never {
+				$this->stop();
+			}
+		};
+		$moves = $this->moves(service: $stopped);
+
+		foreach ([
+			static fn () => $moves->move('c1', 'e1'),
+			static fn () => $moves->moveAsSystem('c1', 'e1'),
+			static fn () => $moves->moveOffTheEdges('c1', 'closed', 'why'),
+		] as $move) {
+			try {
+				$move();
+				self::fail('The refusal should reach the caller.');
+			} catch (\OCA\Dossiq\Exception\RefusedException $e) {
+				self::assertSame(422, $e->getStatus());
+				self::assertSame('result-type-required', $e->getRule());
+				self::assertSame('Pick a result before closing this case.', $e->getSentence());
+			}
+		}
+	}//end testAStampRefusalIsTheRefusalAgain()
+
+	/**
+	 * A stopped save whose status is not a refusal's stays as it is.
+	 *
+	 * @return void
+	 */
+	public function testAStopWithoutARefusalStatusStaysAsItIs(): void {
+		$stopped = new class {
+			/** @return never */
+			public function transition(string $id, string $action, array $data = [], ?IUser $actor = null): never {
+				throw new \OCA\OpenRegister\Exception\HookStoppedException(
+					message: 'Stopped.',
+					errors: ['code' => 'something', 'status' => 500]
+				);
+			}
+		};
+
+		$this->expectException(\OCA\OpenRegister\Exception\HookStoppedException::class);
+		$this->moves(service: $stopped)->move('c1', 'e1');
+	}//end testAStopWithoutARefusalStatusStaysAsItIs()
+
+	/**
+	 * An answer that is no list offers no moves, and a move that answers no case fails loudly.
+	 *
+	 * @return void
+	 */
+	public function testANonArrayAnswerIsNoMovesAndNoCase(): void {
+		$odd = new class {
+			/** @return string */
+			public function availableActions(string $id): string {
+				return 'none';
+			}
+
+			/** @return null */
+			public function transitionAsSystem(string $id, string $action, string $app, array $data = []): mixed {
+				return null;
+			}
+		};
+
+		self::assertNull($this->moves(service: $odd)->offeredMoves('c1'));
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('OpenRegister answered no case after the move.');
+		$this->moves(service: $odd)->moveAsSystem('c1', 'e1');
+	}//end testANonArrayAnswerIsNoMovesAndNoCase()
 }//end class

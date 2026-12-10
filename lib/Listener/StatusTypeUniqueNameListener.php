@@ -201,12 +201,17 @@ class StatusTypeUniqueNameListener implements IEventListener {
 	 * @spec openspec/specs/case-types/spec.md
 	 */
 	private function refuse(ObjectCreatingEvent|ObjectUpdatingEvent $event, string $name): void {
+		$message = $this->l10n->t('This case type already has a status called %s; choose another name.', [$name]);
 		$event->setErrors(
 			[
-				'message' => $this->l10n->t('This case type already has a status called %s; choose another name.', [$name]),
+				'message' => $message,
 				// An array, not a bare string: the form dialog joins every
 				// string value of `errors` into the message a person reads.
 				'codes' => [self::ERROR_CODE],
+				// The field the refusal is about, so the form shows it under
+				// Name (nextcloud-vue refusalFieldErrors, case-types CT-16e).
+				// A map, not a string, for the reason `codes` is an array.
+				'fields' => ['name' => $message],
 			]
 		);
 		$event->stopPropagation();

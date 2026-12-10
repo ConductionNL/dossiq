@@ -294,4 +294,59 @@ class MyComplaintsTest extends TestCase {
 
 		return $l10n;
 	}//end l10n()
+	/**
+	 * The deadline note without a working-day count says "Late" for a late row
+	 * and nothing for one on time; a row due today says it ends today.
+	 *
+	 * @return void
+	 */
+	public function testTheDeadlineNoteWithoutACountAndOnTheDay(): void {
+		$cases = [
+			$this->complaint(id: 'c-past', deadline: '2026-12-01'),
+			$this->complaint(id: 'c-future', deadline: '2026-12-20'),
+			$this->complaint(id: 'c-today', deadline: '2026-12-08'),
+		];
+		$store = new class($cases) {
+			/**
+			 * Constructor.
+			 *
+			 * @param list<array<string, mixed>> $cases The complaint cases.
+			 */
+			public function __construct(private array $cases) {
+			}
+
+			/**
+			 * Answers the case type search with one case type and the case search with the cases.
+			 *
+			 * @param array<string, mixed> $query The query.
+			 *
+			 * @return list<array<string, mixed>> The rows.
+			 */
+			public function searchObjects(array $query): array {
+				if ($query['@self']['schema'] === 3) {
+					return [['id' => 'ct-1']];
+				}
+
+				return $this->cases;
+			}
+		};
+		$today = new DateTimeImmutable('2026-12-08');
+
+		$silentCalendar = $this->createMock(originalClassName: WorkingDayRoll::class);
+		$silentCalendar->method('daysBetween')->willReturn(null);
+		$silent = array_column(
+			$this->service(store: $store, calendar: $silentCalendar)->forReader(userId: 'u', today: $today)['items'],
+			null,
+			'id'
+		);
+		$this->assertSame(expected: 'Late', actual: $silent['c-past']['deadlineNote']);
+		$this->assertSame(expected: '', actual: $silent['c-future']['deadlineNote']);
+
+		$counted = array_column(
+			$this->service(store: $store, calendar: $this->calendar())->forReader(userId: 'u', today: $today)['items'],
+			null,
+			'id'
+		);
+		$this->assertSame(expected: 'Ends today', actual: $counted['c-today']['deadlineNote']);
+	}//end testTheDeadlineNoteWithoutACountAndOnTheDay()
 }//end class

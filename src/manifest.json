@@ -3651,10 +3651,11 @@
 								"upcomingLabel": {
 									"one": "{count} day left",
 									"other": "{count} days left"
-								}
+								},
+								"soonWithin": 3
 							}
 						},
-						"_note": "one-case-list A22. A raw ISO date makes every reader do the same subtraction once per row and get it wrong on the rows that matter. The library's `date` cell with `due` renders the days left, \"Due today\" on the last day and, from the day after, the days overdue in the error colour, with the full date as the tooltip; a case without a deadline shows the library's dash. The column stays sortable: CnDataTable sorts on the stored `deadline`, not on the rendered text."
+						"_note": "one-case-list A22. A raw ISO date makes every reader do the same subtraction once per row and get it wrong on the rows that matter. The library's `date` cell with `due` renders the days left, \"Due today\" on the last day and, from the day after, the days overdue in the error colour, with the full date as the tooltip; `soonWithin: 3` gives today and the three days before the deadline the warning colour (REQ-CM-21b/d: due tomorrow and due today read as a warning, 18 days left stays plain; the same three-day window as the dashboard's due-soon table); a case without a deadline shows the library's dash. The column stays sortable: CnDataTable sorts on the stored `deadline`, not on the rendered text."
 					},
 					{
 						"key": "step",
@@ -3757,6 +3758,8 @@
 				"cardButtons": "regular",
 				"register": "dossiq",
 				"schema": "case",
+				"_readOnlyWhenNote": "case-dashboard-view REQ-CDV-11 (CDV-11a): a case at a final status is read-only. While isFinalStatus holds, CnDetailPage turns off the Edit button, the header actions with role edit/update and every inline editor, as for a record without can.update. The Lifecycle menu stays, so a reopen remains possible, and a reopened case (isFinalStatus false) is editable again (CDV-11b). cov-pw-5 NOTE 10 Dec: a closed case still offered every inline Edit.",
+				"readOnlyWhen": { "field": "isFinalStatus", "op": "eq", "value": true },
 				"subtitleField": "identifier",
 				"_headerFieldsNote": "step-progress (KvK boards DqZaakEenmanszaak, DqZaakJaarrekening: \"HR-2026-0412 · stap 4 van 5 · behandelaar\"). The step chip says where the case stands in its statuses, read from the blueprint the stage strip reads. Only on a case whose case type sets `stepProgress` (register.d/99-case-type-step-progress.json), so every other case type's header is as before.",
 				"_headerStatusNote": "REQ-CT-19 (case-types), scenario 'A coloured status shows on the case': the case's status badge renders in its status's colour. The status stat tile that carried it left the top row, so the badge is a header chip now: `status` resolves to its statusType, `name` labels it and the authored `colour` (an NL Design System hue) picks the CnStatusBadge variant through nextcloud-vue's header-chip colour map (orange -> warning, the -light tints fold onto their hue). A case whose type sets `stepProgress` shows the step chip instead, as the KvK boards draw it.",
@@ -4863,6 +4866,9 @@
 												"contact": "Contact"
 											}
 										},
+										"content": {
+											"view": "tab"
+										},
 										"_labelsNote": "Board DqCaseParties Partijen leads a person's details with their kind: \"Contact\" for a person, \"Organisatie\" for an organisation, \"Collega\" for a colleague or a Nextcloud user. Keyed by the link's partyKind, else its kind.",
 										"_note": "people-on-the-case: everyone involved in THIS case, read as OpenRegister person links rather than raw `role` rows. A person is a Nextcloud user or a contact, linked in one of the case schema's declared role types (SyncCaseRoleVocabulary writes them from the instance's role types), and PersonLinkListener projects the link onto a `role` record, so the resolver, the mandate matrix and the routing rules read what they always read. The contacts integration renders the people grouped by role type with avatar, email, validity window and note, and its picker offers users and contacts; the object-list this replaced showed a roleType uuid and a participant string nobody could act on."
 									}
@@ -4933,6 +4939,9 @@
 											"_representationUntilNote": "Board DqCaseParties Rollen (design-system #811): a party that acts for another (role rows, representedParty) ends its row with a warning pill naming when its link ends (validUntil), \"Machtiging tot 31 dec\".",
 											"roleLabels": {
 												"aanvrager": "Requester",
+												"behandelaar": "Handler",
+												"adviseur": "Advisor",
+												"initiator": "Initiator",
 												"gemachtigde": "Authorised representative",
 												"belanghebbende": "Interested party",
 												"afzender": "Sender",
@@ -7361,7 +7370,8 @@
 									"url": "/apps/dossiq/api/case-objects/types",
 									"responsePath": "results",
 									"valueField": "value",
-									"labelField": "label"
+									"labelField": "label",
+									"emptyText": "No object types yet. Type the object type."
 								}
 							},
 							"objectIdentification": {
@@ -15589,7 +15599,7 @@
 					"identifier": { "order": 2 },
 					"category": { "order": 3 },
 					"handlingModel": { "order": 4 },
-					"confidentiality": { "order": 5 },
+					"confidentiality": { "order": 5, "enumLabels": { "openbaar": "Public", "beperkt_openbaar": "Restricted public", "intern": "Internal", "zaakvertrouwelijk": "Case confidential", "vertrouwelijk": "Confidential", "confidentieel": "Classified confidential", "geheim": "Secret", "zeer_geheim": "Top secret" } },
 					"processingDeadline": { "order": 6, "widget": "duration" },
 					"serviceTarget": { "order": 6.5, "widget": "duration" },
 					"validFrom": { "order": 7 },
@@ -15726,6 +15736,7 @@
 				"_iv3TaskFieldNote": "case-costs-reported-per-iv3-taakveld (REQ-IV3-CLASS-01): the Iv3 task field is picked from Shillinq's municipal taakveld catalogue (schema Taakveld, the one that holds the 2023 refinement codes such as 6.71a), grouped by main function; the code is stored as given, rolling it up is Shillinq's job. Without Shillinq the field is a text input with the hint to install it. Dossiq ships no taakveld list of its own (ADR-107).",
 				"fieldOverrides": {
 					"publicRestrictionType": { "order": 16.5, "label": "Public restriction (WKPB)", "description": "Fill in the kind of public-law restriction a decision on a case of this type registers on its property. Leave it empty when the decision registers none." },
+					"confidentiality": { "enumLabels": { "openbaar": "Public", "beperkt_openbaar": "Restricted public", "intern": "Internal", "zaakvertrouwelijk": "Case confidential", "vertrouwelijk": "Confidential", "confidentieel": "Classified confidential", "geheim": "Secret", "zeer_geheim": "Top secret" } },
 					"processingDeadline": { "widget": "duration" },
 					"serviceTarget": { "widget": "duration" },
 					"handling.defaultGroup": { "order": 15.2, "widget": "group", "label": "Default group", "description": "The Nextcloud group a new case of this type goes to when no rule says otherwise." },
@@ -16008,7 +16019,7 @@
 						"title": "Statuses",
 						"icon": "ListStatus",
 						"subtitle": "Order, colour and what the applicant sees. Drag to change the order.",
-						"_note": "The statuses of this case type, as manifest config over the library's object list (case-type-status-field-lists-as-config). Drag a row, or Move up and Move down, and the list writes `order` alone on the rows whose number changed. Edit opens the same form as Add on the row and saves a PATCH of the keys it changed, so `capacity`, `phaseTermDays` and `phaseTermShare` and every other key the form does not touch survive (what 07560b78b fixed in the rehosted editor). The checklist, the field rules and the derived conditions are lists inside the status, edited with the library's sub-objects editor; a rule's condition is an optional object behind 'Only in some cases'. The guard that a case type keeps one final status stays on the server; the dialog and the list show its refusal.",
+						"_note": "The statuses of this case type, as manifest config over the library's object list (case-type-status-field-lists-as-config). Drag a row, or Move up and Move down, and the list writes `order` alone on the rows whose number changed. Edit opens the same form as Add on the row and saves a PATCH of the keys it changed, so `capacity`, `phaseTermDays` and `phaseTermShare` and every other key the form does not touch survive (what 07560b78b fixed in the rehosted editor). The checklist, the field rules and the derived conditions are lists inside the status, edited with the library's sub-objects editor; a rule's condition is an optional object behind 'Only in some cases'. The guard that a case type keeps one final status stays on the server; the dialog and the list show its refusal. Delete is the list's own (`deletable`), so a refused delete (a status cases stand on) toasts the server's reason and a delete offers Undo; the declared object-op delete it replaced toasted only 'The delete failed'.",
 						"content": {
 							"register": "dossiq",
 							"schema": "statusType",
@@ -16396,16 +16407,7 @@
 									}
 								}
 							},
-							"rowActions": [
-								{
-									"id": "case-type-statuses-delete",
-									"label": "Delete",
-									"icon": "Delete",
-									"type": "object-op",
-									"op": "delete",
-									"destructive": true
-								}
-							]
+							"deletable": true
 						}
 					},
 					{

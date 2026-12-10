@@ -425,14 +425,15 @@ The system MUST provide a comprehensive detail view for each case. See wireframe
 
 - GIVEN a case type with `extensionAllowed = true` and `extensionPeriod = "P28D"`
 - WHEN the user views the deadline panel
-- THEN a "Request Extension" button MUST be visible
+- THEN an "Extend" button MUST be visible
 - AND the panel MUST show "Extension: allowed (+28 days)"
+- AND the panel reads both from the case, which carries its case type's `extensionAllowed` and `extensionPeriod` from every save (a complaint keeps its own Deferral row instead)
 
 #### Scenario CM-06f: Extension button hidden when not allowed
 
 - GIVEN a case type with `extensionAllowed = false`
 - WHEN the user views the deadline panel
-- THEN no "Request Extension" button MUST be displayed
+- THEN no "Extend" button MUST be displayed
 - AND the panel MUST show "Extension: not allowed"
 
 #### Scenario CM-06g: Case detail shows sub-cases section
@@ -605,14 +606,14 @@ The case detail view MUST display decisions linked to the case.
 - GIVEN a case with 1 decision: "Vergunning verleend" decided on Feb 20 by "Jan de Vries"
 - WHEN the user views the decisions section
 - THEN the decision MUST show: title, decided date, decided by
-- AND an "Add Decision" button MUST be available
+- AND the section MUST NOT offer its own "Add Decision" button: a decision is taken from the case's lifecycle step (the lifecycle menu's decision dialog, Ruben's decision #5390/#5373 of 8 Dec 2026), so the list only shows what that step recorded
 
 #### Scenario CM-12b: No decisions
 
 - GIVEN a case with no decisions
 - WHEN the user views the decisions section
 - THEN the section MUST show "(no decisions yet)"
-- AND an "Add Decision" button MUST be available
+- AND the way to record one is the lifecycle menu's decision dialog, not a button in this section
 
 ---
 
@@ -2111,7 +2112,7 @@ leave a reference in the original case, so the original file still reads as
 a whole. Splitting SHALL NOT copy the whole file to both cases.
 
 #### Scenario: A document goes to one half and not the other
-@e2e tests/e2e/splitting-a-case-and-its-incidents.spec.ts
+@e2e tests/e2e/case-split-from-the-page.spec.ts
 
 - **GIVEN** a case with four documents and two parties
 - **WHEN** a handler splits it, choosing two documents and one party for the new case
@@ -2476,7 +2477,7 @@ team that cannot be resolved SHALL be refused rather than leaving the case
 unowned.
 
 #### Scenario: Vergunningen hands a case to Toezicht
-@e2e tests/e2e/handing-a-case-over.spec.ts
+@e2e tests/e2e/case-hand-over-from-the-page.spec.ts
 
 - **GIVEN** an open case owned by Vergunningen
 - **WHEN** a handler hands it to Toezicht with a reason
@@ -2536,7 +2537,7 @@ the applicant.
 - **THEN** the applicant SHALL be told the case moved and to whom
 
 #### Scenario: an internal move is not announced
-@e2e tests/e2e/handing-a-case-over.spec.ts
+@e2e tests/e2e/case-hand-over-from-the-page.spec.ts
 
 - **GIVEN** a case handed from one internal team to another, not marked a doorzending
 - **WHEN** the handover completes
@@ -4006,7 +4007,7 @@ anyone else sees, and SHALL NOT be the default. A list with no held order
 SHALL sort as it does today.
 
 #### Scenario: one person's order is not everyone's
-@e2e tests/e2e/case-page-and-list-as-a-place.spec.ts
+@e2e tests/e2e/case-list-held-order-is-personal.spec.ts
 
 - **GIVEN** a handler who has ordered a list by hand
 - **WHEN** a colleague opens the same list
@@ -4642,14 +4643,15 @@ The system MUST provide a comprehensive detail view for each case. The detail vi
 
 - GIVEN a case type with `extensionAllowed = true` and `extensionPeriod = "P28D"`
 - WHEN the user views the deadline panel
-- THEN a "Request Extension" button MUST be visible
+- THEN an "Extend" button MUST be visible
 - AND the panel MUST show "Extension: allowed (+28 days)"
+- AND the panel reads both from the case, which carries its case type's `extensionAllowed` and `extensionPeriod` from every save (a complaint keeps its own Deferral row instead)
 
 #### Scenario CM-06f: Extension button hidden when not allowed
 
 - GIVEN a case type with `extensionAllowed = false`
 - WHEN the user views the deadline panel
-- THEN no "Request Extension" button MUST be displayed
+- THEN no "Extend" button MUST be displayed
 - AND the panel MUST show "Extension: not allowed"
 
 ---
@@ -4840,14 +4842,14 @@ The case detail view MUST display decisions linked to the case.
 - GIVEN a case with 1 decision: "Vergunning verleend" decided on Feb 20 by "Jan de Vries"
 - WHEN the user views the decisions section
 - THEN the decision MUST show: title, decided date, decided by
-- AND an "Add Decision" button MUST be available
+- AND the section MUST NOT offer its own "Add Decision" button: a decision is taken from the case's lifecycle step (the lifecycle menu's decision dialog, Ruben's decision #5390/#5373 of 8 Dec 2026), so the list only shows what that step recorded
 
 #### Scenario CM-12b: No decisions
 
 - GIVEN a case with no decisions
 - WHEN the user views the decisions section
 - THEN the section MUST show "(no decisions yet)"
-- AND an "Add Decision" button MUST be available
+- AND the way to record one is the lifecycle menu's decision dialog, not a button in this section
 
 #### Scenario CM-12c: Decision with archival rules
 

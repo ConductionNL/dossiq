@@ -436,4 +436,75 @@ class ApplicantTermNoteListenerTest extends TestCase {
 		$again = $this->update(array_merge($base, ['status' => 'st-name', 'portalTranslations' => ['en' => ['statusPublicLabel' => 'Received']]]))->getModifiedData();
 		self::assertArrayNotHasKey('portalTranslations', $again);
 	}//end testOnlyThePublicLabelsLanguagesCount()
+
+	/**
+	 * Another event is ignored, and an object that cannot be read leaves the save as it was.
+	 *
+	 * @return void
+	 */
+	public function testAnotherEventOrAnUnreadableObjectWritesNothing(): void {
+		$this->listener->handle(new \OCP\EventDispatcher\Event());
+
+		$entity = $this->getMockBuilder(ObjectEntity::class)->onlyMethods(['jsonSerialize'])->getMock();
+		$entity->method('jsonSerialize')->willThrowException(new \RuntimeException('broken'));
+		$event = new ObjectUpdatingEvent($entity, null);
+		$this->listener->handle($event);
+
+		self::assertSame([], $event->getModifiedData());
+	}//end testAnotherEventOrAnUnreadableObjectWritesNothing()
+
+	/**
+	 * A note that cannot be worked out is logged and the save goes on as it was carried.
+	 *
+	 * @return void
+	 */
+	public function testANoteThatCannotBeWorkedOutLeavesTheSaveAsItWas(): void {
+		$settings = $this->createMock(SettingsService::class);
+		$settings->method('getObjectService')->willReturn($this->objects);
+		$settings->method('getConfigValue')->willReturnCallback(
+			static fn (string $key): string => match ($key) {
+				'register' => 'dossiq',
+				'case_schema' => 'case-schema-id',
+				'case_type_schema' => 'caseType',
+				default => '',
+			}
+		);
+		$note = $this->createMock(ApplicantTermNote::class);
+		$note->expects(self::once())->method('fieldsFor')->willThrowException(new \RuntimeException('no sentence'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects(self::once())->method('warning')->with(
+			self::stringContains('could not be worked out'),
+			['error' => 'no sentence']
+		);
+		$listener = new ApplicantTermNoteListener(
+			settingsService: $settings,
+			note: $note,
+			caseTypes: new CaseTypeReader($settings),
+			logger: $logger,
+		);
+
+		$entity = new ObjectEntity();
+		$entity->setObject(['caseType' => 'ct-1', 'deadline' => '2026-10-20', 'termNote' => 'oud']);
+		$entity->setSchema('case-schema-id');
+		$entity->setUuid('case-1');
+		$event = new ObjectUpdatingEvent($entity, null);
+		$listener->handle($event);
+
+		self::assertSame([], $event->getModifiedData());
+	}//end testANoteThatCannotBeWorkedOutLeavesTheSaveAsItWas()
+
+	/**
+	 * The status id is read from a reference, an expanded object or nothing usable.
+	 *
+	 * @return void
+	 */
+	public function testTheStatusIdIsReadFromEveryShape(): void {
+		$statusId = new \ReflectionMethod($this->listener, 'statusId');
+
+		self::assertSame('st-1', $statusId->invoke($this->listener, ['status' => ' st-1 ']));
+		self::assertSame('st-2', $statusId->invoke($this->listener, ['status' => ['uuid' => 'st-2']]));
+		self::assertSame('st-3', $statusId->invoke($this->listener, ['status' => ['@self' => ['id' => 'st-3']]]));
+		self::assertSame('', $statusId->invoke($this->listener, ['status' => 7]));
+		self::assertSame('', $statusId->invoke($this->listener, []));
+	}//end testTheStatusIdIsReadFromEveryShape()
 }//end class

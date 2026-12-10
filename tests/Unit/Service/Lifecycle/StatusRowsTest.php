@@ -60,6 +60,10 @@ class StatusRowsTest extends TestCase {
 		$this->assertSame(expected: 'late', actual: $this->rows()->namedTerminal(terminal: $terminal, named: 'late'));
 		$this->assertSame(expected: 'early', actual: $this->rows()->namedTerminal(terminal: $terminal, named: 'other'));
 		$this->assertSame(expected: 'early', actual: $this->rows()->namedTerminal(terminal: $terminal, named: ''));
+
+		// A status named by its name lands there too, whatever the case of the letters.
+		$terminal[] = ['id' => 'aborted', 'name' => 'Afgebroken', 'order' => 8, 'isFinal' => true];
+		$this->assertSame(expected: 'aborted', actual: $this->rows()->namedTerminal(terminal: $terminal, named: 'afgebroken'));
 	}//end testTheNamedTerminalStatusWinsElseTheFirstInOrder()
 
 	/**

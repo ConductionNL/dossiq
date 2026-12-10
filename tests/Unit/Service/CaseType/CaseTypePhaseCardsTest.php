@@ -213,6 +213,23 @@ class CaseTypePhaseCardsTest extends TestCase {
 	}//end testAnUnreachableRegisterIsNull()
 
 	/**
+	 * A step nobody uses says only that it is reusable; its id is read past a malformed `@self`.
+	 *
+	 * @return void
+	 */
+	public function testAStepNobodyUsesIsOnlyReusable(): void {
+		$steps = $this->createMock(originalClassName: ReusableProcessStepServiceInterface::class);
+		$steps->method('stepsOf')->willReturn([['id' => 'step-1', '@self' => 'garbled', 'name' => 'Toets']]);
+		$steps->expects($this->once())->method('usersOfSteps')->with(['step-1'])->willReturn([]);
+
+		$answer = $this->cardsOver(steps: $steps)->reusableStepsFor(caseTypeId: 'ct-1');
+
+		self::assertSame(expected: 'step-1', actual: ($answer['items'][0]['id'] ?? null));
+		self::assertSame(expected: 'Reusable', actual: ($answer['items'][0]['summary'] ?? null));
+		self::assertSame(expected: 0, actual: ($answer['items'][0]['usedByCount'] ?? null));
+	}//end testAStepNobodyUsesIsOnlyReusable()
+
+	/**
 	 * The users of several steps are read in one pass, and no steps read nothing.
 	 *
 	 * @return void

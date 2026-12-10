@@ -180,7 +180,7 @@ class CaseSplitExecutor implements CaseSplitExecutorInterface {
 		$moved = $this->carryOut(planned: $planned, selection: $selection, newId: $newId);
 
 		$split = $this->splitOf(caseId: $caseId, newCase: $newCase, newId: $newId, references: $planned['references']);
-		$note = $this->recordOnOriginal(case: $case, split: $split);
+		$note = $this->recordOnOriginal(case: $case, split: $split, actor: $actor);
 		$this->provenance?->record(sourceId: $caseId, newId: $newId);
 		$this->logSplit(caseId: $caseId, newId: $newId, counts: [count($moved), count($planned['refused']), count($selection['onBoth'])]);
 
@@ -601,13 +601,15 @@ class CaseSplitExecutor implements CaseSplitExecutorInterface {
 	 * @param array<string, mixed>                $case  The case as it was read.
 	 * @param array<string, string|array<mixed>> $split The case that was split (caseId), the case the material
 	 *        went to (newId), its number (newNumber), and the plan's reference entries (references).
+	 * @param string                              $actor Who split it.
 	 *
 	 * @return string The plan's one-line note, as recorded.
 	 */
-	private function recordOnOriginal(array $case, array $split): string {
+	private function recordOnOriginal(array $case, array $split, string $actor): string {
 		$note = $this->plan->noteFor(references: $split['references'], newNumber: $split['newNumber']);
 		$payload = array_merge(
 			$case,
+			$this->fields->linkToSecondCase(case: $case, newId: (string)$split['newId'], actor: $actor),
 			[
 				'splitInto' => $split['newId'],
 				'splitMovedItems' => $this->fields->movedItems(case: $case, references: $split['references']),

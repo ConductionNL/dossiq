@@ -369,9 +369,12 @@ export async function createObject(
 export async function listObjects(
 	api: APIRequestContext,
 	schema: string,
-	params: Record<string, string> = {},
+	params: Record<string, string | number | boolean> = {},
 ): Promise<any[]> {
-	const qs = new URLSearchParams({ _limit: '200', ...params }).toString()
+	const qs = new URLSearchParams({
+		_limit: '200',
+		...Object.fromEntries(Object.entries(params).map(([key, value]) => [key, String(value)])),
+	}).toString()
 	const res = await api.get(`${API_BASE}/${REGISTER}/${schema}?${qs}`)
 	expect(res.ok(), `list ${schema} -> ${res.status()}`).toBeTruthy()
 	return unwrapList(await res.json())
@@ -1023,7 +1026,7 @@ export async function ensureCaseType(
 export async function seedCase(
 	api: APIRequestContext,
 	token: string,
-	fields: Record<string, unknown> & { title: string; caseType: string },
+	fields: Record<string, unknown> & { title: string; caseType: string; resultTypeId?: string },
 ): Promise<any> {
 	// A case is BORN IN ITS LIFECYCLE'S INITIAL STATUS. OpenRegister refuses a
 	// create that names any other status (422 lifecycle-invalid-initial), so a
@@ -1031,7 +1034,9 @@ export async function seedCase(
 	// and then moves it with a PATCH of the status alone. A PATCH, not
 	// updateObject's whole-object PUT: the stored case carries its JSON-encoded
 	// properties decoded, and a PUT of them back is refused by validation.
-	const { status, ...atCreate } = fields
+	// `resultTypeId` is not a case field: a move into a final status needs a
+	// result (422 result_type_required without one), so it rides on the move.
+	const { status, resultTypeId, ...atCreate } = fields
 	const created = await createCase(api, token, atCreate)
 	if (
 		status === undefined
@@ -1048,7 +1053,7 @@ export async function seedCase(
 	// the edges: dossiq's free-form move, audited and recorded.
 	const moved = await api.post(`/index.php/apps/dossiq/api/case/${id}/transition-freeform`, {
 		headers: writeHeaders(token),
-		data: { toStatusId: status, comment: 'e2e fixture' },
+		data: { toStatusId: status, comment: 'e2e fixture', ...(resultTypeId ? { resultTypeId } : {}) },
 	})
 	expect(
 		moved.ok(),
@@ -1075,7 +1080,7 @@ async function createCase(
 		// impact and urgency on every save, so a fixture that seeded a priority
 		// directly would have it silently replaced and would stop meaning
 		// anything. medium + medium derives `normal`, which is what this seeded
-		// before. See openspec/changes/case-priority-impact-urgency.
+		// before. See openspec/changes/archive/2026-10-10-case-priority-impact-urgency.
 		impact: 'medium',
 		urgency: 'medium',
 		intakeChannel: 'manual',

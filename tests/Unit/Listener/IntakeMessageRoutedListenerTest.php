@@ -371,7 +371,9 @@ class IntakeMessageRoutedListenerTest extends TestCase {
 		$this->assertCount(1, ($this->written['case'] ?? []));
 		$case = $this->written['case'][0];
 		$this->assertSame('ct-mor', $case['caseType']);
-		$this->assertSame('teams', $case['intakeChannel']);
+		// The case's intakeChannel enum has no word for integriq's 'teams'
+		// channel, so it reads 'other'; the channel id stays on the intake log (#9371).
+		$this->assertSame('other', $case['intakeChannel']);
 		$this->assertSame('2026-09-18', $case['startDate']);
 		$this->assertSame(
 			'2026-09-18T08:30:00+00:00',

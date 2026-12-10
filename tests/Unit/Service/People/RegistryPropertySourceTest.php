@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/registry-backed-fields-take-over-the-fixed-slots/tasks.md
+ * @spec openspec/changes/archive/2026-12-10-registry-backed-fields-take-over-the-fixed-slots/tasks.md
  */
 
 declare(strict_types=1);
@@ -74,8 +74,14 @@ class RegistryPropertySourceTest extends TestCase {
 	 */
 	private function source(?object $resolver): RegistryPropertySource {
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('has')->willReturn($resolver !== null);
-		$container->method('get')->willReturn($resolver);
+		// Nextcloud's app container answers has() = false for a service another
+		// app registers, even when get() resolves it: the source must not ask.
+		$container->method('has')->willReturn(false);
+		if ($resolver === null) {
+			$container->method('get')->willThrowException(new RuntimeException('Could not resolve the integriq resolver'));
+		} else {
+			$container->method('get')->willReturn($resolver);
+		}
 
 		return new RegistryPropertySource($container, $this->createMock(LoggerInterface::class));
 	}//end source()

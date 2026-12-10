@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/migrate-committees-to-decidiq/specs/migrate-committees-to-decidiq/spec.md
+ * @spec openspec/specs/migrate-committees-to-decidiq/spec.md
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use OCP\Migration\IOutput;
 /**
  * Where the committee migration reads, writes and reports.
  *
- * @spec openspec/changes/migrate-committees-to-decidiq/specs/migrate-committees-to-decidiq/spec.md
+ * @spec openspec/specs/migrate-committees-to-decidiq/spec.md
  */
 final class CommitteeMigrationRun {
 

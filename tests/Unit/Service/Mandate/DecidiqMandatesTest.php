@@ -21,7 +21,7 @@ use RuntimeException;
 /**
  * The mandate questions dossiq asks decidiq, over a fake decidiq in the container.
  *
- * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#1-ask-decidiq
+ * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
  */
 class DecidiqMandatesTest extends TestCase {
 
