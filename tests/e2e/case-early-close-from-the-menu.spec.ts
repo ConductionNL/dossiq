@@ -199,7 +199,10 @@ test.describe('closing a case early from the lifecycle menu', () => {
 		expect(closed.status, 'the case lands on its terminal status').toBe(machine.statusDone)
 		expect(closed.isFinalStatus).toBe(true)
 		expect(closed.endingAct).toBe('finish')
-		expect(String(closed.result ?? ''), 'it closes with the result that was picked').toBe(resultNotAdmissible)
+		// `result` names the result record the close wrote; that record names
+		// the result type the handler picked.
+		const result = await showObject(request, 'result', String(closed.result ?? ''))
+		expect(String(result.resultType ?? ''), 'it closes with the result that was picked').toBe(resultNotAdmissible)
 		// Phases three and four were never reached; the terminal status is
 		// where it landed, not a skipped phase.
 		expect(listField(closed.skippedPhases)).toEqual([ADVICE, DECISION])
@@ -216,7 +219,7 @@ test.describe('closing a case early from the lifecycle menu', () => {
 		const picker = page.getByTestId('template-picker')
 		await expect(picker).toBeVisible({ timeout: 15_000 })
 		await picker.click()
-		await page.locator('[role="option"]').filter({ hasText: 'niet-ontvankelijk'.slice(-10) }).first().click()
+		await page.locator('[role="option"]').filter({ hasText: 'Standaard niet-ontvankelijk'.slice(-10) }).first().click()
 		await expect(reasonField(page)).toHaveValue(TEMPLATE_BODY)
 
 		// Nothing typed: the preset is the whole close.
@@ -225,7 +228,8 @@ test.describe('closing a case early from the lifecycle menu', () => {
 		await expectClosedOnThePage(page, cases.preset)
 
 		const closed = await showObject(request, 'case', cases.preset)
-		expect(String(closed.result ?? '')).toBe(resultNotAdmissible)
+		const result = await showObject(request, 'result', String(closed.result ?? ''))
+		expect(String(result.resultType ?? ''), 'it closes with the preset outcome').toBe(resultNotAdmissible)
 		const entry = listField(closed.activity)
 			.reverse()
 			.find((row: Record<string, unknown>) => row.type === 'finish')
