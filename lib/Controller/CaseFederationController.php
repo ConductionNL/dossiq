@@ -341,7 +341,13 @@ class CaseFederationController extends Controller {
 		}
 
 		$caseId = $this->caseSharingService->getCaseIdForFederatedShare($shareId);
-		if ($caseId !== null && $this->caseSharingService->canUserAccessCase($caseId, $user->getUID()) === false) {
+		if ($caseId === null) {
+			// Fail closed: a share whose case cannot be resolved (unknown, unreadable, or without a case)
+			// is acted on by nobody; before, any signed-in user passed the case-access check here.
+			return new JSONResponse(['success' => false, 'error' => CaseSharingServiceInterface::SHARE_NOT_FOUND], Http::STATUS_NOT_FOUND);
+		}
+
+		if ($this->caseSharingService->canUserAccessCase($caseId, $user->getUID()) === false) {
 			return $this->notAssigned();
 		}
 
