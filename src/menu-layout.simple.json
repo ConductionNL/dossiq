@@ -6907,6 +6907,9 @@
 							"representationUntil": "Authorisation until {date}",
 							"roleLabels": {
 								"aanvrager": "Requester",
+								"behandelaar": "Handler",
+								"adviseur": "Advisor",
+								"initiator": "Initiator",
 								"gemachtigde": "Authorised representative",
 								"belanghebbende": "Interested party",
 								"afzender": "Sender",
