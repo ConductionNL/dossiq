@@ -3651,10 +3651,11 @@
 								"upcomingLabel": {
 									"one": "{count} day left",
 									"other": "{count} days left"
-								}
+								},
+								"soonWithin": 3
 							}
 						},
-						"_note": "one-case-list A22. A raw ISO date makes every reader do the same subtraction once per row and get it wrong on the rows that matter. The library's `date` cell with `due` renders the days left, \"Due today\" on the last day and, from the day after, the days overdue in the error colour, with the full date as the tooltip; a case without a deadline shows the library's dash. The column stays sortable: CnDataTable sorts on the stored `deadline`, not on the rendered text."
+						"_note": "one-case-list A22. A raw ISO date makes every reader do the same subtraction once per row and get it wrong on the rows that matter. The library's `date` cell with `due` renders the days left, \"Due today\" on the last day and, from the day after, the days overdue in the error colour, with the full date as the tooltip; `soonWithin: 3` gives today and the three days before the deadline the warning colour (REQ-CM-21b/d: due tomorrow and due today read as a warning, 18 days left stays plain; the same three-day window as the dashboard's due-soon table); a case without a deadline shows the library's dash. The column stays sortable: CnDataTable sorts on the stored `deadline`, not on the rendered text."
 					},
 					{
 						"key": "step",

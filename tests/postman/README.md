@@ -338,6 +338,42 @@ API, then on those real cases:
   an unknown source is refused, a files query stored, listed with the SharePoint
   one and rerun (no rows); a query not on the case is 404. Non-admin 403,
   anonymous 401. The rows are deleted in cleanup.
+- Assessing and deciding a Woo request (`/api/cases/{id}/woo/assessment`,
+  `/extend-deadline`, `/decision`, `/publish`, `/withdraw`): a per-run type that
+  allows one extension, a statutory term of 28 days (Woo 4.4) and a fresh case
+  with two documents. An empty assessment counts both outstanding and a
+  decision is refused while they are; an assessment without a classification,
+  an unknown one, partly public without a refusal ground and a ground not on the
+  settled list are refused per document (422). The first document is assessed
+  public, the second partly public on 5.1.2.e. The term needs a reason to be
+  extended (422), is extended once from 28 to 42 days, and takes no second
+  extension (409); a case without a running term is 409. A letter that is not a
+  document of the case is refused; the decision is assembled with the summary
+  per classification and the ground cited. Publishing needs OpenCatalogi, which
+  CI does not install (503, with the `Deprecation` and `X-Dossiq-Successor`
+  headers); a non-handler is refused (403 `not-the-handler`); withdrawing a
+  publication that never happened is 422 `not-at-this-step`. Non-admin 403,
+  anonymous 401. Assessments, the term, its definition and the document links
+  are deleted in cleanup.
+- Reviewing the documents of a Woo request (`/api/cases/{id}/review/...`:
+  `summary`, `verdicts`, `documents/{documentRef}/relevance`, `pages-seen`,
+  `batches` GET and POST, `triage/rules` GET, POST, PUT, DELETE, `triage/apply`,
+  `stopping-rule`, `recall`, `recall/samples`, `recall/samples/{sampleId}/judgements`):
+  a fresh case with two documents. The stopping rule is refused out of range
+  and declared before review; once a document is marked it is locked (409) and
+  cannot be removed (422, so it stays with the case). A mark needs a known
+  relevance (422); the first document is set out of scope with its pages seen,
+  the second goes into a named batch (a batch needs a name, a document in an
+  open batch cannot go into another: 409 naming the batch). A triage rule is
+  refused without a name, with an unknown condition, without conditions and
+  without an effect, made, refused under the same name (409), renamed and
+  switched off, applied (nothing marked), deleted (404 afterwards). With the
+  second document in scope, a recall sample of size 1 draws the one document
+  set aside (size 0 is 422); a document outside the sample (422) and a judgement
+  without a verdict (422; it was recorded as out of scope until this part) are
+  refused; the judgement estimates the recall and closes the sample (409).
+  Non-admin 403 `no-case-access`, anonymous 401. Rows other than the stopping
+  rule are deleted in cleanup.
 
 Every write is also refused for the non-admin `newman-reach-user` (403, or 404
 "case-not-readable") and for an anonymous caller (401). The goal, the finding, the hearings, the checklist template, the organisation role, the scoring formula,

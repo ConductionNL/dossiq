@@ -89,6 +89,14 @@ class ConsultationRepositoryTest extends TestCase {
 		$this->assertNull($repository->getConsultation('gone'));
 	}
 
+	public function testOneConsultationIsReadPastTheCallersReadRules(): void {
+		// Every caller is behind ConsultationAccessGuard; the assignee is often outside the row's organisation.
+		$objects = new FakeConsultationStore(byId: ['a' => ['id' => 'a', 'assignee' => 'u2']]);
+
+		$this->assertSame(['id' => 'a', 'assignee' => 'u2'], $this->repository($objects)->getConsultation('a'));
+		$this->assertSame([['_rbac' => false, '_multitenancy' => false]], $objects->findScopes);
+	}
+
 	public function testWithoutOpenRegisterOrConfigurationReadsAreEmpty(): void {
 		foreach ([$this->repository(null), $this->repository(new FakeConsultationStore([['status' => 'open']]), ['register' => '5'])] as $repository) {
 			$this->assertSame([], $repository->getConsultationsForCase('c-1'));
