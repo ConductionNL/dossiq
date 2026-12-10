@@ -2001,7 +2001,7 @@
                     }
                 },
                 "icon": "FolderAccountOutline",
-                "version": "1.56.0",
+                "version": "1.56.1",
                 "x-schema-org": "schema:Project",
                 "x-zgw-equivalent": "Zaak",
                 "x-openregister-archival": {
@@ -2394,7 +2394,12 @@
                             "materialise": true,
                             "description": "What the applicant is told the current status means, from the linked statusType's publicDescription. Empty when the status declares none, and it never falls back to the internal description: that one is written for a colleague. Materialised and rematerialised like statusPublicLabel.",
                             "expression": {
-                                "prop": "@ref.statusType.publicDescription"
+                                "coalesce": [
+                                    {
+                                        "prop": "@ref.statusType.publicDescription"
+                                    },
+                                    ""
+                                ]
                             }
                         },
                         "resultPublicLabel": {
@@ -2593,9 +2598,14 @@
                         "statusRole": {
                             "type": "string",
                             "materialise": true,
-                            "description": "What the status this case sits in MEANS in a process (statusType.role): intake, pending-info, in-progress, review, closed or stranded. Materialised for the reason waitingOn is: a cross-object @ref lookup resolves only in OpenRegister's save-time listener, and the case page reads the stage off the case it already holds. NOT coalesced, on purpose. A status that declares no role leaves this empty, and the case page then shows no what-now card and keeps the Lifecycle button, which is the honest answer for a case type nobody has annotated. After editing a statusType's role, run occ openregister:rematerialise-calculations.",
+                            "description": "What the status this case sits in MEANS in a process (statusType.role): intake, pending-info, in-progress, review, closed or stranded. Materialised for the reason waitingOn is: a cross-object @ref lookup resolves only in OpenRegister's save-time listener, and the case page reads the stage off the case it already holds. Never coalesced to another role, on purpose: a status that declares no role leaves this empty (the empty string, so a move off a status that had one clears it; a bare null would keep the old role, because OpenRegister keeps the stored value when an operand is absent), and the case page then shows no what-now card and keeps the Lifecycle button, which is the honest answer for a case type nobody has annotated. After editing a statusType's role, run occ openregister:rematerialise-calculations.",
                             "expression": {
-                                "prop": "@ref.statusType.role"
+                                "coalesce": [
+                                    {
+                                        "prop": "@ref.statusType.role"
+                                    },
+                                    ""
+                                ]
                             }
                         },
                         "daysUntilDeadline": {
