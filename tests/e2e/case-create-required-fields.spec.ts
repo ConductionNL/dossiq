@@ -79,6 +79,7 @@ test.describe('REQ-CM-01: the New case dialog refuses a case without its require
 	test.setTimeout(180_000)
 
 	// @e2e case-management::cm-01b-case-type-is-required-at-creation
+	// @e2e case-management::cm-20b-case-type-is-required
 	test('without a case type Create stays disabled and the dialog asks for one', async ({ page }) => {
 		const dialog = await openDialog(page)
 		const create = dialog.getByRole('button', { name: /^\s*Create case\s*$/ })
@@ -92,6 +93,7 @@ test.describe('REQ-CM-01: the New case dialog refuses a case without its require
 	})
 
 	// @e2e case-management::cm-01c-title-is-required-at-creation
+	// @e2e case-management::cm-20a-title-is-required
 	test('with a case type but no title Create stays disabled and the dialog asks for the title', async ({ page }) => {
 		const dialog = await openDialog(page)
 		const create = dialog.getByRole('button', { name: /^\s*Create case\s*$/ })
