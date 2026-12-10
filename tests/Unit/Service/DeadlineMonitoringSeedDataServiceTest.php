@@ -190,6 +190,60 @@ class DeadlineMonitoringSeedDataServiceTest extends TestCase {
 	}
 
 	/**
+	 * A store that cannot be listed (no findObjects, or a failing search) gives no
+	 * existing rows, so every shipped definition is written rather than skipped.
+	 *
+	 * @return void
+	 */
+	public function testAnUnlistableStoreSkipsNothing(): void {
+		$writeOnly = new class {
+			public int $saves = 0;
+
+			public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): array {
+				$this->saves++;
+				return $object + ['id' => 'row-' . $this->saves];
+			}
+		};
+		$failingSearch = new class {
+			public int $saves = 0;
+
+			public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): array {
+				$this->saves++;
+				return $object + ['id' => 'row-' . $this->saves];
+			}
+
+			public function findObjects(string $register, string $schema, array $filters = []): array {
+				throw new \RuntimeException('search down');
+			}
+
+			public function searchObjectsBySlug(string $registerSlug, string $schemaSlug, array $filters = []): array {
+				throw new \RuntimeException('search down');
+			}
+
+			public function searchObjects(array $query = []): array {
+				throw new \RuntimeException('search down');
+			}
+		};
+
+		foreach ([$writeOnly, $failingSearch] as $objects) {
+			$settings = $this->createMock(SettingsService::class);
+			$settings->method('getObjectService')->willReturn($objects);
+			$settings->method('getConfigValue')->willReturnCallback(
+				static fn (string $key): string => ['register' => 'dossiq', 'termijn_definitie_schema' => 'deadlineDefinition'][$key] ?? ''
+			);
+			$service = new DeadlineMonitoringSeedDataService($settings, $this->createMock(LoggerInterface::class));
+
+			$service->seed();
+			$second = $service->seed();
+
+			self::assertTrue($second['success']);
+			self::assertSame(0, $second['skipped']);
+			self::assertSame($this->shippedDefinitionCount(), $second['definities']);
+			self::assertSame(2 * $this->shippedDefinitionCount(), $objects->saves);
+		}
+	}
+
+	/**
 	 * Without OpenRegister, or without the schema configured, nothing is seeded and the reason is given.
 	 *
 	 * @return void
