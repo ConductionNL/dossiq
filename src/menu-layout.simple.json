@@ -2770,7 +2770,7 @@
 								{
 									"label": "Extension",
 									"cases": [
-										{ "when": { "all": [{ "field": "extensionAllowed", "value": true }, { "field": "extensionPeriod", "op": "notEmpty" }] }, "text": "Allowed (+{extensionPeriod|termDuration})" },
+										{ "when": { "all": [{ "field": "extensionAllowed", "value": true }, { "field": "extensionPeriod", "op": "notEmpty" }] }, "text": "Allowed (+{extensionPeriod|isoDuration})" },
 										{ "when": { "field": "extensionAllowed", "value": true }, "text": "Allowed" }
 									],
 									"text": "Not allowed",
