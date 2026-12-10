@@ -334,7 +334,12 @@ class ConsultationRepository {
 		$year = (int)date('Y');
 		$prefix = 'ADV-' . $year . '-';
 
-		$existing = $this->searchObjectsAsArraysPastReadRules(objectService: $objectService, register: $register, schema: $schema, filters: ['_limit' => 10000]);
+		$existing = $this->searchObjectsAsArraysPastReadRules(
+			objectService: $objectService,
+			register: $register,
+			schema: $schema,
+			filters: ['_limit' => 10000]
+		);
 
 		$maxSeq = self::maxSequence(existing: $existing, prefix: $prefix);
 
