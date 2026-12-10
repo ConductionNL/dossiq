@@ -92,6 +92,7 @@
         "medium": "moyen",
         "Monthly SLA Trend": "Tendance mensuelle du SLA",
         "Name": "Nom",
+        "Only published case types can be set as default": "Seuls les types d'affaire publiés peuvent être définis par défaut",
         "Other": "Autre",
         "Outcome": "Résultat",
         "pending": "en attente",

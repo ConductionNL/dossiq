@@ -94,6 +94,7 @@
         "medium": "media",
         "Monthly SLA Trend": "Tendencia mensual del SLA",
         "Name": "Nombre",
+        "Only published case types can be set as default": "Solo los tipos de caso publicados pueden establecerse como predeterminados",
         "Other": "Otro",
         "Outcome": "Resultado",
         "pending": "pendiente",

@@ -104,6 +104,7 @@
         "Name": "Pavadinimas",
         "Normal": "Normalus",
         "Onderwerp is verplicht": "Tema yra privaloma",
+        "Only published case types can be set as default": "Tik paskelbti bylų tipai gali būti nustatyti kaip numatytieji",
         "Other": "Kita",
         "Outcome": "Rezultatas",
         "pending": "laukiama",

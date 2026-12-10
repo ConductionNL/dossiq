@@ -103,6 +103,7 @@
         "Name": "Nimi",
         "Normal": "Tavaline",
         "Onderwerp is verplicht": "Teema on kohustuslik",
+        "Only published case types can be set as default": "Vaikimisi saab määrata ainult avaldatud juhtumitüüpe",
         "Other": "Muu",
         "Outcome": "Tulemus",
         "pending": "ootel",
