@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/registry-backed-fields-take-over-the-fixed-slots/tasks.md
+ * @spec openspec/changes/archive/2026-12-10-registry-backed-fields-take-over-the-fixed-slots/tasks.md
  */
 
 declare(strict_types=1);
