@@ -83,6 +83,7 @@ class FreeFormMove {
 	 * @param string      $toStatusId Target statusType UUID
 	 * @param string|null $comment    Optional free-form comment
 	 * @param string|null $userId     Optional explicit user UID; defaults to the session's
+	 * @param string|null $resultTypeId The result a move into a final status closes with, or null
 	 *
 	 * @return array{
 	 *     status: string,
@@ -92,10 +93,11 @@ class FreeFormMove {
 	 * }
 	 *
 	 * @throws RuntimeException When the caller is not in the admin group or the target is invalid
+	 * @throws \OCA\Dossiq\Exception\RefusedException When a move into a final status lacks the result its case type asks for
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
-	public function execute(string $caseId, string $toStatusId, ?string $comment, ?string $userId = null): array {
+	public function execute(string $caseId, string $toStatusId, ?string $comment, ?string $userId = null, ?string $resultTypeId = null): array {
 		$userId = $this->actingUser->uid(explicit: $userId);
 		$case = $this->caseForAdmin(caseId: $caseId, userId: $userId);
 		$this->assertHandSettable(case: $case, toStatusId: $toStatusId);
@@ -107,9 +109,12 @@ class FreeFormMove {
 
 		// Under the edges lifecycle no save may move the status off the edges,
 		// so the stamped fields are saved with the status unchanged, and the
-		// status moves through OpenRegister's move off the edges.
+		// status moves through OpenRegister's move off the edges. That move runs
+		// no move stamp, so the ending is settled here: closed into a final
+		// status, withdrawn out of one.
+		$settled = $this->ledger->settleEnding(case: $case, caseId: $caseId, toStatus: $toStatusId, resultTypeId: $resultTypeId);
 		$this->ledger->save(
-			case: $this->declarations->stamp(case: $case, toStatus: $toStatusId),
+			case: $this->declarations->stamp(case: $settled, toStatus: $toStatusId),
 			toStatus: (string)($case['status'] ?? ''),
 		);
 		$case = $this->moves->moveOffTheEdges(

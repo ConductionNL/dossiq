@@ -317,6 +317,7 @@ class StatusTransitionController extends Controller {
 				caseId: $caseId,
 				toStatusId: $toStatusId,
 				comment: $this->optionalString(body: $body, key: 'comment'),
+				resultTypeId: $this->optionalString(body: $body, key: 'resultTypeId'),
 			);
 			return new JSONResponse($result);
 		} catch (RefusedException $e) {
