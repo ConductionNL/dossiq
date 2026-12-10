@@ -430,6 +430,13 @@ API, then on those real cases:
   the series stopped (twice is the same answer) and no longer listed.
   Non-admin 403, anonymous 401, a made-up case 403/404. The single follow-up
   is stopped in cleanup.
+- The acknowledgement of receipt (part 49: `/api/case/{caseId}/acknowledgement`,
+  `/acknowledgement/met`). A case with none recorded reads an empty duty;
+  confirming needs to say how (422 `acknowledgement-needs-a-reason`); a
+  handler records it was confirmed by post (met, by whom, today, how; one
+  `recorded-by-hand` message on the case); a second confirmation is refused
+  (409 `acknowledgement-already-met`) and the first record stays. Non-admin
+  403, anonymous 401, a made-up case 403/404.
 
 Every write is also refused for the non-admin `newman-reach-user` (403, or 404
 "case-not-readable") and for an anonymous caller (401). The goal, the finding, the hearings, the checklist template, the organisation role, the scoring formula,
