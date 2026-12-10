@@ -108,4 +108,19 @@ class CaseConsentControllerTest extends TestCase {
 		$this->assertSame(expected: 503, actual: $response->getStatus());
 		$this->assertSame(expected: 'Dossier register not configured', actual: $response->getData()['error']);
 	}//end testAnUnconfiguredRegisterAnswers503()
+
+	/**
+	 * Any other failure answers 500 without leaking its message.
+	 *
+	 * @return void
+	 */
+	public function testAnUnexpectedFailureAnswers500(): void {
+		$withdrawal = $this->createMock(originalClassName: ConsentWithdrawal::class);
+		$withdrawal->method('withdrawForCurrentUser')->willThrowException(new \LogicException('db password wrong'));
+
+		$response = $this->controller(withdrawal: $withdrawal)->withdraw(caseId: 'c', consentId: 'k');
+
+		$this->assertSame(expected: 500, actual: $response->getStatus());
+		$this->assertSame(expected: ['error' => 'The consent was not withdrawn.'], actual: $response->getData());
+	}//end testAnUnexpectedFailureAnswers500()
 }//end class
