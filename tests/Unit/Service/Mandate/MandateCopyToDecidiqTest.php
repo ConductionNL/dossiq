@@ -236,4 +236,22 @@ final class MandateCopyToDecidiqTest extends TestCase {
 		$config['medewerker_rol_toewijzing_schema'] = '';
 		$this->assertSame('blocked', $this->copy(store: new MandateCopyObjectServiceFake(local: []), config: $config)->copy(write: false, today: '2026-06-01')['status']);
 	}//end testBlockedWithoutStoreOrConfiguration()
+
+	/**
+	 * A holder the projection cannot copy is skipped with its reason, and only the others are written.
+	 *
+	 * @return void
+	 */
+	public function testAHolderTheProjectionSkipsIsCountedWithItsReason(): void {
+		$matrix       = self::matrix();
+		$matrix[14][] = ['id' => 'a-3', 'userId' => '  ', 'roleId' => 'r-1', 'allocationType' => 'primair', 'validFrom' => '2026-01-01'];
+		$store        = new MandateCopyObjectServiceFake(local: $matrix);
+
+		$summary = $this->copy(store: $store)->copy(write: true, today: '2027-02-01');
+
+		$this->assertSame(1, $summary['copied']);
+		$this->assertSame(1, $summary['skipped']['the role assignment names no account']);
+		$this->assertSame(1, $summary['skipped']['the window has already closed']);
+		$this->assertSame(['lars'], array_column(array_column($store->saved, 'object'), 'delegateUser'));
+	}//end testAHolderTheProjectionSkipsIsCountedWithItsReason()
 }//end class
