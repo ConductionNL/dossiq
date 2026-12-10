@@ -606,14 +606,14 @@ The case detail view MUST display decisions linked to the case.
 - GIVEN a case with 1 decision: "Vergunning verleend" decided on Feb 20 by "Jan de Vries"
 - WHEN the user views the decisions section
 - THEN the decision MUST show: title, decided date, decided by
-- AND an "Add Decision" button MUST be available
+- AND the section MUST NOT offer its own "Add Decision" button: a decision is taken from the case's lifecycle step (the lifecycle menu's decision dialog, Ruben's decision #5390/#5373 of 8 Dec 2026), so the list only shows what that step recorded
 
 #### Scenario CM-12b: No decisions
 
 - GIVEN a case with no decisions
 - WHEN the user views the decisions section
 - THEN the section MUST show "(no decisions yet)"
-- AND an "Add Decision" button MUST be available
+- AND the way to record one is the lifecycle menu's decision dialog, not a button in this section
 
 ---
 
@@ -4842,14 +4842,14 @@ The case detail view MUST display decisions linked to the case.
 - GIVEN a case with 1 decision: "Vergunning verleend" decided on Feb 20 by "Jan de Vries"
 - WHEN the user views the decisions section
 - THEN the decision MUST show: title, decided date, decided by
-- AND an "Add Decision" button MUST be available
+- AND the section MUST NOT offer its own "Add Decision" button: a decision is taken from the case's lifecycle step (the lifecycle menu's decision dialog, Ruben's decision #5390/#5373 of 8 Dec 2026), so the list only shows what that step recorded
 
 #### Scenario CM-12b: No decisions
 
 - GIVEN a case with no decisions
 - WHEN the user views the decisions section
 - THEN the section MUST show "(no decisions yet)"
-- AND an "Add Decision" button MUST be available
+- AND the way to record one is the lifecycle menu's decision dialog, not a button in this section
 
 #### Scenario CM-12c: Decision with archival rules
 

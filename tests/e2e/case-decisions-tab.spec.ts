@@ -9,8 +9,8 @@
  * The list is the `case-recorded-decisions` section of `case-decisions-panel`
  * (src/manifest.json): the dossiq `decision` objects linked by their `case`,
  * newest first. It has no create button on purpose: a decision is written by
- * the lifecycle step that takes it (the manifest's note), so the scenarios'
- * "Add Decision" button is not drawn and is not asserted here.
+ * the lifecycle step that takes it (the manifest's note), and CM-12a/12b say
+ * the section offers no "Add Decision" button of its own.
  *
  * Two cases on one adopted case type: one with a decision, one without. The
  * full menu structure (the suite's baseline, set by ci-seed) draws the tab;
