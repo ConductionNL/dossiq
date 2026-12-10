@@ -34,6 +34,11 @@ class FakeConsultationStore {
 	public array $calls = [];
 
 	/**
+	 * @var list<array> The named scope arguments of each search, in call order.
+	 */
+	public array $scopes = [];
+
+	/**
 	 * @param list<array>          $rows    The stored advice requests.
 	 * @param array<string, mixed> $byId    find() answers by id.
 	 */
@@ -45,6 +50,7 @@ class FakeConsultationStore {
 
 	public function searchObjects(array $query, mixed ...$scope): array {
 		$this->calls[] = ['searchObjects', $query];
+		$this->scopes[] = $scope;
 
 		return array_values(
 			array_filter(
