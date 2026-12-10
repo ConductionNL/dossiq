@@ -206,11 +206,7 @@ class CaseFlowActions implements CaseFlowActionsInterface {
 		string $until = '',
 		int $count = 0,
 	): array {
-		// The scheduled flow creates a case of this type when it fires; without
-		// one it was stored all the same and could only fail on the day.
-		if (trim($caseTypeId) === '') {
-			throw new RuntimeException('invalid_case_type');
-		}
+		$this->document->knownCaseType(caseTypeId: $caseTypeId);
 
 		$plan = ['caseId' => $caseId, 'caseTypeId' => $caseTypeId, 'title' => $title, 'uid' => $uid];
 		$plan += $this->scheduleOf(date: $date, rule: ['recurrence' => $recurrence, 'until' => $until, 'count' => $count]);
