@@ -179,7 +179,8 @@ class RecallController extends Controller {
 			return $user;
 		}
 
-		$inScope = filter_var($this->request->getParam('inScope', null), FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+		// A missing verdict must stay missing: filter_var() reads null as false, which recorded it as out of scope.
+		$inScope = filter_var($this->request->getParam('inScope', 'missing'), FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
 		if ($inScope === null) {
 			return new JSONResponse(
 				['error' => 'review-recall-judgement-required', 'message' => $this->sentence(rule: 'review-recall-judgement-required')],
