@@ -374,6 +374,23 @@ API, then on those real cases:
   refused; the judgement estimates the recall and closes the sample (409).
   Non-admin 403 `no-case-access`, anonymous 401. Rows other than the stopping
   rule are deleted in cleanup.
+- The admin settings (part 45: `/api/settings/background-service-account` PUT,
+  `/api/settings/widget-audience` PUT, `/api/settings/notice-texts/{key}` PUT,
+  `/preview` and `/restore`, `/api/settings/email` PUT,
+  `/api/settings/email-case-matching` and `/instance` PUT). A fresh account is
+  made and assigned to the background jobs (an empty or unknown user id is 400;
+  assigning twice changes nothing; it joins `dossiq-background-service`); it is
+  deleted in cleanup and then reads back as not usable. Two widget audiences are
+  limited (a text list and a list, trimmed, an unknown widget ignored) and given
+  back as remembered. A resident notice is refused for an unknown key, an empty
+  subject or text and a placeholder it does not fill; the receipt is changed,
+  read back, previewed (with a case number and with the example number), and
+  restored to its standard text. The mail intake settings and the instance
+  email-to-case matching are saved, read back (the blocklist without spaces; a
+  pattern that does not compile or has no capture group is 400) and given back
+  as remembered; a user cannot switch matching on without a Mail account (400)
+  or with someone else's (403). Non-admin 403 on every admin setting (a
+  non-admin keeps their own matching off: 200), anonymous 401.
 
 Every write is also refused for the non-admin `newman-reach-user` (403, or 404
 "case-not-readable") and for an anonymous caller (401). The goal, the finding, the hearings, the checklist template, the organisation role, the scoring formula,
