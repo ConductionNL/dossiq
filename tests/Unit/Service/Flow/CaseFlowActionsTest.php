@@ -269,6 +269,46 @@ class CaseFlowActionsTest extends TestCase {
 	}//end testAnUnparseableDateIsRefused()
 
 	/**
+	 * 🔴 A follow-up without a case type is refused before anything is written.
+	 *
+	 * It was stored all the same: a scheduled flow that could only fail on
+	 * the day it fired.
+	 *
+	 * @return void
+	 */
+	public function testAFollowUpWithoutACaseTypeIsRefused(): void {
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('invalid_case_type');
+
+		$this->service()->plan('case-1', ' ', '2026-10-15', 'Controle', 'behandelaar');
+	}//end testAFollowUpWithoutACaseTypeIsRefused()
+
+	/**
+	 * 🔴 A series that ends before its first date is refused.
+	 *
+	 * @return void
+	 */
+	public function testASeriesEndingBeforeItsFirstDateIsRefused(): void {
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('invalid_end');
+
+		$this->service()->plan('case-1', 'type-1', '2026-10-15', 'Controle', 'behandelaar', 'yearly', '2026-01-01');
+	}//end testASeriesEndingBeforeItsFirstDateIsRefused()
+
+	/**
+	 * A series ending on its first date is allowed (one occurrence); it then
+	 * reaches the flow store, which this test has none of.
+	 *
+	 * @return void
+	 */
+	public function testASeriesEndingOnItsFirstDateIsAllowed(): void {
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('flows_unavailable');
+
+		$this->service()->plan('case-1', 'type-1', '2026-10-15', 'Controle', 'behandelaar', 'yearly', '2026-10-15');
+	}//end testASeriesEndingOnItsFirstDateIsAllowed()
+
+	/**
 	 * Without a flow store there is nothing to plan into, and that is said
 	 * rather than swallowed.
 	 *
