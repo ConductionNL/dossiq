@@ -169,6 +169,15 @@ The dashboard SHALL display a bar chart showing the distribution of open cases b
 
 ### REQ-DASH-004: Overdue Cases Panel [MVP]
 
+**Superseded (dashboard-tiles; reconciled 10 Dec 2026, cov-unit-7 NOTE):** the
+Dashboard carries no overdue panel. Overdue work is reached through the Overdue
+KPI card (`kpi-overdue`, DASH-001b), whose click opens the Cases list filtered
+on `deadline[lt]=@today` (REQ-DASH-020 keeps that filter), the saved views
+"Mine, overdue" and "Unclaimed, overdue", and in the simple profile the
+deadline signals tile (REQ-DASH-V1-001, overdue above at-risk). The scenarios
+below describe the retired panel and are retained for history, not as the
+current contract.
+
 The dashboard MUST display a panel listing cases that have exceeded their processing deadline.
 
 #### Scenario DASH-004a: Overdue cases list with details
@@ -248,6 +257,13 @@ The dashboard MUST display a preview of the current user's personal workload, sh
 - AND the overdue badge MUST be distinguishable from non-overdue items
 
 ### REQ-DASH-006: Recent Activity Feed [MVP]
+
+**Superseded (dashboard-tiles; reconciled 10 Dec 2026, cov-unit-7 NOTE):** the
+Dashboard carries no activity feed and dossiq keeps no feed of its own. The
+simple profile's My work shows Recent activity (`simple-recent-activity`),
+Nextcloud's own Activity dashboard widget read through its items API; a case's
+own events are its History tab. The scenarios below describe the retired feed
+and are retained for history, not as the current contract.
 
 The dashboard MUST display a feed of the last 10 case management events.
 
@@ -354,39 +370,41 @@ The dashboard MUST display a helpful setup message when no cases exist.
 - THEN the empty state MUST include a "Configure Case Types" button linking to admin settings
 - AND the guidance MUST explain the setup flow: create case type, add statuses, then create cases
 
-### REQ-DASH-010: Dashboard Refresh Behavior [MVP]
+### REQ-DASH-032: Dashboard Refresh Behavior [MVP]
+
+Renumbered 10 Dec 2026 from a second REQ-DASH-010, whose scenario ids clashed with REQ-DASH-010 Doorlooptijd Navigation Link (scenarios DASH-010a..e became DASH-032a..e).
 
 The dashboard MUST load data on mount and support manual refresh.
 
-#### Scenario DASH-010a: Dashboard loads data on mount
+#### Scenario DASH-032a: Dashboard loads data on mount
 - GIVEN the user navigates to the dashboard
 - WHEN the dashboard component mounts
 - THEN the system MUST fetch all dashboard data (KPI metrics, chart data, overdue list, my work items, activity feed) from the API using `Promise.allSettled` for resilient parallel fetching
 - AND the system MUST show loading skeletons or spinners while data is being fetched
 - AND the system MUST NOT display stale data from a previous session
 
-#### Scenario DASH-010b: Manual refresh button
+#### Scenario DASH-032b: Manual refresh button
 - GIVEN the user is viewing the dashboard
 - WHEN they click the refresh button
 - THEN the system MUST re-fetch all dashboard data from the API
 - AND the refresh button MUST show a spinning animation during the refresh
 - AND the data displayed MUST reflect the current state after refresh completes
 
-#### Scenario DASH-010c: API error during dashboard load
+#### Scenario DASH-032c: API error during dashboard load
 - GIVEN the OpenRegister API is temporarily unavailable
 - WHEN the user navigates to the dashboard
 - THEN the system MUST display an error message (e.g., "Unable to load dashboard data")
 - AND the system MUST provide a retry option
 - AND the system MUST NOT display partial or misleading data
 
-#### Scenario DASH-010d: Auto-refresh interval
+#### Scenario DASH-032d: Auto-refresh interval
 - GIVEN the user is viewing the dashboard
 - WHEN 5 minutes have elapsed since the last data load
 - THEN the system MUST automatically re-fetch dashboard data
 - AND the auto-refresh MUST NOT interrupt user interaction (no full-page reload)
 - AND the interval timer MUST be cleared when the component unmounts
 
-#### Scenario DASH-010e: Partial data load failure resilience
+#### Scenario DASH-032e: Partial data load failure resilience
 - GIVEN the cases API returns data but the activity API fails
 - WHEN the user views the dashboard
 - THEN the system MUST display the available data (KPI cards, charts)
