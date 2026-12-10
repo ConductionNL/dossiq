@@ -222,6 +222,10 @@ class CaseFederationController extends Controller {
 		}
 
 		$result = $this->caseSharingService->revokeFederatedShare($shareId, $user->getUID());
+		if (($result['error'] ?? null) === CaseSharingServiceInterface::SHARE_NOT_FOUND) {
+			return new JSONResponse(['success' => false, 'error' => $result['error']], Http::STATUS_NOT_FOUND);
+		}
+
 		if (isset($result['error']) === true) {
 			return new JSONResponse(['success' => false, 'error' => $result['error']], Http::STATUS_BAD_GATEWAY);
 		}

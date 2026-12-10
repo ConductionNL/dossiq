@@ -69,6 +69,10 @@ class CaseFederationShareGateGoldenTest extends TestCase {
 		$sharing->method('revokeFederatedShare')->willReturnCallback(
 			function (string $shareId, string $user) use ($fails): array {
 				$this->calls[] = 'revoke ' . $shareId . ' as ' . $user;
+				if ($shareId === 'missing') {
+					return ['error' => 'Federated share not found'];
+				}
+
 				return ($fails === true ? ['error' => 'remote down'] : ['id' => $shareId, 'revoked' => true]);
 			}
 		);
@@ -220,4 +224,16 @@ class CaseFederationShareGateGoldenTest extends TestCase {
 			$this->call(controller: $this->controller(uid: 'sanne', caseId: 'c-1', fails: true), endpoint: 'revoke')
 		);
 	}//end testPastTheGate()
+
+	/**
+	 * A revoke of a share that does not exist answers 404, not the 502 of a remote that failed.
+	 *
+	 * @return void
+	 */
+	public function testRevokingAShareThatDoesNotExistIsNotFound(): void {
+		$response = $this->controller(uid: 'sanne', caseId: null)->revokeFederatedShare(shareId: 'missing');
+
+		self::assertSame(404, $response->getStatus());
+		self::assertSame(['success' => false, 'error' => 'Federated share not found'], $response->getData());
+	}//end testRevokingAShareThatDoesNotExistIsNotFound()
 }//end class
