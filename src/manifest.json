@@ -15596,7 +15596,7 @@
 					"identifier": { "order": 2 },
 					"category": { "order": 3 },
 					"handlingModel": { "order": 4 },
-					"confidentiality": { "order": 5 },
+					"confidentiality": { "order": 5, "enumLabels": { "openbaar": "Public", "beperkt_openbaar": "Restricted public", "intern": "Internal", "zaakvertrouwelijk": "Case confidential", "vertrouwelijk": "Confidential", "confidentieel": "Classified confidential", "geheim": "Secret", "zeer_geheim": "Top secret" } },
 					"processingDeadline": { "order": 6, "widget": "duration" },
 					"serviceTarget": { "order": 6.5, "widget": "duration" },
 					"validFrom": { "order": 7 },
@@ -15733,6 +15733,7 @@
 				"_iv3TaskFieldNote": "case-costs-reported-per-iv3-taakveld (REQ-IV3-CLASS-01): the Iv3 task field is picked from Shillinq's municipal taakveld catalogue (schema Taakveld, the one that holds the 2023 refinement codes such as 6.71a), grouped by main function; the code is stored as given, rolling it up is Shillinq's job. Without Shillinq the field is a text input with the hint to install it. Dossiq ships no taakveld list of its own (ADR-107).",
 				"fieldOverrides": {
 					"publicRestrictionType": { "order": 16.5, "label": "Public restriction (WKPB)", "description": "Fill in the kind of public-law restriction a decision on a case of this type registers on its property. Leave it empty when the decision registers none." },
+					"confidentiality": { "enumLabels": { "openbaar": "Public", "beperkt_openbaar": "Restricted public", "intern": "Internal", "zaakvertrouwelijk": "Case confidential", "vertrouwelijk": "Confidential", "confidentieel": "Classified confidential", "geheim": "Secret", "zeer_geheim": "Top secret" } },
 					"processingDeadline": { "widget": "duration" },
 					"serviceTarget": { "widget": "duration" },
 					"handling.defaultGroup": { "order": 15.2, "widget": "group", "label": "Default group", "description": "The Nextcloud group a new case of this type goes to when no rule says otherwise." },
