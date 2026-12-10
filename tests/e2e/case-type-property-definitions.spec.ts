@@ -12,10 +12,11 @@
  *   "In behandeling") and "Bouwkosten" (a number) are added through the Add
  *   field form. Each is stored as a propertyDefinition linked to the case type
  *   with what was entered, and the list shows each by name with its kind.
- * - CT-09b: the Kind picker offers text (string), number and the date kinds
- *   the engine knows; for text, the format picker offers date and date-time.
- *   The spec's "text, number, date, datetime" is OpenRegister's vocabulary
- *   (string, number, date, date-time), read from the instance.
+ * - CT-09b: the spec's "text, number, date, datetime" are, in OpenRegister's
+ *   property vocabulary (read from the instance), the kinds string and number
+ *   plus the string formats text, date and date-time. The Kind picker offers
+ *   string and number; with string picked, the Format picker offers text,
+ *   date and date-time.
  * - CT-09f: "Oppervlakte" is deleted with the row's Delete action; it leaves
  *   the list and the store, and the other fields stay.
  *
@@ -81,6 +82,11 @@ async function addField(page: Page, name: string, fill: (dialog: Locator) => Pro
 	await create(dialog)
 	await page.keyboard.press('Escape')
 	await expect(rowOf(list, name)).toBeVisible({ timeout: 30_000 })
+	// Created through the UI, so the teardown only removes it when told.
+	const row = await stored(name)
+	if (row) {
+		trackCreatedObject('propertyDefinition', objectId(row))
+	}
 	return list
 }
 
@@ -124,13 +130,13 @@ test.describe('REQ-CT-09: a case type\'s fields are declared on its Fields tab',
 	})
 
 	// @e2e case-types::ct-09b-property-format-options
-	test('the Kind picker offers text, number and dates; text offers date and date-time formats', async ({ page }) => {
+	test('the Kind picker offers string and number; a string offers the text, date and date-time formats', async ({ page }) => {
 		const list = await openFieldsTab(page, CASE_TYPE_TITLE)
 		const dialog = await openAddField(page, list)
 
 		await field(dialog, 'propertyType').getByRole('combobox').click()
 		const options = page.getByRole('option').filter({ visible: true })
-		for (const kind of ['string', 'number', 'date', 'datetime']) {
+		for (const kind of ['string', 'number']) {
 			await expect(
 				options.filter({ hasText: new RegExp(`(?:^\\s*|·\\s*)${kind}\\s*$`) }),
 				`the Kind picker should offer ${kind}`,
@@ -140,7 +146,7 @@ test.describe('REQ-CT-09: a case type\'s fields are declared on its Fields tab',
 
 		await pick(page, dialog, 'propertyType', /^string$/)
 		await field(dialog, 'format').getByRole('combobox').click()
-		for (const format of ['date', 'date-time']) {
+		for (const format of ['text', 'date', 'date-time']) {
 			await expect(
 				page.getByRole('option').filter({ visible: true, hasText: new RegExp(`(?:^\\s*|·\\s*)${format}\\s*$`) }),
 				`the text format picker should offer ${format}`,
