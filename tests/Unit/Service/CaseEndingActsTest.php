@@ -703,6 +703,37 @@ class CaseEndingActsTest extends TestCase {
 	}//end testUnderTheEdgesTheEndingMovesOffTheEdges()
 
 	/**
+	 * Under the edges a case with no status is refused by name before anything is saved.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-management/spec.md
+	 */
+	public function testUnderTheEdgesACaseWithoutStatusIsRefusedByName(): void {
+		$this->case['status'] = '';
+		$this->store->expects($this->never())->method('saveCase');
+		$moves = $this->createMock(originalClassName: OpenRegisterCaseMovesInterface::class);
+		$moves->expects($this->never())->method('moveOffTheEdges');
+
+		$acts = new CaseEndingActs(
+			store: $this->store,
+			results: $this->results,
+			statuses: $this->statuses,
+			gate: $this->gate,
+			incompleteness: $this->incompleteness(),
+			journal: new CaseJournal(userSession: $this->session(uid: 'ahmed')),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			archiveState: $this->archiveState(),
+			moves: $moves,
+		);
+
+		$this->expectException(exception: RefusedException::class);
+		$this->expectExceptionMessage(message: 'case_has_no_status');
+
+		$acts->finish(caseId: 'case-1', reason: 'Vergunning verleend', resultTypeId: 'rt-granted');
+	}//end testUnderTheEdgesACaseWithoutStatusIsRefusedByName()
+
+	/**
 	 * A refused off-edge move puts the case back: no result, end date or ending is left behind.
 	 *
 	 * @return void
