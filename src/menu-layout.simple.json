@@ -345,6 +345,7 @@
 								"content": {
 									"label": "Completed this month",
 									"caption": "{avgProcessingDays} days on average",
+									"captionEmptyText": "",
 									"route": {
 										"name": "Cases",
 										"query": {
