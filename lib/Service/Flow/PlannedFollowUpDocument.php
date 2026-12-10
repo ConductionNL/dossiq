@@ -48,6 +48,7 @@ namespace OCA\Dossiq\Service\Flow;
 
 use DateTimeImmutable;
 use OCA\Dossiq\Kernel\AppIdentity;
+use OCP\AppFramework\Utility\ITimeFactory;
 use RuntimeException;
 
 /**
@@ -110,10 +111,12 @@ class PlannedFollowUpDocument {
 	 * container, which is what keeps its rules testable without an instance
 	 * of anything else.
 	 *
-	 * @param PlannedSeriesCalendar $calendar Answers which days a recurrence fires on.
+	 * @param PlannedSeriesCalendar $calendar    Answers which days a recurrence fires on.
+	 * @param ITimeFactory|null     $timeFactory The clock that says what today is; the system clock when null.
 	 */
 	public function __construct(
 		private readonly PlannedSeriesCalendar $calendar = new PlannedSeriesCalendar(),
+		private readonly ?ITimeFactory $timeFactory = null,
 	) {
 	}//end __construct()
 
@@ -275,6 +278,42 @@ class PlannedFollowUpDocument {
 
 		return new DateTimeImmutable($trimmed);
 	}//end dueDate()
+
+	/**
+	 * Parse the date a new follow-up is due on, refusing one before today.
+	 *
+	 * A follow-up is planned for a later date; one dated in the past would be
+	 * stored and its scheduled flow could never fire.
+	 *
+	 * @param string $date The date as `Y-m-d`.
+	 *
+	 * @return DateTimeImmutable The date, at midnight.
+	 *
+	 * @throws RuntimeException `invalid_date` when malformed, `date_in_past` when before today.
+	 *
+	 * @spec openspec/specs/workflow-definition-engine/spec.md
+	 */
+	public function upcomingDueDate(string $date): DateTimeImmutable {
+		$due = $this->dueDate(date: $date);
+		if ($due->format('Y-m-d') < $this->today()) {
+			throw new RuntimeException('date_in_past');
+		}
+
+		return $due;
+	}//end upcomingDueDate()
+
+	/**
+	 * Today's date as `Y-m-d`, from the injected clock when there is one.
+	 *
+	 * @return string Today's date.
+	 */
+	private function today(): string {
+		if ($this->timeFactory !== null) {
+			return $this->timeFactory->now()->format('Y-m-d');
+		}
+
+		return (new DateTimeImmutable('today'))->format('Y-m-d');
+	}//end today()
 
 	/**
 	 * Validate a requested recurrence.

@@ -190,7 +190,8 @@ class CaseFlowActions implements CaseFlowActionsInterface {
 	 *
 	 * @return array{id: string, title: string, date: string, caseType: string, recurrence: string, until: string, count: int} The planned follow-up.
 	 *
-	 * @throws RuntimeException `invalid_case_type`, `flows_unavailable`, `invalid_date`, `invalid_recurrence`, `invalid_end`, `plan_failed`.
+	 * @throws RuntimeException `invalid_case_type`, `flows_unavailable`, `invalid_date`, `date_in_past`,
+	 *                          `invalid_recurrence`, `invalid_end`, `plan_failed`.
 	 *
 	 * @spec openspec/specs/workflow-definition-engine/spec.md
 	 */
@@ -227,12 +228,12 @@ class CaseFlowActions implements CaseFlowActionsInterface {
 	 *
 	 * @return array<string, mixed> The schedule: due, recurrence, until, count.
 	 *
-	 * @throws RuntimeException `invalid_date`, `invalid_recurrence`, `invalid_end`.
+	 * @throws RuntimeException `invalid_date`, `date_in_past`, `invalid_recurrence`, `invalid_end`.
 	 *
 	 * @spec openspec/specs/workflow-definition-engine/spec.md
 	 */
 	private function scheduleOf(string $date, array $rule): array {
-		$due = $this->document->dueDate(date: $date);
+		$due = $this->document->upcomingDueDate(date: $date);
 		$mode = $this->document->recurrenceOf(recurrence: $rule['recurrence']);
 		$end = $this->document->endOf(recurrence: $mode, until: $rule['until'], count: $rule['count']);
 		// A series that ends before its first date has no occurrence at all.
