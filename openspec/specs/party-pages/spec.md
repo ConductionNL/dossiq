@@ -9,7 +9,7 @@ What dossiq does for party pages. The requirements were first written by the cha
 
 The contacts list SHALL NOT offer sorting or a header filter on the BSN column.
 
-#### Scenario: DqContacts
+#### Scenario: DqContacts BSN head
 
 - **THEN** the BSN head is a plain label
 
@@ -44,7 +44,7 @@ The contact and organisation pages' case pills SHALL take the colour of the case
 
 The contacts and organisations lists SHALL show eight rows per page.
 
-#### Scenario: DqOrganisations
+#### Scenario: DqOrganisations eight rows per page
 
 - **GIVEN** 23 organisations
 - **THEN** the first page shows 8 and the pager follows the eighth row
@@ -196,7 +196,7 @@ checked against pipelinq's role kinds in one vocabulary.
 The organisations list SHALL show a long trade name in full over lines, and SHALL read an organisation without open
 cases as "Geen", as it reads one without open tickets.
 
-#### Scenario: DqOrganisations
+#### Scenario: DqOrganisations long name and no cases
 
 - **GIVEN** "Aannemersbedrijf Van Wijk B.V." and "Dagblad Drechtsteden B.V." without open cases
 - **THEN** the first name wraps over two lines, and the second organisation's Lopende zaken reads "Geen"
@@ -244,7 +244,7 @@ The OrganisationDetail side cards "Open cases" and "Open tickets" SHALL draw the
 The contacts list SHALL give its name column room for the resident's address under the name, size BSN and place of
 residence to their values, leave the rest of the width to the description, and let the description sort.
 
-#### Scenario: DqContacts
+#### Scenario: DqContacts address under the name
 
 - **GIVEN** Henk Bakker, Kerkplein 3, Zuiddrecht
 - **THEN** his row reads "Kerkplein 3, Zuiddrecht" in full under his name
@@ -265,7 +265,7 @@ The contacts list's name column SHALL wrap (`cellClass: "cn-cell--wrap"`), so an
 The organisations list SHALL show a count of open cases or open tickets as a purple pill and an empty count as the
 muted text "Geen", in columns wide enough for their headers.
 
-#### Scenario: DqOrganisations
+#### Scenario: DqOrganisations count pill and zero text
 
 - **GIVEN** Buurtvereniging Oost with 1 open case and Sportclub Zuiddrecht with none
 - **THEN** Buurtvereniging Oost's Lopende zaken reads a purple "1" pill and Sportclub's the muted "Geen"
@@ -274,7 +274,7 @@ muted text "Geen", in columns wide enough for their headers.
 
 The organisations list SHALL draw each row's building icon on a teal tile.
 
-#### Scenario: DqOrganisations
+#### Scenario: DqOrganisations teal tile
 
 - **THEN** "Buurtvereniging Oost" has its building icon on a teal tile, the name 12px after it
 
@@ -282,7 +282,7 @@ The organisations list SHALL draw each row's building icon on a teal tile.
 
 The organisations list SHALL show "BV", "NV", "VOF" and "CV" for those legal forms and other legal forms as stored.
 
-#### Scenario: DqOrganisations
+#### Scenario: DqOrganisations legal form abbreviation
 
 - **GIVEN** Aannemersbedrijf Van Wijk B.V. with legal form "Besloten Vennootschap"
 - **THEN** its Rechtsvorm reads "BV"
@@ -292,7 +292,7 @@ The organisations list SHALL show "BV", "NV", "VOF" and "CV" for those legal for
 The task list SHALL draw the handler as a 28px initials chip, and the contacts list SHALL draw each person as a 36px
 grey initials chip.
 
-#### Scenario: DqContacts
+#### Scenario: DqContacts initials chip
 
 - **THEN** "Sanne de Vries" has an "SV" chip, 36px and grey
 
@@ -333,7 +333,7 @@ The contacts list SHALL show a "Geheimhouding" pill beside the BSN of a resident
 other residents. The BSN cell SHALL wrap, so where the board's 211px column is narrower than the masked BSN and the
 pill together (228px in Dutch), the pill reads in full under the BSN instead of being cut off.
 
-#### Scenario: DqContacts
+#### Scenario: DqContacts protected resident
 
 - **GIVEN** Bram Smit with data protection
 - **THEN** his row reads "*****4054 Geheimhouding" in the BSN column
