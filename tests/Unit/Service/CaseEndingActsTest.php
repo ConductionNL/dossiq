@@ -736,7 +736,9 @@ class CaseEndingActsTest extends TestCase {
 		$this->case['portalTurn'] = 'us';
 		$this->case['endDate'] = null;
 		$this->case['endingAct'] = null;
-		$this->store->method('saveCase')->willReturnCallback(
+		$store = $this->createMock(originalClassName: CaseStatusStore::class);
+		$store->method('loadCase')->willReturnCallback(fn (): array => $this->case);
+		$store->method('saveCase')->willReturnCallback(
 			function (array $case): array {
 				if (array_key_exists('portalTurn', $case) === true && $case['portalTurn'] !== $this->case['portalTurn']) {
 					throw new \RuntimeException('Cannot modify readOnly property: portalTurn');
@@ -757,7 +759,7 @@ class CaseEndingActsTest extends TestCase {
 		);
 
 		$acts = new CaseEndingActs(
-			store: $this->store,
+			store: $store,
 			results: $this->results,
 			statuses: $this->statuses,
 			gate: $this->gate,
