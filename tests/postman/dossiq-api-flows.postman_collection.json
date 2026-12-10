@@ -57797,7 +57797,7 @@
 					]
 				},
 				{
-					"name": "a made-up accruing amount is refused",
+					"name": "a made-up accruing amount is not found",
 					"protocolProfileBehavior": {
 						"disableCookies": true
 					},
@@ -57849,11 +57849,11 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"answers 403\", function () {",
-									"    pm.response.to.have.status(403);",
+									"pm.test(\"answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
 									"});",
-									"pm.test(\"the refusal names the amount\", function () {",
-									"    pm.expect(pm.response.json().message).to.include('Not authorized');",
+									"pm.test(\"it says so\", function () {",
+									"    pm.expect(pm.response.json().message).to.eql('Not found');",
 									"});"
 								]
 							}
