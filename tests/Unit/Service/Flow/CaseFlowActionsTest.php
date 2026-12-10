@@ -38,6 +38,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCP\AppFramework\Utility\ITimeFactory;
 
 /**
  * The flow a planned follow-up is written as.
@@ -70,7 +71,7 @@ class CaseFlowActionsTest extends TestCase {
 		);
 
 		$settings = $this->createMock(SettingsService::class);
-		$document = new PlannedFollowUpDocument();
+		$document = $this->clockedDocument();
 		$logger = $this->createMock(LoggerInterface::class);
 
 		return new CaseFlowActions(
@@ -309,6 +310,30 @@ class CaseFlowActionsTest extends TestCase {
 	}//end testASeriesEndingOnItsFirstDateIsAllowed()
 
 	/**
+	 * A follow-up dated before today is refused: its scheduled flow could never fire.
+	 *
+	 * @return void
+	 */
+	public function testAFollowUpDatedBeforeTodayIsRefused(): void {
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('date_in_past');
+
+		$this->service()->plan('case-1', 'type-1', '2026-09-30', 'Controle', 'behandelaar');
+	}//end testAFollowUpDatedBeforeTodayIsRefused()
+
+	/**
+	 * A follow-up dated today is allowed; it then reaches the flow store, which this test has none of.
+	 *
+	 * @return void
+	 */
+	public function testAFollowUpDatedTodayIsAllowed(): void {
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('flows_unavailable');
+
+		$this->service()->plan('case-1', 'type-1', '2026-10-01', 'Controle', 'behandelaar');
+	}//end testAFollowUpDatedTodayIsAllowed()
+
+	/**
 	 * Without a flow store there is nothing to plan into, and that is said
 	 * rather than swallowed.
 	 *
@@ -339,4 +364,15 @@ class CaseFlowActionsTest extends TestCase {
 	public function testTheSweepIsANoOpWithoutAFlowStore(): void {
 		$this->assertSame(0, $this->service()->retireSpent());
 	}//end testTheSweepIsANoOpWithoutAFlowStore()
+
+	/**
+	 * A plan document whose clock reads 1 October 2026, so the fixtures' follow-up dates stay upcoming.
+	 *
+	 * @return PlannedFollowUpDocument The document.
+	 */
+	private function clockedDocument(): PlannedFollowUpDocument {
+		$clock = $this->createMock(ITimeFactory::class);
+		$clock->method('now')->willReturn(new \DateTimeImmutable('2026-10-01T09:00:00Z'));
+		return new PlannedFollowUpDocument(timeFactory: $clock);
+	}//end clockedDocument()
 }//end class
