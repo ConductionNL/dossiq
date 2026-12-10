@@ -273,7 +273,7 @@ class DelegatedAuthorityGuard implements GuardEvaluatorInterface {
 	 *
 	 * @return GuardResult
 	 *
-	 * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#3-retire-the-local-matrix
+	 * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
 	 */
 	private function askLocal(string $actor, array $asked): GuardResult {
 		if ($this->local === null) {
@@ -331,7 +331,7 @@ class DelegatedAuthorityGuard implements GuardEvaluatorInterface {
 	 *
 	 * @return GuardResult The verdict.
 	 *
-	 * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#1-ask-decidiq
+	 * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
 	 */
 	private function verdictOf(mixed $answer, array $use): GuardResult {
 		if (is_array($answer) === true && ($answer['authorised'] ?? false) === true) {

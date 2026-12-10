@@ -33,7 +33,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
  * @spec openspec/specs/beschikking-generatie/spec.md
- * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#1-ask-decidiq
+ * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
  */
 
 declare(strict_types=1);
@@ -54,7 +54,7 @@ use Throwable;
  * document core through {@see DecisionAuthority}.
  *
  * @spec openspec/specs/beschikking-generatie/spec.md
- * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#1-ask-decidiq
+ * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
  */
 class MandaatVerifier {
 
@@ -149,7 +149,7 @@ class MandaatVerifier {
 	 *
 	 * @throws RefusedException When no act is declared (409) or the case type could not be read (503).
 	 *
-	 * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#1-ask-decidiq
+	 * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
 	 */
 	public function actFor(array $decision): string {
 		$kind = trim((string)($decision['decisionType'] ?? ''));

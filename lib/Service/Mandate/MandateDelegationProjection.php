@@ -29,7 +29,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#2-move-the-rows
+ * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ namespace OCA\Dossiq\Service\Mandate;
 /**
  * Projects a mandate and a role assignment onto a decidiq delegation row.
  *
- * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#2-move-the-rows
+ * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
  */
 final class MandateDelegationProjection {
 
@@ -70,7 +70,7 @@ final class MandateDelegationProjection {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#2-move-the-rows
+	 * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
 	 */
 	public function key(string $mandateId, string $assignmentId): string {
 		return self::PROVENANCE_PREFIX . $mandateId . '/assignment/' . $assignmentId;
@@ -84,7 +84,7 @@ final class MandateDelegationProjection {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#2-move-the-rows
+	 * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
 	 */
 	public function refusal(array $decision, array $mandate): ?string {
 		if ((string)($decision['status'] ?? '') !== 'determined') {
@@ -117,7 +117,7 @@ final class MandateDelegationProjection {
 	 *
 	 * @return array{delegation: array<string, mixed>}|array{skip: string}
 	 *
-	 * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#2-move-the-rows
+	 * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
 	 */
 	public function project(array $source, string $today): array {
 		$assignment = $source['assignment'];
