@@ -21,7 +21,11 @@ describe('the docs API reference', () => {
 	it('is the app\'s own OpenAPI description, not an empty stub', () => {
 		const shipped = read('docs/static/oas/dossiq.json')
 		expect(Object.keys(shipped.paths ?? {}).length).toBeGreaterThan(0)
-		expect(shipped).toEqual(read('openapi.json'))
+		// A release bumps openapi.json's info.version on development; the docs
+		// copy is refreshed at docs build time, so only the version may lag.
+		const source = read('openapi.json')
+		expect({ ...shipped, info: { ...shipped.info, version: '' } })
+			.toEqual({ ...source, info: { ...source.info, version: '' } })
 	})
 
 	it('is refreshed before every docs start and build', () => {
