@@ -14,6 +14,11 @@
  *   number> / <own number>`, and the parent's number is a link to the parent.
  *   A top-level case has no such middle crumb.
  *
+ * Creating one (CM-18a) goes through the section's `Create sub-case`
+ * button: the form offers the parent type's allowed sub-case type, and the
+ * stored case points at its parent while carrying its own type, first status
+ * and term, so the parent is left as it was.
+ *
  * Two sub-cases are seeded, one in progress and one closed (final status and
  * an end date), so the roll-up has to count and not just total. The case type
  * has a 56-day processing term, so each case carries a deadline to show.
@@ -27,12 +32,14 @@ import { openCasePanel } from './helpers/case-panels.ts'
 import {
 	cleanupRunObjects,
 	getRequestToken,
+	listObjects,
 	objectId,
 	REGISTER,
 	RUN_PREFIX,
 	seedCase,
 	seedStateMachine,
 	showObject,
+	trackCreatedObject,
 	updateObject,
 } from './helpers/fixtures.ts'
 import { dismissSupportDialog, PAGE_LOAD } from './helpers/nav.ts'
@@ -41,11 +48,15 @@ const ADMIN = process.env.ADMIN_USER ?? 'admin'
 const PARENT = `${RUN_PREFIX} Bouwproject Centrum`
 const ACTIVE = `${RUN_PREFIX} Vergunning fundering`
 const DONE = `${RUN_PREFIX} Vergunning gevel`
+const FRESH = `${RUN_PREFIX} Bouwproject Noord`
+const CREATED = `${RUN_PREFIX} Vergunning fundering Noord`
 
 let api: APIRequestContext
 let token = ''
 let sm: StateMachine
-const ids = { parent: '', active: '', done: '' }
+/** The case type a sub-case may be created with: its own statuses and term. */
+let child: StateMachine
+const ids = { parent: '', active: '', done: '', fresh: '' }
 
 /**
  * Open a case page.
@@ -88,6 +99,13 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 	token = await getRequestToken(api)
 	sm = await seedStateMachine(api, token)
 	await updateObject(api, token, 'caseType', sm.caseTypeId, { processingDeadline: 'P56D' })
+	// The child type has its own lifecycle and a 28-day term; the parent's
+	// type lists it as its one allowed sub-case type. Both carry a Dutch
+	// confidentiality, which the create form copies onto the new case.
+	child = await seedStateMachine(api, token)
+	await updateObject(api, token, 'caseType', child.caseTypeId, { processingDeadline: 'P28D', confidentiality: 'openbaar' })
+	await updateObject(api, token, 'caseType', sm.caseTypeId, { subCaseTypes: [child.caseTypeId], confidentiality: 'openbaar' })
+	ids.fresh = objectId(await seedCase(api, token, { title: FRESH, caseType: sm.caseTypeId, status: sm.statusInProgress }))
 	ids.parent = objectId(await seedCase(api, token, { title: PARENT, caseType: sm.caseTypeId, status: sm.statusInProgress }))
 	ids.active = objectId(await seedCase(api, token, {
 		title: ACTIVE,
@@ -165,5 +183,49 @@ test.describe('REQ-CM-06 / REQ-CM-18: sub-cases on the case page', () => {
 		// The parent itself is top-level: no crumb leads to another case.
 		await expect(page.getByTestId('cn-breadcrumbs-crumb-0').first()).toBeVisible()
 		await expect(caseCrumbs(page)).toHaveCount(0)
+	})
+
+	// @e2e case-management::cm-18a-create-a-sub-case
+	test('Create sub-case stores a case under the parent with its own type, status and deadline', async ({ page }) => {
+		const parentBefore = await showObject(api, 'case', ids.fresh)
+
+		await openCase(page, ids.fresh)
+		const section = await openCasePanel(page, 'subCases')
+		await section.getByRole('button', { name: /^(Create sub-case|Deelzaak aanmaken)$/ }).click()
+		const dialog = page.getByRole('dialog').filter({ hasText: /Sub-case type|Type deelzaak/ })
+		await expect(dialog).toBeVisible({ timeout: 20_000 })
+		await dialog.getByRole('combobox', { name: /Sub-case type|Type deelzaak/i }).click()
+		await page.getByRole('option').filter({ hasText: child.caseTypeTitle }).first().click()
+		await dialog.getByRole('textbox').first().fill(CREATED)
+		await dialog.getByRole('button', { name: /^(Create sub-case|Deelzaak aanmaken)$/ }).click()
+		await expect(dialog).toHaveCount(0, { timeout: 30_000 })
+
+		// THEN a new case exists with parentCase referencing the parent ...
+		let created: Record<string, unknown> = {}
+		await expect(async () => {
+			const rows = await listObjects(api, 'case', { title: CREATED, _limit: '20' })
+			created = rows.find((row: Record<string, unknown>) => String(row.title ?? '') === CREATED) ?? {}
+			expect(created.id, `no case titled ${CREATED} was stored`).toBeTruthy()
+		}).toPass({ timeout: 30_000 })
+		trackCreatedObject('case', String(created.id))
+		expect(String(created.parentCase)).toBe(ids.fresh)
+
+		// ... with its own lifecycle: its type's first status and its type's
+		// 28-day term, neither of which is the parent's.
+		expect(String(created.caseType)).toBe(child.caseTypeId)
+		expect(String(created.status)).toBe(child.statusReceived)
+		expect(String(created.status)).not.toBe(String(parentBefore.status))
+		const start = String(created.startDate ?? '').slice(0, 10)
+		const deadline = String(created.deadline ?? '').slice(0, 10)
+		expect(Math.round((Date.parse(deadline) - Date.parse(start)) / 86_400_000)).toBe(28)
+		expect(deadline).not.toBe(String(parentBefore.deadline ?? '').slice(0, 10))
+
+		// The parent is unchanged, and lists the new sub-case.
+		const parentAfter = await showObject(api, 'case', ids.fresh)
+		expect(parentAfter.status).toBe(parentBefore.status)
+		expect(parentAfter.deadline).toBe(parentBefore.deadline)
+		await openCase(page, ids.fresh)
+		const after = await openCasePanel(page, 'subCases')
+		await expect(after.getByRole('row').filter({ hasText: CREATED })).toContainText(`${RUN_PREFIX} Ontvangen`, PAGE_LOAD)
 	})
 })
