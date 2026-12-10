@@ -881,7 +881,9 @@
 							"endpointSource": {
 								"url": "/apps/dossiq/api/dashboard/kpis"
 							},
-							"valueField": "slaCompliance"
+							"valueField": "slaCompliance",
+							"_emptyTextNote": "DASH-012c: with no closed case that had a deadline the figure is null; the tile says No data, never 0%.",
+							"emptyText": "No data"
 						}
 					},
 					{
