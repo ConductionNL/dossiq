@@ -391,6 +391,19 @@ API, then on those real cases:
   as remembered; a user cannot switch matching on without a Mail account (400)
   or with someone else's (403). Non-admin 403 on every admin setting (a
   non-admin keeps their own matching off: 200), anonymous 401.
+- Ending a case (part 46: `/api/case/{caseId}/finish`, `/abort`, `/reopen`,
+  `/delete`). A case type with an open status and two final ones, whose cases
+  start open. Before the type has a status lifecycle (a `workflowTemplate`),
+  finishing is refused (409 `lifecycle_off_edge_refused`) and the case is left
+  open with no end date or ending (until this part it answered 500 and left
+  both behind). With the lifecycle: the act menu offers finish and abort; a
+  finish needs a reason (422); a case that is not closed cannot be reopened
+  (409 `case_not_closed`); finish (the final status, today's end date, the
+  journalled reason, the `X-Dossiq-Successor` header), reopen (a reason is
+  needed, back on the open status without end date; twice is 409), abort (no
+  besluit in the journal). A case is never deleted by hand (403
+  `cases_are_archival`). Non-admin 403 or 404, anonymous 401. The lifecycle is
+  deleted in cleanup.
 
 Every write is also refused for the non-admin `newman-reach-user` (403, or 404
 "case-not-readable") and for an anonymous caller (401). The goal, the finding, the hearings, the checklist template, the organisation role, the scoring formula,

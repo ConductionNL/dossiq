@@ -40,7 +40,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Service\Access\OrganisationRoles
  * @uses \OCA\Dossiq\Exception\RefusedException
  *
- * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#1-ask-decidiq
+ * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
  */
 class RoleMandateCeilingsTest extends TestCase {
 
