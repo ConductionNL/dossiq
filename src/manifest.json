@@ -16011,7 +16011,7 @@
 						"title": "Statuses",
 						"icon": "ListStatus",
 						"subtitle": "Order, colour and what the applicant sees. Drag to change the order.",
-						"_note": "The statuses of this case type, as manifest config over the library's object list (case-type-status-field-lists-as-config). Drag a row, or Move up and Move down, and the list writes `order` alone on the rows whose number changed. Edit opens the same form as Add on the row and saves a PATCH of the keys it changed, so `capacity`, `phaseTermDays` and `phaseTermShare` and every other key the form does not touch survive (what 07560b78b fixed in the rehosted editor). The checklist, the field rules and the derived conditions are lists inside the status, edited with the library's sub-objects editor; a rule's condition is an optional object behind 'Only in some cases'. The guard that a case type keeps one final status stays on the server; the dialog and the list show its refusal.",
+						"_note": "The statuses of this case type, as manifest config over the library's object list (case-type-status-field-lists-as-config). Drag a row, or Move up and Move down, and the list writes `order` alone on the rows whose number changed. Edit opens the same form as Add on the row and saves a PATCH of the keys it changed, so `capacity`, `phaseTermDays` and `phaseTermShare` and every other key the form does not touch survive (what 07560b78b fixed in the rehosted editor). The checklist, the field rules and the derived conditions are lists inside the status, edited with the library's sub-objects editor; a rule's condition is an optional object behind 'Only in some cases'. The guard that a case type keeps one final status stays on the server; the dialog and the list show its refusal. Delete is the list's own (`deletable`), so a refused delete (a status cases stand on) toasts the server's reason and a delete offers Undo; the declared object-op delete it replaced toasted only 'The delete failed'.",
 						"content": {
 							"register": "dossiq",
 							"schema": "statusType",
@@ -16399,16 +16399,7 @@
 									}
 								}
 							},
-							"rowActions": [
-								{
-									"id": "case-type-statuses-delete",
-									"label": "Delete",
-									"icon": "Delete",
-									"type": "object-op",
-									"op": "delete",
-									"destructive": true
-								}
-							]
+							"deletable": true
 						}
 					},
 					{
