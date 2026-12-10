@@ -89,6 +89,7 @@ test.describe('Case type page tabs', () => {
 		await api.dispose()
 	})
 
+	// @e2e case-types::ct-15a-tab-layout
 	test('offers the board\'s tabs, Overview first, with Edit and Download in the header', async ({ page }) => {
 		await page.goto(`/apps/dossiq/settings/case-types/${caseTypeId}`)
 		await dismissSupportDialog(page)
@@ -105,6 +106,7 @@ test.describe('Case type page tabs', () => {
 		await expect(page.getByRole('button', { name: /^(Download|Downloaden)$/ }).first()).toBeVisible()
 	})
 
+	// @e2e case-types::ct-15b-the-statuses-tab-lists-the-case-types-statuses
 	test('the Statuses tab lists the case type\'s statuses and carries their number', async ({ page }) => {
 		const statuses = await listObjects(api, 'statusType', { caseType: caseTypeId })
 		expect(statuses.length, 'the case type has statuses').toBeGreaterThan(0)

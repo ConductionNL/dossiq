@@ -13,6 +13,10 @@
  *   stored as its ISO 8601 duration (P8W, P2M, P1Y) and read back as the same
  *   number and unit.
  *
+ * CT-05b ("56 days" typed as the deadline is rejected) is the same refusal
+ * as CT-14c: the amount field takes digits only, so the text never reaches
+ * the store and no error sentence is needed or drawn.
+ *
  * Wording: CT-14a/b name the errors "Title is required" / "Processing
  * deadline is required"; the form says it once, in its footer ("Fill in:
  * Title, Processing deadline, ..."). The test pins the shipped footer.
@@ -130,6 +134,7 @@ test.describe('Case type form validation', () => {
 
 	// @e2e case-types::ct-14d-valid-iso-8601-durations-accepted
 	// @e2e case-types::ct-14c-processing-deadline-must-be-valid-iso-8601-duration
+	// @e2e case-types::ct-05b-invalid-processing-deadline-format
 	test('8 weeks, 2 months and 1 year are stored as P8W, P2M and P1Y and read back the same; free text cannot be typed', async ({ page }) => {
 		const row = await createObject(api, token, 'caseType', {
 			title: `${RUN_PREFIX} Termijnen`,
