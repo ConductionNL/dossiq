@@ -102,6 +102,7 @@
         "Name": "Názov",
         "Normal": "Normálne",
         "Onderwerp is verplicht": "Predmet je povinný",
+        "Only published case types can be set as default": "Iba zverejnené typy prípadov môžu byť nastavené ako predvolené",
         "Other": "Iné",
         "Outcome": "Výsledok",
         "pending": "čaká sa",

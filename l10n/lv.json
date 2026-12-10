@@ -96,6 +96,7 @@
         "Monthly SLA Trend": "Mēneša SLA tendence",
         "Name": "Nosaukums",
         "Normal": "Normāls",
+        "Only published case types can be set as default": "Tikai publicētus lietu tipus var iestatīt kā noklusējuma",
         "Other": "Cits",
         "Outcome": "Iznākums",
         "pending": "gaida",

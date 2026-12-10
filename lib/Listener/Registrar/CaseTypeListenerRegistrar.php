@@ -150,6 +150,8 @@ class CaseTypeListenerRegistrar {
 			// A status action named by role or name gets its status uuid key,
 			// the key the portal reads.
 			$context->registerEventListener(event: $event, listener: CaseTypeStatusActionKeysListener::class);
+			// A draft case type cannot be the default New case pre-selects (CT-13b).
+			$context->registerEventListener(event: $event, listener: 'OCA\\Dossiq\\Listener\\CaseTypeDefaultGuard');
 			// The same shape one level down: a milestone whose `dependsOn`
 			// closes a loop is refused by the edit that creates it, not by
 			// whatever touches the case type next.
@@ -175,5 +177,9 @@ class CaseTypeListenerRegistrar {
 		// A case posted over the API with an expired or not yet valid case
 		// type is refused (CT-03b/03c); imports and seeds pass.
 		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: 'OCA\\Dossiq\\Listener\\CaseTypeValidityGuard');
+		// One default case type at a time, recorded for New case (CT-13a/13c).
+		foreach (['OCA\\OpenRegister\\Event\\ObjectCreatedEvent', 'OCA\\OpenRegister\\Event\\ObjectUpdatedEvent'] as $saved) {
+			$context->registerEventListener(event: $saved, listener: 'OCA\\Dossiq\\Listener\\CaseTypeDefaultKeeper');
+		}
 	}//end registerSavingListeners()
 }//end class

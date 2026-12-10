@@ -94,6 +94,7 @@
         "Monthly SLA Trend": "Μηνιαία τάση SLA",
         "Name": "Όνομα",
         "Normal": "Κανονικό",
+        "Only published case types can be set as default": "Μόνο δημοσιευμένοι τύποι υπόθεσης μπορούν να οριστούν ως προεπιλογή",
         "Other": "Άλλο",
         "Outcome": "Έκβαση",
         "pending": "σε εκκρεμότητα",

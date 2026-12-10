@@ -186,6 +186,12 @@ class DashboardController extends Controller {
 			$this->appConfig->getValueString(app: AppIdentity::APP_ID, key: 'staff_app_name', default: '')
 		);
 		$this->initialState->provideInitialState('config', $this->listConfig());
+		// The case type New case pre-selects (CT-13a), read by the manifest's
+		// `@resolve:default_case_type` sentinel; empty when none is marked.
+		$this->initialState->provideInitialState(
+			'default_case_type',
+			$this->appConfig->getValueString(app: AppIdentity::APP_ID, key: 'default_case_type', default: '')
+		);
 
 		return new TemplateResponse($this->appName, 'index');
 	}//end renderIndex()

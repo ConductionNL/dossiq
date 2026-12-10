@@ -150,6 +150,8 @@
 				"fieldOverrides": {
 					"caseType": {
 						"_note": "dossiq#5331: Case type has the first row to itself; Title and Requester share the second.",
+						"_defaultNote": "REQ-CT-13a: the case type marked as the default (isDefault) is pre-selected. CaseTypeDefaultKeeper records its id under the app config key default_case_type and the page reads it from initial state; unset, the sentinel resolves to null and nothing is pre-selected.",
+						"default": "@resolve:default_case_type",
 						"width": "full"
 					},
 					"gdprClassification": {
@@ -10137,6 +10139,7 @@
 							},
 							"caseType": {
 								"_note": "dossiq#5331: Case type has the first row to itself; Title and Requester share the second.",
+								"default": "@resolve:default_case_type",
 								"description": "Determines the statuses, the term and the documents",
 								"width": "full",
 								"order": 1

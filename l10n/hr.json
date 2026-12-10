@@ -103,6 +103,7 @@
         "Name": "Naziv",
         "Normal": "Normalno",
         "Onderwerp is verplicht": "Predmet je obavezan",
+        "Only published case types can be set as default": "Samo objavljene vrste predmeta mogu se postaviti kao zadane",
         "Other": "Ostalo",
         "Outcome": "Ishod",
         "pending": "na čekanju",
