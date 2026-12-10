@@ -2112,7 +2112,7 @@ leave a reference in the original case, so the original file still reads as
 a whole. Splitting SHALL NOT copy the whole file to both cases.
 
 #### Scenario: A document goes to one half and not the other
-@e2e tests/e2e/splitting-a-case-and-its-incidents.spec.ts
+@e2e tests/e2e/case-split-from-the-page.spec.ts
 
 - **GIVEN** a case with four documents and two parties
 - **WHEN** a handler splits it, choosing two documents and one party for the new case
