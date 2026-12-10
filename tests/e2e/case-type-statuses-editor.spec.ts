@@ -431,4 +431,53 @@ test.describe('Case type statuses editor', () => {
 		await expect(statusRow(otherList, 'Ontvangen')).toHaveCount(1, { timeout: 30_000 })
 		expect((await stored(other.id)).map((row) => row.name)).toEqual(['Intake', 'Ontvangen'])
 	})
+	// @e2e case-types::ct-04g-status-type-order-is-required
+	// @e2e case-types::ct-16b-add-status-type-without-order
+	test('a status without an order is not saved; the form offers the next place', async ({ page }) => {
+		const { id, title } = await seedCaseType('noorder', [
+			{ name: 'Ontvangen', order: 1 },
+			{ name: 'In behandeling', order: 2 },
+		])
+		const list = await openStatuses(page, title)
+
+		const dialog = await fillNewStatus(page, list, `${RUN_PREFIX} Afgehandeld`, null)
+		const order = field(dialog, 'order').locator('input')
+		// A new row of the list goes last: the form starts at the next place.
+		await expect(order).toHaveValue('3')
+
+		// Emptied, the order is refused before anything is sent: Create stays
+		// off and the form names the field it still needs.
+		await order.fill('')
+		const submit = dialog.getByRole('button', { name: /^(Create|Aanmaken)$/ }).last()
+		await expect(submit).toBeDisabled()
+		await expect(dialog).toContainText(/(Fill in|Vul in):\s*(Order|Volgorde)\b/)
+		await submit.click({ force: true }).catch(() => undefined)
+		await expect(dialog).toBeVisible()
+		expect((await stored(id)).map((row) => row.name)).toEqual(['Ontvangen', 'In behandeling'])
+
+		// With its place back it is saved there.
+		await order.fill('3')
+		await save(dialog)
+		await expect.poll(async () => (await stored(id)).map((row) => `${row.order} ${row.name}`), { timeout: 30_000 })
+			.toEqual(['1 Ontvangen', '2 In behandeling', '3 Afgehandeld'])
+	})
+
+	// @e2e case-types::ct-04f-at-least-one-final-status-required
+	test('unmarking the only final status is refused', async ({ page }) => {
+		const { id, title } = await seedCaseType('lastfinal', FOUR)
+		const list = await openStatuses(page, title)
+
+		await rowAction(page, list, 'Afgehandeld', /^(Edit|Bewerken)$/)
+		const dialog = statusForm(page)
+		await expect(dialog).toBeVisible({ timeout: 30_000 })
+		const final = field(dialog, 'isFinal').locator('input')
+		await expect(final).toBeChecked()
+		await page.locator(`#${await final.getAttribute('id')}-label`).click()
+		await expect(final).not.toBeChecked()
+		await dialog.getByRole('button', { name: /^(Save|Opslaan)$/ }).click()
+
+		await expect(dialog).toContainText(/(final|eindstatus)/i, { timeout: 30_000 })
+		await expect(dialog).toBeVisible()
+		expect((await stored(id)).find((row) => row.name === 'Afgehandeld')?.isFinal).toBe(true)
+	})
 })
