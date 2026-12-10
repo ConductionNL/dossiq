@@ -1075,7 +1075,7 @@ async function createCase(
 		// impact and urgency on every save, so a fixture that seeded a priority
 		// directly would have it silently replaced and would stop meaning
 		// anything. medium + medium derives `normal`, which is what this seeded
-		// before. See openspec/changes/case-priority-impact-urgency.
+		// before. See openspec/changes/archive/2026-10-10-case-priority-impact-urgency.
 		impact: 'medium',
 		urgency: 'medium',
 		intakeChannel: 'manual',

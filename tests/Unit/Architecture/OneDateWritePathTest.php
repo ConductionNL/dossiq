@@ -58,7 +58,7 @@ class OneDateWritePathTest extends TestCase {
 	 */
 	private const ADVICE = 'Inject OCA\Dossiq\Service\CaseDateNormaliser and call '
 		. 'toCalendarDate(), toMoment() or parse() instead. It is the only class '
-		. 'that may resolve a time zone. See openspec/changes/one-date-write-path.';
+		. 'that may resolve a time zone. See openspec/changes/archive/2026-10-07-one-date-write-path.';
 
 	/**
 	 * The nine private normalisers this change retires, file to method.
