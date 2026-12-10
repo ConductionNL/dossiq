@@ -314,4 +314,20 @@ class SettingsControllerReadTest extends TestCase {
 		$this->expectExceptionMessage('Configuration service is not available.');
 		$controller->getConfigurationService();
 	}//end testWithoutOpenRegisterTheServicesAreNotAvailable()
+	/**
+	 * With OpenRegister installed the configuration service is whatever the
+	 * container answers under OpenRegister's class name (here: nothing, as
+	 * this test bed ships no ConfigurationService class).
+	 *
+	 * @return void
+	 */
+	public function testWithOpenRegisterTheConfigurationServiceComesFromTheContainer(): void {
+		$this->appManager->method('getInstalledApps')->willReturn(['files', 'openregister']);
+		$this->container->expects($this->once())
+			->method('get')
+			->with('OCA\OpenRegister\Service\ConfigurationService')
+			->willReturn(null);
+
+		$this->assertNull($this->controller()->getConfigurationService());
+	}//end testWithOpenRegisterTheConfigurationServiceComesFromTheContainer()
 }//end class

@@ -137,4 +137,71 @@ class CaseTypeListColumnsTest extends TestCase {
 		$service = new CaseTypeListColumns(store: $store, settingsService: $settings, logger: $this->createMock(originalClassName: LoggerInterface::class));
 		$this->assertNull(actual: $service->setShown(caseTypeId: 'ct-1', name: 'wijk', shown: true));
 	}//end testAnUnreadableOrUnsavedCaseTypeAnswersNull()
+
+	/**
+	 * Without an object store nothing is written and the answer is null.
+	 *
+	 * @return void
+	 */
+	public function testWithoutAnObjectStoreNothingIsWritten(): void {
+		$store = $this->createMock(originalClassName: CaseTypeStore::class);
+		$store->expects($this->once())->method('readCaseType')->willReturn(value: ['id' => 'ct-1']);
+		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings->method('getObjectService')->willReturn(value: null);
+		$settings->method('getConfigValue')->willReturn(value: 'x');
+
+		$service = new CaseTypeListColumns(store: $store, settingsService: $settings, logger: $this->createMock(originalClassName: LoggerInterface::class));
+
+		$this->assertNull(actual: $service->setShown(caseTypeId: 'ct-1', name: 'wijk', shown: true));
+	}//end testWithoutAnObjectStoreNothingIsWritten()
+
+	/**
+	 * A case type that cannot be read back after the save is answered as written.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableReadBackAnswersTheWrittenCaseType(): void {
+		$objects = new class {
+			/**
+			 * Accept a save.
+			 *
+			 * @param array<string, mixed> $object  The object.
+			 * @param mixed                $options The options.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function saveObject(array $object, mixed $options=null): array {
+				return $object;
+			}//end saveObject()
+		};
+		$store = $this->createMock(originalClassName: CaseTypeStore::class);
+		$store->method('readCaseType')->willReturnOnConsecutiveCalls(['id' => 'ct-1', 'x-index' => 'not a map'], []);
+		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings->method('getObjectService')->willReturn(value: $objects);
+		$settings->method('getConfigValue')->willReturn(value: 'x');
+
+		$service = new CaseTypeListColumns(store: $store, settingsService: $settings, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$answer = $service->setShown(caseTypeId: 'ct-1', name: 'wijk', shown: true);
+
+		$this->assertSame(
+			expected: ['id' => 'ct-1', 'x-index' => ['columns' => ['identifier', 'title', 'status', 'assignee', 'deadline', 'wijk']]],
+			actual: $answer
+		);
+	}//end testAnUnreadableReadBackAnswersTheWrittenCaseType()
+
+	/**
+	 * A column entry that is neither a name nor a `{key}` object is kept, never matched.
+	 *
+	 * @return void
+	 */
+	public function testAnUnkeyedColumnIsKeptAsItIs(): void {
+		$this->assertSame(
+			expected: [42, ['label' => 'x'], ['key' => 'title'], 'wijk'],
+			actual: CaseTypeListColumns::withField(columns: [42, ['label' => 'x'], ['key' => 'title'], 'wijk'], name: 'wijk', shown: true)
+		);
+		$this->assertSame(
+			expected: [42, ['label' => 'x']],
+			actual: CaseTypeListColumns::withField(columns: [42, ['label' => 'x'], ['key' => 'title']], name: 'title', shown: false)
+		);
+	}//end testAnUnkeyedColumnIsKeptAsItIs()
 }//end class

@@ -492,4 +492,39 @@ class MilestoneControllerContractTest extends TestCase {
 		$this->assertSame(Http::STATUS_NOT_FOUND, $this->controller->mark(caseId: 'made-up', milestoneId: 'ms-1')->getStatus());
 		$this->assertSame(Http::STATUS_NOT_FOUND, $this->controller->mark(caseId: 'zaak-1', milestoneId: 'ms-other')->getStatus());
 	}//end testAnUnknownCaseOrADefinitionOffTheTypeIsA404()
+
+	/**
+	 * A failure computing case progress answers 500 with the service's message.
+	 *
+	 * @return void
+	 */
+	public function testCaseProgressReportsAServiceFailureAs500(): void {
+		$this->signIn();
+		$this->caseAccessGuard->method('allowsRead')->willReturn(true);
+		$this->milestoneService->method('getCaseProgressForCase')
+			->willThrowException(new \RuntimeException('Case type not found'));
+
+		$response = $this->controller->caseProgress(caseId: 'zaak-1');
+
+		$this->assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
+		$this->assertSame(['error' => 'Case type not found'], $response->getData());
+	}//end testCaseProgressReportsAServiceFailureAs500()
+
+	/**
+	 * A failing definition lookup answers 503 and changes nothing.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableDefinitionAnswers503(): void {
+		$this->signIn();
+		$this->caseAccessGuard->method('allowsHandle')->willReturn(true);
+		$this->milestoneService->method('definitionOnCase')
+			->willThrowException(new \RuntimeException('store down'));
+		$this->milestoneService->expects($this->never())->method('markMilestone');
+
+		$response = $this->controller->mark(caseId: 'zaak-1', milestoneId: 'ms-1');
+
+		$this->assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $response->getStatus());
+		$this->assertSame(['error' => 'The milestones could not be read.'], $response->getData());
+	}//end testAnUnreadableDefinitionAnswers503()
 }//end class

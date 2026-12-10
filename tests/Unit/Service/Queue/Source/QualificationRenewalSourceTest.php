@@ -91,4 +91,15 @@ class QualificationRenewalSourceTest extends TestCase {
 	public function testItCoversTheOfficersReminder(): void {
 		$this->assertSame(['notification:qualificationExpiringOfficers'], $this->source([], [])->mechanisms());
 	}//end testItCoversTheOfficersReminder()
+	/**
+	 * The queue names the source and says when a row leaves it, translated.
+	 *
+	 * @return void
+	 */
+	public function testItNamesItselfAndWhenARowLeaves(): void {
+		$source = $this->source([], []);
+
+		$this->assertSame('Supplier qualifications to renew', $source->label());
+		$this->assertSame('A qualification leaves when it is renewed, or when you no longer manage a contract with the supplier.', $source->closesWhen());
+	}//end testItNamesItselfAndWhenARowLeaves()
 }//end class

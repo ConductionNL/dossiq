@@ -257,4 +257,53 @@ class MoveDocumentsIntoCaseFoldersTest extends TestCase {
 
 		$this->step->run(output: $this->createMock(originalClassName: IOutput::class));
 	}//end testASecondVersionRunRunsAgain()
+	/**
+	 * @return void
+	 */
+	public function testTheNameSaysWhatMoves(): void {
+		$this->assertSame(
+			expected: 'Move every Dossiq document file into the folder of the case that owns it',
+			actual: $this->step->getName(),
+		);
+	}//end testTheNameSaysWhatMoves()
+
+	/**
+	 * @return void
+	 */
+	public function testAMoveTheProjectionDeclinesCountsAsSkipped(): void {
+		$this->appConfig->method('getValueString')->willReturn('');
+		$this->objects->records = [['@self' => ['id' => 'rec-1'], 'fileName' => 'a.pdf', 'fileId' => 1]];
+		$this->projection->method('folderOf')->willReturn($this->folder(holdsFile: true));
+		$this->store->method('joinsFor')->willReturn([['case' => 'case-1', 'registrationDate' => '2026-01-01T00:00:00Z']]);
+		$this->projection->expects($this->once())->method('homeDocument')->with('rec-1', 'case-1')->willReturn(false);
+		$output = $this->createMock(originalClassName: IOutput::class);
+		$output->expects($this->once())->method('info')
+			->with($this->stringContains(string: 'moved 0 file(s) into their case, left 1 already home'));
+
+		$this->step->run(output: $output);
+	}//end testAMoveTheProjectionDeclinesCountsAsSkipped()
+
+	/**
+	 * @return void
+	 */
+	public function testWithoutTheDossierSchemasNothingMovesAndNothingIsMarkedDone(): void {
+		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings->method('getObjectService')->willReturn($this->objects);
+		$settings->method('getConfigValue')->willReturn('');
+		$this->appConfig->method('getValueString')->willReturn('');
+		$this->appConfig->expects($this->never())->method('setValueString');
+		$this->projection->expects($this->never())->method('homeDocument');
+		$output = $this->createMock(originalClassName: IOutput::class);
+		$output->expects($this->once())->method('info')
+			->with('Dossiq documents: dossier schemas not configured; documents stay where they are.');
+
+		$step = new MoveDocumentsIntoCaseFolders(
+			settingsService: $settings,
+			store: $this->store,
+			projection: $this->projection,
+			appConfig: $this->appConfig,
+			logger: $this->logger,
+		);
+		$step->run(output: $output);
+	}//end testWithoutTheDossierSchemasNothingMovesAndNothingIsMarkedDone()
 }//end class

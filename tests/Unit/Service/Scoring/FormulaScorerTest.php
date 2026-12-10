@@ -94,6 +94,8 @@ final class FormulaScorerTest extends TestCase {
 			'empty' => ['   ', [], 'scoring_formula_malformed'],
 			'too deep' => [str_repeat('(', 40) . '1' . str_repeat(')', 40), [], 'scoring_formula_too_deep'],
 			'too long' => [str_repeat('1+', 300) . '1', [], 'scoring_formula_too_long'],
+			'an operator where a value belongs' => ['* 2', [], 'scoring_formula_malformed'],
+			'a result past the float range' => ['huge * huge', ['huge' => 1.0e200], 'scoring_formula_not_finite'],
 		];
 	}
 
@@ -123,5 +125,9 @@ final class FormulaScorerTest extends TestCase {
 
 		$this->expectException(InvalidArgumentException::class);
 		$scorer->evaluate(expression: 'a', values: []);
+	}
+
+	public function testMinPicksTheSmallestArgument(): void {
+		$this->assertSame(2.0, (new FormulaScorer())->evaluate(expression: 'min(5, a, 7)', values: ['a' => 2]));
 	}
 }

@@ -167,4 +167,12 @@ class StatusTypePaletteTest extends TestCase {
 		$this->assertNull($palette->recolour(row: ['name' => 'In behandeling', 'colour' => 'purple']));
 		$this->assertNull($palette->recolour(row: ['name' => 'A status of our own']));
 	}//end testTheRecolourRuleKeepsAChosenColour()
+
+	public function testARowWithoutAStringNameOrWithAMalformedSelfIsHandled(): void {
+		$palette = new StatusTypePalette();
+
+		$this->assertNull($palette->recolour(row: ['name' => 42, 'colour' => 'grey']));
+		$this->assertSame('purple', $palette->recolour(row: ['name' => 'In behandeling', 'colour' => 'orange', '@self' => 'not-an-array', 'id' => '1805e8a6-ae4d-56e2-9d67-ccb259a78e22']));
+		$this->assertNull($palette->recolour(row: ['name' => 'In behandeling', 'colour' => 'orange', '@self' => 'not-an-array']));
+	}//end testARowWithoutAStringNameOrWithAMalformedSelfIsHandled()
 }//end class
