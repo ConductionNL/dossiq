@@ -64,7 +64,7 @@ The dashboard MUST display a row of five KPI cards at the top, providing headlin
 - WHEN the user views the dashboard
 - THEN the system MUST display a KPI card titled "Completed this month"
 - AND the card MUST show the count "12"
-- AND the card MUST show a sub-label "avg 18 days"
+- AND the card MUST show a sub-label "18 days on average"
 
 #### Scenario DASH-001d: My tasks count with due-today indicator
 - GIVEN the current user has 7 tasks assigned with status `available` or `active`
@@ -88,15 +88,23 @@ The dashboard MUST display a row of five KPI cards at the top, providing headlin
 - AND sub-labels MUST either show "0 today" / "none" or be omitted gracefully
 - AND the cards MUST NOT show errors or broken layouts
 
+#### Scenario DASH-001g: No average when nothing closed this month
+- GIVEN no case with both a start and an end date closed during the current calendar month
+- WHEN the user views the dashboard
+- THEN the "Completed this month" card MUST show "0" as the count
+- AND the card MUST omit its "days on average" sub-label (the server answers `avgProcessingDays: null`, and the tile declares `captionEmptyText: ""`)
+- AND the card MUST NOT read "0 days on average" or a sub-label without its number
+
 ### REQ-DASH-010: Doorlooptijd Navigation Link [V1]
 
-The main dashboard SHALL provide a visible navigation element to access the doorlooptijd analytics view.
+The doorlooptijd analytics view (page `Doorlooptijd`, route `/doorlooptijd`, "Lead time" / "Doorlooptijd") SHALL be reachable from the dashboard and from the Reports page. The navigation's former Analytics entry is retired in both menu profiles (`menu-layout.json` and `menu-layout.simple.json` list it under `removals`, `removalsReplacedBy` names Reports), so the dashboard header carries no separate Doorlooptijd tab.
 
-#### Scenario DASH-010a: Navigation tab to doorlooptijd
-- GIVEN the user views the main dashboard
-- WHEN the dashboard loads
-- THEN the system MUST display a tab or button labeled "Doorlooptijd" in the dashboard header area
-- AND clicking it MUST navigate to the `/doorlooptijd` route
+#### Scenario DASH-010a: Doorlooptijd reached from the SLA Compliance card and the Reports page
+- GIVEN a user whose role shows the SLA Compliance card (controller, beheerder or admin)
+- WHEN the user clicks the SLA Compliance card on the dashboard
+- THEN the system MUST navigate to the `/doorlooptijd` route
+- AND the Reports page MUST list a "Lead time" entry that navigates to the same route
+- AND the dashboard header and the navigation MUST NOT carry a separate Analytics or Doorlooptijd entry
 
 ### Requirement: REQ-DASH-002: Cases by Status Chart [MVP]
 
