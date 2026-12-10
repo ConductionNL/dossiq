@@ -46,13 +46,13 @@ async function openDialog(page: Page): Promise<Locator> {
 }
 
 /**
- * The Case type field of the dialog: the select and the value it shows.
+ * The value the dialog's Case type select shows.
  *
  * @param dialog The New case dialog.
- * @return The field.
+ * @return The selected value.
  */
-function caseTypeField(dialog: Locator): Locator {
-	return dialog.locator('.v-select').filter({ has: dialog.getByRole('combobox', { name: /Case type/ }) })
+function caseTypeValue(dialog: Locator): Locator {
+	return dialog.locator('.vs__selected').first()
 }
 
 test.beforeAll(async ({ playwright, baseURL }) => {
@@ -75,10 +75,12 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 })
 
 test.afterAll(async () => {
-	await cleanupRunObjects(api, token)
+	// Give the mark back first: marking it unmarks this run's case type, and
+	// that save must land before the run's objects are removed.
 	for (const id of previousDefaults) {
 		await updateObject(api, token, 'caseType', id, { isDefault: true })
 	}
+	await cleanupRunObjects(api, token)
 	await api.dispose()
 })
 
@@ -88,8 +90,9 @@ test.describe('REQ-CM-01: the New case dialog starts from the default case type'
 	// @e2e case-management::cm-01g-default-case-type-pre-selected
 	test('the default case type is pre-selected, and another can still be chosen', async ({ page }) => {
 		const dialog = await openDialog(page)
-		const field = caseTypeField(dialog)
-		await expect(field).toContainText(defaultTitle, { timeout: 20_000 })
+		await expect(caseTypeValue(dialog)).toHaveText(defaultTitle, { timeout: 20_000 })
+		// The footer no longer asks for a case type, only for the title.
+		await expect(dialog.getByText(/^Fill in:/)).not.toContainText('Case type')
 
 		// The handler MAY change it.
 		const combo = dialog.getByRole('combobox', { name: /Case type/ })
@@ -98,7 +101,6 @@ test.describe('REQ-CM-01: the New case dialog starts from the default case type'
 		const option = page.getByRole('option').filter({ hasText: otherTitle })
 		await expect(option).toBeVisible({ timeout: 20_000 })
 		await option.click()
-		await expect(field).toContainText(otherTitle)
-		await expect(field).not.toContainText(defaultTitle)
+		await expect(caseTypeValue(dialog)).toHaveText(otherTitle)
 	})
 })
