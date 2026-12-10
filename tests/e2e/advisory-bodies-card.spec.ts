@@ -19,7 +19,7 @@
  * address and the two specialisations as separate values.
  */
 
-import type { APIRequestContext, Page } from '@playwright/test'
+import type { APIRequestContext, Locator, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 import {
@@ -39,6 +39,17 @@ let token = ''
 const TAG = RUN_PREFIX.toLowerCase()
 
 /**
+ * A text field by its test id: NcTextField puts the id on the input itself.
+ *
+ * @param scope  Where to look.
+ * @param testId The field's test id.
+ * @return The input.
+ */
+function field(scope: Locator, testId: string): Locator {
+	return scope.locator(`input[data-testid="${testId}"], [data-testid="${testId}"] input`).first()
+}
+
+/**
  * Open the Advanced tab and wait until the advisory bodies card has read its list.
  *
  * @param page The page.
@@ -46,9 +57,12 @@ const TAG = RUN_PREFIX.toLowerCase()
  */
 async function openCard(page: Page) {
 	await openAdminTab(page, /^(Advanced|Geavanceerd)/)
+	// The card mounts when its section comes near the viewport.
+	await page.locator('#section-advisory-bodies').scrollIntoViewIfNeeded()
 	const card = page.getByTestId('advisory-bodies')
 	await card.scrollIntoViewIfNeeded()
-	await expect(card.getByTestId('advisory-bodies-footer')).toBeVisible({ timeout: 30_000 })
+	// Read: the footer under a list, or the empty sentence on an instance without bodies.
+	await expect(card.getByTestId('advisory-bodies-footer').or(card.getByTestId('advisory-bodies-empty'))).toBeVisible({ timeout: 30_000 })
 
 	return card
 }
@@ -101,7 +115,7 @@ test.describe('The advisory bodies card on the Advanced tab', () => {
 		expect(total).toBeGreaterThanOrEqual(15)
 
 		const card = await openCard(page)
-		await card.getByTestId('advisory-bodies-search').locator('input').fill(`${TAG}-brand`)
+		await field(card, 'advisory-bodies-search').fill(`${TAG}-brand`)
 
 		const rows = card.getByTestId('advisory-bodies-row')
 		await expect(rows.first()).toContainText(`${RUN_PREFIX} zz brandweer 1`)
@@ -116,7 +130,7 @@ test.describe('The advisory bodies card on the Advanced tab', () => {
 		await expect(card.getByTestId('advisory-bodies-footer')).toContainText(`5 of ${total}.`)
 
 		// Clearing the search drops the note: it described the search, not the card.
-		await card.getByTestId('advisory-bodies-search').locator('input').fill('')
+		await field(card, 'advisory-bodies-search').fill('')
 		await expect(card.getByTestId('advisory-bodies-match-note')).toHaveCount(0)
 	})
 
@@ -130,9 +144,9 @@ test.describe('The advisory bodies card on the Advanced tab', () => {
 		await expect(dialog).toBeVisible()
 		// The kind is left as it opens: external organisation.
 		await expect(dialog.getByRole('radio', { name: 'External organisation' })).toBeChecked()
-		await dialog.getByTestId('advisory-body-name').locator('input').fill(name)
-		await dialog.getByTestId('advisory-body-email').locator('input').fill('advies@omgevingsdienst.example')
-		await dialog.getByTestId('advisory-body-specialisations').locator('input').fill('milieu, bodem')
+		await field(dialog, 'advisory-body-name').fill(name)
+		await field(dialog, 'advisory-body-email').fill('advies@omgevingsdienst.example')
+		await field(dialog, 'advisory-body-specialisations').fill('milieu, bodem')
 		await dialog.getByRole('button', { name: /^Save$/ }).click()
 		await expect(dialog).toBeHidden({ timeout: 20_000 })
 
@@ -145,7 +159,7 @@ test.describe('The advisory bodies card on the Advanced tab', () => {
 		expect(body.specializations).toEqual(['milieu', 'bodem'])
 
 		// And the card lists it (searched, as the card shows five at a time).
-		await card.getByTestId('advisory-bodies-search').locator('input').fill(name)
+		await field(card, 'advisory-bodies-search').fill(name)
 		const row = card.getByTestId('advisory-bodies-row').first()
 		await expect(row).toContainText(name)
 		await expect(row).toContainText('External organisation')
@@ -161,21 +175,21 @@ test.describe('The advisory bodies card on the Advanced tab', () => {
 
 		const dialog = page.getByRole('dialog').filter({ has: page.getByTestId('advisory-body-name') })
 		const save = dialog.getByRole('button', { name: /^Save$/ })
-		await dialog.getByTestId('advisory-body-specialisations').locator('input').fill('bodem')
+		await field(dialog, 'advisory-body-specialisations').fill('bodem')
 		await expect(save).toBeDisabled()
 		await expect(dialog.getByTestId('advisory-body-problem')).toHaveText('Give the advisory body a name.')
 
 		// A name alone is enough; an address that is not one is not.
-		await dialog.getByTestId('advisory-body-name').locator('input').fill(`${RUN_PREFIX} zonder adres`)
+		await field(dialog, 'advisory-body-name').fill(`${RUN_PREFIX} zonder adres`)
 		await expect(save).toBeEnabled()
 		await expect(dialog.getByTestId('advisory-body-problem')).toHaveCount(0)
-		await dialog.getByTestId('advisory-body-email').locator('input').fill('geen-adres')
+		await field(dialog, 'advisory-body-email').fill('geen-adres')
 		await expect(save).toBeDisabled()
 		await expect(dialog.getByTestId('advisory-body-problem')).toHaveText('The e-mail address is not an e-mail address.')
 
 		// Emptying the name again closes the door again, and nothing was stored.
-		await dialog.getByTestId('advisory-body-email').locator('input').fill('')
-		await dialog.getByTestId('advisory-body-name').locator('input').fill('   ')
+		await field(dialog, 'advisory-body-email').fill('')
+		await field(dialog, 'advisory-body-name').fill('   ')
 		await expect(save).toBeDisabled()
 		await expect(dialog.getByTestId('advisory-body-problem')).toHaveText('Give the advisory body a name.')
 		expect((await listObjects(api, 'advisoryBody', { _limit: '500' })).length).toBe(before)

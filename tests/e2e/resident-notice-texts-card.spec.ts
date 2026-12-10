@@ -37,7 +37,7 @@ let shipped: { subject: string, body: string } = { subject: '', body: '' }
  * @return The notice.
  */
 async function storedNotice(): Promise<any> {
-	const res = await api.get(TEXTS)
+	const res = await api.get(TEXTS, { headers: { requesttoken: token, 'OCS-APIREQUEST': 'true' } })
 	expect(res.ok(), `GET notice texts -> ${res.status()}`).toBeTruthy()
 	const notices = (await res.json()).notices as any[]
 
@@ -62,6 +62,8 @@ async function restoreShipped(): Promise<void> {
  */
 async function openRow(page: Page) {
 	await openAdminTab(page, /^(General|Algemeen)/)
+	// The card mounts when its section comes near the viewport.
+	await page.locator('[data-section="section-resident-notice-texts"]').scrollIntoViewIfNeeded()
 	const row = page.getByTestId(`dossiq-notice-text-${KEY}`)
 	await row.scrollIntoViewIfNeeded()
 	await expect(row).toBeVisible({ timeout: 30_000 })

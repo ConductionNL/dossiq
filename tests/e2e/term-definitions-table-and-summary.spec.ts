@@ -63,7 +63,6 @@ test.describe('The AWB term definitions in the admin settings', () => {
 			caseType: SLUG,
 			legalBasis: 'Awb 4:13',
 			standardDurationWeeks: 8,
-			version: 1,
 			countingMode: 'calendarDays',
 			rollToWorkingDay: true,
 			validFrom: '2026-01-01',
@@ -72,7 +71,6 @@ test.describe('The AWB term definitions in the admin settings', () => {
 			caseType: SLUG,
 			legalBasis: 'Awb 6:7',
 			standardDurationDays: 42,
-			version: 2,
 			countingMode: 'workingDays',
 			rollToWorkingDay: false,
 			validFrom: '2020-01-01',
@@ -98,7 +96,7 @@ test.describe('The AWB term definitions in the admin settings', () => {
 		])
 		const ended = ours.filter({ hasText: 'Awb 6:7' })
 		expect(await cells(ended)).toEqual([
-			SLUG, 'Awb 6:7', '42 days', 'v2', 'Working days', '—', '2020-01-01 → 2020-12-31', 'Inactive', 'New version',
+			SLUG, 'Awb 6:7', '42 days', 'v1', 'Working days', '—', '2020-01-01 → 2020-12-31', 'Inactive', 'New version',
 		])
 		await expect(active.getByRole('button', { name: 'New version' })).toBeVisible()
 	})
