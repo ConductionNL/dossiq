@@ -36,6 +36,13 @@ class DsoTriageNoticeTest extends TestCase {
 	private array $sent = [];
 
 	/**
+	 * The user whose notification fails, or '' for none.
+	 *
+	 * @var string
+	 */
+	private string $failOn = '';
+
+	/**
 	 * A configured user is told, with the case and the activities.
 	 *
 	 * @return void
@@ -77,15 +84,35 @@ class DsoTriageNoticeTest extends TestCase {
 	}//end testAnUnknownRecipientTellsNobody()
 
 	/**
+	 * A failing notification is logged, not thrown, and the count says who was told before it failed.
+	 *
+	 * @return void
+	 */
+	public function testAFailingNotificationIsLoggedNotThrown(): void {
+		$this->failOn = 'bob';
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects(self::once())->method('error')->with(
+			self::stringContains('DSO triage notification failed'),
+			self::callback(static fn (array $context): bool => $context['error'] === 'push down' && $context['case'] === 'case-1')
+		);
+
+		$told = $this->notice(recipient: 'vth', users: [], groups: ['vth' => ['ann', 'bob', 'cas']], logger: $logger)->tell('case-1', 'va-1', ['x']);
+
+		self::assertSame(1, $told);
+		self::assertSame(['ann'], array_column($this->sent, 0));
+	}//end testAFailingNotificationIsLoggedNotThrown()
+
+	/**
 	 * The notice over in-memory users and groups.
 	 *
 	 * @param string                            $recipient The configured recipient.
 	 * @param array<int, string>                $users     The user ids that exist.
 	 * @param array<string, array<int, string>> $groups    The groups and their members.
+	 * @param LoggerInterface|null              $logger    The logger, or a silent one.
 	 *
 	 * @return DsoTriageNotice
 	 */
-	private function notice(string $recipient, array $users, array $groups): DsoTriageNotice {
+	private function notice(string $recipient, array $users, array $groups, ?LoggerInterface $logger = null): DsoTriageNotice {
 		$manager = $this->createMock(INotificationManager::class);
 		$manager->method('createNotification')->willReturnCallback(function (): INotification {
 			$notification = $this->createMock(INotification::class);
@@ -109,6 +136,10 @@ class DsoTriageNoticeTest extends TestCase {
 			return $notification;
 		});
 		$manager->method('notify')->willReturnCallback(function (INotification $notification): void {
+			if ($notification->getUser() === $this->failOn) {
+				throw new \RuntimeException('push down');
+			}
+
 			$this->sent[] = [$notification->getUser(), $notification->getSubject(), $notification->getSubjectParameters()];
 		});
 
@@ -139,7 +170,7 @@ class DsoTriageNoticeTest extends TestCase {
 			users: $userManager,
 			groups: $groupManager,
 			appConfig: $appConfig,
-			logger: $this->createMock(LoggerInterface::class),
+			logger: ($logger ?? $this->createMock(LoggerInterface::class)),
 		);
 	}//end notice()
 }//end class
