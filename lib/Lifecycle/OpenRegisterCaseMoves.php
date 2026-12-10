@@ -117,7 +117,13 @@ final class OpenRegisterCaseMoves implements OpenRegisterCaseMovesInterface {
 			}
 		}
 
-		return $this->saved(object: $engine->transition($caseId, $edgeId, $inputs, $actor));
+		try {
+			$moved = $engine->transition($caseId, $edgeId, $inputs, $actor);
+		} catch (HookStoppedException $e) {
+			throw self::stampRefusal(e: $e);
+		}
+
+		return $this->saved(object: $moved);
 	}//end move()
 
 	/**
@@ -137,7 +143,13 @@ final class OpenRegisterCaseMoves implements OpenRegisterCaseMovesInterface {
 	public function moveAsSystem(string $caseId, string $edgeId, array $inputs = []): array {
 		$engine = $this->service(name: self::TRANSITION_ENGINE, method: 'transitionAsSystem');
 
-		return $this->saved(object: $engine->transitionAsSystem($caseId, $edgeId, Application::APP_ID, $inputs));
+		try {
+			$moved = $engine->transitionAsSystem($caseId, $edgeId, Application::APP_ID, $inputs);
+		} catch (HookStoppedException $e) {
+			throw self::stampRefusal(e: $e);
+		}
+
+		return $this->saved(object: $moved);
 	}//end moveAsSystem()
 
 	/**
@@ -207,7 +219,7 @@ final class OpenRegisterCaseMoves implements OpenRegisterCaseMovesInterface {
 	private static function noLifecycleRefusal(HookStoppedException $e): \Exception {
 		$code = (string)($e->getErrors()['code'] ?? '');
 		if (in_array($code, self::NO_LIFECYCLE_CODES, true) === false) {
-			return $e;
+			return self::stampRefusal(e: $e);
 		}
 
 		return new RefusedException(
@@ -217,6 +229,32 @@ final class OpenRegisterCaseMoves implements OpenRegisterCaseMovesInterface {
 			previous: $e,
 		);
 	}//end noLifecycleRefusal()
+
+	/**
+	 * A save the move stamp stopped with a refusal, as that refusal again.
+	 *
+	 * The move stamp ({@see CaseMoveStamp}) stops a save it refuses (a closing
+	 * move without the result its case type asks for, a result not of its
+	 * type) with the rule and status in the stop's errors. Rethrown as is,
+	 * the stop reached the transition routes' catch-all and answered 500
+	 * where the rule says 422. A stop that carries no such refusal stays as
+	 * it is.
+	 *
+	 * @param HookStoppedException $e What OpenRegister threw.
+	 *
+	 * @return \Exception The refusal, or the exception itself.
+	 */
+	private static function stampRefusal(HookStoppedException $e): \Exception {
+		$errors = $e->getErrors();
+		$rule   = (string)($errors['code'] ?? '');
+		$status = ($errors['status'] ?? null);
+		$known  = [RefusedException::STATUS_FORBIDDEN, RefusedException::STATUS_REFUSED, RefusedException::STATUS_UNPROCESSABLE];
+		if ($rule === '' || in_array($status, $known, true) === false) {
+			return $e;
+		}
+
+		return new RefusedException(rule: $rule, sentence: $e->getMessage(), status: $status, previous: $e);
+	}//end stampRefusal()
 
 	/**
 	 * The moves OpenRegister offers on a case, or null when it cannot be asked.
