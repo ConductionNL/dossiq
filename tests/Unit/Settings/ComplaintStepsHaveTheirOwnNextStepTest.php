@@ -113,7 +113,8 @@ class ComplaintStepsHaveTheirOwnNextStepTest extends TestCase {
 		$this->assertTrue(condition: ($schemas['case']['properties']['statusStage']['readOnly'] ?? false));
 		$calculation = ($schemas['case']['configuration']['x-openregister-calculations']['statusStage'] ?? []);
 		$this->assertTrue(condition: ($calculation['materialise'] ?? false), message: 'the case page reads the stage off the case it holds');
-		$this->assertSame(expected: ['prop' => '@ref.statusType.stage'], actual: ($calculation['expression'] ?? null));
+		// Coalesced to '': a bare null is an absent operand, and OpenRegister keeps the stored stage then.
+		$this->assertSame(expected: ['coalesce' => [['prop' => '@ref.statusType.stage'], '']], actual: ($calculation['expression'] ?? null));
 		$this->assertSame(
 			expected: ['statusRole', 'statusStage'],
 			actual: ($schemas['caseType']['properties']['nextStep']['properties']['field']['enum'] ?? null)
