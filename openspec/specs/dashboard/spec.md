@@ -483,14 +483,15 @@ The dashboard MUST follow a configurable grid layout using `CnDashboardPage` fro
 
 #### Scenario DASH-014a: Default layout structure
 - GIVEN the user views the dashboard for the first time
-- THEN the page MUST display the following sections in the default layout:
-  1. Header with quick action buttons (New Case, New Task, Refresh)
-  2. KPI cards row (4 cards: Open cases, Overdue, Completed this month, My tasks) each spanning 3 grid columns
-  3. Two-column layout below the KPI row:
-     - Left column (6 cols): Cases by Status chart, My Work preview
-     - Right column (6 cols): Overdue Cases panel, Recent Activity feed
-  4. Signalering row (3 equal columns, 4 cols each): Deadline Alerts, Task Due Reminders, Stalled Cases
+- THEN the page MUST display, in this order in the default layout:
+  1. A header with the New case action and the page Actions menu (Refresh, documentation)
+  2. A KPI row of five cards: Open cases and Overdue (3 columns each), Completed this month, My tasks and SLA compliance (2 columns each)
+  3. Cases by status and Cases by type, side by side (6 columns each)
+  4. Stalled cases, Cases you follow and Recently opened (4 columns each)
+  5. The domain rows below them (my complaints, milestone progress, advice figures and bottlenecks), each shown only where it has something to say
 - AND the layout MUST be responsive, collapsing to a single column on narrow viewports
+
+Amended 10 Dec 2026 to the shipped `Dashboard` page (`src/manifest.json`, reconciliation after the cov-unit-7 NOTE): the My Work preview, the Overdue Cases panel and the Recent Activity feed this scenario listed are superseded (REQ-DASH-005, -004, -006), and the Signalering row lives on as the Nextcloud dashboard widgets of REQ-DASH-015 and the simple profile's tiles (REQ-DASH-V1-001/002).
 
 #### Scenario DASH-014b: Navigation header
 - GIVEN the user is on the dashboard
@@ -505,7 +506,9 @@ The dashboard MUST follow a configurable grid layout using `CnDashboardPage` fro
 
 ### REQ-DASH-015: Nextcloud Dashboard Widgets [MVP]
 
-The system MUST register three Nextcloud-native dashboard widgets for display on the main Nextcloud dashboard.
+The system MUST register Nextcloud-native dashboard widgets for display on the main Nextcloud dashboard. Six ship (`lib/Dashboard/DashboardWidgetList.php`): Cases overview, My work, Deadline signals, Task reminders, Stalled cases and Start case.
+
+Amended 10 Dec 2026 (reconciliation after the cov-unit-7 NOTE): the "My Tasks" widget is My work (the reader's open tasks and cases), and overdue cases are listed by Deadline signals (overdue above at-risk, REQ-DASH-V1-001), not by a widget of their own.
 
 #### Scenario DASH-015a: Cases Overview widget
 - GIVEN the user has Dossiq installed
@@ -514,15 +517,15 @@ The system MUST register three Nextcloud-native dashboard widgets for display on
 - AND the widget MUST show open cases count and overdue count
 - AND clicking the widget MUST navigate to the Dossiq dashboard
 
-#### Scenario DASH-015b: My Tasks widget
+#### Scenario DASH-015b: My work widget
 - GIVEN the user has tasks assigned in Dossiq
-- WHEN the My Tasks widget is displayed on the Nextcloud dashboard
+- WHEN the My work widget is displayed on the Nextcloud dashboard
 - THEN it MUST show the top 5 tasks with title, due date, and parent case reference
 - AND clicking a task MUST navigate to the task detail in Dossiq
 
-#### Scenario DASH-015c: Overdue Cases widget
+#### Scenario DASH-015c: Overdue cases in the Deadline signals widget
 - GIVEN there are 3 overdue cases
-- WHEN the Overdue Cases widget is displayed on the Nextcloud dashboard
+- WHEN the Deadline signals widget is displayed on the Nextcloud dashboard
 - THEN it MUST list overdue cases with title, days overdue, and handler
 - AND clicking a case MUST navigate to the case detail in Dossiq
 
