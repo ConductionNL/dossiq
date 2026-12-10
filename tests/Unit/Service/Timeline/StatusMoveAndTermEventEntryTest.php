@@ -368,6 +368,21 @@ class StatusMoveAndTermEventEntryTest extends TestCase {
 	}//end testAStartNamesItsDueDateAndAFreeSentenceHasNoKey()
 
 	/**
+	 * A handler's resume keys its days and reason, one day in the singular (CM-17b).
+	 *
+	 * @return void
+	 */
+	public function testAResumeKeysItsDaysAndReason(): void {
+		$entry = new TermEventEntry(timeline: $this->timeline);
+		$entry->recordEvent(instance: ['case' => 'case-1'], type: 'hervat', basis: 'AWB 4:15', rationale: 'Termijn hervat na 10 dagen opschorting: Stukken binnen', moment: null);
+		$entry->recordEvent(instance: ['case' => 'case-1'], type: 'hervat', basis: 'AWB 4:15', rationale: 'Termijn hervat na 1 dag opschorting: Stukken binnen', moment: null);
+
+		self::assertSame('The deadline runs again after {days} days suspended: {reason}', $this->calls[0]['fields']['messageKey']);
+		self::assertSame(['days' => '10', 'reason' => 'Stukken binnen'], $this->calls[0]['fields']['messageVars']);
+		self::assertSame('The deadline runs again after 1 day suspended: {reason}', $this->calls[1]['fields']['messageKey']);
+	}//end testAResumeKeysItsDaysAndReason()
+
+	/**
 	 * A term event on an instance that names no case writes nothing.
 	 *
 	 * @return void
