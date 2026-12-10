@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-type-rebind/specs/zaaktype-versioning/spec.md
+ * @spec openspec/specs/zaaktype-versioning/spec.md
  */
 
 declare(strict_types=1);
@@ -118,6 +118,8 @@ final class GoldenRebindObjects {
  * @covers \OCA\Dossiq\Service\Cases\RebindMove
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Service\CaseType\WorkflowTemplateBinding
+ * @uses \OCA\Dossiq\Service\CaseType\CaseTypeChangeRecords
+ * @uses \OCA\Dossiq\Service\Support\CaseRecordAccess
  */
 class CaseRebindServiceGoldenTest extends TestCase {
 	use MatchesGoldenFiles;

@@ -99,6 +99,7 @@
         "Manual": "Manuell",
         "medium": "medel",
         "Monthly SLA Trend": "Månatlig SLA-trend",
+        "Name": "Namn",
         "Onderwerp is verplicht": "Ämne är obligatoriskt",
         "Other": "Annat",
         "Outcome": "Utfall",
@@ -169,10 +170,6 @@
         "_%n day late_::_%n days late_": [
             "%n dag sen",
             "%n dagar sen"
-        ],
-        "_%n day left_::_%n days left_": [
-            "%n dag kvar",
-            "%n dagar kvar"
         ],
         "_%n day remaining_::_%n days remaining_": [
             "%n dag återstår",

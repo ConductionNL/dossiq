@@ -16,7 +16,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+ * @spec openspec/changes/archive/2026-12-07-competitor-parity-2026-09/tasks.md#15
  */
 
 import { defineComponent, h, ref, watch } from 'vue'
@@ -28,7 +28,7 @@ import { applyServedLayout, fetchServedPageLayout, PAGE_LAYOUT_LEAF } from '../.
  * @param {object} base The detail page component to render.
  * @return {object} The page component.
  *
- * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+ * @spec openspec/changes/archive/2026-12-07-competitor-parity-2026-09/tasks.md#15
  */
 export function servedLayoutDetailPage(base) {
 	return defineComponent({

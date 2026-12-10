@@ -123,6 +123,8 @@ final class ZgwRequestInputStream {
  * @uses \OCA\Dossiq\Service\Zgw\ZgwRequestParts
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwFieldMapping
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwResourceOperationsFactory
  */
 final class ZgwServiceRequestTest extends TestCase {
 

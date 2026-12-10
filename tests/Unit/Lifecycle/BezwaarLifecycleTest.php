@@ -36,7 +36,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Test the bezwaar lifecycle declaration + guards.
  *
- * @spec openspec/changes/migrate-status-engine-to-or-lifecycle/tasks.md#P-6.2
+ * @spec openspec/changes/archive/2026-06-15-migrate-status-engine-to-or-lifecycle/tasks.md#P-6.2
  */
 final class BezwaarLifecycleTest extends TestCase {
 

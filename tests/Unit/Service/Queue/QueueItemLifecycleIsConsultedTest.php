@@ -47,7 +47,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/one-personal-queue/specs/my-work/spec.md
+ * @spec openspec/specs/my-work/spec.md
  */
 
 declare(strict_types=1);
@@ -161,7 +161,7 @@ class LifecycleFakeSource implements QueueSource {
  * @uses \OCA\Dossiq\Service\Queue\PersonalQueueRun
  * @uses \OCA\Dossiq\Service\Queue\UrgencyScoreRun
  *
- * @spec openspec/changes/one-personal-queue/specs/my-work/spec.md
+ * @spec openspec/specs/my-work/spec.md
  */
 class QueueItemLifecycleIsConsultedTest extends TestCase {
 	use MakesCaseDateNormaliser;
@@ -187,7 +187,7 @@ class QueueItemLifecycleIsConsultedTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/one-personal-queue/specs/my-work/spec.md
+	 * @spec openspec/specs/my-work/spec.md
 	 */
 	public function testAFinishedCaseLeavesTheQueue(): void {
 		$queue = $this->queueOver(
@@ -209,7 +209,7 @@ class QueueItemLifecycleIsConsultedTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/one-personal-queue/specs/my-work/spec.md
+	 * @spec openspec/specs/my-work/spec.md
 	 */
 	public function testACaseHandedOnLeavesTheOldHoldersQueue(): void {
 		$items = [$this->item(id: 'handed-on', subject: ['isFinalStatus' => false, 'assignee' => 'sofie'])];
@@ -236,7 +236,7 @@ class QueueItemLifecycleIsConsultedTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/one-personal-queue/specs/my-work/spec.md
+	 * @spec openspec/specs/my-work/spec.md
 	 */
 	public function testCoveredWorkStaysWithTheStandIn(): void {
 		$queue = $this->queueOver(
@@ -262,7 +262,7 @@ class QueueItemLifecycleIsConsultedTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/one-personal-queue/specs/my-work/spec.md
+	 * @spec openspec/specs/my-work/spec.md
 	 */
 	public function testASourceThatPassesNoSubjectKeepsItsItems(): void {
 		$queue = $this->queueOver(items: [$this->item(id: 'unread', subject: [])])->forPerson(userId: 'jan');
@@ -282,7 +282,7 @@ class QueueItemLifecycleIsConsultedTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/one-personal-queue/specs/my-work/spec.md
+	 * @spec openspec/specs/my-work/spec.md
 	 */
 	public function testTheWidenedSourcesPassTheirSubject(): void {
 		foreach (['AssignedCasesSource', 'OpenIncidentSource'] as $source) {

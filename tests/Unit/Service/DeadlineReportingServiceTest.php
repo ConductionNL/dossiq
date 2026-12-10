@@ -42,6 +42,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Service\Reporting\PerTypeRows
  * @uses \OCA\Dossiq\Service\Term\TermLookups
  * @uses \OCA\Dossiq\Service\Support\ReferenceId
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class DeadlineReportingServiceTest extends TestCase {
 	private FakeTermijnStore $objects;
@@ -160,6 +161,64 @@ class DeadlineReportingServiceTest extends TestCase {
 		self::assertSame(expected: 2, actual: $row['noticesOfDefault']);
 		self::assertSame(expected: 164900, actual: $row['penaltyTotalCents']);
 	}//end testQuarterlyReportCountsNoticesAndPenaltiesFromAccruals()
+
+	/**
+	 * A term naming its own notice of default counts it, with no accruing amounts configured.
+	 *
+	 * @return void
+	 */
+	public function testATermNamingItsOwnNoticeCountsIt(): void {
+		$this->objects->seed('deadlineInstance', [
+			'id' => 'ti-q2-6',
+			'case' => 'case-q2-1',
+			'startDate' => '2026-06-01T10:00:00+00:00',
+			'endDateCurrent' => '2026-08-01',
+			'status' => 'exceeded',
+			'relevantIngbrekes' => 'nd-own',
+		]);
+
+		$row = $this->service->generateQuarterlyReport(period: '2026-Q2')['perType']['omgevingsvergunning-regulier'];
+
+		self::assertSame(expected: 1, actual: $row['noticesOfDefault']);
+		self::assertSame(expected: 0, actual: $row['penaltyTotalCents']);
+	}//end testATermNamingItsOwnNoticeCountsIt()
+
+	/**
+	 * Without a configured term schema, or with a store that fails, a window has no per-type rows.
+	 *
+	 * @return void
+	 */
+	public function testPerTypeIsEmptyWithoutAReadableTermStore(): void {
+		$window = ['from' => '2026-04-01', 'until' => '2026-06-30'];
+		self::assertNotSame([], $this->service->perTypeBetween($window));
+
+		$unset = $this->createMock(SettingsService::class);
+		$unset->method('getObjectService')->willReturn($this->objects);
+		$unset->method('getConfigValue')->willReturnCallback(static fn (string $key): string => ($key === 'register' ? 'dossiq' : ''));
+		self::assertSame([], (new DeadlineReportingService($unset))->perTypeBetween($window));
+
+		$broken = $this->createMock(SettingsService::class);
+		$broken->method('getObjectService')->willReturn(
+			new class {
+				/**
+				 * @param mixed ...$arguments Anything.
+				 *
+				 * @return array<int, mixed> Never.
+				 */
+				public function searchObjectsBySlug(mixed ...$arguments): array {
+					throw new \RuntimeException('down');
+				}
+			}
+		);
+		$broken->method('getConfigValue')->willReturnCallback(
+			static fn (string $key): string => match ($key) {
+				'register' => 'dossiq',
+				'termijn_instance_schema' => 'deadlineInstance',
+				default => '',
+			}
+		);
+		self::assertSame([], (new DeadlineReportingService($broken))->perTypeBetween($window));
+	}//end testPerTypeIsEmptyWithoutAReadableTermStore()
 
 	/**
 	 * Amounts that cannot be read stop the report rather than read as
@@ -682,4 +741,71 @@ class DeadlineReportingServiceTest extends TestCase {
 		self::assertSame(['received' => 3], DeadlineReportingService::genericKeys(row: ['received' => 3]));
 		self::assertSame(['title' => 'T', 'total' => 3], DeadlineReportingService::genericKeys(row: ['title' => 'T', 'totaal' => 3]));
 	}
+
+	/**
+	 * The KPI penalty total adds up the accruing amounts of the counted terms (definitive, else accrued so far).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/termijn-reporting/spec.md
+	 */
+	public function testKpiPenaltyTotalCountsTheAccruingAmounts(): void {
+		$this->objects->seed(
+			'penaltyPaymentCalculation',
+			['id' => 'pp-1', 'deadlineInstance' => 'ti-q2-4', 'definitiveAmount' => 144200, 'cumulativeAmount' => 144200]
+		);
+		$this->objects->seed('penaltyPaymentCalculation', ['id' => 'pp-2', 'deadlineInstance' => 'ti-q2-5', 'cumulativeAmount' => 20700]);
+
+		$k = (new DeadlineReportingService(settingsService: $this->withAccruals()))->getTermijnKpi();
+
+		self::assertSame(expected: 164900, actual: $k['penaltyTotalCents']);
+	}//end testKpiPenaltyTotalCountsTheAccruingAmounts()
+
+	/**
+	 * A department is the responsible unit of the term's case type: the quarterly report keeps only those terms.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/termijn-reporting/spec.md
+	 */
+	public function testQuarterlyReportFiltersOnTheCaseTypesResponsibleUnit(): void {
+		$this->objects->seed(
+			'caseType',
+			['id' => 'ct-omv', 'identifier' => 'omgevingsvergunning-regulier', 'title' => 'Omgevingsvergunning (regulier)', 'responsibleUnit' => 'Vergunningen']
+		);
+		$this->objects->seed('case', ['id' => 'case-woo-q2', 'caseType' => 'ct-woo']);
+		$this->objects->seed(
+			'deadlineInstance',
+			['id' => 'ti-woo-q2', 'case' => 'case-woo-q2', 'startDate' => '2026-05-10T10:00:00+00:00', 'endDateCurrent' => '2026-06-10', 'status' => 'lopend']
+		);
+
+		$report = $this->service->generateQuarterlyReport(period: '2026-Q2', department: 'Vergunningen');
+
+		self::assertSame(expected: ['omgevingsvergunning-regulier'], actual: array_keys($report['perType']));
+		self::assertSame(expected: 5, actual: $report['perType']['omgevingsvergunning-regulier']['total']);
+		self::assertSame(expected: [], actual: $this->service->generateQuarterlyReport(period: '2026-Q2', department: 'Burgerzaken')['perType']);
+	}//end testQuarterlyReportFiltersOnTheCaseTypesResponsibleUnit()
+
+	/**
+	 * Settings that also name the accruing amount schema.
+	 *
+	 * @return SettingsService The settings.
+	 */
+	private function withAccruals(): SettingsService {
+		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings->method('getObjectService')->willReturn($this->objects);
+		$settings->method('getConfigValue')->willReturnCallback(
+			static fn (string $key): string => match ($key) {
+				'register' => 'dossiq',
+				'termijn_instance_schema' => 'deadlineInstance',
+				'termijn_definitie_schema' => 'deadlineDefinition',
+				'case_type_schema' => 'caseType',
+				'case_schema' => 'case',
+				'accruing_amount_schema' => 'penaltyPaymentCalculation',
+				default => '',
+			},
+		);
+
+		return $settings;
+	}//end withAccruals()
 }

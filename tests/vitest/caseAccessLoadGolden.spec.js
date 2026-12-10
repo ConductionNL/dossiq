@@ -9,7 +9,7 @@
  * names as unreadable, the enforcement it shows, and what it hands to the
  * row builder.
  *
- * @spec openspec/changes/case-grants-name-their-source/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import { beforeEach, describe, expect, it, vi } from 'vitest'

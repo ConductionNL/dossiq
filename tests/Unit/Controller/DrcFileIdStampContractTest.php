@@ -93,6 +93,16 @@ interface DrcStampObjectServiceStub {
  *
  * @uses \OCA\Dossiq\Controller\ZgwController
  * @uses \OCA\Dossiq\Support\NormalisesObjectRows
+ * @uses \OCA\Dossiq\Controller\Support\DrcChunkedUpload
+ * @uses \OCA\Dossiq\Controller\Support\DrcDocumentActs
+ * @uses \OCA\Dossiq\Controller\Support\DrcDocumentCreate
+ * @uses \OCA\Dossiq\Controller\Support\DrcDocumentRemoval
+ * @uses \OCA\Dossiq\Service\ZgwWriteCheck
+ * @uses \OCA\Dossiq\Service\Zgw\DocumentReferences
+ * @uses \OCA\Dossiq\Service\Zgw\MappedObjectCalls
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwFieldMapping
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwInboundMapping
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwOutboundMapping
  */
 class DrcFileIdStampContractTest extends TestCase {
 

@@ -39,6 +39,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * ObjectService stub matching the named-arg signatures used in ConsultationService.
@@ -113,6 +114,7 @@ interface ConsultationObjectServiceStub {
  * @uses \OCA\Dossiq\Service\Consultation\ConsultationTerms
  * @uses \OCA\Dossiq\Service\Consultation\ConsultationStatusRules
  * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class ConsultationServiceTest extends TestCase {
 	use MakesCaseDateNormaliser;
@@ -311,7 +313,7 @@ class ConsultationServiceTest extends TestCase {
 			 *
 			 * @return array<string, mixed>
 			 */
-			public function find(string $id, ?ObjectFindOptions $options = null): array {
+			public function find(string $id, ?ObjectFindOptions $options = null, bool $_rbac = true, bool $_multitenancy = true): array {
 				return ['id' => $id, 'status' => 'legacy'];
 			}
 
@@ -324,6 +326,19 @@ class ConsultationServiceTest extends TestCase {
 			 */
 			public function patchObject(ObjectPatch $patch): array {
 				return ['id' => $patch->objectId] + $patch->data;
+			}
+
+			/**
+			 * Accept a partial write made past the caller's rules.
+			 *
+			 * @param array<string, mixed> $object  The data.
+			 * @param ObjectSaveOptions    $options The target and uuid.
+			 * @param bool                 $_rbac   Ignored.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function saveObject(array $object, ObjectSaveOptions $options, bool $_rbac = true): array {
+				return ['id' => (string)$options->uuid] + $object;
 			}
 		};
 		$this->settings->method('getObjectService')->willReturn($objectService);
@@ -363,7 +378,7 @@ class ConsultationServiceTest extends TestCase {
 			 *
 			 * @return array<string, mixed>
 			 */
-			public function saveObject(array $object, mixed $options = null): array {
+			public function saveObject(array $object, mixed $options = null, bool $_rbac = true): array {
 				return ['id' => 'con-9'] + $object;
 			}
 
@@ -567,7 +582,7 @@ class ConsultationServiceTest extends TestCase {
 			 *
 			 * @return array<string, mixed>
 			 */
-			public function find(string $id, ?ObjectFindOptions $options = null): array {
+			public function find(string $id, ?ObjectFindOptions $options = null, bool $_rbac = true, bool $_multitenancy = true): array {
 				return ['id' => $id, 'status' => 'legacy'];
 			}
 
@@ -581,6 +596,19 @@ class ConsultationServiceTest extends TestCase {
 			public function patchObject(ObjectPatch $patch): array {
 				$this->patches[] = $patch;
 				return ['id' => $patch->objectId] + $patch->data;
+			}
+
+			/**
+			 * Record a partial write made past the caller's rules (the stored row saved whole).
+			 *
+			 * @param array<string, mixed> $object  The data.
+			 * @param ObjectSaveOptions    $options The target and uuid.
+			 * @param bool                 $_rbac   Ignored.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function saveObject(array $object, ObjectSaveOptions $options, bool $_rbac = true): array {
+				return $this->patchObject(patch: new ObjectPatch(objectId: (string)$options->uuid, data: $object, target: $options->target));
 			}
 
 			/**
@@ -607,6 +635,89 @@ class ConsultationServiceTest extends TestCase {
 		$this->assertArrayHasKey(key: 'closedAt', array: $objectService->patches[0]->data);
 
 	}//end testAStoredStatusOutsideTheGraphDoesNotConstrainTheMove()
+
+	/**
+	 * Answering a request still open first writes receipt and work, then the answer,
+	 * so the declared lifecycle (answer from in_handling only) never refuses it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/consultation-management/spec.md
+	 */
+	public function testAnAnswerOnAnOpenRequestWalksTheDeclaredSteps(): void {
+		$objectService = new class {
+
+			/**
+			 * The patches written, in order.
+			 *
+			 * @var array<int, ObjectPatch>
+			 */
+			public array $patches = [];
+
+			/**
+			 * The stored consultation, still open.
+			 *
+			 * @param string                 $id      The object id.
+			 * @param ObjectFindOptions|null $options Ignored.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function find(string $id, ?ObjectFindOptions $options = null, bool $_rbac = true, bool $_multitenancy = true): array {
+				return ['id' => $id, 'status' => 'open'];
+			}
+
+			/**
+			 * Record a partial write.
+			 *
+			 * @param ObjectPatch $patch The patch.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function patchObject(ObjectPatch $patch): array {
+				$this->patches[] = $patch;
+				return ['id' => $patch->objectId] + $patch->data;
+			}
+
+			/**
+			 * Record a partial write made past the caller's rules (the stored row saved whole).
+			 *
+			 * @param array<string, mixed> $object  The data.
+			 * @param ObjectSaveOptions    $options The target and uuid.
+			 * @param bool                 $_rbac   Ignored.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function saveObject(array $object, ObjectSaveOptions $options, bool $_rbac = true): array {
+				return $this->patchObject(patch: new ObjectPatch(objectId: (string)$options->uuid, data: $object, target: $options->target));
+			}
+
+			/**
+			 * No rows.
+			 *
+			 * @param array<string, mixed> $query    The query.
+			 * @param mixed                ...$scope Ignored.
+			 *
+			 * @return array<int, mixed>
+			 */
+			public function searchObjects(array $query, mixed ...$scope): array {
+				return [];
+			}
+		};
+		$this->settings->method('getObjectService')->willReturn($objectService);
+		$this->settings->method('getConfigValue')->willReturn('some-id');
+
+		$result = $this->service->submitResponse(consultationId: 'con-uuid', response: ['advice' => 'positive', 'notes' => 'No objection']);
+
+		$this->assertSame(expected: 'advice_uitgebracht', actual: $result['status']);
+		$this->assertSame(
+			expected: ['received', 'in_handling', 'advice_uitgebracht'],
+			actual: array_map(static fn (ObjectPatch $patch): string => (string)$patch->data['status'], $objectService->patches)
+		);
+		$this->assertSame(expected: ['status' => 'received'], actual: $objectService->patches[0]->data);
+		$this->assertSame(expected: 'positive', actual: $objectService->patches[2]->data['advice']);
+		$this->assertSame(expected: 'No objection', actual: $objectService->patches[2]->data['notes']);
+
+	}//end testAnAnswerOnAnOpenRequestWalksTheDeclaredSteps()
 
 	/**
 	 * Only a request flagged mandatory with the boolean true, and not answered, closed or withdrawn, blocks.

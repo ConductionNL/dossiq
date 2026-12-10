@@ -34,6 +34,7 @@ use RuntimeException;
 /**
  * @covers \OCA\Dossiq\Service\CaseVoorbladService
  * @uses \OCA\Dossiq\Service\Support\CastArray
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class CaseVoorbladServiceTest extends TestCase {
 
@@ -68,7 +69,7 @@ class CaseVoorbladServiceTest extends TestCase {
 		];
 		$sheet = $this->service(rows: $rows, settings: ['max_zaken_voorblad' => '2'])->getCaseVoorblad(burgerId: 'b-1');
 
-		self::assertSame([['register-slug', 'case-slug', ['initiator' => 'b-1', '_limit' => 50]]], $this->searches);
+		self::assertSame([['register-slug', 'case-slug', ['initiatorSourceId' => 'b-1', '_limit' => 50]]], $this->searches);
 		self::assertSame(
 			[
 				['id' => 'c3', 'title' => 'Kapvergunning', 'status' => 'in behandeling', 'laatsteActie' => '2026-09-09', 'caseType' => 'kap'],

@@ -99,6 +99,7 @@
         "Manual": "Kézi",
         "medium": "közepes",
         "Monthly SLA Trend": "Havi SLA-trend",
+        "Name": "Név",
         "Normal": "Normál",
         "Onderwerp is verplicht": "A tárgy kötelező",
         "Other": "Egyéb",
@@ -172,10 +173,6 @@
         "_%n day late_::_%n days late_": [
             "%n nap késés",
             "%n nap késés"
-        ],
-        "_%n day left_::_%n days left_": [
-            "%n nap van hátra",
-            "%n nap van hátra"
         ],
         "_%n day remaining_::_%n days remaining_": [
             "%n nap maradt",

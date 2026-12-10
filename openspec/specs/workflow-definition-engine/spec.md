@@ -444,6 +444,23 @@ SHALL show the planned case with its date.
 - **THEN** a case of the planned type SHALL exist with this case under related cases
 - **AND** the planned row SHALL be gone from the Related cases tab
 
+#### Scenario: A follow-up dated in the past is refused
+@e2e exclude API refusal with no screen state of its own; asserted by phpunit:CaseFlowActionsTest::testAFollowUpDatedBeforeTodayIsRefused and testAFollowUpDatedTodayIsAllowed
+
+- **GIVEN** an open case
+- **WHEN** the handler plans a follow-up dated before today
+- **THEN** `POST /api/case/{id}/plan` SHALL answer 400 with code `date_in_past`
+- **AND** no scheduled flow SHALL be written
+- **AND** a follow-up dated today SHALL still be accepted
+
+#### Scenario: A follow-up of an unknown case type is refused
+@e2e exclude API refusal with no screen state of its own (the dialog offers existing case types only); asserted by phpunit:PlannedFollowUpDocumentEdgesTest::testAPlannedCaseTypeMustExist
+
+- **GIVEN** an open case
+- **WHEN** the handler plans a follow-up whose case type id names no case type
+- **THEN** `POST /api/case/{id}/plan` SHALL answer 400 with code `invalid_case_type`
+- **AND** no scheduled flow SHALL be written
+
 ### Requirement: A planned follow-up can repeat (REQ-WDE-PS-1)
 
 You plan a follow-up once and it comes back on schedule. The plan-follow-up

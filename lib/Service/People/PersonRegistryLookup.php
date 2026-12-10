@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/brp-register/spec.md#requirement-a-person-or-company-is-looked-up-in-the-live-registry-when-one-is-connected-req-crs-23
+ * @spec openspec/specs/brp-register/spec.md#requirement-a-person-or-company-is-looked-up-in-the-live-registry-when-one-is-connected-req-crs-23
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use Throwable;
  * registry connected the answer says so. The caller has already passed the
  * citizen lookup guard, which records the lookup.
  *
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/brp-register/spec.md#requirement-a-person-or-company-is-looked-up-in-the-live-registry-when-one-is-connected-req-crs-23
+ * @spec openspec/specs/brp-register/spec.md#requirement-a-person-or-company-is-looked-up-in-the-live-registry-when-one-is-connected-req-crs-23
  */
 class PersonRegistryLookup {
 
@@ -49,12 +49,14 @@ class PersonRegistryLookup {
 	/**
 	 * Constructor.
 	 *
-	 * @param SettingsService $settingsService The register, the object service and OpenRegister's classes.
-	 * @param IL10N           $l10n            The notice's words.
+	 * @param SettingsService             $settingsService The register, the object service and OpenRegister's classes.
+	 * @param IL10N                       $l10n            The notice's words.
+	 * @param RegistryPropertySource|null $propertySource  integriq's `brp` source, asked when OpenRegister's lookup is not connected.
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
 		private readonly IL10N $l10n,
+		private readonly ?RegistryPropertySource $propertySource = null,
 	) {
 	}//end __construct()
 
@@ -67,16 +69,11 @@ class PersonRegistryLookup {
 	 *
 	 * @throws Throwable When the register refuses the person.
 	 *
-	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/brp-register/spec.md#requirement-a-person-or-company-is-looked-up-in-the-live-registry-when-one-is-connected-req-crs-23
+	 * @spec openspec/specs/brp-register/spec.md#requirement-a-person-or-company-is-looked-up-in-the-live-registry-when-one-is-connected-req-crs-23
 	 */
 	public function find(string $bsn): array {
-		$lookup = $this->settingsService->getOpenRegisterClass(class: self::BRP_LOOKUP);
-		if ($lookup === null || method_exists($lookup, 'lookupByBsn') === false) {
-			return ['results' => [], 'notice' => $this->notConnected()];
-		}
-
-		$answer = (array)$lookup->lookupByBsn($bsn);
-		if (($answer['unavailable'] ?? false) === true) {
+		$answer = $this->registryAnswer(bsn: $bsn);
+		if ($answer === null) {
 			return ['results' => [], 'notice' => $this->notConnected()];
 		}
 
@@ -94,11 +91,41 @@ class PersonRegistryLookup {
 	}//end find()
 
 	/**
+	 * The registry's answer for a BSN: OpenRegister's lookup when it is
+	 * connected, else integriq's `brp` property source, else null.
+	 *
+	 * Both answer Haal Centraal persons (`naam`, `geboorte`, `verblijfplaats`),
+	 * so personOf() reads the row whichever answered.
+	 *
+	 * @param string $bsn The BSN, already checked by the caller.
+	 *
+	 * @return array<string, mixed>|null The answer with its `results`, or null when no registry answers.
+	 *
+	 * @spec openspec/specs/initiator-selection/spec.md
+	 */
+	private function registryAnswer(string $bsn): ?array {
+		$lookup = $this->settingsService->getOpenRegisterClass(class: self::BRP_LOOKUP);
+		if ($lookup !== null && method_exists($lookup, 'lookupByBsn') === true) {
+			$answer = (array)$lookup->lookupByBsn($bsn);
+			if (($answer['unavailable'] ?? false) !== true) {
+				return $answer;
+			}
+		}
+
+		$record = $this->propertySource?->record(provider: 'brp', identifier: $bsn);
+		if ($record === null) {
+			return null;
+		}
+
+		return ['results' => [$record]];
+	}//end registryAnswer()
+
+	/**
 	 * The words for "no registry is connected".
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/brp-register/spec.md#requirement-a-person-or-company-is-looked-up-in-the-live-registry-when-one-is-connected-req-crs-23
+	 * @spec openspec/specs/brp-register/spec.md#requirement-a-person-or-company-is-looked-up-in-the-live-registry-when-one-is-connected-req-crs-23
 	 */
 	private function notConnected(): string {
 		return $this->l10n->t('No person registry is connected, so only people already known here are found.');
@@ -113,7 +140,7 @@ class PersonRegistryLookup {
 	 *
 	 * @throws Throwable When the register refuses the person; the controller answers that.
 	 *
-	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/brp-register/spec.md#requirement-a-person-or-company-is-looked-up-in-the-live-registry-when-one-is-connected-req-crs-23
+	 * @spec openspec/specs/brp-register/spec.md#requirement-a-person-or-company-is-looked-up-in-the-live-registry-when-one-is-connected-req-crs-23
 	 */
 	private function takeOver(array $person): ?array {
 		$objectService = $this->settingsService->getObjectService();
@@ -133,7 +160,7 @@ class PersonRegistryLookup {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/brp-register/spec.md#requirement-a-person-or-company-is-looked-up-in-the-live-registry-when-one-is-connected-req-crs-23
+	 * @spec openspec/specs/brp-register/spec.md#requirement-a-person-or-company-is-looked-up-in-the-live-registry-when-one-is-connected-req-crs-23
 	 */
 	public static function personOf(array $row, string $bsn): array {
 		$name = [
@@ -174,7 +201,7 @@ class PersonRegistryLookup {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/brp-register/spec.md#requirement-a-person-or-company-is-looked-up-in-the-live-registry-when-one-is-connected-req-crs-23
+	 * @spec openspec/specs/brp-register/spec.md#requirement-a-person-or-company-is-looked-up-in-the-live-registry-when-one-is-connected-req-crs-23
 	 */
 	private static function residenceOf(array $row): array {
 		$address = ($row['verblijfplaats']['verblijfadres'] ?? null);
@@ -209,7 +236,7 @@ class PersonRegistryLookup {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/brp-register/spec.md#requirement-a-person-or-company-is-looked-up-in-the-live-registry-when-one-is-connected-req-crs-23
+	 * @spec openspec/specs/brp-register/spec.md#requirement-a-person-or-company-is-looked-up-in-the-live-registry-when-one-is-connected-req-crs-23
 	 */
 	private static function text(mixed $value): string {
 		if (is_scalar($value) === false) {

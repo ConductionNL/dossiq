@@ -40,7 +40,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/case-grants-name-their-source/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 declare(strict_types=1);
@@ -54,7 +54,7 @@ use RecursiveIteratorIterator;
 /**
  * Scans lib/ for a second answer to "who may open this case".
  *
- * @spec openspec/changes/case-grants-name-their-source/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 class NoSecondPermissionEvaluatorTest extends TestCase {
 
@@ -92,7 +92,7 @@ class NoSecondPermissionEvaluatorTest extends TestCase {
 		. 'OCA\Dossiq\Service\Access\OpenRegisterGrantsGateway reads its effective '
 		. 'grants and their provenance, and it is the only class that may. A second '
 		. 'evaluator is a second answer, and the first time the two disagree the '
-		. 'disagreement is a disclosure. See openspec/changes/case-grants-name-their-source.';
+		. 'disagreement is a disclosure. See openspec/changes/archive/2026-10-07-case-grants-name-their-source.';
 
 	/**
 	 * The evaluators that predate this change, file to method, with the reason each stays.
@@ -110,7 +110,7 @@ class NoSecondPermissionEvaluatorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-grants-name-their-source/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testDossiqGrowsNoSecondPermissionEvaluator(): void {
 		$found = [];
@@ -145,7 +145,7 @@ class NoSecondPermissionEvaluatorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-grants-name-their-source/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testEveryAllowlistedEvaluatorStillExists(): void {
 		foreach (self::INHERITED as $relative => $method) {
@@ -174,7 +174,7 @@ class NoSecondPermissionEvaluatorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-grants-name-their-source/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testOnlyTheGatewayReadsOpenRegistersProvenance(): void {
 		$callers = [];

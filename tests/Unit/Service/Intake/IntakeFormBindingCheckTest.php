@@ -126,7 +126,7 @@ class IntakeFormBindingCheckTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-case-types-intake-form-must-be-checked-against-the-case-schema-when-it-is-bound
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-case-types-intake-form-must-be-checked-against-the-case-schema-when-it-is-bound
 	 */
 	public function testTheClassNamesAreOpenRegistersOwn(): void {
 		self::assertSame('OCA\OpenRegister\Service\Form\FormDestinationValidator', IntakeFormBindingCheck::VALIDATOR);
@@ -138,7 +138,7 @@ class IntakeFormBindingCheckTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-case-types-intake-form-must-be-checked-against-the-case-schema-when-it-is-bound
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-case-types-intake-form-must-be-checked-against-the-case-schema-when-it-is-bound
 	 */
 	public function testAValidBindingHasNoFindings(): void {
 		self::assertSame([], $this->check()->findingsFor(caseType: self::boundType('title')));
@@ -155,7 +155,7 @@ class IntakeFormBindingCheckTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-case-types-intake-form-must-be-checked-against-the-case-schema-when-it-is-bound
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-case-types-intake-form-must-be-checked-against-the-case-schema-when-it-is-bound
 	 */
 	public function testAnAnswerIntoAnUnknownPropertyIsAFinding(): void {
 		$check = $this->check();
@@ -177,7 +177,7 @@ class IntakeFormBindingCheckTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-publishing-a-case-type-must-re-check-the-forms-bound-to-it
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-publishing-a-case-type-must-re-check-the-forms-bound-to-it
 	 */
 	public function testAPublishedCaseTypeNeedsItsIntakeRequirementsFilled(): void {
 		$type = array_merge(
@@ -202,7 +202,7 @@ class IntakeFormBindingCheckTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-publishing-a-case-type-must-re-check-the-forms-bound-to-it
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-publishing-a-case-type-must-re-check-the-forms-bound-to-it
 	 */
 	public function testADraftCaseTypeIsHeldToItOnlyWhenItIsPublished(): void {
 		$type = array_merge(
@@ -221,7 +221,7 @@ class IntakeFormBindingCheckTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-case-types-intake-form-must-be-checked-against-the-case-schema-when-it-is-bound
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-case-types-intake-form-must-be-checked-against-the-case-schema-when-it-is-bound
 	 */
 	public function testACaseTypeWithoutAFormIsNotJudged(): void {
 		$type = self::boundType('onderwerp');
@@ -236,7 +236,7 @@ class IntakeFormBindingCheckTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-case-types-intake-form-must-be-checked-against-the-case-schema-when-it-is-bound
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-case-types-intake-form-must-be-checked-against-the-case-schema-when-it-is-bound
 	 */
 	public function testWithoutOpenRegistersValidatorNothingIsRefused(): void {
 		self::assertSame([], $this->check(hasValidator: false)->findingsFor(caseType: self::boundType('onderwerp')));

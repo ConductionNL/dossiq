@@ -20,6 +20,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\Dossiq\Service\CaseDocuments\DocumentListingLabels
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class DocumentListingLabelsTest extends TestCase {
 

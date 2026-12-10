@@ -50,7 +50,7 @@ interface TenantOnboardingServiceInterface {
 	 * @return array{activated: bool, missing?: array<int, string>}
 	 *
 	 * @spec openspec/specs/tenant-onboarding/spec.md
-	 * @spec openspec/changes/tenancy-onto-openregister-organisation/specs/tenant-organisation-boundary/spec.md
+	 * @spec openspec/changes/archive/2026-12-07-tenancy-onto-openregister-organisation/specs/tenant-organisation-boundary/spec.md
 	 */
 	public function activate(string $tenantId): array;
 
@@ -68,7 +68,7 @@ interface TenantOnboardingServiceInterface {
 	 * @return array<int, array<string, mixed>> The steps opened by this call.
 	 *
 	 * @spec openspec/specs/tenant-onboarding/spec.md#requirement-onboarding-checklist-and-progress-dashboard-req-003-a-req-003-d
-	 * @spec openspec/changes/tenancy-onto-openregister-organisation/specs/tenant-organisation-boundary/spec.md
+	 * @spec openspec/changes/archive/2026-12-07-tenancy-onto-openregister-organisation/specs/tenant-organisation-boundary/spec.md
 	 */
 	public function createOnboarding(string $tenantId): array;
 

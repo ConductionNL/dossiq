@@ -35,6 +35,7 @@ use Psr\Log\NullLogger;
  * assignment cannot ship without its provisioning.
  *
  * @covers \OCA\Dossiq\Repair\ProvisionAssignedGroups
+ * @uses \OCA\Dossiq\Repair\MintedGroup
  */
 class ProvisionAssignedGroupsTest extends TestCase {
 

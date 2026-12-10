@@ -93,6 +93,7 @@
         "max": "máx.",
         "medium": "media",
         "Monthly SLA Trend": "Tendencia mensual del SLA",
+        "Name": "Nombre",
         "Other": "Otro",
         "Outcome": "Resultado",
         "pending": "pendiente",
@@ -159,10 +160,6 @@
         "_%n day late_::_%n days late_": [
             "%n día de retraso",
             "%n días de retraso"
-        ],
-        "_%n day left_::_%n days left_": [
-            "%n día restante",
-            "%n días restantes"
         ],
         "_%n day remaining_::_%n days remaining_": [
             "%n día restante",

@@ -40,6 +40,7 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
  * @covers \OCA\Dossiq\Controller\Support\ZrcCaseDecisions
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwOutboundMapping
  */
 final class ZrcCaseDecisionsTest extends TestCase {
 

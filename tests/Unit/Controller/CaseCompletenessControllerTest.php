@@ -100,7 +100,7 @@ class CaseCompletenessControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-completeness-checklist/specs/semantic-case-intake/spec.md#requirement-a-case-answers-how-complete-its-application-is
+	 * @spec openspec/specs/semantic-case-intake/spec.md#requirement-a-case-answers-how-complete-its-application-is
 	 */
 	public function testACallerWhoMayNotReadTheCaseIsRefusedBeforeAnyRead(): void {
 		$controller = $this->controller(user: $this->createMock(IUser::class));
@@ -116,7 +116,7 @@ class CaseCompletenessControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-completeness-checklist/specs/semantic-case-intake/spec.md#requirement-a-case-answers-how-complete-its-application-is
+	 * @spec openspec/specs/semantic-case-intake/spec.md#requirement-a-case-answers-how-complete-its-application-is
 	 */
 	public function testNoSessionIsUnauthorized(): void {
 		self::assertSame(Http::STATUS_UNAUTHORIZED, $this->controller(user: null)->show(caseId: 'case-1')->getStatus());
@@ -127,7 +127,7 @@ class CaseCompletenessControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-completeness-checklist/specs/semantic-case-intake/spec.md#requirement-a-case-answers-how-complete-its-application-is
+	 * @spec openspec/specs/semantic-case-intake/spec.md#requirement-a-case-answers-how-complete-its-application-is
 	 */
 	public function testACaseTypeWithoutAListAnswersEmpty(): void {
 		$controller = $this->controller(user: $this->createMock(IUser::class));
@@ -147,7 +147,7 @@ class CaseCompletenessControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-completeness-checklist/specs/semantic-case-intake/spec.md#requirement-a-case-answers-how-complete-its-application-is
+	 * @spec openspec/specs/semantic-case-intake/spec.md#requirement-a-case-answers-how-complete-its-application-is
 	 */
 	public function testTheItemsAreTickedAgainstTheDocuments(): void {
 		$controller = $this->controller(user: $this->createMock(IUser::class));

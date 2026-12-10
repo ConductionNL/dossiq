@@ -152,6 +152,7 @@ describe('RolEditorDialog', () => {
 			department: 'Ruimte',
 			team: 'Vergunningen',
 			mandateLevel: 3,
+			permissions: [],
 		}]])
 		expect(selects[1].props('modelValue')).toEqual(parents[1])
 	})

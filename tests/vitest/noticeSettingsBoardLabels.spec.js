@@ -9,7 +9,7 @@
  * "Selectie wissen" extra on live), and the matrix groups read in the
  * reader's language: live showed the register's English "Work digest".
  *
- * @spec openspec/changes/notification-settings-on-the-shared-screen/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import { flushPromises, mount } from '@vue/test-utils'

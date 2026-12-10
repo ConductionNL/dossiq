@@ -57,7 +57,10 @@ use OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff;
 /**
  * The order of the engine's checks and writes.
  *
- * @covers \OCA\Dossiq\Service\StatusTransitionService
+ * @covers \OCA\Dossiq\Service\Transitions\GuardedMove
+ * @covers \OCA\Dossiq\Service\Transitions\MoveOutcome
+ * @covers \OCA\Dossiq\Service\Transitions\FreeFormMove
+ * @covers \OCA\Dossiq\Service\Transitions\CaseStatusPanel
  * @uses \OCA\Dossiq\Service\Transitions\TransitionAsk
  * @uses \OCA\Dossiq\Service\Transitions\TransitionStep
  * @uses \OCA\Dossiq\Service\Transitions\CaseDeclarations
@@ -67,6 +70,16 @@ use OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff;
  * @uses \OCA\Dossiq\Service\Transitions\TransitionSpecReader
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+ * @uses \OCA\Dossiq\Lifecycle\CaseEdgeGuard
+ * @uses \OCA\Dossiq\Lifecycle\CaseMoveAftermath
+ * @uses \OCA\Dossiq\Lifecycle\CaseMoveNotes
+ * @uses \OCA\Dossiq\Lifecycle\CaseMoveStamp
+ * @uses \OCA\Dossiq\Lifecycle\EdgeJudgement
+ * @uses \OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff
+ * @uses \OCA\Dossiq\Service\Support\LanguageMapText
+ * @uses \OCA\Dossiq\Service\Support\TranslatedText
+ * @uses \OCA\Dossiq\Service\Transitions\ActingUser
+ * @uses \OCA\Dossiq\Service\Transitions\TransitionLabel
  */
 class StatusTransitionServiceOrderTest extends TestCase {
 
@@ -524,11 +537,29 @@ class StatusTransitionServiceOrderTest extends TestCase {
 	}//end testTheVersionReadTravelsWithTheSave()
 
 	/**
+	 * The closing result type and the comment travel to OpenRegister as the edge's inputs, as the
+	 * named user; an empty comment and an absent result type are left out.
+	 *
+	 * @return void
+	 */
+	public function testTheCommentAndResultTypeTravelAsTheMovesInputs(): void {
+		$this->engine()->execute('case-1', 't1', 'Klaar.', 'jan', 'rt-1');
+		$this->assertSame(
+			['move', 'case-1', 't1', ['resultType' => 'rt-1', 'moveComment' => 'Klaar.'], 'jan'],
+			$this->fakeOpenRegister()->calls[0]
+		);
+
+		$this->fakeOpenRegister()->calls = [];
+		$this->engine()->execute('case-1', 't1', '', 'jan', '');
+		$this->assertSame(['move', 'case-1', 't1', [], 'jan'], $this->fakeOpenRegister()->calls[0]);
+	}//end testTheCommentAndResultTypeTravelAsTheMovesInputs()
+
+	/**
 	 * A move asked through the assistant is recorded whole, as the handler's, with its via.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/ai-assistance/spec.md#requirement-the-assistant-carries-out-a-case-action-after-the-handler-confirms-it-req-crs-24
+	 * @spec openspec/specs/ai-assistance/spec.md#requirement-the-assistant-carries-out-a-case-action-after-the-handler-confirms-it-req-crs-24
 	 */
 	public function testAMoveThroughTheAssistantIsRecordedAsTheHandlers(): void {
 		$ask = new TransitionAsk(caseId: 'case-1', transitionId: 't1', userId: 'jan', resultTypeId: null);
@@ -573,7 +604,7 @@ class StatusTransitionServiceOrderTest extends TestCase {
 	 * A free-form move is refused to anyone but an administrator, where the process owns the status,
 	 * and for a status of another case type, in that order and before any write.
 	 *
-	 * Control: an administrator on a hand-set case type moves the case, stamped, without a closing result.
+	 * Control: an administrator on a hand-set case type moves the case into a final status, stamped and closed.
 	 *
 	 * @return void
 	 */
@@ -601,7 +632,10 @@ class StatusTransitionServiceOrderTest extends TestCase {
 		$this->assertSame(['saveCase', 'saveCase', 'retime', 'writeStatusRecord', 'dispatch'], $this->callNames());
 		$this->assertSame('st-open', $this->calls[0][1]['status']);
 		$this->assertSame('stamped for st-elsewhere', $this->calls[0][1]['statusEnteredAt']);
-		$this->assertArrayNotHasKey('result', $this->calls[0][1], 'a free-form move records no closing result');
+		// Into a final status the move closes the case as a guarded move does:
+		// before, it wrote no end date and the case sat final but open.
+		$this->assertSame(date('Y-m-d'), $this->calls[0][1]['endDate'], 'a free-form move into a final status closes the case');
+		$this->assertSame('result-1', $this->calls[0][1]['result']);
 		$this->assertSame('st-elsewhere', $this->calls[1][1]['status']);
 		$this->assertSame(['moveOffTheEdges', 'case-1', 'st-elsewhere', 'Free-form status change by administrator jan', null], $this->fakeOpenRegister()->calls[0]);
 		$this->assertSame('Free-form transition', $this->calls[3][1]['label']);

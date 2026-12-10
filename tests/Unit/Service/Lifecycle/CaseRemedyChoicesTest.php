@@ -55,7 +55,7 @@ class CaseRemedyChoicesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dialogs-answer-what-the-boards-draw/specs/remedy-lodging/spec.md#requirement-the-lifecycle-menu-offers-the-remedies-the-case-type-declares
+	 * @spec openspec/specs/remedy-lodging/spec.md#requirement-the-lifecycle-menu-offers-the-remedies-the-case-type-declares
 	 */
 	public function testTheObjectionWaitsForADecisionMadeKnown(): void {
 		$entries = $this->choices(['id' => 'objection', 'label' => 'Bezwaar registreren', 'description' => 'Pas na een bekendgemaakt besluit.'])
@@ -72,7 +72,7 @@ class CaseRemedyChoicesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dialogs-answer-what-the-boards-draw/specs/remedy-lodging/spec.md#requirement-the-lifecycle-menu-offers-the-remedies-the-case-type-declares
+	 * @spec openspec/specs/remedy-lodging/spec.md#requirement-the-lifecycle-menu-offers-the-remedies-the-case-type-declares
 	 */
 	public function testAfterTheDecisionWentOutTheRemedyIsAvailable(): void {
 		$entries = $this->choices([])->forCase(caseId: 'case-1', case: ['decisionSentOn' => '2026-10-20']);
@@ -88,7 +88,7 @@ class CaseRemedyChoicesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dialogs-answer-what-the-boards-draw/specs/remedy-lodging/spec.md#requirement-the-lifecycle-menu-offers-the-remedies-the-case-type-declares
+	 * @spec openspec/specs/remedy-lodging/spec.md#requirement-the-lifecycle-menu-offers-the-remedies-the-case-type-declares
 	 */
 	public function testNoDeclaredRemedyListsNone(): void {
 		self::assertSame([], $this->choices(['caseType' => ''])->forCase(caseId: 'case-1', case: []));

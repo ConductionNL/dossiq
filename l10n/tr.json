@@ -51,6 +51,7 @@
         "Manual": "El ile",
         "Monthly SLA Trend": "Aylık SLA Eğilimi",
         "My cases": "Davalarım",
+        "Name": "Ad",
         "No": "Hayır",
         "On track": "Yolunda",
         "Onderwerp": "Konu",
@@ -167,10 +168,6 @@
         "_%n day late_::_%n days late_": [
             "%n gün gecikmeli",
             "%n gün gecikmeli"
-        ],
-        "_%n day left_::_%n days left_": [
-            "%n gün kaldı",
-            "%n gün kaldı"
         ],
         "_%n day remaining_::_%n days remaining_": [
             "%n gün kalan",

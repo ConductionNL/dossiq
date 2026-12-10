@@ -39,6 +39,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Zgw\BioRequest
  *
  * @spec openspec/specs/zgw-business-rules-compliance/spec.md
+ * @uses \OCA\Dossiq\Service\Zgw\MappedObjectCalls
  */
 final class BrcDocumentLinkHandlerEdgesTest extends TestCase {
 

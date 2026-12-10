@@ -25,6 +25,9 @@ use RuntimeException;
 
 /**
  * @covers \OCA\Dossiq\Service\Cases\CaseApprovalRoute
+ * @uses \OCA\Dossiq\Service\Cases\CaseApprovalStep
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
+ * @uses \OCA\Dossiq\Support\FleetAppId
  */
 class CaseApprovalRouteTest extends TestCase {
 
@@ -316,4 +319,43 @@ class CaseApprovalRouteTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		$this->service(engine: null)->record(caseId: 'note', act: 'sign', comment: '');
 	}//end testNoDecidiqRefuses()
+
+	/**
+	 * A reader with no uid is never on turn, so nothing is recorded.
+	 *
+	 * @return void
+	 */
+	public function testAReaderWithoutAUidIsNotOnTurn(): void {
+		$engine = $this->engine([['sequence' => 4, 'stageType' => 'decisive', 'status' => 'active', 'assignedPerson' => '']]);
+
+		try {
+			$this->service(engine: $engine, reader: '')->record(caseId: 'note', act: 'sign', comment: '');
+			$this->fail('Recorded a sign by nobody');
+		} catch (InvalidArgumentException $e) {
+			$this->assertSame('It is not your turn on this route.', $e->getMessage());
+			$this->assertSame([], $engine->recorded);
+		}
+	}//end testAReaderWithoutAUidIsNotOnTurn()
+
+	/**
+	 * Without OpenRegister the route steps name no person and there are no recorded acts.
+	 *
+	 * @return void
+	 */
+	public function testWithoutTheRegisterTheRouteStepsNameNobody(): void {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($this->engine($this->onTurn()));
+		$settings = $this->createMock(SettingsService::class);
+		$settings->method('getObjectService')->willReturn(null);
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('annemiek');
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+
+		$route = (new CaseApprovalRoute($container, $settings, $this->createMock(IUserManager::class), $session))->forCase(caseId: 'note');
+
+		$this->assertTrue($route['routed']);
+		$this->assertFalse($route['yourTurn']);
+		$this->assertCount(3, $route['steps']);
+	}//end testWithoutTheRegisterTheRouteStepsNameNobody()
 }//end class

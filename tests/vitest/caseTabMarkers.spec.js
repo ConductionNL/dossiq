@@ -23,7 +23,7 @@
  * panel that is not in the tab strip sends a handler looking for a tab that
  * does not exist. The manifest is read here rather than described.
  *
- * @spec openspec/changes/markers-and-assessments-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import fs from 'fs'

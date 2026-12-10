@@ -42,6 +42,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\Term\TermDefinitions
  * @uses \OCA\Dossiq\Service\Term\DayCount
  * @uses \OCA\Dossiq\Service\CaseTermBinding
+ * @uses \OCA\Dossiq\Service\Term\TermCaseCondition
  */
 class FixedDateTermTest extends TestCase {
 	use BindsTermFixtures;

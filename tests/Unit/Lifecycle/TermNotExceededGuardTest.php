@@ -34,7 +34,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Dossiq\Lifecycle\GuardVerdict
  * @uses   \OCA\Dossiq\Service\TermKind
  *
- * @spec openspec/changes/one-term-capability/specs/termijn-binding/spec.md#requirement-a-transition-can-refuse-once-a-term-ran-out-req-term-one-03
+ * @spec openspec/changes/archive/2026-12-07-one-term-capability/specs/termijn-binding/spec.md#requirement-a-transition-can-refuse-once-a-term-ran-out-req-term-one-03
  */
 final class TermNotExceededGuardTest extends TestCase {
 	private const REFUSAL = 'The term of this case has run out. Record an extension or a suspension before you go on.';
@@ -125,6 +125,36 @@ final class TermNotExceededGuardTest extends TestCase {
 		$this->assertTrue($guard->check(['case' => ' other '], 'beslissen', 'bob')->isAllowed());
 		$this->assertTrue($guard->check([], 'beslissen', 'bob')->isAllowed());
 	}//end testTheCaseIsReadFromTheObject()
+
+	/**
+	 * An object whose own id is not text names no case, so nothing is looked up.
+	 *
+	 * @return void
+	 */
+	public function testANonTextIdNamesNoCase(): void {
+		$terms = $this->createMock(originalClassName: TermServiceInterface::class);
+		$terms->expects($this->never())->method('instancesForCase');
+
+		$this->assertTrue($this->guard(instances: [], terms: $terms)->check(['id' => 42], 'beslissen', 'bob')->isAllowed());
+	}//end testANonTextIdNamesNoCase()
+
+	/**
+	 * Unpinned, the guard measures against the real today: a long-past end refuses, a far-future one allows.
+	 *
+	 * @return void
+	 */
+	public function testTheRealTodayIsTheMeasure(): void {
+		$terms = $this->createMock(originalClassName: TermServiceInterface::class);
+		$terms->method('instancesForCase')->willReturnCallback(
+			static fn (string $caseId): array => [['kind' => TermKind::STATUTORY, 'status' => 'lopend', 'endDateCurrent' => ($caseId === 'past' ? '2000-01-01' : '2999-12-31')]]
+		);
+		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n->method('t')->willReturnArgument(0);
+		$guard = new TermNotExceededGuard(terms: $terms, l10n: $l10n);
+
+		$this->assertFalse($guard->check(['id' => 'past'], 'beslissen', 'bob')->isAllowed());
+		$this->assertTrue($guard->check(['id' => 'future'], 'beslissen', 'bob')->isAllowed());
+	}//end testTheRealTodayIsTheMeasure()
 
 	/**
 	 * A guard pinned to 27 April 2027 over these term instances.

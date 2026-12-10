@@ -15,7 +15,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/retrofit-2026-05-24-case-management/tasks.md
+ * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
  */
 
 declare(strict_types=1);
@@ -51,6 +51,24 @@ use OCA\Dossiq\Tests\Support\PlainEntitiesFieldMapping;
  * @covers \OCA\Dossiq\Service\Zgw\RuleFlags
  * @uses \OCA\Dossiq\Service\Zgw\ZgwInboundMapping
  * @uses \OCA\Dossiq\Service\Zgw\ZgwOutboundMapping
+ * @uses \OCA\Dossiq\Repair\Support\ZgwMappingFiles
+ * @uses \OCA\Dossiq\Service\ZgwWriteCheck
+ * @uses \OCA\Dossiq\Service\Zgw\MappedObjectCalls
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwErrorAnswers
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwFieldMapping
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwNotifications
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwReadOnlyEcho
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwRequestParts
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwResourceDestroy
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwResourceOperations
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwResourceOperationsFactory
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwResourceParts
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwResourceWrite
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwStoredObject
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwStoredStringFields
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwWriteMapping
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwWriteRules
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwWriteStore
  */
 class ZgwServiceWriteGoldenTest extends TestCase {
 	use MatchesGoldenFiles;

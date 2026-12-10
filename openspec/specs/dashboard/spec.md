@@ -123,12 +123,14 @@ The dashboard MUST display a horizontal bar chart showing the distribution of op
 - THEN the system MUST aggregate cases by status name across case types
 - AND the chart MUST show "In behandeling" with count 7
 
-#### Scenario DASH-002d: Status chart color coding
+#### Scenario DASH-002d: Status chart bars share one colour
+Amended to board DqDashboard (design-system screens-src/zuiddrecht, 'Zaken per status'): every bar is drawn in the one primary colour; the label and the count tell the statuses apart, not the colour.
+
 - GIVEN the status chart displays 4 status types
 - WHEN the user views the chart
-- THEN each bar MUST use a distinct color from the Nextcloud theme palette
-- AND the colors MUST be consistent across dashboard refreshes
-- AND the colors MUST meet WCAG AA contrast requirements against the bar background
+- THEN every bar MUST use the same primary theme colour
+- AND each bar MUST carry its status label and its count as text
+- AND the bar colour MUST meet WCAG AA non-text contrast (3:1) against the bar track
 
 #### Scenario DASH-002e: Status chart click navigation
 - GIVEN a status bar "In behandeling" with count 7
@@ -1225,3 +1227,15 @@ data-dependent and are excluded above).
 - **Nextcloud Activity API (`OCP\Activity\IManager`)**: Activity feed data source (mentioned in spec, `ActivityFeed.vue` component exists).
 - **GEMMA**: Dashboard follows zaakgericht werken management information patterns.
 - **Competitor reference**: Dimpact ZAC provides a dashboard with case counts, overdue warnings, and team workload views. Flowable Platform includes case KPI dashboards with SLA compliance metrics and workload distribution.
+
+### Requirement: A dashboard can show a KPI as a gauge (REQ-CRS-35)
+
+A reader arranging a dashboard SHALL be able to add a KPI as a gauge that shows the value against its target. The gauge SHALL show the value and the target in words as well.
+
+Rows: `10.1` (dossiq matrix).
+
+#### Scenario: A gauge against its target
+@e2e exclude a figure against a seeded target the e2e instance does not hold; covered by tests/vitest/kpiTargetGauge.spec.js
+- **GIVEN** a KPI of 80 percent on time against a target of 90
+- **WHEN** a reader adds it as a gauge
+- **THEN** the gauge shows 80 against 90 and reads "80% of target 90%"

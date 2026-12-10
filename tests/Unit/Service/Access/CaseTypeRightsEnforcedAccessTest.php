@@ -16,7 +16,7 @@
  * @category Test
  * @package  OCA\Dossiq\Tests\Unit\Service\Access
  *
- * @spec openspec/changes/case-type-rights-enforced/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 
 declare(strict_types=1);

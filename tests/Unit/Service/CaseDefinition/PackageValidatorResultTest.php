@@ -58,6 +58,26 @@ class PackageValidatorResultTest extends TestCase {
 	}//end testEveryEarlyRefusalAnswersTheWholeResult()
 
 	/**
+	 * A manifest that is present but cannot be read (encrypted, no password) is refused before parsing.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableManifestIsRefused(): void {
+		$path = (string)tempnam(sys_get_temp_dir(), 'pv_');
+		$zip = new ZipArchive();
+		$zip->open($path, ZipArchive::CREATE | ZipArchive::OVERWRITE);
+		$zip->addFromString('manifest.json', '{}');
+		$zip->setEncryptionName('manifest.json', ZipArchive::EM_AES_256, 'secret');
+		$zip->close();
+
+		$result = $this->validator()->validatePackage($path);
+		unlink($path);
+
+		self::assertSame(['valid' => false, 'errors' => ['Failed to read manifest.json'], 'warnings' => [], 'manifest' => null, 'conflicts' => []], $result);
+		self::assertSame([], $this->logged);
+	}//end testAnUnreadableManifestIsRefused()
+
+	/**
 	 * A manifest that parses is validated, answered with its issues, and logged.
 	 *
 	 * @return void

@@ -10,16 +10,21 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\AppInfo;
 
 use OCA\Dossiq\Listener\ApplicantTermNoteListener;
+use OCA\Dossiq\Listener\CasePlannedEndListener;
 use OCA\Dossiq\Listener\CaseAnchoredDeadlineListener;
 use OCA\Dossiq\Listener\CaseDeadlineFollowsTermListener;
+use OCA\Dossiq\Listener\CaseFlowPinListener;
 use OCA\Dossiq\Listener\CaseInheritedDeadlineListener;
 use OCA\Dossiq\Listener\CaseOpeningDefaultsListener;
 use OCA\Dossiq\Listener\RequestCaseFactsListener;
 use OCA\Dossiq\Listener\TermSaveMovesCaseDeadlineListener;
 use OCA\Dossiq\Listener\CaseTeamAccessListener;
 use OCA\Dossiq\Listener\CaseGovernanceBodyListener;
+use OCA\Dossiq\Listener\CaseTypeExtensionStampListener;
 use OCA\Dossiq\Listener\CasePortalThemeListener;
+use OCA\Dossiq\Listener\CaseTypeIdentifierListener;
 use OCA\Dossiq\Listener\CaseTypeParentCycleListener;
+use OCA\Dossiq\Listener\StatusTypeUniqueNameListener;
 use OCA\Dossiq\Listener\CaseTypePortalWithdrawalListener;
 use OCA\Dossiq\Listener\CaseTypePortalJointFilingListener;
 use OCA\Dossiq\Listener\CaseTypeStatusActionKeysListener;
@@ -56,16 +61,21 @@ class CaseTypeListenerRegistrarTest extends TestCase {
 		$expected = [];
 		foreach ([ObjectCreatingEvent::class, ObjectUpdatingEvent::class] as $event) {
 			$expected[] = [$event, CaseTypeParentCycleListener::class, 0];
+			$expected[] = [$event, StatusTypeUniqueNameListener::class, 0];
 			$expected[] = [$event, CaseTypePortalWithdrawalListener::class, 0];
 			$expected[] = [$event, CaseTypePortalJointFilingListener::class, 0];
 			$expected[] = [$event, CaseTypeStatusActionKeysListener::class, 0];
 			$expected[] = [$event, MilestoneDependencyCycleListener::class, 0];
 			$expected[] = [$event, CasePortalThemeListener::class, 0];
 			$expected[] = [$event, CaseGovernanceBodyListener::class, 0];
+			$expected[] = [$event, CaseTypeExtensionStampListener::class, 0];
 			$expected[] = [$event, CaseInheritedDeadlineListener::class, -100];
 		}
 
+		$expected[] = [ObjectCreatingEvent::class, CaseTypeIdentifierListener::class, 0];
+		$expected[] = [ObjectCreatingEvent::class, 'OCA\\Dossiq\\Listener\\CaseTypeValidityGuard', 0];
 		$expected[] = [ObjectCreatingEvent::class, CaseOpeningDefaultsListener::class, 0];
+		$expected[] = [ObjectCreatingEvent::class, CaseFlowPinListener::class, 0];
 		$expected[] = [ObjectCreatingEvent::class, RequestCaseFactsListener::class, 0];
 		$expected[] = [ObjectCreatingEvent::class, HandlerPublicNameListener::class, CaseFactsListenerRegistrar::HANDLER_NAME_PRIORITY];
 		$expected[] = [ObjectUpdatingEvent::class, HandlerPublicNameListener::class, CaseFactsListenerRegistrar::HANDLER_NAME_PRIORITY];
@@ -76,6 +86,7 @@ class CaseTypeListenerRegistrarTest extends TestCase {
 		$expected[] = [ObjectUpdatingEvent::class, CaseDeadlineFollowsTermListener::class, -110];
 		$expected[] = [ObjectCreatingEvent::class, TermSaveMovesCaseDeadlineListener::class, -1000];
 		$expected[] = [ObjectUpdatingEvent::class, TermSaveMovesCaseDeadlineListener::class, -1000];
+		$expected[] = [ObjectCreatingEvent::class, CasePlannedEndListener::class, -115];
 		$expected[] = [ObjectCreatingEvent::class, ApplicantTermNoteListener::class, -120];
 		$expected[] = [ObjectUpdatingEvent::class, ApplicantTermNoteListener::class, -120];
 		foreach (RequestReadsForgetListener::EVENTS as $event) {

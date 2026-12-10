@@ -81,6 +81,7 @@ class FixtureConditionEvaluator {
  * @uses   \OCA\Dossiq\Service\FrozenRecord\FrozenRecordGuard
  * @uses   \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Service\FrozenRecord\CanonicalValue
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentMove
  */
 class DecisionDocumentTest extends TestCase {
 
@@ -211,7 +212,7 @@ class DecisionDocumentTest extends TestCase {
 		self::assertSame('fixture-template', $definition->template);
 		self::assertSame(['decision', 'addressee'], $definition->requiredFields);
 		self::assertSame('notice', $definition->series);
-		self::assertSame(DecisionDocumentDefinition::DEFAULT_FROZEN_STATUSES, $definition->frozenStatuses);
+		self::assertSame(expected: DecisionDocumentDefinition::DEFAULT_FROZEN_STATUSES, actual: $definition->statuses->frozen);
 		self::assertNull(DecisionDocumentDefinition::fromCaseType(caseType: self::FIXTURE_CASE_TYPE, kind: 'other'));
 	}//end testDefinitionFromCaseType()
 
@@ -330,17 +331,28 @@ class DecisionDocumentTest extends TestCase {
 		$authority->expects(self::exactly(2))->method('assertMayDecide')
 			->with('case-1', 'fixture-act', self::anything(), self::anything())
 			->willReturnCallback(
-				static function (string $caseId, string $act, string $actor): void {
+				static function (string $caseId, string $act, string $actor): string {
 					if ($actor === 'mallory') {
 						throw new RefusedException(rule: 'no-authority', sentence: 'No.', status: RefusedException::STATUS_FORBIDDEN);
 					}
+
+					return 'deleg-1';
 				}
 			);
 		$lifecycle = $this->lifecycle(container: $this->container(authority: $authority));
 		$moment = new DateTimeImmutable('2026-10-10T09:00:00+00:00');
 
 		$changes = $lifecycle->transition(definition: $this->definition(), document: self::VALID, to: 'approved', actor: 'alice', moment: $moment);
-		self::assertSame(['currentStatus' => 'approved', 'approvedBy' => 'alice', 'approvedAt' => '2026-10-10T09:00:00+00:00'], $changes);
+		self::assertSame(
+			expected: [
+				'currentStatus' => 'approved',
+				'approvedBy' => 'alice',
+				'approvedAt' => '2026-10-10T09:00:00+00:00',
+				'approvedAct' => 'fixture-act',
+				'approvedUnder' => 'deleg-1',
+			],
+			actual: $changes
+		);
 
 		$this->refused(
 			fn () => $lifecycle->transition(definition: $this->definition(), document: self::VALID, to: 'approved', actor: 'mallory'),
@@ -348,6 +360,156 @@ class DecisionDocumentTest extends TestCase {
 			RefusedException::STATUS_FORBIDDEN
 		);
 	}//end testAuthorityDecides()
+
+	/**
+	 * A decision type's own act wins over the kind's act, block first, then the case type's map.
+	 *
+	 * @return void
+	 */
+	public function testActPerDecisionType(): void {
+		$caseType = self::FIXTURE_CASE_TYPE;
+		$caseType['decisionActs'] = ['toekenning' => 'grant-act', 'afwijzing' => ' ', 'other' => 7];
+		$fromCaseType = DecisionDocumentDefinition::fromCaseType(caseType: $caseType, kind: 'notice');
+		self::assertNotNull(actual: $fromCaseType);
+		self::assertSame(expected: ['toekenning' => 'grant-act'], actual: $fromCaseType->decisionActs);
+		self::assertSame(expected: 'grant-act', actual: $fromCaseType->actFor(document: ['decisionType' => 'toekenning']));
+		self::assertSame(expected: 'fixture-act', actual: $fromCaseType->actFor(document: ['decisionType' => 'afwijzing']));
+		self::assertSame(expected: 'fixture-act', actual: $fromCaseType->actFor(document: []));
+
+		$caseType['decisionDocuments']['notice']['decisionActs'] = ['toekenning' => 'block-act'];
+		$fromBlock = DecisionDocumentDefinition::fromCaseType(caseType: $caseType, kind: 'notice');
+		self::assertNotNull(actual: $fromBlock);
+		self::assertSame(expected: 'block-act', actual: $fromBlock->actFor(document: ['decisionType' => 'toekenning']));
+
+		self::assertSame(expected: [], actual: $this->definition()->decisionActs);
+	}//end testActPerDecisionType()
+
+	/**
+	 * Approval asks the authority for the document's decision type act.
+	 *
+	 * @return void
+	 */
+	public function testApprovalAsksTheDecisionTypeAct(): void {
+		$caseType = self::FIXTURE_CASE_TYPE;
+		$caseType['decisionActs'] = ['afwijzing' => 'reject-act'];
+		$definition = DecisionDocumentDefinition::fromCaseType(caseType: $caseType, kind: 'notice');
+		self::assertNotNull(actual: $definition);
+
+		$authority = $this->createMock(originalClassName: DecisionAuthority::class);
+		$authority->expects(self::once())->method('assertMayDecide')
+			->with('case-1', 'reject-act', 'alice', self::anything());
+		$lifecycle = $this->lifecycle(container: $this->container(authority: $authority));
+
+		$document = self::VALID;
+		$document['decisionType'] = 'afwijzing';
+		$changes = $lifecycle->transition(definition: $definition, document: $document, to: 'approved', actor: 'alice');
+		self::assertSame(expected: 'approved', actual: $changes['currentStatus']);
+	}//end testApprovalAsksTheDecisionTypeAct()
+
+	/**
+	 * A kind that stores a status under its own name is read and written under that name.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/procedures-are-configuration-dossiq/tasks.md#T08
+	 */
+	public function testAKindStoresAStatusUnderItsOwnName(): void {
+		$caseType = self::FIXTURE_CASE_TYPE;
+		$caseType['decisionDocuments']['notice']['statusNames'] = ['approved' => 'approved-mandate', 'archived' => ' '];
+		$definition = DecisionDocumentDefinition::fromCaseType(caseType: $caseType, kind: 'notice');
+		self::assertNotNull(actual: $definition);
+		self::assertSame(expected: ['approved' => 'approved-mandate'], actual: $definition->statuses->names);
+
+		$authority = $this->createMock(originalClassName: DecisionAuthority::class);
+		$authority->method('assertMayDecide')->willReturn('deleg-2');
+		$lifecycle = $this->lifecycle(container: $this->container(authority: $authority));
+
+		$approved = $lifecycle->transition(definition: $definition, document: self::VALID, to: 'approved', actor: 'alice');
+		self::assertSame(expected: 'approved-mandate', actual: $approved['currentStatus']);
+
+		$stored = array_merge(self::VALID, ['currentStatus' => 'approved-mandate', 'signature' => ['by' => 'alice']]);
+		$back = $lifecycle->transition(definition: $definition, document: $stored, to: 'draft', actor: 'alice');
+		self::assertSame(expected: 'draft', actual: $back['currentStatus'], message: 'The stored name is read as the generic status it stands for.');
+		$signed = $lifecycle->transition(definition: $definition, document: $stored, to: 'signed', actor: 'alice');
+		self::assertSame(expected: 'signed', actual: $signed['currentStatus']);
+
+		$this->refused(
+			call: fn () => $lifecycle->transition(definition: $definition, document: $stored, to: 'approved', actor: 'alice'),
+			rule: 'decision-document-transition',
+			status: RefusedException::STATUS_REFUSED
+		);
+	}//end testAKindStoresAStatusUnderItsOwnName()
+
+	/**
+	 * A renamed status must be one of the core's, and two statuses cannot share a name.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/procedures-are-configuration-dossiq/tasks.md#T08
+	 */
+	public function testStatusNamesMustRenameCoreStatusesApart(): void {
+		foreach ([['received' => 'received-confirmation'], ['approved' => 'done', 'signed' => 'done']] as $names) {
+			try {
+				new DecisionDocumentDefinition(kind: 'notice', block: ['remedyRequired' => false, 'statusNames' => $names]);
+				self::fail(message: 'Status names ' . json_encode($names) . ' were accepted.');
+			} catch (InvalidArgumentException $e) {
+				self::assertStringContainsString(needle: 'renames a status', haystack: $e->getMessage());
+			}
+		}
+	}//end testStatusNamesMustRenameCoreStatusesApart()
+
+	/**
+	 * A status alias reads as the generic status it acts as, and must be a status of its own.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/procedures-are-configuration-dossiq/tasks.md#T08
+	 */
+	public function testAStatusAliasActsAsAGenericStatus(): void {
+		$definition = new DecisionDocumentDefinition(
+			kind: 'notice',
+			block: ['remedyRequired' => false, 'statusNames' => ['approved' => 'approved-mandate'], 'statusAliases' => ['received-confirmation' => 'sent']]
+		);
+		self::assertSame(expected: 'sent', actual: $definition->genericStatus(stored: 'received-confirmation'));
+		self::assertSame(expected: 'sent', actual: $definition->storedStatus(status: 'sent'), message: 'An alias is never written.');
+
+		$invalid = [['sent' => 'archived'], ['received-confirmation' => 'received'], ['approved-mandate' => 'approved']];
+		foreach ($invalid as $aliases) {
+			try {
+				new DecisionDocumentDefinition(
+					kind: 'notice',
+					block: ['remedyRequired' => false, 'statusNames' => ['approved' => 'approved-mandate'], 'statusAliases' => $aliases]
+				);
+				self::fail(message: 'Status aliases ' . json_encode($aliases) . ' were accepted.');
+			} catch (InvalidArgumentException $e) {
+				self::assertStringContainsString(needle: 'status alias', haystack: $e->getMessage());
+			}
+		}
+	}//end testAStatusAliasActsAsAGenericStatus()
+
+	/**
+	 * A kind that requires an act refuses a document without one, and never asks the authority.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/procedures-are-configuration-dossiq/tasks.md#T08
+	 */
+	public function testARequiredActThatIsMissingRefuses(): void {
+		$authority = $this->createMock(originalClassName: DecisionAuthority::class);
+		$authority->expects(self::never())->method('assertMayDecide');
+		$lifecycle = $this->lifecycle(container: $this->container(authority: $authority));
+
+		$optional = new DecisionDocumentDefinition(kind: 'notice', block: ['remedyRequired' => false]);
+		$changes = $lifecycle->transition(definition: $optional, document: self::VALID, to: 'approved', actor: 'alice');
+		self::assertArrayNotHasKey(key: 'approvedUnder', array: $changes, message: 'Without an act nothing authorised it.');
+
+		$required = new DecisionDocumentDefinition(kind: 'notice', block: ['remedyRequired' => false, 'authorityRequired' => true]);
+		$this->refused(
+			call: fn () => $lifecycle->transition(definition: $required, document: self::VALID, to: 'approved', actor: 'alice'),
+			rule: 'decision-authority-undeclared',
+			status: RefusedException::STATUS_REFUSED
+		);
+	}//end testARequiredActThatIsMissingRefuses()
 
 	/**
 	 * Signing needs the signature and gives the document its number, once.

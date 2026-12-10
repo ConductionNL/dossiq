@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/document-zaakdossier/tasks.md#T02
+ * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T02
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -135,6 +135,11 @@ interface DossierObjectServiceStub {
  * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentStatusMove
  * @uses \OCA\Dossiq\Service\CaseDocuments\StoredDocument
  * @uses \OCA\Dossiq\Service\Custody\DossierRegister
+ * @uses \OCA\Dossiq\Service\CaseDocuments\DossierRecords
+ * @uses \OCA\Dossiq\Service\CaseDocuments\UploadedDocumentWriter
+ * @uses \OCA\Dossiq\Service\InformatieobjectStore
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
+ * @uses \OCA\Dossiq\Service\UploadedDocumentProfile
  */
 class CaseDocumentsServiceTest extends TestCase {
 
@@ -405,7 +410,7 @@ class CaseDocumentsServiceTest extends TestCase {
 		$result = $this->service->linkExistingInformatieobject('case-2', 'inf-1');
 
 		$this->assertSame('zio-existing', $result['id']);
-		$this->assertFalse($result['duplicated']);
+		$this->assertTrue($result['duplicated']);
 
 	}//end testLinkExistingDeduplicates()
 

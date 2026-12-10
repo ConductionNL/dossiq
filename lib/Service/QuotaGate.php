@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas/spec.md#requirement-a-tenant-past-its-hard-quota-cannot-create-more-req-tq-enf-01
+ * @spec openspec/specs/tenant-quotas/spec.md#requirement-a-tenant-past-its-hard-quota-cannot-create-more-req-tq-enf-01
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use Override;
 /**
  * Refuse a write past the tenant's quota, count it once it is saved.
  *
- * @spec openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas/spec.md#requirement-a-tenant-past-its-hard-quota-cannot-create-more-req-tq-enf-01
+ * @spec openspec/specs/tenant-quotas/spec.md#requirement-a-tenant-past-its-hard-quota-cannot-create-more-req-tq-enf-01
  */
 class QuotaGate implements QuotaGateInterface {
 	/**
@@ -89,7 +89,7 @@ class QuotaGate implements QuotaGateInterface {
 	 *
 	 * @return string|null The quota type.
 	 *
-	 * @spec openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas/spec.md#requirement-a-tenant-past-its-hard-quota-cannot-create-more-req-tq-enf-01
+	 * @spec openspec/specs/tenant-quotas/spec.md#requirement-a-tenant-past-its-hard-quota-cannot-create-more-req-tq-enf-01
 	 */
 	#[Override]
 	public function quotaTypeFor(string $schemaSlug): ?string {
@@ -107,7 +107,7 @@ class QuotaGate implements QuotaGateInterface {
 	 *
 	 * @return array{message:string, quotaType:string, limit:int, tier:string}|null
 	 *
-	 * @spec openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas/spec.md#requirement-a-tenant-past-its-hard-quota-cannot-create-more-req-tq-enf-01
+	 * @spec openspec/specs/tenant-quotas/spec.md#requirement-a-tenant-past-its-hard-quota-cannot-create-more-req-tq-enf-01
 	 */
 	#[Override]
 	public function refusal(string $quotaType, int $amount = 1): ?array {
@@ -152,7 +152,7 @@ class QuotaGate implements QuotaGateInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas/spec.md#requirement-a-tenant-past-its-hard-quota-cannot-create-more-req-tq-enf-01
+	 * @spec openspec/specs/tenant-quotas/spec.md#requirement-a-tenant-past-its-hard-quota-cannot-create-more-req-tq-enf-01
 	 */
 	#[Override]
 	public function record(string $quotaType, int $amount = 1): void {

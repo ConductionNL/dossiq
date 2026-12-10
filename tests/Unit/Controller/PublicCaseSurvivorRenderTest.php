@@ -22,6 +22,7 @@ use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
  * @covers \OCA\Dossiq\Controller\PublicCaseSurvivorController
  * @uses \OCA\Dossiq\Service\Intake\CaseMatchSuggestion
  * @uses \OCA\Dossiq\Service\Support\SerialisedResult
+ * @uses \OCA\Dossiq\Service\Cases\PublicSurvivorView
  */
 class PublicCaseSurvivorRenderTest extends TestCase {
 

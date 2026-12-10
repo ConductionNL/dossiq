@@ -45,6 +45,7 @@
         "Manual": "Manuell",
         "Monthly SLA Trend": "Månedlig SLA-trend",
         "My cases": "Mine saker",
+        "Name": "Navn",
         "No": "Nei",
         "On track": "I rute",
         "Onderwerp": "Emne",
@@ -153,10 +154,6 @@
         "_%n day late_::_%n days late_": [
             "%n dag for sent",
             "%n dager for sent"
-        ],
-        "_%n day left_::_%n days left_": [
-            "%n dag igjen",
-            "%n dager igjen"
         ],
         "_%n day remaining_::_%n days remaining_": [
             "%n dag gjenstår",

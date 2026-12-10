@@ -10,7 +10,7 @@
  * document stores. A helper that quietly handed back a display name would
  * draw exactly the same screen and store a string nothing can filter on.
  *
- * @spec openspec/changes/document-correspondents/specs/document-zaakdossier/spec.md
+ * @spec openspec/specs/document-zaakdossier/spec.md
  */
 
 import fs from 'fs'

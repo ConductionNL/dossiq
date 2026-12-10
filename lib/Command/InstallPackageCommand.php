@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use Override;
 /**
  * Lists and installs case definition packages.
  *
- * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 class InstallPackageCommand extends Command {
 
@@ -67,7 +67,7 @@ class InstallPackageCommand extends Command {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	#[Override]
 	protected function configure(): void {
@@ -94,7 +94,7 @@ class InstallPackageCommand extends Command {
 	 *
 	 * @return integer The exit code.
 	 *
-	 * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	#[Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {

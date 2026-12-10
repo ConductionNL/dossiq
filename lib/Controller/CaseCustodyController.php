@@ -39,6 +39,7 @@ use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseCustodyChainInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseCustodyQueryInterface;
+use OCA\Dossiq\Service\Custody\CustodyNames;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -63,6 +64,7 @@ class CaseCustodyController extends Controller {
 	 * @param CaseAccessQuestionInterface  $accessGuard Per-case authorization, failing closed.
 	 * @param IGroupManager    $groups      The units a caller belongs to.
 	 * @param IUserSession     $userSession The session.
+	 * @param CustodyNames     $names       Display names of the units and people a row names.
 	 *
 	 * @return void
 	 *
@@ -75,6 +77,7 @@ class CaseCustodyController extends Controller {
 		private readonly CaseAccessQuestionInterface $accessGuard,
 		private readonly IGroupManager $groups,
 		private readonly IUserSession $userSession,
+		private readonly CustodyNames $names,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -94,13 +97,13 @@ class CaseCustodyController extends Controller {
 			return $this->notYours();
 		}
 
-		$holdings = $this->chain->holdings(caseId: $caseId);
+		$holdings = $this->names->withNames(rows: $this->chain->holdings(caseId: $caseId));
 
 		return new JSONResponse(
 			[
 				'caseId' => $caseId,
 				'holdings' => $holdings,
-				'open' => $this->chain->openHoldingFor(caseId: $caseId),
+				'open' => $this->names->rowWithNames(row: $this->chain->openHoldingFor(caseId: $caseId)),
 				'total' => count($holdings),
 			]
 		);
@@ -133,7 +136,7 @@ class CaseCustodyController extends Controller {
 			[
 				'caseId' => $caseId,
 				'on' => $asOf,
-				'holding' => $this->query->holderOn(caseId: $caseId, asOf: $asOf),
+				'holding' => $this->names->rowWithNames(row: $this->query->holderOn(caseId: $caseId, asOf: $asOf)),
 			]
 		);
 	}//end holder()
@@ -162,7 +165,7 @@ class CaseCustodyController extends Controller {
 			);
 		}
 
-		$holdings = $this->query->heldBy(organisationUnit: $unit, from: $from, to: $to);
+		$holdings = $this->names->withNames(rows: $this->query->heldBy(organisationUnit: $unit, from: $from, to: $to));
 
 		return new JSONResponse(
 			[

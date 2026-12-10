@@ -59,6 +59,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\Dossiq\Service\Term\TermDefinitionReadings
  * @uses \OCA\Dossiq\Service\Term\TermInstanceStore
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
+ * @uses \OCA\Dossiq\Service\Term\TermStarts
  */
 class AmountObjectionServiceFailuresTest extends TestCase {
 	use MakesCaseDateNormaliser;
@@ -271,6 +273,7 @@ class AmountObjectionServiceFailuresTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedSaveIsRefusedAndNoPayoutIsTouched(): void {
+		$this->objects->seed('penaltyPaymentCalculation', ['id' => 'b-1', 'status' => 'objection-bevroren', 'definitiveAmount' => 50000]);
 		$this->objects->seed('dwangsomUitbetaling', ['id' => 'u-1', 'penaltyPaymentCalculation' => 'b-1', 'amount' => 50000, 'status' => 'voorbereid']);
 		$this->objects->failOn['save'] = 'penaltyPaymentCalculation';
 
@@ -305,6 +308,7 @@ class AmountObjectionServiceFailuresTest extends TestCase {
 	 * @return void
 	 */
 	public function testResolveLogsARefusedRaiseAndAFailedPayoutSave(): void {
+		$this->objects->seed('penaltyPaymentCalculation', ['id' => 'b-1', 'status' => 'objection-bevroren', 'definitiveAmount' => 50000]);
 		$this->objects->seed('dwangsomUitbetaling', ['id' => 'u-1', 'penaltyPaymentCalculation' => 'b-1', 'amount' => 50000, 'accountHolderName' => 'J. Burger', 'iban' => 'NL91ABNA0417164300', 'reference' => 'PROC-DWS-OLD', 'payableId' => '', 'status' => 'on-hold-objection']);
 		$this->objects->failOn['save'] = 'dwangsomUitbetaling';
 		$seen = [];
@@ -367,6 +371,7 @@ class AmountObjectionServiceFailuresTest extends TestCase {
 	 * @return void
 	 */
 	public function testResolveLogsARefusedRaiseOfTheLastWithdrawnPayout(): void {
+		$this->objects->seed('penaltyPaymentCalculation', ['id' => 'b-1', 'status' => 'objection-bevroren', 'definitiveAmount' => 50000]);
 		$held = [$this->held(payableId: 'p-1', state: 'cancelled'), $this->held(payableId: 'p-2', state: 'rejected-by-bank')];
 		$seen = [];
 

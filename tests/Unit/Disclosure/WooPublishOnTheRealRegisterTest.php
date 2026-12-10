@@ -67,6 +67,11 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Review\DisclosureAssessmentValidator
  * @uses \OCA\Dossiq\Review\OutstandingDocuments
  * @uses \OCA\Dossiq\Service\CaseDocuments\AccessExceptionValue
+ * @uses \OCA\Dossiq\Review\CaseDocumentScope
+ * @uses \OCA\Dossiq\Service\Assessment\AssessmentBatchWriter
+ * @uses \OCA\Dossiq\Service\Assessment\AssessmentRecords
+ * @uses \OCA\Dossiq\Service\Publication\DisclosableDocumentCheck
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class WooPublishOnTheRealRegisterTest extends TestCase {
 

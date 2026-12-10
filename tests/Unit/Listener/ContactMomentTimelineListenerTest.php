@@ -30,7 +30,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/timeline-entries-default-internal/specs/portal-contribution/spec.md
+ * @spec openspec/specs/portal-contribution/spec.md
  */
 
 declare(strict_types=1);
@@ -129,7 +129,7 @@ class ContactMomentTimelineListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/timeline-entries-default-internal/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	public function testALoggedContactReachesTheTimeline(): void {
 		$this->listener->handle($this->created([
@@ -153,7 +153,7 @@ class ContactMomentTimelineListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/timeline-entries-default-internal/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	public function testAContactIsInternalUnlessTheHandlerSaidOtherwise(): void {
 		$this->listener->handle($this->created([
@@ -175,7 +175,7 @@ class ContactMomentTimelineListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/timeline-entries-default-internal/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	public function testOnlyATickedBoxMakesTheEntryPublic(): void {
 		foreach ([true, 1, '1', 'true'] as $ticked) {
@@ -217,7 +217,7 @@ class ContactMomentTimelineListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/timeline-entries-default-internal/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	public function testAContactAboutSeveralCasesReachesEachTimeline(): void {
 		$this->listener->handle($this->created([
@@ -235,7 +235,7 @@ class ContactMomentTimelineListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/timeline-entries-default-internal/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	public function testAContactWithoutACaseWritesNoEntry(): void {
 		$this->listener->handle($this->created([
@@ -250,7 +250,7 @@ class ContactMomentTimelineListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/timeline-entries-default-internal/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	public function testAnotherSchemaWritesNoEntry(): void {
 		$this->listener->handle($this->created(
@@ -266,7 +266,7 @@ class ContactMomentTimelineListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/timeline-entries-default-internal/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	public function testAnUpdateWritesNoEntry(): void {
 		$entity = $this->createMock(ObjectEntity::class);

@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/zaaktype-copy/tasks.md#T13
+ * @spec openspec/changes/archive/2026-07-13-zaaktype-copy/tasks.md#T13
  */
 
 declare(strict_types=1);
@@ -56,6 +56,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\Dossiq\Service\Support\LanguageMapText
  * @uses \OCA\Dossiq\Service\Cases\CaseMergeStore
  * @uses \OCA\Dossiq\Service\Support\SerialisedResult
+ * @uses \OCA\Dossiq\Service\CaseType\CopiedTransitions
  */
 class CaseTypeCopyServiceGoldenTest extends TestCase {
 

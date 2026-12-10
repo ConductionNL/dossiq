@@ -46,6 +46,7 @@ use Psr\Log\NullLogger;
  * Wire-contract tests for TemplateStartController.
  *
  * @covers \OCA\Dossiq\Controller\TemplateStartController
+ * @uses \OCA\Dossiq\Service\Conversation\CaseRecordStore
  */
 class TemplateStartControllerTest extends TestCase {
 

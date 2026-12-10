@@ -59,8 +59,6 @@ use OCA\Dossiq\Kernel\Contracts\BesluitMaterialisationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\BesluitMigrationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\BesluitvormingPublishHandlerInterface;
 use OCA\Dossiq\Kernel\Contracts\BewijsstukServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\ObjectionPeriodArchiveTimerInterface;
-use OCA\Dossiq\Kernel\Contracts\ObjectionPeriodArchiveTriggerInterface;
 use OCA\Dossiq\Kernel\Contracts\ObjectionAuditTrailInterface;
 use OCA\Dossiq\Kernel\Contracts\ObjectionDecisionDelegationInterface;
 use OCA\Dossiq\Kernel\Contracts\BounceActionInterface;
@@ -123,7 +121,6 @@ use OCA\Dossiq\Kernel\Contracts\CasePaymentReaderInterface;
 use OCA\Dossiq\Kernel\Contracts\CasePaymentStateInterface;
 use OCA\Dossiq\Kernel\Contracts\CasePlanGoalsInterface;
 use OCA\Dossiq\Kernel\Contracts\CasePlanInterventionsInterface;
-use OCA\Dossiq\Kernel\Contracts\CasePlanMigrationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\CasePlanProjectionServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\CasePlanReviewInterface;
 use OCA\Dossiq\Kernel\Contracts\CasePriorityServiceInterface;
@@ -183,6 +180,10 @@ use OCA\Dossiq\Kernel\Contracts\CollectionLinkQueueInterface;
 use OCA\Dossiq\Kernel\Contracts\CommitteeDelegationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\CommunicationChannelInterface;
 use OCA\Dossiq\Kernel\Contracts\ComplaintPatternsInterface;
+use OCA\Dossiq\Kernel\Contracts\AdviceRequestBoardInterface;
+use OCA\Dossiq\Kernel\Contracts\MilestoneBoardInterface;
+use OCA\Dossiq\Kernel\Contracts\MyComplaintsInterface;
+use OCA\Dossiq\Kernel\Contracts\RetentionReportInterface;
 use OCA\Dossiq\Kernel\Contracts\ComplaintPatternsPdfInterface;
 use OCA\Dossiq\Kernel\Contracts\ConfiguredRegistryServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ConflictResolutionServiceInterface;
@@ -440,7 +441,6 @@ use OCA\Dossiq\Kernel\Contracts\TenantAuditTrailServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\TenantAuthenticationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\TenantBillingServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\TenantContextInterface;
-use OCA\Dossiq\Kernel\Contracts\TenantMigrationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\TenantOnboardingServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\TenantQuotaServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\TenantServiceInterface;
@@ -509,8 +509,6 @@ use OCA\Dossiq\Service\Assistant\CaseAssistantService;
 use OCA\Dossiq\Service\Assistant\HermiqAiFeatureClient;
 use OCA\Dossiq\Service\Assistant\HermiqAssistantClient;
 use OCA\Dossiq\Service\Consultation\MandatoryAdviceRequests;
-use OCA\Dossiq\Service\DecisionDocument\ObjectionPeriodArchiveTimer;
-use OCA\Dossiq\Service\DecisionDocument\ObjectionPeriodArchiveTrigger;
 use OCA\Dossiq\Service\Objection\AdvisoryCommitteeService;
 use OCA\Dossiq\Service\Objection\ObjectionAuditTrail;
 use OCA\Dossiq\Service\Objection\CommitteeDelegationService;
@@ -519,7 +517,6 @@ use OCA\Dossiq\Service\Board\CaseChangesFeed;
 use OCA\Dossiq\Service\Bulk\BulkJobHandoff;
 use OCA\Dossiq\Service\CaseDefinition\PackageAdminTabs;
 use OCA\Dossiq\Service\CaseDefinition\PackageInstaller;
-use OCA\Dossiq\Service\CasePlanDrain\CasePlanMigrationService;
 use OCA\Dossiq\Service\Cases\ApprovalRequest;
 use OCA\Dossiq\Service\Cases\CaseApprovalRoute;
 use OCA\Dossiq\Service\Cases\CaseNextStatus;
@@ -542,6 +539,10 @@ use OCA\Dossiq\Service\Catalogue\ObjectTypeCatalogue;
 use OCA\Dossiq\Service\Catalogue\LinkableObjectTypes;
 use OCA\Dossiq\Service\Checklist\ChecklistTemplateStore;
 use OCA\Dossiq\Service\Complaint\ComplaintPatterns;
+use OCA\Dossiq\Service\Complaint\MyComplaints;
+use OCA\Dossiq\Service\Consultation\AdviceRequestBoard;
+use OCA\Dossiq\Service\Milestone\MilestoneBoard;
+use OCA\Dossiq\Service\Archival\RetentionReport;
 use OCA\Dossiq\Service\Complaint\ComplaintPatternsPdf;
 use OCA\Dossiq\Service\Complaint\EmployeeAlertAudience;
 use OCA\Dossiq\Service\Consultation\ConsultationAccessGuard;
@@ -555,6 +556,8 @@ use OCA\Dossiq\Service\Custody\CaseCustodyQuery;
 use OCA\Dossiq\Service\Custody\CaseTakeoverRequest;
 use OCA\Dossiq\Service\Dashboard\DashboardWidgetScope;
 use OCA\Dossiq\Service\DecisionAdvice\DecisionAdviceService;
+use OCA\Dossiq\Service\DecisionDocument\DecisionAuthority;
+use OCA\Dossiq\Service\Mandate\DecidiqDecisionAuthority;
 use OCA\Dossiq\Service\DecisionDocument\DecisionLetter;
 use OCA\Dossiq\Service\SubCase\CaseObjectReader;
 use OCA\Dossiq\Service\Dmn\StoredDecisionTables;
@@ -896,12 +899,11 @@ final class ContractBindings {
 		BeschikkingGenerationServiceInterface::class => BeschikkingGenerationService::class,
 		BeschikkingServiceInterface::class => BeschikkingService::class,
 		DecisionDocumentToolsInterface::class => DecisionDocumentTools::class,
+		DecisionAuthority::class => DecidiqDecisionAuthority::class,
 		BesluitMaterialisationServiceInterface::class => BesluitMaterialisationService::class,
 		BesluitMigrationServiceInterface::class => BesluitMigrationService::class,
 		BesluitvormingPublishHandlerInterface::class => BesluitvormingPublishHandler::class,
 		BewijsstukServiceInterface::class => BewijsstukService::class,
-		ObjectionPeriodArchiveTimerInterface::class => ObjectionPeriodArchiveTimer::class,
-		ObjectionPeriodArchiveTriggerInterface::class => ObjectionPeriodArchiveTrigger::class,
 		ObjectionAuditTrailInterface::class => ObjectionAuditTrail::class,
 		ObjectionDecisionDelegationInterface::class => BezwaarDecisionDelegationService::class,
 		BounceActionInterface::class => BounceAction::class,
@@ -965,7 +967,6 @@ final class ContractBindings {
 		CasePaymentStateInterface::class => CasePaymentState::class,
 		CasePlanGoalsInterface::class => CasePlanGoals::class,
 		CasePlanInterventionsInterface::class => CasePlanInterventions::class,
-		CasePlanMigrationServiceInterface::class => CasePlanMigrationService::class,
 		CasePlanProjectionServiceInterface::class => CasePlanProjectionService::class,
 		CasePlanReviewInterface::class => CasePlanReview::class,
 		CasePriorityServiceInterface::class => CasePriorityService::class,
@@ -1025,6 +1026,10 @@ final class ContractBindings {
 		CommitteeDelegationServiceInterface::class => CommitteeDelegationService::class,
 		CommunicationChannelInterface::class => CommunicationChannel::class,
 		ComplaintPatternsInterface::class => ComplaintPatterns::class,
+		MyComplaintsInterface::class => MyComplaints::class,
+		AdviceRequestBoardInterface::class => AdviceRequestBoard::class,
+		MilestoneBoardInterface::class => MilestoneBoard::class,
+		RetentionReportInterface::class => RetentionReport::class,
 		ComplaintPatternsPdfInterface::class => ComplaintPatternsPdf::class,
 		ConfiguredRegistryServiceInterface::class => ConfiguredRegistryService::class,
 		ConflictResolutionServiceInterface::class => ConflictResolutionService::class,
@@ -1281,7 +1286,6 @@ final class ContractBindings {
 		TenantAuthenticationServiceInterface::class => TenantAuthenticationService::class,
 		TenantBillingServiceInterface::class => TenantBillingService::class,
 		TenantContextInterface::class => TenantContext::class,
-		TenantMigrationServiceInterface::class => TenantMigrationService::class,
 		TenantOnboardingServiceInterface::class => TenantOnboardingService::class,
 		TenantQuotaServiceInterface::class => TenantQuotaService::class,
 		TenantServiceInterface::class => TenantService::class,

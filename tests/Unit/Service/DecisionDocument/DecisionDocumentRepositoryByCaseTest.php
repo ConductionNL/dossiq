@@ -9,7 +9,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/beschikking-chain-on-the-case/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/beschikking-generatie/spec.md
  */
 
 declare(strict_types=1);
@@ -172,4 +172,33 @@ class DecisionDocumentRepositoryByCaseTest extends TestCase {
 		$this->expectException(exception: RuntimeException::class);
 		$this->repository()->findByCase(caseId: 'case-1');
 	}//end testAFailingReadIsNotReadAsACaseWithoutBeschikkingen()
+
+	/**
+	 * An unknown id is no beschikking: OpenRegister's null answer is not_found, never an empty row to save.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 */
+	public function testAnUnknownIdIsNotFound(): void {
+		$this->config = ['register' => 'dossiq', 'beschikking_schema' => 'beschikking'];
+		$this->settings->method('getObjectService')->willReturn(new class {
+			/**
+			 * OpenRegister's answer for an id it does not hold.
+			 *
+			 * @param string $id      The id.
+			 * @param object $options The options.
+			 *
+			 * @return null
+			 */
+			public function find(string $id, object $options): mixed {
+				return null;
+			}
+		});
+
+		self::assertNull($this->repository()->find(decisionId: '00000000-0000-4000-8000-000000000000'));
+
+		$this->expectExceptionMessage('not_found');
+		$this->repository()->requireBeschikking(decisionId: '00000000-0000-4000-8000-000000000000');
+	}//end testAnUnknownIdIsNotFound()
 }//end class

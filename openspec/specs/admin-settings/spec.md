@@ -672,7 +672,8 @@ The admin settings MUST handle error conditions gracefully, preserving user data
 
 You see every external connection on one page. The app SHALL offer a page
 Integrations of type `settings` under the gear foldout, admin only, that
-lists one card per `dossiqIntegration` object in `order`, with the
+lists one row per connection dossiq declares, read from integriq's
+connection registry (REQ-ADMIN-025) in declared order, with the
 connection's title, its status, its status message and when it was last
 checked. The page SHALL carry no configuration fields of its own: each card
 SHALL offer an Open settings action that opens the section of the Nextcloud
@@ -681,27 +682,27 @@ NOT see the menu entry and SHALL NOT reach the route.
 
 The rows SHALL be admin only as well as the page. A menu filter and a router
 guard stop the page rendering; they cannot narrow a list the browser fetches
-from OpenRegister. The `dossiqIntegration` schema SHALL therefore declare an
-`authorization` block restricting `read` to admins, and SHALL name `create`,
-`update` and `delete` in the same block, because OpenRegister treats an absent
-block as open and fails an unnamed action closed once the block exists.
+from OpenRegister. The registry's `app_connection` schema, which integriq
+owns, SHALL therefore carry an `authorization` block restricting `read` to
+admins (hydra connection-registry D3), because OpenRegister treats an absent
+block as open. Dossiq ships no schema of its own for these rows.
 
 **Feature tier**: MVP
 
-#### Scenario: The page lists the ten connections
+#### Scenario: The page lists the declared connections
 @e2e tests/e2e/integrations-page.spec.ts
 
-- **GIVEN** an admin on a fresh instance with the seed loaded
+- **GIVEN** an admin on an instance where integriq has synced dossiq's declaration
 - **WHEN** they open the gear and choose Integrations
-- **THEN** the page SHALL show ten cards in the seeded order, ZGW first and PDOK last
-- **AND** each card SHALL show a title and a status
+- **THEN** the page SHALL show one row per connection in `lib/Settings/connections.json`, in declared order, ZGW first
+- **AND** each row SHALL show a title and a status
 
 #### Scenario: Open settings lands on the section
 @e2e tests/e2e/integrations-page.spec.ts
 
 - **GIVEN** the Integrations page
 - **WHEN** the admin chooses Open settings on the StUF card
-- **THEN** the browser SHALL be at `/settings/admin/dossiq#section-stuf`
+- **THEN** the browser SHALL be at `/settings/admin/dossiq?tab=advanced#section-stuf`
 - **AND** the StUF-ZKN Endpoints section SHALL be in view
 
 #### Scenario: A regular user does not reach the page
@@ -717,8 +718,8 @@ block as open and fails an unnamed action closed once the block exists.
 @e2e tests/e2e/integrations-page.spec.ts
 
 - **GIVEN** a user who is signed in, is not an admin, and holds no group
-- **AND** an admin who reads the same endpoint and is answered the seeded rows
-- **WHEN** they request `GET /apps/openregister/api/objects/dossiq/dossiqIntegration`
+- **AND** an admin who reads the same endpoint and is answered dossiq's rows
+- **WHEN** they request `GET /apps/openregister/api/objects/integriq/app_connection?app=dossiq`
 - **THEN** the response SHALL be `200` with an empty result set and a total of zero
 - **AND** the admin's non-empty result SHALL be what proves the endpoint and the register are working
 
@@ -726,11 +727,11 @@ block as open and fails an unnamed action closed once the block exists.
 
 A status is a claim the app can back. A card SHALL show one of five states:
 Configured, Not configured, Not available, Simulated and Error. A connection
-that no code path calls SHALL be seeded Not available, and its message SHALL say
+that no code path calls SHALL be declared Not available, and its message SHALL say
 why in words the reader can act on. No card SHALL claim a connection is not
 built when the adapter, its DI binding and its tests ship. A card SHALL NOT
-offer Open settings for a section that does not exist. A seed SHALL NOT claim
-Configured: only a save or a probe may set it.
+offer Open settings for a section that does not exist. A declaration SHALL NOT
+claim Configured: only a save or a probe may set it.
 
 A connection that IS called, and that reaches nothing until a setting is made,
 SHALL read Not configured and its message SHALL name the setting and where it
@@ -748,7 +749,7 @@ making.
 #### Scenario: KvK reads Not available because nothing calls it
 @e2e tests/e2e/integrations-page.spec.ts
 
-- **GIVEN** the seeded Integrations page
+- **GIVEN** the Integrations page after integriq synced dossiq's declaration
 - **WHEN** the admin reads the KvK card
 - **THEN** it SHALL show Not available
 - **AND** its message SHALL say dossiq ships no KvK client and that integriq holds the KvK source
@@ -758,7 +759,7 @@ making.
 #### Scenario: BRP reads Not configured and names the key that wakes it
 @e2e tests/e2e/integrations-page.spec.ts
 
-- **GIVEN** the seeded Integrations page
+- **GIVEN** the Integrations page after integriq synced dossiq's declaration
 - **WHEN** the admin reads the BRP card
 - **THEN** it SHALL show Not configured
 - **AND** its message SHALL say the conflict-of-interest check reads family relations from Integriq's BRP source
@@ -770,7 +771,7 @@ making.
 #### Scenario: A fresh instance claims nothing
 @e2e tests/e2e/integrations-page.spec.ts
 
-- **GIVEN** a fresh instance with the seed loaded and no section saved
+- **GIVEN** a fresh instance with dossiq's declaration synced and no section saved
 - **WHEN** the admin opens the Integrations page
 - **THEN** no card SHALL read Configured
 - **AND** every card that is neither Not available, Simulated nor BRP SHALL read Not configured with the message "Not checked yet"
@@ -778,11 +779,12 @@ making.
 #### Scenario: A mock adapter reads Simulated, and says the word
 @e2e tests/e2e/integrations-page.spec.ts
 
-- **GIVEN** an instance with no `berichtenbox_adapter` and no `beschikking_template_adapter` configured
+- **GIVEN** an instance with no `berichtenbox_adapter` and no `beschikking_template_adapter` configured, and Filinq not installed
 - **WHEN** the admin opens the Integrations page
-- **THEN** the Berichtenbox and Document templates cards SHALL read Simulated
-- **AND** each message SHALL name the mock, on the row itself, without the reader opening a settings page
-- **AND** neither SHALL read Configured or Not available
+- **THEN** the Document templates card SHALL read Simulated
+- **AND** its message SHALL name the mock, on the row itself, without the reader opening a settings page
+- **AND** it SHALL NOT read Configured or Not available
+- **AND** the Berichtenbox card SHALL read Not configured rather than Simulated: with no adapter named, integriq sends the letters and refuses until a source is set
 
 #### Scenario: Naming a real adapter class flips the card
 @e2e exclude Substituting an adapter means installing a class this repo does not ship, which no browser flow can do; AdapterHonestyTest asserts the resolution and IntegrationProbesRecordTest the save-to-card seam.
@@ -795,12 +797,14 @@ making.
 ### Requirement: A probe or a save updates the card (REQ-ADMIN-020)
 
 What the admin did last is what the card shows. When the StUF health check
-or the read of the Nextcloud Mail accounts intake can use runs, the matching `dossiqIntegration`
-object SHALL be updated with the outcome as `status` (Configured on
-success, Error on failure), the outcome text as `statusMessage` and the
-time as `checkedAt`. When a section without a probe is saved, its object
-SHALL become Configured when the section's required fields are filled and
-Not configured when they are cleared. The page SHALL show the new state on
+or the read of the Nextcloud Mail accounts intake can use runs, dossiq
+SHALL report the outcome to integriq's registry (REQ-ADMIN-027), and the
+matching row SHALL read the outcome as its status (Configured on success,
+Error on failure), the outcome text as its message and the time as its
+checked-at. When a section without a probe is saved, dossiq SHALL ask
+integriq to look again, and the row SHALL become Configured when the
+section's required fields are filled and Not configured when they are
+cleared. The page SHALL show the new state on
 its next load.
 
 **Feature tier**: MVP
@@ -928,7 +932,7 @@ English and in Dutch.
 
 This requirement replaces the data source of REQ-ADMIN-018. The page, its
 route, its columns and its admin gate stay as REQ-ADMIN-018 describes them.
-The rows are no longer `dossiqIntegration` objects: the page SHALL be an
+The rows are not dossiq's own objects: the page SHALL be an
 `index` page over integriq's `app_connection` schema, preset to `app` equal to
 `dossiq` through its menu entry's `query`, and SHALL declare Integriq as the
 app it requires (hydra REQ-CONN-006). The menu entry SHALL only render when
@@ -945,7 +949,7 @@ Add integration action SHALL open integriq's Connections overview with
 
 - **GIVEN** dossiq and integriq are installed and integriq has synced dossiq's declaration
 - **WHEN** an admin opens the gear and chooses Integrations
-- **THEN** the page SHALL list the twelve declared connections in declared order
+- **THEN** the page SHALL list every connection dossiq declares in `lib/Settings/connections.json`, in declared order
 - **AND** every listed row SHALL have `app` equal to `dossiq`
 
 #### Scenario: A connection that works in part reads Limited
@@ -997,17 +1001,18 @@ promise holds on the registry.
 
 - **GIVEN** the declaration integriq synced
 - **WHEN** the admin reads the Integrations page
-- **THEN** the twelve rows SHALL carry the titles and order the seed carried
-- **AND** the StUF row's settings link SHALL open `/settings/admin/dossiq#section-stuf`
+- **THEN** the declared rows SHALL carry the titles and order the seed carried
+- **AND** the StUF row's settings link SHALL open `/settings/admin/dossiq?tab=advanced#section-stuf`
 - **AND** BRP, KvK, PDOK, Berichtenbox and Document templates SHALL offer no settings link
 
 #### Scenario: A mock adapter still reads Simulated
 @e2e tests/e2e/integrations-page.spec.ts
 
-- **GIVEN** no `berichtenbox_adapter` and no `beschikking_template_adapter` configured
+- **GIVEN** no `berichtenbox_adapter` and no `beschikking_template_adapter` configured, and Filinq not installed
 - **WHEN** the admin opens the Integrations page
-- **THEN** the Berichtenbox and Document templates rows SHALL read Simulated
-- **AND** each message SHALL say a mock adapter answers
+- **THEN** the Document templates row SHALL read Simulated
+- **AND** its message SHALL say a mock adapter answers
+- **AND** the Berichtenbox row SHALL NOT read Simulated, because its default adapter is integriq's
 
 #### Scenario: Naming the mock class still reads Simulated
 @e2e exclude Rule 3 runs in integriq, and the CI instance cannot set berichtenbox_adapter without occ; tests/Unit/Settings/ConnectionsDeclarationTest.php::testMockBackedSeamsNameTheirMockAsSimulated asserts both lists and that each class implements its seam.
@@ -1081,21 +1086,35 @@ of the request that sent it, whether integriq is absent or its listener fails.
 - **THEN** the endpoint list SHALL answer as it would without the report
 - **AND** the failure SHALL be logged as a warning naming the connection
 
-### Requirement: The old integration schema stays one release and is no longer fed (REQ-ADMIN-028)
+### Requirement: The old integration schema is gone, and its rows with it (REQ-ADMIN-028)
 
-Dossiq SHALL stop seeding `dossiqIntegration` rows and SHALL keep the schema in
-its register for one release, with a note naming this change. Its removal SHALL
-be a tracked follow-up (hydra REQ-CONN-008, contract D10 step 4).
+Dossiq SHALL NOT ship the connection-status schema the Integrations page read
+before adopt-connection-registry, nor a config key that maps it. On upgrade, a
+repair step SHALL delete the rows an older version left in that schema, found
+through the config key the older register import stored, and SHALL then drop
+that key. The rows hold no user data: integriq rebuilds a connection's state
+from dossiq's declaration (hydra REQ-CONN-008, contract D10 step 4;
+dossiq#2716). A row that cannot be deleted SHALL be logged by its id, and the
+step SHALL run again on the next repair until none is left.
 
 **Feature tier**: MVP
 
-#### Scenario: A fresh install seeds no dossiqIntegration rows
-@e2e exclude Asserted on the shipped files: tests/vitest/integrationsPage.spec.js checks that no register.d fragment seeds the schema and that the schema carries the note.
+#### Scenario: A fresh install has no old schema
+@e2e exclude Asserted on the shipped files: tests/vitest/integrationsPage.spec.js checks that neither the register nor the demo data carries the schema and that no config key maps it.
 
 - **GIVEN** a fresh install of this version
 - **WHEN** the register import runs
-- **THEN** the `dossiqIntegration` schema SHALL exist
-- **AND** it SHALL hold no rows
+- **THEN** no connection-status schema of dossiq's own SHALL be imported
+- **AND** no config key for one SHALL be set
+
+#### Scenario: An upgrade deletes the leftover rows
+@e2e exclude An instance that still holds the old rows cannot be built from a browser; tests/Unit/Repair/RemoveRetiredIntegrationRowsTest.php asserts the deletes, the dropped key and the retry.
+
+- **GIVEN** an instance upgraded from a version that held the old connection-status rows
+- **WHEN** the repair step runs
+- **THEN** every row of that schema SHALL be deleted
+- **AND** the config key that named the schema SHALL be dropped
+- **AND** a row that could not be deleted SHALL be named in the log and keep the step open for the next repair
 
 ### Requirement: The admin settings carry the queue urgency section
 
@@ -1634,3 +1653,81 @@ This spec is highly specific and implementation-ready. Requirements are well-str
 1. Should the admin settings enforce backend validation (server-side) or is frontend validation sufficient for MVP?
 2. How should the system handle case type versioning -- can a published case type be edited, or must it be unpublished first?
 3. Should delete of status types cascade to status records on existing cases?
+
+### Requirement: An administrator keeps the advisory bodies on the Advanced tab
+
+The Advanced tab of dossiq's admin settings SHALL carry the card 'Advisory bodies' between 'Mandate matrix:
+administration' and 'Archiving', as board DqAdminAdvanced draws it. The card SHALL list every `advisoryBody` object of
+the dossiq register, active or not, five at a time, with Name, Kind, Contact group, E-mail address and Specialisations,
+an empty cell read as a dash, and SHALL say under the table how many of how many it shows. A search on name or
+specialisation SHALL put the bodies whose specialisation matches first, then those whose name matches, and SHALL leave
+no body out. 'Add advisory body' and 'Edit' SHALL open one form that saves the object in OpenRegister; a body without a
+name, or with an e-mail address that is not one, SHALL NOT be saved, and a refusal from OpenRegister SHALL be shown in
+the form.
+
+#### Scenario: A search on a specialisation brings its bodies up
+
+- **GIVEN** 15 advisory bodies, three of which carry the specialisation 'brandveiligheid'
+- **WHEN** the administrator searches 'brand'
+- **THEN** those three are the first rows, and the card says the three are on top and all 15 stay to choose
+
+#### Scenario: An administrator adds an outside body
+
+- **GIVEN** the Advanced tab
+- **WHEN** the administrator chooses 'Add advisory body', names it, leaves the kind on external organisation, gives an
+  e-mail address and the specialisations 'milieu, bodem', and saves
+- **THEN** an `advisoryBody` object is created with type `external`, the address and the specialisations `milieu` and
+  `bodem`, and the card lists it
+
+#### Scenario: A body without a name is not saved
+
+- **WHEN** the form's name is empty
+- **THEN** Save is not available and the form says the body needs a name
+
+### Requirement: An administrator exports the filtered audit log (REQ-CRS-09)
+
+An administrator SHALL be able to export the audit log as a file, holding the rows the current filters show. The export SHALL be refused to a user who may not read the audit log.
+
+Rows: `10.5` (dossiq matrix).
+
+#### Scenario: An export holds the filtered rows
+@e2e exclude provided by OpenRegister's audit trail export, not a dossiq screen; verified live 2 Dec 2026 (tasks.md 1.2): filtered by user and dates, 403 for a non-administrator
+- **GIVEN** an audit log filtered to one user and one week
+- **WHEN** an administrator exports it
+- **THEN** the file holds only that user's entries of that week
+
+### Requirement: An administrator creates and edits an object type (REQ-CRS-12)
+
+An administrator SHALL be able to create a new object type and change the properties of an existing one. A new object type SHALL be offered when a handler links an object to a case.
+
+Rows: `11.17` (dossiq matrix).
+
+#### Scenario: A new object type is offered on the case
+@e2e tests/e2e/case-objects.spec.ts
+- **GIVEN** an administrator who creates the object type "Tree"
+- **WHEN** a handler links an object to a case
+- **THEN** Tree is offered as the object type
+
+### Requirement: An administrator edits the text of each notification (REQ-CRS-13)
+
+The admin settings SHALL let an administrator change the text of each notification dossiq sends. Saving SHALL store the text, and the next notification of that kind SHALL carry it.
+
+Rows: `11.24` (dossiq matrix).
+
+#### Scenario: A changed assignment notice
+@e2e exclude a notification has no stable browser surface on the e2e instance (it needs the notifications app and a second session); covered by tests/Unit/Notification/NotifierCustomTextTest.php and tests/vitest/notificationTextFields.spec.js
+- **GIVEN** an administrator who changes the text of the case assigned notification
+- **WHEN** a case is assigned to a handler
+- **THEN** the handler's notification reads the new text
+
+### Requirement: An administrator manages departments and assigns users to roles in the app (REQ-CRS-22)
+
+The admin settings SHALL let an administrator create and edit departments and assign a Nextcloud user to a role within a department. An assignment SHALL take effect on that user's next request.
+
+Rows: `11.19` (dossiq matrix).
+
+#### Scenario: A user joins a department role
+@e2e exclude adds a user to a role group, which changes rights the other suites rely on; the screens are src/manifest.d/68-departments.json with RoleTreeManager.vue and RoleAssignmentsTable.vue, the grants by role in tests/Unit/Service/CaseType/CaseTypeRightsByRoleTest.php
+- **GIVEN** a department "Vergunningen" and the user bea
+- **WHEN** an administrator assigns bea the role handler in Vergunningen
+- **THEN** bea is listed under that role

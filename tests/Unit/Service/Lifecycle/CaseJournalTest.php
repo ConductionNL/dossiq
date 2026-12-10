@@ -26,6 +26,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\Dossiq\Service\Lifecycle\CaseJournal
  * @uses   \OCA\Dossiq\Service\Support\RowList
+ * @uses \OCA\Dossiq\Service\Support\SessionUid
  */
 class CaseJournalTest extends TestCase {
 

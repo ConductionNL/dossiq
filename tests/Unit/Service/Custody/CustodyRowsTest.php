@@ -27,6 +27,7 @@ use RuntimeException;
  * @covers \OCA\Dossiq\Service\Custody\CustodyRows
  * @covers \OCA\Dossiq\Service\Custody\DossierRegister
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class CustodyRowsTest extends TestCase {
 
@@ -103,6 +104,47 @@ class CustodyRowsTest extends TestCase {
 		self::assertSame([['id' => 'h-1', 'caseId' => 'c-1']], $found);
 		self::assertSame([['dossiq', 'custody', ['caseId' => 'c-1', '_limit' => 50]]], $service->calls);
 	}//end testFindSearchesTheCustodySchemaOfTheConfiguredRegister()
+
+	public function testTheHoldingsOfOneCaseAreReadPastTheCallersRules(): void {
+		$service = new class {
+			/**
+			 * Calls made, as [filters, rbac, multitenancy].
+			 *
+			 * @var array<int, array<int, mixed>>
+			 */
+			public array $calls = [];
+
+			/**
+			 * Search by slugs.
+			 *
+			 * @param string               $register      Register.
+			 * @param string               $schema        Schema.
+			 * @param array<string, mixed> $filters       Filters.
+			 * @param bool                 $_rbac         Caller rules.
+			 * @param bool                 $_multitenancy Organisation scope.
+			 *
+			 * @return array<int, mixed>
+			 */
+			public function searchObjectsBySlug(string $register, string $schema, array $filters = [], bool $_rbac = true, bool $_multitenancy = true): array {
+				$this->calls[] = [$filters, $_rbac, $_multitenancy];
+				return [['id' => 'h-1']];
+			}
+		};
+
+		$rows = new CustodyRows(
+			settingsService: $this->settings(objectService: $service, config: ['register' => 'dossiq', 'case_custody_schema' => 'custody']),
+			logger: $this->createMock(LoggerInterface::class),
+		);
+
+		self::assertSame([['id' => 'h-1']], $rows->ofCase(caseId: 'c-1', limit: 50, failure: 'unused'));
+		$rows->find(filters: ['organisationUnit' => 'ou-1'], failure: 'unused');
+
+		self::assertSame(
+			[[['caseId' => 'c-1', '_limit' => 50], false, false], [['organisationUnit' => 'ou-1'], true, true]],
+			$service->calls,
+			'One case is read past the caller\'s rules; a unit keeps them.'
+		);
+	}//end testTheHoldingsOfOneCaseAreReadPastTheCallersRules()
 
 	public function testAnUnconfiguredSchemaIsLoggedWithTheFiltersButNotTheLimit(): void {
 		$service = $this->objectService(rows: [['id' => 'never']]);

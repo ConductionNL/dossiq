@@ -317,6 +317,8 @@ class AdviceControllerRequestStub implements IRequest {
  * @covers \OCA\Dossiq\Controller\AdviceController
  * @uses \OCA\Dossiq\Controller\Support\AdviceWrites
  * @uses \OCA\Dossiq\Controller\Support\JsonRequestBody
+ * @uses \OCA\Dossiq\Middleware\Support\ApiPathAliases
+ * @uses \OCA\Dossiq\Middleware\Support\StandardProtocolPaths
  */
 class AdviceControllerContractTest extends TestCase {
 
@@ -394,6 +396,15 @@ class AdviceControllerContractTest extends TestCase {
 	}//end bodylessController()
 
 	/**
+	 * A controller whose request names the advisor, the one field a request for advice cannot go without.
+	 *
+	 * @return AdviceController
+	 */
+	private function controllerWithAnAdvisor(): AdviceController {
+		return $this->controller(request: new AdviceControllerRequestStub(content: '{"advisor":"jurist"}'));
+	}//end controllerWithAnAdvisor()
+
+	/**
 	 * Mark the session as authenticated for user `alice`.
 	 *
 	 * @return IUser The authenticated user.
@@ -443,6 +454,7 @@ class AdviceControllerContractTest extends TestCase {
 				'requestedBy' => 'mallory',
 				'status' => 'received',
 				'question' => 'Is dit vergunningplichtig?',
+				'advisor' => 'jurist',
 			]
 		);
 
@@ -483,7 +495,7 @@ class AdviceControllerContractTest extends TestCase {
 		$this->adviceService->method('requestAdvice')
 			->willThrowException(new RuntimeException('OpenRegister is not available'));
 
-		$response = $this->bodylessController()->createForCase(id: 'case-1');
+		$response = $this->controllerWithAnAdvisor()->createForCase(id: 'case-1');
 
 		$this->assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
 		$this->assertArrayHasKey('error', $response->getData());
@@ -683,7 +695,7 @@ class AdviceControllerContractTest extends TestCase {
 		$this->adviceService->method('requestAdvice')->willReturn(['id' => 'advice-1']);
 		$this->adviceService->method('getAdviceForCase')->willReturn([['id' => 'advice-1']]);
 
-		$created = $this->bodylessController()->createForCaseLegacyPath(id: 'case-1');
+		$created = $this->controllerWithAnAdvisor()->createForCaseLegacyPath(id: 'case-1');
 		$listed = $this->bodylessController()->getForCaseLegacyPath(id: 'case-1');
 
 		$this->assertSame(expected: Http::STATUS_CREATED, actual: $created->getStatus());

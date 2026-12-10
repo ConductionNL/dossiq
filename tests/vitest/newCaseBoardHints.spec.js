@@ -57,11 +57,13 @@ describe('New case in the simple structure, against DqNewCase', () => {
 		}
 	})
 
-	it('opens with the board subtitle, word for word', () => {
+	it('opens with the board subtitle, its first sentence matching the board look (dossiq#4074)', () => {
 		const forms = newCaseForms()
+		// dossiq#4074: the board look marks optional fields, never required ones,
+		// so the subtitle says so instead of pointing at an asterisk nobody draws.
 		expect(forms.length).toBeGreaterThan(0)
 		for (const form of forms) {
-			expect(nl.translations[form.formSubtitle]).toBe('Velden met * zijn verplicht. De zaak start in de eerste status van het zaaktype. De ontvangstdatum en de startdatum vult het systeem zelf in, vanaf het moment dat het verzoek binnenkwam.')
+			expect(nl.translations[form.formSubtitle]).toBe('Velden zijn verplicht, tenzij er (niet verplicht) bij staat. De zaak start in de eerste status van het zaaktype. De ontvangstdatum en de startdatum vult het systeem zelf in, vanaf het moment dat het verzoek binnenkwam.')
 		}
 	})
 })

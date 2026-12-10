@@ -49,6 +49,7 @@
         "Manual": "Рачно",
         "Monthly SLA Trend": "Месечен SLA тренд",
         "My cases": "Мои предмети",
+        "Name": "Име",
         "No": "Не",
         "Normal": "Нормално",
         "On track": "На вистинскиот пат",
@@ -162,10 +163,6 @@
         "_%n day late_::_%n days late_": [
             "%n ден доцнење",
             "%n дена доцнење"
-        ],
-        "_%n day left_::_%n days left_": [
-            "%n ден преостанува",
-            "%n дена преостануваат"
         ],
         "_%n day remaining_::_%n days remaining_": [
             "%n ден преостанат",

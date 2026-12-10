@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/brp-register/spec.md#requirement-a-person-or-company-is-looked-up-in-the-live-registry-when-one-is-connected-req-crs-23
+ * @spec openspec/specs/brp-register/spec.md#requirement-a-person-or-company-is-looked-up-in-the-live-registry-when-one-is-connected-req-crs-23
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use Override;
  *   picker can choose it and the registry subscription keeps it current;
  * - with no registry connected the answer says so, instead of an empty list.
  *
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/brp-register/spec.md#requirement-a-person-or-company-is-looked-up-in-the-live-registry-when-one-is-connected-req-crs-23
+ * @spec openspec/specs/brp-register/spec.md#requirement-a-person-or-company-is-looked-up-in-the-live-registry-when-one-is-connected-req-crs-23
  */
 class CompanyNumberLookup implements CompanyNumberLookupInterface {
 
@@ -57,12 +57,14 @@ class CompanyNumberLookup implements CompanyNumberLookupInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param SettingsService $settingsService The register, the object service and OpenRegister's classes.
-	 * @param IL10N           $l10n            The notice's words.
+	 * @param SettingsService             $settingsService The register, the object service and OpenRegister's classes.
+	 * @param IL10N                       $l10n            The notice's words.
+	 * @param RegistryPropertySource|null $propertySource  integriq's `kvk` source, asked when OpenRegister's lookup is not connected.
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
 		private readonly IL10N $l10n,
+		private readonly ?RegistryPropertySource $propertySource = null,
 	) {
 	}//end __construct()
 
@@ -75,7 +77,7 @@ class CompanyNumberLookup implements CompanyNumberLookupInterface {
 	 *
 	 * @throws Throwable When the register cannot be read.
 	 *
-	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/brp-register/spec.md#requirement-a-person-or-company-is-looked-up-in-the-live-registry-when-one-is-connected-req-crs-23
+	 * @spec openspec/specs/brp-register/spec.md#requirement-a-person-or-company-is-looked-up-in-the-live-registry-when-one-is-connected-req-crs-23
 	 */
 	#[Override]
 	public function find(string $kvkNumber): array {
@@ -114,16 +116,11 @@ class CompanyNumberLookup implements CompanyNumberLookupInterface {
 	 *
 	 * @throws Throwable When the register refuses the company.
 	 *
-	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/brp-register/spec.md#requirement-a-person-or-company-is-looked-up-in-the-live-registry-when-one-is-connected-req-crs-23
+	 * @spec openspec/specs/brp-register/spec.md#requirement-a-person-or-company-is-looked-up-in-the-live-registry-when-one-is-connected-req-crs-23
 	 */
 	private function fromRegistry(object $objectService, string $register, string $kvkNumber): array {
-		$lookup = $this->settingsService->getOpenRegisterClass(class: self::KVK_LOOKUP);
-		if ($lookup === null || method_exists($lookup, 'lookupByKvkNumber') === false) {
-			return ['results' => [], 'notice' => $this->notConnected()];
-		}
-
-		$answer = (array)$lookup->lookupByKvkNumber($kvkNumber);
-		if (($answer['unavailable'] ?? false) === true) {
+		$answer = $this->registryAnswer(kvkNumber: $kvkNumber);
+		if ($answer === null) {
 			return ['results' => [], 'notice' => $this->notConnected()];
 		}
 
@@ -141,6 +138,36 @@ class CompanyNumberLookup implements CompanyNumberLookupInterface {
 	}//end fromRegistry()
 
 	/**
+	 * The registry's answer for a KvK number: OpenRegister's lookup when it is
+	 * connected, else integriq's `kvk` property source, else null.
+	 *
+	 * Both answer KvK Zoeken rows (`kvkNummer`, `naam`, `adres`, `type`), so the
+	 * row is read the same way whichever answered.
+	 *
+	 * @param string $kvkNumber The KvK number.
+	 *
+	 * @return array<string, mixed>|null The answer with its `results`, or null when no registry answers.
+	 *
+	 * @spec openspec/specs/initiator-selection/spec.md
+	 */
+	private function registryAnswer(string $kvkNumber): ?array {
+		$lookup = $this->settingsService->getOpenRegisterClass(class: self::KVK_LOOKUP);
+		if ($lookup !== null && method_exists($lookup, 'lookupByKvkNumber') === true) {
+			$answer = (array)$lookup->lookupByKvkNumber($kvkNumber);
+			if (($answer['unavailable'] ?? false) !== true) {
+				return $answer;
+			}
+		}
+
+		$record = $this->propertySource?->record(provider: 'kvk', identifier: $kvkNumber);
+		if ($record === null) {
+			return null;
+		}
+
+		return ['results' => [$record]];
+	}//end registryAnswer()
+
+	/**
 	 * Store a company from the registry; the app keeps it, so row rights stand down.
 	 *
 	 * @param object               $objectService The object service.
@@ -151,7 +178,7 @@ class CompanyNumberLookup implements CompanyNumberLookupInterface {
 	 *
 	 * @throws Throwable When the register refuses the company; the controller answers that.
 	 *
-	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/brp-register/spec.md#requirement-a-person-or-company-is-looked-up-in-the-live-registry-when-one-is-connected-req-crs-23
+	 * @spec openspec/specs/brp-register/spec.md#requirement-a-person-or-company-is-looked-up-in-the-live-registry-when-one-is-connected-req-crs-23
 	 */
 	private function takeOver(object $objectService, string $register, array $company): ?array {
 		return $this->saveObjectAsArrayUnscoped(
@@ -167,7 +194,7 @@ class CompanyNumberLookup implements CompanyNumberLookupInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/brp-register/spec.md#requirement-a-person-or-company-is-looked-up-in-the-live-registry-when-one-is-connected-req-crs-23
+	 * @spec openspec/specs/brp-register/spec.md#requirement-a-person-or-company-is-looked-up-in-the-live-registry-when-one-is-connected-req-crs-23
 	 */
 	private function notConnected(): string {
 		return $this->l10n->t('No company registry is connected, so only companies already known here are found.');
@@ -181,7 +208,7 @@ class CompanyNumberLookup implements CompanyNumberLookupInterface {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/brp-register/spec.md#requirement-a-person-or-company-is-looked-up-in-the-live-registry-when-one-is-connected-req-crs-23
+	 * @spec openspec/specs/brp-register/spec.md#requirement-a-person-or-company-is-looked-up-in-the-live-registry-when-one-is-connected-req-crs-23
 	 */
 	public static function rowFor(array $answer, string $kvkNumber): ?array {
 		$found = null;
@@ -207,7 +234,7 @@ class CompanyNumberLookup implements CompanyNumberLookupInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/brp-register/spec.md#requirement-a-person-or-company-is-looked-up-in-the-live-registry-when-one-is-connected-req-crs-23
+	 * @spec openspec/specs/brp-register/spec.md#requirement-a-person-or-company-is-looked-up-in-the-live-registry-when-one-is-connected-req-crs-23
 	 */
 	public static function companyOf(array $row): array {
 		$company = [
@@ -237,7 +264,7 @@ class CompanyNumberLookup implements CompanyNumberLookupInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/brp-register/spec.md#requirement-a-person-or-company-is-looked-up-in-the-live-registry-when-one-is-connected-req-crs-23
+	 * @spec openspec/specs/brp-register/spec.md#requirement-a-person-or-company-is-looked-up-in-the-live-registry-when-one-is-connected-req-crs-23
 	 */
 	private static function addressOf(array $row): array {
 		$source = ($row['adres']['binnenlandsAdres'] ?? null);

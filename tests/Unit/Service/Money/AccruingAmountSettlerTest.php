@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Money;
 
+use OCA\Dossiq\Exception\RefusedException;
 use DateTimeImmutable;
 use OCA\Dossiq\Service\Money\AccruingAmountSettler;
 use OCA\Dossiq\Service\SettingsService;
@@ -155,4 +156,29 @@ final class AccruingAmountSettlerTest extends TestCase {
 		$this->expectException(RuntimeException::class);
 		$settler->settle(schemaConfigKey: 'unconfigured_schema', id: 'f1', status: 'stopped');
 	}//end testMissingRowIsNullAndMissingStoreIsAnError()
+
+	/**
+	 * A second settle of a settled amount changes nothing; an amount another step decided is refused.
+	 *
+	 * @return void
+	 */
+	public function testASettledAmountStaysAndADecidedOneIsRefused(): void {
+		$settler = $this->settler();
+		$this->objects->seed('lateFee', ['id' => 'f1', 'startDate' => '2026-03-01', 'stoppedOn' => '2026-03-04', 'status' => 'stopped', 'finalAmount' => 300]);
+		$this->objects->seed('lateFee', ['id' => 'f2', 'startDate' => '2026-03-01', 'stoppedOn' => '2026-03-04', 'status' => 'decided', 'finalAmount' => 250]);
+
+		$row = $settler->settle(schemaConfigKey: 'late_fee_schema', id: 'f1', status: 'stopped', stopAt: new DateTimeImmutable('2026-03-20'), amountField: 'accrued', lockField: 'finalAmount');
+		self::assertSame(300, $row['finalAmount']);
+		self::assertSame('2026-03-04', $row['stoppedOn']);
+
+		try {
+			$settler->settle(schemaConfigKey: 'late_fee_schema', id: 'f2', status: 'stopped', amountField: 'accrued', lockField: 'finalAmount');
+			self::fail('a decided amount is not settled again');
+		} catch (RefusedException $e) {
+			self::assertSame('amount-already-locked', $e->getRule());
+		}
+
+		self::assertSame(250, $this->objects->store['lateFee']['f2']['finalAmount']);
+		self::assertSame('decided', $this->objects->store['lateFee']['f2']['status']);
+	}//end testASettledAmountStaysAndADecidedOneIsRefused()
 }//end class

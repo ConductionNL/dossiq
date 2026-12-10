@@ -26,7 +26,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/task-as-a-first-class-record/specs/process-step-configuration/spec.md
+ * @spec openspec/specs/process-step-configuration/spec.md
  */
 
 declare(strict_types=1);
@@ -49,6 +49,7 @@ use Psr\Container\ContainerInterface;
  * @covers \OCA\Dossiq\Service\Task\TaskDeclarationReader
  * @uses \OCA\Dossiq\Service\Workflow\WorkflowJsonProperty
  * @uses \OCA\Dossiq\Service\Task\TaskFormAt
+ * @uses \OCA\Dossiq\Service\Task\TaskKeyAt
  */
 class PerTaskConfigurationTest extends TestCase {
 

@@ -39,7 +39,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-type-rights-enforced/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 
 declare(strict_types=1);
@@ -49,7 +49,7 @@ namespace OCA\Dossiq\Service\Access;
 /**
  * Translates case type rights rows into matrix rows.
  *
- * @spec openspec/changes/case-type-rights-enforced/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 class CaseTypeRightsMatrixRows {
 
@@ -114,7 +114,7 @@ class CaseTypeRightsMatrixRows {
 	 *
 	 * @return array<int, array<string, mixed>> The matrix rows.
 	 *
-	 * @spec openspec/changes/case-type-rights-enforced/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function rows(array $caseTypes, array $roles): array {
 		$rows = [];

@@ -13,7 +13,7 @@
  * being linked while nothing was. So the assertions that carry this spec are the
  * ones on the status line.
  *
- * @spec openspec/changes/email-case-matching/specs/email-case-matching/spec.md
+ * @spec openspec/specs/email-case-matching/spec.md
  */
 
 import axios from '@nextcloud/axios'
@@ -185,16 +185,17 @@ describe('CaseEmailMatchSettings', () => {
 		).toBeDefined()
 	})
 
-	it("saves the choice to the caller's own endpoint", async () => {
+	it("saves a flipped switch straight away to the caller's own endpoint, without a Save button", async () => {
 		const wrapper = await open(body())
-		axios.put.mockResolvedValue({ data: body() })
+		axios.put.mockResolvedValue({ data: body({ enabled: false }) })
 
-		await wrapper.find('[data-testid="case-email-match-save"]').trigger('click')
+		expect(wrapper.find('[data-testid="case-email-match-save"]').exists()).toBe(false)
+		wrapper.findComponent({ name: 'NcCheckboxRadioSwitch' }).vm.$emit('update:modelValue', false)
 		await flushPromises()
 
 		expect(axios.put).toHaveBeenCalledWith(
 			'/index.php/apps/dossiq/api/settings/email-case-matching',
-			{ enabled: true, account: 7 },
+			{ enabled: false, account: 7 },
 		)
 	})
 
@@ -202,7 +203,7 @@ describe('CaseEmailMatchSettings', () => {
 		const wrapper = await open(body())
 		axios.put.mockRejectedValue({ response: { status: 403 } })
 
-		await wrapper.find('[data-testid="case-email-match-save"]').trigger('click')
+		wrapper.findComponent({ name: 'NcCheckboxRadioSwitch' }).vm.$emit('update:modelValue', false)
 		await flushPromises()
 
 		expect(

@@ -5,7 +5,7 @@
  *
  *  - GET  /api/case/{caseId}/retention-clocks       the two clocks, apart
  *
- * Split from {@see CaseRecycleController}: the other gestures there act on a
+ * Split from the retired CaseRecycleController: the other gestures there acted on a
  * case in OpenRegister's recycle state, while this one reads a case that still
  * exists, so the ordinary case authority applies to it.
  *

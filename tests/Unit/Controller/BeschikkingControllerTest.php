@@ -29,6 +29,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 use OCA\Dossiq\Controller\BeschikkingController;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\BeschikkingService;
+use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
@@ -312,6 +313,40 @@ class BeschikkingControllerTest extends TestCase {
 	}//end testCreateSuccess()
 
 	/**
+	 * OpenRegister refusing the caller create rights on the schema is a 403, not the generic 500.
+	 *
+	 * @return void
+	 */
+	public function testCreateRefusedByOpenRegisterIs403(): void {
+		$this->authenticate('outsider');
+		$this->request->method('getContent')->willReturn('{"caseId":"zaak-1"}');
+		$this->service->method('compose')->willThrowException(
+			new NotAuthorizedException("User 'outsider' does not have permission to 'create' objects in schema 'Beschikking'")
+		);
+
+		$response = $this->controller->create();
+
+		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+		$this->assertSame(['error' => 'You may not do this'], $response->getData());
+	}//end testCreateRefusedByOpenRegisterIs403()
+
+	/**
+	 * Any other failure on compose stays the generic 500.
+	 *
+	 * @return void
+	 */
+	public function testCreateOtherFailureIs500(): void {
+		$this->authenticate();
+		$this->request->method('getContent')->willReturn('{"caseId":"zaak-1"}');
+		$this->service->method('compose')->willThrowException(new \LogicException('broken'));
+
+		$response = $this->controller->create();
+
+		$this->assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
+		$this->assertSame(['error' => 'Could not complete the request'], $response->getData());
+	}//end testCreateOtherFailureIs500()
+
+	/**
 	 * Insufficient mandaat maps to 403.
 	 *
 	 * @return void
@@ -360,7 +395,7 @@ class BeschikkingControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/signing-through-filinq/specs/libresign-besluit-signing/spec.md#requirement-a-document-is-signed-through-filinq
+	 * @spec openspec/specs/libresign-besluit-signing/spec.md#requirement-a-document-is-signed-through-filinq
 	 */
 	public function testOndertekenAnswersAcceptedOrUnavailable(): void {
 		$this->authenticate();

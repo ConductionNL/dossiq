@@ -42,6 +42,10 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Objection\ObjectionAuditTrail
  * @uses \OCA\Dossiq\Service\Objection\ObjectionEntryNotWrittenException
  * @uses \OCA\Dossiq\Service\Support\ObjectAuditEvents
+ * @uses \OCA\Dossiq\Listener\Support\SerialisedObject
+ * @uses \OCA\Dossiq\Service\Advice\AdviceTransitionGuards
+ * @uses \OCA\Dossiq\Service\Advice\AdviceTransitionWriter
+ * @uses \OCA\Dossiq\Service\Objection\ObjectionEntryCommand
  */
 class ObjectionAdviceRequestedListenerTest extends TestCase {
 	use MakesBezwaarAuditTrail;

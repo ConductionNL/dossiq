@@ -8,7 +8,7 @@
  * how it ended and what was seen, and posts to the case-scoped close (which
  * checks the case update right first). A closed goal offers no Close.
  *
- * @spec openspec/changes/case-goals/specs/case-goals/spec.md
+ * @spec openspec/specs/case-goals/spec.md
  */
 
 import { mount } from '@vue/test-utils'

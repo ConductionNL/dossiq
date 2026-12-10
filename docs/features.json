@@ -51,7 +51,7 @@
   },
   {
     "slug": "termijn-binding",
-    "title": "Termijnbewaking",
+    "title": "Deadline monitoring",
     "summary": "You track statutory deadlines daily, and pause, extend or escalate on time.",
     "status": "stable",
     "docsUrl": "openspec/specs/termijn-binding/spec.md",
@@ -61,7 +61,7 @@
   },
   {
     "slug": "dwangsom-calculation",
-    "title": "Dwangsom and ingebrekestelling",
+    "title": "Penalty payments and notices of default",
     "summary": "You calculate the dwangsom automatically when a decision runs late.",
     "status": "stable",
     "docsUrl": "openspec/specs/dwangsom-calculation/spec.md",
@@ -71,7 +71,7 @@
   },
   {
     "slug": "bezwaar-beroep-workflow",
-    "title": "Bezwaar en beroep",
+    "title": "Objection and appeal",
     "summary": "You handle objections with committee, hearings, decisions and dossier export.",
     "status": "stable",
     "docsUrl": "openspec/specs/bezwaar-beroep-workflow/spec.md",
@@ -81,7 +81,7 @@
   },
   {
     "slug": "vth-module",
-    "title": "VTH met LHS",
+    "title": "Permits, supervision and enforcement (VTH) with LHS",
     "summary": "You run permits, supervision and enforcement with LHS classification and beschikkingen.",
     "status": "stable",
     "docsUrl": "openspec/specs/vth-module/spec.md",
@@ -91,7 +91,7 @@
   },
   {
     "slug": "leges-heffingen",
-    "title": "Leges en heffingen",
+    "title": "Fees and levies",
     "summary": "You calculate fees from your verordening and bill them through Shillinq.",
     "status": "stable",
     "docsUrl": "openspec/specs/case-management/spec.md",
@@ -101,7 +101,7 @@
   },
   {
     "slug": "archief-edepot-handover",
-    "title": "Archivering naar e-Depot",
+    "title": "Archiving to an e-Depot",
     "summary": "You hand over cases to the e-Depot with MDTO metadata and proof of transfer.",
     "status": "beta",
     "docsUrl": "openspec/specs/archief-edepot-handover/spec.md",
@@ -112,7 +112,7 @@
   },
   {
     "slug": "zgw-api-mapping",
-    "title": "ZGW API-koppeling",
+    "title": "ZGW API connection",
     "summary": "You connect to Zaken, Catalogi, Besluiten and Documenten APIs out of the box.",
     "status": "stable",
     "docsUrl": "openspec/specs/zgw-api-mapping/spec.md",
@@ -122,7 +122,7 @@
   },
   {
     "slug": "doorlooptijd-dashboard",
-    "title": "Doorlooptijd-dashboards",
+    "title": "Processing time dashboards",
     "summary": "You see throughput times and bottlenecks, and export KPI reports.",
     "status": "stable",
     "docsUrl": "openspec/specs/doorlooptijd-dashboard/spec.md",
@@ -162,7 +162,7 @@
   },
   {
     "slug": "kcc-werkplek-zaaksysteem-bridge",
-    "title": "KCC-werkplek",
+    "title": "Customer contact centre workspace",
     "summary": "Medewerkers log contactmomenten, route calls and read cases from het klantcontactcentrum.",
     "status": "stable",
     "docsUrl": "openspec/specs/kcc-werkplek-zaaksysteem-bridge/spec.md",
@@ -172,7 +172,7 @@
   },
   {
     "slug": "case-email-integration",
-    "title": "Zaakgericht mailen",
+    "title": "Case-based email",
     "summary": "You file incoming mail on the right case, and open a case from a message.",
     "status": "stable",
     "docsUrl": "openspec/specs/case-email-integration/spec.md",
@@ -182,7 +182,7 @@
   },
   {
     "slug": "zaakportaal-mijngemeente",
-    "title": "Burgerportaal Mijn Zaken",
+    "title": "Resident portal My cases",
     "summary": "Citizens follow their case status and get Berichtenbox notifications.",
     "status": "beta",
     "docsUrl": "openspec/specs/zaakportaal-mijngemeente/spec.md",
@@ -192,7 +192,7 @@
   },
   {
     "slug": "stuf-zkn-outbound",
-    "title": "StUF-ZKN-koppeling",
+    "title": "StUF-ZKN connection",
     "summary": "You exchange zaak-messages with systems that still speak StUF.",
     "status": "beta",
     "docsUrl": "openspec/specs/stuf-zkn-outbound/spec.md",
@@ -222,7 +222,7 @@
   },
   {
     "slug": "case-map-overview",
-    "title": "Kaartweergave met PDOK",
+    "title": "Map view with PDOK",
     "summary": "You plot location-bound cases on a map with PDOK and WMS/WFS layers.",
     "status": "beta",
     "docsUrl": "openspec/specs/case-map-overview/spec.md",
@@ -232,7 +232,7 @@
   },
   {
     "slug": "appointment-booking",
-    "title": "Afspraken maken",
+    "title": "Appointment booking",
     "summary": "Citizens book an appointment through a public link.",
     "status": "beta",
     "docsUrl": "openspec/specs/appointment-booking/spec.md",
@@ -242,7 +242,7 @@
   },
   {
     "slug": "ai-assistance",
-    "title": "AI-assistentie",
+    "title": "AI assistance",
     "summary": "You classify, summarize and route documents with your own AI model.",
     "status": "beta",
     "docsUrl": "openspec/specs/ai-assistance/spec.md",
@@ -253,7 +253,7 @@
   },
   {
     "slug": "dossiq-sociaal-domein-wmo",
-    "title": "Sociaal domein (Wmo, Jeugdwet, Participatiewet)",
+    "title": "Social domain (Wmo, Youth Act, Participation Act)",
     "summary": "You handle social-domain cases on a shared data model.",
     "status": "soon",
     "docsUrl": "openspec/specs/dossiq-sociaal-domein-wmo/spec.md",
@@ -263,7 +263,7 @@
   },
   {
     "slug": "digid-eherkenning",
-    "title": "DigiD en eHerkenning",
+    "title": "DigiD and eHerkenning",
     "summary": "Citizens and companies sign in with DigiD and eHerkenning.",
     "status": "beta",
     "docsUrl": "openspec/specs/zaakportaal-mijngemeente/spec.md",
@@ -273,7 +273,7 @@
   },
   {
     "slug": "brp-integration",
-    "title": "BRP-koppeling (Haal Centraal)",
+    "title": "BRP connection (Haal Centraal)",
     "summary": "You resolve a BSN to a person via the BRP Personen-API.",
     "status": "beta",
     "docsUrl": "docs/admin/integrations.md",
@@ -283,7 +283,7 @@
   },
   {
     "slug": "kvk-integration",
-    "title": "KvK-koppeling (Handelsregister)",
+    "title": "KvK connection (Trade Register)",
     "summary": "You resolve a KvK number to a company via the Handelsregister Zoeken API.",
     "status": "beta",
     "docsUrl": "docs/admin/integrations.md",

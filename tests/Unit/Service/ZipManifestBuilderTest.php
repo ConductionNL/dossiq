@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/document-zaakdossier/tasks.md#T04
+ * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T04
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -39,6 +39,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Dossiq\Service\ZipManifestBuilder
  *
  * @uses \OCA\Dossiq\Service\DossierZipRun
+ * @uses \OCA\Dossiq\Service\Support\OwnedFileFinder
  */
 class ZipManifestBuilderTest extends TestCase {
 
@@ -309,4 +310,41 @@ class ZipManifestBuilderTest extends TestCase {
 		$zip->close();
 
 	}//end testBuildZipDeduplicatesFilenames()
+
+	/**
+	 * A target that cannot hold an archive (a directory) is refused with its path.
+	 *
+	 * @return void
+	 */
+	public function testAnArchiveThatCannotBeCreatedIsRefused(): void {
+		$dir = sys_get_temp_dir();
+
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('Could not create ZIP archive at ' . $dir);
+
+		$this->builder->buildZip($dir, [], ZipManifestBuilder::LAYOUT_FLAT);
+	}//end testAnArchiveThatCannotBeCreatedIsRefused()
+
+	/**
+	 * A filename that is only a traversal segment is stored as "unknown".
+	 *
+	 * @return void
+	 */
+	public function testATraversalFilenameIsStoredAsUnknown(): void {
+		$path = (string)tempnam(sys_get_temp_dir(), 'ziptest-');
+		$this->tmpPaths[] = $path;
+
+		$this->builder->buildZip($path, [['id' => 'inf-1', 'fileName' => '..', 'informatieobjecttype' => 'Advies']], ZipManifestBuilder::LAYOUT_FLAT);
+
+		$zip = new \ZipArchive();
+		$zip->open($path);
+		$names = [];
+		for ($i = 0; $i < $zip->numFiles; $i++) {
+			$names[] = $zip->getNameIndex($i);
+		}
+
+		$zip->close();
+		$this->assertContains('unknown', $names);
+		$this->assertNotContains('..', $names);
+	}//end testATraversalFilenameIsStoredAsUnknown()
 }//end class

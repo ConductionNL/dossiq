@@ -5,7 +5,7 @@
  * Every branch of the correspondent picker's readers: the party identifier,
  * the options, the stored selection and the identifiers a value stores.
  *
- * @spec openspec/changes/document-correspondents/specs/document-zaakdossier/spec.md
+ * @spec openspec/specs/document-zaakdossier/spec.md
  */
 
 import { describe, expect, it } from 'vitest'

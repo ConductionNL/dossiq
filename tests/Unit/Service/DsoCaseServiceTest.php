@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/dso-omgevingsloket/tasks.md#T02
+ * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T02
  */
 
 declare(strict_types=1);
@@ -49,6 +49,10 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Dso\DsoIntakeCasePayload
  * @uses \OCA\Dossiq\Service\Lifecycle\CaseJournal
  * @uses \OCA\Dossiq\Service\Support\RowList
+ * @uses \OCA\Dossiq\Service\Intake\IntakeSourceRecords
+ * @uses \OCA\Dossiq\Service\Support\AssigneeOrAdminGuard
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
+ * @uses \OCA\Dossiq\Service\Support\SessionUid
  */
 class DsoCaseServiceTest extends TestCase {
 
@@ -126,7 +130,7 @@ class DsoCaseServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dso-omgevingsloket/tasks.md#T02
+	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T02
 	 */
 	public function testCreateZaakFromVergunningaanvraagCallsObjectService(): void {
 		// ADR-084: mock the published contract, and return what it promises.

@@ -51,7 +51,7 @@ interface CommitteeDelegationServiceInterface {
 	 *
 	 * @throws RuntimeException When the decision app is absent or refused.
 	 *
-	 * @spec openspec/changes/migrate-committees-to-decidiq/specs/migrate-committees-to-decidiq/spec.md
+	 * @spec openspec/specs/migrate-committees-to-decidiq/spec.md
 	 */
 	public function ensureGovernanceBody(array $committee, string $actorId = ''): string;
 
@@ -60,7 +60,7 @@ interface CommitteeDelegationServiceInterface {
 	 *
 	 * @return boolean True when a command can be dispatched.
 	 *
-	 * @spec openspec/changes/migrate-committees-to-decidiq/specs/migrate-committees-to-decidiq/spec.md
+	 * @spec openspec/specs/migrate-committees-to-decidiq/spec.md
 	 */
 	public function isAvailable(): bool;
 }//end interface

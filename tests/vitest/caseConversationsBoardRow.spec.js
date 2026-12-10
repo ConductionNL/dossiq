@@ -7,7 +7,7 @@
  * beside the badge, the footnote 12px under the list. Read from the panel's
  * style block, so Nextcloud's own look keeps the stacked rows.
  *
- * @spec openspec/changes/board-live-conversation-row/specs/board-live-conversation-row/spec.md
+ * @spec openspec/specs/board-live-conversation-row/spec.md
  */
 
 import fs from 'fs'

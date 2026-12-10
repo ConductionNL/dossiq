@@ -41,6 +41,7 @@ use RuntimeException;
  * @covers \OCA\Dossiq\Service\Term\TermDefinitionReadings
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\TermKind
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class TermDefinitionsLookupTest extends TestCase {
 

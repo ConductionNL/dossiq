@@ -21,7 +21,7 @@
  * axios message: `message` is the prose and `error` is the rule slug, and a
  * surface that showed the slug would put kebab-case in front of a handler.
  *
- * @spec openspec/changes/intake-triage-and-refusal/specs/semantic-case-intake/spec.md
+ * @spec openspec/specs/semantic-case-intake/spec.md
  */
 
 import { describe, expect, it } from 'vitest'

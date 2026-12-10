@@ -87,7 +87,7 @@ interface CaseTypeViewsInterface {
 	 *
 	 * @return array<int, array{id: string, page: string, name: string, icon?: string}> The entries.
 	 *
-	 * @spec openspec/changes/case-type-pins-are-views/specs/case-type-navigation/spec.md
+	 * @spec openspec/specs/case-type-navigation/spec.md
 	 */
 	public function menuEntries(array $caseTypes): array;
 
@@ -102,7 +102,7 @@ interface CaseTypeViewsInterface {
 	 *
 	 * @return array<int, array{slug: string, name: string, description: string, secondary: bool, filters: array<string, mixed>, icon?: string}>
 	 *
-	 * @spec openspec/changes/case-type-pins-are-views/specs/case-type-navigation/spec.md
+	 * @spec openspec/specs/case-type-navigation/spec.md
 	 */
 	public function views(array $caseTypes): array;
 }//end interface

@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/process-mining-bottlenecks/tasks.md#T04
+ * @spec openspec/changes/archive/2026-07-14-process-mining-bottlenecks/tasks.md#T04
  */
 
 declare(strict_types=1);
@@ -58,6 +58,8 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Service\Support\TranslatedText
  * @uses \OCA\Dossiq\Service\ProcessMining\StatusLabels
  * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
+ * @uses \OCA\Dossiq\Service\ProcessMining\DwellHeatmap
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class ProcessMiningServiceTest extends TestCase {
 	use MakesCaseDateNormaliser;
@@ -382,7 +384,7 @@ class ProcessMiningServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/process-mining-bottlenecks/tasks.md#T01
+	 * @spec openspec/changes/archive/2026-07-14-process-mining-bottlenecks/tasks.md#T01
 	 */
 	public function testACaseWithoutStatusRecordsIsReadFromItsStatusHistory(): void {
 		$this->objects->seed('caseType', ['id' => 'ct-1', 'title' => 'Woo-verzoek']);

@@ -36,6 +36,8 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Listener\Support\PreSaveCheck
  * @uses \OCA\Dossiq\Listener\CaseTypeSchema
  * @uses \OCA\Dossiq\Service\Support\ReferenceId
+ * @uses \OCA\Dossiq\Listener\Support\SchemaMembership
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class CaseTypePortalJointFilingListenerTest extends TestCase {
 

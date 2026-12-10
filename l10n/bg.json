@@ -97,6 +97,7 @@
         "max": "макс.",
         "medium": "среден",
         "Monthly SLA Trend": "Месечна тенденция на SLA",
+        "Name": "Име",
         "Normal": "Нормален",
         "Onderwerp is verplicht": "Темата е задължителна",
         "Other": "Друго",
@@ -165,10 +166,6 @@
         "_%n day late_::_%n days late_": [
             "%n ден закъснение",
             "%n дни закъснение"
-        ],
-        "_%n day left_::_%n days left_": [
-            "%n ден остава",
-            "%n дни остават"
         ],
         "_%n day remaining_::_%n days remaining_": [
             "%n ден оставащ",

@@ -100,6 +100,7 @@
         "max": "maks",
         "medium": "keskmine",
         "Monthly SLA Trend": "Kuine SLA trend",
+        "Name": "Nimi",
         "Normal": "Tavaline",
         "Onderwerp is verplicht": "Teema on kohustuslik",
         "Other": "Muu",
@@ -172,10 +173,6 @@
         "_%n day late_::_%n days late_": [
             "%n päev hilinenud",
             "%n päeva hilinenud"
-        ],
-        "_%n day left_::_%n days left_": [
-            "%n päev jäänud",
-            "%n päeva jäänud"
         ],
         "_%n day remaining_::_%n days remaining_": [
             "%n päev jäänud",

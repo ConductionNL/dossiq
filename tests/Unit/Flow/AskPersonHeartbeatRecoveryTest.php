@@ -29,7 +29,7 @@
  * @uses   \OCA\Dossiq\Flow\AskPersonTaskStore
  * @uses   \OCA\Dossiq\Service\AssigneeResolver
  *
- * @spec openspec/changes/askperson-recovers-a-missed-answer/specs/case-flow-human-steps/spec.md
+ * @spec openspec/specs/case-flow-human-steps/spec.md
  */
 
 declare(strict_types=1);
@@ -665,7 +665,7 @@ class AskPersonHeartbeatRecoveryTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/askperson-recovers-a-missed-answer/specs/case-flow-human-steps/spec.md
+	 * @spec openspec/specs/case-flow-human-steps/spec.md
 	 */
 	public function testAHeartbeatDeliversACompletionWhoseSignalWasRefused(): void {
 		$run = $this->suspendedOnOneTask();
@@ -711,7 +711,7 @@ class AskPersonHeartbeatRecoveryTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/askperson-recovers-a-missed-answer/specs/case-flow-human-steps/spec.md
+	 * @spec openspec/specs/case-flow-human-steps/spec.md
 	 */
 	public function testAHeartbeatWithTheTasksStillOpenParksAgainOnTheSameTasks(): void {
 		$run = $this->suspendedOnBothTasks();
@@ -736,7 +736,7 @@ class AskPersonHeartbeatRecoveryTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/askperson-recovers-a-missed-answer/specs/case-flow-human-steps/spec.md
+	 * @spec openspec/specs/case-flow-human-steps/spec.md
 	 */
 	public function testOnlyTheNodeWhoseTaskWasAnsweredAdvances(): void {
 		$run = $this->suspendedOnBothTasks();
@@ -760,7 +760,7 @@ class AskPersonHeartbeatRecoveryTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/askperson-recovers-a-missed-answer/specs/case-flow-human-steps/spec.md
+	 * @spec openspec/specs/case-flow-human-steps/spec.md
 	 */
 	public function testTheSignalledPathAndTheRecoveredPathAgree(): void {
 		$run = $this->suspendedOnOneTask();

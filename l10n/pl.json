@@ -92,6 +92,7 @@
         "max": "maks.",
         "medium": "średni",
         "Monthly SLA Trend": "Miesięczny trend SLA",
+        "Name": "Nazwa",
         "Normal": "Normalny",
         "Other": "Inne",
         "Outcome": "Wynik",
@@ -171,11 +172,6 @@
             "%n dzień opóźnienia",
             "%n dni opóźnienia",
             "%n dni opóźnienia"
-        ],
-        "_%n day left_::_%n days left_": [
-            "Pozostał %n dzień",
-            "Pozostały %n dni",
-            "Pozostało %n dni"
         ],
         "_%n day remaining_::_%n days remaining_": [
             "Pozostał %n dzień",

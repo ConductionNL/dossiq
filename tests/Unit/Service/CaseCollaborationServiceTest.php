@@ -149,6 +149,7 @@ final class CcaFakeFederatedShareMapper {
 
 /**
  * @covers \OCA\Dossiq\Service\CaseCollaborationService
+ * @uses \OCA\Dossiq\Service\FederatedActivityStore
  */
 class CaseCollaborationServiceTest extends TestCase {
 	private CcaFakeObjectService $objects;

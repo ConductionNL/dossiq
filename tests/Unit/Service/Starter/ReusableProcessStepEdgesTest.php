@@ -36,6 +36,7 @@ use Psr\Log\NullLogger;
 #[CoversClass(ReusableProcessStepService::class)]
 #[UsesClass(StarterStore::class)]
 #[UsesClass(LanguageMapText::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 final class ReusableProcessStepEdgesTest extends TestCase {
 
 	/**
@@ -184,4 +185,89 @@ final class ReusableProcessStepEdgesTest extends TestCase {
 		self::assertTrue(condition: $this->steps->attach(caseTypeId: 'ct-1', stepId: 'step-1'));
 		self::assertSame(expected: ['step-1'], actual: $this->harness->register->row(schema: 'caseType', uuid: 'ct-1')['reusableSteps']);
 	}//end testAttachReplacesAnOddListAndIsIdempotent()
+
+	/**
+	 * A step saved as reusable is written once and the case type it came from references it.
+	 *
+	 * @return void
+	 */
+	public function testAStepSavedAsReusableIsReferencedByItsCaseType(): void {
+		$this->harness->seed(schema: 'caseType', uuid: 'ct-1', row: ['id' => 'ct-1', 'title' => 'Bezwaar']);
+
+		$result = $this->steps->saveAsReusable(
+			caseTypeId: 'ct-1',
+			step: ['name' => ' Welstandsadvies vragen ', 'description' => '', 'leadTimeDays' => '10', 'assigneeRole' => 'Adviseur'],
+		);
+
+		self::assertTrue(condition: $result['ok']);
+		self::assertNotSame(expected: '', actual: $result['id']);
+		self::assertSame(expected: [$result['id']], actual: $this->harness->register->row(schema: 'caseType', uuid: 'ct-1')['reusableSteps']);
+	}//end testAStepSavedAsReusableIsReferencedByItsCaseType()
+
+	/**
+	 * A step without a name, or for a case type that is not there, is not saved.
+	 *
+	 * @return void
+	 */
+	public function testANamelessStepOrUnknownCaseTypeIsRefused(): void {
+		self::assertSame(
+			expected: ['ok' => false, 'reason' => 'invalid', 'id' => ''],
+			actual: $this->steps->saveAsReusable(caseTypeId: 'ct-1', step: ['name' => '  '])
+		);
+		self::assertSame(
+			expected: ['ok' => false, 'reason' => 'not_found', 'id' => ''],
+			actual: $this->steps->saveAsReusable(caseTypeId: 'ct-missing', step: ['name' => 'Advies'])
+		);
+	}//end testANamelessStepOrUnknownCaseTypeIsRefused()
+	/**
+	 * The case types using each step are named per step; an odd list is skipped, an unreachable store answers null.
+	 *
+	 * @return void
+	 */
+	public function testUsersOfStepsNamesTheCaseTypesPerStep(): void {
+		$this->harness->seed(schema: 'caseType', uuid: 'ct-odd', row: ['id' => 'ct-odd', 'title' => 'Odd', 'reusableSteps' => 'step-1']);
+		$this->harness->seed(schema: 'caseType', uuid: 'ct-1', row: ['id' => 'ct-1', 'title' => 'Bezwaar', 'reusableSteps' => ['step-1', 'step-9']]);
+
+		self::assertSame(expected: [], actual: $this->steps->usersOfSteps(stepIds: []));
+		self::assertSame(
+			expected: ['step-1' => ['Bezwaar'], 'step-2' => []],
+			actual: $this->steps->usersOfSteps(stepIds: ['step-1', 'step-2'])
+		);
+
+		$harness = new StarterStoreHarness(test: $this, unconfigured: [ReusableProcessStepService::CASE_TYPES]);
+		$steps = new ReusableProcessStepService($harness->store, new NullLogger());
+		self::assertNull(actual: $steps->usersOfSteps(stepIds: ['step-1']));
+	}//end testUsersOfStepsNamesTheCaseTypesPerStep()
+
+	/**
+	 * A step's description is stored with it.
+	 *
+	 * @return void
+	 */
+	public function testAStepsDescriptionIsStored(): void {
+		$this->harness->seed(schema: 'caseType', uuid: 'ct-1', row: ['id' => 'ct-1', 'title' => 'Bezwaar']);
+
+		$result = $this->steps->saveAsReusable(caseTypeId: 'ct-1', step: ['name' => 'Advies', 'description' => ' Vraag advies ']);
+
+		self::assertTrue(condition: $result['ok']);
+		$stored = $this->harness->register->row(schema: 'reusableStep', uuid: $result['id']);
+		self::assertSame(expected: 'Vraag advies', actual: $stored['description']);
+	}//end testAStepsDescriptionIsStored()
+
+	/**
+	 * When the step store cannot save, the step is not saved and the case type is left alone.
+	 *
+	 * @return void
+	 */
+	public function testAnUnsavableStepIsUnavailable(): void {
+		$harness = new StarterStoreHarness(test: $this, unconfigured: [ReusableProcessStepService::STEPS]);
+		$harness->seed(schema: 'caseType', uuid: 'ct-1', row: ['id' => 'ct-1', 'title' => 'Bezwaar']);
+		$steps = new ReusableProcessStepService($harness->store, new NullLogger());
+
+		self::assertSame(
+			expected: ['ok' => false, 'reason' => 'unavailable', 'id' => ''],
+			actual: $steps->saveAsReusable(caseTypeId: 'ct-1', step: ['name' => 'Advies'])
+		);
+		self::assertArrayNotHasKey(key: 'reusableSteps', array: $harness->register->row(schema: 'caseType', uuid: 'ct-1'));
+	}//end testAnUnsavableStepIsUnavailable()
 }//end class

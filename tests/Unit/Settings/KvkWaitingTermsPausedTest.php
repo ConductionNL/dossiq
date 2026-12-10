@@ -115,7 +115,7 @@ class KvkWaitingTermsPausedTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/kvk-waiting-on-applicant/specs/example-set/spec.md
+	 * @spec openspec/specs/example-set/spec.md
 	 */
 	public function testEachWaitingCaseWaitsOnTheApplicant(): void {
 		$set     = json_decode(json: (string)file_get_contents(filename: __DIR__.'/../../../lib/Settings/example-sets/kvk.json'), associative: true);

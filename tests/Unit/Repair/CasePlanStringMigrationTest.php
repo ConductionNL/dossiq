@@ -21,7 +21,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/the-social-domain-plan-and-its-grounds/specs/dossiq-sociaal-domein-jeugdwet/spec.md
+ * @spec openspec/specs/dossiq-sociaal-domein-jeugdwet/spec.md
  */
 
 declare(strict_types=1);
@@ -45,6 +45,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\SettingsService
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Service\Support\StoredArray
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class CasePlanStringMigrationTest extends TestCase {
 

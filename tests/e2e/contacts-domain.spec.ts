@@ -42,6 +42,7 @@
 import type { APIRequestContext, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
+import { openCaseTab } from './helpers/case-panels.ts'
 import {
 	cleanupRunObjects,
 	createObject,
@@ -54,7 +55,6 @@ import {
 	seedDocument,
 } from './helpers/fixtures.ts'
 import { clickHeaderAction, dismissSupportDialog } from './helpers/nav.ts'
-import { openCaseTab } from './helpers/case-panels.ts'
 
 /** The person the whole spec is about. Unique per run. */
 const PERSON_NAME = `${RUN_PREFIX} Jansen`
@@ -334,6 +334,7 @@ test.describe('Contacts', () => {
 		await api.dispose()
 	})
 
+	// @e2e nav-dedup-and-grouping::contacts-is-a-top-level-entry
 	test('is a top-level entry that opens the index', async ({ page }) => {
 		await page.goto(`/apps/${REGISTER}`)
 		await dismissSupportDialog(page)
@@ -366,6 +367,7 @@ test.describe('Contacts', () => {
 		await expect(row).toContainText(maskedBsn(PERSON_BSN))
 	})
 
+	// @e2e initiator-display::no-folder-pane-and-the-way-to-organisations-beside-it
 	test('offers no folder sidebar, and reaches organisations another way', async ({
 		page,
 	}) => {
@@ -418,6 +420,7 @@ test.describe('Contacts', () => {
 		await expect(row).toContainText(COMPANY_KVK)
 	})
 
+	// @e2e initiator-display::an-organisation-opens-on-its-own-page
 	test('opens an organisation on its own page', async ({ page }) => {
 		await page.goto(`/apps/${REGISTER}/organisations`)
 		await dismissSupportDialog(page)
@@ -437,6 +440,7 @@ test.describe('Contacts', () => {
 		await expect(page.getByText(COMPANY_KVK).first()).toBeVisible()
 	})
 
+	// @e2e initiator-display::a-persons-cases-on-their-page
 	test("shows a person's cases, and a case opens", async ({ page }) => {
 		await openContact(page, personId)
 
@@ -460,6 +464,7 @@ test.describe('Contacts', () => {
 		// field. The way back is the Requester column, asserted below.
 	})
 
+	// @e2e initiator-display::the-requester-column-links-once-a-column-can-pick-its-route
 	test('the Requester column sends a person and an organisation to different pages', async ({
 		page,
 	}) => {
@@ -524,6 +529,8 @@ test.describe('Contacts', () => {
 		).toBeVisible({ timeout: 30_000 })
 	})
 
+	// @e2e initiator-display::a-person-without-cases-says-so
+	// @e2e kcc-klantcontact-integratie::a-person-without-contact-moments-says-so
 	test('says so when a person has neither cases nor moments', async ({ page }) => {
 		await openContact(page, emptyPersonId)
 
@@ -537,6 +544,7 @@ test.describe('Contacts', () => {
 		).toBeVisible({ timeout: 30_000 })
 	})
 
+	// @e2e initiator-selection::the-requester-is-prefilled-not-retyped
 	test('files a case with the requester already filled in', async ({ page }) => {
 		await openContact(page, emptyPersonId)
 

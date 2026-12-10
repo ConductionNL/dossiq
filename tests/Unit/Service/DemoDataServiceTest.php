@@ -254,7 +254,7 @@ class DemoDataServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/first-time-setup/specs/first-time-setup/spec.md
+	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	public function testAnImportThatOnlyFoundExistingObjectsIsStillASuccess(): void {
 		$this->shipDescriptor(objects: 4);
@@ -539,5 +539,21 @@ class DemoDataServiceTest extends TestCase {
 		$this->assertSame([[], ['voorbeeld-a']], $asked, 'the second load skips what the first created');
 		$this->assertSame(3, $first['requested']);
 		$this->assertSame(2, $second['requested'], 'only the generated set is asked for again');
+	}
+
+	/**
+	 * An unreadable descriptor offers only starting empty; one without objects offers the example data with a count of 0.
+	 *
+	 * @return void
+	 */
+	public function testTheChoicesFollowWhatTheDescriptorHolds(): void {
+		file_put_contents($this->appDir . '/lib/Settings/dossiq_mock_register.json', 'not json');
+		$this->assertCount(1, $this->service->listChoices(), 'only starting empty');
+		$this->assertSame(0, $this->service->listChoices()[0]['objectCount']);
+
+		file_put_contents($this->appDir . '/lib/Settings/dossiq_mock_register.json', '{"components":{"schemas":{}}}');
+		$choices = array_column($this->service->listChoices(), 'objectCount', 'id');
+		$this->assertCount(2, $choices);
+		$this->assertSame([0, 0], array_values($choices));
 	}
 }

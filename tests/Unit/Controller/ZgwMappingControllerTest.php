@@ -43,6 +43,9 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(ZgwSearchScope::class)]
 #[UsesClass(ZgwSearchScopes::class)]
 #[UsesClass(LoadDefaultZgwMappings::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Dossiq\Repair\RepairHelperFactory::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Dossiq\Repair\Support\ZgwDefaultMappings::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Dossiq\Repair\Support\ZgwMappingFiles::class)]
 final class ZgwMappingControllerTest extends TestCase {
 
 	/**

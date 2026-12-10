@@ -12,7 +12,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas/spec.md#requirement-a-tenant-past-its-hard-quota-cannot-create-more-req-tq-enf-01
+ * @spec openspec/specs/tenant-quotas/spec.md#requirement-a-tenant-past-its-hard-quota-cannot-create-more-req-tq-enf-01
  */
 
 declare(strict_types=1);
@@ -29,6 +29,7 @@ use OCA\Dossiq\Service\TenantQuotaService;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
+use OCP\EventDispatcher\Event;
 use OCP\IL10N;
 use OCP\Notification\IManager as INotificationManager;
 use OCP\Notification\INotification;
@@ -126,6 +127,14 @@ class QuotaConsumptionListenerTest extends TestCase {
 
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $params = []): string => vsprintf($text, $params));
+		// The limit is worded with a plural (QuotaLimitLabel: '%n users'); an
+		// unstubbed n() answers '' and the refusal read 'limit of  on the plan'.
+		$l10n->method('n')->willReturnCallback(
+			static fn (string $singular, string $plural, int $count, array $params = []): string => vsprintf(
+				str_replace('%n', (string)$count, [1 => $singular][$count] ?? $plural),
+				$params
+			)
+		);
 
 		$gate = new QuotaGate(
 			quotas: $quotas,
@@ -275,6 +284,22 @@ class QuotaConsumptionListenerTest extends TestCase {
 		$this->assertSame(Notifier::SUBJECT_QUOTA_SOFT_LIMIT, $this->sent[0]['subject']);
 		$this->assertSame(['quotaType' => 'cases_per_month', 'used' => 400, 'limit' => 500], $this->sent[0]['params']);
 	}//end testCrossingTheSoftLimitNotifiesTheAdministratorsOnce()
+
+	/**
+	 * An event that is no object create is ignored: nothing is counted or refused.
+	 *
+	 * @return void
+	 */
+	public function testAnotherEventIsIgnored(): void {
+		$this->quota['currentUsage'] = 500;
+		$event = new Event();
+
+		$this->listener->handle($event);
+
+		$this->assertFalse($event->isPropagationStopped());
+		$this->assertSame(500, $this->quota['currentUsage']);
+		$this->assertSame([], $this->sent);
+	}//end testAnotherEventIsIgnored()
 
 	/**
 	 * A created object of the given schema.

@@ -43,6 +43,8 @@ use RuntimeException;
  * @covers \OCA\Dossiq\Service\Email\CaseNumberRecognizer
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses   \OCA\Dossiq\Support\SuppressesWarnings
+ * @uses \OCA\Dossiq\Service\Email\CaseSearchScope
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 final class CaseNumberRecognizerTest extends TestCase {
 

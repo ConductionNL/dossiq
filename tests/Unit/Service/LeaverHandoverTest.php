@@ -22,7 +22,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/handing-a-case-over/specs/people-on-the-case/spec.md
+ * @spec openspec/specs/people-on-the-case/spec.md
  */
 
 declare(strict_types=1);
@@ -49,7 +49,9 @@ use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
  * @uses \OCA\Dossiq\Service\Support\LanguageMapText
  * @uses \OCA\Dossiq\Service\Support\TranslatedText
  *
- * @spec openspec/changes/handing-a-case-over/specs/people-on-the-case/spec.md
+ * @spec openspec/specs/people-on-the-case/spec.md
+ * @uses \OCA\Dossiq\Service\People\HandoverAct
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class LeaverHandoverTest extends TestCase {
 
@@ -111,7 +113,7 @@ class LeaverHandoverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/handing-a-case-over/specs/people-on-the-case/spec.md#requirement-everything-a-leaver-holds-moves-in-one-act-req-hand-07
+	 * @spec openspec/specs/people-on-the-case/spec.md#requirement-everything-a-leaver-holds-moves-in-one-act-req-hand-07
 	 */
 	public function testThePreviewNamesWhatWillMoveAndMovesNothing(): void {
 		$before = $this->store->writes;
@@ -131,7 +133,7 @@ class LeaverHandoverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/handing-a-case-over/specs/people-on-the-case/spec.md#requirement-everything-a-leaver-holds-moves-in-one-act-req-hand-07
+	 * @spec openspec/specs/people-on-the-case/spec.md#requirement-everything-a-leaver-holds-moves-in-one-act-req-hand-07
 	 */
 	public function testTheCoordinatorSeatsMoveToo(): void {
 		$result = $this->service()->execute(fromUser: 'jan', toUser: 'karim', actor: 'beheerder');
@@ -151,7 +153,7 @@ class LeaverHandoverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/handing-a-case-over/specs/people-on-the-case/spec.md#requirement-everything-a-leaver-holds-moves-in-one-act-req-hand-07
+	 * @spec openspec/specs/people-on-the-case/spec.md#requirement-everything-a-leaver-holds-moves-in-one-act-req-hand-07
 	 */
 	public function testWhatMovedIsReadableOnTheCase(): void {
 		$result = $this->service()->execute(fromUser: 'jan', toUser: 'karim', actor: 'beheerder');
@@ -177,7 +179,7 @@ class LeaverHandoverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/handing-a-case-over/specs/people-on-the-case/spec.md#requirement-everything-a-leaver-holds-moves-in-one-act-req-hand-07
+	 * @spec openspec/specs/people-on-the-case/spec.md#requirement-everything-a-leaver-holds-moves-in-one-act-req-hand-07
 	 */
 	public function testARecordIsWrittenOnlyOnACaseThatExists(): void {
 		$this->service(caseIds: ['case-a', '   ', 'case-gone'])->execute(fromUser: 'jan', toUser: 'karim', actor: 'beheerder');
@@ -196,7 +198,7 @@ class LeaverHandoverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/handing-a-case-over/specs/people-on-the-case/spec.md#requirement-everything-a-leaver-holds-moves-in-one-act-req-hand-07
+	 * @spec openspec/specs/people-on-the-case/spec.md#requirement-everything-a-leaver-holds-moves-in-one-act-req-hand-07
 	 */
 	public function testTheDraftsAreNamed(): void {
 		$result = $this->service()->execute(fromUser: 'jan', toUser: 'karim', actor: 'beheerder');
@@ -213,7 +215,7 @@ class LeaverHandoverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/handing-a-case-over/specs/people-on-the-case/spec.md#requirement-everything-a-leaver-holds-moves-in-one-act-req-hand-07
+	 * @spec openspec/specs/people-on-the-case/spec.md#requirement-everything-a-leaver-holds-moves-in-one-act-req-hand-07
 	 */
 	public function testAPersonIsNotTheirOwnSuccessor(): void {
 		$this->expectException(InvalidArgumentException::class);

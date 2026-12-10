@@ -17,7 +17,7 @@
  * `testTakingADisabledActAnywayIsRefused`). A manifest test that claimed it
  * would be a claim about behaviour nothing here runs.
  *
- * @spec openspec/changes/handing-a-case-over/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import fs from 'fs'

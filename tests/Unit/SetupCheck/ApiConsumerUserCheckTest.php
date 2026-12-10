@@ -118,4 +118,10 @@ class ApiConsumerUserCheckTest extends TestCase {
 		$this->assertSame(SetupResult::WARNING, $result->getSeverity());
 		$this->assertSame('The OpenRegister API consumers could not be read.', $result->getDescription());
 	}//end testConsumersThatCannotBeReadWarn()
+	public function testItIsNamedAndFiledUnderSecurity(): void {
+		$check = $this->check([]);
+
+		$this->assertSame('Dossiq API consumers', $check->getName());
+		$this->assertSame('security', $check->getCategory());
+	}//end testItIsNamedAndFiledUnderSecurity()
 }//end class

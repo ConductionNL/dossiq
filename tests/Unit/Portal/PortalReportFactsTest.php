@@ -41,6 +41,20 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\Dossiq\Portal\PortalContributionProvider
  * @uses   \OCA\Dossiq\Service\Transitions\StatusPublicLabels
  * @uses   \OCA\Dossiq\Service\Support\LanguageMapText
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
+ * @uses \OCA\Dossiq\Portal\CitizenCaseCollection
+ * @uses \OCA\Dossiq\Portal\CitizenManifest
+ * @uses \OCA\Dossiq\Portal\DeclaredRows
+ * @uses \OCA\Dossiq\Portal\OverviewWords
+ * @uses \OCA\Dossiq\Portal\PortalCaseReaders
+ * @uses \OCA\Dossiq\Portal\PortalConversation
+ * @uses \OCA\Dossiq\Portal\PortalPages
+ * @uses \OCA\Dossiq\Portal\PortalStarts
+ * @uses \OCA\Dossiq\Portal\PortalThemes
+ * @uses \OCA\Dossiq\Portal\ResidentDocumentsPage
+ * @uses \OCA\Dossiq\Portal\ResidentPortal
+ * @uses \OCA\Dossiq\Portal\SharedCaseCollection
+ * @uses \OCA\Dossiq\Portal\PageStartAction
  */
 class PortalReportFactsTest extends TestCase {
 	private const REPORT = 'report-1';

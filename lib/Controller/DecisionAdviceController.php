@@ -11,7 +11,7 @@
  * @license   EUPL-1.2
  * @link      https://github.com/ConductionNL/dossiq
  *
- * @spec openspec/changes/enforcement-intervention-from-the-case/specs/enforcement-lhs/spec.md#requirement-a-handler-asks-the-case-types-decision-table-for-advice-on-the-case-req-lhs-case-01
+ * @spec openspec/specs/enforcement-lhs/spec.md#requirement-a-handler-asks-the-case-types-decision-table-for-advice-on-the-case-req-lhs-case-01
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use OCP\IUserSession;
  * Both actions write to the case's record, so both are guarded as a mutation
  * of the case, before anything is evaluated or stored.
  *
- * @spec openspec/changes/enforcement-intervention-from-the-case/specs/enforcement-lhs/spec.md#requirement-a-handler-asks-the-case-types-decision-table-for-advice-on-the-case-req-lhs-case-01
+ * @spec openspec/specs/enforcement-lhs/spec.md#requirement-a-handler-asks-the-case-types-decision-table-for-advice-on-the-case-req-lhs-case-01
  *
  * @psalm-suppress UnusedClass
  */
@@ -69,7 +69,7 @@ class DecisionAdviceController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/enforcement-intervention-from-the-case/specs/enforcement-lhs/spec.md
+	 * @spec openspec/specs/enforcement-lhs/spec.md
 	 */
 	#[NoAdminRequired]
 	public function form(string $caseId): JSONResponse {
@@ -101,7 +101,7 @@ class DecisionAdviceController extends Controller {
 	 *
 	 * @return JSONResponse The stored advice, or the refusal.
 	 *
-	 * @spec openspec/changes/enforcement-intervention-from-the-case/specs/enforcement-lhs/spec.md#requirement-a-handler-asks-the-case-types-decision-table-for-advice-on-the-case-req-lhs-case-01
+	 * @spec openspec/specs/enforcement-lhs/spec.md#requirement-a-handler-asks-the-case-types-decision-table-for-advice-on-the-case-req-lhs-case-01
 	 */
 	#[NoAdminRequired]
 	public function recommend(): JSONResponse {
@@ -134,7 +134,7 @@ class DecisionAdviceController extends Controller {
 	 *
 	 * @return JSONResponse The advice with the choice, or the refusal.
 	 *
-	 * @spec openspec/changes/enforcement-intervention-from-the-case/specs/enforcement-lhs/spec.md#requirement-a-handler-asks-the-case-types-decision-table-for-advice-on-the-case-req-lhs-case-01
+	 * @spec openspec/specs/enforcement-lhs/spec.md#requirement-a-handler-asks-the-case-types-decision-table-for-advice-on-the-case-req-lhs-case-01
 	 */
 	#[NoAdminRequired]
 	public function override(): JSONResponse {

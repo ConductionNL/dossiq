@@ -72,6 +72,15 @@ The system SHALL handle action execution failures gracefully without rolling bac
 - **THEN** the action SHALL be marked as failed in the audit trail
 - **AND** the transition SHALL still complete successfully
 
+#### Scenario: The History tab lists what failed on the case (board DqZaakHistorie, dossiq#5378)
+
+- **GIVEN** a case with a flow run that ended `failed` or `dead_letter`
+- **WHEN** the handler opens the case's History tab
+- **THEN** its last card "Failed automatic actions" SHALL list each such run with the rule, the time and the reason its run log gives, marked as a line the requester does not see
+- **AND** a failed run SHALL offer Try again, which queues a fresh run through OpenRegister's `POST /api/flow-runs/{uuid}/retry` and leaves the failed run as it was
+- **AND** an `acknowledgementDuty` with status `unmet` SHALL show as an open Awb 4:3a duty
+- **AND** a case where nothing failed SHALL say so
+
 <!-- BEGIN retrofit-2026-05-24-automatic-actions -->
 
 ### REQ-001: Action handlers SHALL implement a common contract
@@ -203,3 +212,15 @@ as the user who made the move. An answer stored as JSON list or map text SHALL b
 
 - **WHEN** OpenRegister's node catalogue is not available
 - **THEN** the action SHALL fail with `write_object_needs_openregister`
+
+### Requirement: A transition can generate a document from a template and open a related case (REQ-CRS-03)
+
+A transition or step SHALL be able to carry an action that generates a document from a named template and files it on the case, and an action that creates a related case of a named case type linked to this one. Both SHALL run when the transition runs, without a handler starting them.
+
+Rows: `3.9` (dossiq matrix).
+
+#### Scenario: A transition files a letter and opens a follow-up case
+@e2e exclude needs Filinq to render the letter inside a flow run; covered by tests/Unit/Service/Flow/RetiredDocumentStepsTest.php and tests/Unit/Service/Transitions/CreateSubCaseHandlerTest.php
+- **GIVEN** a transition configured to generate the acknowledgement letter and to open a related enforcement case
+- **WHEN** a handler moves a case through that transition
+- **THEN** the letter is in the case documents and a new enforcement case links back to the case

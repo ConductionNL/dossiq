@@ -256,7 +256,7 @@ class BoundFormsCheckAssessTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-type-bound-forms/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function testBoundFormsListsEveryForeignFormOfTheType(): void {
 		$this->check->method('caseSchema')->willReturn($this->caseSchema());
@@ -291,7 +291,7 @@ class BoundFormsCheckAssessTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-type-bound-forms/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function testBoundFormsWithoutACaseSchemaIsEmpty(): void {
 		$this->check->method('caseSchema')->willReturn(null);

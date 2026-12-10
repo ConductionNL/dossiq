@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/transition-writes-an-object/specs/automatic-actions/spec.md
+ * @spec openspec/specs/automatic-actions/spec.md
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use RuntimeException;
 /**
  * A transition's `writeObject` action runs OpenRegister's object-write node on the case.
  *
- * @spec openspec/changes/transition-writes-an-object/specs/automatic-actions/spec.md
+ * @spec openspec/specs/automatic-actions/spec.md
  */
 class WriteObjectHandlerTest extends TestCase {
 
@@ -214,6 +214,43 @@ class WriteObjectHandlerTest extends TestCase {
         $this->assertSame('write_object_needs_openregister', $result->error);
 
     }//end testWithoutOpenRegisterItFailsByName()
+
+
+    /**
+     * A write that fails without a message still fails by a name.
+     *
+     * @return void
+     */
+    public function testAFailureWithoutAMessageIsNamed(): void {
+        $result = $this->handler(new RuntimeException(''))
+            ->handle(['type' => 'writeObject', 'register' => 'r', 'schema' => 's'], ['id' => 'case-1'], ['userId' => 'sanne']);
+
+        $this->assertFalse($result->succeeded);
+        $this->assertSame('write_object_failed', $result->error);
+
+    }//end testAFailureWithoutAMessageIsNamed()
+
+
+    /**
+     * A container that answers something other than the node catalogue is treated as no OpenRegister.
+     *
+     * @return void
+     */
+    public function testAnUnresolvedCatalogueFailsByName(): void {
+        $container = $this->createMock(ContainerInterface::class);
+        $container->method('get')->willReturn(new \stdClass());
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects($this->once())->method('warning')->with(
+            'WriteObjectHandler: OpenRegister node catalogue unavailable',
+            ['error' => 'OpenRegister\'s node catalogue did not resolve']
+        );
+
+        $result = (new WriteObjectHandler($container, $logger))->handle(['type' => 'writeObject'], [], []);
+
+        $this->assertFalse($result->succeeded);
+        $this->assertSame('write_object_needs_openregister', $result->error);
+
+    }//end testAnUnresolvedCatalogueFailsByName()
 
 
 }//end class

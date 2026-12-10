@@ -38,6 +38,8 @@ use OCA\Dossiq\Tests\Support\ZrcControllerOver;
 /**
  * @covers \OCA\Dossiq\Controller\ZrcController
  * @covers \OCA\Dossiq\Controller\Support\ZrcRelatedCases
+ * @uses \OCA\Dossiq\Controller\Support\ZrcCaseParts
+ * @uses \OCA\Dossiq\Controller\Support\ZrcWriteParts
  */
 class ZrcRelatedCasesTest extends TestCase {
 

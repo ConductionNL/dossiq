@@ -259,7 +259,9 @@ class PublicationServiceTest extends TestCase {
 		$this->assertSame(expected: 'requested', actual: $result['delivery']['status']);
 		$this->assertSame(expected: 'evt-42', actual: $result['delivery']['eventId']);
 		$this->assertSame(expected: 2, actual: $result['delivery']['matchedSubscriptions']);
-		$this->assertNotSame(expected: '', actual: (string)$result['delivery']['correlationId']);
+		// dossiq#3186: the case uuid is the correlation id, which integriq keeps as call_log.traceId.
+		$this->assertSame(expected: 'c1', actual: (string)$result['delivery']['correlationId']);
+		$this->assertSame(expected: 'c1', actual: $dispatched->getCorrelationId());
 		$this->assertSame(
 			expected: $result['delivery']['correlationId'],
 			actual: $saved['publications'][0]['delivery']['correlationId']

@@ -163,7 +163,7 @@ class CaseTools implements CaseToolsInterface {
 	 *
 	 * @return array<string, mixed> The engine's answer, or an error envelope.
 	 *
-	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/ai-assistance/spec.md#requirement-the-assistant-carries-out-a-case-action-after-the-handler-confirms-it-req-crs-24
+	 * @spec openspec/specs/ai-assistance/spec.md#requirement-the-assistant-carries-out-a-case-action-after-the-handler-confirms-it-req-crs-24
 	 */
 	private function transitioned(IUser $user, array $move): array {
 		try {

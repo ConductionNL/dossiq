@@ -643,8 +643,9 @@
 						"label": "New case",
 						"formTitle": "New case",
 						"formEyebrow": "All cases",
-						"formSubtitle": "Fields marked * are required. The case starts in the first status of its case type. The system fills in the receipt date and the start date itself, from the moment the request came in.",
+						"formSubtitle": "Fields are required unless marked (optional). The case starts in the first status of its case type. The system fills in the receipt date and the start date itself, from the moment the request came in.",
 						"formConfirmLabel": "Create case",
+						"allowDraft": true,
 						"size": "large",
 						"columns": 2,
 						"includeFields": [
@@ -661,6 +662,10 @@
 							"urgency"
 						],
 						"fieldOverrides": {
+							"caseType": {
+								"_note": "dossiq#5331: Case type has the first row to itself; Title and Requester share the second.",
+								"width": "full"
+							},
 							"gdprClassification": {
 								"_note": "social-domain-consent-and-safeguards 3.1: the special categories of personal data the case processes. A case type that sets requiresSpecialCategory refuses a case without them at intake (SpecialCategoryClassification, 422 naming the field), on every create path; the form offers the field on every case because a form condition reads the form's own values and cannot ask the chosen case type.",
 								"enumLabels": {
@@ -1071,6 +1076,285 @@
 							"borderless": true,
 							"emptyText": "All cases active"
 						}
+					},
+					{
+						"id": "my-complaints",
+						"type": "record-list",
+						"title": "My complaints",
+						"icon": "MessageAlertOutline",
+						"_note": "Board DqDashboard \"Mijn klachten\" (Meer tegels en hun lege standen; dossiq#5292, complaint-management \"Dashboard complaint widget\"). The reader's open cases of the complaint case type, from /api/complaints/mine: late first, then by deadline. The counts open, late and due within five working days head the card; the working days are counted on the organisation's calendar on the server. The tile shows only on an instance that has the complaint case type (`available`).",
+						"visibleWhen": {
+							"endpoint": "/apps/dossiq/api/complaints/mine",
+							"field": "available",
+							"op": "eq",
+							"value": true
+						},
+						"content": {
+							"endpointSource": {
+								"url": "/apps/dossiq/api/complaints/mine",
+								"responsePath": "items"
+							},
+							"headerNote": "{total} open · {count:state=late} late · {count:state=dueSoon} due within 5 working days",
+							"presentation": "rows",
+							"title": "{identifier} · {title}",
+							"meta": {
+								"parts": [
+									"{category}",
+									"{deadline|date}",
+									"{deadlineNote}"
+								]
+							},
+							"pill": {
+								"cases": [
+									{
+										"when": {
+											"field": "state",
+											"op": "eq",
+											"value": "late"
+										},
+										"label": "Late",
+										"variant": "error"
+									},
+									{
+										"when": {
+											"field": "state",
+											"op": "eq",
+											"value": "dueSoon"
+										},
+										"label": "Due soon",
+										"variant": "warning"
+									},
+									{
+										"when": {
+											"field": "state",
+											"op": "eq",
+											"value": "onTime"
+										},
+										"label": "On time",
+										"variant": "success"
+									}
+								]
+							},
+							"rowRouteField": "routeName",
+							"rowIdField": "routeId",
+							"emptyText": "You have no open complaints",
+							"footerLink": {
+								"label": "View all complaints",
+								"route": "Cases",
+								"query": {
+									"caseTypeIdentifier": "klacht-behandeling",
+									"assignee": "@me",
+									"isFinalStatus": "false"
+								}
+							}
+						}
+					},
+					{
+						"id": "milestone-figures",
+						"type": "stat-grid",
+						"title": "Milestone progress",
+						"icon": "FlagCheckered",
+						"_note": "Board DqDashboard \"Mijlpaalvoortgang\" (dossiq#5291, milestone-tracking \"Milestone completion rate KPI card\"). The open cases the reader may read, each at the milestone it waits on (the stalled-case detector's answer, so the widget and the daily bottleneck job agree): on schedule, with a late milestone, and the on-time share. The bars per milestone are the milestone-progress widget under it.",
+						"content": {
+							"columns": 3,
+							"endpointSource": {
+								"url": "/apps/dossiq/api/milestones/board"
+							},
+							"cells": [
+								{
+									"label": "On schedule",
+									"valueField": "onSchedule"
+								},
+								{
+									"label": "Late milestone",
+									"valueField": "late",
+									"variantWhen": [
+										{
+											"op": "gt",
+											"value": 0,
+											"variant": "error"
+										}
+									]
+								},
+								{
+									"label": "On time",
+									"valueField": "onTimePercent",
+									"format": {
+										"decimals": 0,
+										"suffix": "%"
+									}
+								}
+							]
+						}
+					},
+					{
+						"id": "milestone-progress",
+						"type": "record-list",
+						"title": "Cases per milestone",
+						"_note": "Board DqDashboard \"Mijlpaalvoortgang\" bars (milestone-tracking \"Milestone funnel visualization\"): one bar per milestone with the open cases waiting at it, in the case type's order; the milestone with the most late cases is marked as the pile-up. Empty on an instance without milestone definitions.",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/dossiq/api/milestones/board",
+								"responsePath": "milestones"
+							},
+							"presentation": "rows",
+							"chevron": false,
+							"title": "{label}",
+							"trailing": "{count}",
+							"bar": {
+								"valueField": "count",
+								"placement": "middle"
+							},
+							"pill": {
+								"cases": [
+									{
+										"when": {
+											"field": "pileUp",
+											"op": "eq",
+											"value": true
+										},
+										"label": "Pile-up",
+										"variant": "error"
+									}
+								]
+							},
+							"emptyText": "No open case waits at a milestone"
+						}
+					},
+					{
+						"id": "advice-figures",
+						"type": "stat-grid",
+						"title": "Open advice requests",
+						"icon": "CommentQuestionOutline",
+						"_note": "Board DqDashboard \"Openstaande adviesaanvragen\" (dossiq#5290, consultation-management \"My pending consultations widget\"). The waiting advice requests addressed to the reader's teams (the request's advisory body is one of the team's groups, or names the team) on cases the reader may read, from GET /api/consultations/board: how many are open and how many are past their deadline. The nearest deadlines are the advice-nearest tile under it. The header link opens the department advice inbox (AdviceInbox), every open request of the reader's teams (coordinator DECISION 8 Dec, option a of the batch 21 question).",
+						"content": {
+							"columns": 2,
+							"endpointSource": {
+								"url": "/apps/dossiq/api/consultations/board"
+							},
+							"cells": [
+								{
+									"label": "Open for your team",
+									"valueField": "open"
+								},
+								{
+									"label": "Overdue",
+									"valueField": "overdue",
+									"variantWhen": [
+										{
+											"op": "gt",
+											"value": 0,
+											"variant": "error"
+										}
+									]
+								}
+							]
+						}
+					},
+					{
+						"id": "advice-nearest",
+						"type": "record-list",
+						"title": "Nearest advice deadlines",
+						"_note": "Board DqDashboard \"Openstaande adviesaanvragen\": the three nearest deadlines of the reader's teams' open advice requests, each as subject and request number with the date on the right; one past its deadline in the late colour. A reader in no team, or with no open requests, sees the empty text.",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/dossiq/api/consultations/board",
+								"responsePath": "nearest"
+							},
+							"presentation": "rows",
+							"chevron": false,
+							"title": "{subject}",
+							"meta": {
+								"parts": [
+									"{consultationNumber}",
+									"{adviceAuthority}"
+								]
+							},
+							"trailing": "{deadline|date}",
+							"pill": {
+								"cases": [
+									{
+										"when": {
+											"field": "state",
+											"op": "eq",
+											"value": "late"
+										},
+										"label": "Overdue",
+										"variant": "error"
+									}
+								]
+							},
+							"emptyText": "No open advice requests for your team"
+						}
+					},
+					{
+						"id": "advice-bodies",
+						"type": "record-list",
+						"title": "Advice per advisory body",
+						"_note": "Board DqDashboard, advice figures per department (consultation-management \"Consultation performance metrics for coordinators\"): per advisory body over the last 30 days the requests, the late share, the average response time and the on-time share of the answered ones; a body past the bottleneck threshold (default 20%) carries the error pill and comes first. Only for coordinators: the server answers `coordinator` (administrators and the coordinators group, as the bottleneck report) and leaves `bodies` empty for anyone else. The outcome split (positive, negative, with conditions) is not in the figures yet.",
+						"visibleWhen": {
+							"endpoint": "/apps/dossiq/api/consultations/board",
+							"field": "coordinator",
+							"op": "eq",
+							"value": true
+						},
+						"content": {
+							"endpointSource": {
+								"url": "/apps/dossiq/api/consultations/board",
+								"responsePath": "bodies"
+							},
+							"presentation": "rows",
+							"chevron": false,
+							"title": "{adviceAuthority}",
+							"meta": {
+								"parts": [
+									"{total} requests",
+									"{lateSharePercent}% late",
+									"{averageDays} days on average",
+									"{onTimePercent}% on time"
+								]
+							},
+							"pill": {
+								"cases": [
+									{
+										"when": {
+											"field": "flagged",
+											"op": "eq",
+											"value": true
+										},
+										"label": "Bottleneck",
+										"variant": "error"
+									}
+								]
+							},
+							"emptyText": "No advice requests in the last 30 days"
+						}
+					},
+					{
+						"id": "advice-bottleneck",
+						"type": "record-list",
+						"title": "Bottleneck at an advisory body",
+						"icon": "AlertOutline",
+						"_note": "Board DqDashboard \"Signaal voor de coördinator\" (dossiq#5293, consultation-management \"Consultation bottleneck detection\"): per advisory body past the bottleneck threshold over the last 30 days, its overdue advice requests and its average response time against the 30 days before. Only for coordinators, and only while a body is flagged (`hasBottleneck`, decided by the server), so other readers see no card at all. The daily Nextcloud notification of the same signal is not built yet: a dossiq TimedJob that computes overdue state is refused (TimedJobDeadlineThresholdTest), so it waits for an OpenRegister scheduled flow (DECISION live-a3, 8 Dec: option c of the batch 21 question). View advice requests opens the department advice inbox, as Open advice requests does.",
+						"visibleWhen": {
+							"endpoint": "/apps/dossiq/api/consultations/board",
+							"field": "hasBottleneck",
+							"op": "eq",
+							"value": true
+						},
+						"content": {
+							"endpointSource": {
+								"url": "/apps/dossiq/api/consultations/board",
+								"responsePath": "bottlenecks"
+							},
+							"presentation": "notice",
+							"variant": "warning",
+							"title": "{adviceAuthority}: {overdue} overdue advice requests, average response time {averageDays} days. The 30 days before it was {previousAverageDays} days.",
+							"footerLink": {
+								"label": "View advice requests",
+								"route": "AdviceInbox"
+							}
+						}
 					}
 				],
 				"layout": [
@@ -1168,6 +1452,84 @@
 						"gridHeight": 2,
 						"showTitle": false,
 						"dateChip": false
+					},
+					{
+						"id": "22",
+						"widgetId": "my-complaints",
+						"gridX": 0,
+						"gridY": 10,
+						"gridWidth": 6,
+						"gridHeight": 6,
+						"showTitle": true,
+						"sizeToContent": true
+					},
+					{
+						"id": "23",
+						"widgetId": "milestone-figures",
+						"gridX": 6,
+						"gridY": 10,
+						"gridWidth": 6,
+						"gridHeight": 2,
+						"showTitle": true,
+						"headerLink": {
+							"label": "Milestone analysis",
+							"route": "ProcessMiningDashboard",
+							"placement": "title"
+						}
+					},
+					{
+						"id": "24",
+						"widgetId": "milestone-progress",
+						"gridX": 6,
+						"gridY": 12,
+						"gridWidth": 6,
+						"gridHeight": 4,
+						"showTitle": false,
+						"sizeToContent": true
+					},
+					{
+						"id": "25",
+						"widgetId": "advice-figures",
+						"gridX": 0,
+						"gridY": 16,
+						"gridWidth": 6,
+						"gridHeight": 2,
+						"showTitle": true,
+						"headerLink": {
+							"label": "To the advice inbox",
+							"route": "AdviceInbox",
+							"placement": "title"
+						}
+					},
+					{
+						"id": "26",
+						"widgetId": "advice-nearest",
+						"gridX": 0,
+						"gridY": 18,
+						"gridWidth": 6,
+						"gridHeight": 4,
+						"showTitle": false,
+						"sizeToContent": true
+					},
+					{
+						"id": "27",
+						"widgetId": "advice-bodies",
+						"gridX": 6,
+						"gridY": 16,
+						"gridWidth": 6,
+						"gridHeight": 6,
+						"showTitle": true,
+						"sizeToContent": true
+					},
+					{
+						"id": "28",
+						"widgetId": "advice-bottleneck",
+						"gridX": 0,
+						"gridY": 22,
+						"gridWidth": 12,
+						"gridHeight": 2,
+						"showTitle": true,
+						"sizeToContent": true
 					}
 				],
 				"documentationUrl": "https://dossiq.conduction.nl"
@@ -1195,8 +1557,9 @@
 						"label": "New case",
 						"formTitle": "New case",
 						"formEyebrow": "All cases",
-						"formSubtitle": "Fields marked * are required. The case starts in the first status of its case type. The system fills in the receipt date and the start date itself, from the moment the request came in.",
+						"formSubtitle": "Fields are required unless marked (optional). The case starts in the first status of its case type. The system fills in the receipt date and the start date itself, from the moment the request came in.",
 						"formConfirmLabel": "Create case",
+						"allowDraft": true,
 						"size": "large",
 						"columns": 2,
 						"includeFields": [
@@ -1213,6 +1576,10 @@
 							"urgency"
 						],
 						"fieldOverrides": {
+							"caseType": {
+								"_note": "dossiq#5331: Case type has the first row to itself; Title and Requester share the second.",
+								"width": "full"
+							},
 							"gdprClassification": {
 								"_note": "social-domain-consent-and-safeguards 3.1: the special categories of personal data the case processes; see the Dashboard new-case form.",
 								"enumLabels": {
@@ -1983,6 +2350,8 @@
 				"addLabel": "New case",
 				"_addLabelNote": "Decision of 30 Nov 2026 (coordinator, option a): the add button says 'New case', the words the dashboard and queue header action and REQ-FCF-001 use for the same act, instead of the library's generic 'Add Case'. One act, one label.",
 				"searchPlaceholder": "Search by case, number or requester",
+				"searchRefusal": {},
+				"_searchRefusalNote": "#5320, board DqZaken: a search term OpenRegister cannot read (an unclosed bracket or quote) keeps the rows and says so in an alert under the search field, instead of replacing the whole list. The empty object takes nextcloud-vue's own words ('Search term not understood at position {position}:' / 'The list is not filtered; adjust the term.'), translated in its catalogue.",
 				"searchPlaceholderByView": { "board": "Search by case or requester", "map": "Filter by case or applicant" },
 				"savedViewDeleteStays": "The cases themselves stay.",
 				"_savedViewDeleteStaysNote": "saved-filters-manage-and-defaults REQ-SVM-02, board DqDeleteFilter: the delete-view confirm says what stays in this page's words ('De zaken zelf blijven staan.'); nextcloud-vue CnIndexPage savedViewDeleteStays.",
@@ -2014,7 +2383,7 @@
 				"_rowIndicatorsNote": "lifecycle-acts-on-the-case, REQ-LIFE-13 and REQ-LIFE-15. Incomplete, on hold (held until a later date) and draft ride the title cell as icons, each with its word as hidden text and tooltip (WCAG 2.2 SC 1.4.1), instead of a column that is empty on nine rows in ten. A row in none of the three states says nothing at all. An unreadable `heldUntil` reads as not held.",
 				"_allowExportNote": "case-list-export-via-or-export-leaf. The library's own Export menu (CSV and Excel) on the actions bar; it shows because the case schema is flagged `exportable` in lib/Settings/dossiq_register.json. A click sends the browser to OpenRegister's export leaf with the query the list itself sends (search, sort, facets, the active lens and the case-type folder, without paging), so the file holds the rows the table is filtered to and OpenRegister enforces access as the reader. dossiq serialises nothing (ADR-022).",
 				"relatedFieldFilters": {
-					"definitions": { "register": "dossiq", "schema": "propertyDefinition", "filter": { "caseType": "$route.query.caseType" } },
+					"definitions": { "register": "dossiq", "schema": "propertyDefinition", "filter": { "caseType": "$route.query.caseType" }, "labelKey": "definition" },
 					"related": { "element": "properties", "definitionKey": "propertyDefinition", "valueKey": "value" }
 				},
 				"_fieldFiltersNote": "case-type-fields-filter-the-case-list, row 9.2. The values a handler narrows by are the case's own answers in `properties[]` (`{ propertyDefinition, name, value }`, written by the case form), so the query is openregister's `_element[properties][…]` (array-element-filters): one element that is both the definition and passes the value test (DQ-REINT 23 Oct: the earlier `_related[caseProperty]` read rows nothing writes, 0 on :8080 against 14 cases with answers). The bar renders ONLY when the folder sidebar has narrowed to one case type, because the fields belong to one type: offering every type's fields at once offers a list nobody can read and a query that matches nothing, since two definitions from two case types can never both be satisfied by one case. The library's CnRelatedFieldFilters draws it beside the search (`relatedFieldFilters`, `related.element`), names a refused block's field under the bar, and feeds the list's fetch through `sidebarState.onFilterChange`, since the index page drops `_`-prefixed route keys.",
@@ -2252,7 +2621,13 @@
 									"sourceParams": {
 										"covering": "1"
 									},
-									"default": true
+									"default": true,
+									"_visibleWhenNote": "#5306: the chip shows only for a reader who covers someone. GET /api/substitutions/work answers the cases the reader's active substitutions route to them (empty for a reader who covers nobody); nextcloud-vue hides the Active chip until the condition holds (nextcloud-vue#3327). The lens still asks covering=1, which adds nothing for that reader.",
+									"visibleWhen": {
+										"endpoint": "/apps/dossiq/api/substitutions/work",
+										"field": "cases",
+										"op": "notEmpty"
+									}
 								}
 							],
 							"quickFilterPlacement": "active",
@@ -3238,6 +3613,11 @@
 						"_note": "The Status column reads the status's own colour. `statusTypeName` resolves the $ref to the status name, and the library `badge` with `resolve` reads the referenced status type's `colour` (an NL Design System hue) and draws the pill in that hue's tone, so five different statuses never read as one grey column. The name is always the text; the colour only repeats it."
 					},
 					{
+						"key": "milestoneProgress",
+						"label": "Milestones",
+						"_note": "Board DqZaken, Mijlpalen op de rij (dossiq#5322): reached/total and the last milestone reached, only \"n/n \u2713\" once all are reached, blank for a case type without milestones. The case carries the line itself (CaseMilestoneProgressListener writes it on every milestone record save or delete), so a page of cases needs no request per row."
+					},
+					{
 						"key": "priorityOrder",
 						"valueField": "priority",
 						"label": "Priority",
@@ -3271,10 +3651,11 @@
 								"upcomingLabel": {
 									"one": "{count} day left",
 									"other": "{count} days left"
-								}
+								},
+								"soonWithin": 3
 							}
 						},
-						"_note": "one-case-list A22. A raw ISO date makes every reader do the same subtraction once per row and get it wrong on the rows that matter. The library's `date` cell with `due` renders the days left, \"Due today\" on the last day and, from the day after, the days overdue in the error colour, with the full date as the tooltip; a case without a deadline shows the library's dash. The column stays sortable: CnDataTable sorts on the stored `deadline`, not on the rendered text."
+						"_note": "one-case-list A22. A raw ISO date makes every reader do the same subtraction once per row and get it wrong on the rows that matter. The library's `date` cell with `due` renders the days left, \"Due today\" on the last day and, from the day after, the days overdue in the error colour, with the full date as the tooltip; `soonWithin: 3` gives today and the three days before the deadline the warning colour (REQ-CM-21b/d: due tomorrow and due today read as a warning, 18 days left stays plain; the same three-day window as the dashboard's due-soon table); a case without a deadline shows the library's dash. The column stays sortable: CnDataTable sorts on the stored `deadline`, not on the rendered text."
 					},
 					{
 						"key": "step",
@@ -3353,7 +3734,10 @@
 					"idField": "@self.id",
 					"nameField": "title",
 					"filterField": "caseType",
-					"allLabel": "All cases"
+					"allLabel": "All cases",
+					"fieldColumns": {
+						"element": "properties"
+					}
 				},
 				"documentationUrl": "https://dossiq.conduction.nl"
 			}
@@ -3374,6 +3758,8 @@
 				"cardButtons": "regular",
 				"register": "dossiq",
 				"schema": "case",
+				"_readOnlyWhenNote": "case-dashboard-view REQ-CDV-11 (CDV-11a): a case at a final status is read-only. While isFinalStatus holds, CnDetailPage turns off the Edit button, the header actions with role edit/update and every inline editor, as for a record without can.update. The Lifecycle menu stays, so a reopen remains possible, and a reopened case (isFinalStatus false) is editable again (CDV-11b). cov-pw-5 NOTE 10 Dec: a closed case still offered every inline Edit.",
+				"readOnlyWhen": { "field": "isFinalStatus", "op": "eq", "value": true },
 				"subtitleField": "identifier",
 				"_headerFieldsNote": "step-progress (KvK boards DqZaakEenmanszaak, DqZaakJaarrekening: \"HR-2026-0412 · stap 4 van 5 · behandelaar\"). The step chip says where the case stands in its statuses, read from the blueprint the stage strip reads. Only on a case whose case type sets `stepProgress` (register.d/99-case-type-step-progress.json), so every other case type's header is as before.",
 				"_headerStatusNote": "REQ-CT-19 (case-types), scenario 'A coloured status shows on the case': the case's status badge renders in its status's colour. The status stat tile that carried it left the top row, so the badge is a header chip now: `status` resolves to its statusType, `name` labels it and the authored `colour` (an NL Design System hue) picks the CnStatusBadge variant through nextcloud-vue's header-chip colour map (orange -> warning, the -light tints fold onto their hue). A case whose type sets `stepProgress` shows the step chip instead, as the KvK boards draw it.",
@@ -3695,7 +4081,8 @@
 						"content": {
 							"ariaLabel": "Case details",
 							"maxVisibleTabs": 5,
-							"moreLabel": "More",
+							"moreLabel": "More tabs",
+							"overflowMenu": "separate",
 							"tabs": [
 								{
 									"widgetId": "case-data-panel",
@@ -3768,6 +4155,17 @@
 										"field": "synced",
 										"op": "eq",
 										"value": true
+									}
+								},
+								{
+									"widgetId": "case-calls-panel",
+									"label": "Calls",
+									"visibleWhen": {
+										"appInstalled": "integriq",
+										"endpoint": "/apps/openregister/api/objects/integriq/call_log?traceId=@objectId&_limit=1",
+										"field": "total",
+										"op": "gt",
+										"value": 0
 									}
 								}
 							],
@@ -4468,6 +4866,9 @@
 												"contact": "Contact"
 											}
 										},
+										"content": {
+											"view": "tab"
+										},
 										"_labelsNote": "Board DqCaseParties Partijen leads a person's details with their kind: \"Contact\" for a person, \"Organisatie\" for an organisation, \"Collega\" for a colleague or a Nextcloud user. Keyed by the link's partyKind, else its kind.",
 										"_note": "people-on-the-case: everyone involved in THIS case, read as OpenRegister person links rather than raw `role` rows. A person is a Nextcloud user or a contact, linked in one of the case schema's declared role types (SyncCaseRoleVocabulary writes them from the instance's role types), and PersonLinkListener projects the link onto a `role` record, so the resolver, the mandate matrix and the routing rules read what they always read. The contacts integration renders the people grouped by role type with avatar, email, validity window and note, and its picker offers users and contacts; the object-list this replaced showed a roleType uuid and a participant string nobody could act on."
 									}
@@ -4538,6 +4939,9 @@
 											"_representationUntilNote": "Board DqCaseParties Rollen (design-system #811): a party that acts for another (role rows, representedParty) ends its row with a warning pill naming when its link ends (validUntil), \"Machtiging tot 31 dec\".",
 											"roleLabels": {
 												"aanvrager": "Requester",
+												"behandelaar": "Handler",
+												"adviseur": "Advisor",
+												"initiator": "Initiator",
 												"gemachtigde": "Authorised representative",
 												"belanghebbende": "Interested party",
 												"afzender": "Sender",
@@ -4919,6 +5323,125 @@
 									}
 								},
 								{
+									"label": "Decision letters",
+									"widget": {
+										"id": "case-decision-chain",
+										"type": "record-list",
+										"title": "Decision letters on this case",
+										"subtitle": "In order of issue, with what holds and what was replaced",
+										"icon": "FileDocumentMultipleOutline",
+										"_note": "DqCaseDecisions Beschikkingen van deze zaak (beschikking-chain-on-the-case, REQ-BES-013): every beschikking of the case in issue order from dossiq's decision-letters route, its number under the field of its kind (so the title names the kind), issued and signed, or a draft with the number it corrects. The pill says In force now, Replaced by <number> or Draft; a beschikking is in force while it names no successor and has been signed. Start a correction posts a wijzigingsbeschikking through the successor route on the one in force and reads the list again; a refusal shows under the list. The board draws one action, Correctie starten, so the intrekkingsbeschikking stays on the API.",
+										"content": {
+											"endpointSource": {
+												"url": "/apps/dossiq/api/cases/@objectId/decision-letters",
+												"responsePath": "results"
+											},
+											"presentation": "rows",
+											"ruleAbove": true,
+											"strongTitle": true,
+											"title": [
+												"Amending decision letter {amendmentReference}",
+												"Withdrawing decision letter {withdrawalReference}",
+												"Decision letter {decisionReference}",
+												"{reference}"
+											],
+											"meta": {
+												"cases": [
+													{
+														"when": {
+															"all": [
+																{
+																	"field": "state",
+																	"op": "eq",
+																	"value": "draft"
+																},
+																{
+																	"field": "draftOf",
+																	"op": "notEmpty"
+																}
+															]
+														},
+														"text": "Draft, own number · started from {draftOf} on {draftStartedOn|date}"
+													},
+													{
+														"when": {
+															"field": "state",
+															"op": "eq",
+															"value": "draft"
+														},
+														"text": "Draft, not signed yet"
+													},
+													{
+														"when": {
+															"field": "issuedOn",
+															"op": "notEmpty"
+														},
+														"text": "Issued {issuedOn|date} · signed"
+													}
+												],
+												"text": "Signed"
+											},
+											"pill": {
+												"cases": [
+													{
+														"when": {
+															"field": "state",
+															"op": "eq",
+															"value": "in-force"
+														},
+														"label": "In force now",
+														"variant": "success"
+													},
+													{
+														"when": {
+															"all": [
+																{
+																	"field": "state",
+																	"op": "eq",
+																	"value": "replaced"
+																},
+																{
+																	"field": "replacedBy",
+																	"op": "notEmpty"
+																}
+															]
+														},
+														"label": "Replaced by {replacedBy}",
+														"variant": "default"
+													},
+													{
+														"when": {
+															"field": "state",
+															"op": "eq",
+															"value": "replaced"
+														},
+														"label": "Replaced",
+														"variant": "default"
+													}
+												],
+												"label": "Draft",
+												"variant": "purple"
+											},
+											"rowAction": {
+												"label": "Start a correction",
+												"variant": "outlined",
+												"endpoint": "/apps/dossiq/api/beschikkingen/{id}/successor?decisionType=amendment",
+												"method": "POST",
+												"labels": {
+													"field": "state",
+													"map": {
+														"replaced": "",
+														"draft": ""
+													}
+												},
+												"errorText": "The correction could not be started"
+											},
+											"footnote": "A decision letter holds as long as no later one replaces it. A correction of a signed decision letter starts as a draft with its own number; the list then shows the original as replaced.",
+											"emptyText": "No decision letters on this case yet"
+										}
+									}
+								},
+								{
 									"label": "Decisions",
 									"widget": {
 										"id": "case-decidiq-decisions",
@@ -4942,7 +5465,11 @@
 										"id": "case-decision-advice",
 										"type": "object-list",
 										"title": "Advice from a decision table",
-										"_note": "Every advice a decision table gave on this case, newest first: what it recommended and what the handler chose. NO CREATE: an advice is written by the Advice from the decision table header action only, which asks the table the case type names; a hand-made row would record advice no table gave. Rows carry no `rowRoute`: there is no decisionAdvice detail page.",
+										"visibleWhen": {
+											"field": "@context.caseType.adviceDecisionTable",
+											"op": "notEmpty"
+										},
+										"_note": "Every advice a decision table gave on this case, newest first: what it recommended and what the handler chose. NO CREATE: an advice is written by the Advice from the decision table header action only, which asks the table the case type names; a hand-made row would record advice no table gave. Rows carry no `rowRoute`: there is no decisionAdvice detail page. Shown only where the case type names an advice decision table, the same condition as that header action: board DqCaseDecisions draws no such section on a case type without one.",
 										"content": {
 											"register": "dossiq",
 											"schema": "decisionAdvice",
@@ -4988,7 +5515,14 @@
 										"id": "case-lhs-recommendations",
 										"type": "object-list",
 										"title": "Enforcement recommendations",
-										"_note": "The enforcement recommendations the LHS engine stored on this case (POST /api/lhs/recommend), with the intervention the inspector finally chose. They used to be reachable only through the LhsRecommendations list under settings, which had no menu entry: a recommendation belongs to its case, so the case's Decisions tab is where it is read (enforcement-intervention-from-the-case 3.4). NO CREATE: a recommendation is written by the engine, never by hand. A row opens LhsRecommendationDetail, which stays routable for the object's deep link.",
+										"visibleWhen": {
+											"field": "@context.caseType.category",
+											"op": "in",
+											"value": [
+												"Toezicht en handhaving"
+											]
+										},
+										"_note": "The enforcement recommendations the LHS engine stored on this case (POST /api/lhs/recommend), with the intervention the inspector finally chose. They used to be reachable only through the LhsRecommendations list under settings, which had no menu entry: a recommendation belongs to its case, so the case's Decisions tab is where it is read (enforcement-intervention-from-the-case 3.4). NO CREATE: a recommendation is written by the engine, never by hand. A row opens LhsRecommendationDetail, which stays routable for the object's deep link. Shown only on supervision and enforcement case types, the same condition as the side column's Enforcement on the case: board DqCaseDecisions draws no such section on a Woo request.",
 										"content": {
 											"register": "dossiq",
 											"schema": "lhsRecommendation",
@@ -5919,6 +6453,60 @@
 						}
 					},
 					{
+						"id": "case-calls-panel",
+						"type": "sections",
+						"title": "Calls",
+						"_note": "dossiq#3186. The calls integriq made for this case, read from integriq's own call log (OpenRegister schema integriq/call_log) on traceId. dossiq sends the case uuid as the correlationId of the deliveries it asks integriq for (PublicationService), and integriq copies a delivery's correlationId into call_log.traceId (integriq#4575), so traceId equals this case's uuid for every call made on the case's behalf. StUF-ZDS writes no call_log row: its own message log keys on correlationId. The call log is administrator-visible as it always was (coordinator decision 8 Dec 21:13Z), so the tab shows only when the reader can read at least one row, and retrying a call stays in integriq. dossiq keeps no retry schedule of its own.",
+						"content": {
+							"sections": [
+								{
+									"label": "Calls to other systems for this case",
+									"widget": {
+										"id": "case-calls",
+										"type": "record-list",
+										"title": "Calls to other systems for this case",
+										"content": {
+											"endpointSource": {
+												"url": "/apps/openregister/api/objects/integriq/call_log",
+												"params": {
+													"traceId": "@objectId",
+													"_order[created]": "desc",
+													"_limit": 25
+												},
+												"responsePath": "results"
+											},
+											"requiresApp": "integriq",
+											"presentation": "table",
+											"columns": [
+												{
+													"label": "Time",
+													"value": "{created|datetime}"
+												},
+												{
+													"label": "Target",
+													"value": "{target}"
+												},
+												{
+													"label": "Status",
+													"value": "{statusCode}"
+												},
+												{
+													"label": "Attempts",
+													"value": "{attempts}"
+												},
+												{
+													"label": "Message",
+													"value": "{statusMessage}"
+												}
+											],
+											"emptyText": "No calls to other systems for this case"
+										}
+									}
+								}
+							]
+						}
+					},
+					{
 						"id": "case-knowledge-panel",
 						"type": "sections",
 						"title": "Knowledge",
@@ -6782,7 +7370,8 @@
 									"url": "/apps/dossiq/api/case-objects/types",
 									"responsePath": "results",
 									"valueField": "value",
-									"labelField": "label"
+									"labelField": "label",
+									"emptyText": "No object types yet. Type the object type."
 								}
 							},
 							"objectIdentification": {
@@ -7178,7 +7767,10 @@
 							"actDialogs": {
 								"archive": "case-archive",
 								"objection": "remedy-lodge"
-							}
+							},
+							"dialogLinks": [
+								{ "action": "assessment-decide", "label": "Record the decision" }
+							]
 						}
 					},
 					{
@@ -8600,7 +9192,7 @@
 				"sidebar": {
 					"enabled": true,
 					"showMetadata": true,
-					"_fieldsNote": "task-search-fields (row 9.11). The lenses answer six questions; these four let you ask your own. `fields` is a SIDEBAR key and not the page's schema: `config.schema` names the OpenRegister schema a page self-fetches from, and this page fetches from the task engine instead, which has no register or schema to point at. Declaring them here also keeps them out of the Columns tab, where they would offer a column the task table does not have. `inputControl` is the property's own answer to how it wants to be asked for, the same word openregister's PropertySearchProfile reads, so the declaration is one sentence rather than a widget choice repeated per surface. \ud83d\udd34 EVERY KEY IS THE INBOX'S OWN ARGUMENT NAME. `objectUuid`, `state` and `priority` go over the wire unchanged and `dueAt` becomes the `dueAfter`/`dueBefore` pair; the mapping lives on the `tasks` entity source in nextcloud-vue, because every app running its work on OpenRegister's one task store needs the same one. A key nothing maps logs at ERROR naming itself rather than filtering nothing in silence. \ud83d\udd34 ASSIGNEE IS MISSING ON PURPOSE. `TaskInboxCriteria` has no assignee predicate: `scope` is the only assignee-shaped narrowing and it resolves to the calling user, and `useTaskInboxStore`'s allowlist drops the key a second time so no config can widen whose inbox this is. A picker here would answer about everybody and look like it answered about one person. It lands when openregister grows the parameter. Measured 2026-09-16, recorded in openspec/changes/task-search-fields/tasks.md task 1.1.",
+					"_fieldsNote": "task-search-fields (row 9.11). The lenses answer six questions; these four let you ask your own. `fields` is a SIDEBAR key and not the page's schema: `config.schema` names the OpenRegister schema a page self-fetches from, and this page fetches from the task engine instead, which has no register or schema to point at. Declaring them here also keeps them out of the Columns tab, where they would offer a column the task table does not have. `inputControl` is the property's own answer to how it wants to be asked for, the same word openregister's PropertySearchProfile reads, so the declaration is one sentence rather than a widget choice repeated per surface. \ud83d\udd34 EVERY KEY IS THE INBOX'S OWN ARGUMENT NAME. `objectUuid`, `state` and `priority` go over the wire unchanged and `dueAt` becomes the `dueAfter`/`dueBefore` pair; the mapping lives on the `tasks` entity source in nextcloud-vue, because every app running its work on OpenRegister's one task store needs the same one. A key nothing maps logs at ERROR naming itself rather than filtering nothing in silence. \ud83d\udd34 ASSIGNEE IS MISSING ON PURPOSE. `TaskInboxCriteria` has no assignee predicate: `scope` is the only assignee-shaped narrowing and it resolves to the calling user, and `useTaskInboxStore`'s allowlist drops the key a second time so no config can widen whose inbox this is. A picker here would answer about everybody and look like it answered about one person. It lands when openregister grows the parameter. Measured 2026-09-16, recorded in openspec/changes/archive/2026-10-07-task-search-fields/tasks.md task 1.1.",
 					"fields": {
 						"objectUuid": {
 							"type": "string",
@@ -9527,6 +10119,40 @@
 						}
 					}
 				]
+			}
+		},
+		{
+			"id": "AdviceInbox",
+			"route": "/advice-inbox",
+			"type": "index",
+			"title": "Advice inbox",
+			"_note": "The department advice inbox (consultation-management \"Consulted departments MUST have a dedicated inbox view\", dossiq#5290, coordinator DECISION 8 Dec option a): every open advice request addressed to the reader's teams (the request's advisory body is one of the team's groups, or names the team) on cases the reader may read, from GET /api/consultations/inbox, which reads the store the advice setting names (tasks or rows). The nearest deadline leads, so the late ones stand at the top in the danger row colour. A row opens the case the advice is asked on: a consultation has no page of its own, it is answered on the case. Read-only: no Add, edit, copy, delete or selection, since a row is not an object of this page's pair. The Dashboard's Open advice requests and its bottleneck notice link here. The case number comes from the case (`caseIdentifier`). Not yet: the date-range and requesting-department filters of the scenario.",
+			"config": {
+				"register": "dossiq",
+				"schema": "consultation",
+				"collectionUrl": "/apps/dossiq/api/consultations/inbox",
+				"columns": ["consultationNumber", { "key": "caseIdentifier", "label": "Case number" }, "subject", "applicant", "adviceAuthority", "latestResponseDate", "status", "priority"],
+				"rowKey": "consultationId",
+				"rowRoute": "CaseDetail",
+				"rowClass": [
+					{
+						"when": { "field": "state", "op": "eq", "value": "late" },
+						"class": "cn-row--danger"
+					}
+				],
+				"selectable": false,
+				"showAdd": false,
+				"showViewAction": false,
+				"showEditAction": false,
+				"showCopyAction": false,
+				"showDeleteAction": false,
+				"showMassImport": false,
+				"showMassExport": false,
+				"showMassCopy": false,
+				"showMassDelete": false,
+				"showFormDialog": false,
+				"emptyText": "No open advice requests for your team",
+				"documentationUrl": "https://dossiq.conduction.nl"
 			}
 		},
 		{
@@ -11658,7 +12284,7 @@
 			"type": "detail",
 			"title": "Kaartlaag",
 			"permission": "admin",
-			"config": {
+			"config": { "actionsMenu": {"showMarkUnread": false},
 				"register": "dossiq",
 				"schema": "wmsLayer",
 				"_note": "CONFIG/TECHNICAL archetype (WMS/WFS map-layer definition). Admin-only, no comms, no child schemas and no status lifecycle — so deliberately lean. The single Data widget holds the full endpoint config (url, layerName, srs, opacity, queryable, format, version, isDefault, active). No object-lists (nothing is a child of a layer), no content leaves (a layer carries no files/notes/calendar), no lifecycleActions (active is a plain boolean). Audit history (config edits) is a sidebar tab.",
@@ -11772,7 +12398,7 @@
 			"type": "detail",
 			"title": "Woo refusal ground",
 			"permission": "admin",
-			"config": {
+			"config": { "actionsMenu": {"showMarkUnread": false},
 				"register": "dossiq",
 				"schema": "wooRefusalGround",
 				"_note": "woo-refusal-grounds-list REQ-WRG-003 and REQ-WRG-004. One ground with its law text and source. The History tab is OpenRegister's audit trail for the object, so every add, edit and retirement shows who, when and the values before and after.",
@@ -11983,7 +12609,7 @@
 			"route": "/settings/workflow-definitions/:id",
 			"type": "detail",
 			"title": "Workflow definition",
-			"config": {
+			"config": { "actionsMenu": {"showMarkUnread": false},
 				"register": "dossiq",
 				"schema": "workflowTemplate",
 				"_note": "CASE-TYPE / WORKFLOW-DEFINITION archetype (the state machine that drives cases of a caseType), ADR-062 round 2. No comms. The schema splits into two genuinely distinct groups: 'Definition' (identity + versioning — title, description, caseType, version, lifecycleStatus, isActive, isDraft, parentWorkflow) and 'State machine' (the two defining graph payloads — steps[] with stages/roles/SLAs/checklists, transitions[] with from/to/guards/actions, plus editor nodePositions). Cases driven by this workflow are reached through their caseType index rather than a direct FK (case.workflowTemplate stores a version reference, not this object's id), so no object-list is scoped here. Publish, Deprecate and Clone are header api-calls on POST /api/workflow-definitions/{id}/publish|deprecate|clone, each behind AuthorizedAdminSetting; lifecycleActions drive the lifecycleStatus. Audit history (version changes) is a sidebar tab.",
@@ -12106,7 +12732,7 @@
 			"route": "/settings/status-records/:id",
 			"type": "detail",
 			"title": "Status record",
-			"config": {
+			"config": { "actionsMenu": {"showMarkUnread": false},
 				"register": "dossiq",
 				"schema": "statusRecord",
 				"_note": "TRANSITION-RECORD archetype (an immutable entry for one case status transition). No comms/documents and it is itself a history entry, so it stays lean. The Data widget shows the transition and its side-effects (case, fromStatus→statusType, transitionLabel, noWorkflowTemplate, the evaluatedGuards[] that were checked and the dispatchedActions[] that fired); a Related panel links the parent case. No lifecycleActions — a status record is a frozen fact, not a mutable object. No content leaves. Audit history is a sidebar tab.",
@@ -12180,8 +12806,15 @@
 			"config": {
 				"register": "dossiq",
 				"schema": "lhsRecommendation",
+				"_columnsNote": "dossiq#6066: the case shows by its title and links to the case (`labelField` + `route`, the index page's reference labels); severity, behaviour and the interventions show their x-enum-labels. A recommendation is calculated from the matrix, never written by hand, so the list has no Add (`showAdd: false`).",
+				"showAdd": false,
 				"columns": [
-					"case",
+					{
+						"key": "case",
+						"label": "Case",
+						"labelField": "title",
+						"route": "CaseDetail"
+					},
 					"severity",
 					"behaviour",
 					"actorType",
@@ -12213,20 +12846,20 @@
 			"route": "/settings/lhs-recommendations/:id",
 			"type": "detail",
 			"title": "LHS recommendation",
-			"config": {
+			"config": { "actionsMenu": {"showMarkUnread": false},
 				"register": "dossiq",
 				"schema": "lhsRecommendation",
 				"_followNote": "An enforcement advice is a calculated record on a case, not work to follow: board DqEnforcement draws no Follow control. Whoever follows the case hears about it there.",
 				"follow": false,
 				"stageField": "finalIntervention",
-				"_primaryActionByStageNote": "DqEnforcement: the Wat nu? card's button is the act the advice asks for next. A penalty order or administrative enforcement starts with the pre-announcement, a warning or remedial action with the warning letter. Both are a letter for the case from the template library (generate-document's composer), so nothing here is procedure code.",
+				"_primaryActionByStageNote": "DqEnforcement: the Wat nu? card's button is the act the advice asks for next. A penalty order or administrative enforcement starts with the pre-announcement, a warning or remedial action with the warning letter. Both are a letter for the case from the template library (generate-document's composer), so nothing here is procedure code; each opens the composer on its letter (`template`: handhaving-waarschuwing or handhaving-vooraankondiging, dossiq#6062).",
 				"primaryActionByStage": {
-					"warning": { "id": "lhs-draft-warning", "type": "open-modal", "target": "GenerateDocumentDialog", "label": "Draft the warning", "props": { "caseId": "@object.case", "open": true } },
-					"herstelactie": { "id": "lhs-draft-warning", "type": "open-modal", "target": "GenerateDocumentDialog", "label": "Draft the warning", "props": { "caseId": "@object.case", "open": true } },
-					"last_under_penaltypayment": { "id": "lhs-draft-pre-announcement", "type": "open-modal", "target": "GenerateDocumentDialog", "label": "Draft the pre-announcement", "props": { "caseId": "@object.case", "open": true } },
-					"last_plus_pv": { "id": "lhs-draft-pre-announcement", "type": "open-modal", "target": "GenerateDocumentDialog", "label": "Draft the pre-announcement", "props": { "caseId": "@object.case", "open": true } },
-					"bestuursdwang": { "id": "lhs-draft-pre-announcement", "type": "open-modal", "target": "GenerateDocumentDialog", "label": "Draft the pre-announcement", "props": { "caseId": "@object.case", "open": true } },
-					"pv_plus_bestuursdwang": { "id": "lhs-draft-pre-announcement", "type": "open-modal", "target": "GenerateDocumentDialog", "label": "Draft the pre-announcement", "props": { "caseId": "@object.case", "open": true } }
+					"warning": { "id": "lhs-draft-warning", "type": "open-modal", "target": "GenerateDocumentDialog", "label": "Draft the warning", "props": { "caseId": "@object.case", "open": true, "template": "handhaving-waarschuwing" } },
+					"herstelactie": { "id": "lhs-draft-warning", "type": "open-modal", "target": "GenerateDocumentDialog", "label": "Draft the warning", "props": { "caseId": "@object.case", "open": true, "template": "handhaving-waarschuwing" } },
+					"last_under_penaltypayment": { "id": "lhs-draft-pre-announcement", "type": "open-modal", "target": "GenerateDocumentDialog", "label": "Draft the pre-announcement", "props": { "caseId": "@object.case", "open": true, "template": "handhaving-vooraankondiging" } },
+					"last_plus_pv": { "id": "lhs-draft-pre-announcement", "type": "open-modal", "target": "GenerateDocumentDialog", "label": "Draft the pre-announcement", "props": { "caseId": "@object.case", "open": true, "template": "handhaving-vooraankondiging" } },
+					"bestuursdwang": { "id": "lhs-draft-pre-announcement", "type": "open-modal", "target": "GenerateDocumentDialog", "label": "Draft the pre-announcement", "props": { "caseId": "@object.case", "open": true, "template": "handhaving-vooraankondiging" } },
+					"pv_plus_bestuursdwang": { "id": "lhs-draft-pre-announcement", "type": "open-modal", "target": "GenerateDocumentDialog", "label": "Draft the pre-announcement", "props": { "caseId": "@object.case", "open": true, "template": "handhaving-vooraankondiging" } }
 				},
 				"_nextStepNote": "DqEnforcement Wat nu?: the next act follows from the intervention the advice settles on (finalIntervention). A penalty order or administrative enforcement starts with a pre-announcement and a two-week period for a view; a warning or remedial action starts with the letter.",
 				"nextStep": {
@@ -12338,7 +12971,29 @@
 					},
 					"variant": "error"
 				},
-				"editLabel": "Deviate with a reason",
+				"_editNote": "#6061: a recommendation is an audit record (what the matrix advised, who calculated it), so the generic edit form is off: it let anyone rewrite the advice itself. Deviating goes through RecordDeviationDialog, which posts only the chosen intervention and the reason to /api/lhs/override; the server checks the reason and the caller's right to handle the case and writes override, overrideBy and overrideAuthority itself.",
+				"showEditAction": false,
+				"headerActions": [
+					{
+						"id": "record-deviation",
+						"type": "open-modal",
+						"label": "Deviate with a reason",
+						"icon": "SourceBranch",
+						"target": "RecordDeviationDialog",
+						"props": {
+							"recommendationId": "@objectId",
+							"endpoint": "/api/lhs/override",
+							"outcomes": {
+								"warning": "Warning",
+								"herstelactie": "Remedial action",
+								"last_under_penaltypayment": "Order subject to a penalty",
+								"last_plus_pv": "Order and official report",
+								"bestuursdwang": "Administrative enforcement",
+								"pv_plus_bestuursdwang": "Official report and administrative enforcement"
+							}
+						}
+					}
+				],
 				"breadcrumb": {
 					"label": "Enforcement",
 					"route": "LhsRecommendations"
@@ -12359,7 +13014,12 @@
 										"schema": "case",
 										"labelField": "title"
 									},
-									"route": "CaseDetail"
+									"route": {
+										"name": "CaseDetail",
+										"params": {
+											"id": "@source.case"
+										}
+									}
 								},
 								{
 									"label": "Inspection",
@@ -12458,8 +13118,9 @@
 						"id": "side-recommendation",
 						"type": "facts",
 						"title": "Recommendation",
-						"_note": "DqEnforcement Aanbeveling: the matrix inputs and the intervention it prescribes, as the side card the board draws. Deviating goes through the header's Deviate with a reason, so the card only reads.",
+						"_note": "DqEnforcement Aanbeveling: the matrix inputs and the intervention it prescribes, as the side card the board draws. Deviating goes through the header's Deviate with a reason, so the card only reads. The labels are long for a side card, so each stands above its value (`columns: 1`, dossiq#6063); severity and behaviour read as labels in sentence case, as the board writes them.",
 						"content": {
+							"columns": 1,
 							"fields": [
 								{
 									"label": "Actor type",
@@ -12475,10 +13136,10 @@
 									"label": "Behaviour",
 									"path": "behaviour",
 									"map": {
-										"goedwillend": "well-meaning",
-										"onverschillig": "indifferent",
-										"calculerend": "calculating",
-										"crimineel": "criminal"
+										"goedwillend": "Well-meaning",
+										"onverschillig": "Indifferent",
+										"calculerend": "Calculating",
+										"crimineel": "Criminal"
 									}
 								},
 								{
@@ -12489,7 +13150,12 @@
 										"schema": "case",
 										"labelField": "title"
 									},
-									"route": "CaseDetail"
+									"route": {
+										"name": "CaseDetail",
+										"params": {
+											"id": "@source.case"
+										}
+									}
 								},
 								{
 									"label": "Inspection",
@@ -12501,16 +13167,16 @@
 									}
 								},
 								{
-									"label": "Matrix Version",
+									"label": "Matrix version",
 									"path": "matrixVersion"
 								},
 								{
-									"label": "Recommended By",
+									"label": "Recommended by",
 									"path": "recommendedBy",
 									"format": "user"
 								},
 								{
-									"label": "Recommended Intervention",
+									"label": "Recommended intervention",
 									"path": "recommendedIntervention",
 									"map": {
 										"warning": "Warning",
@@ -12525,9 +13191,10 @@
 									"label": "Severity",
 									"path": "severity",
 									"map": {
-										"gering": "minor",
-										"aanzienlijk": "considerable",
-										"ernstig": "serious"
+										"gering": "Minor",
+										"aanzienlijk": "Considerable",
+										"ernstig": "Serious",
+										"zeer_ernstig": "Very serious"
 									}
 								},
 								{
@@ -12615,12 +13282,10 @@
 						"type": "facts",
 						"title": "The violation",
 						"icon": "AlertOutline",
-						"_note": "DqEnforcement De overtreding: what the inspection behind this advice established, read from that inspectieRapport (`inspection`). Behaviour and consequence are in the side card Violation class.",
+						"_note": "DqEnforcement De overtreding: what the inspection behind this advice established (its inspectieRapport, `inspection`) and whether the violation is legalised, read together from GET /api/lhs/recommendations/{id}/violation. Legalised is derived from a case linked to the enforcement case whose case type legalises violations (a permit application): open is pending, closed with a result type that grants the request is legalised, any other result refused (dossiq#6065). Behaviour and consequence are in the side card Violation class.",
 						"content": {
 							"source": {
-								"register": "dossiq",
-								"schema": "inspectieRapport",
-								"id": "@object.inspection"
+								"url": "/apps/dossiq/api/lhs/recommendations/@objectId/violation"
 							},
 							"columns": 2,
 							"fields": [
@@ -12647,6 +13312,26 @@
 								{
 									"path": "result",
 									"label": "Result"
+								},
+								{
+									"path": "legalisation",
+									"label": "Legalised",
+									"map": {
+										"none": "No, no application filed",
+										"pending": "No, an application is pending",
+										"refused": "No, the application was refused",
+										"legalised": "Yes, the permit was granted"
+									}
+								},
+								{
+									"path": "legalisationCase.identifier",
+									"label": "Application",
+									"route": {
+										"name": "CaseDetail",
+										"params": {
+											"id": "@source.legalisationCase.id"
+										}
+									}
 								}
 							],
 							"emptyText": "No inspection linked to this advice"
@@ -12836,13 +13521,64 @@
 						}
 					}
 				],
+				"_headerNote": "#6047: the third procurement tab has the header the other two have (title, count, a Download and an add button), so the header does not jump when the tab changes. The supplier is named by its legal name, as the Supplier column on Contracts; role and status read their x-enum-labels (register.d/99-procurement-names-labels-and-search.json).",
+				"showTitle": true,
+				"headerMeta": "{total} portal accounts",
+				"addLabel": "Add portal account",
+				"headerButtons": [
+					{
+						"action": "export",
+						"label": "Download",
+						"icon": "TrayArrowDown"
+					},
+					{
+						"action": "add",
+						"label": "Add portal account",
+						"variant": "primary",
+						"icon": "Plus"
+					}
+				],
 				"columns": [
-					"email",
-					"supplierRef",
-					"role",
-					"status",
-					"eherkenningLevel",
-					"lastLoginAt"
+					{
+						"key": "email",
+						"label": "Email"
+					},
+					{
+						"key": "supplierRef",
+						"label": "Supplier",
+						"widget": "fkResolve",
+						"widgetProps": {
+							"register": "dossiq",
+							"schema": "supplier",
+							"labelField": "legalName"
+						}
+					},
+					{
+						"key": "role",
+						"label": "Role",
+						"widget": "badge"
+					},
+					{
+						"key": "status",
+						"label": "Status",
+						"widget": "badge",
+						"widgetProps": {
+							"colorMap": {
+								"active": "success",
+								"invited": "warning",
+								"revoked": "error"
+							}
+						}
+					},
+					{
+						"key": "eherkenningLevel",
+						"label": "eHerkenning level"
+					},
+					{
+						"key": "lastLoginAt",
+						"label": "Last login",
+						"formatter": "date"
+					}
 				],
 				"showViewAction": true,
 				"sidebar": {
@@ -12893,7 +13629,19 @@
 					{
 						"action": "export",
 						"label": "Export for the AP",
-						"icon": "Download"
+						"icon": "Download",
+						"menu": [
+							{
+								"format": "csv",
+								"label": "CSV",
+								"description": "The rows as filtered, for the AP's notification form"
+							},
+							{
+								"format": "excel",
+								"label": "Excel",
+								"description": "The rows as filtered, as a workbook"
+							}
+						]
 					},
 					{
 						"action": "add",
@@ -12904,7 +13652,7 @@
 				],
 				"showViewAction": true,
 				"defaultSort": "-incidentDate",
-				"footerNote": "newest first · Export for the AP gives the rows as filtered, as CSV",
+				"footerNote": "newest first · Export for the AP gives the rows as filtered, as CSV or Excel",
 				"sidebar": {
 					"enabled": true,
 					"showMetadata": true
@@ -13424,10 +14172,7 @@
 						"meta": "Grouping: retention period",
 						"icon": "ArchiveOutline",
 						"category": "process",
-						"_note": "A retention report is a later spec. Until it exists the card says so and opens nothing: the Cases list it used to open is a menu entry of its own (ADR-112 D2), and requiresApp names an app nothing answers to, so the panel draws missingText in place of a link.",
-						"href": "#",
-						"requiresApp": "dossiq-retention-report",
-						"missingText": "This report is not available yet."
+						"route": "RetentionReport"
 					},
 					{
 						"id": "KccVolume",
@@ -14780,10 +15525,48 @@
 						"handler": "navigate",
 						"route": "CaseTypeDetail",
 						"type": "handler"
+					},
+					{
+						"id": "withdraw",
+						"label": "Withdraw",
+						"icon": "ArchiveArrowDownOutline",
+						"handler": "withdrawCaseType",
+						"type": "handler",
+						"_note": "dossiq#5834: takes a published case type out of New case; running cases stay workable. The server refuses an already withdrawn one and the handler says so.",
+						"visibleWhen": {
+							"all": [
+								{
+									"field": "isDraft",
+									"op": "neq",
+									"value": true
+								},
+								{
+									"field": "lifecycleAct",
+									"op": "neq",
+									"value": "retired"
+								}
+							]
+						}
+					},
+					{
+						"id": "restore",
+						"label": "Restore",
+						"icon": "ArchiveArrowUpOutline",
+						"handler": "restoreWithdrawnCaseType",
+						"type": "handler",
+						"visibleWhen": {
+							"field": "lifecycleAct",
+							"op": "eq",
+							"value": "retired"
+						}
 					}
 				],
 				"formSize": "large",
 				"formColumns": 2,
+				"_requiredFieldsNote": "Board DqZaaktypen, Nieuw zaaktype: wat opslaan tegenhoudt (#5836). Title, purpose, processing deadline and responsible unit are required on this form only, not in the caseType schema, so an import or an older type without them still saves. The title must be free among the current versions (supersededBy IS NULL, the same sentinel the All chip uses); a replaced version keeps its title. The responsible unit is a Nextcloud group, the departments the Departments page lists.",
+				"requiredFields": ["title", "purpose", "processingDeadline", "responsibleUnit"],
+				"formTitle": { "create": "New case type" },
+				"formConfirmLabel": { "create": "Create as draft" },
 				"_formNote": "The Add dialog on this page asked all 41 of caseType's properties, in one column, at default dialog width. Nothing was wrong with the dialog: CnFormDialog has taken `size` and `columns` since two-column forms shipped, but CnIndexPage passed neither, so the built-in Add form had no way to ask. The `case` create form on the Dashboard and the two contact pages is two columns already because it is an `open-form` HEADER ACTION, and CnActionButtons did forward both keys. Same app, same kind of record, two different forms, and no manifest key that explained the difference. nextcloud-vue 2.46.0 adds `formSize`/`formColumns` to CnIndexPage, CnDetailPage, CnObjectListWidget and CnObjectDataWidget, which is what these two keys reach.",
 				"includeFields": [
 					"title",
@@ -14805,19 +15588,20 @@
 					"handling.teams",
 					"serviceTarget",
 					"notificationDomain",
+					"publicRestrictionType",
 					"colour",
 					"icon"
 				],
 				"_includeFieldsNote": "Twelve of the forty-one, and every one of them is also on CaseTypeDetail, so nothing here becomes unreachable by being left off the create form. The cut follows the detail page's own grouping: this is `case-type-core` (title, identifier, description, category, parentCaseType, purpose, trigger, handlingModel, confidentiality, isDraft) plus the two facts from `case-type-terms` that a type cannot sensibly start life without, its statutory `processingDeadline` and the `validFrom` it takes effect on. What is deliberately NOT here: the versioning trio (version, previousVersion, supersededBy) is written by the publish action, not typed; the relation lists (subCaseTypes, decisionTypes, relatedCaseTypes, startableFlows) are built up on the detail page once the thing they point at exists; the AVG block (case-type-privacy) is a data protection officer's pass over an existing type rather than an author's first screen; and the remaining specialist codings (layerIds, iv3TaskField, selectionListProcessType, referenceProcess, verwerkingsactiviteit) are lookups nobody has to hand while naming a new type. `initialStatus` is excluded for a HARDER reason, the same one the CaseTypes-adjacent `case` form records for `status`: it is a $ref to a statusType filtered by `caseType`, and at create time this case type has no id and therefore no statuses, so the picker would fetch unfiltered and offer every OTHER type's statuses. Half of those are called `Received` or `In progress`, which makes them both indistinguishable and wrong. A type's statuses are authored on its detail page, after it exists.",
 				"fieldOverrides": {
-					"title": { "order": 1 },
+					"title": { "order": 1, "unique": { "filter": { "supersededBy": "IS NULL" } } },
 					"shortName": { "order": 1.5 },
 					"identifier": { "order": 2 },
 					"category": { "order": 3 },
 					"handlingModel": { "order": 4 },
-					"confidentiality": { "order": 5 },
-					"processingDeadline": { "order": 6 },
-					"serviceTarget": { "order": 6.5 },
+					"confidentiality": { "order": 5, "enumLabels": { "openbaar": "Public", "beperkt_openbaar": "Restricted public", "intern": "Internal", "zaakvertrouwelijk": "Case confidential", "vertrouwelijk": "Confidential", "confidentieel": "Classified confidential", "geheim": "Secret", "zeer_geheim": "Top secret" } },
+					"processingDeadline": { "order": 6, "widget": "duration" },
+					"serviceTarget": { "order": 6.5, "widget": "duration" },
 					"validFrom": { "order": 7 },
 					"isDraft": { "order": 8 },
 					"parentCaseType": { "order": 9 },
@@ -14826,11 +15610,12 @@
 					"trigger": { "order": 12, "widget": "textarea" },
 					"subject": { "order": 13 },
 					"origin": { "order": 14 },
-					"responsibleUnit": { "order": 15 },
+					"responsibleUnit": { "order": 15, "widget": "group", "description": "The department that handles cases of this type." },
 					"handling.teams": { "order": 15.5 },
 					"notificationDomain": { "order": 16 },
-					"colour": { "order": 17, "widget": "select", "optionSwatches": { "blue": "var(--nl-color-blue, #0b71ab)", "blue-light": "var(--nl-color-blue-light, #e5f1f8)", "green": "var(--nl-color-green, #39870c)", "green-light": "var(--nl-color-green-light, #eaf5e4)", "orange": "var(--nl-color-orange, #e17000)", "orange-light": "var(--nl-color-orange-light, #fdf2e5)", "red": "var(--nl-color-red, #d52b1e)", "red-light": "var(--nl-color-red-light, #fbe9e8)", "purple": "var(--nl-color-purple, #762f8e)", "purple-light": "var(--nl-color-purple-light, #f2eaf5)", "teal": "var(--nl-color-teal, #1d5e66)", "teal-light": "var(--nl-color-teal-light, #e3f1f3)", "grey": "var(--nl-color-grey, #696969)", "grey-light": "var(--nl-color-grey-light, #f0f0f0)" } },
-					"icon": { "order": 18, "widget": "select", "enum": ["FileDocumentOutline", "Gavel", "MessageAlertOutline", "MapMarkerOutline", "OfficeBuildingOutline", "AccountHardHat", "MapOutline", "CashMultiple", "Calendar", "CardAccountDetailsOutline", "HandshakeOutline", "ShieldAccountOutline", "ScaleBalance", "HandHeartOutline", "StoreOutline", "FileCertificateOutline", "Domain", "FolderOutline"], "optionIcons": { "FileDocumentOutline": "FileDocumentOutline", "Gavel": "Gavel", "MessageAlertOutline": "MessageAlertOutline", "MapMarkerOutline": "MapMarkerOutline", "OfficeBuildingOutline": "OfficeBuildingOutline", "AccountHardHat": "AccountHardHat", "MapOutline": "MapOutline", "CashMultiple": "CashMultiple", "Calendar": "Calendar", "CardAccountDetailsOutline": "CardAccountDetailsOutline", "HandshakeOutline": "HandshakeOutline", "ShieldAccountOutline": "ShieldAccountOutline", "ScaleBalance": "ScaleBalance", "HandHeartOutline": "HandHeartOutline", "StoreOutline": "StoreOutline", "FileCertificateOutline": "FileCertificateOutline", "Domain": "Domain", "FolderOutline": "FolderOutline" } }
+					"publicRestrictionType": { "order": 16.5, "label": "Public restriction (WKPB)", "description": "Fill in the kind of public-law restriction a decision on a case of this type registers on its property. Leave it empty when the decision registers none." },
+					"colour": { "order": 17, "widget": "select", "enumLabels": { "blue": "Blue", "blue-light": "Light blue", "green": "Green", "green-light": "Light green", "orange": "Orange", "orange-light": "Light orange", "red": "Red", "red-light": "Light red", "purple": "Purple", "purple-light": "Light purple", "teal": "Teal", "teal-light": "Light teal", "grey": "Grey", "grey-light": "Light grey" }, "optionSwatches": { "blue": "var(--nl-color-blue, #0b71ab)", "blue-light": "var(--nl-color-blue-light, #e5f1f8)", "green": "var(--nl-color-green, #39870c)", "green-light": "var(--nl-color-green-light, #eaf5e4)", "orange": "var(--nl-color-orange, #e17000)", "orange-light": "var(--nl-color-orange-light, #fdf2e5)", "red": "var(--nl-color-red, #d52b1e)", "red-light": "var(--nl-color-red-light, #fbe9e8)", "purple": "var(--nl-color-purple, #762f8e)", "purple-light": "var(--nl-color-purple-light, #f2eaf5)", "teal": "var(--nl-color-teal, #1d5e66)", "teal-light": "var(--nl-color-teal-light, #e3f1f3)", "grey": "var(--nl-color-grey, #696969)", "grey-light": "var(--nl-color-grey-light, #f0f0f0)" } },
+					"icon": { "order": 18, "widget": "select", "enumLabels": { "FileDocumentOutline": "Document", "Gavel": "Gavel", "MessageAlertOutline": "Message with alert", "MapMarkerOutline": "Map marker", "OfficeBuildingOutline": "Office building", "AccountHardHat": "Worker", "MapOutline": "Map", "CashMultiple": "Money", "Calendar": "Calendar", "CardAccountDetailsOutline": "ID card", "HandshakeOutline": "Handshake", "ShieldAccountOutline": "Shield with person", "ScaleBalance": "Scales", "HandHeartOutline": "Hand with heart", "StoreOutline": "Shop", "FileCertificateOutline": "Certificate", "Domain": "Buildings", "FolderOutline": "Folder" }, "enum": ["FileDocumentOutline", "Gavel", "MessageAlertOutline", "MapMarkerOutline", "OfficeBuildingOutline", "AccountHardHat", "MapOutline", "CashMultiple", "Calendar", "CardAccountDetailsOutline", "HandshakeOutline", "ShieldAccountOutline", "ScaleBalance", "HandHeartOutline", "StoreOutline", "FileCertificateOutline", "Domain", "FolderOutline"], "optionIcons": { "FileDocumentOutline": "FileDocumentOutline", "Gavel": "Gavel", "MessageAlertOutline": "MessageAlertOutline", "MapMarkerOutline": "MapMarkerOutline", "OfficeBuildingOutline": "OfficeBuildingOutline", "AccountHardHat": "AccountHardHat", "MapOutline": "MapOutline", "CashMultiple": "CashMultiple", "Calendar": "Calendar", "CardAccountDetailsOutline": "CardAccountDetailsOutline", "HandshakeOutline": "HandshakeOutline", "ShieldAccountOutline": "ShieldAccountOutline", "ScaleBalance": "ScaleBalance", "HandHeartOutline": "HandHeartOutline", "StoreOutline": "StoreOutline", "FileCertificateOutline": "FileCertificateOutline", "Domain": "Domain", "FolderOutline": "FolderOutline" } }
 				},
 				"_fieldOverridesNote": "`order` is set here rather than on the register because fieldsFromSchema resolves an override's `order` AHEAD of the property's own, so one manifest map orders every schema-driven surface without a data-model change. It is not cosmetic: not one of caseType's 41 properties carries an `order`, so the sort falls through to alphabetical and a form that opens on `Category` puts `Title` TENTH. The three prose fields are declared `textarea` because caseType leaves them as plain strings with no maxLength, so resolveWidget renders a single-line input for what is a paragraph. That also decides the layout: CnFormDialog spans a textarea across BOTH columns (WIDE_WIDGETS), so the nine single-line fields pair up into rows first and the three prose fields follow full width, which is why the order puts them last. Interleaved, each one would leave the column beside it empty.",
 				"_folderSidebarNote": "`source: \"field\"` and not `source: \"facet\"`. CnIndexPage still resolves exactly four sources, register, field, custom and files, and CnFolderSidebar's own validator takes only custom, field and files, so a sidebar declared as a facet falls through to `custom`, finds the (absent) `folders` array and renders an empty pane. THE SECOND HALF OF THIS NOTE WAS TRUE UNTIL nextcloud-vue 2.42.0 AND IS NOT ANY MORE: `field` no longer derives the folders from the distinct `category` values of the loaded rows. Since #1036 it prefers the FACET for `field`, which is computed over the whole query with pagination stripped, and only groups the rows when no facet arrives. That is what makes a category reachable when every row carrying it sits on a later page, and it is why no manifest change is wanted here: `facetable: true` on the property plus `source: \"field\"` is the whole contract, and the object store adds `_facets=extend` on its own once the fetched schema has any facetable property. `x-openregister-facet` is still read by nothing. ⚠️ The facet ARRIVES an hour stale, because OpenRegister caches the response and no object write invalidates it, so a category added today gets no folder today: OpenRegister#3560, and the reason the folder e2e test is parked.",
@@ -14940,14 +15725,27 @@
 			"route": "/settings/case-types/:id",
 			"type": "detail",
 			"title": "Case type",
-			"config": {
+			"config": { "actionsMenu": {"showMarkUnread": false},
 				"register": "dossiq",
 				"schema": "caseType",
+				"_editFormNote": "#5842: the Edit dialog asked all 115 caseType properties in one column, among them what publishing, versioning and retiring write (version, previousVersion, supersededBy, versionDate, the lifecycle act fields, package, contributedBy, origin) and configuration that has its own tab (rules, field rights, rights, variants, workflow, overview and side cards). It now asks the create form's fields in the create form's order, two columns and large, without isDraft (publishing sets it) and origin (written by the package install). Everything left out is still on its own card or tab.",
+				"includeFields": ["title", "shortName", "identifier", "category", "handlingModel", "confidentiality", "processingDeadline", "validFrom", "parentCaseType", "description", "purpose", "trigger", "subject", "responsibleUnit", "handling.defaultGroup", "handling.teams", "handling.defaultHandler", "handling.automaticMessages", "handling.intakeScreen", "serviceTarget", "notificationDomain", "publicRestrictionType", "colour", "icon"],
+				"formSize": "large",
+				"formColumns": 2,
 				"_fieldOverridesNote": "case-type-colour-icon: the colour is a select over the NL Design System hues with a swatch per option, the icon a select over the case type icons the app registers (src/icons.js), each shown before its name. Both are the same as on the create form.",
 				"_iv3TaskFieldNote": "case-costs-reported-per-iv3-taakveld (REQ-IV3-CLASS-01): the Iv3 task field is picked from Shillinq's municipal taakveld catalogue (schema Taakveld, the one that holds the 2023 refinement codes such as 6.71a), grouped by main function; the code is stored as given, rolling it up is Shillinq's job. Without Shillinq the field is a text input with the hint to install it. Dossiq ships no taakveld list of its own (ADR-107).",
 				"fieldOverrides": {
-					"colour": { "order": 17, "widget": "select", "optionSwatches": { "blue": "var(--nl-color-blue, #0b71ab)", "blue-light": "var(--nl-color-blue-light, #e5f1f8)", "green": "var(--nl-color-green, #39870c)", "green-light": "var(--nl-color-green-light, #eaf5e4)", "orange": "var(--nl-color-orange, #e17000)", "orange-light": "var(--nl-color-orange-light, #fdf2e5)", "red": "var(--nl-color-red, #d52b1e)", "red-light": "var(--nl-color-red-light, #fbe9e8)", "purple": "var(--nl-color-purple, #762f8e)", "purple-light": "var(--nl-color-purple-light, #f2eaf5)", "teal": "var(--nl-color-teal, #1d5e66)", "teal-light": "var(--nl-color-teal-light, #e3f1f3)", "grey": "var(--nl-color-grey, #696969)", "grey-light": "var(--nl-color-grey-light, #f0f0f0)" } },
-					"icon": { "order": 18, "widget": "select", "enum": ["FileDocumentOutline", "Gavel", "MessageAlertOutline", "MapMarkerOutline", "OfficeBuildingOutline", "AccountHardHat", "MapOutline", "CashMultiple", "Calendar", "CardAccountDetailsOutline", "HandshakeOutline", "ShieldAccountOutline", "ScaleBalance", "HandHeartOutline", "StoreOutline", "FileCertificateOutline", "Domain", "FolderOutline"], "optionIcons": { "FileDocumentOutline": "FileDocumentOutline", "Gavel": "Gavel", "MessageAlertOutline": "MessageAlertOutline", "MapMarkerOutline": "MapMarkerOutline", "OfficeBuildingOutline": "OfficeBuildingOutline", "AccountHardHat": "AccountHardHat", "MapOutline": "MapOutline", "CashMultiple": "CashMultiple", "Calendar": "Calendar", "CardAccountDetailsOutline": "CardAccountDetailsOutline", "HandshakeOutline": "HandshakeOutline", "ShieldAccountOutline": "ShieldAccountOutline", "ScaleBalance": "ScaleBalance", "HandHeartOutline": "HandHeartOutline", "StoreOutline": "StoreOutline", "FileCertificateOutline": "FileCertificateOutline", "Domain": "Domain", "FolderOutline": "FolderOutline" } },
+					"publicRestrictionType": { "order": 16.5, "label": "Public restriction (WKPB)", "description": "Fill in the kind of public-law restriction a decision on a case of this type registers on its property. Leave it empty when the decision registers none." },
+					"confidentiality": { "enumLabels": { "openbaar": "Public", "beperkt_openbaar": "Restricted public", "intern": "Internal", "zaakvertrouwelijk": "Case confidential", "vertrouwelijk": "Confidential", "confidentieel": "Classified confidential", "geheim": "Secret", "zeer_geheim": "Top secret" } },
+					"processingDeadline": { "widget": "duration" },
+					"serviceTarget": { "widget": "duration" },
+					"handling.defaultGroup": { "order": 15.2, "widget": "group", "label": "Default group", "description": "The Nextcloud group a new case of this type goes to when no rule says otherwise." },
+					"handling.teams": { "order": 15.3, "widget": "group-multiselect" },
+					"handling.defaultHandler": { "order": 15.4, "widget": "user", "label": "Falls to", "description": "Who a new case falls to when the group does not assign one. Leave it empty: nobody, the group picks it up from the queue." },
+					"handling.automaticMessages": { "order": 15.5, "label": "Automatic messages", "enumLabels": { "ontvangstbevestiging": "Acknowledgement of receipt", "extension": "Extension of the deadline", "ingebrekestelling-receipt": "Receipt of a notice of default", "dwangsom-payment": "Penalty payment", "hersteltermijn-request": "Request to complete", "hersteltermijn-reminder": "Reminder to complete", "doorzending": "Forwarding", "niet-ontvankelijk": "Not admissible", "status-changed": "Status changed", "decision-made": "Decision made" } },
+					"handling.intakeScreen": { "order": 15.6, "label": "Intake screen", "description": "The page a handler registers a case of this type on. Empty means the standard intake screen." },
+					"colour": { "order": 17, "widget": "select", "enumLabels": { "blue": "Blue", "blue-light": "Light blue", "green": "Green", "green-light": "Light green", "orange": "Orange", "orange-light": "Light orange", "red": "Red", "red-light": "Light red", "purple": "Purple", "purple-light": "Light purple", "teal": "Teal", "teal-light": "Light teal", "grey": "Grey", "grey-light": "Light grey" }, "optionSwatches": { "blue": "var(--nl-color-blue, #0b71ab)", "blue-light": "var(--nl-color-blue-light, #e5f1f8)", "green": "var(--nl-color-green, #39870c)", "green-light": "var(--nl-color-green-light, #eaf5e4)", "orange": "var(--nl-color-orange, #e17000)", "orange-light": "var(--nl-color-orange-light, #fdf2e5)", "red": "var(--nl-color-red, #d52b1e)", "red-light": "var(--nl-color-red-light, #fbe9e8)", "purple": "var(--nl-color-purple, #762f8e)", "purple-light": "var(--nl-color-purple-light, #f2eaf5)", "teal": "var(--nl-color-teal, #1d5e66)", "teal-light": "var(--nl-color-teal-light, #e3f1f3)", "grey": "var(--nl-color-grey, #696969)", "grey-light": "var(--nl-color-grey-light, #f0f0f0)" } },
+					"icon": { "order": 18, "widget": "select", "enumLabels": { "FileDocumentOutline": "Document", "Gavel": "Gavel", "MessageAlertOutline": "Message with alert", "MapMarkerOutline": "Map marker", "OfficeBuildingOutline": "Office building", "AccountHardHat": "Worker", "MapOutline": "Map", "CashMultiple": "Money", "Calendar": "Calendar", "CardAccountDetailsOutline": "ID card", "HandshakeOutline": "Handshake", "ShieldAccountOutline": "Shield with person", "ScaleBalance": "Scales", "HandHeartOutline": "Hand with heart", "StoreOutline": "Shop", "FileCertificateOutline": "Certificate", "Domain": "Buildings", "FolderOutline": "Folder" }, "enum": ["FileDocumentOutline", "Gavel", "MessageAlertOutline", "MapMarkerOutline", "OfficeBuildingOutline", "AccountHardHat", "MapOutline", "CashMultiple", "Calendar", "CardAccountDetailsOutline", "HandshakeOutline", "ShieldAccountOutline", "ScaleBalance", "HandHeartOutline", "StoreOutline", "FileCertificateOutline", "Domain", "FolderOutline"], "optionIcons": { "FileDocumentOutline": "FileDocumentOutline", "Gavel": "Gavel", "MessageAlertOutline": "MessageAlertOutline", "MapMarkerOutline": "MapMarkerOutline", "OfficeBuildingOutline": "OfficeBuildingOutline", "AccountHardHat": "AccountHardHat", "MapOutline": "MapOutline", "CashMultiple": "CashMultiple", "Calendar": "Calendar", "CardAccountDetailsOutline": "CardAccountDetailsOutline", "HandshakeOutline": "HandshakeOutline", "ShieldAccountOutline": "ShieldAccountOutline", "ScaleBalance": "ScaleBalance", "HandHeartOutline": "HandHeartOutline", "StoreOutline": "StoreOutline", "FileCertificateOutline": "FileCertificateOutline", "Domain": "Domain", "FolderOutline": "FolderOutline" } },
 					"iv3TaskField": { "label": "Iv3 task field", "optionsFrom": { "register": "shillinq", "schema": "Taakveld", "filter": { "overheidslaag": "municipality" }, "valueField": "code", "labelField": "name", "groupField": "mainFunctionName", "requiresApp": "shillinq", "missingText": "Install Shillinq to choose from the BBV list." } }
 				},
 				"follow": false,
@@ -14979,6 +15777,7 @@
 								"handlingModel",
 								"confidentiality",
 								"notificationDomain",
+								"publicRestrictionType",
 								"coordinatorRequiredBeforeSigning",
 								"knowledgeBasePage",
 								"subject",
@@ -15075,7 +15874,9 @@
 								},
 								{
 									"key": "isDraft",
-									"label": "Draft"
+									"label": "Status",
+									"widgetProps": { "trueLabel": "Draft", "falseLabel": "Published", "pill": true },
+									"_widgetPropsNote": "zaaktype-versioning REQ-ZV-04: a version reads as draft or published in words. Without the labels the cell drew a bare check icon for a draft and a dash for a published version, which no one reads as either."
 								},
 								{
 									"key": "validFrom",
@@ -15218,7 +16019,7 @@
 						"title": "Statuses",
 						"icon": "ListStatus",
 						"subtitle": "Order, colour and what the applicant sees. Drag to change the order.",
-						"_note": "The statuses of this case type, as manifest config over the library's object list (case-type-status-field-lists-as-config). Drag a row, or Move up and Move down, and the list writes `order` alone on the rows whose number changed. Edit opens the same form as Add on the row and saves a PATCH of the keys it changed, so `capacity`, `phaseTermDays` and `phaseTermShare` and every other key the form does not touch survive (what 07560b78b fixed in the rehosted editor). The checklist, the field rules and the derived conditions are lists inside the status, edited with the library's sub-objects editor; a rule's condition is an optional object behind 'Only in some cases'. The guard that a case type keeps one final status stays on the server; the dialog and the list show its refusal.",
+						"_note": "The statuses of this case type, as manifest config over the library's object list (case-type-status-field-lists-as-config). Drag a row, or Move up and Move down, and the list writes `order` alone on the rows whose number changed. Edit opens the same form as Add on the row and saves a PATCH of the keys it changed, so `capacity`, `phaseTermDays` and `phaseTermShare` and every other key the form does not touch survive (what 07560b78b fixed in the rehosted editor). The checklist, the field rules and the derived conditions are lists inside the status, edited with the library's sub-objects editor; a rule's condition is an optional object behind 'Only in some cases'. The guard that a case type keeps one final status stays on the server; the dialog and the list show its refusal. Delete is the list's own (`deletable`), so a refused delete (a status cases stand on) toasts the server's reason and a delete offers Undo; the declared object-op delete it replaced toasted only 'The delete failed'.",
 						"content": {
 							"register": "dossiq",
 							"schema": "statusType",
@@ -15292,6 +16093,10 @@
 							],
 							"addLabel": "Add status",
 							"emptyText": "This case type has no statuses yet",
+							"formTitle": {
+								"create": "Add status",
+								"edit": "Edit status"
+							},
 							"formSize": "large",
 							"formColumns": 2,
 							"formIncludeFields": [
@@ -15299,22 +16104,41 @@
 								"order",
 								"description",
 								"colour",
+								"isFinal",
 								"role",
 								"waitingOn",
 								"maximumDwell",
-								"isFinal",
 								"hiddenInLists",
+								"checklist",
+								"fieldRules",
+								"derivedWhen",
 								"publicLabel",
 								"publicDescription",
 								"capacity",
 								"phaseTermDays",
-								"phaseTermShare",
-								"checklist",
-								"fieldRules",
-								"derivedWhen"
+								"phaseTermShare"
 							],
 							"formFieldOverrides": {
+								"isFinal": {
+									"order": 50,
+									"label": "Final status"
+								},
+								"maximumDwell": {
+									"order": 80
+								},
+								"hiddenInLists": {
+									"order": 90
+								},
+								"name": {
+									"order": 10,
+									"unique": {
+										"filter": {
+											"caseType": "@objectId"
+										}
+									}
+								},
 								"order": {
+									"order": 20,
 									"unique": {
 										"filter": {
 											"caseType": "@objectId"
@@ -15322,9 +16146,11 @@
 									}
 								},
 								"description": {
+									"order": 30,
 									"widget": "textarea"
 								},
 								"colour": {
+									"order": 40,
 									"enumLabels": {
 										"blue": "Blue",
 										"blue-light": "Light blue",
@@ -15357,6 +16183,7 @@
 									}
 								},
 								"role": {
+									"order": 60,
 									"enumLabels": {
 										"intake": "Intake",
 										"pending-info": "Waiting for information",
@@ -15367,6 +16194,7 @@
 									}
 								},
 								"waitingOn": {
+									"order": 70,
 									"enumLabels": {
 										"us": "Us",
 										"applicant": "The applicant",
@@ -15374,26 +16202,32 @@
 									}
 								},
 								"publicLabel": {
+									"order": 130,
 									"placeholderFrom": "name",
 									"section": "For the applicant"
 								},
 								"publicDescription": {
+									"order": 140,
 									"widget": "textarea",
 									"section": "For the applicant"
 								},
 								"capacity": {
+									"order": 150,
 									"section": "Planning",
 									"sectionCollapsed": true
 								},
 								"phaseTermDays": {
+									"order": 160,
 									"section": "Planning",
 									"sectionCollapsed": true
 								},
 								"phaseTermShare": {
+									"order": 170,
 									"section": "Planning",
 									"sectionCollapsed": true
 								},
 								"checklist": {
+									"order": 100,
 									"widget": "sub-objects",
 									"section": "Checklist",
 									"itemLabel": "Checklist item",
@@ -15409,6 +16243,7 @@
 									}
 								},
 								"fieldRules": {
+									"order": 110,
 									"widget": "sub-objects",
 									"section": "Fields in this status",
 									"itemLabel": "Field rule",
@@ -15508,6 +16343,7 @@
 									}
 								},
 								"derivedWhen": {
+									"order": 120,
 									"widget": "sub-objects",
 									"section": "Fields in this status",
 									"itemLabel": "Condition",
@@ -15571,16 +16407,7 @@
 									}
 								}
 							},
-							"rowActions": [
-								{
-									"id": "case-type-statuses-delete",
-									"label": "Delete",
-									"icon": "Delete",
-									"type": "object-op",
-									"op": "delete",
-									"destructive": true
-								}
-							]
+							"deletable": true
 						}
 					},
 					{
@@ -15603,6 +16430,7 @@
 							"filter": {
 								"caseType": "@objectId"
 							},
+							"rowTitle": "plain",
 							"rowSelection": true,
 							"editable": true,
 							"sort": {
@@ -15650,7 +16478,15 @@
 								{
 									"key": "caseType",
 									"label": "In the list",
-									"formatter": "fieldInCaseList"
+									"formatter": "fieldShownInCaseList",
+									"toggle": {
+										"url": "/apps/dossiq/api/case-types/@objectId/list-columns/{name}",
+										"bodyKey": "shown",
+										"ariaLabel": "Show {label} in the case list",
+										"labelFormatter": "fieldTitle",
+										"updatesRecord": true
+									},
+									"_toggleNote": "Ruben, 8 Dec (dossiq#6402): 'In the list' is editable, as board DqZaaktypeVelden draws it. Ticking a field adds its name to the case type's x-index.columns (a case type without columns of its own starts from the shared ones) and the Cases list, scoped to this case type, shows it from the case's properties (folderSidebar.fieldColumns). Read only while the case type cannot be edited."
 								}
 							],
 							"readOnlyRows": {
@@ -15665,10 +16501,15 @@
 							},
 							"addLabel": "Add field",
 							"emptyText": "This case type has no fields of its own yet",
+							"formTitle": {
+								"create": "Add field",
+								"edit": "Edit field"
+							},
 							"formSize": "large",
 							"formColumns": 2,
 							"formIncludeFields": [
 								"name",
+								"title",
 								"category",
 								"propertyType",
 								"format",
@@ -15679,22 +16520,46 @@
 								"maximum",
 								"choiceList",
 								"enumValues",
+								"enumLabels",
 								"conceptScheme",
 								"description",
 								"definition",
 								"isRequired",
 								"requiredAtStatus",
 								"hideOnCreate",
+								"filterable",
 								"defaultValue",
 								"ref",
 								"propertySource",
 								"calculation"
 							],
 							"formFieldOverrides": {
+								"title": {
+									"order": 15
+								},
+								"filterable": {
+									"order": 175
+								},
+								"name": {
+									"order": 10
+								},
+								"definition": {
+									"order": 140
+								},
+								"isRequired": {
+									"order": 150,
+									"label": "Required"
+								},
+								"hideOnCreate": {
+									"order": 170
+								},
 								"category": {
+									"order": 20,
 									"default": "Uncategorised"
 								},
 								"propertyType": {
+									"order": 30,
+									"label": "Kind",
 									"optionsFrom": {
 										"url": "/apps/openregister/api/schemas/property-vocabulary",
 										"responsePath": "types",
@@ -15704,6 +16569,7 @@
 									}
 								},
 								"format": {
+									"order": 40,
 									"optionsFrom": {
 										"url": "/apps/openregister/api/schemas/property-vocabulary",
 										"responsePath": "types",
@@ -15716,6 +16582,7 @@
 									"clearWhenHidden": true
 								},
 								"items": {
+									"order": 50,
 									"label": "Type of each entry",
 									"widget": "json",
 									"visibleWhen": {
@@ -15727,6 +16594,7 @@
 									"clearWhenHidden": true
 								},
 								"maxLength": {
+									"order": 60,
 									"visibleWhen": {
 										"field": "propertyType",
 										"in": [
@@ -15738,6 +16606,7 @@
 									"clearWhenHidden": true
 								},
 								"pattern": {
+									"order": 70,
 									"visibleWhen": {
 										"field": "propertyType",
 										"in": [
@@ -15749,6 +16618,7 @@
 									"clearWhenHidden": true
 								},
 								"minimum": {
+									"order": 80,
 									"visibleWhen": {
 										"field": "propertyType",
 										"in": [
@@ -15759,6 +16629,7 @@
 									"clearWhenHidden": true
 								},
 								"maximum": {
+									"order": 90,
 									"visibleWhen": {
 										"field": "propertyType",
 										"in": [
@@ -15769,6 +16640,7 @@
 									"clearWhenHidden": true
 								},
 								"choiceList": {
+									"order": 100,
 									"stored": false,
 									"label": "Choice list",
 									"widget": "switch",
@@ -15786,6 +16658,7 @@
 									}
 								},
 								"enumValues": {
+									"order": 110,
 									"label": "Choices",
 									"widget": "lines",
 									"visibleWhen": {
@@ -15821,16 +16694,29 @@
 										"text": "The concept scheme wins over these choices."
 									}
 								},
+								"enumLabels": {
+									"order": 115,
+									"label": "Choice labels",
+									"widget": "json",
+									"visibleWhen": {
+										"field": "choiceList",
+										"truthy": true
+									},
+									"clearWhenHidden": true
+								},
 								"conceptScheme": {
+									"order": 120,
 									"visibleWhen": {
 										"field": "choiceList",
 										"truthy": true
 									}
 								},
 								"description": {
+									"order": 130,
 									"label": "Help text"
 								},
 								"requiredAtStatus": {
+									"order": 160,
 									"optionsFrom": {
 										"register": "dossiq",
 										"schema": "statusType",
@@ -15841,19 +16727,31 @@
 									}
 								},
 								"defaultValue": {
+									"order": 180,
 									"section": "More options",
 									"sectionCollapsed": true
 								},
 								"ref": {
+									"order": 190,
 									"section": "More options",
 									"sectionCollapsed": true
 								},
 								"propertySource": {
+									"order": 200,
 									"section": "More options",
-									"sectionCollapsed": true
+									"sectionCollapsed": true,
+									"_note": "dossiq#3188. The registers integriq can fill a field from (GET /apps/integriq/api/property-sources: id and label per provider, such as bag, brp, kvk), so a case type names a provider integriq has instead of typing one. Without integriq there is no list and the field stays empty.",
+									"optionsFrom": {
+										"url": "/apps/integriq/api/property-sources",
+										"responsePath": "results",
+										"valueField": "id",
+										"labelField": "label",
+										"requiresApp": "integriq"
+									}
 								},
 								"calculation": {
-									"widget": "json",
+									"order": 210,
+									"widget": "CalculationField",
 									"section": "More options",
 									"sectionCollapsed": true
 								}
@@ -16117,6 +17015,46 @@
 						}
 					},
 					{
+						"id": "case-type-withdraw",
+						"type": "api-call",
+						"label": "Withdraw",
+						"icon": "ArchiveArrowDownOutline",
+						"url": "/apps/dossiq/api/starter/case-types/@objectId/retire",
+						"method": "POST",
+						"confirm": true,
+						"successMessage": "Withdrawn. The case type no longer appears under New case; its running cases stay readable and can be finished.",
+						"errorMessage": "Not withdrawn. Only a published case type that is still in use can be withdrawn.",
+						"visibleWhen": {
+							"all": [
+								{
+									"field": "isDraft",
+									"op": "neq",
+									"value": true
+								},
+								{
+									"field": "lifecycleAct",
+									"op": "neq",
+									"value": "retired"
+								}
+							]
+						}
+					},
+					{
+						"id": "case-type-restore",
+						"type": "api-call",
+						"label": "Restore",
+						"icon": "ArchiveArrowUpOutline",
+						"url": "/apps/dossiq/api/starter/case-types/@objectId/restore",
+						"method": "POST",
+						"successMessage": "Restored. The case type appears under New case again.",
+						"errorMessage": "Not restored. This case type is not withdrawn.",
+						"visibleWhen": {
+							"field": "lifecycleAct",
+							"op": "eq",
+							"value": "retired"
+						}
+					},
+					{
 						"id": "case-type-publish",
 						"type": "open-modal",
 						"label": "Publish",
@@ -16324,8 +17262,7 @@
 				],
 				"breadcrumb": [
 					{
-						"label": "Settings",
-						"href": "/index.php/settings/admin/dossiq"
+						"label": "Settings"
 					},
 					{
 						"label": "Flows"
@@ -16337,6 +17274,28 @@
 		{
 			"id": "Integrations",
 			"route": "/settings/integrations",
+			"widgets": [
+				{
+					"id": "required-apps",
+					"widgetKey": "RequiredAppsSection",
+					"slot": "footer",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 12,
+					"gridHeight": 2,
+					"_note": "REQ-ADMIN-021 (dossiq#2452): the Required apps section under the connections. The list is lib/Settings/DependencyApps.php APPS, the one the admin tab's dependency list reads; DependencyAppsManifestTest keeps them the same.",
+					"props": {
+						"dependencies": [
+							{ "id": "openregister", "name": "Openregister", "required": true },
+							{ "id": "integriq", "name": "Integriq", "required": true },
+							{ "id": "filinq", "name": "Filinq", "required": false },
+							{ "id": "pipelinq", "name": "Pipelinq", "required": false },
+							{ "id": "portaliq", "name": "Portaliq", "required": false },
+							{ "id": "humaniq", "name": "Humaniq", "required": false }
+						]
+					}
+				}
+			],
 			"type": "index",
 			"title": "Integrations",
 			"permission": "admin",
@@ -16349,26 +17308,26 @@
 				"schema": "app_connection",
 				"showViewAction": false,
 				"showAdd": false,
-				"_registryNote": "The rows are integriq's, not dossiq's (adopt-connection-registry, hydra connection-registry D8). Dossiq declares its twelve connections in lib/Settings/connections.json, integriq syncs them into its `app_connection` schema and works out each status. The `app=dossiq` preset is NOT here: it is the menu entry's `query`, which ADR-097 decision 5 names as the way to scope an index page, and the index page merges the route query into the fetch as a bare filter key. A deep link without the query lists every app's rows, which the admin-only schema already lets an admin see on integriq's overview. `showAdd` is false because a row nothing declared has nothing to check (D9); Add integration leaves for integriq's overview through the `openIntegriqConnections` handler, since a header action's `navigate` only pushes a route name inside this app.",
+				"_registryNote": "The rows are integriq's, not dossiq's (adopt-connection-registry, hydra connection-registry D8). Dossiq declares its twelve connections in lib/Settings/connections.json, integriq syncs them into its `app_connection` schema and works out each status. The `app=dossiq` preset is NOT here: it is the menu entry's `query`, which ADR-097 decision 5 names as the way to scope an index page, and the index page merges the route query into the fetch as a bare filter key. A deep link without the query lists every app's rows, which the admin-only schema already lets an admin see on integriq's overview. `showAdd` is false because a row nothing declared has nothing to check (D9); Add integration and Manage API keys are links (`href`, nextcloud-vue header-action-href) to integriq's overview and OpenRegister's Consumers screen, so they open in a new tab on a middle click and can be copied (dossiq#5296); they were handlers calling window.location.assign.",
 				"headerActions": [
 					{
 						"id": "add-integration",
 						"label": "Add integration",
 						"icon": "PowerPlugOutline",
-						"handler": "openIntegriqConnections"
+						"href": "/apps/integriq/connections?app=dossiq&link=1"
 					},
 					{
 						"id": "manage-api-keys",
 						"label": "Manage API keys",
 						"icon": "AccountKeyOutline",
-						"handler": "openOpenRegisterConsumers"
+						"href": "/apps/openregister/consumers"
 					}
 				],
 				"defaultSort": {
 					"field": "order",
 					"direction": "asc"
 				},
-				"_typeNote": "The change's design (D2) asked for `type: \"settings\"`. The installed @conduction/nextcloud-vue dist cannot host this page there, and the reason is worth writing down rather than rediscovering. A `settings` section's `widgets[]` resolves ONLY against BUILTIN_SETTINGS_WIDGETS (`version-info`, `register-mapping`) and the `component` discriminator; `object-list` is a DASHBOARD widget (`registerDashboardWidget('object-list', …)`), so it would resolve to nothing, log one console warn and render an empty section. CnSettingsPage also takes no page-level `widgets[]` prop, so the uniform grid is not a way in either. Task 2.2 named this exact outcome and the interim it licenses: an `index` page over the config schema, never a `custom` page (the ADR-100 ratchet). The cost is REQ-ADMIN-021, the Required apps section, which needs `CnLeafDependencySettings` through a `type: \"component\"` widget, and that requirement stays red until a settings section can host a list. Nothing here needs to change when it can: the columns are the page, and the rows come from integriq's registry either way.",
+				"_typeNote": "The change's design (D2) asked for `type: \"settings\"`. The installed @conduction/nextcloud-vue dist cannot host this page there, and the reason is worth writing down rather than rediscovering. A `settings` section's `widgets[]` resolves ONLY against BUILTIN_SETTINGS_WIDGETS (`version-info`, `register-mapping`) and the `component` discriminator; `object-list` is a DASHBOARD widget (`registerDashboardWidget('object-list', …)`), so it would resolve to nothing, log one console warn and render an empty section. CnSettingsPage also takes no page-level `widgets[]` prop, so the uniform grid is not a way in either. Task 2.2 named this exact outcome and the interim it licenses: an `index` page over the config schema, never a `custom` page (the ADR-100 ratchet). REQ-ADMIN-021's Required apps section, which a settings section would have hosted, sits in this page's footer slot instead (the RequiredAppsSection widget, dossiq#2452). Nothing here needs to change when it can: the columns are the page, and the rows come from integriq's registry either way.",
 				"_openSettingsNote": "Open settings is a COLUMN with the built-in `link` widget, not a row action, because a row action cannot carry a per-row URL or a per-row visibility. `type: \"navigate\"` takes one literal `target` for the whole column and pushes it through vue-router, which cannot reach /settings/admin/dossiq at all; `handler` reaches the row but CnRowActions' `visible` predicate is a FUNCTION, which JSON cannot carry, and the action schema is additionalProperties:false so the key would be rejected anyway. The `link` widget substitutes `{settingsUrl}` from the row and, when that resolves to the empty string, `linkHref` is falsy and the cell falls through to plain text, which is exactly what REQ-ADMIN-019 asks for on the BRP, KvK, PDOK, Berichtenbox and Document templates rows: no Open settings offered. Integriq copies `settingsUrl` from lib/Settings/connections.json, where those five rows omit it.",
 				"columns": [
 					{
@@ -16396,7 +17355,9 @@
 						"formatter": "connectionSettingsLabel",
 						"widget": "link",
 						"widgetProps": {
-							"href": "{settingsUrl}"
+							"href": "{settingsUrl}",
+							"base": "nextcloud",
+							"_baseNote": "dossiq#5868: settingsUrl is a path inside Nextcloud (/settings/admin/dossiq?tab=advanced#section-kcc), which 404s on an instance without pretty URLs or under a subfolder. base nextcloud has the library put the web root and /index.php in front where needed (nextcloud-vue#3350); a library without it uses the path as written, as before."
 						}
 					}
 				],
@@ -16473,7 +17434,7 @@
 						"label": "BSN",
 						"sortable": false,
 						"filterable": false,
-						"width": "211px",
+						"width": "240px",
 						"cellClass": "cn-cell--wrap",
 						"formatter": "masked",
 						"pills": [
@@ -16932,6 +17893,12 @@
 							"schema": "brpPerson",
 							"action": "delete",
 							"whenDenied": "hide"
+						},
+						"visibleWhen": {
+							"endpoint": "/apps/dossiq/api/parties/@objectId/ownership?schema=brpPerson",
+							"field": "sourceOwned",
+							"op": "eq",
+							"value": false
 						},
 						"onSuccessRoute": "Contacts",
 						"successMessage": "Contact deleted.",
@@ -17707,6 +18674,62 @@
 						}
 					},
 					{
+						"id": "side-source",
+						"type": "facts",
+						"title": "Source",
+						"_note": "party-ownership-from-integriq (#3187): who maintains this person, as integriq's synchronisation knows it (GET /apps/dossiq/api/parties/{id}/ownership, which asks integriq's ownership read under the reader's rights on the person). Shows only for a source-owned person; without integriq the read answers local and the card stays away. The same read hides the contact-delete header action for a source-owned person (integriq refuses that delete on ObjectDeletingEvent anyway); any read failure hides the delete, fail-safe.",
+						"visibleWhen": {
+							"endpoint": "/apps/dossiq/api/parties/@objectId/ownership?schema=brpPerson",
+							"field": "sourceOwned",
+							"op": "eq",
+							"value": true
+						},
+						"content": {
+							"endpointSource": {
+								"url": "/apps/dossiq/api/parties/@objectId/ownership",
+								"params": {
+									"schema": "brpPerson"
+								}
+							},
+							"fields": [
+								{
+									"label": "Maintained by",
+									"path": "source"
+								},
+								{
+									"label": "Ownership",
+									"path": "mode",
+									"map": {
+										"source": "The source owns this record",
+										"source with local additions": "The source owns this record; local additions are kept"
+									}
+								},
+								{
+									"label": "Synchronization",
+									"path": "synchronization.name"
+								},
+								{
+									"label": "Last received",
+									"path": "lastSeenAt",
+									"format": "longdate"
+								},
+								{
+									"label": "Dropped by the source",
+									"path": "endedAt",
+									"format": "longdate"
+								},
+								{
+									"as": "line",
+									"text": "Changes and deletion go through the source, so this contact cannot be deleted here."
+								}
+							],
+							"link": {
+								"label": "Open in Integriq",
+								"href": "/apps/integriq/synchronizations/{synchronization.id}"
+							}
+						}
+					},
+					{
 						"id": "side-history",
 						"type": "facts",
 						"title": "Record history",
@@ -18363,6 +19386,7 @@
 						"_note": "The board's tab strip (DqContact, DqOrganisation): Overview, Cases, Contact moments, Files. Overview is a stack (`widgetIds`): the record's card, its cases and its latest contact moments, as the canonical relation page (nextcloud-vue screens-relation-pages). The history is the sidebar's own tab, which the board draws as a fifth tab; the board's Tickets tab has no data behind it in dossiq (no ticket schema), so it is not drawn.",
 						"content": {
 							"ariaLabel": "Details",
+							"hideEmpty": true,
 							"tabs": [
 								{
 									"widgetIds": [
@@ -18723,6 +19747,62 @@
 							}
 						},
 						"org-related",
+						{
+							"id": "org-source",
+							"type": "facts",
+							"title": "Source",
+							"_note": "party-ownership-from-integriq (#3187): who maintains this organisation, as integriq's synchronisation knows it (GET /apps/dossiq/api/parties/{id}/ownership, which asks integriq's ownership read under the reader's rights on the person). Shows only for a source-owned organisation; without integriq the read answers local and the card stays away.",
+							"visibleWhen": {
+								"endpoint": "/apps/dossiq/api/parties/@objectId/ownership?schema=kvkCompany",
+								"field": "sourceOwned",
+								"op": "eq",
+								"value": true
+							},
+							"content": {
+								"endpointSource": {
+									"url": "/apps/dossiq/api/parties/@objectId/ownership",
+									"params": {
+										"schema": "kvkCompany"
+									}
+								},
+								"fields": [
+									{
+										"label": "Maintained by",
+										"path": "source"
+									},
+									{
+										"label": "Ownership",
+										"path": "mode",
+										"map": {
+											"source": "The source owns this record",
+											"source with local additions": "The source owns this record; local additions are kept"
+										}
+									},
+									{
+										"label": "Synchronization",
+										"path": "synchronization.name"
+									},
+									{
+										"label": "Last received",
+										"path": "lastSeenAt",
+										"format": "longdate"
+									},
+									{
+										"label": "Dropped by the source",
+										"path": "endedAt",
+										"format": "longdate"
+									},
+									{
+										"as": "line",
+										"text": "Changes and deletion go through the source."
+									}
+								],
+								"link": {
+									"label": "Open in Integriq",
+									"href": "/apps/integriq/synchronizations/{synchronization.id}"
+								}
+							}
+						},
 						{
 							"id": "side-history",
 							"type": "facts",

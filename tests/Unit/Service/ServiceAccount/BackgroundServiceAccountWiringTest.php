@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Dossiq\Repair\CreateBackgroundServiceGroup
  * @covers \OCA\Dossiq\SetupCheck\BackgroundServiceAccountCheck
+ * @uses \OCA\Dossiq\SetupCheck\SetupOutcome
  */
 class BackgroundServiceAccountWiringTest extends TestCase {
 
@@ -91,7 +92,6 @@ class BackgroundServiceAccountWiringTest extends TestCase {
 			'adviesAanvraag',
 			'aanvullingsverzoek',
 			'beschikking',
-			'bezwaarTrigger',
 			'caseBerichtenboxMessage',
 			'caseDocument',
 			'klantSentiment',
@@ -109,6 +109,33 @@ class BackgroundServiceAccountWiringTest extends TestCase {
 
 		$this->assertArrayNotHasKey('case', $fragment['components']['schemas']);
 	}//end testTheJobSchemasGrantTheGroupAndTheStaffOnly()
+
+	/**
+	 * #3455: a work digest is read only by its recipient and the background
+	 * account, and written only by the background account.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/my-work/spec.md
+	 */
+	public function testAWorkDigestIsReadOnlyByItsRecipient(): void {
+		$fragment = json_decode(
+			(string)file_get_contents(__DIR__.'/../../../../lib/Settings/register.d/90-background-service-account.json'),
+			true
+		);
+		$auth = $fragment['components']['schemas']['workDigest']['authorization'];
+
+		$this->assertSame(
+			expected: [
+				['group' => 'authenticated', 'match' => ['person' => '$userId']],
+				BackgroundServiceAccount::GROUP,
+			],
+			actual: $auth['read']
+		);
+		foreach (['create', 'update', 'delete'] as $action) {
+			$this->assertSame(expected: [BackgroundServiceAccount::GROUP], actual: $auth[$action], message: 'workDigest '.$action);
+		}
+	}//end testAWorkDigestIsReadOnlyByItsRecipient()
 
 	/**
 	 * The repair step is registered in both the upgrade and the install block.

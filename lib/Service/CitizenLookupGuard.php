@@ -236,7 +236,7 @@ class CitizenLookupGuard implements CitizenLookupGuardInterface {
 							return $row;
 						}
 
-						return array_diff_key($row, array_flip(self::SENSITIVE_CONTACT_FIELDS));
+						return self::redactedRow(row: $row);
 					},
 					$payload[$key]
 				);
@@ -245,6 +245,35 @@ class CitizenLookupGuard implements CitizenLookupGuardInterface {
 
 		return $payload;
 	}//end redactForCaller()
+
+	/**
+	 * One contact row without its sensitive fields, also where `@self` echoes them.
+	 *
+	 * OpenRegister copies field values into `@self.summary` and `@self.description`
+	 * (display text) and keys `@self.relations` by property path, so stripping the
+	 * top-level keys alone left the data readable one level down.
+	 *
+	 * @param array<string, mixed> $row The contact row.
+	 *
+	 * @return array<string, mixed> The row, redacted.
+	 */
+	private static function redactedRow(array $row): array {
+		$row = array_diff_key($row, array_flip(self::SENSITIVE_CONTACT_FIELDS));
+		if (is_array(($row['@self'] ?? null)) === false) {
+			return $row;
+		}
+
+		unset($row['@self']['summary'], $row['@self']['description']);
+		if (is_array(($row['@self']['relations'] ?? null)) === true) {
+			$row['@self']['relations'] = array_filter(
+				$row['@self']['relations'],
+				static fn (mixed $path): bool => in_array(explode('.', (string)$path)[0], self::SENSITIVE_CONTACT_FIELDS, true) === false,
+				ARRAY_FILTER_USE_KEY
+			);
+		}
+
+		return $row;
+	}//end redactedRow()
 
 	/**
 	 * Which of the sensitive fields this caller was answered.

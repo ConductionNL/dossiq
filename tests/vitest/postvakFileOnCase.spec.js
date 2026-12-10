@@ -11,7 +11,7 @@
  * on the picked case. A filed message has outcome `case`, so the queue, which
  * lists inbox and quarantined messages, no longer carries it.
  *
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/intake-from-a-channel/spec.md
+ * @spec openspec/specs/intake-from-a-channel/spec.md
  */
 
 import fs from 'fs'

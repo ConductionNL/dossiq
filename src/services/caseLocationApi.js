@@ -2,8 +2,11 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Saving an address on a case as a `case-location`, and reading the
- * cadastral parcel reference out of a PDOK Locatieserver result.
+ * Saving an address on a case as a `case-location`, and reading the BAG
+ * address designation and the cadastral parcel reference out of a PDOK
+ * Locatieserver result. A result comes either in integriq's normalised shape
+ * (`bagAddressId`, `parcel`) or in PDOK's own field names
+ * (`nummeraanduiding_id`, `gekoppeld_perceel`); both are read.
  *
  * @spec openspec/specs/case-dashboard-view/spec.md
  */
@@ -12,14 +15,28 @@ import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 
 /**
- * The parts of a PDOK `gekoppeld_perceel` reference such as `ZDR00-K-1234`.
+ * The BAG address designation (nummeraanduiding id) of a PDOK result:
+ * integriq's `bagAddressId`, else PDOK's own `nummeraanduiding_id`.
+ *
+ * @param {object|null|undefined} result A PDOK lookup result.
+ * @return {string|null} The address designation, or null when the result names none.
+ * @spec openspec/specs/case-dashboard-view/spec.md
+ */
+export function designationOf(result) {
+	const id = result?.bagAddressId || result?.nummeraanduiding_id
+	return typeof id === 'string' && id !== '' ? id : null
+}
+
+/**
+ * The parts of a parcel reference such as `ZDR00-K-1234`: integriq's
+ * `parcel`, else PDOK's own `gekoppeld_perceel`.
  *
  * @param {object|null} result A PDOK lookup result.
  * @return {{kadastraleGemeenteCode: string, sectie: string, perceelnummer: string, label: string}|null} The parcel, or null when the result names none.
  * @spec openspec/specs/case-dashboard-view/spec.md
  */
 export function parcelOf(result) {
-	const linked = result?.gekoppeld_perceel
+	const linked = result?.parcel || result?.gekoppeld_perceel
 	const raw = Array.isArray(linked) ? linked[0] : linked
 	if (typeof raw !== 'string') {
 		return null
@@ -44,10 +61,11 @@ export function parcelOf(result) {
  *
  * @param {string} caseId The case the location belongs to.
  * @param {{result: object|null, coordinates: object|null, address: string, manual?: object}} chosen What the address search (CnAddressSearch) emitted.
+ * @param {string} [description] What is at the location, in the handler's words; left out when empty.
  * @return {object} The record to save.
  * @spec openspec/specs/case-dashboard-view/spec.md
  */
-export function caseLocationRecord(caseId, chosen) {
+export function caseLocationRecord(caseId, chosen, description = '') {
 	const result = chosen?.result || {}
 	const coordinates = chosen?.coordinates || {}
 	const address = addressText(chosen, result)
@@ -55,9 +73,58 @@ export function caseLocationRecord(caseId, chosen) {
 		case: caseId,
 		label: address,
 		formattedAddress: address,
-		latitude: finiteOrNull(coordinates.lat),
-		longitude: finiteOrNull(coordinates.lng),
+		latitude: coordinateOf(coordinates.lat),
+		longitude: coordinateOf(coordinates.lng),
 		...bagFields(result),
+		...descriptionField(description),
+	}
+}
+
+/**
+ * The description field of a location, or nothing when none was typed.
+ *
+ * @param {unknown} description What the handler typed.
+ * @return {{description?: string}} The field.
+ */
+function descriptionField(description) {
+	const text = String(description ?? '').trim()
+	return text === '' ? {} : { description: text }
+}
+
+/**
+ * The year built of an address: the WOZ object's `bouwjaar`, else the PDOK
+ * result's own `bouwjaar` or `oorspronkelijkBouwjaar`.
+ *
+ * @param {object|null|undefined} woz The WOZ object.
+ * @param {object|null|undefined} result The PDOK lookup result.
+ * @return {number|null} The year, or null when neither names one.
+ * @spec openspec/specs/bag-location-save-validation/spec.md#requirement-the-location-dialog-shows-the-bag-check-state
+ */
+export function yearBuiltOf(woz, result) {
+	for (const value of [woz?.bouwjaar, result?.bouwjaar, result?.oorspronkelijkBouwjaar]) {
+		const year = Number.parseInt(value, 10)
+		if (Number.isFinite(year) && year > 0) {
+			return year
+		}
+	}
+	return null
+}
+
+/**
+ * Whether a saved location is checked against the BAG: `on`, `off`, or
+ * `unavailable` when the check is on but integriq cannot read the BAG.
+ * An unanswered read counts as `off`: the server still guards the save.
+ *
+ * @return {Promise<{state: string, reason: string}>} The check state.
+ * @spec openspec/specs/bag-location-save-validation/spec.md#requirement-the-location-dialog-shows-the-bag-check-state
+ */
+export async function fetchBagCheck() {
+	try {
+		const { data } = await axios.get(generateUrl('/apps/dossiq/api/locations/bag-check'))
+		const state = ['on', 'off', 'unavailable'].includes(data?.state) ? data.state : 'off'
+		return { state, reason: String(data?.reason ?? '') }
+	} catch {
+		return { state: 'off', reason: '' }
 	}
 }
 
@@ -84,6 +151,18 @@ function finiteOrNull(value) {
 }
 
 /**
+ * A WGS84 coordinate at the 6 decimals OpenRegister stores (about 10 cm), or
+ * null. PDOK answers with 8 or more, which the store refuses rather than round.
+ *
+ * @param {unknown} value The coordinate.
+ * @return {number|null} The coordinate.
+ */
+function coordinateOf(value) {
+	const coordinate = finiteOrNull(value)
+	return coordinate === null ? null : Math.round(coordinate * 1e6) / 1e6
+}
+
+/**
  * The BAG fields of a location: its address designation and parcel, and
  * whether it is a BAG address at all.
  *
@@ -92,10 +171,11 @@ function finiteOrNull(value) {
  */
 function bagFields(result) {
 	const parcel = parcelOf(result)
+	const designation = designationOf(result)
 	return {
-		addressDesignationId: result.nummeraanduiding_id || null,
+		addressDesignationId: designation,
 		parcelId: parcel ? parcel.label : null,
-		source: result.nummeraanduiding_id ? 'bag' : 'free',
+		source: designation ? 'bag' : 'free',
 	}
 }
 

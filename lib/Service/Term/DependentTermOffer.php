@@ -64,6 +64,16 @@ class DependentTermOffer implements DependentTermOfferInterface {
 	public const TASK_KIND = 'term-follow';
 
 	/**
+	 * The comment a declined offer is completed with: this case's term stays as it is.
+	 */
+	public const DECLINE_COMMENT = 'The handler kept the term of this case as it is.';
+
+	/**
+	 * The engine task states in which an offer was already settled (the engine's terminal states).
+	 */
+	private const SETTLED_STATES = ['completed', 'terminated', 'disabled'];
+
+	/**
 	 * How many waiting cases one moved term will write tasks for (ADR-058).
 	 *
 	 * A bounded query with a warning beyond it, rather than an unbounded one:
@@ -389,7 +399,10 @@ class DependentTermOffer implements DependentTermOfferInterface {
 			return false;
 		}
 
-		return $this->tasks->complete($taskId, [], 'declined', $actor);
+		// The engine refuses a 'declined' outcome without a comment, so the
+		// decision is written down here: without it every decline failed and
+		// answered as if the offer no longer existed.
+		return $this->tasks->complete($taskId, [], 'declined', $actor, self::DECLINE_COMMENT);
 	}//end decline()
 
 	/**
@@ -401,7 +414,13 @@ class DependentTermOffer implements DependentTermOfferInterface {
 	 * @return array{case: string, source: string, days: int, instance: string}|null The offer.
 	 */
 	private function offerOn(string $taskId): ?array {
-		$task     = $this->tasks->find(taskId: $taskId);
+		$task = $this->tasks->find(taskId: $taskId);
+		if (in_array((string)($task['status'] ?? ''), self::SETTLED_STATES, true) === true) {
+			// Answered already (accepted or declined): the offer is gone, so a
+			// declined offer cannot still move the term afterwards.
+			return null;
+		}
+
 		$declared = $this->declaration(task: $task);
 		$days     = (int)($declared['daysImpact'] ?? 0);
 		$instance = (string)($declared['deadlineInstance'] ?? '');

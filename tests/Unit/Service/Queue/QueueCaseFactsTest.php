@@ -43,6 +43,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  * @uses \OCA\Dossiq\Service\Support\RowList
+ * @uses \OCA\Dossiq\Service\Queue\QueueCaseTypeRows
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class QueueCaseFactsTest extends TestCase {
 	use MakesCaseDateNormaliser;

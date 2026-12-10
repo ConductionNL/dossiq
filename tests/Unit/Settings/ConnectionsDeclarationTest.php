@@ -298,6 +298,9 @@ class ConnectionsDeclarationTest extends TestCase {
 		$message = (string)$this->connectionsByKey()['kvk']['unavailableMessage'];
 		$this->assertMatchesRegularExpression(pattern: '/no KvK client/i', string: $message);
 		$this->assertDoesNotMatchRegularExpression(pattern: '/not built/i', string: $message);
+		// The party picker does look a company up (CompanyNumberLookup), so the row must not deny it.
+		$this->assertDoesNotMatchRegularExpression(pattern: '/no screen or service/i', string: $message);
+		$this->assertMatchesRegularExpression(pattern: '/through OpenRegister/', string: $message);
 	}//end testOnlyKvkIsUnavailableAndSaysWhy()
 
 	/**

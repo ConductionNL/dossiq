@@ -43,6 +43,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Dossiq\Controller\Support\GuardedCaseActions
  * @covers \OCA\Dossiq\Controller\Support\CooperationRequestActions
+ * @uses \OCA\Dossiq\Controller\Support\RequestBodyFields
  */
 final class GuardedCaseActionsTest extends TestCase {
 

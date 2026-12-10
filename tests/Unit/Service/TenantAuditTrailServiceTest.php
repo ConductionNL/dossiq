@@ -218,6 +218,71 @@ class TenantAuditTrailServiceTest extends TestCase {
 		$this->assertCount(0, $this->auditSink->rows);
 	}
 
+	/**
+	 * A cross-organisation federation row anchors on the case it names, and keeps the other
+	 * organisation's cloud id as a field: anchored on a tenant that cloud id never names, every
+	 * such row was lost between two live instances (dossiq#1296, decided 8 Dec 2026).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/federated-case-collaboration/spec.md#every-cross-org-federation-action-is-audited
+	 */
+	public function testAFederationRowAnchorsOnTheCase(): void {
+		$entry = $this->svc->emit(
+			payload: [
+				'action' => 'federated_case_share_created',
+				'anchor' => TenantAuditTrailService::ANCHOR_CASE,
+				'actor' => 'ann',
+				'resource' => 'case-uuid-1',
+				'tenantId' => 'bob@partner.example',
+			]
+		);
+
+		$this->assertTrue(condition: $entry['persisted']);
+		$this->assertCount(expectedCount: 1, haystack: $this->auditSink->rows);
+		$row = $this->auditSink->rows[0];
+		$this->assertSame(expected: 'case-uuid-1', actual: $row['object']->getUuid());
+		$this->assertSame(expected: 'case', actual: $row['object']->getSchema());
+		$this->assertSame(expected: 'procest.tenant.federated_case_share_created', actual: $row['action']);
+		$this->assertSame(expected: 'bob@partner.example', actual: $row['context']['tenantId']);
+		$this->assertSame(expected: 'bob@partner.example', actual: $row['context']['counterparty']);
+	}//end testAFederationRowAnchorsOnTheCase()
+
+	/**
+	 * A case-anchored row without a case is not claimed as written.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/federated-case-collaboration/spec.md#every-cross-org-federation-action-is-audited
+	 */
+	public function testACaseAnchoredRowWithoutACaseIsNotClaimed(): void {
+		$payload = [
+			'action' => 'federated_case_activity_posted',
+			'anchor' => TenantAuditTrailService::ANCHOR_CASE,
+			'tenantId' => 'x@y',
+		];
+		$entry = $this->svc->emit(payload: $payload);
+
+		$this->assertFalse(condition: $entry['persisted']);
+		$this->assertCount(expectedCount: 0, haystack: $this->auditSink->rows);
+	}//end testACaseAnchoredRowWithoutACaseIsNotClaimed()
+
+	/**
+	 * Without an anchor a row still anchors on the tenant, as before.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/tenant-compliance/spec.md
+	 */
+	public function testARowWithoutAnAnchorStaysOnTheTenant(): void {
+		$entry = $this->svc->emit(payload: ['action' => 'tenant.provisioned', 'resource' => 'case-uuid-1', 'tenantId' => 'tenant-uuid-1']);
+
+		$this->assertArrayNotHasKey(key: 'counterparty', array: $entry);
+
+		$this->assertSame(expected: 'tenant', actual: $this->auditSink->rows[0]['object']->getSchema());
+		$this->assertSame(expected: 'tenant-uuid-1', actual: $this->auditSink->rows[0]['object']->getUuid());
+	}//end testARowWithoutAnAnchorStaysOnTheTenant()
+
 	public function testSanitiseBioKeepsWhitelist(): void {
 		$bio = $this->svc->sanitiseBio([
 			'deviceId' => 'd-1',

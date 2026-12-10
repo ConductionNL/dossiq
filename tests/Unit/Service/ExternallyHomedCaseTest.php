@@ -22,7 +22,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/handing-a-case-over/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 declare(strict_types=1);
@@ -45,7 +45,8 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Dossiq\Service\Cases\ExternalHome
  * @covers \OCA\Dossiq\Service\Transitions\CaseDeclarations
  *
- * @spec openspec/changes/handing-a-case-over/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
+ * @uses \OCA\Dossiq\Exception\RefusedException
  */
 class ExternallyHomedCaseTest extends TestCase {
 
@@ -79,7 +80,7 @@ class ExternallyHomedCaseTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/handing-a-case-over/specs/case-management/spec.md#requirement-a-case-may-be-homed-in-another-application-req-hand-04
+	 * @spec openspec/specs/case-management/spec.md#requirement-a-case-may-be-homed-in-another-application-req-hand-04
 	 */
 	public function testTheCasePointsAtItsHome(): void {
 		$home = new ExternalHome();
@@ -101,7 +102,7 @@ class ExternallyHomedCaseTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/handing-a-case-over/specs/case-management/spec.md#requirement-a-case-may-be-homed-in-another-application-req-hand-04
+	 * @spec openspec/specs/case-management/spec.md#requirement-a-case-may-be-homed-in-another-application-req-hand-04
 	 */
 	public function testAStrayReferenceDoesNotStrandACase(): void {
 		$home = new ExternalHome();
@@ -123,7 +124,7 @@ class ExternallyHomedCaseTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/handing-a-case-over/specs/case-management/spec.md#requirement-a-case-may-be-homed-in-another-application-req-hand-04
+	 * @spec openspec/specs/case-management/spec.md#requirement-a-case-may-be-homed-in-another-application-req-hand-04
 	 */
 	public function testTakingAMoveOnACaseHandledElsewhereIsRefused(): void {
 		try {
@@ -141,7 +142,7 @@ class ExternallyHomedCaseTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/handing-a-case-over/specs/case-management/spec.md#requirement-a-case-may-be-homed-in-another-application-req-hand-04
+	 * @spec openspec/specs/case-management/spec.md#requirement-a-case-may-be-homed-in-another-application-req-hand-04
 	 */
 	public function testAGenericCaseKeepsItsMoves(): void {
 		$this->declarations()->assertOpen(transition: ['id' => 't1'], case: self::HANDLED_HERE, caseId: 'case-2', userId: 'jan');

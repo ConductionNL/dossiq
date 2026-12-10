@@ -8,7 +8,7 @@
  * attachment services: the person's own account, the documents as local
  * attachments, the draft moved to the Drafts folder.
  *
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-email-integration/spec.md#requirement-a-handler-attaches-case-documents-to-a-mail-from-the-case-req-crs-33
+ * @spec openspec/specs/case-email-integration/spec.md#requirement-a-handler-attaches-case-documents-to-a-mail-from-the-case-req-crs-33
  */
 
 declare(strict_types=1);
@@ -24,7 +24,7 @@ use stdClass;
 /**
  * The Mail side of a case mail draft.
  *
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-email-integration/spec.md#requirement-a-handler-attaches-case-documents-to-a-mail-from-the-case-req-crs-33
+ * @spec openspec/specs/case-email-integration/spec.md#requirement-a-handler-attaches-case-documents-to-a-mail-from-the-case-req-crs-33
  */
 class MailDraftHandoffTest extends TestCase {
 

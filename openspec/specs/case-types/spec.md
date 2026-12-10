@@ -767,88 +767,33 @@ The system MUST enforce validation rules when creating or modifying case types.
 
 ### REQ-CT-15: Case Type Admin UI Tabs
 
-The case type edit page MUST be organized into tabs for managing the type and its sub-types. See wireframe 3.7 in DESIGN-REFERENCES.md.
+The case type page MUST be organised into the tabs board DqCaseType draws
+(dossiq#2591; the board replaced wireframe 3.7, whose General, Statuses,
+Results, Roles, Properties and Docs tabs the page no longer has):
+Overview, Fields, Statuses, Phases and tasks, Rules, Rights, Privacy,
+Translations, Versions and History. Tabs that do not fit the page width move
+into a More menu at the end of the tab row, and stay reachable there. Editing
+starts from the header's Edit button; a published version does not change in
+place (REQ-CT-10).
 
-**Feature tier**: MVP (General, Statuses), V1 (Results, Roles, Properties, Docs)
+**Feature tier**: MVP
 
 #### Scenario CT-15a: Tab layout
+@e2e tests/e2e/case-type-page-tabs.spec.ts
 
-- GIVEN the admin editing a case type "Omgevingsvergunning"
-- WHEN the edit page loads
-- THEN the page MUST display tabs: General, Statuses, Results, Roles, Properties, Docs
-- AND the "General" tab MUST be active by default
-- AND a "Save" button MUST be visible at the top
+- GIVEN the admin opening a case type
+- WHEN the page loads
+- THEN the tab row MUST offer Overview, Fields, Statuses, Phases and tasks, Rules, Rights, Privacy, Translations, Versions and History, each as a tab or in the More menu
+- AND Overview MUST be the active tab
+- AND the header MUST offer Edit and Download
 
-#### Scenario CT-15b: General tab content
+#### Scenario CT-15b: The Statuses tab lists the case type's statuses
+@e2e tests/e2e/case-type-page-tabs.spec.ts
 
-@e2e exclude Three of the fields this scenario enumerates cannot be honestly
-asserted today, and one of them is a defect rather than a gap. `serviceTarget`
-IS rendered by `GeneralTab.vue` and DOES take input, but it is declared in no
-schema, so OpenRegister discards it on save while the page reports success:
-measured 2026-09-12, a write of `serviceTarget: "P14D"` came back absent from a
-fresh read while `suspensionAllowed` on the same write survived. See #2592. A
-test asserting the field renders would pass and would certify data loss, which
-is worse than no test. `suspensionAllowed` is in the schema but `GeneralTab`
-renders no control for it, and `isDraft` (the published/draft status this
-scenario names) has no control on this tab either. The exclusion is protective,
-not stale: the rendered control a later reader will see is exactly the problem.
-
-- GIVEN the admin on the "General" tab
-- THEN the tab MUST display editable fields for: title, description, purpose, trigger, subject, processing deadline (with ISO 8601 helper), service target, extension allowed (with conditional period), suspension allowed, origin, confidentiality, publication required (with conditional text), valid from, valid until, status (published/draft)
-
-#### Scenario CT-15c: Statuses tab content
-
-@e2e exclude The ordered list, the drag handles, the order number, the name,
-the isFinal checkbox and the Add control all ship. `notifyInitiator`, with its
-conditional text field, does not exist: it is absent from the `statusType`
-schema and from `StatusesTab.vue`. Asserting only the clauses that happen to
-pass would be the shape this programme exists to remove, so the scenario is
-excluded whole until the field is built or the clause is dropped.
-
-- GIVEN the admin on the "Statuses" tab
-- THEN the tab MUST display an ordered list of status types with drag handles
-- AND each status type MUST show: order number, name, isFinal checkbox, notifyInitiator checkbox (with conditional text field)
-- AND an "Add" button MUST be available
-
-#### Scenario CT-15d: Results tab content (V1)
-
-- GIVEN the admin on the "Results" tab
-- THEN the tab MUST display a list of result types
-- AND each result type MUST show: name, archive action, retention period
-- AND an "Add" button MUST be available
-
-#### Scenario CT-15e: Roles tab content (V1)
-
-- GIVEN the admin on the "Roles" tab
-- THEN the tab MUST display a list of role types
-- AND each role type MUST show: name, generic role
-- AND an "Add" button MUST be available
-
-#### Scenario CT-15f: Properties tab content (V1)
-
-@e2e exclude Wording drift only, and recorded rather than repaired so nobody
-re-opens it: every clause ships. The scenario says "format" and
-`PropertiesTab.vue` labels the control Type while binding the `format` field,
-so the requirement holds and the label does not match it. Worth one rename in
-whichever direction the product prefers; not worth a test asserting a label.
-
-- GIVEN the admin on the "Properties" tab
-- THEN the tab MUST display a list of property definitions
-- AND each property MUST show: name, format, max length (if set), required at status (if set)
-- AND an "Add" button MUST be available
-
-#### Scenario CT-15g: Docs tab content (V1)
-
-@e2e exclude The Docs tab ships and lists document types with a name and an
-Add control, but `direction` (incoming/internal/outgoing) exists in neither the
-`documentType` schema nor `DocumentTypesTab.vue`. The tab instead shows
-Category and Confidentiality, which this scenario does not mention, so the
-requirement and the surface have drifted apart in both directions.
-
-- GIVEN the admin on the "Docs" tab
-- THEN the tab MUST display a list of document types
-- AND each document type MUST show: name, direction (incoming/internal/outgoing), required at status (if set)
-- AND an "Add" button MUST be available
+- GIVEN a case type with statuses
+- WHEN the admin opens its Statuses tab
+- THEN every status of the case type MUST be listed by name
+- AND the tab MUST carry the number of statuses
 
 ---
 
@@ -875,6 +820,14 @@ The system MUST handle error scenarios gracefully for case type operations.
 - GIVEN a case type with status type "Ontvangen" at order 1
 - WHEN the admin adds a new status type "Intake" also at order 1
 - THEN the system MUST reject with error: "A status type with order 1 already exists. Each status type must have a unique order."
+
+#### Scenario CT-16e: Duplicate status name on one case type
+
+- GIVEN a case type with a status "Ontvangen"
+- WHEN the admin adds a status "ontvangen", or renames another status of the same case type to "Ontvangen", through the form, the API or an import
+- THEN the save MUST be refused with a message on the name field that the case type already has a status with that name
+- AND the same name on a different case type MUST still be accepted
+- AND an update that keeps a status's stored name (a reorder or a recolour) MUST NOT be refused
 
 #### Scenario CT-16d: Delete case type with closed cases
 
@@ -1930,6 +1883,23 @@ case type shows the field.
 - **GIVEN** a case type with its own field Bouwkosten, shown in its case list, and the inherited field Locatie
 - **THEN** Bouwkosten reads Eigen veld · Ja and Locatie reads Geërfd van Omgevingsvergunning, without row actions
 
+#### Scenario: An admin ticks a field into the case list (dossiq#6402)
+@e2e exclude asserted by tests/Unit/Service/CaseType/CaseTypeListColumnsTest.php and tests/vitest/caseTypeFieldsColumns.spec.js; nextcloud-vue's fieldColumns renders the column.
+
+- **GIVEN** the Fields table of a case type whose case list has no columns of its own, read by an admin
+- **WHEN** the admin ticks In de lijst on Welstandsgebied
+- **THEN** the case type's list columns become the shared columns followed by welstandsgebied, the Properties tab shows the same
+- **AND** the Cases list narrowed to that case type shows a Welstandsgebied column with each case's answer
+- **AND** unticking takes it off again; a reader who cannot edit the case type sees the switch read only
+
+#### Scenario: A name that is no field of the case type is not put in its list
+@e2e exclude a write refusal on the API, asserted by tests/postman/dossiq-api-flows (cov-newman); no screen offers a name that is not a field.
+
+- **GIVEN** a case type whose fields (own, shared and inherited) have no field "nonsense"
+- **WHEN** an admin asks to show "nonsense" in its case list
+- **THEN** the write is refused with 422 naming the name, and the case type's list columns stay as they were
+- **AND** hiding a name is always allowed, so a stale column can be taken off
+
 ### Requirement: The Statuses tab reads as the board
 
 The Statuses tab SHALL subtitle Statuses and Results with what each list is for, SHALL label each Add with what it adds,
@@ -1947,6 +1917,17 @@ period in words.
 - **GIVEN** the Statuses tab of a case type with a role type "Aanvrager" whose generic role is `initiator`
 - **THEN** Roltypen draws "Aanvrager" in bold text (not a link) and its generic role as the plain word "Initiator"
   (not a pill), and clicking the row still opens the role type
+
+#### Scenario: Role types say how often they are used
+
+- **GIVEN** a role type "Aanvrager" named by the roles of three cases, and a role type no case uses
+- **THEN** Roltypen's "In gebruik" column reads 3 for "Aanvrager" and "Geen" for the other
+
+#### Scenario: Role types name the Nextcloud group that holds them
+
+- **GIVEN** a role type "Behandelaar" whose `ncGroupId` names the group "Vergunningen", and a role type without a group
+- **THEN** Roltypen's "Nextcloud-groep" column reads "Vergunningen" for "Behandelaar" and "Niet gekoppeld" for the other
+  (an empty group is open to everyone who is signed in)
 
 ### Requirement: The blueprint reads as a summary card
 
@@ -2988,3 +2969,22 @@ The Phases and tasks tab SHALL list the reusable steps the case type references,
 - **GIVEN** a case type the caller may not read
 - **WHEN** its reusable steps are asked for
 - **THEN** the answer is 404, the same as for a missing case type
+
+<!-- Synced from openspec/changes/archive/2026-12-07-case-type-bound-forms (7 Dec 2026) -->
+
+### Requirement: The case type page lists the forms that open it (REQ-CTBF-01)
+
+The Fields tab of the case type page SHALL list every form of another app that opens a case of the type. Each form is listed with its owning app, and either how many fields it maps or its first finding. Its state is shown as "Mapping fits", or as the finding's code when the mapping no longer fits the case schema or the case type's intake requirements. The list SHALL be judged the way publishing judges it (`BoundFormsCheck`), fitting forms included. `GET /api/case-types/{id}/bound-forms` SHALL answer 404 for a case type the caller may not read.
+
+#### Scenario: a fitting and a broken form
+
+- **GIVEN** portaliq forms Aanvraag omgevingsvergunning (12 fields mapped, fits) and Melding sloop (required field soortBouwwerk unmapped), both bound to case type Omgevingsvergunning
+- **WHEN** an administrator opens the Fields tab of Omgevingsvergunning
+- **THEN** Aanvraag omgevingsvergunning reads "portaliq · 12 fields mapped" with "Mapping fits"
+- **AND** Melding sloop reads its finding with `required-unmapped`
+
+#### Scenario: no forms
+
+- **GIVEN** a case type no form of another app opens
+- **WHEN** its Fields tab is opened
+- **THEN** the card reads "No form of another app opens this case type"

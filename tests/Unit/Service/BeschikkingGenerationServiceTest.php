@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/dso-omgevingsloket/tasks.md#T03
+ * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T03
  */
 
 declare(strict_types=1);
@@ -121,7 +121,7 @@ class BeschikkingGenerationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dso-omgevingsloket/tasks.md#T03
+	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T03
 	 */
 	public function testConstructorSetsProperties(): void {
 		$service = new BeschikkingGenerationService(
@@ -142,7 +142,7 @@ class BeschikkingGenerationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dso-omgevingsloket/tasks.md#T03
+	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T03
 	 */
 	public function testGenerateBeschikkingWhenNothingCanBeSavedAnswersFailure(): void {
 		$this->appConfig
@@ -180,7 +180,7 @@ class BeschikkingGenerationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dso-omgevingsloket/tasks.md#T03
+	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T03
 	 */
 	public function testGenerateBeschikkingCallsFilinqUnderItsCurrentNameAndContract(): void {
 		$documentService = new class {
@@ -302,7 +302,7 @@ class BeschikkingGenerationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dso-omgevingsloket/tasks.md#T03
+	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T03
 	 */
 	public function testGenerateBeschikkingOutcomeSelectsCorrectTemplate(): void {
 		$capturedKeys = [];
@@ -462,7 +462,7 @@ class BeschikkingGenerationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/specs/dso-omgevingsloket/spec.md
+	 * @spec openspec/specs/dso-omgevingsloket/spec.md
 	 */
 	public function testGeneratedDocumentIsAttachedUnderTheSavedEntitysId(): void {
 		$this->appConfig->method('getValueString')->willReturn('tpl-1');
@@ -478,7 +478,7 @@ class BeschikkingGenerationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/specs/dso-omgevingsloket/spec.md
+	 * @spec openspec/specs/dso-omgevingsloket/spec.md
 	 */
 	public function testAttachmentSaveFailureAnswersFailure(): void {
 		$this->appConfig->method('getValueString')->willReturn('tpl-1');
@@ -497,7 +497,7 @@ class BeschikkingGenerationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/specs/dso-omgevingsloket/spec.md
+	 * @spec openspec/specs/dso-omgevingsloket/spec.md
 	 */
 	public function testGenerationAndStubSaveFailureAnswersFailure(): void {
 		$this->appConfig->method('getValueString')->willReturn('tpl-1');
@@ -514,7 +514,7 @@ class BeschikkingGenerationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/specs/dso-omgevingsloket/spec.md
+	 * @spec openspec/specs/dso-omgevingsloket/spec.md
 	 */
 	public function testGenerationFailureAnswersWithTheSavedStub(): void {
 		$this->appConfig->method('getValueString')->willReturn('tpl-1');

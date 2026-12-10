@@ -31,6 +31,7 @@ use ZipArchive;
 
 /**
  * @covers \OCA\Dossiq\Service\CaseDocuments\StartingDocumentStyler
+ * @uses \OCA\Dossiq\Service\CaseDocuments\HouseStyleColours
  */
 class StartingDocumentStylerTest extends TestCase {
 
@@ -165,4 +166,63 @@ class StartingDocumentStylerTest extends TestCase {
 		self::assertStringContainsString('w:fill="1A7ABF"', $parts['word/document.xml']);
 		self::assertSame(self::parts((string)file_get_contents(self::SHIPPED))['word/media/image1.png'], $parts['word/media/image1.png']);
 	}//end testOnlyTheColoursChangeWhenOnlyTheColourIsSet()
+	/**
+	 * A small package of the given parts.
+	 *
+	 * @param array<string, string> $parts The parts, by name.
+	 *
+	 * @return string The package's bytes.
+	 */
+	private static function package(array $parts): string {
+		$path = (string)tempnam(sys_get_temp_dir(), 'styler-test-');
+		$zip = new ZipArchive();
+		$zip->open($path, ZipArchive::OVERWRITE);
+		foreach ($parts as $name => $content) {
+			$zip->addFromString($name, $content);
+		}
+
+		$zip->close();
+		$bytes = (string)file_get_contents($path);
+		unlink($path);
+
+		return $bytes;
+	}//end package()
+
+	public function testAFileThatIsNoPackageIsReturnedAsItIs(): void {
+		$styled = (new StartingDocumentStyler())->apply(
+			content: 'plain text, not a package',
+			style: self::declared(),
+			house: ['name' => 'Gemeente Baarn', 'primary' => '1A7ABF', 'logo' => '']
+		);
+
+		self::assertSame('plain text, not a package', $styled);
+	}//end testAFileThatIsNoPackageIsReturnedAsItIs()
+
+	public function testOnlyBoxesOfTheOldLogosShapeAreRefitted(): void {
+		$header = '<w:hdr><wp:extent cx="2000" cy="1000"/><a:ext cx="500" cy="0"/><wp:extent cx="3000" cy="3000"/></w:hdr>';
+		$rels = '<Relationships><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>';
+		$logo = self::png(400, 100);
+		$parts = self::parts((new StartingDocumentStyler())->apply(
+			content: self::package(['_rels/.rels' => $rels, 'word/header1.xml' => $header, 'word/media/image1.png' => self::png(200, 100)]),
+			style: ['logo' => 'word/media/image1.png'],
+			house: ['name' => '', 'primary' => '', 'logo' => $logo]
+		));
+
+		// The 2:1 box keeps its width and halves its height; the empty and the square box are someone else's.
+		self::assertSame('<w:hdr><wp:extent cx="2000" cy="500"/><a:ext cx="500" cy="0"/><wp:extent cx="3000" cy="3000"/></w:hdr>', $parts['word/header1.xml']);
+		self::assertSame($logo, $parts['word/media/image1.png']);
+		// No thumbnail relationship: the package relationships are left as they were.
+		self::assertSame($rels, $parts['_rels/.rels']);
+	}//end testOnlyBoxesOfTheOldLogosShapeAreRefitted()
+
+	public function testALogoPartTheFileDoesNotHoldIsNotAdded(): void {
+		$header = '<w:hdr><wp:extent cx="2000" cy="1000"/></w:hdr>';
+		$parts = self::parts((new StartingDocumentStyler())->apply(
+			content: self::package(['word/header1.xml' => $header]),
+			style: ['logo' => 'word/media/image9.png'],
+			house: ['name' => '', 'primary' => '', 'logo' => self::png(400, 100)]
+		));
+
+		self::assertSame(['word/header1.xml' => $header], $parts);
+	}//end testALogoPartTheFileDoesNotHoldIsNotAdded()
 }//end class

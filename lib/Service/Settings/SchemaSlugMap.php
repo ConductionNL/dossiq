@@ -147,7 +147,6 @@ class SchemaSlugMap {
 		// resolved one threw `..._not_configured` on the first call.
 		'beschikking' => 'beschikking_schema',
 		'stateMachineLog' => 'state_machine_log_schema',
-		'bezwaarTrigger' => 'bezwaar_trigger_schema',
 		'mandateArrangement' => 'mandaat_regeling_schema',
 		'routingRule' => 'routing_rule_schema',
 		'kccAgent' => 'kcc_agent_schema',
@@ -176,7 +175,6 @@ class SchemaSlugMap {
 		'complaintCategory' => 'complaint_category_schema',
 		// Zaakportaal "Mijn gemeente" citizen portal (zaakportaal-mijngemeente).
 		'portaalBericht' => 'portaal_bericht_schema',
-		'portaalVerzoek' => 'portaal_verzoek_schema',
 		'portaalNotificatieVoorkeur' => 'portaal_notificatie_voorkeur_schema',
 		// Termijnbewaking + dwangsom (AWB 4:13/4:14/4:17).
 		'deadlineDefinition' => 'termijn_definitie_schema',
@@ -258,9 +256,6 @@ class SchemaSlugMap {
 		'informatieobjecttype' => 'dossier_informatieobjecttype_schema',
 		// CMMN adaptive case-plan definitions (cmmn-adaptive-case spec).
 		'caseModel' => 'case_model_schema',
-		// The connections Dossiq has to systems outside it
-		// (pluggable-integration-registry).
-		'dossiqIntegration' => 'dossiq_integration_schema',
 		// What a new instance starts with (starter-content-and-templates).
 		// `shippedOrigin` is the provenance ledger: one row per seeded object,
 		// carrying the set, its version and a fingerprint of what shipped, so

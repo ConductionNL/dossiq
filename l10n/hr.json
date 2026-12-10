@@ -100,6 +100,7 @@
         "max": "maks",
         "medium": "srednje",
         "Monthly SLA Trend": "Mjesečni trend SLA-a",
+        "Name": "Naziv",
         "Normal": "Normalno",
         "Onderwerp is verplicht": "Predmet je obavezan",
         "Other": "Ostalo",
@@ -184,11 +185,6 @@
             "%n dan kašnjenja",
             "%n dana kašnjenja",
             "%n dana kašnjenja"
-        ],
-        "_%n day left_::_%n days left_": [
-            "Preostao je %n dan",
-            "Preostala su %n dana",
-            "Preostalo je %n dana"
         ],
         "_%n day remaining_::_%n days remaining_": [
             "Preostao je %n dan",

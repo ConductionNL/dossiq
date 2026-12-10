@@ -10,7 +10,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/document-correspondents/specs/document-zaakdossier/spec.md
+ * @spec openspec/specs/document-zaakdossier/spec.md
  */
 
 declare(strict_types=1);
@@ -45,6 +45,11 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\Dossiq\Service\CaseDocuments\InformatieobjectStatusLifecycle
  * @uses \OCA\Dossiq\Service\CaseDocuments\Dispatch
  * @uses \OCA\Dossiq\Service\Custody\DossierRegister
+ * @uses \OCA\Dossiq\Service\CaseDocuments\DossierRecords
+ * @uses \OCA\Dossiq\Service\CaseDocuments\UploadedDocumentWriter
+ * @uses \OCA\Dossiq\Service\InformatieobjectStore
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
+ * @uses \OCA\Dossiq\Service\UploadedDocumentProfile
  */
 class DocumentCorrespondentsWriteTest extends TestCase {
 	private const CONFIG = [
@@ -217,7 +222,7 @@ class DocumentCorrespondentsWriteTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/document-correspondents/specs/document-zaakdossier/spec.md#requirement-req-zak-013-the-writers-set-the-correspondent-not-the-person
+	 * @spec openspec/specs/document-zaakdossier/spec.md#requirement-req-zak-013-the-writers-set-the-correspondent-not-the-person
 	 */
 	public function testAnUploadStoresTheAddresseeAsAPartyAndDropsATypedName(): void {
 		$stored = $this->service->uploadDocument(
@@ -245,7 +250,7 @@ class DocumentCorrespondentsWriteTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/document-correspondents/specs/document-zaakdossier/spec.md#requirement-req-zak-014-a-dispatch-record-is-written-per-correspondent
+	 * @spec openspec/specs/document-zaakdossier/spec.md#requirement-req-zak-014-a-dispatch-record-is-written-per-correspondent
 	 */
 	public function testAnUploadRecordsTheDispatchBesideTheDocument(): void {
 		$this->service->uploadDocument(
@@ -273,7 +278,7 @@ class DocumentCorrespondentsWriteTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/document-correspondents/specs/document-zaakdossier/spec.md#requirement-req-zak-011-a-document-names-its-sender-and-its-recipients-and-both-are-parties
+	 * @spec openspec/specs/document-zaakdossier/spec.md#requirement-req-zak-011-a-document-names-its-sender-and-its-recipients-and-both-are-parties
 	 */
 	public function testAnUploadOnACaseWithoutThatPartyStoresNoCorrespondent(): void {
 		$stored = $this->service->uploadDocument(
@@ -298,7 +303,7 @@ class DocumentCorrespondentsWriteTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/document-correspondents/specs/document-zaakdossier/spec.md#requirement-req-zak-011-a-document-names-its-sender-and-its-recipients-and-both-are-parties
+	 * @spec openspec/specs/document-zaakdossier/spec.md#requirement-req-zak-011-a-document-names-its-sender-and-its-recipients-and-both-are-parties
 	 */
 	public function testAnEditResolvesAgainstTheCaseTheDocumentIsJoinedTo(): void {
 		$this->givenADocumentJoinedToCaseOne();
@@ -316,7 +321,7 @@ class DocumentCorrespondentsWriteTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/document-correspondents/specs/document-zaakdossier/spec.md#requirement-req-zak-011-a-document-names-its-sender-and-its-recipients-and-both-are-parties
+	 * @spec openspec/specs/document-zaakdossier/spec.md#requirement-req-zak-011-a-document-names-its-sender-and-its-recipients-and-both-are-parties
 	 */
 	public function testATitleEditLeavesAnExistingSenderAlone(): void {
 		$this->givenADocumentJoinedToCaseOne(sender: 'party-jan');
@@ -333,7 +338,7 @@ class DocumentCorrespondentsWriteTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/document-correspondents/specs/document-zaakdossier/spec.md#requirement-req-zak-012-direction-decides-which-correspondent-a-document-may-carry
+	 * @spec openspec/specs/document-zaakdossier/spec.md#requirement-req-zak-012-direction-decides-which-correspondent-a-document-may-carry
 	 */
 	public function testSwitchingToOutgoingDropsTheSenderItCarried(): void {
 		$this->givenADocumentJoinedToCaseOne(sender: 'party-jan');

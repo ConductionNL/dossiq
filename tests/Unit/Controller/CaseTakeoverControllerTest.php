@@ -27,9 +27,12 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 use OCA\Dossiq\Controller\CaseTakeoverController;
 use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\Custody\CaseTakeoverRequest;
+use OCA\Dossiq\Service\Custody\CustodyNames;
 use OCP\AppFramework\Http;
+use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
+use OCP\IUserManager;
 use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -40,6 +43,7 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\Dossiq\Controller\CaseTakeoverController
  * @covers \OCA\Dossiq\Controller\Support\CaseCaller
+ * @uses   \OCA\Dossiq\Service\Custody\CustodyNames
  */
 class CaseTakeoverControllerTest extends TestCase {
 
@@ -91,6 +95,7 @@ class CaseTakeoverControllerTest extends TestCase {
 			$this->guard,
 			$session,
 			$this->createMock(LoggerInterface::class),
+			new CustodyNames(userManager: $this->createMock(IUserManager::class), groupManager: $this->createMock(IGroupManager::class)),
 		);
 	}//end setUp()
 

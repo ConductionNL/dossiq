@@ -50,16 +50,32 @@ final class ObjectSearch {
 	}//end __construct()
 
 	/**
-	 * Whether both register and schema are numeric identifiers.
+	 * Whether the search takes OpenRegister's id search: the schema is a numeric id.
 	 *
-	 * @return bool True when the numeric-ID search path applies.
+	 * The register may still be a slug there; OpenRegister's id search resolves
+	 * it. Only a schema slug needs the slug search, which resolves the schema
+	 * by slug alone and so reads a schema id as a slug that does not exist.
 	 *
-	 * @spec openspec/changes/archive/2026-06-13-complaint-management/tasks.md#task-TASK-CM-02
+	 * @return bool True when the id search applies.
+	 *
+	 * @spec openspec/specs/or-object-search/spec.md#requirement-a-numeric-schema-id-takes-the-id-search-whatever-the-register-is-req-sst-002
 	 */
-	public function byNumericIds(): bool {
-		$registerIsNumeric = (is_int($this->register) === true || ctype_digit((string)$this->register) === true);
-		$schemaIsNumeric = (is_int($this->schema) === true || ctype_digit((string)$this->schema) === true);
+	public function bySchemaId(): bool {
+		return is_int($this->schema) === true || ctype_digit((string)$this->schema) === true;
+	}//end bySchemaId()
 
-		return $registerIsNumeric === true && $schemaIsNumeric === true;
-	}//end byNumericIds()
+	/**
+	 * The register as the id search takes it: an id as an int, a slug as given.
+	 *
+	 * @return int|string The register id, or its slug.
+	 *
+	 * @spec openspec/specs/or-object-search/spec.md#requirement-a-numeric-schema-id-takes-the-id-search-whatever-the-register-is-req-sst-002
+	 */
+	public function registerReference(): int|string {
+		if (is_int($this->register) === true || ctype_digit((string)$this->register) === true) {
+			return (int)$this->register;
+		}
+
+		return (string)$this->register;
+	}//end registerReference()
 }//end class

@@ -34,6 +34,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * @covers \OCA\Dossiq\Service\KccWerkplekSeedDataService
+ * @uses \OCA\Dossiq\Service\KccSeedTarget
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class KccWerkplekSeedDataServiceTest extends TestCase {
 	private FakeKccSeedObjectService $objects;

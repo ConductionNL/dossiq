@@ -315,5 +315,24 @@ come true at scale.
       not a dossiq task.
 - [ ] 6.3 The 58 citations into changes that are still open stay as they are until their change
       is archived; the archive step of that change carries the repoint (its lane owns the file).
+      - Catch-up 7 Dec 2026 (app lane dossiq-p1, development): the archive steps did not carry
+        the repoint. Citations in `lib/`, `src/`, `tests/` and `appinfo/` into a change folder that
+        no longer exists under `openspec/changes/` but has exactly one dated copy under `archive/`:
+        223 changes, 2,575 citations, 954 files, comment lines only. Each now points at the
+        canonical `openspec/specs/<capability>/spec.md#<slug>` where that spec carries the cited
+        heading (2,392, the 6.1 rule), else at the archived copy; every rewritten target exists.
+        Verified: php -l on the 750 PHP files, vitest 1100 files / 8,231 tests.
+        Left, not guessed: 9 change names with two dated archive copies
+        (`vth-module`, `workflow-engine-enhancement`, `deelzaak-support`, `consultation-management`, `case-email-integration`, `woo-case-type`, `doorlooptijd-dashboard`, `complaint-management`, `gis-integration`), and 18 names with no copy in this repo
+        (`form-destination-validator`, `reviewer-owns-their-decisions`, `special-right-to-manage-grants`, `case-types-in-my-menu`, `run-scoped-object-locking`, `object-archive-state`, `mdm-merge-engine`, `local-changes-to-app-shipped-configuration`, `generated-identifier`, `flow-business-timers`, `access-by-link-not-by-account`, `remote-conditions-read-once-per-record`, `redaction-four-eyes-setting`, `quick-actions-per-case-type`, `flow-typed-principals`, `case-record-import`, `add-addresses-register`, `a-task-may-wait-on-another-task`), most of them another app's change cited without
+        its repo name. The rule stands for the changes still open: archive and repoint together,
+        as `competitor-parity-2026-09` did (dossiq#8886).
+      - Catch-up 10 Dec 2026 (helper-dossiq-1, development): same rule, for the changes archived
+        since without their repoint, plus older stragglers the 7 Dec pass left as prose. 32
+        citations in 15 files (comments, the catch-return-null allowlist history, info.xml
+        comments): 2 to the canonical spec (`portal-contribution`, `case-type-navigation`), 30 to the
+        single dated archive copy; every target exists. Register JSON under `lib/Settings/` is left
+        alone (shipped schema text, changes only with a register bump). Verified: php -l on the PHP
+        files, the allowlist and info.xml parse, vitest integrationsPage 33/33.
 
 > 5 Dec (or-04): `.openspec.yaml` said `skip_specs: true` while the change carries a delta (specs/case-hours-via-humaniq-leaf, REQ-HRS-001 as the card humaniq draws, 4 Dec, newer than the canonical spec of 10 Oct), so validate failed and archive would skip it. The flag is removed: `openspec validate --strict` passes and an archive dry run on a copy applies (~ 1). 5.2 and 6.3 stay open.

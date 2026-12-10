@@ -226,7 +226,7 @@ class BerichtenboxControllerContractTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dialogs-answer-what-the-boards-draw/specs/berichtenbox-integration/spec.md#requirement-a-send-without-a-provider-says-so-by-code
+	 * @spec openspec/specs/berichtenbox-integration/spec.md#requirement-a-send-without-a-provider-says-so-by-code
 	 */
 	public function testSendWithoutAProviderAnswersProviderNotConfigured(): void {
 		$this->signIn();
@@ -346,7 +346,7 @@ class BerichtenboxControllerContractTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/opt-out-before-send/specs/case-message-opt-out/spec.md#requirement-digital-post-carries-a-category-to-integriq-req-coo-004
+	 * @spec openspec/specs/case-message-opt-out/spec.md#requirement-digital-post-carries-a-category-to-integriq-req-coo-004
 	 */
 	public function testSendRejectsAnUnknownCategoryWith400(): void {
 		$this->signIn();
@@ -365,7 +365,7 @@ class BerichtenboxControllerContractTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/opt-out-before-send/specs/case-message-opt-out/spec.md#requirement-digital-post-carries-a-category-to-integriq-req-coo-004
+	 * @spec openspec/specs/case-message-opt-out/spec.md#requirement-digital-post-carries-a-category-to-integriq-req-coo-004
 	 */
 	public function testSendPassesTheCategoryOn(): void {
 		$this->signIn();
@@ -383,7 +383,7 @@ class BerichtenboxControllerContractTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/opt-out-before-send/specs/case-message-opt-out/spec.md#requirement-digital-post-carries-a-category-to-integriq-req-coo-004
+	 * @spec openspec/specs/case-message-opt-out/spec.md#requirement-digital-post-carries-a-category-to-integriq-req-coo-004
 	 */
 	public function testARefusalCarriesItsCode(): void {
 		$this->signIn();

@@ -23,6 +23,7 @@ use Psr\Log\NullLogger;
  * status types with it, on every path that deletes it.
  *
  * @covers \OCA\Dossiq\Listener\CaseTypeDeleteGuard
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class CaseTypeDeleteGuardTest extends TestCase {
 

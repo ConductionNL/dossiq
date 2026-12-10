@@ -65,6 +65,18 @@ interface MilestoneServiceInterface {
 	public function getCaseProgressForCase(string $caseId): array;
 
 	/**
+	 * Whether a milestone definition belongs to the case's own type.
+	 *
+	 * @param string $caseId       The case UUID.
+	 * @param string $definitionId The milestone definition UUID.
+	 *
+	 * @return bool|null Null when the case (or its type) is unknown, else whether the definition is on that type.
+	 *
+	 * @spec openspec/specs/case-management/spec.md
+	 */
+	public function definitionOnCase(string $caseId, string $definitionId): ?bool;
+
+	/**
 	 * Mark a milestone as reached for a case.
 	 *
 	 * @param string $caseId The case UUID

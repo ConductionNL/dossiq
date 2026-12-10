@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/package-examples/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ namespace OCA\Dossiq\Tests\Unit\Settings;
 /**
  * The shipped rows and the lookup counts the example-set tests share.
  *
- * @spec openspec/changes/package-examples/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 trait ShippedLookupRows {
 	/**

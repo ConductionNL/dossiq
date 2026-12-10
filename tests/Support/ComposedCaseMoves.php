@@ -118,6 +118,7 @@ final class ComposedCaseMoves {
 			moves: $openRegister->moves,
 			actingUser: $actingUser,
 			logger: $logger,
+			notes: $openRegister->notes,
 		);
 	}//end __construct()
 

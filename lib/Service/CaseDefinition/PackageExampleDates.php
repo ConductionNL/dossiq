@@ -24,7 +24,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/package-examples/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use DateTimeImmutable;
 /**
  * Fills the relative date tokens of example rows.
  *
- * @spec openspec/changes/package-examples/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 final class PackageExampleDates {
 
@@ -58,7 +58,7 @@ final class PackageExampleDates {
 	 *
 	 * @return array<int|string, mixed> The rows with every token replaced.
 	 *
-	 * @spec openspec/changes/package-examples/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function fill(array $rows, ?DateTimeImmutable $today=null): array {
 		$today  = ($today ?? new DateTimeImmutable('today'));

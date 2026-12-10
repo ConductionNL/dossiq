@@ -64,6 +64,7 @@ use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
  * @uses \OCA\Dossiq\Exception\RefusedException
  *
  * @spec openspec/specs/case-management/spec.md
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class CaseCustodyChainTest extends TestCase {
 	use MakesCaseDateNormaliser;
@@ -141,6 +142,35 @@ class CaseCustodyChainTest extends TestCase {
 		self::assertSame('jan', $second['movedBy'], 'And so is the person who made it.');
 		self::assertSame($second, $opened, 'move() returns the holding that is now open.');
 	}//end testATransferClosesOneHoldingAndOpensTheNext()
+
+	/**
+	 * A holding opened without a unit (a case registered with only a handler) is read back
+	 * with a null unit; the move still closes it, writing the empty unit.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-management/spec.md#requirement-case-ownership-is-a-dated-chain-of-holdings-req-cus-01
+	 */
+	public function testAHoldingWithoutAUnitIsClosedByTheNextMove(): void {
+		$this->store->seed(
+			schema: 'caseCustody',
+			uuid: 'holding-1',
+			row: ['caseId' => 'case-1', 'organisationUnit' => null, 'handler' => 'jan', 'from' => '2026-03-03T09:00:00+01:00', 'until' => '', 'open' => true, 'sequence' => 1],
+		);
+
+		$this->chain()->move(
+			caseId: 'case-1',
+			organisationUnit: 'toezicht',
+			handler: 'sofie',
+			reason: 'Dit is handhaving',
+			movedBy: 'jan',
+			movedAt: '2026-04-12T14:30:00+02:00',
+		);
+
+		$first = $this->store->row(schema: 'caseCustody', uuid: 'holding-1');
+		self::assertFalse($first['open'], 'The holding without a unit is closed by the move.');
+		self::assertSame('', $first['organisationUnit'], 'Its unit is written as empty, not as null.');
+	}//end testAHoldingWithoutAUnitIsClosedByTheNextMove()
 
 	/**
 	 * After any move, exactly one holding is open.

@@ -33,14 +33,18 @@
  * staff/internal column. The whitelist tables, the scoping map and the
  * claim-names contract (`claims.procest.{bsn, supplierRef, inspectorRef}`, the
  * forward path for verified-claim scoping) live in
- * openspec/changes/move-portals-to-portaliq/design.md.
+ * openspec/changes/archive/2026-09-09-move-portals-to-portaliq/design.md.
  *
- * Deferred create-actions (write-IDOR, portaliq#16): a citizen bezwaar
- * (needs a `tegenZaakId` client cross-reference + AWB deadline validation) and
- * an inspector run submit (needs a `case`/`template` client cross-reference)
- * cannot be safely stamped by Portaliq's flat writer, which only server-stamps
- * the scope field. Only the standalone citizen complaint (`createKlacht`) is
- * safe and shipped. See design.md "Deferred creates".
+ * Citizen writes: three creates ship. `createKlacht` (a standalone complaint)
+ * names no case. `createBezwaar` and `replyToMessage` name one, and declare it
+ * as a `crossRefs` reference that Portaliq resolves against the citizen's own
+ * cases before anything is written, refusing the write with 403
+ * `cross_ref_refused` otherwise (portaliq change portal-create-cross-refs,
+ * archived 2026-09-28; dossiq side archive/2026-10-07-portal-creates-with-cross-refs).
+ * The inspector's write is an update, not a create: `submitChecklistRun` in
+ * InspectorPortalContribution, on a run the inspector is already assigned.
+ * The "Deferred creates" section of the move-portals design is history; see
+ * the citizenContribution() docblock below for the current rules.
  *
  * @category Portal
  * @package  OCA\Dossiq\Portal
@@ -102,7 +106,7 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 	 *
 	 * @var string
 	 *
-	 * @spec openspec/changes/archive/2026-11-29-supplier-portal-reads-its-collections/specs/supplier-portal/spec.md
+	 * @spec openspec/specs/supplier-portal/spec.md
 	 */
 	public const SUPPLIER_REPLY_ACTION = 'replyToSupplierMessage';
 
@@ -658,8 +662,8 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 	 *    and quality scores are dropped.
 	 *  - `berichten` (`portaalBericht`, scope `recipientRef`, `kind: 'inbox'`) —
 	 *    the citizen's berichtenbox: messages addressed to them.
-	 *  - `verzoeken` (`portaalVerzoek`, scope `submitterRef`) — the citizen's own
-	 *    requests/complaints/objections and their lifecycle status.
+	 *  - `verzoeken` (`case` of the filing case types, scope `portalSubject`) —
+	 *    the citizen's own objections and complaints, filed as cases.
 	 *
 	 * Three creates ship. `createKlacht` (a standalone complaint) stamps
 	 * `submitterRef` == subjectRef and whitelists only the citizen's own
@@ -696,10 +700,10 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 	 * What actually carries the rules is the WRITE. `PortalObjectWriter` creates
 	 * through OpenRegister's `ObjectService::saveObject()`, which is the same
 	 * path the desk uses and the one `x-openregister-dedup` is evaluated on. So
-	 * `createKlacht` is already scored against the rules `portaalVerzoek`
-	 * declares in `register.d/50-zaakportaal.json`: the same applicant filing
-	 * the same kind of request with the same subject is one pair the sweep finds
-	 * and one the applicant can be warned about.
+	 * `createKlacht` is already scored against the rules the `case` schema
+	 * declares: the same applicant filing the same kind of request with the
+	 * same subject is one pair the sweep finds and one the applicant can be
+	 * warned about.
 	 *
 	 * What is still missing is the WARNING, not the rule. Showing a citizen the
 	 * matches before they submit is a Portaliq surface, and Portaliq has none
@@ -763,7 +767,7 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 	 *
 	 * @return array<string, string> Action id to case type uuid; an unknown one is left out.
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-portal-filing-must-not-be-held-in-an-intermediate-object
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-portal-filing-must-not-be-held-in-an-intermediate-object
 	 */
 	private function filingCaseTypes(): array {
 		if ($this->caseTypes === null) {

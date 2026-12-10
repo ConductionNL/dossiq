@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-type-pins-are-views/specs/case-type-navigation/spec.md
+ * @spec openspec/specs/case-type-navigation/spec.md
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use RuntimeException;
 /**
  * The pins of the retired My case types menu become menu views, once.
  *
- * @spec openspec/changes/case-type-pins-are-views/specs/case-type-navigation/spec.md
+ * @spec openspec/specs/case-type-navigation/spec.md
  */
 class PinCaseTypesAsViewsTest extends TestCase {
 
@@ -127,7 +127,7 @@ class PinCaseTypesAsViewsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-type-pins-are-views/specs/case-type-navigation/spec.md
+	 * @spec openspec/specs/case-type-navigation/spec.md
 	 */
 	public function testPinsBecomeMenuViewsAfterTheUsersOwn(): void {
 		$own = ['id' => 'view-1', 'page' => 'Cases', 'name' => 'Mine'];
@@ -156,7 +156,7 @@ class PinCaseTypesAsViewsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-type-pins-are-views/specs/case-type-navigation/spec.md
+	 * @spec openspec/specs/case-type-navigation/spec.md
 	 */
 	public function testAViewTakenOutAfterwardsStaysOut(): void {
 		$step = $this->step(pins: ['anna' => [self::CASE_TYPES[2]]]);
@@ -173,7 +173,7 @@ class PinCaseTypesAsViewsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-type-pins-are-views/specs/case-type-navigation/spec.md
+	 * @spec openspec/specs/case-type-navigation/spec.md
 	 */
 	public function testAUserWithoutPinsGetsNothing(): void {
 		$this->step(pins: ['bram' => []])->run(output: $this->createMock(originalClassName: IOutput::class));
@@ -187,7 +187,7 @@ class PinCaseTypesAsViewsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-type-pins-are-views/specs/case-type-navigation/spec.md
+	 * @spec openspec/specs/case-type-navigation/spec.md
 	 */
 	public function testUnreadableCaseTypesLeaveEveryoneForTheNextRun(): void {
 		$this->step(pins: ['anna' => [self::CASE_TYPES[1]]], readable: false)->run(output: $this->createMock(originalClassName: IOutput::class));

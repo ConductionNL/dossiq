@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
  * Tests for {@see ChecklistTaskItems}.
  *
  * @covers \OCA\Dossiq\Portal\ChecklistTaskItems
+ * @uses \OCA\Dossiq\Service\Support\ChecklistPayloadReader
  */
 class ChecklistTaskItemsTest extends TestCase {
 

@@ -96,7 +96,13 @@ class DecisionDocumentRepository {
 		}
 
 		try {
-			return $this->toArray(value: $objectService->find($decisionId, new ObjectFindOptions(register: $register, schema: $schema)));
+			$decision = $this->toArray(value: $objectService->find($decisionId, new ObjectFindOptions(register: $register, schema: $schema)));
+			// OpenRegister answers null for an unknown id; an empty row is no beschikking (a made-up id is 404, not a save).
+			if ($decision === []) {
+				return null;
+			}
+
+			return $decision;
 		} catch (\Throwable $e) {
 			$this->logger->error(
 				'BeschikkingService: find failed',
@@ -118,7 +124,7 @@ class DecisionDocumentRepository {
 	 *
 	 * @throws \Throwable When the read itself fails; the caller answers it, so a failure is never read as a case without beschikkingen.
 	 *
-	 * @spec openspec/changes/beschikking-chain-on-the-case/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/beschikking-generatie/spec.md
 	 */
 	public function findByCase(string $caseId): array {
 		$store = $this->settingsService->getObjectService();

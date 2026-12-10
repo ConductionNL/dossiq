@@ -366,18 +366,6 @@ class BrkApiAdapter implements BrkAdapterInterface {
 	}//end foundObject()
 
 	/**
-	 * A configured live adapter is not dormant.
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/changes/archive/2026-07-14-brk-woz-register-adapters/proposal.md
-	 */
-	#[Override]
-	public function isDormant(): bool {
-		return false;
-	}//end isDormant()
-
-	/**
 	 * Build a LOOKUP_ERROR result for a non-2xx, non-404 HTTP status.
 	 *
 	 * @param int $status HTTP status code.

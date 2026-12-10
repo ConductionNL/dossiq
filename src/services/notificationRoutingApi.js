@@ -11,7 +11,7 @@
  * writer administers it lives beside OpenRegister's own write, so a second
  * endpoint in front of it could only weaken it.
  *
- * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md#requirement-a-notification-preference-says-which-layer-decided-it-req-urs-05
+ * @spec openspec/specs/case-management/spec.md#requirement-a-notification-preference-says-which-layer-decided-it-req-urs-05
  */
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
@@ -46,7 +46,7 @@ export const DOMAINS = ['zaken', 'waarneming', 'werkvoorraad']
  * @param {?string} scope Pin the answer to one scope, e.g. `domain:zaken`.
  * @return {Promise<Array<object>>} The entries, dossiq's own only.
  *
- * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md#requirement-a-notification-preference-says-which-layer-decided-it-req-urs-05
+ * @spec openspec/specs/case-management/spec.md#requirement-a-notification-preference-says-which-layer-decided-it-req-urs-05
  */
 export async function fetchPreferences(scope = null) {
 	const params = scope ? { scope } : {}
@@ -70,7 +70,7 @@ export async function fetchPreferences(scope = null) {
  * @param {?string} preference.scope The scope to pin it to, or null for global.
  * @return {Promise<object>} What the platform stored.
  *
- * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md#requirement-a-notification-preference-says-which-layer-decided-it-req-urs-05
+ * @spec openspec/specs/case-management/spec.md#requirement-a-notification-preference-says-which-layer-decided-it-req-urs-05
  */
 export async function savePreference({
 	schema,
@@ -103,7 +103,7 @@ export async function savePreference({
  * true or false and has no third state to hang one on. The store behind that
  * screen already accepts a null to clear, so the control belongs in the
  * component, and this is dossiq's side of it. The gap is named in
- * openspec/changes/notification-settings-on-the-shared-screen/proposal.md.
+ * openspec/changes/archive/2026-10-07-notification-settings-on-the-shared-screen/proposal.md.
  *
  * @param {object} preference Which one to clear.
  * @param {string} preference.schema The schema the rule lives on.
@@ -111,7 +111,7 @@ export async function savePreference({
  * @param {?string} preference.scope The scope it was pinned to.
  * @return {Promise<object>} What the platform stored.
  *
- * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md#requirement-a-notification-preference-says-which-layer-decided-it-req-urs-05
+ * @spec openspec/specs/case-management/spec.md#requirement-a-notification-preference-says-which-layer-decided-it-req-urs-05
  */
 export async function clearPreference({ schema, notification, scope = null }) {
 	const body = { schema, notification, reset: true }
@@ -141,7 +141,7 @@ export async function clearPreference({ schema, notification, scope = null }) {
  * @param {?string} preference.scope The scope to pin it to.
  * @return {Promise<object>} What the platform stored.
  *
- * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md#requirement-a-notification-preference-says-which-layer-decided-it-req-urs-05
+ * @spec openspec/specs/case-management/spec.md#requirement-a-notification-preference-says-which-layer-decided-it-req-urs-05
  */
 export async function saveGroupDefault({
 	group,

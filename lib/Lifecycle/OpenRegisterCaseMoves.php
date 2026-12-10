@@ -32,7 +32,9 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Lifecycle;
 
 use OCA\Dossiq\AppInfo\Application;
+use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\OpenRegisterCaseMovesInterface;
+use OCA\OpenRegister\Exception\HookStoppedException;
 use OCP\IUserManager;
 use Override;
 use Psr\Container\ContainerInterface;
@@ -43,7 +45,7 @@ use Throwable;
 /**
  * Hands a case move to OpenRegister and answers the saved case.
  *
- * @spec openspec/changes/case-status-on-the-openregister-edges-lifecycle/design.md
+ * @spec openspec/changes/archive/2026-12-07-case-status-on-the-openregister-edges-lifecycle/design.md
  */
 final class OpenRegisterCaseMoves implements OpenRegisterCaseMovesInterface {
 
@@ -60,6 +62,20 @@ final class OpenRegisterCaseMoves implements OpenRegisterCaseMovesInterface {
 	 * @var string
 	 */
 	public const OFF_EDGE_MOVE = 'OCA\OpenRegister\Kernel\Contracts\Processes\LifecycleOffEdgeMoveInterface';
+
+	/**
+	 * The code OpenRegister prefixes a refused move off the edges with.
+	 *
+	 * @var string
+	 */
+	public const OFF_EDGE_REFUSED = 'lifecycle-off-edge-refused';
+
+	/**
+	 * OpenRegister's codes for a status field no single lifecycle definition moves.
+	 *
+	 * @var list<string>
+	 */
+	private const NO_LIFECYCLE_CODES = ['lifecycle-edges-no-definition', 'lifecycle-edges-ambiguous-definition'];
 
 	/**
 	 * Constructor.
@@ -88,7 +104,7 @@ final class OpenRegisterCaseMoves implements OpenRegisterCaseMovesInterface {
 	 * @throws RuntimeException When OpenRegister cannot move cases, the user is unknown,
 	 *                          or OpenRegister refuses the move.
 	 *
-	 * @spec openspec/changes/case-status-on-the-openregister-edges-lifecycle/design.md
+	 * @spec openspec/changes/archive/2026-12-07-case-status-on-the-openregister-edges-lifecycle/design.md
 	 */
 	#[Override]
 	public function move(string $caseId, string $edgeId, array $inputs = [], ?string $userId = null): array {
@@ -101,7 +117,13 @@ final class OpenRegisterCaseMoves implements OpenRegisterCaseMovesInterface {
 			}
 		}
 
-		return $this->saved(object: $engine->transition($caseId, $edgeId, $inputs, $actor));
+		try {
+			$moved = $engine->transition($caseId, $edgeId, $inputs, $actor);
+		} catch (HookStoppedException $e) {
+			throw self::stampRefusal(e: $e);
+		}
+
+		return $this->saved(object: $moved);
 	}//end move()
 
 	/**
@@ -115,13 +137,19 @@ final class OpenRegisterCaseMoves implements OpenRegisterCaseMovesInterface {
 	 *
 	 * @throws RuntimeException When OpenRegister cannot move cases, or refuses the move.
 	 *
-	 * @spec openspec/changes/case-status-on-the-openregister-edges-lifecycle/design.md
+	 * @spec openspec/changes/archive/2026-12-07-case-status-on-the-openregister-edges-lifecycle/design.md
 	 */
 	#[Override]
 	public function moveAsSystem(string $caseId, string $edgeId, array $inputs = []): array {
 		$engine = $this->service(name: self::TRANSITION_ENGINE, method: 'transitionAsSystem');
 
-		return $this->saved(object: $engine->transitionAsSystem($caseId, $edgeId, Application::APP_ID, $inputs));
+		try {
+			$moved = $engine->transitionAsSystem($caseId, $edgeId, Application::APP_ID, $inputs);
+		} catch (HookStoppedException $e) {
+			throw self::stampRefusal(e: $e);
+		}
+
+		return $this->saved(object: $moved);
 	}//end moveAsSystem()
 
 	/**
@@ -133,16 +161,100 @@ final class OpenRegisterCaseMoves implements OpenRegisterCaseMovesInterface {
 	 *
 	 * @return array<string, mixed> The saved case.
 	 *
-	 * @throws RuntimeException When OpenRegister cannot move cases, or refuses the move.
+	 * @throws RefusedException When OpenRegister refuses the move off the edges (409, with its reason).
+	 * @throws RuntimeException When OpenRegister cannot move cases.
 	 *
-	 * @spec openspec/changes/case-status-on-the-openregister-edges-lifecycle/design.md
+	 * @spec openspec/changes/archive/2026-12-07-case-status-on-the-openregister-edges-lifecycle/design.md
 	 */
 	#[Override]
 	public function moveOffTheEdges(string $caseId, string $toStatus, string $reason): array {
 		$move = $this->service(name: self::OFF_EDGE_MOVE, method: 'moveOffTheEdges');
 
-		return $this->saved(object: $move->moveOffTheEdges($caseId, $toStatus, Application::APP_ID, $reason));
+		try {
+			$moved = $move->moveOffTheEdges($caseId, $toStatus, Application::APP_ID, $reason);
+		} catch (RuntimeException $e) {
+			throw self::offEdgeRefusal(e: $e);
+		} catch (HookStoppedException $e) {
+			throw self::noLifecycleRefusal(e: $e);
+		}
+
+		return $this->saved(object: $moved);
 	}//end moveOffTheEdges()
+
+	/**
+	 * OpenRegister's off-edge refusal as a 409 the caller can read, anything else unchanged.
+	 *
+	 * The case type's lifecycle cannot take the case to that status (no
+	 * lifecycle, or a status it does not know): a configuration the caller
+	 * can fix, not a failure of the server.
+	 *
+	 * @param RuntimeException $e What OpenRegister threw.
+	 *
+	 * @return RuntimeException The refusal, or the exception itself.
+	 */
+	private static function offEdgeRefusal(RuntimeException $e): RuntimeException {
+		if (str_starts_with($e->getMessage(), self::OFF_EDGE_REFUSED.':') === false) {
+			return $e;
+		}
+
+		return new RefusedException(
+			rule: self::OFF_EDGE_REFUSED,
+			sentence: 'This case type\'s status lifecycle cannot take the case to that status. Check the case type\'s statuses and lifecycle.',
+			status: RefusedException::STATUS_REFUSED,
+			previous: $e,
+		);
+	}//end offEdgeRefusal()
+
+	/**
+	 * OpenRegister's save refusal when no single lifecycle definition gives the status its moves, as a 409.
+	 *
+	 * The case type declares statuses but no (or more than one) status lifecycle,
+	 * so the save behind the move is stopped. A configuration the caller can fix,
+	 * not a failure of the server; any other stopped save is passed on unchanged.
+	 *
+	 * @param HookStoppedException $e What OpenRegister threw.
+	 *
+	 * @return \Exception The refusal, or the exception itself.
+	 */
+	private static function noLifecycleRefusal(HookStoppedException $e): \Exception {
+		$code = (string)($e->getErrors()['code'] ?? '');
+		if (in_array($code, self::NO_LIFECYCLE_CODES, true) === false) {
+			return self::stampRefusal(e: $e);
+		}
+
+		return new RefusedException(
+			rule: 'no-status-lifecycle',
+			sentence: 'This case type has no status lifecycle that can move the case. Give the case type one status lifecycle.',
+			status: RefusedException::STATUS_REFUSED,
+			previous: $e,
+		);
+	}//end noLifecycleRefusal()
+
+	/**
+	 * A save the move stamp stopped with a refusal, as that refusal again.
+	 *
+	 * The move stamp ({@see CaseMoveStamp}) stops a save it refuses (a closing
+	 * move without the result its case type asks for, a result not of its
+	 * type) with the rule and status in the stop's errors. Rethrown as is,
+	 * the stop reached the transition routes' catch-all and answered 500
+	 * where the rule says 422. A stop that carries no such refusal stays as
+	 * it is.
+	 *
+	 * @param HookStoppedException $e What OpenRegister threw.
+	 *
+	 * @return \Exception The refusal, or the exception itself.
+	 */
+	private static function stampRefusal(HookStoppedException $e): \Exception {
+		$errors = $e->getErrors();
+		$rule   = (string)($errors['code'] ?? '');
+		$status = ($errors['status'] ?? null);
+		$known  = [RefusedException::STATUS_FORBIDDEN, RefusedException::STATUS_REFUSED, RefusedException::STATUS_UNPROCESSABLE];
+		if ($rule === '' || in_array($status, $known, true) === false) {
+			return $e;
+		}
+
+		return new RefusedException(rule: $rule, sentence: $e->getMessage(), status: $status, previous: $e);
+	}//end stampRefusal()
 
 	/**
 	 * The moves OpenRegister offers on a case, or null when it cannot be asked.
@@ -151,7 +263,7 @@ final class OpenRegisterCaseMoves implements OpenRegisterCaseMovesInterface {
 	 *
 	 * @return array<int|string, mixed>|null OpenRegister's answer, verbatim.
 	 *
-	 * @spec openspec/changes/case-status-on-the-openregister-edges-lifecycle/design.md
+	 * @spec openspec/changes/archive/2026-12-07-case-status-on-the-openregister-edges-lifecycle/design.md
 	 */
 	#[Override]
 	public function offeredMoves(string $caseId): ?array {

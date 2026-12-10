@@ -10,7 +10,7 @@
  * does. And a case with NO deadline has no days left at all: zero is a claim
  * about a deadline, and a case that has none has made no such claim.
  *
- * @spec openspec/changes/one-case-list/specs/signalering-widgets/spec.md
+ * @spec openspec/specs/signalering-widgets/spec.md
  */
 
 import { describe, expect, it } from 'vitest'

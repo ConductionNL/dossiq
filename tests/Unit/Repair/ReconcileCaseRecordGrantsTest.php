@@ -47,6 +47,7 @@ use RuntimeException;
  * @uses   \OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount
  * @uses   \OCA\Dossiq\Service\ServiceAccount\ServiceAccount
  * @uses   \OCA\Dossiq\Service\ServiceAccount\ServiceAccountUnavailableException
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class ReconcileCaseRecordGrantsTest extends TestCase {
 

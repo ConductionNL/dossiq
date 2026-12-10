@@ -92,6 +92,7 @@
         "Manual": "Manuale",
         "medium": "media",
         "Monthly SLA Trend": "Andamento mensile dello SLA",
+        "Name": "Nome",
         "Normal": "Normale",
         "Other": "Altro",
         "Outcome": "Esito",
@@ -158,10 +159,6 @@
         "_%n day late_::_%n days late_": [
             "%n giorno di ritardo",
             "%n giorni di ritardo"
-        ],
-        "_%n day left_::_%n days left_": [
-            "%n giorno rimasto",
-            "%n giorni rimasti"
         ],
         "_%n day remaining_::_%n days remaining_": [
             "%n giorno rimanente",

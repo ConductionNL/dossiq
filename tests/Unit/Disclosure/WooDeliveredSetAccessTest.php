@@ -37,6 +37,7 @@ use RuntimeException;
  * @uses   \OCA\Dossiq\Service\Support\SerialisedResult
  *
  * @spec openspec/specs/woo-review-triage/spec.md
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class WooDeliveredSetAccessTest extends TestCase {
 

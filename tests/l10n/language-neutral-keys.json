@@ -13,6 +13,7 @@
         "Export: Excel",
         "Export: PDF",
         "Maximum",
+        "Operator",
         "{type}",
         "{consultationDate|datetime}",
         "{participantsLine}",
@@ -138,6 +139,7 @@
         "Agenda",
         "In status",
         "{candidateGroups}",
+        "{adviceAuthority}",
         "{label}",
         "Actor type",
         "Override",
@@ -145,6 +147,7 @@
         "{statusLabel}",
         "{number} · {subject}",
         "{identifier} · {title}",
+        "{year}",
         "{subject.title}",
         "{subject}",
         "initiatorDisplayName",
@@ -174,6 +177,9 @@
         "{consentText} {sharedText}",
         "in contract",
         "{profile}: {objects}, {frequency}",
-        "%n object"
+        "%n object",
+        "CSV",
+        "Excel",
+        "%n week"
     ]
 }

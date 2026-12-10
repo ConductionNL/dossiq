@@ -97,6 +97,7 @@
         "max": "máx.",
         "medium": "médio",
         "Monthly SLA Trend": "Tendência mensal de SLA",
+        "Name": "Nome",
         "Onderwerp is verplicht": "O assunto é obrigatório",
         "Other": "Outro",
         "Outcome": "Resultado",
@@ -168,10 +169,6 @@
         "_%n day late_::_%n days late_": [
             "%n dia de atraso",
             "%n dias de atraso"
-        ],
-        "_%n day left_::_%n days left_": [
-            "%n dia restante",
-            "%n dias restantes"
         ],
         "_%n day remaining_::_%n days remaining_": [
             "%n dia restante",

@@ -45,6 +45,7 @@
         "Low": "Baix",
         "Monthly SLA Trend": "Tendència mensual de l'SLA",
         "My cases": "Els meus casos",
+        "Name": "Nom",
         "On track": "En bon camí",
         "Onderwerp": "Assumpte",
         "Ontvangstbevestiging": "Confirmació de recepció",
@@ -155,10 +156,6 @@
         "_%n day late_::_%n days late_": [
             "%n dia de retard",
             "%n dies de retard"
-        ],
-        "_%n day left_::_%n days left_": [
-            "%n dia restant",
-            "%n dies restants"
         ],
         "_%n day remaining_::_%n days remaining_": [
             "%n dia restant",

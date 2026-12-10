@@ -33,7 +33,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/retire-cmmn-caseplanstate/specs/retire-cmmn-caseplanstate/spec.md#requirement-req-rcmn-001-case-semantics-are-consumed-from-openregister
+ * @spec openspec/specs/retire-cmmn-caseplanstate/spec.md#requirement-req-rcmn-001-case-semantics-are-consumed-from-openregister
  */
 
 declare(strict_types=1);
@@ -59,7 +59,7 @@ use UnexpectedValueException;
  * which this class builds; it keeps the reads, the plan creation and the
  * three public conversion entry points, which delegate.
  *
- * @spec openspec/changes/retire-cmmn-caseplanstate/specs/retire-cmmn-caseplanstate/spec.md#requirement-req-rcmn-001-case-semantics-are-consumed-from-openregister
+ * @spec openspec/specs/retire-cmmn-caseplanstate/spec.md#requirement-req-rcmn-001-case-semantics-are-consumed-from-openregister
  */
 class CasePlanProjectionService implements CasePlanProjectionServiceInterface {
 
@@ -166,7 +166,7 @@ class CasePlanProjectionService implements CasePlanProjectionServiceInterface {
 	 *
 	 * @throws UnexpectedValueException Naming the construct it refuses to convert.
 	 *
-	 * @spec openspec/changes/retire-cmmn-caseplanstate/specs/retire-cmmn-caseplanstate/spec.md#requirement-req-rcmn-001-case-semantics-are-consumed-from-openregister
+	 * @spec openspec/specs/retire-cmmn-caseplanstate/spec.md#requirement-req-rcmn-001-case-semantics-are-consumed-from-openregister
 	 */
 	public function convertModel(array $caseModel): array {
 		return $this->converter->convertModel(caseModel: $caseModel);
@@ -182,7 +182,7 @@ class CasePlanProjectionService implements CasePlanProjectionServiceInterface {
 	 *
 	 * @throws UnexpectedValueException Naming the part it refuses.
 	 *
-	 * @spec openspec/changes/retire-cmmn-caseplanstate/specs/retire-cmmn-caseplanstate/spec.md#requirement-req-rcmn-001-case-semantics-are-consumed-from-openregister
+	 * @spec openspec/specs/retire-cmmn-caseplanstate/spec.md#requirement-req-rcmn-001-case-semantics-are-consumed-from-openregister
 	 */
 	public function convertSentry(array $sentry, string $where): array {
 		return $this->sentries->convertSentry(sentry: $sentry, where: $where);
@@ -203,7 +203,7 @@ class CasePlanProjectionService implements CasePlanProjectionServiceInterface {
 	 *
 	 * @throws UnexpectedValueException Naming the operator or the missing field.
 	 *
-	 * @spec openspec/changes/retire-cmmn-caseplanstate/specs/retire-cmmn-caseplanstate/spec.md#requirement-req-rcmn-001-case-semantics-are-consumed-from-openregister
+	 * @spec openspec/specs/retire-cmmn-caseplanstate/spec.md#requirement-req-rcmn-001-case-semantics-are-consumed-from-openregister
 	 */
 	public function convertIfPart(array $ifPart, string $where): array {
 		return $this->sentries->convertIfPart(ifPart: $ifPart, where: $where);
@@ -220,7 +220,7 @@ class CasePlanProjectionService implements CasePlanProjectionServiceInterface {
 	 *
 	 * @return array{projected: boolean, reason: string} What it did, and why.
 	 *
-	 * @spec openspec/changes/retire-cmmn-caseplanstate/specs/retire-cmmn-caseplanstate/spec.md#requirement-req-rcmn-001-case-semantics-are-consumed-from-openregister
+	 * @spec openspec/specs/retire-cmmn-caseplanstate/spec.md#requirement-req-rcmn-001-case-semantics-are-consumed-from-openregister
 	 */
 	public function projectForCase(string $caseId, string $caseTypeId): array {
 		$caseType = $this->findCaseType(caseTypeId: $caseTypeId);
@@ -244,7 +244,7 @@ class CasePlanProjectionService implements CasePlanProjectionServiceInterface {
 	 *
 	 * @return array{projected: boolean, reason: string} What it did, and why.
 	 *
-	 * @spec openspec/changes/retire-cmmn-caseplanstate/specs/retire-cmmn-caseplanstate/spec.md#requirement-req-rcmn-001-case-semantics-are-consumed-from-openregister
+	 * @spec openspec/specs/retire-cmmn-caseplanstate/spec.md#requirement-req-rcmn-001-case-semantics-are-consumed-from-openregister
 	 */
 	public function projectAtCaseStart(string $caseId, array $caseType): array {
 		if ((string)($caseType['handlingModel'] ?? 'bpmn') !== 'cmmn') {
@@ -275,31 +275,6 @@ class CasePlanProjectionService implements CasePlanProjectionServiceInterface {
 
 		return $this->createPlan(plans: $plans, plan: ['caseId' => $caseId, 'definition' => $definition]);
 	}//end projectAtCaseStart()
-
-	/**
-	 * The converted definition of a caseType's published caseModel.
-	 *
-	 * The drain of in-flight blobs ({@see CasePlanMigrationService}) needs the
-	 * same definition the projection hands OpenRegister at case start, so both
-	 * read it from here and a case migrated later gets the plan a case
-	 * started now would get.
-	 *
-	 * @param string $caseTypeId The caseType uuid.
-	 *
-	 * @return array{settings: array<string, mixed>, items: array<int, array<string, mixed>>} The definition.
-	 *
-	 * @throws UnexpectedValueException `no_published_case_model`, or the conversion's refusal by name.
-	 *
-	 * @spec openspec/changes/retire-cmmn-caseplanstate/specs/retire-cmmn-caseplanstate/spec.md#requirement-req-rcmn-001-case-semantics-are-consumed-from-openregister
-	 */
-	public function definitionForCaseType(string $caseTypeId): array {
-		$model = $this->findPublishedModel(caseTypeId: $caseTypeId);
-		if ($model === null) {
-			throw new UnexpectedValueException('no_published_case_model');
-		}
-
-		return $this->convertModel(caseModel: $model);
-	}//end definitionForCaseType()
 
 	/**
 	 * Hand the converted definition to OpenRegister's case layer.

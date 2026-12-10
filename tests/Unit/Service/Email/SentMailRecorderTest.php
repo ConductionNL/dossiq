@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
  * Unit tests for SentMailRecorder.
  *
  * @covers \OCA\Dossiq\Service\Email\SentMailRecorder
+ * @uses \OCA\Dossiq\Service\Email\SentCaseMail
  */
 final class SentMailRecorderTest extends TestCase {
 

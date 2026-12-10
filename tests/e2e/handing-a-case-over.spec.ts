@@ -190,6 +190,7 @@ test.describe('handing a case over', () => {
 	/**
 	 * @spec openspec/specs/case-management/spec.md#requirement-the-receiving-team-can-refuse-a-handover-back-req-hand-02
 	 */
+	// @e2e case-management::an-unaccepted-handover-does-not-vanish
 	test('an unaccepted handover is listed as outstanding for the sending team', async ({
 		page,
 	}) => {
@@ -314,6 +315,7 @@ test.describe('handing a case over', () => {
 	/**
 	 * @spec openspec/specs/case-management/spec.md#requirement-a-case-may-be-homed-in-another-application-req-hand-04
 	 */
+	// @e2e case-management::one-list-answers-for-both-kinds
 	test('an externally homed case is in the same list and points at its home', async ({
 		page,
 	}) => {
@@ -325,6 +327,18 @@ test.describe('handing a case over', () => {
 			await page.goto(`${CASES_URL}?title=${encodeURIComponent(title)}`, PAGE_LOAD)
 			await dismissSupportDialog(page)
 			await expect(page.getByRole('row', { name: new RegExp(title, 'i') })).toBeVisible({ timeout: 30_000 })
+			// Listed WITH its type, status and term, read under the list's own
+			// column headers: the externally homed case is a row like any other.
+			const headers = (await page.getByRole('columnheader').allInnerTexts()).map((h) => h.trim())
+			const cells = (
+				await page.getByRole('row', { name: new RegExp(title, 'i') }).first().getByRole('cell').allInnerTexts()
+			).map((c) => c.trim())
+			for (const column of ['Case type', 'Status', 'Deadline']) {
+				const at = headers.indexOf(column)
+				expect(at, `the list has a ${column} column`).toBeGreaterThan(-1)
+				expect(cells[at], `${title}: ${column}`).not.toMatch(/^(—|)$/)
+			}
+			expect(cells[headers.indexOf('Deadline')]).toMatch(/day/)
 		}
 
 		await page.goto(`${APP_URL}cases/${cases.elsewhere}`, PAGE_LOAD)

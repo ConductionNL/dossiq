@@ -4,7 +4,7 @@
  *
  * The roles card on the admin settings: each provisioned group with what it may do (REQ-CRS-14).
  *
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-access-control/spec.md#requirement-each-application-role-states-what-its-members-may-do-req-crs-14
+ * @spec openspec/specs/case-access-control/spec.md#requirement-each-application-role-states-what-its-members-may-do-req-crs-14
  */
 import { describe, expect, it } from 'vitest'
 import { roleActLabels, roleActRows } from '../../src/views/settings/roleActs.js'

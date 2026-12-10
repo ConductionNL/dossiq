@@ -115,6 +115,9 @@
                     "columns": [
                         "2026-W23"
                     ],
+                    "labels": [
+                        "2026 W23"
+                    ],
                     "rows": [
                         {
                             "statusId": "st-in",

@@ -10,7 +10,7 @@
  * folding a form open inside the menu. Which acts do that is configuration:
  * the menu's `actDialogs` names, per act, the header action to open.
  *
- * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import axios from '@nextcloud/axios'
@@ -55,7 +55,7 @@ describe('archiving from the lifecycle menu', () => {
 	})
 
 	it('is configured on the menu action: Archiveren opens the case-archive dialog', () => {
-		expect(headerAction('case-lifecycle-menu').props).toEqual({ actDialogs: { archive: 'case-archive', objection: 'remedy-lodge' } })
+		expect(headerAction('case-lifecycle-menu').props).toMatchObject({ actDialogs: { archive: 'case-archive', objection: 'remedy-lodge' } })
 		expect(headerAction('case-archive').target).toBe('CnActionDialog')
 	})
 

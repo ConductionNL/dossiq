@@ -1,9 +1,14 @@
 <template>
 	<NcAppContent>
 		<div class="processing-register">
-			<h2 class="processing-register__title">
-				{{ t('dossiq', 'Processing register (DPO)') }}
-			</h2>
+			<header class="processing-register__head">
+				<h1 class="processing-register__title">
+					{{ t('dossiq', 'Processing register (DPO)') }}
+				</h1>
+				<p class="processing-register__audience">
+					{{ t('dossiq', 'Only visible to the data protection officer') }}
+				</p>
+			</header>
 
 			<p class="processing-register__lead">
 				{{ t('dossiq', 'The overview for the data protection officer, limited to the registers of Dossiq. Whoever lacks the DPO role gets no access from OpenRegister.') }}
@@ -15,7 +20,8 @@
 
 			<NcLoadingIcon v-else-if="loading" :size="32" />
 
-			<table v-else class="processing-register__table" data-testid="processing-register-table">
+			<div v-else class="processing-register__card">
+			<table class="processing-register__table" data-testid="processing-register-table">
 				<thead>
 					<tr>
 						<th scope="col">
@@ -24,14 +30,18 @@
 						<th scope="col">
 							{{ t('dossiq', 'Where it stands') }}
 						</th>
-						<th scope="col" />
+						<th scope="col">
+							<span class="hidden-visually">{{ t('dossiq', 'Actions') }}</span>
+						</th>
 					</tr>
 				</thead>
 				<tbody>
 					<tr data-testid="processing-register-catalogue">
 						<td>{{ t('dossiq', 'Processing catalogue') }}</td>
-						<td>{{ catalogueText }}</td>
 						<td>
+							<CnStatusBadge :label="catalogueText" size="small" />
+						</td>
+						<td class="processing-register__action">
 							<NcButton :href="openRegisterAvgUrl" variant="secondary">
 								{{ t('dossiq', 'Open in OpenRegister') }}
 							</NcButton>
@@ -39,8 +49,10 @@
 					</tr>
 					<tr data-testid="processing-register-unclassified">
 						<td>{{ t('dossiq', 'Unclassified processing') }}</td>
-						<td>{{ unclassifiedText }}</td>
 						<td>
+							<CnStatusBadge :label="unclassifiedText" :variant="unclassified.length > 0 ? 'warning' : 'success'" size="small" />
+						</td>
+						<td class="processing-register__action">
 							<NcButton :href="caseTypesUrl" variant="secondary">
 								{{ t('dossiq', 'Classify') }}
 							</NcButton>
@@ -48,15 +60,18 @@
 					</tr>
 					<tr data-testid="processing-register-subject-access">
 						<td>{{ t('dossiq', 'Subject access request per person') }}</td>
-						<td>{{ t('dossiq', 'Export by the platform, with purpose and legal basis per line') }}</td>
 						<td>
-							<NcButton :href="openRegisterAvgUrl" variant="secondary">
+							<CnStatusBadge :label="t('dossiq', 'Export by the platform, with purpose and legal basis per line')" size="small" />
+						</td>
+						<td class="processing-register__action">
+							<NcButton :href="openRegisterAvgUrl" variant="primary">
 								{{ t('dossiq', 'Export a subject access request') }}
 							</NcButton>
 						</td>
 					</tr>
 				</tbody>
 			</table>
+			</div>
 
 			<p v-if="!forbidden && !loading" class="processing-register__note">
 				{{ t('dossiq', 'OpenRegister makes the export, limited to the registers of Dossiq, and logs the export itself.') }}
@@ -66,6 +81,7 @@
 </template>
 
 <script>
+import { CnStatusBadge } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import { NcAppContent, NcButton, NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
@@ -79,12 +95,12 @@ import { catalogueState, unclassifiedCaseTypes } from './processingRegisterRows.
  * `verwerkingsactiviteit`. OpenRegister refuses the register to anyone outside its FG group,
  * which is what the page shows as no access.
  *
- * @spec openspec/changes/admin-processing-register/specs/admin-data-access/spec.md
+ * @spec openspec/specs/admin-data-access/spec.md
  */
 export default {
 	name: 'ProcessingRegisterView',
 
-	components: { NcAppContent, NcButton, NcLoadingIcon, NcNoteCard },
+	components: { CnStatusBadge, NcAppContent, NcButton, NcLoadingIcon, NcNoteCard },
 
 	data() {
 		return {
@@ -182,18 +198,40 @@ export default {
 	display: flex;
 	flex-direction: column;
 	gap: 16px;
-	padding: 16px;
-	max-width: 960px;
+	/* Clear of the navigation toggle, where board DqProcessingRegister puts the title. */
+	padding: 44px 16px 16px;
+	max-width: 1152px;
+}
+
+.processing-register__head {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
 }
 
 .processing-register__title {
 	margin: 0;
+	font-size: 28px;
+	font-weight: 700;
+	line-height: 1.2;
+}
+
+.processing-register__audience {
+	margin: 0;
+	color: var(--color-primary-element);
 }
 
 .processing-register__lead,
 .processing-register__note {
 	margin: 0;
 	color: var(--color-text-maxcontrast);
+}
+
+.processing-register__card {
+	border: 1px solid var(--color-border);
+	border-radius: var(--border-radius-container, 12px);
+	background: var(--color-main-background);
+	overflow: hidden;
 }
 
 .processing-register__table {
@@ -203,8 +241,32 @@ export default {
 
 .processing-register__table th,
 .processing-register__table td {
-	padding: 8px 12px;
+	padding: 14px 16px;
 	text-align: start;
-	border-bottom: 1px solid var(--color-border);
+	line-height: 1.2;
+}
+
+.processing-register__table tbody tr {
+	border-top: 1px solid var(--color-border);
+}
+
+.processing-register__table th {
+	padding-block: 12px;
+	font-size: var(--font-size-small, 13px);
+	font-weight: 600;
+	color: var(--color-text-maxcontrast);
+	background: var(--color-background-hover);
+}
+
+.processing-register__table td:first-child {
+	font-weight: 600;
+}
+
+.processing-register__action {
+	text-align: end !important;
+}
+
+.processing-register__action :deep(.button-vue) {
+	margin-inline-start: auto;
 }
 </style>

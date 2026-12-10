@@ -5,7 +5,7 @@
  * Process analytics shows dwell time as a heatmap: statuses against weeks,
  * shaded by median dwell, each cell naming its value (REQ-CRS-36, row 10.4).
  *
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/process-mining-bottlenecks/spec.md
+ * @spec openspec/specs/process-mining-bottlenecks/spec.md
  */
 import fs from 'fs'
 import path from 'path'

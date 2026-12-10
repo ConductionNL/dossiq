@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /**
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -11,6 +12,7 @@
  */
 
 import { buildManifest } from '@conduction/nextcloud-vue/src/utils/buildManifest.js'
+import { followedRow } from '@conduction/nextcloud-vue/src/utils/widgetSelection.js'
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
@@ -172,7 +174,7 @@ describe('card header actions (nextcloud-vue widget-header-actions)', () => {
 		['case-type-terms-written', 'Edit', 'properties'],
 	])('%s carries %s, opening the %s tab', (id, label, tabId) => {
 		expect(widget(id).headerActions).toEqual([
-			expect.objectContaining({ label, action: { type: 'navigate', target: `/settings/case-types/@objectId#${tabId}` } }),
+			expect.objectContaining({ label, action: { type: 'open-tab', tab: tabId } }),
 		])
 		expect(tab(tabId)).toBeTruthy()
 	})
@@ -212,8 +214,21 @@ describe('the choice list beside Fields (DqCaseTypeFields, nextcloud-vue side-ca
 			widget: 'case-type-fields-editor',
 			register: 'dossiq',
 			schema: 'propertyDefinition',
-			when: { field: 'enumValues', op: 'notEmpty' },
+			when: [
+				{ field: 'enumValues', op: 'notEmpty' },
+				{ field: 'conceptScheme', op: 'notEmpty' },
+			],
 		})
+	})
+
+	it('follows a field whose options come from a concept scheme as well as one with its own options (nextcloud-vue follows-when-any-of)', () => {
+		const text = { id: 't', name: 'note', propertyType: 'string' }
+		const scheme = { id: 's', name: 'kind', propertyType: 'string', conceptScheme: 'bouwwerken' }
+		const own = { id: 'o', name: 'size', propertyType: 'enum', enumValues: ['S', 'M'] }
+		expect(followedRow({ rows: [text, scheme, own] }, card.follows)).toBe(scheme)
+		expect(followedRow({ rows: [text, own] }, card.follows)).toBe(own)
+		expect(followedRow({ rows: [text], selected: text }, card.follows)).toBeNull()
+		expect(followedRow({ rows: [text, scheme], selected: scheme }, card.follows)).toBe(scheme)
 	})
 
 	it('lists the options and adds one as a plain value', () => {
@@ -221,6 +236,17 @@ describe('the choice list beside Fields (DqCaseTypeFields, nextcloud-vue side-ca
 		expect(card.content.field).toBe('enumValues')
 		expect(card.content.add).toEqual(expect.objectContaining({ label: 'Add option', scalar: true, unique: true }))
 		expect(card.content.add.fields).toEqual([{ key: 'value', label: 'Option', required: true }])
+	})
+
+	it('switches the source of the options between its own list and a concept scheme (Bron van de opties)', () => {
+		const source = card.content.source
+		expect(card.content.variant).toBe('options')
+		expect(source.field).toBe('conceptScheme')
+		expect([source.label, source.ownLabel, source.schemeOptionLabel]).toEqual(['Source of the options', 'Own list', 'Concept list'])
+		expect(source.schemes).toEqual(expect.objectContaining({ path: 'results', valuePath: 'uri', labelPath: 'title' }))
+		expect(source.schemes.url).toMatch(/^\/apps\/openregister\/api\/objects\/vocabulary\/conceptScheme/)
+		expect(source.concepts.url).toBe('/apps/openregister/api/vocabulary/options?scheme={value}')
+		expect(source.concepts.codePath).toBe('notation')
 	})
 
 	it('sits above the parent type card', () => {

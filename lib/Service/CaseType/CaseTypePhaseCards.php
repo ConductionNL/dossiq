@@ -90,8 +90,10 @@ class CaseTypePhaseCards implements CaseTypePhaseCardsInterface {
 	 *     teams: array<int, string>,
 	 *     defaultHandler: string,
 	 *     automaticMessages: array<int, string>,
-	 *     intakeScreen: string
-	 * }|null The block, or null when the case type cannot be found.
+	 *     intakeScreen: string,
+	 *     unreadSwitches: array<int, string>
+	 * }|null The block, or null when the case type cannot be found. `unreadSwitches`
+	 *        names the switches nothing reads, which publishing refuses.
 	 *
 	 * @spec openspec/specs/case-types/spec.md
 	 */
@@ -103,7 +105,12 @@ class CaseTypePhaseCards implements CaseTypePhaseCardsInterface {
 		}
 
 		// CaseTypeHandling holds no state; it is the one reader, not a collaborator.
-		return (new CaseTypeHandling())->block(caseType: $caseType);
+		$handling = new CaseTypeHandling();
+
+		return array_merge(
+			$handling->block(caseType: $caseType),
+			['unreadSwitches' => $handling->unreadSwitches(caseType: $caseType)]
+		);
 	}//end handlingFor()
 
 	/**
@@ -152,7 +159,7 @@ class CaseTypePhaseCards implements CaseTypePhaseCardsInterface {
 	 * @return array{items: array<int, array{id: string, title: string, summary: string, fits: bool, problem: string}>, total: int}|null
 	 *         The forms, or null when the case type cannot be found.
 	 *
-	 * @spec openspec/changes/case-type-bound-forms/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	#[Override]
 	public function boundFormsFor(string $caseTypeId): ?array {

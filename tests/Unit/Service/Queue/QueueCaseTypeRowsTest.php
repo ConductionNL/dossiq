@@ -26,6 +26,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\Dossiq\Service\Queue\QueueCaseTypeRows
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 final class QueueCaseTypeRowsTest extends TestCase {
 

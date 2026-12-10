@@ -41,7 +41,7 @@ use RecursiveIteratorIterator;
  * says what it reads and why the job cannot do it instead. Adding an entry is
  * the deliberate act; forgetting to is the failure.
  *
- * @spec openspec/changes/bulk-actions-report-progress/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 class NoBulkLoopOverCasesTest extends TestCase {
 
@@ -162,7 +162,7 @@ class NoBulkLoopOverCasesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bulk-actions-report-progress/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testNothingUnderLibWalksAListOfCasesExceptTheDeclaredReaders(): void {
 		$unexpected = array_diff(array_keys($this->loopsOverACaseList()), array_keys(self::READERS));
@@ -188,7 +188,7 @@ class NoBulkLoopOverCasesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bulk-actions-report-progress/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testEveryDeclaredReaderStillWalksAListOfCases(): void {
 		$actual = array_keys($this->loopsOverACaseList());
@@ -203,7 +203,7 @@ class NoBulkLoopOverCasesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bulk-actions-report-progress/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testTheTwoLoopingServicesAreGone(): void {
 		$root = dirname(__DIR__, 3);

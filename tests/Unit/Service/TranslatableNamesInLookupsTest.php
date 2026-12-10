@@ -56,6 +56,9 @@ use ReflectionMethod;
  * @uses \OCA\Dossiq\Service\ZgwRulesBase
  * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleLookups
  * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleResults
+ * @uses \OCA\Dossiq\Service\Transitions\TransitionDestination
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwReferenceResolver
+ * @uses \OCA\Dossiq\Service\Zgw\MappedObjects
  */
 class TranslatableNamesInLookupsTest extends TestCase {
 

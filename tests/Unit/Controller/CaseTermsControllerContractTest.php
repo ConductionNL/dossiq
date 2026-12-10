@@ -30,7 +30,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/phase-terms-and-the-internal-target/specs/termijn-binding/spec.md
+ * @spec openspec/specs/termijn-binding/spec.md
  */
 
 declare(strict_types=1);
@@ -355,9 +355,10 @@ class CaseTermsControllerContractTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/aanvullingsverzoek-as-a-record/specs/termijn-pause-extension/spec.md
+	 * @spec openspec/specs/termijn-pause-extension/spec.md
 	 */
 	public function testTheRequestsReadAnswersWhatIsWaiting(): void {
+		$this->guard->method('allowsRead')->willReturn(true);
 		$this->aanvullingen->method('forCase')->willReturn(
 			[
 				['state' => 'answered', 'requestedAt' => '2026-08-01T09:00:00+00:00'],
@@ -390,11 +391,28 @@ class CaseTermsControllerContractTest extends TestCase {
 	}//end testTheRequestsReadAnswersWhatIsWaiting()
 
 	/**
+	 * The requests read is refused, and reads nothing, for a caller who may not read the case.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/termijn-pause-extension/spec.md
+	 */
+	public function testTheRequestsReadRefusesACallerWhoMayNotReadTheCase(): void {
+		$this->guard->method('allowsRead')->willReturn(false);
+		$this->aanvullingen->expects(self::never())->method('forCase');
+
+		$response = $this->controller->aanvullingsverzoeken(caseId: 'c1');
+
+		self::assertSame(expected: Http::STATUS_FORBIDDEN, actual: $response->getStatus());
+		self::assertSame(expected: 'case-read-refused', actual: $response->getData()['error']);
+	}//end testTheRequestsReadRefusesACallerWhoMayNotReadTheCase()
+
+	/**
 	 * The requests read is refused to a caller with no session.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/aanvullingsverzoek-as-a-record/specs/termijn-pause-extension/spec.md
+	 * @spec openspec/specs/termijn-pause-extension/spec.md
 	 */
 	public function testTheRequestsReadRefusesAnAnonymousCaller(): void {
 		$session = $this->createMock(originalClassName: IUserSession::class);
@@ -451,6 +469,7 @@ class CaseTermsControllerContractTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheRequestsOnACaseSayWhichOnesWait(): void {
+		$this->guard->method('allowsRead')->willReturn(true);
 		$this->aanvullingen->method('forCase')->with('case-1')->willReturn(
 			[
 				['id' => 'r-1', 'state' => 'open'],
@@ -486,6 +505,7 @@ class CaseTermsControllerContractTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoOpenRequestAndAnUnreadableList(): void {
+		$this->guard->method('allowsRead')->willReturn(true);
 		$this->aanvullingen->method('forCase')->willReturnOnConsecutiveCalls(
 			[['id' => 'r-2', 'state' => 'answered']],
 			$this->throwException(new \RuntimeException('register down'))

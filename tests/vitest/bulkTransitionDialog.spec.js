@@ -30,7 +30,7 @@
  * Nextcloud runtime. The stubs still render slots and still emit, so the
  * bindings under test are exercised rather than skipped.
  *
- * @spec openspec/changes/bulk-actions-report-progress/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import { mount } from '@vue/test-utils'

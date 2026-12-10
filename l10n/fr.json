@@ -91,6 +91,7 @@
         "Manual": "Manuel",
         "medium": "moyen",
         "Monthly SLA Trend": "Tendance mensuelle du SLA",
+        "Name": "Nom",
         "Other": "Autre",
         "Outcome": "Résultat",
         "pending": "en attente",
@@ -156,10 +157,6 @@
         "_%n day late_::_%n days late_": [
             "%n jour de retard",
             "%n jours de retard"
-        ],
-        "_%n day left_::_%n days left_": [
-            "%n jour restant",
-            "%n jours restants"
         ],
         "_%n day remaining_::_%n days remaining_": [
             "%n jour restant",

@@ -13,7 +13,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import { showError, showSuccess } from '@nextcloud/dialogs'
@@ -58,7 +58,7 @@ function showRefusal(err) {
  * @param {...(object|null)} args The row, bare or as `{ actionId, item }`.
  * @return {Promise<void>}
  *
- * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 export async function markMessageUnread(...args) {
 	const messageId = messageIdOf(args)
@@ -83,7 +83,7 @@ export async function markMessageUnread(...args) {
  * @param {...(object|null)} args The row, bare or as `{ actionId, item }`.
  * @return {Promise<void>}
  *
- * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 export async function markMessageRead(...args) {
 	const messageId = messageIdOf(args)

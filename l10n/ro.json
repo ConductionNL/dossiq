@@ -95,6 +95,7 @@
         "Low": "Scăzut",
         "medium": "mediu",
         "Monthly SLA Trend": "Tendință SLA lunară",
+        "Name": "Nume",
         "Onderwerp is verplicht": "Subiectul este obligatoriu",
         "Other": "Altul",
         "Outcome": "Rezultat",
@@ -177,11 +178,6 @@
             "%n zi întârziere",
             "%n zile întârziere",
             "%n de zile întârziere"
-        ],
-        "_%n day left_::_%n days left_": [
-            "%n zi rămasă",
-            "%n zile rămase",
-            "%n de zile rămase"
         ],
         "_%n day remaining_::_%n days remaining_": [
             "%n zi rămasă",

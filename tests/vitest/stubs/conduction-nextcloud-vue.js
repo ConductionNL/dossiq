@@ -445,3 +445,4 @@ export { lazyComponent, loadLazyComponent, resolveLazyComponent } from '@conduct
 // The library's own action dispatcher: an act's own dialog opens through it
 // when only CnAppRoot's modal opener reaches the dialog.
 export { dispatchAction } from '@conduction/nextcloud-vue/src/utils/actionsDispatcher.js'
+export { evaluateVisibleWhenLocal } from '@conduction/nextcloud-vue/src/utils/visibleWhen.js'

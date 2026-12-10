@@ -110,7 +110,7 @@ class CaseTaskCancelControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-page-answers-in-card-notices/specs/case-management/spec.md#requirement-an-action-on-the-case-page-answers-with-a-card-notice
+	 * @spec openspec/specs/case-management/spec.md#requirement-an-action-on-the-case-page-answers-with-a-card-notice
 	 */
 	public function testACompletionCarriesASuccessNotice(): void {
 		$this->engine->method('complete')->willReturn(true);
@@ -125,7 +125,7 @@ class CaseTaskCancelControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-page-answers-in-card-notices/specs/case-management/spec.md#requirement-an-action-on-the-case-page-answers-with-a-card-notice
+	 * @spec openspec/specs/case-management/spec.md#requirement-an-action-on-the-case-page-answers-with-a-card-notice
 	 */
 	public function testARefusedCancelAnswersWithTheEnginesReason(): void {
 		$this->guard->method('allowsHandle')->willReturn(true);
@@ -145,7 +145,7 @@ class CaseTaskCancelControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-page-answers-in-card-notices/specs/case-management/spec.md#requirement-an-action-on-the-case-page-answers-with-a-card-notice
+	 * @spec openspec/specs/case-management/spec.md#requirement-an-action-on-the-case-page-answers-with-a-card-notice
 	 */
 	public function testCancelWithoutWriteAccessIsRefusedBeforeTheEngine(): void {
 		$this->guard->method('allowsHandle')->with('case-7')->willReturn(false);
@@ -159,7 +159,7 @@ class CaseTaskCancelControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-page-answers-in-card-notices/specs/case-management/spec.md#requirement-an-action-on-the-case-page-answers-with-a-card-notice
+	 * @spec openspec/specs/case-management/spec.md#requirement-an-action-on-the-case-page-answers-with-a-card-notice
 	 */
 	public function testAnAcceptedCancelPassesTheReason(): void {
 		$this->guard->method('allowsHandle')->willReturn(true);

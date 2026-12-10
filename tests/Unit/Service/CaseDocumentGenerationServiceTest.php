@@ -15,7 +15,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @spec openspec/specs/beschikking-generatie/spec.md
- * @spec openspec/changes/flow-nodes-to-their-owners/specs/flow-nodes-to-their-owners/spec.md
+ * @spec openspec/specs/flow-nodes-to-their-owners/spec.md
  */
 
 declare(strict_types=1);

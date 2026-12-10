@@ -22,7 +22,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/one-date-write-path/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Scans lib/ for a second date path.
  *
- * @spec openspec/changes/one-date-write-path/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 class OneDateWritePathTest extends TestCase {
 	/**
@@ -58,7 +58,7 @@ class OneDateWritePathTest extends TestCase {
 	 */
 	private const ADVICE = 'Inject OCA\Dossiq\Service\CaseDateNormaliser and call '
 		. 'toCalendarDate(), toMoment() or parse() instead. It is the only class '
-		. 'that may resolve a time zone. See openspec/changes/one-date-write-path.';
+		. 'that may resolve a time zone. See openspec/changes/archive/2026-10-07-one-date-write-path.';
 
 	/**
 	 * The nine private normalisers this change retires, file to method.
@@ -208,7 +208,7 @@ class OneDateWritePathTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/one-date-write-path/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testTheNinePrivateNormalisersAreRetired(): void {
 		$survivors = [];
@@ -237,7 +237,7 @@ class OneDateWritePathTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/one-date-write-path/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testNoPrivateMethodParsesADate(): void {
 		$violations = [];
@@ -270,7 +270,7 @@ class OneDateWritePathTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/one-date-write-path/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testEveryAllowlistEntryCarriesAReason(): void {
 		foreach ([...self::PARSER_ALLOWLIST, ...self::ZONE_RESOLUTION_ALLOWLIST] as $key => $reason) {
@@ -288,7 +288,7 @@ class OneDateWritePathTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/one-date-write-path/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testNoClassNamesATimeZoneLiteral(): void {
 		$violations = [];
@@ -326,7 +326,7 @@ class OneDateWritePathTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/one-date-write-path/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testEveryWritePathReachesTheNormaliser(): void {
 		$dark = [];
@@ -359,7 +359,7 @@ class OneDateWritePathTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/one-date-write-path/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testTheNormaliserItselfIsAllowed(): void {
 		$path = self::LIB_DIR . '/' . self::NORMALISER;

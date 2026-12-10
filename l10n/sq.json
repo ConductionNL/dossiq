@@ -98,6 +98,7 @@
         "max": "maks",
         "medium": "mesatar",
         "Monthly SLA Trend": "Trendi mujor i SLA",
+        "Name": "Emri",
         "Onderwerp is verplicht": "Subjekti është i detyrueshëm",
         "Other": "Tjetër",
         "Outcome": "Rezultati",
@@ -169,10 +170,6 @@
         "_%n day late_::_%n days late_": [
             "%n ditë vonesë",
             "%n ditë vonesë"
-        ],
-        "_%n day left_::_%n days left_": [
-            "%n ditë e mbetur",
-            "%n ditë të mbetura"
         ],
         "_%n day remaining_::_%n days remaining_": [
             "%n ditë e mbetur",

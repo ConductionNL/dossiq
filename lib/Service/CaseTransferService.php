@@ -289,6 +289,7 @@ class CaseTransferService implements CaseTransferServiceInterface {
 		$this->auditTrail->emit(
 			[
 				'action' => 'case_transfer_initiated',
+				'anchor' => TenantAuditTrailService::ANCHOR_CASE,
 				'actor' => $request['initiatedBy'],
 				'resource' => $request['caseId'],
 				'tenantId' => (string)($request['remoteCloudId'] ?? $request['targetOrganization']),
@@ -383,6 +384,31 @@ class CaseTransferService implements CaseTransferServiceInterface {
 		}
 
 		$store = $this->store(objectService: $objectService);
+		if ($outcome['remoteCloudId'] === null) {
+			return $this->completeIn(store: $store, outcome: $outcome);
+		}
+
+		// A REMOTE ANSWER COMES WITH NO SESSION. Its share token is the only
+		// credential, and resolveFederatedTransferShare() bound it to this
+		// transfer before the controller called. As the anonymous caller the
+		// transfer read failed with a 500 (dossiq#1296), so the bound
+		// completion runs for the token holder.
+		return (array)$store->runAsTokenHolder(
+			operation: fn (): array => $this->completeIn(store: $store, outcome: $outcome),
+		);
+	}//end completeTransfer()
+
+	/**
+	 * Complete one transfer in the given store: record, move custody, save.
+	 *
+	 * @param TransferStore        $store   The transfer store.
+	 * @param array<string, mixed> $outcome The answer, its actor and remote cloud id.
+	 *
+	 * @return array The completed transfer, or an error array.
+	 *
+	 * @spec openspec/specs/federated-case-collaboration/spec.md#a-remote-org-accepts-a-transfer-addressed-to-it-via-its-scoped-token
+	 */
+	private function completeIn(TransferStore $store, array $outcome): array {
 		$transferData = $this->pendingTransfer(store: $store, outcome: $outcome);
 		if (($transferData['status'] ?? '') !== 'pending') {
 			// Not found, an idempotent replay, or a conflicting state: whichever
@@ -409,7 +435,7 @@ class CaseTransferService implements CaseTransferServiceInterface {
 		}
 
 		return $result->jsonSerialize();
-	}//end completeTransfer()
+	}//end completeIn()
 
 	/**
 	 * The transfer as it stands, or the answer to give when it cannot be completed.
@@ -532,6 +558,7 @@ class CaseTransferService implements CaseTransferServiceInterface {
 		$this->auditTrail->emit(
 			[
 				'action' => 'case_transfer_' . $outcome['status'],
+				'anchor' => TenantAuditTrailService::ANCHOR_CASE,
 				'actor' => $outcome['actor'],
 				'role' => $this->resolveCustodyActorType(remoteCloudId: $outcome['remoteCloudId']),
 				'resource' => $caseId,

@@ -1,0 +1,42 @@
+{
+  "_note": "case-role-binding-grants-read (Ruben's decision, coordinator 7 December 2026 07:36Z): a person a case binds by a role, such as the Klachtencoördinator that overdueEscalation and findingApproval name, may READ that one case. Not update, not handle, not its files or grants: their role actions keep their own checks, and the rights matrix groups and the assignee are unchanged. The rule is OpenRegister's `$memberOf`: a case is admitted when its uuid is among the `case` values of the role rows whose `holderUid` is the caller. `holderUid` is the bare Nextcloud uid behind the row's participant (`user:<uid>` or a uid), stamped on every save by RoleHolderUidStampListener and filled once on existing rows by BackfillRoleHolderUid; a contact, an e-mail or an unknown name leaves it empty, so the row grants nobody. The list, its counts and the single read all evaluate the same rule, and OpenRegister reads the role rows without their own RBAC, once per request. Removing the role row removes the read. role 1.4.0 and case 1.92.0 so an existing instance re-imports both.",
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V."
+  },
+  "components": {
+    "schemas": {
+      "role": {
+        "version": "1.4.0",
+        "properties": {
+          "holderUid": {
+            "type": "string",
+            "visible": false,
+            "title": "Holder user id",
+            "description": "The Nextcloud user id behind the participant, copied from the participant on every save of the row (RoleHolderUidStampListener), never typed. Empty when the participant is not a Nextcloud user (a contact, an e-mail address). The case's read rule names this field: the user here reads the case the row is on."
+          }
+        }
+      },
+      "case": {
+        "version": "1.92.0",
+        "authorization": {
+          "read": [
+            {
+              "group": "authenticated",
+              "match": {
+                "_uuid": {
+                  "$memberOf": {
+                    "schema": "role",
+                    "register": "dossiq",
+                    "property": "case",
+                    "match": "holderUid"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

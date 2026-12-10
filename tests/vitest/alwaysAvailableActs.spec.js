@@ -18,7 +18,7 @@
  * calculation, and all three would be wrong: a stage the case never leaves, a
  * bar that never fills, and a clock running on something that is not work.
  *
- * @spec openspec/changes/task-as-a-first-class-record/specs/process-step-configuration/spec.md
+ * @spec openspec/specs/process-step-configuration/spec.md
  */
 import { describe, expect, it } from 'vitest'
 import { buildActsMenu } from '../../src/utils/caseActsMenu.js'

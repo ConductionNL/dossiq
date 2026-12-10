@@ -46,6 +46,15 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Portal\DeclaredRows
  * @uses   \OCA\Dossiq\Portal\CitizenManifest
  * @uses   \OCA\Dossiq\Portal\PortalConversation
+ * @uses \OCA\Dossiq\Portal\CitizenCaseCollection
+ * @uses \OCA\Dossiq\Portal\OverviewWords
+ * @uses \OCA\Dossiq\Portal\PortalCaseReaders
+ * @uses \OCA\Dossiq\Portal\PortalStarts
+ * @uses \OCA\Dossiq\Portal\PortalThemes
+ * @uses \OCA\Dossiq\Portal\ResidentDocumentsPage
+ * @uses \OCA\Dossiq\Portal\ResidentPortal
+ * @uses \OCA\Dossiq\Portal\SharedCaseCollection
+ * @uses \OCA\Dossiq\Portal\PageStartAction
  */
 class PortalMessageBoxRecipientTest extends TestCase {
 	private const BSN = '999993653';
@@ -154,5 +163,32 @@ class PortalMessageBoxRecipientTest extends TestCase {
 		$this->assertSame(['recipientProvider' => 'messageBoxRecipient'], $inbox['messageBox']);
 		$this->assertSame(self::BSN, $provider->messageBoxRecipient('msg-letter'));
 		$this->assertNull((new PortalContributionProvider())->messageBoxRecipient('msg-letter'));
+	}
+
+	/**
+	 * An applicant number that is not nine digits is no BSN, so no box is named.
+	 *
+	 * @return void
+	 */
+	public function testANumberThatIsNotNineDigitsNamesNoBox(): void {
+		$this->objects['case-short'] = ['initiatorType' => 'person', 'initiatorSourceId' => '99999365', 'portalSubject' => 'subject-a'];
+		$this->objects['msg-short'] = ['caseId' => 'case-short'] + $this->objects['msg-letter'];
+
+		$this->assertNull($this->service()->forMessage('msg-short'));
+	}
+
+	/**
+	 * Without the message schema configured nothing is read and no box is named.
+	 *
+	 * @return void
+	 */
+	public function testWithoutTheMessageSchemaNoBoxIsNamed(): void {
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->expects($this->never())->method('find');
+		$settings = $this->createMock(SettingsService::class);
+		$settings->method('getObjectService')->willReturn($objects);
+		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key): string => ['register' => 'dossiq', 'case_schema' => 'case'][$key] ?? '');
+
+		$this->assertNull((new PortalMessageBoxRecipient($settings, new NullLogger()))->forMessage('msg-letter'));
 	}
 }

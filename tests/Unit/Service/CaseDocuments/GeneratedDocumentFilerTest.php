@@ -11,7 +11,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/flow-nodes-to-their-owners/specs/flow-nodes-to-their-owners/spec.md
+ * @spec openspec/specs/flow-nodes-to-their-owners/spec.md
  */
 
 declare(strict_types=1);
@@ -33,6 +33,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\Dossiq\Service\CaseDocuments\GeneratedDocumentFiler
+ * @uses \OCA\Dossiq\Service\Support\OwnedFileFinder
  */
 class GeneratedDocumentFilerTest extends TestCase {
 

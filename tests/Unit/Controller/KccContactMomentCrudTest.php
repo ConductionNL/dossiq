@@ -38,6 +38,7 @@ use PHPUnit\Framework\TestCase;
  * request bookkeeping never reaches the service, and a refusal keeps its message.
  *
  * @covers \OCA\Dossiq\Controller\KccContactController
+ * @uses \OCA\Dossiq\Service\Kcc\KccCaller
  */
 class KccContactMomentCrudTest extends TestCase {
 
@@ -199,4 +200,24 @@ class KccContactMomentCrudTest extends TestCase {
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $refused->getStatus());
 		$this->assertSame(['error' => 'Afgesloten'], $refused->getData());
 	}//end testUpdateSendsTheBodyAsTheAgent()
+	/**
+	 * OpenRegister's refusal of the caller is 403 and a record that breaks the schema is 400, not 500.
+	 *
+	 * @return void
+	 */
+	public function testARefusedCallerIs403AndAnInvalidMomentIs400(): void {
+		$this->moments = $this->createMock(ContactMomentService::class);
+		$this->moments->method('create')->willReturnOnConsecutiveCalls(
+			$this->throwException(new \OCA\OpenRegister\Exception\NotAuthorizedException()),
+			$this->throwException(new \OCA\OpenRegister\Exception\ValidationException('The property case is required')),
+		);
+
+		$refused = $this->controller(params: ['channel' => 'balie'])->create();
+		$this->assertSame(Http::STATUS_FORBIDDEN, $refused->getStatus());
+		$this->assertSame(['error' => 'You may not do this'], $refused->getData());
+
+		$invalid = $this->controller(params: ['channel' => 'balie'])->create();
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $invalid->getStatus());
+		$this->assertSame(['error' => 'The property case is required'], $invalid->getData());
+	}//end testARefusedCallerIs403AndAnInvalidMomentIs400()
 }//end class

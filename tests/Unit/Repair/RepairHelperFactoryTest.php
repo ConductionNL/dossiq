@@ -36,6 +36,8 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\Dossiq\Repair\RepairHelperFactory
  * @uses   \OCA\Dossiq\Repair\LoadDefaultZgwMappings
+ * @uses \OCA\Dossiq\Repair\Support\ZgwDefaultMappings
+ * @uses \OCA\Dossiq\Repair\Support\ZgwMappingFiles
  */
 final class RepairHelperFactoryTest extends TestCase {
 

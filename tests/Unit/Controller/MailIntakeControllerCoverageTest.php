@@ -71,6 +71,8 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Service\Support\SessionUid
  *
  * @spec openspec/specs/inbound-mail-filters/spec.md
+ * @uses \OCA\Dossiq\Service\Email\InboundMessageRow
+ * @uses \OCA\Dossiq\Service\Email\MailAddress
  */
 final class MailIntakeControllerCoverageTest extends TestCase {
 

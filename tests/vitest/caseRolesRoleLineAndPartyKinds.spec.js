@@ -9,7 +9,7 @@
  * role line from the role record's description ("Gemachtigde namens ... ·
  * Awb 2:1"). Both structures, full and simple, declare the same.
  *
- * @spec openspec/changes/case-roles-role-line-and-party-kinds/specs/case-roles-role-line-and-party-kinds/spec.md#requirement-each-people-card-reads-the-field-meant-for-it
+ * @spec openspec/specs/case-roles-role-line-and-party-kinds/spec.md#requirement-each-people-card-reads-the-field-meant-for-it
  */
 import fs from 'node:fs'
 import path from 'node:path'

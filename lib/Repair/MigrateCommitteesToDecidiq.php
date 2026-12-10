@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/migrate-committees-to-decidiq/specs/migrate-committees-to-decidiq/spec.md
+ * @spec openspec/specs/migrate-committees-to-decidiq/spec.md
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use Override;
 /**
  * Raises a GovernanceBody per local committee and records the mapping.
  *
- * @spec openspec/changes/migrate-committees-to-decidiq/specs/migrate-committees-to-decidiq/spec.md
+ * @spec openspec/specs/migrate-committees-to-decidiq/spec.md
  */
 class MigrateCommitteesToDecidiq implements IRepairStep {
 
@@ -75,7 +75,7 @@ class MigrateCommitteesToDecidiq implements IRepairStep {
 	 *
 	 * @return string The name shown during the upgrade.
 	 *
-	 * @spec openspec/changes/migrate-committees-to-decidiq/specs/migrate-committees-to-decidiq/spec.md
+	 * @spec openspec/specs/migrate-committees-to-decidiq/spec.md
 	 */
 	#[Override]
 	public function getName(): string {
@@ -90,7 +90,7 @@ class MigrateCommitteesToDecidiq implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/migrate-committees-to-decidiq/specs/migrate-committees-to-decidiq/spec.md
+	 * @spec openspec/specs/migrate-committees-to-decidiq/spec.md
 	 */
 	#[Override]
 	public function run(IOutput $output): void {

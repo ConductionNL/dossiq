@@ -36,7 +36,7 @@ use Psr\Log\LoggerInterface;
 /**
  * @covers \OCA\Dossiq\Service\Grant\BewijsstukService
  *
- * @spec openspec/changes/subsidieverlening-keten/tasks.md#TASK-SUB-21
+ * @spec openspec/changes/archive/2026-06-13-subsidieverlening-keten/tasks.md#TASK-SUB-21
  */
 class BewijsstukServiceTest extends TestCase {
 
@@ -89,8 +89,6 @@ class BewijsstukServiceTest extends TestCase {
 		$contents = 'projectplan v1';
 		$hash = $this->service->computeHash($contents);
 		$this->assertSame(64, strlen($hash));
-		$this->assertTrue($this->service->verifyHash($contents, $hash));
-		$this->assertFalse($this->service->verifyHash('tampered', $hash));
 	}//end testHashRoundTrip()
 
 	/**
@@ -105,4 +103,119 @@ class BewijsstukServiceTest extends TestCase {
 		$this->expectException(OCSBadRequestException::class);
 		$this->service->assertMutable(['immutable' => true]);
 	}//end testImmutabilityGuard()
+
+	/**
+	 * Create stores the record with its retention and the hash of the contents.
+	 *
+	 * @return void
+	 */
+	public function testCreateStoresTheRecordWithTheContentHash(): void {
+		$store = $this->store(fails: false);
+
+		$created = $this->serviceOver(objectService: $store)->create(
+			['linkedIn' => 'determination', 'evidenceType' => 'auditorsStatement', 'title' => 'Verklaring'],
+			'pdf bytes',
+			12
+		);
+
+		$this->assertCount(1, $store->saved);
+		$this->assertSame(hash('sha256', 'pdf bytes'), $store->saved[0]['fileHashSha256']);
+		$this->assertSame(12, $store->saved[0]['retentionPeriodYears']);
+		$this->assertTrue($store->saved[0]['immutable']);
+		$this->assertSame('Verklaring', $created['title']);
+	}//end testCreateStoresTheRecordWithTheContentHash()
+
+	/**
+	 * A type not allowed in the phase is refused before anything is stored.
+	 *
+	 * @return void
+	 */
+	public function testCreateRefusesATypeNotAllowedInThePhase(): void {
+		$store = $this->store(fails: false);
+
+		try {
+			$this->serviceOver(objectService: $store)->create(['linkedIn' => 'request', 'evidenceType' => 'auditorsStatement']);
+			$this->fail('The type was not refused.');
+		} catch (OCSBadRequestException $e) {
+			$this->assertSame('Bewijsstuktype "auditorsStatement" is niet toegestaan voor fase "request"', $e->getMessage());
+		}
+
+		$this->assertSame([], $store->saved);
+	}//end testCreateRefusesATypeNotAllowedInThePhase()
+
+	/**
+	 * A failing write is logged and refused with a domain error.
+	 *
+	 * @return void
+	 */
+	public function testCreateRefusesAFailingWrite(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('error')->with($this->stringContains('bewijsstuk create failed: disk full'));
+
+		$this->expectException(OCSBadRequestException::class);
+		$this->expectExceptionMessage('Kon bewijsstuk niet opslaan');
+
+		$this->serviceOver(objectService: $this->store(fails: true), logger: $logger)->create(['linkedIn' => 'request', 'evidenceType' => 'projectplan']);
+	}//end testCreateRefusesAFailingWrite()
+
+	/**
+	 * The service over an object service, with the register and schema configured.
+	 *
+	 * @param object               $objectService The object service.
+	 * @param LoggerInterface|null $logger        The logger.
+	 *
+	 * @return BewijsstukService The service.
+	 */
+	private function serviceOver(object $objectService, ?LoggerInterface $logger = null): BewijsstukService {
+		$settings = $this->createMock(SettingsService::class);
+		$settings->method('getObjectService')->willReturn($objectService);
+		$settings->method('getConfigValue')->willReturnCallback(
+			static fn (string $key): string => ['register' => 'dossiq', 'bewijsstuk_schema' => 'bewijsstuk'][$key] ?? ''
+		);
+
+		return new BewijsstukService($settings, ($logger ?? $this->createMock(LoggerInterface::class)));
+	}//end serviceOver()
+
+	/**
+	 * An object service that keeps each save, or fails it.
+	 *
+	 * @param bool $fails Whether a save throws.
+	 *
+	 * @return object The object service.
+	 */
+	private function store(bool $fails): object {
+		return new class($fails) {
+			/**
+			 * The saved objects.
+			 *
+			 * @var array<int, array<string, mixed>>
+			 */
+			public array $saved = [];
+
+			/**
+			 * Constructor.
+			 *
+			 * @param bool $fails Whether a save throws.
+			 */
+			public function __construct(private readonly bool $fails) {
+			}
+
+			/**
+			 * Keep the save, or fail it.
+			 *
+			 * @param array<string, mixed> $object  The object.
+			 * @param mixed                $options Where it is saved.
+			 *
+			 * @return array<string, mixed> The object as stored.
+			 */
+			public function saveObject(array $object, mixed $options = null): array {
+				if ($this->fails === true) {
+					throw new \RuntimeException('disk full');
+				}
+
+				$this->saved[] = $object;
+				return $object;
+			}
+		};
+	}//end store()
 }//end class

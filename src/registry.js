@@ -41,14 +41,14 @@
 // (case-type-labels-are-translatable, row 11.13).
 // @spec openspec/specs/case-configuration-i18n/spec.md
 // A KPI against its target, added from the dashboard's presets (row 10.1).
-// @spec openspec/changes/capability-rows-say-the-whole-capability/specs/dashboard/spec.md
+// @spec openspec/specs/dashboard/spec.md
 // The task page's leaves, as detail widgets (task-page-on-the-manifest).
 // Initiator (indiener) selection + display — brp-kvk-register-sets.
 // @spec openspec/specs/initiator-selection/spec.md
 // Ask whether this case already exists, before it does.
 // @spec openspec/specs/friendly-case-create-form/spec.md
 // A search openregister refused, said where the term was typed.
-// @spec openspec/changes/archive/2026-11-28-case-search-declares-its-fields/specs/case-search-via-or-unified-search/spec.md
+// @spec openspec/specs/case-search-via-or-unified-search/spec.md
 // "Besluitvorming" decision-making is owned by decidesk and surfaced here as
 // an OR integration leaf (decidesk-decisions) on the case-detail sidebar.
 // @spec openspec/changes/archive/2026-09-09-consume-decidesk-besluitvorming-leaf/tasks.md
@@ -105,18 +105,21 @@ import { declareCaseMajor, startCaseConversation } from './utils/caseConversatio
 import { openCaseFileInEditor } from './utils/caseFileEditor.js'
 import { toggleCaseFollow } from './utils/caseFollow.js'
 import { caseStatusTargets, moveCaseStatus } from './utils/caseStatusBoardMoves.js'
+import { restoreWithdrawnCaseType, withdrawCaseType } from './utils/caseTypeRetirement.js'
 import { markCaseRead, markCaseUnread } from './utils/caseUnread.js'
 import { openCaseOfDocument, openDocumentOfDispatch } from './utils/contactDocuments.js'
-import { openIntegriqConnections, openOpenRegisterConsumers } from './utils/integriqConnections.js'
 import { markMessageRead, markMessageUnread } from './utils/messageUnread.js'
 import { prepareNoticePayout } from './utils/noticePayout.js'
+import { deleteReusableStep } from './utils/reusableSteps.js'
 import { readFileAsMessage } from './utils/savedMail.js'
 
 // Every component here loads with the page or widget that uses it, not with
 // the app: the entry bundle holds the registry, not the components.
 const CaseAiFeaturesPanel = lazyComponent(() => import('./components/case/CaseAiFeaturesPanel.vue'), 'CaseAiFeaturesPanel')
 const CaseCustodyPanel = lazyComponent(() => import('./components/case/CaseCustodyPanel.vue'), 'CaseCustodyPanel')
+const CaseFailedActionsPanel = lazyComponent(() => import('./components/case/CaseFailedActionsPanel.vue'), 'CaseFailedActionsPanel')
 const DocumentReviewPanel = lazyComponent(() => import('./components/case/DocumentReviewPanel.vue'), 'DocumentReviewPanel')
+const RequiredAppsSection = lazyComponent(() => import('./views/settings/components/RequiredAppsSection.vue'), 'RequiredAppsSection')
 const CaseTypeBlueprintWidget = lazyComponent(() => import('./components/caseType/CaseTypeBlueprintWidget.vue'), 'CaseTypeBlueprintWidget')
 const CaseTypeFieldRightsWidget = lazyComponent(() => import('./components/caseType/CaseTypeFieldRightsWidget.vue'), 'CaseTypeFieldRightsWidget')
 const CaseTypeMessagesEditorWidget = lazyComponent(() => import('./components/caseType/CaseTypeMessagesEditorWidget.vue'), 'CaseTypeMessagesEditorWidget')
@@ -163,6 +166,7 @@ const CaseVersionMoveDialog = lazyComponent(() => import('./dialogs/CaseVersionM
 const ConsentRecordDialog = lazyComponent(() => import('./dialogs/ConsentRecordDialog.vue'), 'ConsentRecordDialog')
 const ContactMomentDetailDialog = lazyComponent(() => import('./dialogs/ContactMomentDetailDialog.vue'), 'ContactMomentDetailDialog')
 const CrossDomainLookupDialog = lazyComponent(() => import('./dialogs/CrossDomainLookupDialog.vue'), 'CrossDomainLookupDialog')
+const RecordDeviationDialog = lazyComponent(() => import('./dialogs/RecordDeviationDialog.vue'), 'RecordDeviationDialog')
 const DecisionTableAdviceDialog = lazyComponent(() => import('./dialogs/DecisionTableAdviceDialog.vue'), 'DecisionTableAdviceDialog')
 const DocumentAccessExceptionDialog = lazyComponent(() => import('./dialogs/DocumentAccessExceptionDialog.vue'), 'DocumentAccessExceptionDialog')
 const DocumentAssessDialog = lazyComponent(() => import('./dialogs/DocumentAssessDialog.vue'), 'DocumentAssessDialog')
@@ -175,6 +179,7 @@ const GatherDocumentsDialog = lazyComponent(() => import('./dialogs/GatherDocume
 const GenerateDocumentDialog = lazyComponent(() => import('./dialogs/GenerateDocumentDialog.vue'), 'GenerateDocumentDialog')
 const LinkProgrammeDialog = lazyComponent(() => import('./dialogs/LinkProgrammeDialog.vue'), 'LinkProgrammeDialog')
 const LogContactDialog = lazyComponent(() => import('./dialogs/LogContactDialog.vue'), 'LogContactDialog')
+const CalculationField = lazyComponent(() => import('./components/caseType/CalculationField.vue'), 'CalculationField')
 const NoticeOfDefaultDialog = lazyComponent(() => import('./dialogs/NoticeOfDefaultDialog.vue'), 'NoticeOfDefaultDialog')
 const PartnerAskDialog = lazyComponent(() => import('./dialogs/PartnerAskDialog.vue'), 'PartnerAskDialog')
 const PortalMessageDialog = lazyComponent(() => import('./dialogs/PortalMessageDialog.vue'), 'PortalMessageDialog')
@@ -321,6 +326,19 @@ const registry = {
 	// /available-actions and moves the case when a stage is clicked. dossiq
 	// answers that endpoint through CaseActionProvider, so the moves are still
 	// its own engine's, asked for in the vocabulary the library speaks.
+	// --- The Required apps section on the Integrations page (REQ-ADMIN-021, dossiq#2452). ---
+	// @spec openspec/specs/admin-settings/spec.md#requirement-the-page-shows-which-apps-the-connections-need-req-admin-021
+	RequiredAppsSection: {
+		// @custom-widget-ratchet exclude the library ships CnLeafDependencySettings as a component only, with no registered widget key, and its section title and description are plain props no manifest string reaches through the app's translate; this entry mounts the library component with dossiq's translated title
+		kind: 'widget',
+		component: RequiredAppsSection,
+		defaultSize: { w: 12, h: 2 },
+		minSize: { w: 6, h: 1 },
+		maxSize: { w: 12, h: 6 },
+		allowedSlots: ['footer'],
+		propsSchema: null,
+		_note: 'Integrations (full profile): an index page has no settings section to host CnLeafDependencySettings, so it sits in the page footer slot under the connections, as the Data model card does on CaseObjects.',
+	},
 	// --- The case type's effective blueprint (case-type-authoring-extras). ---
 	// @spec openspec/specs/case-types/spec.md
 	CaseTypeBlueprintWidget: {
@@ -439,7 +457,7 @@ const registry = {
 		_note: 'CaseDetail Actions menu: move this case to a DIFFERENT case type, which the version move beside it cannot do. It is a modal and not a confirm gate because the MAPPING is the act: across two case types a status name means nothing, so the landing status is asked for rather than derived, and so is every property the target requires in that status and the case does not carry. The dialog derives no verdict: canRebind, the missing names and every refusal come from the server, and the group check lives in the service rather than in this button.',
 	},
 	// @spec openspec/specs/case-management/spec.md
-	// @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-contact-moment-logged-on-a-case-is-appended-to-pipelinqs-record-req-plq-02
+	// @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-contact-moment-logged-on-a-case-is-appended-to-pipelinqs-record-req-plq-02
 	// @spec openspec/specs/deelzaak-support/spec.md#requirement-sub-case-creation-from-parent-case
 	SubCaseCreateModal: {
 		kind: 'modal',
@@ -448,7 +466,15 @@ const registry = {
 		_note: "CaseDetail `case-sub-cases` list's create action. Creates the sub-case through /api/deelzaken (validate, then derive), so it inherits what case.parentCase declares; the list's own create form would save the case directly and inherit nothing. parentCase arrives as the resolved `@objectId`; the modal reads the parent and its case type itself and says why when the parent cannot take a sub-case.",
 	},
 
-	// @spec openspec/changes/enforcement-intervention-from-the-case/specs/enforcement-lhs/spec.md
+	// @spec openspec/specs/enforcement-lhs/spec.md
+	RecordDeviationDialog: {
+		kind: 'modal',
+		component: RecordDeviationDialog,
+		propsSchema: {},
+		_note: "LhsRecommendationDetail `record-deviation` header action (#6061). The recommendation is an audit record, so the page's generic edit is off; this dialog posts only the chosen outcome and a reason of at least 20 characters to the endpoint the manifest names, and the server writes who deviated under which authority. Then it asks the page to refresh (cn:page:refresh).",
+	},
+
+	// @spec openspec/specs/enforcement-lhs/spec.md
 	DecisionTableAdviceDialog: {
 		kind: 'modal',
 		component: DecisionTableAdviceDialog,
@@ -548,7 +574,7 @@ const registry = {
 
 
 
-	// @spec openspec/changes/archive/2026-11-25-notice-of-default-from-the-case/specs/ingebrekestelling/spec.md#requirement-a-handler-registers-a-notice-of-default-on-the-case-req-ing-case-01
+	// @spec openspec/specs/ingebrekestelling/spec.md#requirement-a-handler-registers-a-notice-of-default-on-the-case-req-ing-case-01
 	NoticeOfDefaultDialog: {
 		kind: 'modal',
 		component: NoticeOfDefaultDialog,
@@ -579,7 +605,15 @@ const registry = {
 		_note: "CaseDetail `log-contact` header action, board DqZaakContactmomenten. Replaces the open-form that saved straight to OpenRegister's object API: that path ran no dossiq service, so the moment never reached pipelinq's customer record and a refusal could not be shown. This posts to PipelinqCaseController#logContactMoment, where ContactMomentService writes the dossiq record first and appends it to pipelinq, and the answer carries pipelinq's refusal (with the indicator) back. A refusal keeps the dialog open on a summary that says both: the moment is on the case, and pipelinq did not take it. caseId arrives as the unresolved `@objectId` token, so the route answers.",
 	},
 
-	// @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-case-type-declares-which-party-kinds-it-accepts-and-dossiq-ships-no-vocabulary-of-its-own-once-pipelinq-answers-req-plq-04
+	// @spec openspec/specs/property-definition-management/spec.md#requirement-a-computed-field-declares-a-json-expression-not-a-template-req-pdm-13
+	CalculationField: {
+		kind: 'form-field',
+		component: CalculationField,
+		appliesTo: ['object'],
+		_note: 'CaseTypeDetail Fields editor, the calculation key (dossiq#2751): the operators and result types come from OpenRegister\'s calculation-operators catalogue, an operator starts or wraps the expression, and Try evaluates the unsaved declaration against sample answers through calculation-evaluate. The JSON stays editable, also when the catalogue cannot be read.',
+	},
+
+	// @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-case-type-declares-which-party-kinds-it-accepts-and-dossiq-ships-no-vocabulary-of-its-own-once-pipelinq-answers-req-plq-04
 	CaseTypePartyKindsWidget: {
 		// @custom-widget-ratchet exclude the vocabulary is pipelinq's and the write is a declaration into pipelinq's register (`dossiq:case:<type>`, patched, never replaced), which only PipelinqCaseController reaches; a declared form over a dossiq schema has nowhere to write it
 		kind: 'widget',
@@ -613,7 +647,7 @@ const registry = {
 		_note: 'One menu holding every lifecycle act on the case (REQ-LIFE-10). The acts used to sit in three places, each gated differently, so a handler found out what they could do by trying. It merges /available-transitions, /lifecycle and /acts into one list and DERIVES NOTHING: every disabled and every reason is copied from a server answer. An act the handler may not perform is SHOWN disabled with the reason, never hidden, because the reason is what tells them who to ask. THAT IS NOW THE ONLY LIFECYCLE SURFACE. This note used to end "CaseLifecycleActionDialog stays: the stages widget opens it directly for Resume", and it did not: the stages widget is the library `stages` widget, which cannot resolve a dossiq registry name, and no manifest action named that dialog either. It is retired in retire-the-dead-dialogs. Every gesture it offered, Suspend, Resume, Extend term and Reopen, is here, with the same reason prompt, an empty reason refused, and the same /lifecycle read before the post.',
 	},
 
-	// @spec openspec/changes/woo-requests-gather-documents-from-sources/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
+	// @spec openspec/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
 	GatherDocumentsDialog: {
 		kind: 'modal',
 		component: GatherDocumentsDialog,
@@ -621,7 +655,7 @@ const registry = {
 		_note: "Gather documents on a Woo request case (woo-requests-gather-documents-from-sources). Searches files and other cases through Nextcloud unified search with the handler's own access, and integriq's Microsoft 365 source through dossiq. Which provider and filters each platform source uses is the answer of GET /woo/sources, so the dialog guesses nothing. A source that cannot answer is listed with its reason, never as an empty result. Each pick is added or refused on its own; the refused ones stay on screen with the server's sentence. The header action shows on the seeded Woo request case type only (WooRequestIntake::CASE_TYPE_ID) and not on an archived case; the manifest carries no _note because $defs/action refuses one.",
 	},
 
-	// @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002
+	// @spec openspec/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002
 	DocumentAssessDialog: {
 		kind: 'modal',
 		component: DocumentAssessDialog,
@@ -629,7 +663,7 @@ const registry = {
 		_note: "Assess documents from the case page (document-assessment REQ-DAS-002), built to the Wat nog openstaat table of board DqWooReview. Generic (decision 182): the header action that opens it carries the configuration in its props, namely where the outstanding list is read, where the assessment is posted, the classifications and which of them need a ground, the schema the grounds are read from, and the names of the posted fields. The Woo request case type configures it as `document-assess`; no code names the procedure. The selection is posted once. A refusal keeps the dialog open with the server's sentence beside the document, and the list is read again, so nothing reads as saved that the server did not store. The manifest carries no _note because $defs/action refuses one.",
 	},
 
-	// @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-is-decided-from-its-assessments-in-one-dialog-req-das-003
+	// @spec openspec/specs/document-assessment/spec.md#requirement-a-case-is-decided-from-its-assessments-in-one-dialog-req-das-003
 	AssessmentDecisionDialog: {
 		kind: 'modal',
 		component: AssessmentDecisionDialog,
@@ -645,7 +679,7 @@ const registry = {
 		_note: "The search plan of a Woo request (woo-request-corpus-collection REQ-WRC-001): whose files, which systems, the period and the terms, recorded before collection. Gather documents refuses to search or add until it is recorded. Recording again changes the same plan object, so the history under the form is that object's OpenRegister audit trail. Shown on the seeded Woo request case type only; the manifest carries no _note because $defs/action refuses one.",
 	},
 
-	// @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/remedy-lodging/spec.md#requirement-a-remedy-is-lodged-from-the-case-page-req-rml-003
+	// @spec openspec/specs/remedy-lodging/spec.md#requirement-a-remedy-is-lodged-from-the-case-page-req-rml-003
 	RemedyLodgeDialog: {
 		kind: 'modal',
 		component: RemedyLodgeDialog,
@@ -712,7 +746,7 @@ const registry = {
 	},
 
 	// --- Every flow run on the case, each opening OpenRegister's run page (row 2.22, REQ-CRS-27). ---
-	// @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-management/spec.md#requirement-an-admin-reads-a-cases-flow-variables-and-run-log-req-crs-27
+	// @spec openspec/specs/case-management/spec.md#requirement-an-admin-reads-a-cases-flow-variables-and-run-log-req-crs-27
 	CaseFlowRunsDialog: {
 		kind: 'modal',
 		component: CaseFlowRunsDialog,
@@ -746,6 +780,19 @@ const registry = {
 		_note: 'CaseDetail Custody tab: every period this case was held, with both ends of each holding, and the takeover requests beside them with accept and refuse. Fails CLOSED on a refusal: a reader who may not open the case is told so, never shown an empty chain, because "this case never changed hands" and "you may not see this" look identical from an empty list. The panel writes no holding: an accept answers a REQUEST and the move opens the holding server-side.',
 	},
 
+	// --- What the app tried to do on its own on this case and could not (board DqZaakHistorie). ---
+	// Keyed by TYPE, like the custody pane: a tab child resolves through the registry by type.
+	// @spec openspec/specs/automatic-actions/spec.md
+	'case-failed-actions': {
+		// @custom-widget-ratchet exclude the library flow-runs widget lists every run and has no failed-only filter, no reason line (a run row carries no error; the reason sits in the run's log) and no retry, and the open Awb 4:3a duty is a field of the case, not a run. Deleted the day CnFlowRunsWidget takes a status filter, a reason line and a retry action
+		kind: 'widget',
+		// A card of its own at the end of the History tab stack, titled from the definition.
+		chrome: 'card',
+		component: CaseFailedActionsPanel,
+		...PANEL_WIDGET_META,
+		_note: 'CaseDetail History tab, board DqZaakHistorie "Mislukte automatische acties op de tijdlijn": the case\'s failed and dead-lettered flow runs with the rule, when and the reason from the run log, Try again (POST /api/flow-runs/{uuid}/retry), and an unmet acknowledgementDuty as an open duty. Says nothing failed when nothing did.',
+	},
+
 	// The compare dialog a file set's Compare row action opens (the library's
 	// field-list widget resolves `dialog` here through cnOpenModal).
 	// @spec openspec/specs/document-compare/spec.md#requirement-an-original-and-the-file-that-went-out-are-compared-side-by-side-req-dcp-001
@@ -763,21 +810,21 @@ const registry = {
 	// Opened by an `open-modal` action of a library widget (record-list
 	// rowActions, facts emptyActions), which resolves `@objectId` and
 	// `@object.<field>` before it dispatches and hands a list row in as `row`.
-	// @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md
+	// @spec openspec/specs/pipelinq-consumption/spec.md
 	FileContactMomentDialog: {
 		kind: 'modal',
 		component: FileContactMomentDialog,
 		propsSchema: {},
 		_note: 'CaseDetail Communication tab, the contact moments from pipelinq: files one moment on another case too. Opened from the record list row actions with `caseId` and the moment as `row`; pipelinq records who filed it and when, and its refusal is shown in the dialog. Asks the page to refresh on success, so the list reads again.',
 	},
-	// @spec openspec/changes/capability-rows-say-the-whole-capability/specs/party-pages/spec.md#requirement-the-contact-page-lists-the-contacts-documents-and-communication-req-crs-04
+	// @spec openspec/specs/party-pages/spec.md#requirement-the-contact-page-lists-the-contacts-documents-and-communication-req-crs-04
 	ContactMomentDetailDialog: {
 		kind: 'modal',
 		component: ContactMomentDetailDialog,
 		propsSchema: {},
 		_note: 'The contact and organisation pages\' Contact moments panels: opens the moment a row names, read-only. Opened by the open-moment row action with the moment as `row`. No contact-moment page exists, and a modal over the list keeps the agent on the contact. A field the reader may not see arrives empty from OpenRegister and is left out rather than shown blank.',
 	},
-	// @spec openspec/changes/capability-rows-say-the-whole-capability/tasks.md
+	// @spec openspec/changes/archive/2026-12-07-capability-rows-say-the-whole-capability/tasks.md
 	TaskAssignDialog: {
 		kind: 'modal',
 		component: TaskAssignDialog,
@@ -799,7 +846,7 @@ const registry = {
 	},
 
 	// --- Record a consent on the case (social-domain-consent-and-safeguards 2.1). ---
-	// @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md
+	// @spec openspec/specs/dossiq-sociaal-domein-avg-consent/spec.md
 	ConsentRecordDialog: {
 		kind: 'modal',
 		component: ConsentRecordDialog,
@@ -825,7 +872,7 @@ const registry = {
 	},
 
 	// --- The served registration form's layout on the create dialog (competitor-parity-2026-09 15.4). ---
-	// @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+	// @spec openspec/changes/archive/2026-12-07-competitor-parity-2026-09/tasks.md#15
 	caseTypeServedLayout: {
 		kind: 'handler',
 		handler: caseTypeServedLayout,
@@ -833,7 +880,7 @@ const registry = {
 	},
 
 	// The caller's own draft of that served form, offered on the create dialog (competitor-parity-2026-09 15.4).
-	// @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+	// @spec openspec/changes/archive/2026-12-07-competitor-parity-2026-09/tasks.md#15
 	caseTypeServedDraft: {
 		kind: 'handler',
 		handler: caseTypeServedDraft,
@@ -905,7 +952,7 @@ const registry = {
 		propsSchema: {},
 		_note: "Ask the applicant for missing information (board DqRequestAdditionalInfo, REQ-AVR-05). Opened by the CaseDetail header action `request-information` as `type: open-modal`, offered while the case is open, not suspended and has no open aanvullingsverzoek. It posts to `POST /api/cases/{caseId}/information-request`, which sends the letter, suspends the statutory term and writes the record as one act; a refusal is shown as the server's own sentence and the form reports no success of its own. It reads the case type's pause reasons from the lifecycle answer and its `maxSuspensionDays` to bound the term; the server enforces both again.",
 	},
-	// @spec openspec/changes/case-goals/specs/case-goals/spec.md
+	// @spec openspec/specs/case-goals/spec.md
 	RowRecordActionDialog: {
 		kind: 'modal',
 		component: RowRecordActionDialog,
@@ -940,7 +987,7 @@ const registry = {
 		propsSchema: {},
 		_note: "Ask a party of the case for a file. Opened by the Files tab's `newActions` entry as `type: open-modal`, so the registry mounts it with the action's props (the folder's path and whatever the manifest declared) and nothing else; it reads the case from `caseId` or the route and fetches the parties itself. The recipients are the people linked to the case (people-on-the-case), because Nextcloud's own file request can name nobody: it asks for an address a handler has to know by heart. A party with no address is listed and disabled with the reason.",
 	},
-	// @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-the-who-can-see-this-card-shows-the-exception-and-changes-it
+	// @spec openspec/specs/document-access-exception/spec.md#requirement-the-who-can-see-this-card-shows-the-exception-and-changes-it
 	DocumentAccessExceptionDialog: {
 		kind: 'modal',
 		component: DocumentAccessExceptionDialog,
@@ -1277,12 +1324,27 @@ const registry = {
 		handler: caseStatusTargets,
 		_note: "The Cases board view's `board.moveTargetsHandler`: every status the engine offers one case, from /available-transitions. One a guard holds comes back as not allowed with the guard's sentence, so the board fades it during a drag and the card menu says what holds the case.",
 	},
+	deleteReusableStep: {
+		kind: 'handler',
+		handler: deleteReusableStep,
+		_note: "The Reusable steps list's Delete (dossiq#5840): DELETE /api/starter/steps/{id}, which refuses a step a case type still uses and names that case type. The list's built-in Delete is off, because it would delete straight from OpenRegister past that refusal.",
+	},
+	withdrawCaseType: {
+		kind: 'handler',
+		handler: withdrawCaseType,
+		_note: "The Case types list's Withdraw row action (dossiq#5834): POST /api/starter/case-types/{id}/retire. A row action cannot be an api-call, so a function handler; the server refuses a draft or an already withdrawn case type and the handler says why.",
+	},
+	restoreWithdrawnCaseType: {
+		kind: 'handler',
+		handler: restoreWithdrawnCaseType,
+		_note: "The Case types list's Restore row action (dossiq#5834): POST /api/starter/case-types/{id}/restore, back under New case.",
+	},
 	claimCase: {
 		kind: 'handler',
 		handler: claimCase,
 		_note: "The Queue's and Cases' claim row action. The row dispatcher knows neither `api-call` nor a token-resolving write, so a declarative claim would either do nothing or store the literal string `@me`.",
 	},
-	// @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md
+	// @spec openspec/specs/case-management/spec.md
 	markCaseRead: {
 		kind: 'handler',
 		handler: markCaseRead,
@@ -1293,7 +1355,7 @@ const registry = {
 		handler: markCaseUnread,
 		_note: "The Queue's and Cases' mark-unread row action, for the reason markCaseRead is a function.",
 	},
-	// @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md
+	// @spec openspec/specs/case-management/spec.md
 	markMessageRead: {
 		kind: 'handler',
 		handler: markMessageRead,
@@ -1311,7 +1373,7 @@ const registry = {
 		_note: "The Queue's and Cases' follow row action, which replaced the star (one-follow-control). ONE entry rather than a follow and an unfollow, because `@self.watching` rides every row so the click knows which way to go. The gesture is PUT to follow and DELETE to stop on one path, and no declarative write takes two methods.",
 	},
 	// The anonymised export of the selected cases (social-domain-consent-and-safeguards 4.1).
-	// @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md
+	// @spec openspec/specs/dossiq-sociaal-domein-avg-consent/spec.md
 	exportAnonymisedSelection: {
 		kind: 'handler',
 		handler: exportAnonymisedSelection,
@@ -1343,19 +1405,7 @@ const registry = {
 		kind: 'handler',
 		handler: extendTermSelection,
 	},
-	// @spec openspec/specs/admin-settings/spec.md
-	openIntegriqConnections: {
-		kind: 'handler',
-		handler: openIntegriqConnections,
-		_note: "The Integrations page's Add integration header action. A function because a header action's `navigate` keyword only pushes a route name inside this app's router, which cannot leave the app.",
-	},
-	// @spec openspec/changes/archive/2026-11-28-public-api-access-with-keys-and-certificates/specs/public-api-access/spec.md
-	openOpenRegisterConsumers: {
-		kind: 'handler',
-		handler: openOpenRegisterConsumers,
-		_note: "The Integrations page's Manage API keys header action: OpenRegister's Consumers screen is where keys are issued, dossiq offers no second place. A function for the same reason as openIntegriqConnections.",
-	},
-	// @spec openspec/changes/archive/2026-11-25-notice-of-default-from-the-case/specs/ingebrekestelling/spec.md#requirement-a-definitive-penalty-is-prepared-for-payout-from-its-notice-req-ing-case-02
+	// @spec openspec/specs/ingebrekestelling/spec.md#requirement-a-definitive-penalty-is-prepared-for-payout-from-its-notice-req-ing-case-02
 	prepareNoticePayout: {
 		kind: 'handler',
 		handler: prepareNoticePayout,
@@ -1367,7 +1417,7 @@ const registry = {
 		handler: openCaseOfDocument,
 		_note: "The contact and organisation Documents panels' open-case row action. A function because the row is a `dispatch` and the destination is its CASE: `rowRoute` pushes the row's own id, which would navigate to a case page for a uuid no case has, and that looks exactly like a deleted case rather than like a bug.",
 	},
-	// @spec openspec/changes/capability-rows-say-the-whole-capability/specs/party-pages/spec.md#requirement-the-contact-page-lists-the-contacts-documents-and-communication-req-crs-04
+	// @spec openspec/specs/party-pages/spec.md#requirement-the-contact-page-lists-the-contacts-documents-and-communication-req-crs-04
 	openDocumentOfDispatch: {
 		kind: 'handler',
 		handler: openDocumentOfDispatch,

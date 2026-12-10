@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/process-mining-bottlenecks/tasks.md#T04
+ * @spec openspec/changes/archive/2026-07-14-process-mining-bottlenecks/tasks.md#T04
  */
 
 declare(strict_types=1);
@@ -274,7 +274,7 @@ class TransitionMatrixBuilderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/process-mining-bottlenecks/tasks.md#T01
+	 * @spec openspec/changes/archive/2026-07-14-process-mining-bottlenecks/tasks.md#T01
 	 */
 	public function testATranslatableStatusNameIsReadAsText(): void {
 		$result = $this->builder->computeTransitionMatrix(

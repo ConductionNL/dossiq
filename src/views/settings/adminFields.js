@@ -8,6 +8,7 @@
  * @spec openspec/specs/admin-settings/spec.md
  */
 
+import { loadState } from '@nextcloud/initial-state'
 import { QUEUE_URGENCY_FIELDS } from '../../utils/queueUrgencySettings.js'
 
 /**
@@ -116,7 +117,7 @@ function logoField(t) {
  *
  * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
  * @return {Array<object>} The fields.
- * @spec openspec/changes/admin-message-and-portal-texts/specs/admin-settings/spec.md#requirement-an-administrator-shall-set-the-message-and-portal-texts-in-the-admin-settings
+ * @spec openspec/specs/admin-settings/spec.md#requirement-an-administrator-shall-set-the-message-and-portal-texts-in-the-admin-settings
  */
 export function textsAndAccessFields(t) {
 	return [
@@ -135,7 +136,7 @@ export function textsAndAccessFields(t) {
  *
  * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
  * @return {Array<object>} The fields.
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-notification-req-crs-13
+ * @spec openspec/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-notification-req-crs-13
  */
 export function notificationTextFields(t) {
 	const kinds = [
@@ -143,6 +144,7 @@ export function notificationTextFields(t) {
 		['case_status_changed', t('dossiq', 'A case you handle changed status')],
 		['case_role_notified', t('dossiq', 'A case you handle needs your attention')],
 		['milestone_bottleneck', t('dossiq', 'A case is stuck on a milestone')],
+		['advice_bottleneck', t('dossiq', 'Advice is piling up at an advisory body')],
 		['cases_reassigned', t('dossiq', 'Cases were transferred to you')],
 		['advice_requested', t('dossiq', 'Advice requested')],
 		['advies_ontvangen', t('dossiq', 'Advice received')],
@@ -152,6 +154,7 @@ export function notificationTextFields(t) {
 		['dso_deadline_warning', t('dossiq', 'Permit deadline nearing')],
 		['dso_deadline_critical', t('dossiq', 'Permit deadline critical')],
 		['dso_deadline_overdue', t('dossiq', 'Permit deadline passed')],
+		['dso_triage', t('dossiq', 'A DSO request needs a case type')],
 		['term_nearing', t('dossiq', 'Term nearing')],
 		['term_exceeded', t('dossiq', 'Term exceeded')],
 		['applicant_responded', t('dossiq', 'The applicant responded')],
@@ -165,7 +168,7 @@ export function notificationTextFields(t) {
 	return [
 		{
 			key: 'notificationTextsNote',
-			label: t('dossiq', 'Notification texts'),
+			// No label: the card is already called Notification texts (#6599).
 			type: 'note',
 			text: t(
 				'dossiq',
@@ -186,7 +189,7 @@ export function notificationTextFields(t) {
  *
  * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
  * @return {Array<object>} The fields.
- * @spec openspec/changes/admin-message-and-portal-texts/specs/admin-settings/spec.md#requirement-an-administrator-shall-set-the-message-and-portal-texts-in-the-admin-settings
+ * @spec openspec/specs/admin-settings/spec.md#requirement-an-administrator-shall-set-the-message-and-portal-texts-in-the-admin-settings
  */
 function messageTextFields(t) {
 	return [
@@ -211,6 +214,25 @@ function messageTextFields(t) {
 }
 
 /**
+ * The time zones the save accepts, as the server hands them to the page
+ * (TenantConfigurationService::ALLOWED_TIMEZONES). The fallback is the same
+ * list, for a page rendered without that state.
+ *
+ * @return {Array<string>} The zones.
+ */
+export function allowedTimezones() {
+	let zones = null
+	try {
+		zones = loadState('dossiq', 'allowedTimezones', null)
+	} catch {
+		// No page to read state from (a field list built outside the browser).
+	}
+	return Array.isArray(zones) && zones.length > 0
+		? zones
+		: ['Europe/Amsterdam', 'Europe/Brussels', 'Europe/Berlin', 'Europe/Paris', 'UTC']
+}
+
+/**
  * The time zone and the date format.
  *
  * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
@@ -221,8 +243,10 @@ function dateAndTimeFields(t) {
 		{
 			key: 'timezone',
 			label: t('dossiq', 'Time zone'),
-			placeholder: 'Europe/Amsterdam',
+			type: 'select',
+			options: allowedTimezones().map((value) => ({ value, label: value })),
 			default: 'Europe/Amsterdam',
+			required: true,
 		},
 		{
 			key: 'date_format',
@@ -1031,7 +1055,7 @@ function aiConnectionTestFields(t, on) {
 }
 
 /**
- * The daily digest a person gets: on or off, the hour, and who decided it.
+ * The daily digest a person gets: on or off, and the hour (DqPersoonlijkeInstellingen "Dagoverzicht", #5348).
  *
  * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
  * @return {Array<object>} The fields.
@@ -1046,12 +1070,6 @@ export function workDigestFields(t) {
 			default: true,
 		},
 		digestHourField(t),
-		digestSourceField(t),
-		{
-			key: 'nothing-waiting',
-			type: 'status',
-			text: t('dossiq', 'A day with nothing waiting sends nothing.'),
-		},
 	]
 }
 
@@ -1072,25 +1090,6 @@ function digestHourField(t) {
 		})),
 		default: 8,
 		visibleWhen: { key: 'enabled', equals: true },
-	}
-}
-
-/**
- * Who decided the digest setting: the person, their team, or nobody yet.
- *
- * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
- * @return {object} The field.
- */
-function digestSourceField(t) {
-	return {
-		key: 'source',
-		type: 'status',
-		textMap: {
-			'user-override': t('dossiq', 'You set this.'),
-			'group-default': t('dossiq', 'Your team set this. You can decide for yourself.'),
-			'schema-default': t('dossiq', 'Nobody has changed this, so it is on the setting it ships with.'),
-			'*': t('dossiq', 'This instance keeps the setting here rather than with your other notifications.'),
-		},
 	}
 }
 
@@ -1496,7 +1495,9 @@ export function registerMappingGroups(t) {
 			types: [
 				{ slug: 'case', label: t('dossiq', 'Case schema') },
 				{ slug: 'case_type', label: t('dossiq', 'Case type schema') },
-				{ slug: 'status', label: t('dossiq', 'Status schema') },
+				// A case's status entries live in statusRecord; the register has no
+				// schema `status`, so `status_schema` could only stay empty (#6609).
+				{ slug: 'status_record', label: t('dossiq', 'Status schema') },
 				{ slug: 'role', label: t('dossiq', 'Role schema') },
 				{ slug: 'result', label: t('dossiq', 'Result schema') },
 				{ slug: 'decision', label: t('dossiq', 'Decision schema') },

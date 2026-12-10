@@ -77,6 +77,15 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Dossiq\Listener\Registrar\TaskListenerRegistrar
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\Support\SerialisedResult
+ * @uses \OCA\Dossiq\Listener\CreatedCase
+ * @uses \OCA\Dossiq\Listener\IntakeObligationListener
+ * @uses \OCA\Dossiq\Listener\NewCaseIdentity
+ * @uses \OCA\Dossiq\Listener\Registrar\CaseTypeIntakeListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\IntakeObligationListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\IntakeValidationListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Support\NewCaseTermBinding
+ * @uses \OCA\Dossiq\Service\Intake\CaseTypeIntake
+ * @uses \OCA\Dossiq\Service\Support\ReferencedUuid
  */
 class DraftIsNotReceivedRegistrationTest extends TestCase {
 
@@ -147,7 +156,7 @@ class DraftIsNotReceivedRegistrationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-draft-case-must-not-be-treated-as-received
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-draft-case-must-not-be-treated-as-received
 	 */
 	public function testTheDraftSentEventIsOneEvent(): void {
 		self::assertSame(ReceiptMoment::ACTIVATED_EVENT, IntakeListenerRegistrar::DRAFT_SENT_EVENT);
@@ -159,7 +168,7 @@ class DraftIsNotReceivedRegistrationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-draft-case-must-not-be-treated-as-received
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-draft-case-must-not-be-treated-as-received
 	 */
 	public function testADraftIsNumberedWhenItIsSent(): void {
 		self::assertTrue($this->registeredOnce(CaseNumberListener::class, ObjectCreatedEvent::class));
@@ -180,7 +189,7 @@ class DraftIsNotReceivedRegistrationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-draft-case-must-not-be-treated-as-received
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-draft-case-must-not-be-treated-as-received
 	 */
 	public function testADraftIsGroupedWhenItIsSent(): void {
 		self::assertTrue($this->registeredOnce(ReportGroupingOnCreateListener::class, ObjectCreatedEvent::class));
@@ -199,7 +208,7 @@ class DraftIsNotReceivedRegistrationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-draft-case-must-not-be-treated-as-received
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-draft-case-must-not-be-treated-as-received
 	 */
 	public function testADraftIsPlannedWhenItIsSent(): void {
 		self::assertTrue($this->registeredOnce(CasePlanProjectionListener::class, ObjectCreatedEvent::class));
@@ -364,7 +373,7 @@ class DraftIsNotReceivedRegistrationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-draft-case-must-not-be-treated-as-received
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-draft-case-must-not-be-treated-as-received
 	 */
 	public function testASentDraftDoesItsCreationWorkOnceUnderBothEventModels(): void {
 		$onBoth = $this->listenersOnBothEvents();

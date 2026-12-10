@@ -13,7 +13,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/the-besluit-resolves-to-decidiqs-decision/specs/zgw-brc/spec.md#requirement-besluiten-move-onto-decidiq-only-when-asked-req-brc-021
+ * @spec openspec/specs/zgw-brc/spec.md#requirement-besluiten-move-onto-decidiq-only-when-asked-req-brc-021
  */
 
 declare(strict_types=1);
@@ -371,7 +371,7 @@ final class BesluitMigrationServiceTest extends TestCase {
 		// decidiq declares `decisionDate` as `date-time` where this app declares
 		// `date`. OpenRegister validates on write, so an unwidened value does not
 		// move the besluit at all. The widening is midnight in the administered
-		// zone since openspec/changes/one-date-write-path; it used to be midnight
+		// zone since openspec/changes/archive/2026-10-07-one-date-write-path; it used to be midnight
 		// UTC, which reads as the previous evening for every Dutch reader.
 		$this->assertSame(expected: '2026-09-01T00:00:00+02:00', actual: $written['decisionDate']);
 		$this->assertSame('2026-09-02', $written['deliveryDate'], 'a `date` target stays a date');
@@ -393,7 +393,7 @@ final class BesluitMigrationServiceTest extends TestCase {
 	 * ZGW besluit vocabulary entry, the ZTC besluittype in its own field, and a
 	 * decision already taken.
 	 *
-	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-new-besluiten-are-written-to-decidiq-req-brc-022
+	 * @spec openspec/specs/zgw-brc/spec.md#requirement-new-besluiten-are-written-to-decidiq-req-brc-022
 	 *
 	 * @return void
 	 */

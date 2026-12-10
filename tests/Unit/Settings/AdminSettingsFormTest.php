@@ -20,6 +20,7 @@ use OCA\Dossiq\Service\CaseDefinition\PackageAdminTabs;
 use OCA\Dossiq\Service\Queue\QueueUrgencySettings;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Settings\AdminSettings;
+use OCA\Dossiq\Service\TenantConfigurationService;
 use OCA\Dossiq\Settings\AdminTabState;
 use OCA\Dossiq\Settings\AdminSettingsReads;
 use OCP\App\IAppManager;
@@ -42,6 +43,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Dossiq\Service\Settings\MenuStructure
  *
  * @spec openspec/specs/admin-settings/spec.md
+ * @uses \OCA\Dossiq\Service\Access\RoleActs
  */
 class AdminSettingsFormTest extends TestCase {
 
@@ -142,9 +144,11 @@ class AdminSettingsFormTest extends TestCase {
 		self::assertSame('settings/admin', $response->getTemplateName());
 		self::assertSame('dossiq', $response->getApp());
 		self::assertSame('1.4.2', $this->provided['version']);
-		foreach (['prerequisites', 'ownerApps', 'dependencyApps', 'publicationSettings', 'consultationSettings', 'mandaatSettings', 'queueUrgencySettings', 'menu_structure', 'packageAdminTabs', 'roleActs'] as $key) {
+		foreach (['prerequisites', 'ownerApps', 'dependencyApps', 'publicationSettings', 'consultationSettings', 'mandaatSettings', 'queueUrgencySettings', 'menu_structure', 'packageAdminTabs', 'roleActs', 'allowedTimezones'] as $key) {
 			self::assertArrayHasKey($key, $this->provided, $key);
 		}
+
+		self::assertSame(TenantConfigurationService::ALLOWED_TIMEZONES, $this->provided['allowedTimezones']);
 
 		self::assertSame(['export-ai-audit-log'], array_column($this->provided['roleActs'], 'acts', 'group')['auditors']);
 		self::assertSame(['vth'], array_column($this->provided['packageAdminTabs'], 'id'));

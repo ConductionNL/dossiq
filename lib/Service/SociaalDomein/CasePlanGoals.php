@@ -99,7 +99,7 @@ class CasePlanGoals implements CasePlanGoalsInterface {
 	 *
 	 * @throws RefusedException When the store cannot be read.
 	 *
-	 * @spec openspec/changes/case-goals/specs/case-goals/spec.md#requirement-a-case-can-hold-goals-that-say-what-counts-as-met
+	 * @spec openspec/specs/case-goals/spec.md#requirement-a-case-can-hold-goals-that-say-what-counts-as-met
 	 */
 	#[Override]
 	public function ofCase(string $caseId): array {
@@ -120,7 +120,7 @@ class CasePlanGoals implements CasePlanGoalsInterface {
 	 * @throws RefusedException When the goal is not evaluable, or the write fails.
 	 *
 	 * @spec openspec/specs/dossiq-sociaal-domein-jeugdwet/spec.md#requirement-a-case-plan-holds-interventions-with-a-goal-a-provider-and-dates-req-cpn-01
-	 * @spec openspec/changes/case-goals/specs/case-goals/spec.md#requirement-a-case-can-hold-goals-that-say-what-counts-as-met
+	 * @spec openspec/specs/case-goals/spec.md#requirement-a-case-can-hold-goals-that-say-what-counts-as-met
 	 */
 	#[Override]
 	public function save(array $goal): array {
@@ -238,7 +238,7 @@ class CasePlanGoals implements CasePlanGoalsInterface {
 	 *
 	 * @throws RefusedException When the goal is not this case's, the state is not a closing one, or nothing was observed.
 	 *
-	 * @spec openspec/changes/case-goals/tasks.md#2.1
+	 * @spec openspec/changes/archive/2026-11-16-case-goals/tasks.md#2.1
 	 */
 	#[Override]
 	public function closeOfCase(string $caseId, string $goalId, string $state, string $observation): array {
@@ -260,12 +260,21 @@ class CasePlanGoals implements CasePlanGoalsInterface {
 	 *
 	 * @return array<string, mixed> The closed goal.
 	 *
-	 * @throws RefusedException When the state is not a closing one, or nothing was observed.
+	 * @throws RefusedException When the goal is already closed (409), the state is not a closing one, or nothing was observed.
 	 *
-	 * @spec openspec/changes/case-goals/tasks.md#2.1
+	 * @spec openspec/changes/archive/2026-11-16-case-goals/tasks.md#2.1
 	 */
 	private function closeRead(array $goal, array $closing): array {
 		['state' => $state, 'onDate' => $onDate] = $closing;
+		// A closed goal keeps its first closing: closing it again overwrote what was seen.
+		if ($this->stateOf(goal: $goal) !== 'open') {
+			throw new RefusedException(
+				rule: 'goal-already-closed',
+				sentence: 'This goal is already closed.',
+				status: RefusedException::STATUS_REFUSED,
+			);
+		}
+
 		self::refuseUnlessClosing(state: $state);
 		$observation = trim($closing['observation']);
 		self::refuseWithoutObservation(goal: $goal, observation: $observation);
@@ -284,14 +293,14 @@ class CasePlanGoals implements CasePlanGoalsInterface {
 	 *
 	 * @return array<string, mixed> The goal.
 	 *
-	 * @throws RefusedException When the goal could not be found.
+	 * @throws RefusedException When the goal could not be found (404).
 	 */
 	private static function found(?array $goal): array {
 		if ($goal === null) {
 			throw new RefusedException(
 				rule: 'goal-not-found',
 				sentence: 'That goal could not be found.',
-				status: RefusedException::STATUS_UNPROCESSABLE,
+				status: 404,
 			);
 		}
 

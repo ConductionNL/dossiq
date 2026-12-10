@@ -24,7 +24,7 @@ const nl = readJson('l10n', 'source', 'nl.json').translations
 describe('DqCaseHistory note card', () => {
 	it('stacks the note card under the history card in the history tab', () => {
 		const tab = widget('case-panels').content.tabs.find((entry) => entry.label === 'History')
-		expect(tab.widgetIds).toEqual(['case-timeline-panel', 'case-note-card'])
+		expect(tab.widgetIds).toEqual(['case-timeline-panel', 'case-note-card', 'case-failed-actions'])
 	})
 
 	it('draws the history without a form and the note card as the form alone', () => {

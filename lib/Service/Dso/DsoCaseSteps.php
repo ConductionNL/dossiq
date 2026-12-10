@@ -41,11 +41,13 @@ final class DsoCaseSteps {
 	 * @param DsoStatusChangeNotifier $notifier    Emits the VergunningStatusChanged domain event
 	 * @param DsoIntakeCasePayload    $intakeCases The case an intake record becomes
 	 * @param CaseJournal             $journal     The case's activity record
+	 * @param DsoTriageNotice|null    $triage      Tells the triage desk about unmapped activities
 	 */
 	public function __construct(
 		public readonly DsoStatusChangeNotifier $notifier,
 		public readonly DsoIntakeCasePayload $intakeCases,
 		public readonly CaseJournal $journal,
+		public readonly ?DsoTriageNotice $triage = null,
 	) {
 	}//end __construct()
 

@@ -16,11 +16,15 @@
 
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
+import { fieldKind, fieldTitle } from '../utils/fieldDescription.js'
+
+/** The register's stored default category, which means "no category". */
+const UNCATEGORISED = 'uncategorised'
 
 const ATTRIBUTES_URL = '/apps/openregister/api/objects/dossiq/propertyDefinition'
 
 /** The keys a copy takes over; the id, the case type and the order are the copy's own. */
-const COPIED_KEYS = ['name', 'definition', 'description', 'category', 'propertyType', 'maxLength', 'enumValues', 'format', 'pattern', 'minimum', 'maximum', 'items', 'ref', 'conceptScheme', 'propertySource', 'defaultValue']
+const COPIED_KEYS = ['name', 'definition', 'description', 'category', 'propertyType', 'maxLength', 'enumValues', 'enumLabels', 'format', 'pattern', 'minimum', 'maximum', 'items', 'ref', 'conceptScheme', 'propertySource', 'defaultValue']
 
 /**
  * @param {object} row An attribute row.
@@ -58,21 +62,39 @@ export function attributesByName(rows) {
 }
 
 /**
+ * The folder of an attribute: its category, where the register's stored
+ * default "Uncategorised" counts as none, so the dialog shows one
+ * Uncategorised folder and not two (#6397).
+ *
+ * @param {object} row The attribute row.
+ * @return {string} The category, or '' for none.
+ * @spec openspec/specs/property-definition-management/spec.md
+ */
+export function folderOf(row) {
+	const category = String(row?.category ?? '').trim()
+	return category.toLowerCase() === UNCATEGORISED ? '' : category
+}
+
+/**
  * One catalogue entry: the shared row of a name when there is one, else its
- * first row, with the number of case types that carry the name.
+ * first row, with the number of case types that carry the name. The label is
+ * the field's title, else its definition, else its name, and the type is named
+ * in words like the Kind column (#6398).
  *
  * @param {Array<object>} rows The rows of one name.
- * @return {{id: string, name: string, label: string, type: string, folderId: (string|undefined), usageCount: number, row: object}} The entry.
+ * @return {{id: string, name: string, label: string, type: string, typeLabel: string, folderId: (string|undefined), usageCount: number, row: object}} The entry.
  * @spec openspec/specs/property-definition-management/spec.md
  */
 export function catalogueEntry(rows) {
 	const row = rows.find((entry) => caseTypeOf(entry) === '') || rows[0]
-	const category = String(row.category ?? '').trim()
+	const category = folderOf(row)
+	const title = fieldTitle(row)
 	return {
 		id: idOf(row),
 		name: String(row.name),
-		label: String(row.definition || row.name),
+		label: title !== String(row.name ?? '') ? title : String(row.definition || row.name),
 		type: String(row.propertyType ?? ''),
+		typeLabel: fieldKind(row),
 		folderId: category === '' ? undefined : category,
 		usageCount: new Set(rows.map(caseTypeOf).filter((id) => id !== '')).size,
 		row,

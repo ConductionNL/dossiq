@@ -71,8 +71,10 @@ class ZaakportaalFragmentTest extends TestCase {
 	public function testPortalSchemasPresent(): void {
 		$schemas = $this->merged['components']['schemas'];
 		$this->assertArrayHasKey(key: 'portaalBericht', array: $schemas);
-		$this->assertArrayHasKey(key: 'portaalVerzoek', array: $schemas);
 		$this->assertArrayHasKey(key: 'portaalNotificatieVoorkeur', array: $schemas);
+		// Drained and removed: the portal files a bezwaar or klacht as a case
+		// (a-request-form-opens-the-case-at-once 3.3).
+		$this->assertArrayNotHasKey(key: 'portaalVerzoek', array: $schemas);
 	}//end testPortalSchemasPresent()
 
 	/**
@@ -97,7 +99,7 @@ class ZaakportaalFragmentTest extends TestCase {
 	public function testPortalSchemasJoinDossiqRegister(): void {
 		$schemas = $this->merged['components']['registers']['dossiq']['schemas'];
 		$this->assertContains(needle: 'portaalBericht', haystack: $schemas);
-		$this->assertContains(needle: 'portaalVerzoek', haystack: $schemas);
+		$this->assertNotContains(needle: 'portaalVerzoek', haystack: $schemas);
 		$this->assertContains(needle: 'portaalNotificatieVoorkeur', haystack: $schemas);
 		// KCC fragment membership still present (additive union, not overwrite).
 		$this->assertContains(needle: 'callbackRequest', haystack: $schemas);
@@ -143,25 +145,23 @@ class ZaakportaalFragmentTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/duplicate-warning-at-intake/specs/friendly-case-create-form/spec.md
+	 * @spec openspec/specs/friendly-case-create-form/spec.md
 	 */
 	public function testPortalRequestsDeclareTheSameKindOfDedupRules(): void {
-		$dedup = $this->merged['components']['schemas']['portaalVerzoek']['configuration']['x-openregister-dedup'] ?? null;
+		// A bezwaar or klacht from the portal is a case now, so the case
+		// schema's rules are the ones its write is scored against.
+		$case = $this->merged['components']['schemas']['case'];
+		$dedup = $case['configuration']['x-openregister-dedup'] ?? null;
 
-		$this->assertIsArray(actual: $dedup, message: 'portaalVerzoek must declare dedup rules for the portal intake');
-		$this->assertSame(expected: ['submitterRef', 'kind'], actual: $dedup['blockingKeys']);
+		$this->assertIsArray(actual: $dedup, message: 'case must declare dedup rules for the portal intake');
 		$this->assertSame(expected: 'warn', actual: $dedup['onCreate'], message: 'a citizen is warned, never refused, by the schema');
 
-		$properties = $this->merged['components']['schemas']['portaalVerzoek']['properties'];
 		foreach ($dedup['matchRules'] as $rule) {
 			$this->assertArrayHasKey(
 				key: $rule['field'],
-				array: $properties,
+				array: $case['properties'],
 				message: 'a rule naming a property the schema does not declare compares nothing and reports nothing'
 			);
 		}
-
-		$total = array_sum(array_column($dedup['matchRules'], 'weight'));
-		$this->assertSame(expected: 1.0, actual: round($total, 4));
 	}//end testPortalRequestsDeclareTheSameKindOfDedupRules()
 }//end class

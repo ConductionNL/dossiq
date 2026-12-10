@@ -54,14 +54,14 @@ class SurfaceLoadEvents {
 	 *
 	 * @var list<string> Class names, looked up at run time.
 	 *
-	 * @spec openspec/changes/viewer-on-object-pages/specs/document-zaakdossier/spec.md
+	 * @spec openspec/specs/document-zaakdossier/spec.md
 	 */
 	public const PAGE_SURFACE_EVENTS = [];
 
 	/**
 	 * The load events behind the files browser's actions and the Viewer, dispatched on the bare files page only.
 	 *
-	 * @spec openspec/changes/viewer-on-object-pages/specs/document-zaakdossier/spec.md
+	 * @spec openspec/specs/document-zaakdossier/spec.md
 	 *
 	 * On this event the Files app and its plugins (files_sharing, text,
 	 * versions, and whatever else is installed) register their file actions

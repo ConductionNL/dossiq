@@ -56,6 +56,9 @@ use Psr\Log\NullLogger;
 #[UsesClass(JsonEncodedStringProperties::class)]
 #[UsesClass(LanguageMapText::class)]
 #[UsesClass(TranslatedText::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Dossiq\Service\Starter\RoleSetOfferFacts::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Dossiq\Service\Starter\InstalledSetVersions::class)]
 final class MunicipalRoleSetRefusalsTest extends TestCase {
 
 	/**

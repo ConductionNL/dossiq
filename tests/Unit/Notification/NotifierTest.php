@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/ncvue-w2-leaves-adoption/specs/ncvue-w2-leaves-adoption/spec.md#REQ-W2L-003
+ * @spec openspec/changes/archive/2026-07-14-ncvue-w2-leaves-adoption/specs/ncvue-w2-leaves-adoption/spec.md#REQ-W2L-003
  */
 
 declare(strict_types=1);
@@ -490,6 +490,12 @@ class NotifierTest extends TestCase {
 				[],
 				'A case is stuck on a milestone',
 				'Open the case and move it on.',
+			],
+			'advice piling up at an advisory body' => [
+				Notifier::SUBJECT_ADVICE_BOTTLENECK,
+				['adviceAuthority' => 'Welstandscommissie', 'overdue' => 8, 'averageDays' => '25', 'previousAverageDays' => '10'],
+				'Advice is piling up at Welstandscommissie',
+				'Overdue advice requests: 8. Average response time in days: 25, the 30 days before: 10.',
 			],
 			'reassignment digest' => [
 				Notifier::SUBJECT_CASES_REASSIGNED,

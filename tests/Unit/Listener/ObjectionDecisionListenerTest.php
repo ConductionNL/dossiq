@@ -60,6 +60,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
  * @covers \OCA\Dossiq\Listener\Support\ReadsEventObjects
  *
  * @uses \OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser
+ * @uses \OCA\Dossiq\Listener\Support\SerialisedObject
  */
 class ObjectionDecisionListenerTest extends TestCase {
 
@@ -579,4 +580,75 @@ class ObjectionDecisionListenerTest extends TestCase {
 
 		$this->listener($objects)->handle($this->event($this->objectionOnProtectedStatus(), ['status' => 'In handling']));
 	}//end testAFailingRevertIsLogged()
+	/**
+	 * A probe answering something other than a list holds no decided decision, so the status is reverted.
+	 *
+	 * @return void
+	 */
+	public function testAProbeAnsweringNoListReverts(): void {
+		$test = $this;
+		$objects = new class($test) {
+			/**
+			 * @param ObjectionDecisionListenerTest $test The owning test case.
+			 */
+			public function __construct(private ObjectionDecisionListenerTest $test) {
+			}
+
+			/**
+			 * @param array<string, mixed> $config The config.
+			 *
+			 * @return mixed
+			 */
+			public function findAll(array $config = []): mixed {
+				return null;
+			}
+
+			/**
+			 * @param ObjectPatch $patch         The patch.
+			 * @param bool        $_rbac         RBAC.
+			 * @param bool        $_multitenancy Multitenancy.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function patchObject(ObjectPatch $patch, bool $_rbac = true, bool $_multitenancy = true): array {
+				$this->test->recordSave(save: ['object' => $patch->data, 'uuid' => $patch->objectId]);
+				return $patch->data;
+			}
+		};
+
+		$this->listener($objects)->handle($this->event($this->objectionOnProtectedStatus(), ['status' => 'In handling']));
+
+		$this->assertSame(['object' => ['status' => 'In handling'], 'uuid' => 'bezwaar-1'], $this->capturedSave);
+	}//end testAProbeAnsweringNoListReverts()
+
+	/**
+	 * An exception outside the probe is swallowed and logged at debug level.
+	 *
+	 * @return void
+	 */
+	public function testAnExceptionDerivingTheGuardIsSwallowed(): void {
+		$this->settings->method('getObjectService')->willThrowException(new \RuntimeException('container down'));
+		$this->logger->expects($this->once())->method('debug')
+			->with('Dossiq bezwaar-decision: guard derivation swallowed exception: container down');
+
+		$listener = new ObjectionDecisionListener(settingsService: $this->settings, logger: $this->logger);
+		$listener->handle($this->event($this->objectionOnProtectedStatus(), ['status' => 'In handling']));
+
+		$this->assertNull($this->capturedSave);
+	}//end testAnExceptionDerivingTheGuardIsSwallowed()
+
+	/**
+	 * When the object service is gone by the time of the revert, nothing is written.
+	 *
+	 * @return void
+	 */
+	public function testNoRevertWhenTheObjectServiceVanishesBeforeTheWrite(): void {
+		$this->settings->method('getObjectService')->willReturnOnConsecutiveCalls($this->objectService([]), null);
+		$listener = new ObjectionDecisionListener(settingsService: $this->settings, logger: $this->logger);
+
+		$listener->handle($this->event($this->objectionOnProtectedStatus(), ['status' => 'In handling']));
+
+		$this->assertNotNull($this->capturedFindAllConfig, 'the probe ran');
+		$this->assertNull($this->capturedSave);
+	}//end testNoRevertWhenTheObjectServiceVanishesBeforeTheWrite()
 }//end class

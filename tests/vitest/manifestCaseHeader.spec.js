@@ -10,7 +10,7 @@
  * never declared. The manifest validator checks SHAPES; it cannot check that
  * the shapes refer to each other.
  *
- * @spec openspec/changes/case-header/specs/case-dashboard-view/spec.md
+ * @spec openspec/specs/case-dashboard-view/spec.md
  * @spec openspec/specs/deelzaak-support/spec.md#requirement-parent-case-breadcrumb-navigation
  */
 
@@ -100,7 +100,8 @@ describe('CaseDetail — the case number under the title (task 1.1)', () => {
 		// 57 -> 56: ReIntegratieTrajecten retires; re-integration trajectories are cases, their list a view of Cases.
 		// 56 -> 55: `cases-are-archival-no-delete` retires CasesDeleted; a case is never deleted.
 		// 55 -> 53: BezwaarCommittees and BezwaarCommitteeDetail retire; committees are decidiq governance bodies.
-		expect(manifest.pages).toHaveLength(53)
+		// 53 -> 54: the department advice inbox (AdviceInbox, #5290).
+		expect(manifest.pages).toHaveLength(54)
 		// Two entries open Cases as a place: the list, and the Werkbord, which is the
 		// same list in its board view (`query: { _view: 'board' }`). The
 		// team queue opens a view of it (`savedView`), which is not a page.
@@ -313,6 +314,7 @@ describe('CaseDetail — the tab strip reads in work order (task 4.1)', () => {
 			'case-document-review',
 			'case-change-proposals',
 			'case-synced-from-panel',
+			'case-calls-panel',
 		])
 	})
 

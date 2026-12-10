@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/ai-oversight-log/tasks.md#1.3
+ * @spec openspec/changes/archive/2026-07-12-ai-oversight-log/tasks.md#1.3
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -63,6 +63,8 @@ interface AiAuditObjectServiceStub {
  * @uses \OCA\Dossiq\Service\Ai\AiAuditLog
  * @uses \OCA\Dossiq\Service\Ai\AiModelIdentity
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
+ * @uses \OCA\Dossiq\Service\Ai\AuditPageWindow
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class AiAuditServiceListTest extends TestCase {
 

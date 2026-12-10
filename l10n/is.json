@@ -56,6 +56,7 @@
         "Manual": "Handvirkt",
         "Monthly SLA Trend": "Mánaðarleg SLA-þróun",
         "My cases": "Málin mín",
+        "Name": "Nafn",
         "No": "Nei",
         "Normal": "Eðlilegt",
         "On track": "Á réttri leið",
@@ -172,10 +173,6 @@
         "_%n day late_::_%n days late_": [
             "%n degi of seint",
             "%n dögum of seint"
-        ],
-        "_%n day left_::_%n days left_": [
-            "%n dagur eftir",
-            "%n dagar eftir"
         ],
         "_%n day remaining_::_%n days remaining_": [
             "%n dagur eftir",

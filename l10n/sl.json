@@ -101,6 +101,7 @@
         "max": "največ",
         "medium": "srednje",
         "Monthly SLA Trend": "Mesečni trend SLA",
+        "Name": "Ime",
         "Normal": "Običajno",
         "Onderwerp is verplicht": "Zadeva je obvezna",
         "Other": "Drugo",
@@ -197,12 +198,6 @@
             "%n dneva zamude",
             "%n dni zamude",
             "%n dni zamude"
-        ],
-        "_%n day left_::_%n days left_": [
-            "Še %n dan",
-            "Še %n dneva",
-            "Še %n dni",
-            "Še %n dni"
         ],
         "_%n day remaining_::_%n days remaining_": [
             "Še %n dan",

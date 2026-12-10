@@ -40,6 +40,7 @@ use Psr\Log\NullLogger;
  * @covers \OCA\Dossiq\Flow\OrganisationRolePrincipalResolver
  * @covers \OCA\Dossiq\Flow\DossiqPrincipalResolverListener
  * @uses \OCA\Dossiq\Service\Team\RoleTree
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class OrganisationRolePrincipalResolverTest extends TestCase {
 

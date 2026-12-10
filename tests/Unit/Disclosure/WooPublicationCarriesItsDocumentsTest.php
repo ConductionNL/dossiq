@@ -61,6 +61,8 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Dossiq\Service\Publication\DecisionPublicationRecord
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\CaseDocuments\AccessExceptionValue
+ * @uses \OCA\Dossiq\Service\Publication\DisclosableDocumentCheck
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class WooPublicationCarriesItsDocumentsTest extends TestCase {
 
@@ -170,7 +172,7 @@ class WooPublicationCarriesItsDocumentsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-a-document-with-an-exception-is-never-published
+	 * @spec openspec/specs/document-access-exception/spec.md#requirement-a-document-with-an-exception-is-never-published
 	 */
 	public function testAPublicationWithADocumentUnderAnAccessExceptionIsRefused(): void {
 		$row = $this->store->row(schema: 'informatieobject', uuid: 'io-public');

@@ -58,6 +58,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/status-transition-engine/spec.md
  * @uses \OCA\Dossiq\Service\Support\LanguageMapText
+ * @uses \OCA\Dossiq\Service\Status\StatusDwell
  */
 class StatusDwellTimerTest extends TestCase {
 	use MakesCaseDateNormaliser;

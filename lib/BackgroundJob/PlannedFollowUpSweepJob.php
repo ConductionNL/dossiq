@@ -61,6 +61,12 @@ use Psr\Log\LoggerInterface;
  * It runs as the background service account, because cron has no user and
  * OpenRegister refuses a write from nobody.
  *
+ * Decided 8 Dec 2026 (#3458): on a multi-tenant instance the sweep covers the
+ * planned follow-ups of EVERY organisation. It does: the ledger lists the
+ * planned flows without an organisation, and OpenRegister's flow listing then
+ * applies no organisation filter (a missed sweep would leave another tenant's
+ * follow-up firing again a year later).
+ *
  * @spec openspec/specs/workflow-definition-engine/spec.md
  */
 class PlannedFollowUpSweepJob extends TimedJob {

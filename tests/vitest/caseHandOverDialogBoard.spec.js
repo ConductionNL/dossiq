@@ -6,7 +6,7 @@
  * CnAssignDialog) against board DqHandOver: the eyebrow names the case
  * number, as every other case dialog's eyebrow does ("Overdragen · 2026-0082").
  *
- * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import fs from 'fs'

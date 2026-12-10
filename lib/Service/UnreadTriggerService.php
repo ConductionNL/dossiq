@@ -42,7 +42,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 declare(strict_types=1);
@@ -56,7 +56,7 @@ use OCP\IL10N;
  *
  * @psalm-suppress UnusedClass
  *
- * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 class UnreadTriggerService {
 
@@ -140,7 +140,7 @@ class UnreadTriggerService {
 	 *
 	 * @return array<int, string> The triggers, in vocabulary order, never empty.
 	 *
-	 * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function triggersFor(array $caseType): array {
 		$declared = $this->declaredNames(caseType: $caseType);
@@ -175,7 +175,7 @@ class UnreadTriggerService {
 	 *
 	 * @return boolean TRUE when the case type names it.
 	 *
-	 * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function declares(array $caseType, string $trigger): bool {
 		return in_array($trigger, $this->triggersFor(caseType: $caseType), true);
@@ -192,7 +192,7 @@ class UnreadTriggerService {
 	 *
 	 * @return array<int, string> The case property names, in vocabulary order.
 	 *
-	 * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function propertiesFor(array $triggers): array {
 		$properties = [];
@@ -217,7 +217,7 @@ class UnreadTriggerService {
 	 *
 	 * @return array<int, string> The sub-resource names OpenRegister counts under.
 	 *
-	 * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function subResourcesFor(array $triggers): array {
 		$resources = [];
@@ -249,7 +249,7 @@ class UnreadTriggerService {
 	 *
 	 * @return array<int, string> The warnings, empty when the declaration is clean.
 	 *
-	 * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function publicationWarnings(array $caseType): array {
 		$declared = $this->declaredNames(caseType: $caseType);
@@ -274,7 +274,7 @@ class UnreadTriggerService {
 	 *
 	 * @return array<int, string> The names nobody recognises.
 	 *
-	 * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	private function unknownNames(array $declared): array {
 		$unknown = [];
@@ -294,7 +294,7 @@ class UnreadTriggerService {
 	 *
 	 * @return string The warning.
 	 *
-	 * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	private function unknownNamesWarning(array $unknown): string {
 		return $this->l10n->n(
@@ -315,7 +315,7 @@ class UnreadTriggerService {
 	 *
 	 * @return array<int, string> The warnings.
 	 *
-	 * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	private function withStatusWarning(array $warnings, array $caseType): array {
 		// The EFFECTIVE triggers, never the declared names. A case type whose

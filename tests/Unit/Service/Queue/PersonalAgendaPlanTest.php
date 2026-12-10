@@ -86,6 +86,7 @@ class PersonalAgendaPlanTest extends TestCase {
 		$failing->method('createFromString')->willThrowException(new RuntimeException('quota'));
 		$written = [];
 		$target  = $this->calendar(writable: true);
+		$target->method('getUri')->willReturn('personal');
 		$target->method('createFromString')->willReturnCallback(
 			static function (string $name, string $data) use (&$written): void {
 				$written = [$name, $data];
@@ -97,7 +98,16 @@ class PersonalAgendaPlanTest extends TestCase {
 
 		$planned = $this->service()->plan(userId: 'els', title: '  Bel terug ', startsAt: '2026-11-20T09:00:00+01:00', template: 'call-back');
 
-		$this->assertSame(['uid' => 'abc-123', 'startsAt' => '2026-11-20T09:00:00+01:00', 'minutes' => 15], $planned);
+		$this->assertSame(
+			[
+				'uid' => 'abc-123',
+				'startsAt' => '2026-11-20T09:00:00+01:00',
+				'minutes' => 15,
+				'calendar' => 'personal',
+				'davPath' => 'calendars/els/personal/abc-123.ics',
+			],
+			$planned
+		);
 		$this->assertSame('Bel terug', $this->built['summary']);
 		$this->assertSame('2026-11-20T09:15:00+01:00', $this->built['end']->format(DateTimeInterface::ATOM));
 		$this->assertSame('Planned from your queue. It is not attached to a case.', $this->built['description']);

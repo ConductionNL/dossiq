@@ -48,6 +48,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\TermijnController;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Service\CaseTypeSlugResolver;
 use OCA\Dossiq\Service\DeadlineExtensionService;
 use OCA\Dossiq\Service\DeadlinePauseService;
@@ -78,6 +79,10 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Term\ThresholdShares
  * @uses \OCA\Dossiq\Service\Term\TermEndAsk
  * @uses \OCA\Dossiq\Service\ExtensionRun
+ * @uses \OCA\Dossiq\Service\ExtensionLimits
+ * @uses \OCA\Dossiq\Service\Term\DayCount
+ * @uses \OCA\Dossiq\Service\Term\EngineTimerCalls
+ * @uses \OCA\Dossiq\Service\Term\TermTimerConfigs
  */
 class TermijnControllerContractTest extends TestCase {
 	use MakesCaseDateNormaliser;
@@ -417,4 +422,73 @@ class TermijnControllerContractTest extends TestCase {
 		$this->assertSame('2026-11-16', $written['endDateCurrent'] ?? null);
 		$this->assertSame('2026-11-15', $written['endDateBeforeRoll'] ?? null);
 	}//end testVerlengRollsTheEndDate()
+
+	/**
+	 * Starting a term on a case the caller may not handle answers 403 and starts nothing;
+	 * a caller who may handle it starts the term as before.
+	 *
+	 * @return void
+	 */
+	public function testCreateAsksTheCaseWriteRight(): void {
+		$this->signIn();
+		$slugs = $this->createMock(originalClassName: CaseTypeSlugResolver::class);
+		$slugs->method('toSlug')->willReturnArgument(0);
+		$guard = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
+		$guard->method('allowsHandle')->willReturnCallback(static fn (string $caseId): bool => $caseId === 'case-own');
+		$controller = new TermijnController(
+			appName: 'dossiq',
+			request: $this->request,
+			term: $this->term,
+			pause: $this->pause,
+			extension: $this->extension,
+			dates: $this->caseDates(),
+			caseTypeSlugs: $slugs,
+			userSession: $this->userSession,
+			logger: $this->logger,
+			caseAccess: $guard,
+		);
+		$this->term->expects($this->once())->method('createTermijnInstance')->with('case-own', 'bezwaar')->willReturn(['id' => 'ti-9']);
+
+		$refused = PhpInputStream::with(
+			(string)json_encode(['caseId' => 'case-other', 'caseType' => 'bezwaar']),
+			static fn () => $controller->create()
+		);
+		$started = PhpInputStream::with(
+			(string)json_encode(['caseId' => 'case-own', 'caseType' => 'bezwaar']),
+			static fn () => $controller->create()
+		);
+
+		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $refused->getStatus());
+		$this->assertSame(expected: Http::STATUS_CREATED, actual: $started->getStatus());
+	}//end testCreateAsksTheCaseWriteRight()
+
+	/**
+	 * A case that already runs its statutory term gets no second one.
+	 *
+	 * @return void
+	 */
+	public function testASecondStatutoryTermIsRefusedWith409(): void {
+		$this->signIn();
+		$this->term->method('runningStatutoryTerm')->willReturnCallback(
+			static fn (string $caseId): ?array => match ($caseId) {
+				'case-running' => ['id' => 'ti-1', 'status' => 'lopend'],
+				default => null,
+			}
+		);
+		$this->term->expects($this->once())->method('createTermijnInstance')->with('case-done', 'bezwaar')->willReturn(['id' => 'ti-9']);
+
+		$refused = PhpInputStream::with(
+			(string)json_encode(['caseId' => 'case-running', 'caseType' => 'bezwaar']),
+			fn () => $this->controller->create()
+		);
+		$started = PhpInputStream::with(
+			(string)json_encode(['caseId' => 'case-done', 'caseType' => 'bezwaar']),
+			fn () => $this->controller->create()
+		);
+
+		$this->assertSame(expected: Http::STATUS_CONFLICT, actual: $refused->getStatus());
+		$this->assertSame(expected: 'term-already-running', actual: $refused->getData()['rule']);
+		$this->assertSame(expected: 'ti-1', actual: $refused->getData()['id']);
+		$this->assertSame(expected: Http::STATUS_CREATED, actual: $started->getStatus());
+	}//end testASecondStatutoryTermIsRefusedWith409()
 }//end class

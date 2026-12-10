@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/woo-requests-gather-documents-from-sources/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
+ * @spec openspec/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -46,7 +46,7 @@ use OCP\IUserSession;
 /**
  * The three Gather documents endpoints, each behind a per-case guard.
  *
- * @spec openspec/changes/woo-requests-gather-documents-from-sources/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
+ * @spec openspec/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
  */
 class WooSourcesController extends Controller {
 
@@ -84,7 +84,7 @@ class WooSourcesController extends Controller {
 	 *
 	 * @return JSONResponse `{sources}`, or 401/403.
 	 *
-	 * @spec openspec/changes/woo-requests-gather-documents-from-sources/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
 	 */
 	#[NoAdminRequired]
 	public function index(string $id): JSONResponse {
@@ -107,7 +107,7 @@ class WooSourcesController extends Controller {
 	 *
 	 * @return JSONResponse `{source, rows, remaining, notices}`, or a refusal.
 	 *
-	 * @spec openspec/changes/woo-requests-gather-documents-from-sources/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
 	 */
 	#[NoAdminRequired]
 	public function search(string $id): JSONResponse {
@@ -145,7 +145,7 @@ class WooSourcesController extends Controller {
 	 *
 	 * @return WooSourceSearch
 	 *
-	 * @spec openspec/changes/woo-requests-gather-documents-from-sources/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
 	 */
 	private function requestedSearch(string $caseId, IUser $user): WooSourceSearch {
 		$search = new WooSourceSearch();
@@ -166,7 +166,7 @@ class WooSourcesController extends Controller {
 	 *
 	 * @return JSONResponse|null The 400, or null when the search may run.
 	 *
-	 * @spec openspec/changes/woo-requests-gather-documents-from-sources/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
 	 */
 	private function searchRefusal(WooSourceSearch $search): ?JSONResponse {
 		if ($search->source !== DisclosureSourcesInterface::SOURCE_MICROSOFT365) {
@@ -191,7 +191,7 @@ class WooSourcesController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/woo-requests-gather-documents-from-sources/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
 	 */
 	private function searchAnswer(WooSourceSearch $search, array $answer): JSONResponse {
 		$query = $this->queries->store(
@@ -225,7 +225,7 @@ class WooSourcesController extends Controller {
 	 * @return JSONResponse `{results, added, excluded, refused}`: 200 when at least one was added or recorded as
 	 *         an exclusion, 422 when none was, 409 while the case has no recorded search plan.
 	 *
-	 * @spec openspec/changes/woo-requests-gather-documents-from-sources/specs/woo-case-type/spec.md#requirement-picked-results-become-documents-on-the-case-req-woo-013
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-picked-results-become-documents-on-the-case-req-woo-013
 	 */
 	#[NoAdminRequired]
 	public function add(string $id): JSONResponse {
@@ -260,7 +260,7 @@ class WooSourcesController extends Controller {
 	 *
 	 * @return array<mixed>|null
 	 *
-	 * @spec openspec/changes/woo-requests-gather-documents-from-sources/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
 	 */
 	private function requestedPicks(): ?array {
 		$picks = $this->request->getParam('picks', []);
@@ -282,7 +282,7 @@ class WooSourcesController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/woo-requests-gather-documents-from-sources/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
 	 */
 	private function addAnswer(array $results): JSONResponse {
 		$counts = array_count_values(array_column($results, 'status'));

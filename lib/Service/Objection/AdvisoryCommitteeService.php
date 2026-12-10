@@ -369,7 +369,7 @@ class AdvisoryCommitteeService implements AdvisoryCommitteeServiceInterface {
 	 *
 	 * @throws RuntimeException When the committee is missing or archived.
 	 *
-	 * @spec openspec/changes/migrate-committees-to-decidiq/specs/migrate-committees-to-decidiq/spec.md#requirement-req-mcd-003-reads-resolve-from-decidiq-falling-back-locally
+	 * @spec openspec/specs/migrate-committees-to-decidiq/spec.md#requirement-req-mcd-003-reads-resolve-from-decidiq-falling-back-locally
 	 */
 	private function assertCommitteeAcceptsReferrals(array $committees, string $commissieId): void {
 		// Validate committee exists and is active. find() returns an
@@ -754,7 +754,7 @@ class AdvisoryCommitteeService implements AdvisoryCommitteeServiceInterface {
 	 * @throws RuntimeException When OpenRegister is not available, or no panel has been set
 	 * @throws GuardFailedException When a panel member is not independent, or independence cannot be verified
 	 *
-	 * @spec openspec/changes/every-move-into-deliberation-runs-the-panel-check/specs/bezwaar-advisory-committee/spec.md#requirement-every-single-object-save-that-starts-deliberation-runs-the-panel-check
+	 * @spec openspec/specs/bezwaar-advisory-committee/spec.md#requirement-every-single-object-save-that-starts-deliberation-runs-the-panel-check
 	 */
 	public function guardDeliberationStart(array $request, string $requestId): void {
 		$store = ($this->requestStore() ?? throw new RuntimeException('OpenRegister is not available'));

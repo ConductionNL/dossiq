@@ -30,35 +30,42 @@ Translate technical workflow state into business-friendly milestone markers per 
 The system SHALL expose three `@NoAdminRequired` JSON endpoints on `MilestoneController`: `progress(caseId, caseTypeId)`, `mark(caseId, milestoneId)`, and `reverse(caseId, milestoneId)`. All three SHALL wrap service `\RuntimeException` as JSON envelopes; `progress` returns HTTP 500 on failure; `mark` and `reverse` return HTTP 400.
 
 #### Scenario: Progress endpoint
+@e2e exclude no screen, a controller contract; MilestoneControllerContractTest (testProgressForwardsTheCaseAndCaseTypeInThatOrder, testProgressReportsAServiceFailureAs500)
 
 - WHEN `progress(caseId, caseTypeId)` is called
 - THEN it SHALL return the service's progress payload as JSON, or HTTP 500 `{error: <message>}` on `\RuntimeException`
 
 #### Scenario: Reverse requires reason
+@e2e exclude no screen offers reversal; MilestoneControllerContractTest (testReverseRejectsAMissingReasonWith400, testReverseRejectsAWhitespaceOnlyReasonWith400)
 
 - WHEN `reverse` is called with empty or whitespace-only `reason`
 - THEN the controller SHALL return HTTP 400 `{error: 'Reason is required for milestone reversal'}` BEFORE calling the service
 
 #### Scenario: User attribution
+@e2e exclude no screen, a controller contract; MilestoneControllerContractTest (testMarkStampsManualProvenanceAndAttributesTheSessionUser, testMarkRefusesAnUnauthenticatedCallerWith401, testReverseRefusesAnUnauthenticatedCallerWith401)
 
 - WHEN `mark` or `reverse` is called
-- THEN the controller SHALL resolve the user via `IUserSession::getUser()?->getUID()`, falling back to `'system'` for anonymous calls
+- THEN the controller SHALL resolve the user via `IUserSession::getUser()?->getUID()`
+- AND an anonymous call SHALL be refused with HTTP 401 before the service is called
 
 ### REQ-002: Milestone-progress aggregation by case type
 
 The system SHALL fetch ordered milestone definitions for the case type, fetch all milestone records for the case, and return a payload of `{milestones: [...], reached: <int>, total: <int>, percentage: <int 0-100>}` where each milestone item carries `{identifier, label, order, description, reached: bool, reachedAt: ?datetime, reachedBy: ?userId}`.
 
 #### Scenario: Empty milestone set
+@e2e exclude no screen, service arithmetic; MilestoneServiceProgressTest::testCaseProgressWithoutDefinitionsIsEmpty
 
 - WHEN the case type has no milestone definitions
 - THEN the service SHALL return `{milestones: [], reached: 0, total: 0, percentage: 0}` and NOT attempt to fetch records
 
 #### Scenario: Percentage rounding
+@e2e exclude no screen, service arithmetic; MilestoneServiceProgressTest::testCaseProgressJoinsDefinitionsAndRecords (2 of 3 is 67)
 
 - WHEN `total > 0`
 - THEN `percentage` SHALL be `(int) round((reached / total) * 100)`
 
 #### Scenario: Definition fields fallback
+@e2e exclude no screen, service mapping; MilestoneServiceProgressTest::testCaseProgressJoinsDefinitionsAndRecords (name, then empty string)
 
 - WHEN a definition lacks `label`
 - THEN the payload SHALL fall back to `name`, then empty string
@@ -68,11 +75,13 @@ The system SHALL fetch ordered milestone definitions for the case type, fetch al
 The system SHALL persist a milestone-record object with `{case, milestoneDefinition, reachedAt, reachedBy, trigger}` where `trigger` defaults to `'manual'` and accepts arbitrary origin strings (the controller currently always passes `'manual'`; service callers can pass `'workflow'` or `'auto'`).
 
 #### Scenario: Persistence shape
+@e2e exclude no screen, the stored record; MilestoneServiceProgressTest::testMarkWritesAStampedRecord
 
 - WHEN `markMilestone(caseId, milestoneDefinitionId, userId, trigger)` is called
 - THEN the service SHALL persist `{case, milestoneDefinition, reachedAt: now, reachedBy: userId, trigger}` via OpenRegister and return `{id: <uuid>, reachedAt, reachedBy}`
 
 #### Scenario: Schema-unconfigured guard
+@e2e exclude a misconfigured instance a browser run cannot reach; MilestoneServiceProgressTest (testMarkWithoutOpenRegisterThrows, testMarkWithoutSchemaThrows)
 
 - WHEN OpenRegister is unavailable
 - THEN the service SHALL throw `\RuntimeException('OpenRegister is not available')`
@@ -83,11 +92,13 @@ The system SHALL persist a milestone-record object with `{case, milestoneDefinit
 The system SHALL allow reversing a previously-marked milestone by deleting every matching milestone-record (`case` + `milestoneDefinition`) and logging the reversal with the user id and reason. The controller layer SHALL guarantee `reason` is non-empty (REQ-001); the service SHALL accept it as a parameter for the audit log.
 
 #### Scenario: No matching record
+@e2e exclude no screen offers reversal; MilestoneServiceProgressTest::testReverseWithoutRecordsAnswersFalse
 
 - WHEN no milestone records match `(case, milestoneDefinition)`
 - THEN `reverseMilestone` SHALL return `false` without touching OpenRegister or logging a reversal
 
 #### Scenario: Successful reversal
+@e2e exclude no screen offers reversal; MilestoneServiceProgressTest::testReverseDeletesTheMatchingRecords
 
 - WHEN one or more matching records exist
 - THEN the service SHALL delete each, log `'Milestone reversed: <defId> on case <caseId> by <userId> reason: <reason>'`, and return `true`
@@ -101,6 +112,7 @@ The system SHALL allow reversing a previously-marked milestone by deleting every
 The system SHALL expose a `getDurationAnalytics(caseTypeId)` method that, in the current implementation, returns a placeholder shape `{caseTypeId, phases: [], message: 'Duration analytics requires sufficient historical data'}` and emits a `debug`-level log entry.
 
 #### Scenario: Placeholder shape
+@e2e exclude no screen, a service placeholder; MilestoneServiceProgressTest::testDurationAnalyticsIsAnEmptyPlaceholder
 
 - WHEN `getDurationAnalytics(caseTypeId)` is called
 - THEN the service SHALL log at debug and return the placeholder payload above
@@ -187,10 +199,11 @@ The system SHALL display visual milestone progress indicators, showing milestone
 
 #### Scenario: Progress indicator in case list view
 - **GIVEN** 3 cases exist: one at milestone 2/6, one at 4/6, one at 6/6
-- **WHEN** viewing the case list (CaseList.vue)
-- **THEN** each case row MUST show a compact progress indicator (e.g., "2/6 Documenten compleet")
-- **AND** completed cases (6/6) MUST show a green checkmark icon
-- **AND** the progress indicator MUST use NL Design System progress bar tokens
+- **WHEN** viewing All cases (the Cases index page, column "Milestones")
+- **THEN** each case row MUST show a compact progress indicator: reached/total and the last milestone reached (e.g., "2/6 Documenten compleet")
+- **AND** completed cases (6/6) MUST show the counter with only a check mark ("6/6 ✓")
+- **AND** a case whose case type has no milestones, or that has reached none, MUST show nothing
+- **AND** the line MUST be read from the case itself (`case.milestoneProgress`, rewritten whenever one of its milestone records is created, changed or deleted), so a page of cases fires no request per row (dossiq#5322)
 
 #### Scenario: Step indicator in case detail view
 - **GIVEN** case `zaak-1` has milestone 3 of 6 reached

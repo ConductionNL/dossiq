@@ -33,12 +33,15 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller;
 
 use Closure;
+use OCA\Dossiq\Controller\Support\AnswersOpenRegisterRefusals;
 use OCA\Dossiq\Kernel\Contracts\ConsultationAccessGuardInterface;
 use OCA\Dossiq\Kernel\Contracts\ConsultationServiceInterface;
+use OCA\OpenRegister\Exception\HookStoppedException;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use Throwable;
 
 /**
  * Controller for consultation (adviesaanvraag) management.
@@ -49,6 +52,8 @@ use OCP\IRequest;
  * @spec openspec/changes/archive/2026-06-13-consultation-management/tasks.md#TASK-CN-04
  */
 class ConsultationController extends Controller {
+	use AnswersOpenRegisterRefusals;
+
 	/**
 	 * Constructor.
 	 *
@@ -135,6 +140,14 @@ class ConsultationController extends Controller {
 			return new JSONResponse($result, Http::STATUS_CREATED);
 		} catch (\RuntimeException $e) {
 			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+		} catch (Throwable $e) {
+			// OpenRegister refuses a caller without create rights on the schema: 403, not a 500 page.
+			$refusal = $this->openRegisterRefusal(failure: $e);
+			if ($refusal === null) {
+				throw $e;
+			}
+
+			return $refusal;
 		}//end try
 	}//end create()
 
@@ -264,7 +277,10 @@ class ConsultationController extends Controller {
 	 * @param string  $id     The consultation UUID.
 	 * @param Closure $change The change, given the request body, answering the updated consultation.
 	 *
-	 * @return JSONResponse The updated consultation, the access refusal, or a 400 with the failure.
+	 * @return JSONResponse The updated consultation, the access refusal, a 400 with the failure,
+	 *                      or a 409 when the stored lifecycle refuses the write.
+	 *
+	 * @spec openspec/specs/consultation-management/spec.md
 	 */
 	private function authorizedChange(string $id, Closure $change): JSONResponse {
 		$access = $this->accessGuard->authorize(consultationId: $id);
@@ -276,6 +292,10 @@ class ConsultationController extends Controller {
 			return new JSONResponse($change($this->accessGuard->requestBody()));
 		} catch (\RuntimeException $e) {
 			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+		} catch (HookStoppedException $stopped) {
+			// The stored object's lifecycle refused the write: the request is
+			// in a state that does not allow it, not a server fault.
+			return new JSONResponse(['error' => $stopped->getMessage()], Http::STATUS_CONFLICT);
 		}
 	}//end authorizedChange()
 }//end class

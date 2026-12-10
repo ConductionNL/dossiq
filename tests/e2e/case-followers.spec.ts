@@ -189,6 +189,7 @@ test.describe('Following a case', () => {
 	// OpenRegister looks identical to one that did until the page is read back.
 	// @e2e openspec/specs/case-management/spec.md#requirement-the-case-page-shows-one-follow-control-req-cm-40a
 	// @e2e case-access-control::follow-survives-a-reload
+	// @e2e case-management::the-case-page-shows-one-follow-control
 	test('the Follow button on the case page takes the subscription, and it survives a reload', async ({
 		page,
 	}) => {
@@ -204,6 +205,13 @@ test.describe('Following a case', () => {
 		// the header toggle, and no second strip in the banner row.
 		await expect(toggle).toHaveCount(1)
 		await expect(page.getByTestId('case-follow')).toHaveCount(0)
+		// Beside the case title: the control sits in the title block, directly
+		// under the heading, not in a panel further down the page.
+		const title = page.getByRole('heading', { level: 1 }).first()
+		const titleBox = await title.boundingBox()
+		const toggleBox = await toggle.boundingBox()
+		expect(titleBox && toggleBox, 'title and Follow control are both drawn').toBeTruthy()
+		expect(toggleBox!.y - (titleBox!.y + titleBox!.height)).toBeLessThan(120)
 
 		await toggle.click()
 		await expect(toggle).toHaveAttribute('aria-pressed', 'true')

@@ -41,6 +41,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\CaseType\CaseTypeHandling
  * @uses \OCA\Dossiq\Service\Starter\StarterStore
  * @uses \OCA\Dossiq\Service\Support\LanguageMapText
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class CaseTypePhaseCardsTest extends TestCase {
 
@@ -212,6 +213,23 @@ class CaseTypePhaseCardsTest extends TestCase {
 	}//end testAnUnreachableRegisterIsNull()
 
 	/**
+	 * A step nobody uses says only that it is reusable; its id is read past a malformed `@self`.
+	 *
+	 * @return void
+	 */
+	public function testAStepNobodyUsesIsOnlyReusable(): void {
+		$steps = $this->createMock(originalClassName: ReusableProcessStepServiceInterface::class);
+		$steps->method('stepsOf')->willReturn([['id' => 'step-1', '@self' => 'garbled', 'name' => 'Toets']]);
+		$steps->expects($this->once())->method('usersOfSteps')->with(['step-1'])->willReturn([]);
+
+		$answer = $this->cardsOver(steps: $steps)->reusableStepsFor(caseTypeId: 'ct-1');
+
+		self::assertSame(expected: 'step-1', actual: ($answer['items'][0]['id'] ?? null));
+		self::assertSame(expected: 'Reusable', actual: ($answer['items'][0]['summary'] ?? null));
+		self::assertSame(expected: 0, actual: ($answer['items'][0]['usedByCount'] ?? null));
+	}//end testAStepNobodyUsesIsOnlyReusable()
+
+	/**
 	 * The users of several steps are read in one pass, and no steps read nothing.
 	 *
 	 * @return void
@@ -264,7 +282,25 @@ class CaseTypePhaseCardsTest extends TestCase {
 		self::assertSame(expected: 'pieter', actual: $block['defaultHandler']);
 		self::assertSame(expected: ['ontvangstbevestiging', 'extension'], actual: $block['automaticMessages']);
 		self::assertSame(expected: '', actual: $block['intakeScreen']);
+		self::assertSame(expected: [], actual: $block['unreadSwitches']);
 	}//end testTheHandlingBlockKeepsTheLegacyHandler()
+
+	/**
+	 * A switch nothing reads is named, so the card can say why publishing is refused.
+	 *
+	 * @return void
+	 */
+	public function testTheHandlingBlockNamesTheSwitchesNothingReads(): void {
+		$block = $this->cards(
+			caseType: [
+				'id'       => 'ct-1',
+				'handling' => ['defaultGroup' => 'toezicht', 'reminderAfter14Days' => true],
+			]
+		)->handlingFor(caseTypeId: 'ct-1');
+
+		self::assertNotNull(actual: $block);
+		self::assertSame(expected: ['reminderAfter14Days'], actual: $block['unreadSwitches']);
+	}//end testTheHandlingBlockNamesTheSwitchesNothingReads()
 
 	/**
 	 * A case type the resolver cannot find has no handling.
@@ -279,7 +315,7 @@ class CaseTypePhaseCardsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-type-bound-forms/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function testEachBoundFormSaysWhetherItsMappingFits(): void {
 		$answer = $this->cards(

@@ -37,6 +37,9 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\Dossiq\Listener\ObjectionLifecycleListener
  * @uses \OCA\Dossiq\Service\ObjectSchemaSlugResolver
+ * @uses \OCA\Dossiq\Listener\Support\EventObjectPayload
+ * @uses \OCA\Dossiq\Service\Money\ForfeitInvoiceRaiser
+ * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  */
 class ObjectionLifecycleListenerTest extends TestCase {
 

@@ -26,6 +26,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\Dossiq\Controller\Support\FindsCaseWriter
+ * @uses \OCA\Dossiq\Controller\Support\CaseCaller
  */
 class FindsCaseWriterTest extends TestCase {
 

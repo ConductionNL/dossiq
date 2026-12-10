@@ -5,7 +5,7 @@
  *
  * Giving a selection of cases to another handler: the rehearsal sent, and the refusals shown.
  *
- * @spec openspec/changes/bulk-actions-report-progress/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import { mount } from '@vue/test-utils'

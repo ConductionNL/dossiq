@@ -126,9 +126,9 @@ describe('DeadlineDefinitionEditor mounted', () => {
 
 	it('takes a typed zaaktype by label or as text, and resets cleared selects to their defaults', async () => {
 		const wrapper = mount(DeadlineDefinitionEditor, {
-			props: { definition: { caseType: 'Bezwaar', case_type: 'bezwaar', countingMode: 'workingDays', category: 'herstel', extendable: true, maxExtensionDagen: 7 } },
+			props: { definition: { caseType: 'bezwaar', case_type: 'legacy', countingMode: 'workingDays', category: 'herstel', extendable: true, maxExtensionDagen: 7 } },
 		})
-		expect(wrapper.find('.nc-frame__name').text()).toBe('New version of Bezwaar')
+		expect(wrapper.find('.nc-frame__name').text()).toBe('New version of bezwaar')
 		expect(byId(wrapper, 'NcSelect', 'td-zaaktype').props('modelValue')).toEqual({ id: 'bezwaar', label: 'bezwaar' })
 		expect(byId(wrapper, 'NcTextField', 'td-ext-dagen').props('modelValue')).toBe('7')
 

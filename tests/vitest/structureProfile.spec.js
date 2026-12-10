@@ -105,14 +105,14 @@ describe('the full profile', () => {
 		expect(overrides.sidePanel).toHaveLength(2)
 	})
 
-	it('counts 39 entries: 12 main, 5 footer, 19 settings, 3 integrations (re-integration pathways is a Cases view, not a menu entry; there is no recycle bin)', () => {
+	it('counts 41 entries: 12 main, 5 footer, 21 settings (Procurement, #6039; Reusable steps, #5840), 3 integrations (re-integration pathways is a Cases view, not a menu entry; there is no recycle bin)', () => {
 		const menu = build(fullFile).menu
 		const count = (name) =>
 			flat(menu.filter((entry) => (entry.section || 'main') === name)).length
-		expect(flat(menu)).toHaveLength(39)
+		expect(flat(menu)).toHaveLength(41)
 		expect(count('main')).toBe(12)
 		expect(count('footer')).toBe(5)
-		expect(count('settings')).toBe(19)
+		expect(count('settings')).toBe(21)
 		expect(count('integrations')).toBe(3)
 	})
 })
@@ -216,12 +216,12 @@ describe('the simple profile', () => {
 		// And the list reads `?caseType=` from the address: the library merges
 		// the query into the fetch (useSelfFetchList.resolveQueryFilters), with
 		// or without a pane. The full profile's folder pane filters on the same
-		// key; the simple profile has no pane (the design has none) and the
-		// case type stays a column of the list.
+		// key; the simple profile draws no pane (the design has none), keeps the
+		// case type scope pane-less (dossiq#5321) and the case type a column.
 		const fullCases = build(fullFile).pages.find((page) => page.id === 'Cases')
 		expect(fullCases.config.folderSidebar.filterField).toBe('caseType')
 		const cases = built.pages.find((page) => page.id === 'Cases')
-		expect(cases.config.folderSidebar).toBeUndefined()
+		expect(cases.config.folderSidebar).toMatchObject({ filterField: 'caseType', pane: false })
 		expect(
 			cases.config.columns.some(
 				(column) => overlayItemName(column) === 'caseType',
@@ -498,10 +498,15 @@ describe('the simple profile', () => {
 	// 75 -> 73: BezwaarCommittees and BezwaarCommitteeDetail retire; committees are decidiq governance bodies (page-topology-cleanup D2.2).
 	// 73 -> 74: the supplier qualification questionnaires get a page (tenders-run-on-the-tender-case-type, REQ-SUP-004).
 	// 74 -> 75: the data protection officer gets the processing register (DqAdminAdvanced 'Verwerkingen (FG)', admin-processing-register).
-	it('builds the same 75 pages as the full profile, so every route stays', () => {
+	// 75 -> 76: a contract gets a detail page, so a contract can be opened from the list (#6040).
+	// 76 -> 77: reusable process steps get a settings list (#5840).
+	// 77 -> 78: the retention report behind the reports page's Archiving card (#5279).
+	// 78 -> 77: the in-app field inspection page retires; field inspectors work in Portaliq (#6071, field-inspection-only-in-portaliq).
+	// 77 -> 78: the department advice inbox (AdviceInbox, #5290).
+	it('builds the same 78 pages as the full profile, so every route stays', () => {
 		const ids = (source) => source.pages.map((page) => page.id)
 		expect(ids(built)).toEqual(ids(build(fullFile)))
-		expect(built.pages).toHaveLength(75)
+		expect(built.pages).toHaveLength(78)
 	})
 })
 

@@ -20,7 +20,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/move-portals-to-portaliq/tasks.md#T6
+ * @spec openspec/changes/archive/2026-09-09-move-portals-to-portaliq/tasks.md#T6
  */
 
 declare(strict_types=1);
@@ -44,6 +44,17 @@ use RuntimeException;
  * @uses   \OCA\Dossiq\Portal\PortalConversation
  * @uses   \OCA\Dossiq\Disclosure\DisclosureRequestForm
  * @uses   \OCA\Dossiq\Disclosure\DisclosureRequestRefused
+ * @uses \OCA\Dossiq\Portal\CitizenCaseCollection
+ * @uses \OCA\Dossiq\Portal\CollectionPages
+ * @uses \OCA\Dossiq\Portal\InspectorPortalContribution
+ * @uses \OCA\Dossiq\Portal\OverviewWords
+ * @uses \OCA\Dossiq\Portal\PortalStarts
+ * @uses \OCA\Dossiq\Portal\PortalThemes
+ * @uses \OCA\Dossiq\Portal\ResidentDocumentsPage
+ * @uses \OCA\Dossiq\Portal\ResidentPortal
+ * @uses \OCA\Dossiq\Portal\SharedCaseCollection
+ * @uses \OCA\Dossiq\Portal\SupplierPortalContribution
+ * @uses \OCA\Dossiq\Portal\PageStartAction
  */
 class PortalContributionProviderTest extends TestCase {
 	/**
@@ -555,7 +566,7 @@ class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/admin-message-and-portal-texts/specs/admin-settings/spec.md#requirement-an-administrator-shall-set-the-message-and-portal-texts-in-the-admin-settings
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-an-administrator-shall-set-the-message-and-portal-texts-in-the-admin-settings
 	 */
 	public function testTheSavedPortalTextIsShownAboveMyCases(): void {
 		$settings = $this->createMock(SettingsService::class);
@@ -668,7 +679,7 @@ class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-29-supplier-portal-reads-its-collections/specs/supplier-portal/spec.md
+	 * @spec openspec/specs/supplier-portal/spec.md
 	 */
 	public function testASupplierRepliesToAMessageAsAnInboundSupplierMessage(): void {
 		$contribution = $this->provider->getContribution(['audience' => 'supplier']);
@@ -805,7 +816,7 @@ class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-pages-in-resident-groups/specs/portal-contribution/spec.md#requirement-the-decision-notice-says-what-happened
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-decision-notice-says-what-happened
 	 */
 	public function testTheWooDecisionNoticeIsADeclaredKeyNotAChangeRule(string $audience): void {
 		$contribution = $this->provider->getContribution(['audience' => $audience]);
@@ -820,7 +831,7 @@ class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-pages-in-resident-groups/specs/portal-contribution/spec.md#requirement-every-dossiq-portal-page-names-its-menu-group
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-every-dossiq-portal-page-names-its-menu-group
 	 */
 	public function testTheResidentPagesShareOneGroupAndDoNotRepeatTheSiteSections(string $audience): void {
 		$contribution = $this->provider->getContribution(['audience' => $audience]);
@@ -857,7 +868,7 @@ class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-pages-in-resident-groups/specs/portal-contribution/spec.md#requirement-every-dossiq-portal-page-names-its-menu-group
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-every-dossiq-portal-page-names-its-menu-group
 	 */
 	public function testACaseStillOpensOnItsPage(): void {
 		$pages = $this->provider->getContribution(['audience' => 'citizen'])['pages'];
@@ -992,7 +1003,7 @@ class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-pages-in-resident-groups/specs/portal-contribution/spec.md#requirement-every-dossiq-portal-page-names-its-menu-group
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-every-dossiq-portal-page-names-its-menu-group
 	 */
 	public function testEveryPageHasAGroupAndResolvableBlocks(string $audience): void {
 		$contribution = $this->provider->getContribution(['audience' => $audience]);
@@ -1046,7 +1057,7 @@ class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-creates-with-cross-refs/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	public function testEveryCitizenCreateNamingACaseGuardsIt(): void {
 		$contribution = $this->provider->getContribution(['audience' => 'citizen']);
@@ -1082,7 +1093,7 @@ class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-creates-with-cross-refs/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	public function testTheKindAndDirectionAreStampedNotOffered(): void {
 		$actions = [];
@@ -1109,19 +1120,9 @@ class PortalContributionProviderTest extends TestCase {
 			$this->assertSame([], array_values(array_diff($written, array_keys($caseProperties))), $id);
 		}
 
-		// Every create on portaalVerzoek stamps a kind the schema accepts. A
-		// kind left to the client arrived as 'klacht', outside the enum, and
-		// every complaint filed from the portal answered 502 write_failed.
-		$schemas = json_decode((string)file_get_contents(__DIR__.'/../../../lib/Settings/register.d/50-zaakportaal.json'), true)['components']['schemas'];
-		$kinds = $schemas['portaalVerzoek']['properties']['kind']['enum'];
-		foreach ($actions as $id => $action) {
-			if (($action['type'] ?? '') !== 'create' || ($action['schema'] ?? '') !== 'portaalVerzoek') {
-				continue;
-			}
-
-			$this->assertContains(($action['defaults']['kind'] ?? null), $kinds, "'{$id}' must stamp a kind the schema accepts");
-			$this->assertNotContains('kind', $action['fields'], "'{$id}' must not let the sender choose the kind");
-		}
+		// Nothing writes the retired portaalVerzoek any more: its schema is
+		// drained and removed (a-request-form-opens-the-case-at-once 3.3).
+		$this->assertSame([], array_keys(array_filter($actions, static fn (array $action): bool => ($action['schema'] ?? '') === 'portaalVerzoek')));
 
 		$this->assertSame('citizen_to_handler', $actions['replyToMessage']['defaults']['direction']);
 		$this->assertNotContains('direction', $actions['replyToMessage']['fields']);
@@ -1133,7 +1134,7 @@ class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/timeline-entries-default-internal/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	public function testTheCitizenCaseDeclaresATimeline(): void {
 		$contribution = $this->provider->getContribution(['audience' => 'citizen']);
@@ -1156,7 +1157,7 @@ class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/timeline-entries-default-internal/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	public function testTheTimelineIsWhatPublicEntriesAnswers(): void {
 		$public = [
@@ -1185,7 +1186,7 @@ class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/timeline-entries-default-internal/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	public function testAReadThatThrewCostsTheHistoryAndNotThePage(): void {
 		$reader = $this->createMock(CaseTimeline::class);
@@ -1200,7 +1201,7 @@ class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/timeline-entries-default-internal/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	public function testAProviderBuiltWithoutAReaderAnswersNoTimeline(): void {
 		$this->assertSame([], (new PortalContributionProvider())->caseTimeline('case-1'));
@@ -1302,7 +1303,7 @@ class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-messages-name-their-inbox-fields/specs/portal-contribution/spec.md#requirement-req-portal-005-an-inbox-collection-must-name-the-fields-that-carry-its-message
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-req-portal-005-an-inbox-collection-must-name-the-fields-that-carry-its-message
 	 */
 	public function testTheInboxNamesItsMessageFields(): void {
 		$collections = $this->provider->getContribution(['audience' => 'citizen'])['collections'];
@@ -1366,7 +1367,7 @@ class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @dataProvider audienceProvider
 	 *
-	 * @spec openspec/changes/portal-messages-name-their-inbox-fields/specs/portal-contribution/spec.md#requirement-req-portal-005-an-inbox-collection-must-name-the-fields-that-carry-its-message
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-req-portal-005-an-inbox-collection-must-name-the-fields-that-carry-its-message
 	 */
 	public function testEveryMessageFieldIsProjectedAndOnItsSchema(string $audience): void {
 		$contribution = $this->provider->getContribution(['audience' => $audience]);

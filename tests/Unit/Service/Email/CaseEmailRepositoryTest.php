@@ -40,6 +40,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  *
  * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class CaseEmailRepositoryTest extends TestCase {
 
@@ -227,31 +228,15 @@ class CaseEmailRepositoryTest extends TestCase {
 		$this->assertSame([], $this->repository()->loadCaseVariables(caseId: 'case-null'));
 	}//end testAnEmptyCaseGivesNoVariables()
 
-	public function testASentMessageIsRecordedAsOutbound(): void {
-		$messageId = $this->repository()->recordSentEmail(caseId: 'case-1', fromAddress: 'zaken@gemeente.nl', to: 'jan@example.nl', subject: 'Ontvangst', body: 'Beste Jan');
+	public function testASentOrReceivedMessageGetsAnIdAndIsNotCopied(): void {
+		$sent = $this->repository()->recordSentEmail(caseId: 'case-1', fromAddress: 'zaken@gemeente.nl', to: 'jan@example.nl', subject: 'Ontvangst', body: 'Beste Jan');
+		$received = $this->repository()->recordReceivedEmail(caseId: 'case-1', from: 'jan@example.nl', recipient: 'zaken@gemeente.nl', subject: 'Re: Ontvangst', body: 'Dank', inReplyTo: $sent);
 
-		$this->assertMatchesRegularExpression('/^msg-[0-9a-f]+$/', $messageId);
-		$this->assertCount(1, $this->objects->saved);
-		$saved = $this->objects->saved[0];
-		$this->assertSame(['dossiq', 'emailMessage'], [$saved['register'], $saved['schema']]);
-		$this->assertSame(
-			['case' => 'case-1', 'direction' => 'outbound', 'from' => 'zaken@gemeente.nl', 'to' => 'jan@example.nl', 'subject' => 'Ontvangst', 'body' => 'Beste Jan', 'messageId' => $messageId],
-			array_diff_key($saved['object'], ['sentAt' => true])
-		);
-		$this->assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/', $saved['object']['sentAt']);
-	}//end testASentMessageIsRecordedAsOutbound()
-
-	public function testAReceivedMessageIsRecordedAsInboundWithWhatItAnswers(): void {
-		$messageId = $this->repository()->recordReceivedEmail(caseId: 'case-1', from: 'jan@example.nl', recipient: 'zaken@gemeente.nl', subject: 'Re: Ontvangst', body: 'Dank', inReplyTo: 'msg-abc');
-
-		$object = $this->objects->saved[0]['object'];
-		$this->assertSame('inbound', $object['direction']);
-		$this->assertSame('msg-abc', $object['inReplyTo']);
-		$this->assertSame($messageId, $object['messageId']);
-		$this->assertSame('zaken@gemeente.nl', $object['to']);
-		$this->assertArrayHasKey('receivedAt', $object);
-		$this->assertArrayNotHasKey('sentAt', $object);
-	}//end testAReceivedMessageIsRecordedAsInboundWithWhatItAnswers()
+		$this->assertMatchesRegularExpression('/^msg-[0-9a-f]+$/', $sent);
+		$this->assertMatchesRegularExpression('/^msg-[0-9a-f]+$/', $received);
+		$this->assertNotSame($sent, $received);
+		$this->assertSame([], $this->objects->saved);
+	}//end testASentOrReceivedMessageGetsAnIdAndIsNotCopied()
 
 	public function testWithoutAMessageSchemaOrOpenRegisterAnIdIsStillGivenButNothingIsWritten(): void {
 		$withoutSchema = $this->repository(config: ['email_message_schema' => '']);

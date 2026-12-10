@@ -37,6 +37,7 @@ use PHPUnit\Framework\TestCase;
  * Unit tests for CaseVersionMoves.
  *
  * @covers \OCA\Dossiq\Controller\Support\CaseVersionMoves
+ * @uses \OCA\Dossiq\Controller\Support\CaseCaller
  */
 final class CaseVersionMovesTest extends TestCase {
 

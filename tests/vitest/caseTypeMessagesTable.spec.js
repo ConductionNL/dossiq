@@ -59,6 +59,6 @@ describe('Messages to the applicant (DqCaseType)', () => {
 		expect(tab('phases').widgetIds).toContain('case-type-messages')
 		expect(tab('phases').widgetIds).not.toContain('case-type-messages-editor')
 		expect(tab('messages')).toMatchObject({ label: 'Message templates', overflow: true, widgetIds: ['case-type-messages-editor'] })
-		expect(messages.headerActions[0]).toMatchObject({ label: 'Add a message', action: { type: 'navigate', target: '/settings/case-types/@objectId#messages' } })
+		expect(messages.headerActions[0]).toMatchObject({ label: 'Add a message', action: { type: 'open-tab', tab: 'messages' } })
 	})
 })

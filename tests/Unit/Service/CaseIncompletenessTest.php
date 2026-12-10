@@ -13,7 +13,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 declare(strict_types=1);
@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Exception\RefusedException;
+use OCA\Dossiq\Service\Lifecycle\CaseDeclaredFields;
 use OCA\Dossiq\Service\Lifecycle\CaseIncompleteness;
 use OCA\Dossiq\Service\Lifecycle\CaseJournal;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
@@ -36,6 +37,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Service\Lifecycle\CaseJournal
  * @uses \OCA\Dossiq\Service\Support\RowList
+ * @uses \OCA\Dossiq\Service\Support\SessionUid
  */
 class CaseIncompletenessTest extends TestCase {
 
@@ -93,7 +95,7 @@ class CaseIncompletenessTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAPhoneIntakeIsKeptAndNamesWhatIsMissing(): void {
 		$answer = $this->incompleteness->record(caseId: 'case-1', missing: ['applicantAddress']);
@@ -109,7 +111,7 @@ class CaseIncompletenessTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testACompleteCaseReadsComplete(): void {
 		$answer = $this->incompleteness->record(caseId: 'case-1', missing: []);
@@ -126,7 +128,7 @@ class CaseIncompletenessTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testTheNamedFieldsAreCleanedUp(): void {
 		$answer = $this->incompleteness->record(
@@ -142,7 +144,7 @@ class CaseIncompletenessTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnActThatNeedsTheFieldIsRefusedByName(): void {
 		$this->incompleteness->record(caseId: 'case-1', missing: ['applicantAddress']);
@@ -164,7 +166,7 @@ class CaseIncompletenessTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnActThatNeedsSomethingElseStillRuns(): void {
 		$this->incompleteness->record(caseId: 'case-1', missing: ['applicantAddress']);
@@ -203,9 +205,43 @@ class CaseIncompletenessTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnUnreadableRecordIsNotAnAccusation(): void {
 		$this->assertSame(expected: [], actual: $this->incompleteness->missingOn(case: ['missingFields' => 'not json']));
 	}//end testAnUnreadableRecordIsNotAnAccusation()
+
+	/**
+	 * A field the case does not declare is refused with 400, and nothing is stored.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-management/spec.md
+	 */
+	public function testAnUndeclaredFieldIsRefused(): void {
+		$declared = $this->createMock(originalClassName: CaseDeclaredFields::class);
+		$declared->method('namesFor')->willReturn(['description', 'applicantAddress']);
+		$user = $this->createMock(originalClassName: IUser::class);
+		$user->method('getUID')->willReturn('ahmed');
+		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+		$incompleteness = new CaseIncompleteness(
+			store: $this->store,
+			journal: new CaseJournal(userSession: $session),
+			declared: $declared,
+		);
+
+		try {
+			$incompleteness->record(caseId: 'case-1', missing: ['bogusfield']);
+			$this->fail(message: 'An undeclared field must be refused.');
+		} catch (RefusedException $e) {
+			$this->assertSame(expected: 'field-not-declared', actual: $e->getRule());
+			$this->assertSame(expected: 400, actual: $e->getStatus());
+		}
+
+		$this->assertArrayNotHasKey(key: 'isIncomplete', array: $this->case);
+
+		$answer = $incompleteness->record(caseId: 'case-1', missing: ['description']);
+		$this->assertSame(expected: ['description'], actual: $answer['missingFields']);
+	}//end testAnUndeclaredFieldIsRefused()
 }//end class
