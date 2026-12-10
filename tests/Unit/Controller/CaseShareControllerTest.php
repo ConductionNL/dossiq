@@ -178,4 +178,33 @@ class CaseShareControllerTest extends TestCase {
 
 		self::assertSame(['revoked' => true], $controller->destroy(caseId: 'case-1', shareId: '7')->getData());
 	}//end testARevokeIsDone()
+
+	/**
+	 * Without a signed-in user the list and the revoke answer 401 and touch nothing.
+	 *
+	 * @return void
+	 */
+	public function testWithoutAUserBothEndpointsAnswer401(): void {
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn(null);
+		$l10n = $this->createMock(IL10N::class);
+		$linkShares = $this->createMock(CaseLinkShares::class);
+		$linkShares->expects($this->never())->method($this->anything());
+		$access = $this->createMock(CaseAccessQuestion::class);
+		$access->expects($this->never())->method($this->anything());
+
+		$controller = new CaseShareController(
+			request: $this->createMock(IRequest::class),
+			caseAccess: $access,
+			shares: new CaseShareList(linkShares: $linkShares, l10n: $l10n),
+			linkShares: $linkShares,
+			userSession: $session,
+			notices: new CaseActNotices(l10n: $l10n),
+		);
+
+		foreach ([$controller->index('case-1'), $controller->destroy('case-1', '7')] as $response) {
+			$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
+			$this->assertSame(['message' => 'Not authenticated'], $response->getData());
+		}
+	}//end testWithoutAUserBothEndpointsAnswer401()
 }//end class

@@ -139,6 +139,20 @@ class PipelinqCaseControllerCoverageTest extends TestCase {
 	}//end testAPartysLanguageNeedsReadAccess()
 
 	/**
+	 * A user who may not read the case gets none of its party kinds.
+	 *
+	 * @return void
+	 */
+	public function testThePartyKindsNeedReadAccess(): void {
+		$user       = $this->createMock(originalClassName: IUser::class);
+		$controller = $this->controller(user: $user);
+		$this->access->expects($this->once())->method('allowsRead')->with('case-1', $user)->willReturn(false);
+		$this->cases->expects($this->never())->method('findCaseTypeId');
+
+		self::assertSame(expected: Http::STATUS_FORBIDDEN, actual: $controller->partyKinds(caseId: 'case-1')->getStatus());
+	}//end testThePartyKindsNeedReadAccess()
+
+	/**
 	 * A case without a case type answers dossiq's own kinds.
 	 *
 	 * @return void

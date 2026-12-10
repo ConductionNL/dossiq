@@ -333,6 +333,19 @@ class ChecklistServiceTest extends TestCase {
 	}//end testCompleteItemReplacesAnEarlierAnswer()
 
 	/**
+	 * Answering another item keeps the earlier answers in order; a failed item with its photo is accepted.
+	 *
+	 * @return void
+	 */
+	public function testAnsweringAnotherItemKeepsTheEarlierAnswers(): void {
+		$first = $this->service->completeItem($this->makeRun(), 'wapening', ['value' => 'ja']);
+		$second = $this->service->completeItem($first, 'fundering', ['value' => 'nee', 'photos' => ['photo-1']]);
+
+		$this->assertSame(['wapening', 'fundering'], array_column($second['responses'], 'itemId'));
+		$this->assertSame(['photo-1'], $second['responses'][1]['photos']);
+	}//end testAnsweringAnotherItemKeepsTheEarlierAnswers()
+
+	/**
 	 * An unknown item id is refused.
 	 *
 	 * @return void

@@ -163,6 +163,64 @@ class DeadlineReportingServiceTest extends TestCase {
 	}//end testQuarterlyReportCountsNoticesAndPenaltiesFromAccruals()
 
 	/**
+	 * A term naming its own notice of default counts it, with no accruing amounts configured.
+	 *
+	 * @return void
+	 */
+	public function testATermNamingItsOwnNoticeCountsIt(): void {
+		$this->objects->seed('deadlineInstance', [
+			'id' => 'ti-q2-6',
+			'case' => 'case-q2-1',
+			'startDate' => '2026-06-01T10:00:00+00:00',
+			'endDateCurrent' => '2026-08-01',
+			'status' => 'exceeded',
+			'relevantIngbrekes' => 'nd-own',
+		]);
+
+		$row = $this->service->generateQuarterlyReport(period: '2026-Q2')['perType']['omgevingsvergunning-regulier'];
+
+		self::assertSame(expected: 1, actual: $row['noticesOfDefault']);
+		self::assertSame(expected: 0, actual: $row['penaltyTotalCents']);
+	}//end testATermNamingItsOwnNoticeCountsIt()
+
+	/**
+	 * Without a configured term schema, or with a store that fails, a window has no per-type rows.
+	 *
+	 * @return void
+	 */
+	public function testPerTypeIsEmptyWithoutAReadableTermStore(): void {
+		$window = ['from' => '2026-04-01', 'until' => '2026-06-30'];
+		self::assertNotSame([], $this->service->perTypeBetween($window));
+
+		$unset = $this->createMock(SettingsService::class);
+		$unset->method('getObjectService')->willReturn($this->objects);
+		$unset->method('getConfigValue')->willReturnCallback(static fn (string $key): string => ($key === 'register' ? 'dossiq' : ''));
+		self::assertSame([], (new DeadlineReportingService($unset))->perTypeBetween($window));
+
+		$broken = $this->createMock(SettingsService::class);
+		$broken->method('getObjectService')->willReturn(
+			new class {
+				/**
+				 * @param mixed ...$arguments Anything.
+				 *
+				 * @return array<int, mixed> Never.
+				 */
+				public function searchObjectsBySlug(mixed ...$arguments): array {
+					throw new \RuntimeException('down');
+				}
+			}
+		);
+		$broken->method('getConfigValue')->willReturnCallback(
+			static fn (string $key): string => match ($key) {
+				'register' => 'dossiq',
+				'termijn_instance_schema' => 'deadlineInstance',
+				default => '',
+			}
+		);
+		self::assertSame([], (new DeadlineReportingService($broken))->perTypeBetween($window));
+	}//end testPerTypeIsEmptyWithoutAReadableTermStore()
+
+	/**
 	 * Amounts that cannot be read stop the report rather than read as
 	 * "no notices, no penalties".
 	 *
