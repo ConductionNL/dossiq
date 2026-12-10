@@ -132,7 +132,10 @@ Lane order, waits and file coordination: hydra `openspec/changes/procedures-are-
 - [ ] **T11** R8 woo-verzoek package on C06 to C10, C22, C23
   - Open (5 Dec 2026): hydra R8 is last, after R1, R5 and R6.
   - 7 Dec 2026, laptop lane localhost-1: the drains and repair counts this row waits on are measured zero on the laptop demo host (dossiq#8889: portaalVerzoek, soft-deleted cases, embedded objection audit, tenancy unmigrated, inspection carry-over, one-term unbound rows, CMMN case plans). What is left is build work for a cloud lane, handed back in COORDINATOR-QUEUE.md.
-- [ ] **T12** R9 mandate registry in decidiq
+- [x] **T12** R9 mandate registry in decidiq
+  - Closed 10 Dec 2026 (dossiq-a5): mandate questions ask decidiq (mandate-matrix-asks-decidiq groups 1 and 2), and
+    without decidiq the local matrix answers (Ruben, 10 Dec: decidiq stays optional, the matrix stays as fallback), so
+    the Mandaat* classes and the three stored keys stay with that fallback instead of moving.
   - Carries admin-dead-settings-cards-removed 4 (mandate half, moved 4 Dec 2026): the stored keys
     `mandaat_decidesk_connection`, `mandaat_default_extension_days` and `mandaat_auto_finalize_approved` have no
     reader in dossiq; they get one in decidiq's registry or are retired with it (stored values kept until then).

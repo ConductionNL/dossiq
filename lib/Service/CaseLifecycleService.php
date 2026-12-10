@@ -573,7 +573,9 @@ class CaseLifecycleService implements CaseLifecycleServiceInterface {
 		// no destruction date; leaving either standing would hand an archivist a
 		// due date for a case still being worked, which is the shape of mistake
 		// that gets a record destroyed early.
-		$changes = ['endDate' => '', 'archiveNomination' => null, 'archiveActionDate' => null];
+		// The act that ended it goes too: the ending lives on in the reopen
+		// entry, and a case that still carried it would read as ended.
+		$changes = ['endDate' => '', CaseEndingActs::ENDING_FIELD => null, 'archiveNomination' => null, 'archiveActionDate' => null];
 		if ($this->moves === null) {
 			$changes['status'] = $reopening->initial;
 		}
