@@ -97,8 +97,10 @@ describe('both forms', () => {
 	})
 
 	it('deletes a row from the list', () => {
-		for (const content of [statuses, fields]) {
-			expect(content.rowActions).toEqual([expect.objectContaining({ type: 'object-op', op: 'delete', destructive: true })])
-		}
+		// Statuses use the list's own delete (`deletable`, dossiq#9321): it
+		// shows the server's refusal and offers Undo. Fields keep the object-op.
+		expect(statuses.deletable).toBe(true)
+		expect(statuses.rowActions ?? []).not.toContainEqual(expect.objectContaining({ op: 'delete' }))
+		expect(fields.rowActions).toEqual([expect.objectContaining({ type: 'object-op', op: 'delete', destructive: true })])
 	})
 })

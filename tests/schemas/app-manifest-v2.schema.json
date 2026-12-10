@@ -3,7 +3,7 @@
 	"$id": "https://raw.githubusercontent.com/ConductionNL/nextcloud-vue/main/src/schemas/app-manifest-v2.schema.json",
 	"title": "Conduction App Manifest v2",
 	"description": "v2 schema for the JSON-driven page and navigation manifest consumed by @conduction/nextcloud-vue. Introduces a uniform widgets[] array on every page type with a per-slot grid coordinate system, a typed actions[] discriminator, and the required $schema field for version detection. v1 manifests continue to validate against app-manifest.schema.json (unchanged).",
-	"version": "2.246.0",
+	"version": "2.247.0",
 	"type": "object",
 	"required": ["$schema", "version"],
 	"allOf": [
@@ -815,6 +815,10 @@
 							"type": "string",
 							"description": "The line under that text input while `requiresApp` is missing, translated (options-from-requires-app, 2.178.0)."
 						},
+						"emptyText": {
+							"type": "string",
+							"description": "The line under the text input when the source answered with no options, translated, in place of 'could not be loaded' (a read that fails keeps that line; 2.247.0)."
+						},
 						"keepFields": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "Values of the row each option carries along as `data`, such as a programme's terms url a create form links to (create-form-widget)." }
 					}
 				},
@@ -840,6 +844,10 @@
 						"missingText": {
 							"type": "string",
 							"description": "The line under that text input while `requiresApp` is missing, translated (options-from-requires-app, 2.178.0)."
+						},
+						"emptyText": {
+							"type": "string",
+							"description": "The line under the text input when the source answered with no options, translated, in place of 'could not be loaded' (a read that fails keeps that line; 2.247.0)."
 						},
 						"keepFields": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "Values of the row each option carries along as `data`, such as a programme's terms url a create form links to (create-form-widget)." }
 					}
@@ -1185,6 +1193,11 @@
 			"pattern": "^@subject\\.[A-Za-z][A-Za-z0-9_.]*$",
 			"description": "Subject context: a field of the record an attention card names (the first row of its ordered `visibleWhen` source query), read by the banner widget's action route params and query (@subject.<field>, dot path allowed). Mirrors SENTINEL_TOKEN_PATTERNS.subject."
 		},
+		"sentinelItemToken": {
+			"type": "string",
+			"pattern": "^@(?:item|group)\\.[A-Za-z][A-Za-z0-9_.@]*$",
+			"description": "Item context: a field of the card an item action runs on, or of its group (@item.<path>, @group.<path>, dot path allowed), read by the grouped-cards widget's itemActions (2.247.0). Mirrors SENTINEL_TOKEN_PATTERNS.item."
+		},
 		"sentinelTokenAny": {
 			"$comment": "Union of every canonical context plus the deprecated-during-window overlay. Single source the shared resolver + gate import.",
 			"anyOf": [
@@ -1202,6 +1215,7 @@
 				{ "$ref": "#/$defs/sentinelContextToken" },
 				{ "$ref": "#/$defs/sentinelSourceToken" },
 				{ "$ref": "#/$defs/sentinelInputToken" },
+				{ "$ref": "#/$defs/sentinelItemToken" },
 				{ "$ref": "#/$defs/sentinelDeprecatedToken" }
 			]
 		},
