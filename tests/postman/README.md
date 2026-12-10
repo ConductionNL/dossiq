@@ -419,6 +419,17 @@ API, then on those real cases:
   with one (end date and result); the history holds four moves, each once.
   Non-admin 403/404 on every read and move, anonymous 401. The lifecycle is
   deleted in cleanup.
+- Case actions (part 48: `/api/case/{caseId}/copy`, `/startable-flows`,
+  `/plan`, `/planned`, `/planned/{flowId}/stop`). A type without startable
+  flows offers none; a copy under a new title is a new open case of the type
+  related to the source, without a title it is "Copy of" the source; a
+  follow-up needs a case type (400 `invalid_case_type`), a date
+  (`invalid_date`), a known recurrence (`invalid_recurrence`) and an end not
+  before it starts and not both a date and a count (`invalid_end`); planned
+  once (an end asked for is dropped) and yearly three times, both listed;
+  the series stopped (twice is the same answer) and no longer listed.
+  Non-admin 403, anonymous 401, a made-up case 403/404. The single follow-up
+  is stopped in cleanup.
 
 Every write is also refused for the non-admin `newman-reach-user` (403, or 404
 "case-not-readable") and for an anonymous caller (401). The goal, the finding, the hearings, the checklist template, the organisation role, the scoring formula,

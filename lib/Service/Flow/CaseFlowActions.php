@@ -190,7 +190,7 @@ class CaseFlowActions implements CaseFlowActionsInterface {
 	 *
 	 * @return array{id: string, title: string, date: string, caseType: string, recurrence: string, until: string, count: int} The planned follow-up.
 	 *
-	 * @throws RuntimeException `flows_unavailable`, `invalid_date`, `invalid_recurrence`, `invalid_end`, `plan_failed`.
+	 * @throws RuntimeException `invalid_case_type`, `flows_unavailable`, `invalid_date`, `invalid_recurrence`, `invalid_end`, `plan_failed`.
 	 *
 	 * @spec openspec/specs/workflow-definition-engine/spec.md
 	 */
@@ -205,6 +205,12 @@ class CaseFlowActions implements CaseFlowActionsInterface {
 		string $until = '',
 		int $count = 0,
 	): array {
+		// The scheduled flow creates a case of this type when it fires; without
+		// one it was stored all the same and could only fail on the day.
+		if (trim($caseTypeId) === '') {
+			throw new RuntimeException('invalid_case_type');
+		}
+
 		$plan = ['caseId' => $caseId, 'caseTypeId' => $caseTypeId, 'title' => $title, 'uid' => $uid];
 		$plan += $this->scheduleOf(date: $date, rule: ['recurrence' => $recurrence, 'until' => $until, 'count' => $count]);
 		$service = $this->flowService();
@@ -229,6 +235,10 @@ class CaseFlowActions implements CaseFlowActionsInterface {
 		$due = $this->document->dueDate(date: $date);
 		$mode = $this->document->recurrenceOf(recurrence: $rule['recurrence']);
 		$end = $this->document->endOf(recurrence: $mode, until: $rule['until'], count: $rule['count']);
+		// A series that ends before its first date has no occurrence at all.
+		if ($end['until'] !== '' && $end['until'] < $due->format('Y-m-d')) {
+			throw new RuntimeException('invalid_end');
+		}
 
 		return ['due' => $due, 'recurrence' => $mode, 'until' => $end['until'], 'count' => $end['count']];
 	}//end scheduleOf()
