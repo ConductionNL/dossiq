@@ -60574,7 +60574,7 @@
 					]
 				},
 				{
-					"name": "a non-admin outsider sees no requests on the case",
+					"name": "a non-admin outsider cannot list the requests on the case",
 					"protocolProfileBehavior": {
 						"disableCookies": true
 					},
@@ -60627,13 +60627,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"answers 200\", function () {",
-									"    pm.response.to.have.status(200);",
+									"pm.test(\"answers 403\", function () {",
+									"    pm.response.to.have.status(403);",
 									"});",
-									"pm.test(\"nothing is listed\", function () {",
+									"pm.test(\"the case read guard refuses it and no requests are returned\", function () {",
 									"    const b = pm.response.json();",
-									"    pm.expect(b.waiting).to.eql(false);",
-									"    pm.expect(b.requests).to.be.an('array').that.is.empty;",
+									"    pm.expect(b.error).to.eql('case-read-refused');",
+									"    pm.expect(b).to.not.have.property('requests');",
 									"});"
 								]
 							}
