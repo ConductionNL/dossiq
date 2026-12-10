@@ -300,6 +300,7 @@ class CaseLifecycleService implements CaseLifecycleServiceInterface {
 				'gesture' => 'resume',
 				'apply' => fn (string $instanceId): array => $this->deadlines->pauseService->resumeAfterPauze(
 					termInstanceId: $instanceId,
+					reason: $reason,
 				),
 			]
 		);

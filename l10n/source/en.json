@@ -11532,6 +11532,8 @@
         "The day work on this case is planned to start. A case carrying one shows it in the working list, so a handler can see what is coming as well as what is due.": "The day work on this case is planned to start. A case carrying one shows it in the working list, so a handler can see what is coming as well as what is due.",
         "The deadline for objection (until {deadline}) has passed. Please contact the municipality for more information.": "The deadline for objection (until {deadline}) has passed. Please contact the municipality for more information.",
         "The deadline moves by the period this case type states (Awb 4:14).": "The deadline moves by the period this case type states (Awb 4:14).",
+        "The deadline runs again after 1 day suspended: {reason}": "The deadline runs again after 1 day suspended: {reason}",
+        "The deadline runs again after {days} days suspended: {reason}": "The deadline runs again after {days} days suspended: {reason}",
         "The deadline-monitor n8n workflow uses this offset to send T-X warnings.": "The deadline-monitor n8n workflow uses this offset to send T-X warnings.",
         "The decidesk advice decision this request raised; decidesk owns its outcome.": "The decidesk advice decision this request raised; decidesk owns its outcome.",
         "The decidiq advice decision this request is made in.": "The decidiq advice decision this request is made in.",

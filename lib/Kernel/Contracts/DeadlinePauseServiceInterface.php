@@ -102,12 +102,15 @@ interface DeadlinePauseServiceInterface {
 	 *
 	 * @param string $termInstanceId Instance id.
 	 * @param DateTimeImmutable|null $aanvullingDatum When aanvulling received (default now).
+	 * @param string                 $reason          The handler's resume reason; when given, the
+	 *        event says it and how many days the case was suspended (CM-17b).
 	 *
 	 * @return array<string, mixed>
 	 *
 	 * @throws RuntimeException When instance missing or not paused.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-03-pause-extension/tasks.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
-	public function resumeAfterPauze(string $termInstanceId, ?DateTimeImmutable $aanvullingDatum = null): array;
+	public function resumeAfterPauze(string $termInstanceId, ?DateTimeImmutable $aanvullingDatum = null, string $reason = ''): array;
 }//end interface

@@ -11167,6 +11167,8 @@ OC.L10N.register(
         "The day work on this case is planned to start. A case carrying one shows it in the working list, so a handler can see what is coming as well as what is due.": "De dag waarop het werk aan deze zaak zou moeten beginnen. Een zaak met zo'n datum toont die in de werklijst, zodat een behandelaar ziet wat eraan komt en niet alleen wat vandaag moet.",
         "The deadline for objection (until {deadline}) has passed. Please contact the municipality for more information.": "De termijn voor bezwaar (tot {deadline}) is verstreken. Neem contact op met de gemeente voor meer informatie.",
         "The deadline moves by the period this case type states (Awb 4:14).": "De fataledatum schuift op met de periode die dit zaaktype noemt (Awb 4:14).",
+        "The deadline runs again after 1 day suspended: {reason}": "Termijn hervat na 1 dag opschorting: {reason}",
+        "The deadline runs again after {days} days suspended: {reason}": "Termijn hervat na {days} dagen opschorting: {reason}",
         "The deadline-monitor n8n workflow uses this offset to send T-X warnings.": "De n8n-workflow voor termijnbewaking gebruikt deze offset om T-X-waarschuwingen te verzenden.",
         "The decidesk advice decision this request raised; decidesk owns its outcome.": "Het adviesbesluit in decidesk dat deze aanvraag opriep; decidesk beheert de uitkomst.",
         "The decidiq advice decision this request is made in.": "Het adviesbesluit in decidiq waarin dit verzoek wordt gedaan.",

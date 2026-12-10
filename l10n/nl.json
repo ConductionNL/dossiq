@@ -880,6 +880,8 @@
         "The consent was not withdrawn.": "De toestemming is niet ingetrokken.",
         "The contact moment could not be saved: %s": "Het contactmoment kon niet worden opgeslagen: %s",
         "The date this case had to be decided by has passed.": "De datum waarop over deze zaak besloten moest zijn, is voorbij.",
+        "The deadline runs again after 1 day suspended: {reason}": "Termijn hervat na 1 dag opschorting: {reason}",
+        "The deadline runs again after {days} days suspended: {reason}": "Termijn hervat na {days} dagen opschorting: {reason}",
         "The decision on your Woo request has been published": "Het besluit op uw Woo-verzoek is gepubliceerd",
         "The decision waits until every required page has been seen.": "Het besluit wacht tot elke verplichte pagina is gezien.",
         "The decisions of %s declare no remedy, so they print no bezwaarclausule. Name the kind, the term in days and the body it is lodged with.": "De besluiten van %s noemen geen rechtsmiddel, dus ze drukken geen bezwaarclausule af. Geef de soort, de termijn in dagen en het orgaan waar het wordt ingediend.",
