@@ -108925,6 +108925,5104 @@
 			]
 		},
 		{
+			"name": "53 seeded: who owns a party, a contract decision in decidiq, the facts behind an intervention, the BAG switch, my complaints, the retention report, a step saved as reusable (refusals throughout; a refused free-form close leaves nothing behind)",
+			"item": [
+				{
+					"name": "a case type for the enforcement facts",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/caseType",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"dossiq",
+								"caseType"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"title\": \"Newman handhaving\", \"identifier\": \"{{flow_p53_ident}}\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.collectionVariables.set('flow_p53_ident', 'newman-p53-' + Date.now().toString(36));"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"pm.test(\"a type\", function () {",
+									"    pm.collectionVariables.set('flow_p53_type', pm.response.json().id);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a case of the type",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/case",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"dossiq",
+								"case"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"title\": \"Newman dakkapel zonder vergunning\", \"caseType\": \"{{flow_p53_type}}\", \"assignee\": \"{{admin_user}}\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"pm.test(\"stored\", function () {",
+									"    pm.collectionVariables.set('flow_p53_case', pm.response.json().id);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "an inspection checklist of the type",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/inspectieChecklist",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"dossiq",
+								"inspectieChecklist"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"Newman checklist bouwen\", \"caseType\": \"{{flow_p53_type}}\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"pm.test(\"stored\", function () {",
+									"    pm.collectionVariables.set('flow_p53_checklist', pm.response.json().id);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "the inspection report that found the violation",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/inspectieRapport",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"dossiq",
+								"inspectieRapport"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"case\": \"{{flow_p53_case}}\", \"checklist\": \"{{flow_p53_checklist}}\", \"inspector\": \"{{admin_user}}\", \"inspectionDate\": \"2026-12-01T10:00:00+00:00\", \"result\": \"non_conform\", \"remarks\": \"Newman: dakkapel zonder vergunning\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"pm.test(\"stored\", function () {",
+									"    pm.collectionVariables.set('flow_p53_report', pm.response.json().id);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "the intervention recommended for it",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/lhsRecommendation",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"dossiq",
+								"lhsRecommendation"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"case\": \"{{flow_p53_case}}\", \"inspection\": \"{{flow_p53_report}}\", \"severity\": \"aanzienlijk\", \"behaviour\": \"onverschillig\", \"actorType\": \"burger\", \"matrixVersion\": 1, \"recommendedIntervention\": \"last_under_penaltypayment\", \"recommendedBy\": \"{{admin_user}}\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"pm.test(\"stored\", function () {",
+									"    pm.collectionVariables.set('flow_p53_rec', pm.response.json().id);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "the recommendation shows the facts of its inspection",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/lhs/recommendations/{{flow_p53_rec}}/violation",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"lhs",
+								"recommendations",
+								"{{flow_p53_rec}}",
+								"violation"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the inspection facts and no legalisation yet\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.id).to.eql(pm.collectionVariables.get('flow_p53_report'));",
+									"    pm.expect(b.case).to.eql(pm.collectionVariables.get('flow_p53_case'));",
+									"    pm.expect(b.result).to.eql('non_conform');",
+									"    pm.expect(b.remarks).to.eql('Newman: dakkapel zonder vergunning');",
+									"    pm.expect(b.legalisation).to.eql('none');",
+									"    pm.expect(b).to.have.property('legalisationCase');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a made-up recommendation is not found",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/lhs/recommendations/{{missing_id}}/violation",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"lhs",
+								"recommendations",
+								"{{missing_id}}",
+								"violation"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"not found\", function () {",
+									"    pm.expect(pm.response.json().error).to.eql(\"Not found\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a non-admin outside the case cannot read the facts",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/lhs/recommendations/{{flow_p53_rec}}/violation",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"lhs",
+								"recommendations",
+								"{{flow_p53_rec}}",
+								"violation"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"no facts\", function () {",
+									"    pm.expect(pm.response.json()).to.not.have.property(\"remarks\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "an anonymous caller cannot read the facts",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/lhs/recommendations/{{flow_p53_rec}}/violation",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"lhs",
+								"recommendations",
+								"{{flow_p53_rec}}",
+								"violation"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 401\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a person as a party",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/brpPerson",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"dossiq",
+								"brpPerson"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"citizenServiceNumber\": \"999990019\", \"name\": {\"givenNames\": \"Nora\", \"surname\": \"Newman\"}}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"pm.test(\"stored\", function () {",
+									"    pm.collectionVariables.set('flow_p53_person', pm.response.json().id);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a company as a party",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/kvkCompany",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"dossiq",
+								"kvkCompany"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"kvkNumber\": \"90000019\", \"tradeName\": \"Newman Bouw BV\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"pm.test(\"stored\", function () {",
+									"    pm.collectionVariables.set('flow_p53_company', pm.response.json().id);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a person entered here is owned here",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/parties/{{flow_p53_person}}/ownership",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"parties",
+								"{{flow_p53_person}}",
+								"ownership"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"local, not owned by a source\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.mode).to.eql('local');",
+									"    pm.expect(b.sourceOwned).to.eql(false);",
+									"    pm.expect(b).to.have.property('lastSeen');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a company entered here is owned here",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/parties/{{flow_p53_company}}/ownership?schema=kvkCompany",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"parties",
+								"{{flow_p53_company}}",
+								"ownership"
+							],
+							"query": [
+								{
+									"key": "schema",
+									"value": "kvkCompany"
+								}
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"local, not owned by a source\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.mode).to.eql('local');",
+									"    pm.expect(b.sourceOwned).to.eql(false);",
+									"    pm.expect(b).to.have.property('lastSeen');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a person asked for as a company is not found",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/parties/{{flow_p53_person}}/ownership?schema=kvkCompany",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"parties",
+								"{{flow_p53_person}}",
+								"ownership"
+							],
+							"query": [
+								{
+									"key": "schema",
+									"value": "kvkCompany"
+								}
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"party not found\", function () {",
+									"    pm.expect(pm.response.json().error).to.eql(\"Party not found\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a party of another kind is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/parties/{{flow_p53_person}}/ownership?schema=case",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"parties",
+								"{{flow_p53_person}}",
+								"ownership"
+							],
+							"query": [
+								{
+									"key": "schema",
+									"value": "case"
+								}
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"names the kinds\", function () {",
+									"    pm.expect(pm.response.json().error).to.include(\"brpPerson\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a made-up party is not found",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/parties/{{missing_id}}/ownership",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"parties",
+								"{{missing_id}}",
+								"ownership"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a non-admin who may not read the person learns nothing",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/parties/{{flow_p53_person}}/ownership",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"parties",
+								"{{flow_p53_person}}",
+								"ownership"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"no ownership\", function () {",
+									"    pm.expect(pm.response.json()).to.not.have.property(\"mode\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "an anonymous caller cannot read who owns a party",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/parties/{{flow_p53_person}}/ownership",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"parties",
+								"{{flow_p53_person}}",
+								"ownership"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 401\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a supplier",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/supplier",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"dossiq",
+								"supplier"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"kvkNumber\": \"90000020\", \"legalName\": \"Newman Leverancier BV\", \"status\": \"active\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"pm.test(\"stored\", function () {",
+									"    pm.collectionVariables.set('flow_p53_supplier', pm.response.json().id);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a contract to renew",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/supplierContract",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"dossiq",
+								"supplierContract"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"supplierRef\": \"{{flow_p53_supplier}}\", \"number\": \"{{flow_p53_ident}}-1\", \"subject\": \"Newman schoonmaak\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"pm.test(\"stored\", function () {",
+									"    pm.collectionVariables.set('flow_p53_contract', pm.response.json().id);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a contract to end",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/supplierContract",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"dossiq",
+								"supplierContract"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"supplierRef\": \"{{flow_p53_supplier}}\", \"number\": \"{{flow_p53_ident}}-2\", \"subject\": \"Newman beveiliging\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"pm.test(\"stored\", function () {",
+									"    pm.collectionVariables.set('flow_p53_contract_2', pm.response.json().id);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a decision of an unknown kind is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/contracts/{{flow_p53_contract}}/decision-request",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"contracts",
+								"{{flow_p53_contract}}",
+								"decision-request"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"kind\": \"verlenging\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 422\", function () {",
+									"    pm.response.to.have.status(422);",
+									"});",
+									"pm.test(\"names the kinds\", function () {",
+									"    pm.expect(pm.response.json().error).to.eql(\"contract-decision-kind-unknown\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a decision without a kind is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/contracts/{{flow_p53_contract}}/decision-request",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"contracts",
+								"{{flow_p53_contract}}",
+								"decision-request"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 422\", function () {",
+									"    pm.response.to.have.status(422);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a non-admin cannot ask for a decision on the contract",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/contracts/{{flow_p53_contract}}/decision-request",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"contracts",
+								"{{flow_p53_contract}}",
+								"decision-request"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"kind\": \"renewal\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"not even told it exists\", function () {",
+									"    pm.expect(pm.response.json().error).to.eql(\"contract-not-found\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "an anonymous caller cannot ask for a decision",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/contracts/{{flow_p53_contract}}/decision-request",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"contracts",
+								"{{flow_p53_contract}}",
+								"decision-request"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"kind\": \"renewal\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 401\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a made-up contract is not found",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/contracts/{{missing_id}}/decision-request",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"contracts",
+								"{{missing_id}}",
+								"decision-request"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"kind\": \"renewal\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"not found\", function () {",
+									"    pm.expect(pm.response.json().error).to.eql(\"contract-not-found\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "the refusals left the contract active",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/supplierContract/{{flow_p53_contract}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"dossiq",
+								"supplierContract",
+								"{{flow_p53_contract}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"active\", function () {",
+									"    pm.expect(pm.response.json().status).to.eql(\"active\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "decidiq is asked to decide on the renewal",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/contracts/{{flow_p53_contract}}/decision-request",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"contracts",
+								"{{flow_p53_contract}}",
+								"decision-request"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"kind\": \"renewal\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"pm.test(\"the contract waits on the decision\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.decisionRef).to.be.a('string').and.not.empty;",
+									"    pm.expect(b.contract.status).to.eql('renewal-decision');",
+									"    pm.expect(b.contract.number).to.eql(pm.collectionVariables.get('flow_p53_ident') + '-1');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a second decision on the same contract is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/contracts/{{flow_p53_contract}}/decision-request",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"contracts",
+								"{{flow_p53_contract}}",
+								"decision-request"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"kind\": \"termination\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 409\", function () {",
+									"    pm.response.to.have.status(409);",
+									"});",
+									"pm.test(\"already asked\", function () {",
+									"    pm.expect(pm.response.json().error).to.eql(\"contract-decision-pending\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "the stored contract waits on the renewal decision",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/supplierContract/{{flow_p53_contract}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"dossiq",
+								"supplierContract",
+								"{{flow_p53_contract}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"renewal-decision\", function () {",
+									"    pm.expect(pm.response.json().status).to.eql(\"renewal-decision\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "decidiq is asked to decide on ending the other contract",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/contracts/{{flow_p53_contract_2}}/decision-request",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"contracts",
+								"{{flow_p53_contract_2}}",
+								"decision-request"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"kind\": \"termination\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"pm.test(\"the contract waits on the termination decision\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.decisionRef).to.be.a('string').and.not.empty;",
+									"    pm.expect(b.contract.status).to.eql('termination-decision');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "an administrator reads whether locations are checked against the BAG",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/locations/bag-check",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"locations",
+								"bag-check"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"off on a fresh instance\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.state).to.be.oneOf(['on', 'off', 'unavailable']);",
+									"    pm.expect(b.reason).to.be.a('string');",
+									"    if (b.state !== 'unavailable') { pm.expect(b.reason).to.eql(''); }",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a non-admin reads the same switch",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/locations/bag-check",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"locations",
+								"bag-check"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"a state\", function () {",
+									"    pm.expect(pm.response.json().state).to.be.oneOf([\"on\", \"off\", \"unavailable\"]);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "an anonymous caller cannot read the switch",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/locations/bag-check",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"locations",
+								"bag-check"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 401\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"no state\", function () {",
+									"    pm.expect(pm.response.json()).to.not.have.property(\"state\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "the complaint case type",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/caseType?identifier=klacht-behandeling&_limit=1",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"dossiq",
+								"caseType"
+							],
+							"query": [
+								{
+									"key": "identifier",
+									"value": "klacht-behandeling"
+								},
+								{
+									"key": "_limit",
+									"value": "1"
+								}
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the shipped complaint type\", function () {",
+									"    const r = pm.response.json().results;",
+									"    pm.expect(r.length).to.eql(1);",
+									"    pm.collectionVariables.set('flow_p53_complaint_type', r[0].id);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a complaint the administrator handles",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/case",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"dossiq",
+								"case"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"title\": \"Newman klacht over de balie\", \"caseType\": \"{{flow_p53_complaint_type}}\", \"assignee\": \"{{admin_user}}\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"pm.test(\"stored\", function () {",
+									"    pm.collectionVariables.set('flow_p53_complaint', pm.response.json().id);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "the handler sees the complaint among their open complaints",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/complaints/mine",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"complaints",
+								"mine"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"listed with its deadline\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.available).to.eql(true);",
+									"    pm.expect(b.open).to.be.at.least(1);",
+									"    const mine = b.items.filter(i => i.id === pm.collectionVariables.get('flow_p53_complaint'));",
+									"    pm.expect(mine.length).to.eql(1);",
+									"    pm.expect(mine[0].title).to.eql('Newman klacht over de balie');",
+									"    pm.expect(mine[0].state).to.be.oneOf(['onTime', 'dueSoon', 'late']);",
+									"    pm.expect(mine[0].routeName).to.eql('CaseDetail');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "another user does not see the complaint",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/complaints/mine",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"complaints",
+								"mine"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"not listed\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.available).to.be.a('boolean');",
+									"    (b.items || []).forEach(i => pm.expect(i.id).to.not.eql(pm.collectionVariables.get('flow_p53_complaint')));",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "an anonymous caller has no complaints",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/complaints/mine",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"complaints",
+								"mine"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 401\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"nothing listed\", function () {",
+									"    pm.expect(pm.response.json()).to.not.have.property(\"items\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a case type that closes",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/caseType",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"dossiq",
+								"caseType"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"title\": \"Newman archief\", \"identifier\": \"{{flow_p53_ident}}-ar\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"pm.test(\"a type\", function () {",
+									"    pm.collectionVariables.set('flow_p53_ar_type', pm.response.json().id);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "its open status",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/statusType",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"dossiq",
+								"statusType"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"Newman ar open\", \"caseType\": \"{{flow_p53_ar_type}}\", \"order\": 1, \"isFinal\": false}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"pm.test(\"stored\", function () {",
+									"    pm.collectionVariables.set('flow_p53_ar_s1', pm.response.json().id);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "its handled status",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/statusType",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"dossiq",
+								"statusType"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"Newman ar afgehandeld\", \"caseType\": \"{{flow_p53_ar_type}}\", \"order\": 2, \"isFinal\": true}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"pm.test(\"stored\", function () {",
+									"    pm.collectionVariables.set('flow_p53_ar_s2', pm.response.json().id);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a case of the type starts open",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/caseType/{{flow_p53_ar_type}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"dossiq",
+								"caseType",
+								"{{flow_p53_ar_type}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"initialStatus\": \"{{flow_p53_ar_s1}}\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "the result it closes with",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/resultType",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"dossiq",
+								"resultType"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"Newman ar verleend\", \"caseType\": \"{{flow_p53_ar_type}}\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"pm.test(\"stored\", function () {",
+									"    pm.collectionVariables.set('flow_p53_ar_rt', pm.response.json().id);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "its lifecycle",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/workflowTemplate",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"dossiq",
+								"workflowTemplate"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"caseType\": \"{{flow_p53_ar_type}}\", \"variant\": \"standaard\", \"isActive\": true, \"title\": \"Newman archief flow\", \"transitions\": \"[{\\\"id\\\": \\\"newman-p53-close\\\", \\\"fromStatus\\\": \\\"{{flow_p53_ar_s1}}\\\", \\\"toStatus\\\": \\\"{{flow_p53_ar_s2}}\\\", \\\"label\\\": \\\"Afhandelen\\\"}]\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"pm.test(\"stored\", function () {",
+									"    pm.collectionVariables.set('flow_p53_ar_flow', pm.response.json().id);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a case to destroy in 2031",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/case",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"dossiq",
+								"case"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"title\": \"Newman bewaartermijn\", \"caseType\": \"{{flow_p53_ar_type}}\", \"assignee\": \"{{admin_user}}\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"pm.test(\"stored\", function () {",
+									"    pm.collectionVariables.set('flow_p53_ar_case', pm.response.json().id);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a case to keep, overdue for transfer",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/case",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"dossiq",
+								"case"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"title\": \"Newman blijvend bewaren\", \"caseType\": \"{{flow_p53_ar_type}}\", \"assignee\": \"{{admin_user}}\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"pm.test(\"stored\", function () {",
+									"    pm.collectionVariables.set('flow_p53_ar_case_2', pm.response.json().id);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "close the first case",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/case/{{flow_p53_ar_case}}/transition",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"case",
+								"{{flow_p53_ar_case}}",
+								"transition"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"transitionId\": \"newman-p53-close\", \"resultTypeId\": \"{{flow_p53_ar_rt}}\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "close the second case",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/case/{{flow_p53_ar_case_2}}/transition",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"case",
+								"{{flow_p53_ar_case_2}}",
+								"transition"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"transitionId\": \"newman-p53-close\", \"resultTypeId\": \"{{flow_p53_ar_rt}}\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "the first is nominated for destruction in 2031",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/case/{{flow_p53_ar_case}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"dossiq",
+								"case",
+								"{{flow_p53_ar_case}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"archiveNomination\": \"vernietigen\", \"archiveActionDate\": \"2031-01-05\", \"archiveStatus\": \"nog_te_archiveren\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "the second was due for transfer in 2001",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/case/{{flow_p53_ar_case_2}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"dossiq",
+								"case",
+								"{{flow_p53_ar_case_2}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"archiveNomination\": \"blijvend_bewaren\", \"archiveActionDate\": \"2001-03-01\", \"archiveStatus\": \"nog_te_archiveren\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "the 2031 report lists the case to destroy",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/reports/retention?year=2031",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"reports",
+								"retention"
+							],
+							"query": [
+								{
+									"key": "year",
+									"value": "2031"
+								}
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the case and its year\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.year).to.eql(2031);",
+									"    pm.expect(b.toDestroy).to.be.at.least(1);",
+									"    const row = b.cases.find(c => c.id === pm.collectionVariables.get('flow_p53_ar_case'));",
+									"    pm.expect(row.archiveNomination).to.eql('vernietigen');",
+									"    pm.expect(row.archiveActionDate).to.eql('2031-01-05');",
+									"    pm.expect(row.routeName).to.eql('CaseDetail');",
+									"    pm.expect(b.cases.map(c => c.id)).to.not.include(pm.collectionVariables.get('flow_p53_ar_case_2'));",
+									"    pm.expect(b.byYear.map(y => y.year)).to.include.members([2001, 2031]);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "the 2001 report counts the overdue transfer",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/reports/retention?year=2001",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"reports",
+								"retention"
+							],
+							"query": [
+								{
+									"key": "year",
+									"value": "2001"
+								}
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"overdue, to transfer\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.year).to.eql(2001);",
+									"    pm.expect(b.toTransfer).to.be.at.least(1);",
+									"    pm.expect(b.overdue).to.be.at.least(1);",
+									"    pm.expect(b.cases.map(c => c.id)).to.include(pm.collectionVariables.get('flow_p53_ar_case_2'));",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a year that is no year reads as this year",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/reports/retention?year=twee",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"reports",
+								"retention"
+							],
+							"query": [
+								{
+									"key": "year",
+									"value": "twee"
+								}
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"this year\", function () {",
+									"    pm.expect(pm.response.json().year).to.eql(new Date().getFullYear());",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a non-admin outside the reporting roles cannot read the report",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/reports/retention",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"reports",
+								"retention"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 403\", function () {",
+									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test(\"for controllers and beheerders\", function () {",
+									"    pm.expect(pm.response.json()).to.not.have.property(\"cases\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "an anonymous caller cannot read the report",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/reports/retention",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"reports",
+								"retention"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 401\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"no report\", function () {",
+									"    pm.expect(pm.response.json()).to.not.have.property(\"cases\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a step of the type is saved as reusable",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/starter/case-types/{{flow_p53_type}}/steps",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"starter",
+								"case-types",
+								"{{flow_p53_type}}",
+								"steps"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"Newman locatiebezoek\", \"description\": \"Ter plaatse kijken\", \"leadTimeDays\": 5, \"assigneeRole\": \"inspecteur\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"a new step\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.ok).to.eql(true);",
+									"    pm.expect(b.id).to.be.a('string').and.not.empty;",
+									"    pm.collectionVariables.set('flow_p53_step', b.id);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "the saved step is stored with what was given",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/reusableStep/{{flow_p53_step}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"dossiq",
+								"reusableStep",
+								"{{flow_p53_step}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"name, lead time, role\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.name).to.eql('Newman locatiebezoek');",
+									"    pm.expect(b.description).to.eql('Ter plaatse kijken');",
+									"    pm.expect(b.leadTimeDays).to.eql(5);",
+									"    pm.expect(b.assigneeRole).to.eql('inspecteur');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "the case type uses the saved step",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/starter/steps/{{flow_p53_step}}/used-by",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"starter",
+								"steps",
+								"{{flow_p53_step}}",
+								"used-by"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the type\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.items.map(i => i.id)).to.include(pm.collectionVariables.get('flow_p53_type'));",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a step without a name is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/starter/case-types/{{flow_p53_type}}/steps",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"starter",
+								"case-types",
+								"{{flow_p53_type}}",
+								"steps"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"  \"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 409\", function () {",
+									"    pm.response.to.have.status(409);",
+									"});",
+									"pm.test(\"invalid\", function () {",
+									"    pm.expect(pm.response.json().reason).to.eql(\"invalid\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a step for a made-up case type is not found",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/starter/case-types/{{missing_id}}/steps",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"starter",
+								"case-types",
+								"{{missing_id}}",
+								"steps"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"Newman nergens\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"not found\", function () {",
+									"    pm.expect(pm.response.json().reason).to.eql(\"not_found\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a non-admin cannot save a reusable step",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/starter/case-types/{{flow_p53_type}}/steps",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"starter",
+								"case-types",
+								"{{flow_p53_type}}",
+								"steps"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"Newman stiekem\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 403\", function () {",
+									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test(\"nothing saved\", function () {",
+									"    pm.expect(pm.response.json()).to.not.have.property(\"id\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "an anonymous caller cannot save a reusable step",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/starter/case-types/{{flow_p53_type}}/steps",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"starter",
+								"case-types",
+								"{{flow_p53_type}}",
+								"steps"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"Newman stiekem\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 401\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "the refusals saved no other step on the type",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/caseType/{{flow_p53_type}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"dossiq",
+								"caseType",
+								"{{flow_p53_type}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"one reusable step\", function () {",
+									"    pm.expect(pm.response.json().reusableSteps).to.eql([pm.collectionVariables.get(\"flow_p53_step\")]);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a case type with statuses but no lifecycle",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/caseType",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"dossiq",
+								"caseType"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"title\": \"Newman zonder levensloop\", \"identifier\": \"{{flow_p53_ident}}-ff\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"pm.test(\"a type\", function () {",
+									"    pm.collectionVariables.set('flow_p53_ff_type', pm.response.json().id);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "its open status (no lifecycle)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/statusType",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"dossiq",
+								"statusType"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"Newman ff open\", \"caseType\": \"{{flow_p53_ff_type}}\", \"order\": 1, \"isFinal\": false}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"pm.test(\"stored\", function () {",
+									"    pm.collectionVariables.set('flow_p53_ff_s1', pm.response.json().id);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "its handled status (no lifecycle)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/statusType",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"dossiq",
+								"statusType"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"Newman ff afgehandeld\", \"caseType\": \"{{flow_p53_ff_type}}\", \"order\": 2, \"isFinal\": true}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"pm.test(\"stored\", function () {",
+									"    pm.collectionVariables.set('flow_p53_ff_s2', pm.response.json().id);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a case of that type starts open",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/caseType/{{flow_p53_ff_type}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"dossiq",
+								"caseType",
+								"{{flow_p53_ff_type}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"initialStatus\": \"{{flow_p53_ff_s1}}\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "the result that type closes with",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/resultType",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"dossiq",
+								"resultType"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"Newman ff verleend\", \"caseType\": \"{{flow_p53_ff_type}}\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"pm.test(\"stored\", function () {",
+									"    pm.collectionVariables.set('flow_p53_ff_rt', pm.response.json().id);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a case of the type without a lifecycle",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/case",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"dossiq",
+								"case"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"title\": \"Newman vrij sluiten\", \"caseType\": \"{{flow_p53_ff_type}}\", \"assignee\": \"{{admin_user}}\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"pm.test(\"stored\", function () {",
+									"    pm.collectionVariables.set('flow_p53_ff_case', pm.response.json().id);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a free-form close off the lifecycle is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/case/{{flow_p53_ff_case}}/transition-freeform",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"case",
+								"{{flow_p53_ff_case}}",
+								"transition-freeform"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"toStatusId\": \"{{flow_p53_ff_s2}}\", \"resultTypeId\": \"{{flow_p53_ff_rt}}\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 409\", function () {",
+									"    pm.response.to.have.status(409);",
+									"});",
+									"pm.test(\"off the edges\", function () {",
+									"    pm.expect(pm.response.json().error).to.eql(\"lifecycle-off-edge-refused\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "the refused close left the case open, without end date or result",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/case/{{flow_p53_ff_case}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"dossiq",
+								"case",
+								"{{flow_p53_ff_case}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"untouched\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status).to.eql(pm.collectionVariables.get('flow_p53_ff_s1'));",
+									"    pm.expect(b.endDate || null).to.eql(null);",
+									"    pm.expect(b.result || null).to.eql(null);",
+									"    pm.expect(b.archiveNomination || null).to.eql(null);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "the refused close left no result behind",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/result?case={{flow_p53_ff_case}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"dossiq",
+								"result"
+							],
+							"query": [
+								{
+									"key": "case",
+									"value": "{{flow_p53_ff_case}}"
+								}
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"none\", function () {",
+									"    pm.expect(pm.response.json().results.length).to.eql(0);",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
 			"name": "98 cleanup",
 			"item": [
 				{
@@ -117058,6 +122156,636 @@
 							}
 						}
 					]
+				},
+				{
+					"name": "delete the saved step of part 53",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/reusableStep/{{flow_p53_step}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"dossiq",
+								"reusableStep",
+								"{{flow_p53_step}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers one of 200, 204\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "delete the recommendation of part 53",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/lhsRecommendation/{{flow_p53_rec}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"dossiq",
+								"lhsRecommendation",
+								"{{flow_p53_rec}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers one of 200, 204\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "delete the inspection report of part 53",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/inspectieRapport/{{flow_p53_report}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"dossiq",
+								"inspectieRapport",
+								"{{flow_p53_report}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers one of 200, 204\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "delete the checklist of part 53",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/inspectieChecklist/{{flow_p53_checklist}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"dossiq",
+								"inspectieChecklist",
+								"{{flow_p53_checklist}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers one of 200, 204\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "delete the person of part 53",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/brpPerson/{{flow_p53_person}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"dossiq",
+								"brpPerson",
+								"{{flow_p53_person}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers one of 200, 204\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "delete the company of part 53",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/kvkCompany/{{flow_p53_company}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"dossiq",
+								"kvkCompany",
+								"{{flow_p53_company}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers one of 200, 204\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "delete the renewed contract of part 53",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/supplierContract/{{flow_p53_contract}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"dossiq",
+								"supplierContract",
+								"{{flow_p53_contract}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers one of 200, 204\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "delete the ended contract of part 53",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/supplierContract/{{flow_p53_contract_2}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"dossiq",
+								"supplierContract",
+								"{{flow_p53_contract_2}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers one of 200, 204\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "delete the supplier of part 53",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/supplier/{{flow_p53_supplier}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"dossiq",
+								"supplier",
+								"{{flow_p53_supplier}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers one of 200, 204\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "delete the archive lifecycle of part 53",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/workflowTemplate/{{flow_p53_ar_flow}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"dossiq",
+								"workflowTemplate",
+								"{{flow_p53_ar_flow}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers one of 200, 204\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
+									"});"
+								]
+							}
+						}
+					]
 				}
 			]
 		},
@@ -118480,6 +124208,110 @@
 		},
 		{
 			"key": "flow_rd_doc_2",
+			"value": ""
+		},
+		{
+			"key": "flow_p53_ident",
+			"value": ""
+		},
+		{
+			"key": "flow_p53_type",
+			"value": ""
+		},
+		{
+			"key": "flow_p53_case",
+			"value": ""
+		},
+		{
+			"key": "flow_p53_checklist",
+			"value": ""
+		},
+		{
+			"key": "flow_p53_report",
+			"value": ""
+		},
+		{
+			"key": "flow_p53_rec",
+			"value": ""
+		},
+		{
+			"key": "flow_p53_person",
+			"value": ""
+		},
+		{
+			"key": "flow_p53_company",
+			"value": ""
+		},
+		{
+			"key": "flow_p53_supplier",
+			"value": ""
+		},
+		{
+			"key": "flow_p53_contract",
+			"value": ""
+		},
+		{
+			"key": "flow_p53_contract_2",
+			"value": ""
+		},
+		{
+			"key": "flow_p53_complaint_type",
+			"value": ""
+		},
+		{
+			"key": "flow_p53_complaint",
+			"value": ""
+		},
+		{
+			"key": "flow_p53_ar_type",
+			"value": ""
+		},
+		{
+			"key": "flow_p53_ar_s1",
+			"value": ""
+		},
+		{
+			"key": "flow_p53_ar_s2",
+			"value": ""
+		},
+		{
+			"key": "flow_p53_ar_rt",
+			"value": ""
+		},
+		{
+			"key": "flow_p53_ar_flow",
+			"value": ""
+		},
+		{
+			"key": "flow_p53_ar_case",
+			"value": ""
+		},
+		{
+			"key": "flow_p53_ar_case_2",
+			"value": ""
+		},
+		{
+			"key": "flow_p53_step",
+			"value": ""
+		},
+		{
+			"key": "flow_p53_ff_type",
+			"value": ""
+		},
+		{
+			"key": "flow_p53_ff_s1",
+			"value": ""
+		},
+		{
+			"key": "flow_p53_ff_s2",
+			"value": ""
+		},
+		{
+			"key": "flow_p53_ff_rt",
+			"value": ""
+		},
+		{
+			"key": "flow_p53_ff_case",
 			"value": ""
 		}
 	]

@@ -27,6 +27,7 @@ use OCA\Dossiq\Lifecycle\CaseMoveNotes;
 use OCA\Dossiq\Service\Lifecycle\ProcessOwnedStatusRule;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use Throwable;
 
 /**
  * An administrator sets a case's status by hand, off the workflow's edges (D-6).
@@ -66,6 +67,7 @@ class FreeFormMove {
 	 * @param ActingUser                    $actingUser       The acting user when none is named
 	 * @param LoggerInterface                $logger             Notes a move whose actions did not all run
 	 * @param CaseMoveNotes|null             $notes              Hands the move to the listener that records an announced move
+	 * @param ClosingResultRemover|null      $results            Removes a result a refused close wrote
 	 */
 	public function __construct(
 		private readonly TransitionAuthorizer $authorizer,
@@ -76,6 +78,7 @@ class FreeFormMove {
 		private readonly ActingUser $actingUser,
 		private readonly LoggerInterface $logger,
 		private readonly ?CaseMoveNotes $notes = null,
+		private readonly ?ClosingResultRemover $results = null,
 	) {
 	}//end __construct()
 
@@ -116,11 +119,12 @@ class FreeFormMove {
 		// no move stamp, so the ending is settled here: closed into a final
 		// status, withdrawn out of one.
 		$settled = $this->ledger->settleEnding(case: $case, caseId: $caseId, toStatus: $toStatusId, resultTypeId: $resultTypeId);
+		$written = $this->declarations->stamp(case: $settled, toStatus: $toStatusId);
 		$this->ledger->save(
-			case: $this->declarations->stamp(case: $settled, toStatus: $toStatusId),
+			case: $written,
 			toStatus: (string)($case['status'] ?? ''),
 		);
-		return $this->moveAndRecord(caseId: $caseId, move: $move);
+		return $this->moveAndRecord(caseId: $caseId, move: $move, ending: ['written' => $written, 'before' => $case]);
 	}//end execute()
 
 	/**
@@ -134,22 +138,35 @@ class FreeFormMove {
 	 * guarded move is, so its record says free-form; only a move nobody
 	 * announced is recorded here.
 	 *
-	 * @param string               $caseId Case UUID
-	 * @param array<string, mixed> $move   The free-form move as recorded
+	 * The ending settled before the move (end date, result, archival
+	 * nomination) is already stored when OpenRegister moves the status. When
+	 * OpenRegister refuses the move, the case is put back to what it was, so
+	 * a refused close leaves no end date or result on a case whose status
+	 * never moved.
+	 *
+	 * @param string                                                     $caseId Case UUID
+	 * @param array<string, mixed>                                       $move   The free-form move as recorded
+	 * @param array{written: array<string, mixed>, before: array<string, mixed>} $ending The case as saved before the move, and as loaded
 	 *
 	 * @return array<string, mixed> The move's outcome.
 	 */
-	private function moveAndRecord(string $caseId, array $move): array {
+	private function moveAndRecord(string $caseId, array $move, array $ending): array {
 		$toStatusId = (string)$move['toStatus'];
 		$this->notes?->keepMove(caseId: $caseId, move: $move);
+		$moved = false;
 		try {
 			$case = $this->moves->moveOffTheEdges(
 				caseId: $caseId,
 				toStatus: $toStatusId,
 				reason: 'Free-form status change by administrator '.(string)$move['actor'],
 			);
+			$moved = true;
 		} finally {
 			$this->notes?->takeMove(caseId: $caseId);
+			// A refused move puts the case back; the refusal still reaches the caller.
+			if ($moved === false) {
+				$this->putBack(caseId: $caseId, written: $ending['written'], before: $ending['before']);
+			}
 		}
 
 		$announced = $this->notes?->takeOutcome(caseId: $caseId);
@@ -169,6 +186,67 @@ class FreeFormMove {
 
 		return (new MoveOutcome(logger: $this->logger))->answer(caseId: $caseId, recorded: [$record, $dispatched]);
 	}//end moveAndRecord()
+
+	/**
+	 * Put a case back after OpenRegister refused the free-form move.
+	 *
+	 * Only the fields the save before the move changed are given back, onto
+	 * the stored case, so nothing a listener wrote in between is lost. A
+	 * result object the close wrote is removed: the case no longer points at
+	 * it. A failure there is logged; the refusal is what the caller hears.
+	 *
+	 * @param string               $caseId  Case UUID
+	 * @param array<string, mixed> $written The case as saved before the move
+	 * @param array<string, mixed> $before  The case as loaded before the save
+	 *
+	 * @return void
+	 */
+	private function putBack(string $caseId, array $written, array $before): void {
+		$restored = self::givenBack(stored: ($this->ledger->load(caseId: $caseId) ?? $before), written: $written, before: $before);
+		$this->ledger->save(case: $restored, toStatus: (string)($before['status'] ?? ''));
+
+		$resultId = (string)($written['result'] ?? '');
+		if ($resultId === '' || $resultId === (string)($before['result'] ?? '') || $this->results === null) {
+			return;
+		}
+
+		try {
+			$this->results->remove(resultId: $resultId);
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'Dossiq: a result a refused free-form close wrote could not be removed',
+				['result' => $resultId, 'exception' => $e->getMessage()]
+			);
+		}
+	}//end putBack()
+
+	/**
+	 * The stored case with every field the save changed given back.
+	 *
+	 * @param array<string, mixed> $stored  The case as stored now
+	 * @param array<string, mixed> $written The case as saved before the move
+	 * @param array<string, mixed> $before  The case as loaded before the save
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function givenBack(array $stored, array $written, array $before): array {
+		foreach ($written as $field => $value) {
+			if ($field === 'status' || $field === 'id' || str_starts_with((string)$field, '@') === true) {
+				continue;
+			}
+
+			if (array_key_exists($field, $before) === false) {
+				unset($stored[$field]);
+				continue;
+			}
+
+			if ($before[$field] !== $value) {
+				$stored[$field] = $before[$field];
+			}
+		}
+
+		return $stored;
+	}//end givenBack()
 
 	/**
 	 * The case a free-form transition writes, for an administrator only.

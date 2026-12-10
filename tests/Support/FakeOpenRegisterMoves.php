@@ -55,6 +55,13 @@ final class FakeOpenRegisterMoves implements OpenRegisterCaseMovesInterface {
 	public bool $announcesOffEdgeMoves = false;
 
 	/**
+	 * What a move off the edges throws, as OpenRegister's lifecycle refusing it; null moves.
+	 *
+	 * @var \Throwable|null
+	 */
+	public ?\Throwable $refusesOffEdgeMoves = null;
+
+	/**
 	 * Every call, as [method, caseId, edge or status, inputs or reason, user].
 	 *
 	 * @var array<int, array<int, mixed>>
@@ -127,6 +134,10 @@ final class FakeOpenRegisterMoves implements OpenRegisterCaseMovesInterface {
 	 */
 	public function moveOffTheEdges(string $caseId, string $toStatus, string $reason): array {
 		$this->calls[] = ['moveOffTheEdges', $caseId, $toStatus, $reason, null];
+		if ($this->refusesOffEdgeMoves !== null) {
+			throw $this->refusesOffEdgeMoves;
+		}
+
 		$case = ($this->ledger->load(caseId: $caseId) ?? ['id' => $caseId]);
 		[$saved] = $this->ledger->save(case: $case, toStatus: $toStatus);
 
