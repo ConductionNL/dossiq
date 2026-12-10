@@ -221,6 +221,15 @@ names none SHALL be refused when asked for, with the missing body named
 - **THEN** it SHALL be refused with a 422
 - **AND** the refusal SHALL name the missing governance body
 
+#### Scenario: a gate that names a governance body decidiq does not hold is refused
+
+- **GIVEN** a case type whose approval gate names a governance body id decidiq answers it does not hold
+- **WHEN** a handler asks for the approval
+- **THEN** it SHALL be refused with a 422 (`approval-governance-body-unknown`), not the 503 of an unreachable decidiq
+- **AND** the refusal SHALL name that governance body
+- **AND** no decision SHALL be raised and nothing SHALL be linked to the case
+- **AND** when decidiq is absent or its read fails, the ask SHALL go ahead as before (an outage is not a "no")
+
 #### Scenario: an unreadable outcome blocks rather than passes
 
 - **GIVEN** a case whose approval outcome dossiq cannot read
