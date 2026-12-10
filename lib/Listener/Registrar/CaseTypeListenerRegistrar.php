@@ -172,5 +172,8 @@ class CaseTypeListenerRegistrar {
 
 		// A new case type without an identifier gets one from its title (CT-01a).
 		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: 'OCA\\Dossiq\\Listener\\CaseTypeIdentifierListener');
+		// A case posted over the API with an expired or not yet valid case
+		// type is refused (CT-03b/03c); imports and seeds pass.
+		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: 'OCA\\Dossiq\\Listener\\CaseTypeValidityGuard');
 	}//end registerSavingListeners()
 }//end class

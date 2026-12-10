@@ -2292,6 +2292,8 @@
         "Case transfer request": "Case transfer request",
         "Case Type": "Case type",
         "Case type": "Case type",
+        "Case type '%1$s' expired on %2$s": "Case type '%1$s' expired on %2$s",
+        "Case type '%1$s' is valid from %2$s": "Case type '%1$s' is valid from %2$s",
         "Case type changed": "Case type changed",
         "Case type complaint handling": "Case type complaint handling",
         "Case type created": "Case type created",
