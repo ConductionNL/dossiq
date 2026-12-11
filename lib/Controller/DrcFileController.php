@@ -32,6 +32,7 @@ namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Controller\Support\DrcDocumentActs;
 use OCA\Dossiq\Controller\Support\DrcDocumentDownload;
+use OCA\Dossiq\Http\RangeStreamResponse;
 use OCA\Dossiq\Kernel\Contracts\ZgwDocumentServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
@@ -115,9 +116,11 @@ class DrcFileController extends ZgwController {
 	 * Rate-limit rationale: lower than the sibling reads — a download moves
 	 * file bytes.
 	 *
+	 * A `Range` header gets the requested slice as 206 (REQ-ZAK-009a).
+	 *
 	 * @param string $uuid The document UUID.
 	 *
-	 * @return DataDownloadResponse|JSONResponse
+	 * @return DataDownloadResponse|RangeStreamResponse|JSONResponse
 	 *
 	 * @NoCSRFRequired
 	 * @PublicPage
@@ -127,13 +130,13 @@ class DrcFileController extends ZgwController {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_WRITE, period: 60)]
-	public function download(string $uuid): DataDownloadResponse|JSONResponse {
+	public function download(string $uuid): DataDownloadResponse|RangeStreamResponse|JSONResponse {
 		$objectService = $this->authorisedObjectService();
 		if ($objectService instanceof JSONResponse) {
 			return $objectService;
 		}
 
-		return $this->download->download(uuid: $uuid);
+		return $this->download->download(uuid: $uuid, rangeHeader: (string)$this->request->getHeader('Range'));
 	}//end download()
 
 	/**
