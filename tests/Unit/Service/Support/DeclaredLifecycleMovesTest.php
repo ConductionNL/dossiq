@@ -109,7 +109,7 @@ class DeclaredLifecycleMovesTest extends TestCase {
 	 */
 	#[RunInSeparateProcess]
 	public function testActionsAskThePortInsideTheSystemScope(): void {
-		$this->assertFalse(class_exists('OCA\\OpenRegister\\Service\\SystemOperationContext'));
+		$this->assertFalse(condition: class_exists('OCA\\OpenRegister\\Service\\SystemOperationContext'));
 		eval(
 			'namespace OCA\\OpenRegister\\Service;'
 			. 'final class SystemOperationContext {'
@@ -131,14 +131,14 @@ class DeclaredLifecycleMovesTest extends TestCase {
 				return [['action' => 'send', 'to' => 'sent']];
 			}
 		};
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
 		$container->expects($this->once())->method('get')->with(DeclaredLifecycleMoves::PORT)->willReturn($port);
 
-		$moves = new DeclaredLifecycleMoves(container: $container, logger: $this->createMock(LoggerInterface::class));
+		$moves = new DeclaredLifecycleMoves(container: $container, logger: $this->createMock(originalClassName: LoggerInterface::class));
 		$actions = (new \ReflectionMethod($moves, 'actions'))->invoke($moves, 'b-7');
 
-		$this->assertSame([['action' => 'send', 'to' => 'sent']], $actions);
-		$this->assertSame(['b-7'], $port->asked);
-		$this->assertSame(1, \OCA\OpenRegister\Service\SystemOperationContext::$runs);
+		$this->assertSame(expected: [['action' => 'send', 'to' => 'sent']], actual: $actions);
+		$this->assertSame(expected: ['b-7'], actual: $port->asked);
+		$this->assertSame(expected: 1, actual: \OCA\OpenRegister\Service\SystemOperationContext::$runs);
 	}//end testActionsAskThePortInsideTheSystemScope()
 }//end class

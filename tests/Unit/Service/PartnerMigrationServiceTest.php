@@ -424,6 +424,11 @@ class PartnerMigrationServiceTest extends TestCase {
 			}
 		};
 		$entityWithoutArray = new class {
+			/**
+			 * The id, read off the object's properties.
+			 *
+			 * @var string
+			 */
 			public string $id = 'from-properties';
 
 			/**
@@ -436,10 +441,10 @@ class PartnerMigrationServiceTest extends TestCase {
 		$plain = new \stdClass();
 		$plain->id = 'plain';
 
-		self::assertSame(['id' => 'arr'], $toRow->invoke($service, ['id' => 'arr']));
-		self::assertSame(['id' => 'from-entity'], $toRow->invoke($service, $entity));
-		self::assertSame(['id' => 'from-properties'], $toRow->invoke($service, $entityWithoutArray));
-		self::assertSame(['id' => 'plain'], $toRow->invoke($service, $plain));
-		self::assertSame([], $toRow->invoke($service, 'scalar'));
+		self::assertSame(expected: ['id' => 'arr'], actual: $toRow->invoke($service, ['id' => 'arr']));
+		self::assertSame(expected: ['id' => 'from-entity'], actual: $toRow->invoke($service, $entity));
+		self::assertSame(expected: ['id' => 'from-properties'], actual: $toRow->invoke($service, $entityWithoutArray));
+		self::assertSame(expected: ['id' => 'plain'], actual: $toRow->invoke($service, $plain));
+		self::assertSame(expected: [], actual: $toRow->invoke($service, 'scalar'));
 	}//end testToRowNormalisesEveryRowShape()
 }//end class
