@@ -6184,6 +6184,34 @@
 								},
 								{
 									"widgetId": "case-special-categories"
+								},
+								{
+									"label": "Progress",
+									"widget": {
+										"id": "case-milestone-progress",
+										"type": "stages",
+										"title": "Progress",
+										"_note": "milestone-tracking 'Step indicator in case detail view' / 'StatusTimeline and milestone indicator coexist': a separate Voortgang strip under the status, beside the status timeline (case-stages), never instead of it. Every milestone of the case type in its order, from dossiq's per-case progress (/milestones/progress, MilestoneService::getCaseProgress); a reached one is done with its date, wherever it lies, because milestones are reached out of order (nextcloud-vue reachedField, #3465), and the last reached is current. Read-only: marking and reversing stay with their endpoints. Hidden on a case without milestones (milestoneProgress is empty then), so the stack keeps its size-to-content row.",
+										"visibleWhen": {
+											"field": "milestoneProgress",
+											"op": "notEmpty"
+										},
+										"content": {
+											"variant": "bars",
+											"orientation": "horizontal",
+											"size": "small",
+											"ariaLabel": "Milestone progress",
+											"stagesEndpoint": {
+												"url": "/apps/dossiq/api/cases/@objectId/milestones/progress",
+												"path": "milestones",
+												"labelField": "label",
+												"descriptionField": "description",
+												"dateField": "reachedAt",
+												"orderField": "order",
+												"reachedField": "reached"
+											}
+										}
+									}
 								}
 							]
 						}
