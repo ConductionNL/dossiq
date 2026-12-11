@@ -22,7 +22,7 @@
 	<CnDialog
 		:name="t('dossiq', 'Add location')"
 		:eyebrow="eyebrow"
-		width="confirm"
+		width="wizard"
 		data-testid="case-location-dialog"
 		v-bind="noticeProps"
 		@closing="$emit('close')">
@@ -505,10 +505,10 @@ export default {
 	overflow: hidden;
 }
 
-/* The map takes the row; the layer list beside it is 170px. */
+/* The map takes the row; the layer list beside it is 200px. */
 .case-location-dialog__map-row {
 	display: grid;
-	grid-template-columns: minmax(0, 1fr) 170px;
+	grid-template-columns: minmax(0, 1fr) 200px;
 	gap: 12px;
 }
 
@@ -555,9 +555,10 @@ export default {
 	line-height: 1.2;
 }
 
+/* BAG and cadastre side by side, each half the content width. */
 .case-location-dialog__facts {
-	display: flex;
-	flex-direction: column;
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
 	gap: 12px;
 }
 
@@ -664,7 +665,8 @@ export default {
 }
 
 @media (max-width: 600px) {
-	.case-location-dialog__map-row {
+	.case-location-dialog__map-row,
+	.case-location-dialog__facts {
 		grid-template-columns: minmax(0, 1fr);
 	}
 }
