@@ -406,11 +406,14 @@ The dashboard MUST load data on mount and support manual refresh.
 - AND the interval timer MUST be cleared when the component unmounts
 
 #### Scenario DASH-032e: Partial data load failure resilience
-- GIVEN the cases API returns data but the activity API fails
+- GIVEN the KPI endpoint fails while the cases API answers
 - WHEN the user views the dashboard
-- THEN the system MUST display the available data (KPI cards, charts)
-- AND the failed section (activity feed) MUST show a localized error message with a retry option
+- THEN the charts and lists MUST still show their data
+- AND each KPI tile that could not be read MUST show a dash, with the failure as its title, never a 0 or an empty card
+- AND the page's Actions menu MUST offer Refresh, which reads every section again
 - AND the system MUST NOT block the entire dashboard due to a single section failure
+
+Amended 11 Dec 2026 to the shipped page (reconciliation after the cov-pw-5 NOTE): the activity feed this scenario named is retired (REQ-DASH-006), and a failed section has no retry of its own; Refresh is the retry. Checked live (kpis answering 500): the five KPI tiles show a dash, Cases by status and Cases by type keep their bars, and Refresh brings the figures back.
 
 ### REQ-DASH-011: Average Processing Time KPI [V1]
 
@@ -695,41 +698,13 @@ The widget is titled "Stilstaande zaken" in Dutch, and a row reads "N dagen stil
 - WHEN the user clicks the row
 - THEN the system MUST navigate to the case detail view for that case
 
-### Requirement: REQ-DASH-V1-005 Process Analytics View [V1]
-
-`ProcessAnalytics.vue` SHALL provide SLA compliance analytics at `/dashboard/analytics`. It MUST implement the SLA compliance and throughput requirements from `openspec/specs/doorlooptijd-dashboard/spec.md`.
-
-#### Scenario DASH-V1-005a: SLA compliance rate KPI
-- GIVEN 82 out of 100 completed cases in the selected date range finished within their case type's `processingDeadline`
-- WHEN the user views the Process Analytics page
-- THEN the system MUST display an SLA compliance rate of "82%"
-- AND the sub-label MUST display "82 / 100 within SLA"
-- AND cases without a SLA target MUST be excluded from the calculation
-- AND the system MUST show a note "N cases excluded — no SLA target" when any are excluded
-
-#### Scenario DASH-V1-005b: SLA compliance breakdown table
-- GIVEN case type "Vergunning" has 40 completed cases (35 within SLA) and "Bezwaar" has 30 (20 within SLA)
-- WHEN the user views the Process Analytics page
-- THEN a table MUST show each case type with: name, total completed, within-SLA count, within-SLA %, avg actual days, SLA target days
-- AND a donut chart MUST show the proportion of within-SLA vs outside-SLA for each case type
-
-#### Scenario DASH-V1-005c: Throughput chart — completed cases per week
-- GIVEN 80 cases were completed over the trailing 12 weeks
-- WHEN the user views the Process Analytics page
-- THEN a line chart MUST display cases closed per week for those 12 weeks
-- AND the X-axis MUST label each week (e.g., "Week 15", "Week 16")
-- AND the chart MUST use `CnChartWidget` from `@conduction/nextcloud-vue`
-
-#### Scenario DASH-V1-005d: Date range filter
-- GIVEN the user selects a date range of "last 6 months" from the filter
-- WHEN the analytics data is re-fetched
-- THEN the SLA KPI, breakdown table, and throughput chart MUST all update to reflect the selected range
-
-#### Scenario DASH-V1-005e: No completed cases in range
-- GIVEN no cases completed in the selected date range
-- WHEN the user views the Process Analytics page
-- THEN the SLA KPI MUST display "No data" (not "0%")
-- AND the throughput chart MUST show an empty state message
+<!-- REQ-DASH-V1-005 "Process Analytics View" stood here: a ProcessAnalytics.vue page at
+/dashboard/analytics with an SLA rate KPI, a per-case-type breakdown, a weekly throughput chart, a
+date range filter and an empty state. That page is retired and no /dashboard/analytics route is
+declared; the same figures live on the Lead time page (`Doorlooptijd`, /doorlooptijd), which the
+SLA compliance tile opens, and are specified in openspec/specs/doorlooptijd-dashboard/spec.md
+(SLA compliance rate widget, breakdown by case type, monthly trend, date range filter, empty state).
+Removed 11 Dec 2026 (reconciliation after the cov-pw-5 NOTE). -->
 
 ### Requirement: REQ-DASH-V1-006 Workflow Board View [V1]
 
