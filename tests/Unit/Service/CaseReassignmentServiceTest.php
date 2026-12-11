@@ -42,7 +42,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Dossiq\Service\CaseReassignmentService
  *
  * @uses \OCA\Dossiq\Service\Support\ReassignmentBatch
- * @uses \OCA\Dossiq\Service\CaseloadReleaseRun
+ * @covers \OCA\Dossiq\Service\CaseloadReleaseRun
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class CaseReassignmentServiceTest extends TestCase {
