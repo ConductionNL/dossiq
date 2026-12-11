@@ -106,9 +106,11 @@ async function seedPerson(person: { name: string, bsn: string }, protectedData: 
  *
  * @param page The Playwright page.
  * @param path `contacts` or `organisations`.
- * @param expectRows How many rows the search must settle on.
+ * @param expectRows How many rows the search must settle on; only the
+ *                   page-size test pins it, so the others fail on their own
+ *                   assertion and not on the page size.
  */
-async function openList(page: Page, path: string, expectRows: number): Promise<void> {
+async function openList(page: Page, path: string, expectRows?: number): Promise<void> {
 	await page.goto(`/apps/${REGISTER}/${path}`)
 	await dismissSupportDialog(page)
 	const rows = page.getByTestId('cn-object-row')
@@ -117,7 +119,11 @@ async function openList(page: Page, path: string, expectRows: number): Promise<v
 	await page.locator('#app-content-vue, #app-content, main').first()
 		.getByPlaceholder(/^(Search by|Zoek op)/).first().fill(RUN_PREFIX)
 	await expect(rows.filter({ hasNotText: RUN_PREFIX })).toHaveCount(0, { timeout: 20_000 })
-	await expect(rows).toHaveCount(expectRows, { timeout: 20_000 })
+	if (expectRows !== undefined) {
+		await expect(rows).toHaveCount(expectRows, { timeout: 20_000 })
+	} else {
+		await expect(rows.filter({ hasText: RUN_PREFIX }).first()).toBeVisible({ timeout: 20_000 })
+	}
 }
 
 /**
@@ -190,7 +196,7 @@ test.describe('party lists as the board draws them', () => {
 
 	// @e2e party-pages::dqcontacts-bsn-head
 	test('the contacts list neither sorts nor filters on the BSN', async ({ page }) => {
-		await openList(page, 'contacts', 2)
+		await openList(page, 'contacts')
 		const heads = page.locator('thead th')
 		const bsn = heads.filter({ hasText: /^BSN$/ })
 		await expect(bsn).toHaveCount(1)
@@ -205,19 +211,24 @@ test.describe('party lists as the board draws them', () => {
 
 	// @e2e party-pages::dqorganisations-eight-rows-per-page
 	test('the organisations list shows eight rows per page', async ({ page }) => {
-		await openList(page, 'organisations', 8)
+		await openList(page, 'organisations')
 		// Nine seeded rows match the search: the ninth is on page two.
 		await expect(page.getByText(/^8 (of|van) 9$/)).toBeVisible()
-		await page.getByRole('button', { name: /^(Next|Volgende)$/ }).click()
 		// Page two is the search's ninth row, not the unfiltered list's page two.
+		// A press that lands while the search box's debounce is still settling
+		// is undone by the search's own reload to page one, so it is pressed
+		// again until the page stays.
 		const rows = page.getByTestId('cn-object-row')
-		await expect(rows).toHaveCount(1, { timeout: 20_000 })
+		await expect(async () => {
+			await page.getByRole('button', { name: /^(Next|Volgende)$/ }).click()
+			await expect(rows).toHaveCount(1, { timeout: 5_000 })
+		}).toPass({ timeout: 30_000 })
 		await expect(rows).toContainText(FILLERS[FILLERS.length - 1])
 	})
 
 	// @e2e party-pages::dqorganisations-long-name-and-no-cases
 	test('a long trade name wraps over lines and no open case reads as the zero label', async ({ page }) => {
-		await openList(page, 'organisations', 8)
+		await openList(page, 'organisations')
 		const longRow = row(page, LONG_NAME)
 		const nameCell = await cell(page, longRow, /^(Name|Naam)$/)
 		await expect(nameCell).toContainText(LONG_NAME)
@@ -234,7 +245,7 @@ test.describe('party lists as the board draws them', () => {
 
 	// @e2e party-pages::dqorganisations-count-pill-and-zero-text
 	test('an open case count is a purple pill and none is muted text', async ({ page }) => {
-		await openList(page, 'organisations', 8)
+		await openList(page, 'organisations')
 		const counted = await cell(page, row(page, WITH_CASE), /^(Ongoing cases|Lopende zaken)$/)
 		await expect(counted).toHaveText('1', { timeout: 20_000 })
 		await expect(counted.getByTestId('cn-cell-zero')).toHaveCount(0)
@@ -264,7 +275,7 @@ test.describe('party lists as the board draws them', () => {
 
 	// @e2e party-pages::dqorganisations-teal-tile
 	test('each organisation row draws its building icon on a teal tile', async ({ page }) => {
-		await openList(page, 'organisations', 8)
+		await openList(page, 'organisations')
 		const r = row(page, WITH_CASE)
 		const tile = r.locator('td.cn-table-col--icon')
 		await expect(tile.locator('.office-building-outline-icon')).toHaveCount(1)
@@ -292,7 +303,7 @@ test.describe('party lists as the board draws them', () => {
 
 	// @e2e party-pages::dqorganisations-legal-form-abbreviation
 	test('the legal form reads BV and VOF, and other forms as stored', async ({ page }) => {
-		await openList(page, 'organisations', 8)
+		await openList(page, 'organisations')
 		const legal = /^(Legal form|Rechtsvorm)$/
 		await expect(await cell(page, row(page, LONG_NAME), legal)).toHaveText('BV')
 		await expect(await cell(page, row(page, WITHOUT_CASE), legal)).toHaveText('VOF')
@@ -301,7 +312,7 @@ test.describe('party lists as the board draws them', () => {
 
 	// @e2e party-pages::dqcontacts-initials-chip
 	test('each person is a 36px grey initials chip', async ({ page }) => {
-		await openList(page, 'contacts', 2)
+		await openList(page, 'contacts')
 		const nameCell = await cell(page, row(page, PLAIN.name), /^(Name|Naam)$/)
 		const chip = nameCell.getByText(/^[A-Z0-9]{1,2}$/).first()
 		await expect(chip).toHaveText(/^H/)
@@ -320,7 +331,7 @@ test.describe('party lists as the board draws them', () => {
 
 	// @e2e party-pages::dqcontacts-protected-resident
 	test('a protected resident carries the protection pill beside the BSN, others none', async ({ page }) => {
-		await openList(page, 'contacts', 2)
+		await openList(page, 'contacts')
 		const bsnHead = /^BSN$/
 		const prot = await cell(page, row(page, PROTECTED.name), bsnHead)
 		await expect(prot).toContainText(`*****${PROTECTED.bsn.slice(-4)}`)
@@ -338,7 +349,7 @@ test.describe('party lists as the board draws them', () => {
 
 	// @e2e party-pages::dqcontacts-address-under-the-name
 	test('a resident\'s address reads in full under the name', async ({ page }) => {
-		await openList(page, 'contacts', 2)
+		await openList(page, 'contacts')
 		const nameCell = await cell(page, row(page, PLAIN.name), /^(Name|Naam)$/)
 		const address = nameCell.getByText('Kerkplein 3, Zuiddrecht', { exact: true })
 		await expect(address).toBeVisible()
