@@ -3,7 +3,7 @@
     "info": {
         "title": "Dossiq Case Management Register",
         "description": "Register containing all schemas for the Dossiq case management application. Defines case types, status types, role types, result types, decision types, document types, property definitions, automaticAction, and their instance counterparts. v0.19.2 marks `caseType` shareable (`configuration.x-openregister-shareable`), so OpenRegister's federated configuration sharing offers case types as a shareable type with no dossiq code. The number moves on purpose: OpenRegister's ImportHandler skips an app import when `version_compare(new, existing, '<=')` holds, so a schema change with this number left alone reaches a fresh CI install and no existing instance at all.",
-        "version": "0.20.133"
+        "version": "0.20.136"
     },
     "x-openregister": {
         "type": "application",
@@ -2001,7 +2001,7 @@
                     }
                 },
                 "icon": "FolderAccountOutline",
-                "version": "1.56.0",
+                "version": "1.56.1",
                 "x-schema-org": "schema:Project",
                 "x-zgw-equivalent": "Zaak",
                 "x-openregister-archival": {
@@ -2394,7 +2394,12 @@
                             "materialise": true,
                             "description": "What the applicant is told the current status means, from the linked statusType's publicDescription. Empty when the status declares none, and it never falls back to the internal description: that one is written for a colleague. Materialised and rematerialised like statusPublicLabel.",
                             "expression": {
-                                "prop": "@ref.statusType.publicDescription"
+                                "coalesce": [
+                                    {
+                                        "prop": "@ref.statusType.publicDescription"
+                                    },
+                                    ""
+                                ]
                             }
                         },
                         "resultPublicLabel": {
@@ -2593,9 +2598,14 @@
                         "statusRole": {
                             "type": "string",
                             "materialise": true,
-                            "description": "What the status this case sits in MEANS in a process (statusType.role): intake, pending-info, in-progress, review, closed or stranded. Materialised for the reason waitingOn is: a cross-object @ref lookup resolves only in OpenRegister's save-time listener, and the case page reads the stage off the case it already holds. NOT coalesced, on purpose. A status that declares no role leaves this empty, and the case page then shows no what-now card and keeps the Lifecycle button, which is the honest answer for a case type nobody has annotated. After editing a statusType's role, run occ openregister:rematerialise-calculations.",
+                            "description": "What the status this case sits in MEANS in a process (statusType.role): intake, pending-info, in-progress, review, closed or stranded. Materialised for the reason waitingOn is: a cross-object @ref lookup resolves only in OpenRegister's save-time listener, and the case page reads the stage off the case it already holds. Never coalesced to another role, on purpose: a status that declares no role leaves this empty (the empty string, so a move off a status that had one clears it; a bare null would keep the old role, because OpenRegister keeps the stored value when an operand is absent), and the case page then shows no what-now card and keeps the Lifecycle button, which is the honest answer for a case type nobody has annotated. After editing a statusType's role, run occ openregister:rematerialise-calculations.",
                             "expression": {
-                                "prop": "@ref.statusType.role"
+                                "coalesce": [
+                                    {
+                                        "prop": "@ref.statusType.role"
+                                    },
+                                    ""
+                                ]
                             }
                         },
                         "daysUntilDeadline": {
@@ -7332,7 +7342,7 @@
             "bezwaarDecision": {
                 "slug": "bezwaarDecision",
                 "icon": "Gavel",
-                "version": "1.0.0",
+                "version": "1.1.0",
                 "x-schema-org": "schema:Action",
                 "x-zgw-equivalent": "BeslissingOpBezwaar",
                 "title": "Objection Decision",
@@ -7543,11 +7553,54 @@
                         "type": "string",
                         "enum": [
                             "draft",
+                            "awaiting-decidesk",
                             "published"
                         ],
                         "default": "draft",
-                        "description": "Draft until publish() validates required fields and sets publishedAt",
+                        "description": "Draft until publish() validates it; publish() raises the decision in the decision app (decidesk) and stores awaiting-decidesk with its decisionRef until that app concludes it; published once it is published. Kept in step with currentStatus.",
                         "title": "Status"
+                    },
+                    "currentStatus": {
+                        "type": "string",
+                        "enum": [
+                            "draft",
+                            "awaiting-decidesk",
+                            "signed",
+                            "published",
+                            "archived"
+                        ],
+                        "default": "draft",
+                        "description": "The status on the decision-document lifecycle: approved is stored as awaiting-decidesk (raised in the decision app), sent as published (that app adopted it); rejected or withdrawn there moves it back to draft.",
+                        "title": "Current status"
+                    },
+                    "decisionRef": {
+                        "type": "string",
+                        "maxLength": 255,
+                        "description": "The decision app's decision this decision was raised as; cleared when that app rejects or withdraws it.",
+                        "title": "Decision reference"
+                    },
+                    "approvedBy": {
+                        "type": "string",
+                        "description": "Who raised it in the decision app.",
+                        "title": "Raised by"
+                    },
+                    "approvedAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "description": "When it was raised in the decision app.",
+                        "title": "Raised at"
+                    },
+                    "signedAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "description": "When the decision app concluded it as adopted.",
+                        "title": "Signed at"
+                    },
+                    "sentAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "description": "When it was published.",
+                        "title": "Sent at"
                     }
                 }
             },

@@ -345,6 +345,7 @@
 								"content": {
 									"label": "Completed this month",
 									"caption": "{avgProcessingDays} days on average",
+									"captionEmptyText": "",
 									"route": {
 										"name": "Cases",
 										"query": {
@@ -3313,6 +3314,7 @@
 									"overflow": true,
 									"widgetIds": [
 										"case-related-cases-card",
+										"case-split-reference",
 										"case-related-card",
 										"case-sub-cases-card",
 										"case-projects-card",
@@ -7475,6 +7477,33 @@
 						}
 					},
 					{
+						"id": "case-split-reference",
+						"type": "banner",
+						"title": "Split",
+						"_note": "case-management REQ-CM-50 'the original SHALL show a reference to what moved': on a case that was split, the Related tab opens on the one line the split wrote (splitNote, CaseSplitPlan::noteFor) and a link to the new case (splitInto). Decided on the record alone, so the record is the banner's subject; a case never split draws nothing.",
+						"content": {
+							"variant": "info",
+							"icon": "CallSplit",
+							"lead": "Part of this case moved.",
+							"text": "{subject.splitNote}",
+							"visibleWhen": {
+								"field": "splitNote",
+								"op": "notEmpty"
+							},
+							"actions": [
+								{
+									"label": "Open the new case",
+									"route": {
+										"name": "CaseDetail",
+										"params": {
+											"id": "@subject.splitInto"
+										}
+									}
+								}
+							]
+						}
+					},
+					{
 						"id": "case-related-cases-card",
 						"type": "record-list",
 						"title": "Related cases",
@@ -9277,7 +9306,27 @@
 							"endpointSource": {
 								"url": "/apps/dossiq/api/dashboard/kpis"
 							},
-							"valueField": "slaCompliance"
+							"valueField": "slaCompliance",
+							"_emptyTextNote": "DASH-012c: with no closed case that had a deadline the figure is null; the tile says No data, never 0%.",
+							"emptyText": "No data",
+							"_variantWhenNote": "DASH-012a: green from 80%, yellow from 60%, red below; first match wins. A null figure (No data) matches no rule and stays untinted.",
+							"variantWhen": [
+								{
+									"op": "gte",
+									"value": 80,
+									"variant": "success"
+								},
+								{
+									"op": "gte",
+									"value": 60,
+									"variant": "warning"
+								},
+								{
+									"op": "lt",
+									"value": 60,
+									"variant": "error"
+								}
+							]
 						}
 					},
 					"cases-by-status": {

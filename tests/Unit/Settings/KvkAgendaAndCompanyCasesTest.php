@@ -126,4 +126,21 @@ class KvkAgendaAndCompanyCasesTest extends TestCase {
 		$this->assertSame(expected: 'Werkinstructie UBO-opgave 2.3', actual: $sanne[0]['data']['summary']);
 		$this->assertSame(expected: 'geldt vanaf 1 december · online sessie van {{cast:iris.displayName}}', actual: $sanne[0]['data']['description']);
 	}//end testSannesWorkInstructionSessionCarriesTheStartBoardsMetaLine()
+
+	/**
+	 * Only Fenna Roelofs' counter appointment carries public words, the ones board kvk/PtStatus prints in its aside "Afspraak".
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-case-hands-the-portal-the-appointments-marked-for-the-resident
+	 */
+	public function testOnlyFennasAppointmentCarriesThePortalsPublicWords(): void {
+		$public = array_filter($this->set()['appointments'], static fn (array $row): bool => isset($row['data']['public']));
+
+		$this->assertSame(expected: ['kvk-afspraak-fenna'], actual: array_values(array_column($public, 'key')));
+		$this->assertSame(
+			expected: ['summary' => 'Identiteitscontrole en KVK-nummer', 'location' => 'KVK-kantoor Utrecht, balie 2'],
+			actual: array_values($public)[0]['data']['public']
+		);
+	}//end testOnlyFennasAppointmentCarriesThePortalsPublicWords()
 }//end class

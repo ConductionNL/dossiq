@@ -252,13 +252,14 @@ class CreatesIgnoreCallerIdentityTest extends TestCase {
 		match ($path) {
 			'appointment' => $this->appointments()->bookAppointment(caseId: 'case-1', data: self::FORGED + ['start' => '2026-11-10T10:00:00+01:00']),
 			'consultation' => $this->consultations()->createConsultation(data: self::FORGED + ['parentCase' => 'case-1', 'adviceAuthority' => 'milieu', 'questionFormulation' => 'Q']),
-			'decision' => (new DecisionService($this->settings, $users, $this->createMock(GuardedMove::class), $logger, $this->createMock(BezwaarDecisionDelegationService::class), new DecisionValidator()))
+			'decision' => (new DecisionService($this->settings, $users, $this->createMock(GuardedMove::class), $logger, $this->createMock(BezwaarDecisionDelegationService::class), new DecisionValidator(), new \OCA\Dossiq\Service\Objection\DecisionStatusMoves(lifecycle: \OCA\Dossiq\Tests\Unit\Support\BareDecisionDocumentLifecycle::make())))
 				->draft(objectionId: 'objection-1', payload: self::FORGED + ['dispositionType' => 'dismissed', 'reasoning' => 'R', 'legalBasis' => 'Awb 7:11']),
 			'beschikking' => (new GrantDecisionService(
 				settingsService: $this->settings,
 				subsidyService: new GrantService(settingsService: $this->settings, logger: $logger),
 				userSession: $users,
-				logger: $logger
+				logger: $logger,
+				moves: new \OCA\Dossiq\Service\Grant\DecisionStatusMoves(lifecycle: \OCA\Dossiq\Tests\Unit\Support\BareDecisionDocumentLifecycle::make())
 			))->createDraft(requestId: 'request-1', payload: self::FORGED + ['grantedAmount' => 1000], sequence: 1),
 			'aanvraag' => (new GrantService(settingsService: $this->settings, logger: $logger))
 				->createAanvraag(payload: self::FORGED + ['subsidyScheme' => 'regeling-1']),

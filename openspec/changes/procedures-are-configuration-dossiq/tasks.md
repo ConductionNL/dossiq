@@ -45,7 +45,9 @@ Lane order, waits and file coordination: hydra `openspec/changes/procedures-are-
 - [ ] **T07** R4 subsidie package
   - Open (5 Dec 2026): hydra R4 runs after R3 ships C16 (T06). The `subsidie` package itself ships (T02); left is the grant code onto configuration.
   - 7 Dec 2026, laptop lane localhost-1: the drains and repair counts this row waits on are measured zero on the laptop demo host (dossiq#8889: portaalVerzoek, soft-deleted cases, embedded objection audit, tenancy unmigrated, inspection carry-over, one-term unbound rows, CMMN case plans). What is left is build work for a cloud lane, handed back in COORDINATOR-QUEUE.md.
-- [ ] **T08** R5 decision document, frozen record, numbered series, reference guard
+- [x] **T08** R5 decision document, frozen record, numbered series, reference guard
+  - Done 10 Dec 2026 (helper-dossiq-1): paths 1 (beschikking) and 2 (grant) are on the core; path 3 (bezwaar) is
+    T10's and path 4 (Woo) is T11's, as the path order below says.
   - Open (5 Dec 2026): hydra R5 moves wait on `dossiq-decisions-to-decidiq` (lane dossiq-3).
   - Re-measured 7 Dec 2026 (app lane dossiq-p1, development): the wait is gone. `dossiq-decisions-to-decidiq` has one
     open task left, the `decisionTable` schema retirement, which waits on a drain and touches none of these classes.
@@ -117,7 +119,34 @@ Lane order, waits and file coordination: hydra `openspec/changes/procedures-are-
     2. **Grant** (`Grant/GrantDecisionService`) has no approval step and stores `status` draft/granted/withdrawn on
        `subsidieBeschikking`, not `currentStatus`. Moving it adds an approval step the grant board DqGrant does not
        draw and migrates stored grant decisions, so it follows the board answer of question Q1 (design.md, Screens).
+       Decided 8 Dec 2026 (coordinator, delegated by Ruben; option (a)): a grant kind on the core with
+       `authorityRequired` false, `statusNames` granted = sent, withdrawal as the grant's own edge, and a repair step
+       moving the stored `status` to `currentStatus`. DqGrant stays as drawn.
+       10 Dec 2026 (helper-dossiq-1): **path 2 is done**. `Grant/DecisionStatusMoves` is the grant kind on the core
+       (no mandate act, no remedy clause, the signer recorded from the session is the signature; `sent` stored as
+       `granted`; `withdrawn` reads as `archived`, so a withdrawn grant moves nowhere). Signing asks the core for
+       `approved` (as the signer, since DqGrant draws no approval step) and then `signed`; granting asks it for
+       `sent`; a signed or granted grant is not signed or granted again (400 with the core's sentence).
+       `subsidieBeschikking` 1.1.0 carries `currentStatus` (and `approvedBy`, `approvedAt`, `signedAt`, `sentAt`);
+       the older `status` is kept in step (the current status where it knows it, else draft), because the subsidy
+       register and its feed filter on `status` = granted. The repair step `MoveDecisionStatusOntoCurrentStatus`
+       gives stored grants their `currentStatus` (a signed draft is `signed`), once (app config key
+       `grant_decision_current_status_moved`). No code withdraws a grant today; when one does, it writes
+       `withdrawn`, which the core reads as terminal.
     3. **Bezwaar** (`Objection/DecisionService`) is T10's order (R7), after this.
+       11 Dec 2026 (helper-dossiq-1): **path 3 is on the core.** `Objection/DecisionStatusMoves` is the bezwaar
+       kind (no mandate act here, since the decision app decides; the remedy clause is `appealNotice`, which
+       `DecisionValidator` checks; no filinq signature). `publish()` asks the core for `approved`, stored as
+       `awaiting-decidesk`, before anything is raised, so a raised or published decision is refused and raises
+       nothing twice. The decision app's conclusion (`ObjectionDecisionOutcomeListener` ->
+       `ConcludedObjectionDecision`, only for the decision whose `decisionRef` it is): adopted is the core's
+       `signed` then `sent`, stored as `published` with `publishedAt`; rejected or withdrawn is `draft` again
+       without its `decisionRef`. Before this nothing moved a decision out of `awaiting-decidesk`.
+       `bezwaarDecision` 1.1.0 (register 0.20.136) declares `currentStatus`, `approvedBy`, `approvedAt`,
+       `signedAt`, `sentAt` and `decisionRef`, which publish() wrote while undeclared; the older `status` is
+       kept in step (the objection guard reads it). Stored rows need no repair: an absent `currentStatus` reads
+       the older `status`. Left of T10: the C11 to C14 and C24 moves (relation core, decidiq meetings and
+       governance bodies, legal hold), one change per capability.
     4. **Woo** (`DisclosureDecisionService`) is T11 (R8), last.
 - [x] **T09** R6 one term capability and notice templates
   - Open (5 Dec 2026): its own change, `one-term-capability`. Measured on development 20fef421: of the `termijn` rows,

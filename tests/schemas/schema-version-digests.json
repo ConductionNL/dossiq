@@ -592,7 +592,7 @@
         "digest": "961d32bffd59a5bd06c30d04582202704f0faca8a56da757e136b9c4652322b9"
     },
     "lib/Settings/dossiq_register.json::bezwaarDecision": {
-        "version": "1.0.0",
+        "version": "1.1.0",
         "digest": "88a4ccda7c11573f6cf4adf06a2df9e73a65334e148fb419a2d3ed9bc1eb453a"
     },
     "lib/Settings/dossiq_register.json::bezwaaradviescommissie": {
@@ -600,8 +600,8 @@
         "digest": "d192c5258cfac5265db0ba34a5b226609855f6eac2abd56b6873df27df76427d"
     },
     "lib/Settings/dossiq_register.json::case": {
-        "version": "1.56.0",
-        "digest": "c4df6b2b1a082debadc558c2c55d8b83ec4c56be6164fc80c04ffa172e0a4b10"
+        "version": "1.56.1",
+        "digest": "68641a449aac0160e6658e47de83b1271796ec583e7bb243579a0b2588c46d56"
     },
     "lib/Settings/dossiq_register.json::case-location": {
         "version": "1.2.0",
@@ -652,7 +652,7 @@
         "digest": "edf99e78dccf60f40528c7ec7906bda9a92c691e0142906b9d649af2120ac14a"
     },
     "lib/Settings/dossiq_register.json::caseType": {
-        "version": "1.47.0",
+        "version": "1.48.0",
         "digest": "dbbfd52696a00662451f8e487669d62c5b96851e3e68cff4350fa5cdf5983038"
     },
     "lib/Settings/dossiq_register.json::casetransfer": {
@@ -1180,7 +1180,7 @@
         "digest": "242247a5a7a881d3c8d4be5d2e774d95668320473031f27d9cfbdf1fa939ecf4"
     },
     "lib/Settings/register.d/50-subsidie.json::subsidieBeschikking": {
-        "version": "1.0.1",
+        "version": "1.1.0",
         "digest": "9e2e8d8aa41391b2b9d10c429f684fb600cb17b1f03c69098838039b66ca2014"
     },
     "lib/Settings/register.d/50-subsidie.json::subsidieRegeling": {
@@ -1948,7 +1948,7 @@
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
     "lib/Settings/register.d/99-case-payment-state-labels.json::case": {
-        "version": "1.56.1",
+        "version": "1.56.2",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
     "lib/Settings/register.d/99-case-platform-sharing.json::case": {
@@ -2404,8 +2404,8 @@
         "digest": "755ad654ea865630c56b5e32d82ad0eaa41579357b5d434b779db81499bc3537"
     },
     "lib/Settings/register.d/99-status-stage.json::case": {
-        "version": "1.68.0",
-        "digest": "6e291c3baebef35c2d6a222bcdbedb6970456870c1ccf70f519162b268f0bc94"
+        "version": "1.94.1",
+        "digest": "cbf85cdead51ac8022e3d971c727b9b04bfdc02950d1b661a39fdd6d90c397ad"
     },
     "lib/Settings/register.d/99-status-stage.json::caseType": {
         "version": "1.59.0",
