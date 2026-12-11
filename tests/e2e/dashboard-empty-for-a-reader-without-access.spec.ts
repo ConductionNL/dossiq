@@ -62,14 +62,19 @@ function widget(page: Page, id: string): Locator {
 }
 
 /**
- * The figure a KPI card draws.
+ * The figure a KPI card in the header row draws. The simple profile lays the
+ * KPI cards out as the page's `kpiRow`, outside the grid, so a card is found
+ * by its title.
  *
- * @param page The page.
- * @param id   The KPI widget id.
+ * @param page  The page.
+ * @param title The card's title.
  * @return The value element.
  */
-function figure(page: Page, id: string): Locator {
-	return widget(page, id).locator('.cn-kpi-card__value')
+function figure(page: Page, title: string): Locator {
+	return page
+		.locator('.cn-dashboard-page__kpi-cell')
+		.filter({ has: page.locator('.cn-kpi-card__title-text', { hasText: new RegExp(`^\\s*${title}\\s*$`) }) })
+		.locator('.cn-kpi-card__value')
 }
 
 /**
@@ -80,7 +85,7 @@ function figure(page: Page, id: string): Locator {
 async function openDashboard(page: Page): Promise<void> {
 	await page.goto(DASHBOARD_URL, PAGE_LOAD)
 	await dismissSupportDialog(page)
-	await expect(figure(page, 'kpi-open-cases')).toHaveText(/\d/, { timeout: 30_000 })
+	await expect(figure(page, 'Open cases')).toHaveText(/\d/, { timeout: 30_000 })
 }
 
 test.describe('the Dashboard of a reader who may read no case', () => {
@@ -137,8 +142,8 @@ test.describe('the Dashboard of a reader who may read no case', () => {
 		await expect(page.getByRole('button', { name: /^(Personal|Team|All)$/ })).toHaveCount(0)
 
 		// DASH-009b: zero values while the administrator's open, late case exists.
-		for (const id of ['kpi-open-cases', 'kpi-overdue', 'kpi-completed', 'kpi-my-tasks']) {
-			await expect(figure(page, id), `${id} reads 0`).toHaveText(/^\s*0\s*$/)
+		for (const title of ['Open cases', 'Late', 'Completed this month', 'My tasks']) {
+			await expect(figure(page, title), `${title} reads 0`).toHaveText(/^\s*0\s*$/)
 		}
 		for (const id of ['cases-by-status', 'cases-by-type']) {
 			await expect(widget(page, id).locator('.cn-chart-widget__bar-row'), `${id} draws no bar`).toHaveCount(0)
@@ -161,9 +166,12 @@ test.describe('the Dashboard of a reader who may read no case', () => {
 
 		// A first visit offers the getting-started tour. The captured session
 		// seeds the tour's browser-local seen marker; take it away to be the
-		// first visit the scenario describes (the account is new, so no server
-		// preference says otherwise).
-		await page.evaluate(() => {
+		// first visit the scenario describes. The account outlives a run, and a
+		// tour an earlier run left open is stored server-side as paused progress
+		// (useWalkthrough), which stops it opening again: PUT with an empty value
+		// deletes that preference and the completed version alike
+		// (PreferencesController::setPreference).
+		await page.evaluate(async () => {
 			try {
 				window.localStorage.removeItem('cn-walkthrough-seen:dossiq')
 				for (const key of Object.keys(window.localStorage)) {
@@ -173,6 +181,14 @@ test.describe('the Dashboard of a reader who may read no case', () => {
 				}
 			} catch {
 				/* blocked storage */
+			}
+			const requestToken = (window as unknown as { OC?: { requestToken?: string } }).OC?.requestToken ?? ''
+			for (const key of ['walkthrough_completed_version', 'walkthrough_completed_version-progress']) {
+				await fetch(`/index.php/apps/dossiq/api/preferences/${key}`, {
+					method: 'PUT',
+					headers: { 'Content-Type': 'application/json', requesttoken: requestToken },
+					body: JSON.stringify({ value: '' }),
+				})
 			}
 		})
 		await page.reload(PAGE_LOAD)
