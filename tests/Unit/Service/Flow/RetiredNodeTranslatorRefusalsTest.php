@@ -153,6 +153,15 @@ class RetiredNodeTranslatorRefusalsTest extends TestCase {
 	}//end testANotifyRoleWithAnUnreadableRoleIsRefused()
 
 	/**
+	 * Without an ask translator wired in, an ask cannot be carried and is refused.
+	 *
+	 * @return void
+	 */
+	public function testAnAskWithoutAnAskTranslatorIsRefused(): void {
+		$this->assertRefused($this->translator(), RetiredNodeMap::ASK_PERSON, ['question' => 'Q', 'assignee' => 'behandelaars'], 'no ask translator is available');
+	}//end testAnAskWithoutAnAskTranslatorIsRefused()
+
+	/**
 	 * A set-field step without a plain field, or with a placeholder-shaped value, is refused.
 	 *
 	 * @return void

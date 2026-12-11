@@ -274,6 +274,28 @@ class ConsultationServiceTest extends TestCase {
 	}//end testCreateConsultationFailsWhenTheQuestionIsMissing()
 
 	/**
+	 * A consultation whose latest response date is empty() after defaulting ("0") is refused on that date.
+	 *
+	 * @return void
+	 */
+	public function testCreateConsultationFailsWhenTheResponseDateIsEmpty(): void {
+		$objectService = $this->createMock(originalClassName: ConsultationObjectServiceStub::class);
+		$objectService->expects($this->never())->method('saveObject');
+		$this->settings->method('getObjectService')->willReturn($objectService);
+		$this->settings->method('getConfigValue')->willReturn('some-id');
+
+		$this->expectException(exception: \RuntimeException::class);
+		$this->expectExceptionMessage(message: 'uiterlijkeReactiedatum is required');
+
+		$this->service->createConsultation(data: [
+			'adviceAuthority' => 'Brandweer',
+			'parentCase' => 'case-1',
+			'questionFormulation' => 'Is het brandveilig?',
+			'latestResponseDate' => '0',
+		]);
+	}//end testCreateConsultationFailsWhenTheResponseDateIsEmpty()
+
+	/**
 	 * The overdue consultations a reader filter is given are only those it may read; without one, all (advice-onto-task 1.1 pin).
 	 *
 	 * @return void
