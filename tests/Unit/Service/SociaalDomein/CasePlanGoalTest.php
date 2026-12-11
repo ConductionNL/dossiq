@@ -313,4 +313,14 @@ class CasePlanGoalTest extends TestCase {
 			}
 		}
 	}//end testClosingThroughTheCaseKeepsTheCloseRules()
+	/**
+	 * A blank plan id has no goals, even when goals exist for other plans.
+	 *
+	 * @return void
+	 */
+	public function testABlankPlanHasNoGoals(): void {
+		$this->objects->seed(CasePlanGoals::SCHEMA, ['id' => 'goal-x', 'plan' => '  ', 'description' => 'stray']);
+
+		self::assertSame(expected: [], actual: $this->goals->ofPlan(planId: '  '));
+	}//end testABlankPlanHasNoGoals()
 }//end class

@@ -223,6 +223,10 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 		// rijkshuisstijl/PtOverview: "Dienst Voorbeeldregelingen · DVR-...").
 		// Written by a person, never an OIN; empty leaves the part out.
 		'organisationPublicName',
+		// THE CASE'S OWN FACTS its case type shows the resident (property
+		// definitions with portalVisible), as {label, labels, value, render}
+		// (board rijkshuisstijl/PtCase 'Uw verzoek': Onderwerp, Periode).
+		'portalFacts',
 		// WHETHER THE CASE HAS ENDED, as "Mijn zaken" reads it (`closedField`).
 		// A yes or no, calculated from the status type; nothing internal.
 		'isFinalStatus',
@@ -285,6 +289,7 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 	 */
 	public const CITIZEN_CASE_DETAIL_FIELDS = [
 		'identifier',
+		CasePortalFacts::FIELD,
 		'assignedGroupPublicName',
 		'title',
 		StatusPublicLabels::CASE_LABEL_FIELD,
@@ -324,6 +329,8 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 		'plannedDecisionDate' => ['label' => 'Verwacht besluit op'],
 		'receivedAt' => ['label' => 'Ontvangen op'],
 		'wooPublicationUrl' => ['label' => 'Gepubliceerd besluit'],
+		// One fact each, under its own label (portaliq `format: facts`).
+		CasePortalFacts::FIELD => ['format' => 'facts'],
 	];
 
 	/**

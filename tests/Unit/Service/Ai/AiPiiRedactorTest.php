@@ -15,6 +15,8 @@ namespace OCA\Dossiq\Tests\Unit\Service\Ai;
 
 use OCA\Dossiq\Service\Ai\AiPiiRedactor;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
+use OCA\Dossiq\Tests\Support\FunctionShadow;
 
 /**
  * @covers \OCA\Dossiq\Service\Ai\AiPiiRedactor
@@ -72,4 +74,47 @@ class AiPiiRedactorTest extends TestCase {
 		);
 		$this->assertSame('Geen persoonsgegevens.', (new AiPiiRedactor())->strip('Geen persoonsgegevens.'));
 	}//end testAPromptIsStrippedToTypedPlaceholders()
+
+	/**
+	 * Drop the function overrides a test put in place.
+	 *
+	 * @return void
+	 */
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}//end tearDown()
+
+	/**
+	 * A pattern that fails to run reports no span for its category and the others still do.
+	 *
+	 * @return void
+	 */
+	public function testAFailingPatternIsSkipped(): void {
+		FunctionShadow::override('preg_match_all', static function (string $pattern, string $subject, &$matches, int $flags): int|false {
+			if ($pattern === '/\b\d{9}\b/') {
+				return false;
+			}
+
+			return \preg_match_all($pattern, $subject, $matches, $flags);
+		});
+
+		$spans = (new AiPiiRedactor())->detectSpans('BSN 123456789 woont op 1234 AB');
+
+		self::assertSame([['start' => 23, 'end' => 30, 'category' => 'postcode', 'text' => '1234 AB']], $spans);
+	}//end testAFailingPatternIsSkipped()
+
+	/**
+	 * A pattern that fails to replace throws instead of handing on the unredacted prompt.
+	 *
+	 * @return void
+	 */
+	public function testAFailingReplaceRefusesThePrompt(): void {
+		FunctionShadow::override('preg_replace', static fn (): ?string => null);
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('The prompt could not be redacted.');
+
+		(new AiPiiRedactor())->strip('BSN 123456789');
+	}//end testAFailingReplaceRefusesThePrompt()
 }//end class

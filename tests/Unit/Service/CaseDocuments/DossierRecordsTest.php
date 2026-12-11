@@ -117,6 +117,32 @@ class DossierRecordsTest extends TestCase {
 	}//end testUnlinkingRemovesTheJoinsOnly()
 
 	/**
+	 * A join row without an id cannot be deleted, so unlinking it removes nothing.
+	 *
+	 * @return void
+	 */
+	public function testAJoinWithoutAnIdIsNotUnlinked(): void {
+		$this->register->seed(schema: 'zio', uuid: '', row: ['case' => 'case-1', 'informatieobject' => 'doc-1']);
+
+		$this->assertFalse(condition: $this->records()->unlink(caseId: 'case-1', infoObjectId: 'doc-1'));
+		$this->assertSame(expected: [], actual: $this->register->deletes);
+		$this->assertCount(expectedCount: 1, haystack: $this->register->all('zio'));
+	}//end testAJoinWithoutAnIdIsNotUnlinked()
+
+	/**
+	 * A case whose joins name no document has no documents, not every document in the register.
+	 *
+	 * @return void
+	 */
+	public function testJoinsWithoutADocumentReadNoDocuments(): void {
+		$this->register->seed(schema: 'zio', uuid: 'j-1', row: ['case' => 'case-1']);
+		$this->register->seed(schema: 'io', uuid: 'doc-1', row: ['title' => 'Brief']);
+
+		$this->assertSame(expected: [], actual: $this->records()->documentsOf(caseId: 'case-1'));
+		$this->assertSame(expected: [], actual: $this->records()->documentsOf(caseId: 'case-without-joins'));
+	}//end testJoinsWithoutADocumentReadNoDocuments()
+
+	/**
 	 * The documents of a case are the ones its joins point at that resolve.
 	 *
 	 * @return void

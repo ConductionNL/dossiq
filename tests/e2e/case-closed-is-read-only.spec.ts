@@ -38,7 +38,7 @@ let api: APIRequestContext
 let token = ''
 let sm: StateMachine
 let resultType = ''
-const ids = { open: '', closed: '' }
+const ids = { open: '', closed: '', moved: '' }
 
 /** The Data tab's value cell for one field, by its label. */
 function dataCell(page: Page, label: string) {
@@ -115,6 +115,16 @@ test.describe('a closed case is read-only', () => {
 			resultTypeId: resultType,
 		}))
 		expect((await showObject(api, 'case', ids.closed)).isFinalStatus).toBe(true)
+		// Closed through the move, as a handler closes it: the closing move
+		// writes the result record the header chip reads (CaseMoveLedger).
+		ids.moved = objectId(await seedCase(api, token, {
+			title: `${RUN_PREFIX} Kapvergunning Lindelaan besloten`,
+			caseType: sm.caseTypeId,
+			assignee: 'admin',
+			status: sm.statusInProgress,
+		}))
+		await moveTo(ids.moved, sm.statusDone, resultType)
+		expect((await showObject(api, 'case', ids.moved)).isFinalStatus).toBe(true)
 	})
 
 	test.afterAll(async () => {
@@ -122,9 +132,8 @@ test.describe('a closed case is read-only', () => {
 		await api?.dispose()
 	})
 
-	// No @e2e anchor: CDV-11a also wants the result 'displayed prominently',
-	// and the closed case's page names its result nowhere (NOTE cov-unit-7,
-	// 11 Dec). What this test holds is the read-only half.
+	// CDV-11a's read-only half on a case seeded at its final status; the
+	// result chip is asserted on a case closed through the move, below.
 	test('a case at its final status offers no editor; an open case of the same type does', async ({ page }) => {
 		// The control: an open case of the same type has the editors.
 		await openCase(page, ids.open)
@@ -136,6 +145,23 @@ test.describe('a closed case is read-only', () => {
 		// No inline editor on any field, and no Edit on the page.
 		await expect(editTitle(page)).toHaveCount(0)
 		await expect(page.locator('.cn-object-data-widget').getByRole('button', { name: /^(Edit|Bewerk) / })).toHaveCount(0)
+		await expect(headerEdit(page)).toHaveCount(0)
+	})
+
+	// @e2e case-dashboard-view::cdv-11a-final-status-read-only
+	// The lifecycle half (no move on a closed case) is held by
+	// case-lifecycle-on-the-page.spec.ts 'a closed case offers no move at all'.
+	test('a case closed with a result names it in the header and offers no editor', async ({ page }) => {
+		// The control: the open case of the same type shows no result chip.
+		await openCase(page, ids.open)
+		await expect(editTitle(page)).toBeVisible()
+		await expect(page.locator('[data-testid="cn-detail-header-chip-result"]')).toHaveCount(0)
+
+		await openCase(page, ids.moved)
+		const chip = page.locator('[data-testid="cn-detail-header-chip-result"]')
+		await expect(chip).toBeVisible({ timeout: 30_000 })
+		await expect(chip).toContainText(GRANTED)
+		await expect(editTitle(page)).toHaveCount(0)
 		await expect(headerEdit(page)).toHaveCount(0)
 	})
 

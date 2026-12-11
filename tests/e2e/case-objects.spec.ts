@@ -322,6 +322,7 @@ test.describe('Case objects', () => {
 
 	// @e2e openspec/specs/case-management/spec.md#the-tab-lists-the-cases-objects
 	// @e2e case-management::the-tab-lists-the-cases-objects
+	// @e2e case-dashboard-view::cdv-05b-display-linked-objects
 	test('the tab lists this case objects and not another case one', async ({
 		page,
 	}) => {
@@ -350,6 +351,7 @@ test.describe('Case objects', () => {
 
 	// @e2e openspec/specs/case-management/spec.md#an-empty-case-shows-the-tab
 	// @e2e case-management::an-empty-case-shows-the-tab
+	// @e2e case-dashboard-view::cdv-05e-no-linked-objects
 	test('a case without objects shows the tab, its empty state and the way out', async ({
 		page,
 	}) => {
@@ -453,6 +455,7 @@ test.describe('Case objects', () => {
 
 	// @e2e openspec/specs/case-management/spec.md#a-linked-object-shows-up-in-the-tab
 	// @e2e case-management::a-linked-object-shows-up-in-the-tab
+	// @e2e case-dashboard-view::cdv-05d-add-linked-object
 	test('an object linked from the case carries that case and shows up in the tab', async ({
 		page,
 	}) => {

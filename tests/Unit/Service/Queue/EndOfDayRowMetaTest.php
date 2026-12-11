@@ -204,6 +204,20 @@ class EndOfDayRowMetaTest extends TestCase {
 	}//end testPrimedRowsReadTheirCasesAndStatusesInTwoSearches()
 
 	/**
+	 * Rows naming no uuid prime nothing: no search is sent for an empty list.
+	 *
+	 * @return void
+	 */
+	public function testRowsWithoutAUuidPrimeNoSearch(): void {
+		$meta = $this->meta(objects: ['c1' => ['identifier' => '2026-0001']]);
+
+		$meta->prime(items: [['subjectType' => 'case', 'subjectId' => 'c1'], ['subjectType' => 'case']]);
+
+		$this->assertSame(expected: [], actual: $this->searches);
+		$this->assertSame(expected: [], actual: $this->finds);
+	}//end testRowsWithoutAUuidPrimeNoSearch()
+
+	/**
 	 * A status name stored as a language map reads as its Dutch text, not "Array".
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-translatable-titles-read-as-text/specs/case-types/spec.md

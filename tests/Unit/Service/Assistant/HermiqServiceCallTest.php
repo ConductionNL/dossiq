@@ -36,7 +36,7 @@ use RuntimeException;
 /**
  * @covers \OCA\Dossiq\Service\Assistant\HermiqServiceCall
  * @covers \OCA\Dossiq\Service\Assistant\HermiqAssistantException
- * @uses   \OCA\Dossiq\Service\Assistant\HermiqPost
+ * @covers \OCA\Dossiq\Service\Assistant\HermiqPost
  */
 class HermiqServiceCallTest extends TestCase {
 	/**

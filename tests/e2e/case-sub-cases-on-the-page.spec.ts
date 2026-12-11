@@ -133,6 +133,7 @@ test.describe('REQ-CM-06 / REQ-CM-18: sub-cases on the case page', () => {
 
 	// @e2e case-management::cm-06g-case-detail-shows-sub-cases-section
 	// @e2e case-management::cm-18b-sub-cases-displayed-on-parent
+	// @e2e case-dashboard-view::cdv-05a-display-sub-cases
 	test('the parent lists both sub-cases with status, assignee and deadline, rolls them up, and opens one on click', async ({ page }) => {
 		const active = await showObject(api, 'case', ids.active)
 		const deadline = String(active.deadline ?? '').slice(0, 10)

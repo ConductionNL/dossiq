@@ -356,4 +356,35 @@ class CrossDomainExistenceTest extends TestCase {
 
 		$this->existence->lookUp(bsn: '  ', ownDomain: 'Wmo', ground: 'wettelijke-taak', requester: 'anna');
 	}//end testALookupWithNoPersonIsRefused()
+
+	/**
+	 * A case with neither handler nor team names its domain as the contact.
+	 *
+	 * @return void
+	 */
+	public function testTheContactFallsBackToTheDomain(): void {
+		unset($this->objects->store['jeugdwetZaak']['jw-1']['handlerId']);
+		$this->objects->store['jeugdwetZaak']['jw-1']['districtTeam'] = '   ';
+
+		$found = $this->existence->lookUp(
+			bsn: self::BSN,
+			ownDomain: 'Wmo',
+			ground: 'wettelijke-taak',
+			requester: 'anna',
+		);
+
+		self::assertSame('Jeugdwet', $found[0]['domain']);
+		self::assertSame('Jeugdwet', $found[0]['contact']);
+	}//end testTheContactFallsBackToTheDomain()
+
+	/**
+	 * Asking what was looked up about nobody answers nothing, even after a lookup was logged.
+	 *
+	 * @return void
+	 */
+	public function testTheLookupsAboutNobodyAreNone(): void {
+		$this->existence->lookUp(bsn: self::BSN, ownDomain: 'Wmo', ground: 'wettelijke-taak', requester: 'anna');
+
+		self::assertSame([], $this->existence->lookupsAbout(bsn: '  '));
+	}//end testTheLookupsAboutNobodyAreNone()
 }//end class

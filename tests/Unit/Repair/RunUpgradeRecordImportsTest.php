@@ -78,4 +78,17 @@ class RunUpgradeRecordImportsTest extends TestCase {
 			$this->step(answers: $answers, openRegister: $openRegister)->run($output);
 		}
 	}//end testItNeverAbortsTheUpgrade()
+
+	/**
+	 * When no case type imports on upgrade the step says so and warns about nothing.
+	 *
+	 * @return void
+	 */
+	public function testNoUpgradeImportIsReportedAsSuch(): void {
+		$output = $this->createMock(originalClassName: IOutput::class);
+		$output->expects(self::once())->method('info')->with('No case type imports records on upgrade.');
+		$output->expects(self::never())->method('warning');
+
+		$this->step(answers: [])->run($output);
+	}//end testNoUpgradeImportIsReportedAsSuch()
 }//end class

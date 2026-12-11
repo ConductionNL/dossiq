@@ -12603,7 +12603,7 @@
 							"title": "{name}",
 							"meta": "{summary}",
 							"pill": {
-								"label": "{usage}",
+								"field": "usage",
 								"variant": "default"
 							},
 							"limit": 50,

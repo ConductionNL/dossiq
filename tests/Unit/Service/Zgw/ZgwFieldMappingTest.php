@@ -286,4 +286,19 @@ class ZgwFieldMappingTest extends TestCase {
 			actual: $mapper->runs
 		);
 	}//end testTheForRunsUseTheEntityOfTheirOwnConfiguration()
+	/**
+	 * `queryFilters()` translates mapped ZGW query parameters and drops the reserved ones.
+	 *
+	 * @return void
+	 */
+	public function testQueryFiltersTranslateMappedParameters(): void {
+		$mapper = new ZgwFieldMapping(mappingService: null);
+
+		$filters = $mapper->queryFilters(
+			params: ['identificatie' => 'Z-1', 'page' => 2, 'onbekend' => 'x'],
+			mappingConfig: ['queryParameterMapping' => ['identificatie' => ['field' => 'identifier']]]
+		);
+
+		self::assertSame(expected: ['identifier' => 'Z-1'], actual: $filters);
+	}//end testQueryFiltersTranslateMappedParameters()
 }//end class
