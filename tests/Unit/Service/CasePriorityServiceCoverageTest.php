@@ -24,11 +24,14 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\CasePriorityService;
 use OCA\Dossiq\Service\CaseTypeResolver;
+use OCA\Dossiq\Tests\Support\FunctionShadow;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use ReflectionProperty;
 use RuntimeException;
+
+require_once __DIR__ . '/../../Support/function-shadows.php';
 
 /**
  * An unreadable matrix cell, an unreadable case type, an unknown priority and a malformed threshold.
@@ -131,4 +134,29 @@ class CasePriorityServiceCoverageTest extends TestCase {
 		self::assertSame(expected: 'urgent', actual: $service->termRaiseFloor(daysToTerm: 2));
 		self::assertSame(expected: '', actual: $service->termRaiseFloor(daysToTerm: 14));
 	}//end testMalformedThresholdsSetNoFloor()
+
+	/**
+	 * An unreadable raise rule declaration is logged once and read as no rule, so no threshold sets a floor.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableRaiseRuleDeclarationSetsNoFloor(): void {
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			'Dossiq: the priority raise rule declaration is unreadable',
+			$this->callback(static fn (array $context): bool => str_ends_with($context['path'], 'priority_raise_rule.json'))
+		);
+		$service = new CasePriorityService(resolver: $this->createMock(originalClassName: CaseTypeResolver::class), logger: $logger);
+
+		[$rule, $floor, $again] = FunctionShadow::with(
+			'is_readable',
+			static fn (string $path): bool => str_ends_with($path, 'priority_raise_rule.json') === false && \is_readable($path),
+			static fn (): array => [$service->termRaiseRule(), $service->termRaiseFloor(daysToTerm: 0), $service->termRaiseRule()]
+		);
+
+		self::assertSame(expected: [], actual: $rule);
+		self::assertSame(expected: '', actual: $floor);
+		self::assertSame(expected: [], actual: $again);
+		self::assertNotSame(expected: '', actual: (new CasePriorityService(resolver: $this->createMock(originalClassName: CaseTypeResolver::class), logger: new NullLogger()))->termRaiseFloor(daysToTerm: 0));
+	}//end testAnUnreadableRaiseRuleDeclarationSetsNoFloor()
 }//end class

@@ -40,6 +40,44 @@ namespace OCA\Dossiq\Service {
 	function class_exists(...$args): bool {
 		return FunctionShadow::call('class_exists', $args);
 	}//end class_exists()
+
+	/**
+	 * Shadow of is_readable().
+	 *
+	 * @param mixed ...$args The call's arguments.
+	 *
+	 * @return bool
+	 */
+	function is_readable(...$args): bool {
+		return FunctionShadow::call('is_readable', $args);
+	}//end is_readable()
+}
+
+namespace OCA\Dossiq\Service\Outbound {
+
+	use OCA\Dossiq\Tests\Support\FunctionShadow;
+
+	/**
+	 * Shadow of gethostbynamel().
+	 *
+	 * @param mixed ...$args The call's arguments.
+	 *
+	 * @return array<int, string>|false
+	 */
+	function gethostbynamel(...$args): array|false {
+		return FunctionShadow::call('gethostbynamel', $args);
+	}//end gethostbynamel()
+
+	/**
+	 * Shadow of dns_get_record().
+	 *
+	 * @param mixed ...$args The call's arguments.
+	 *
+	 * @return array<int, array<string, mixed>>|false
+	 */
+	function dns_get_record(...$args): array|false {
+		return FunctionShadow::call('dns_get_record', $args);
+	}//end dns_get_record()
 }
 
 namespace OCA\Dossiq\Service\Settings {
