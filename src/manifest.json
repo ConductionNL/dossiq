@@ -881,7 +881,27 @@
 							"endpointSource": {
 								"url": "/apps/dossiq/api/dashboard/kpis"
 							},
-							"valueField": "slaCompliance"
+							"valueField": "slaCompliance",
+							"_emptyTextNote": "DASH-012c: with no closed case that had a deadline the figure is null; the tile says No data, never 0%.",
+							"emptyText": "No data",
+							"_variantWhenNote": "DASH-012a: green from 80%, yellow from 60%, red below; first match wins. A null figure (No data) matches no rule and stays untinted.",
+							"variantWhen": [
+								{
+									"op": "gte",
+									"value": 80,
+									"variant": "success"
+								},
+								{
+									"op": "gte",
+									"value": 60,
+									"variant": "warning"
+								},
+								{
+									"op": "lt",
+									"value": 60,
+									"variant": "error"
+								}
+							]
 						}
 					},
 					{
@@ -2798,13 +2818,20 @@
 											"url": "/apps/dossiq/api/work-queue/workload",
 											"responsePath": "handlers",
 											"userField": "handler",
-											"countField": "openCaseCount"
+											"countField": "openCaseCount",
+											"overdueField": "overdueCount",
+											"unassignedPath": "unassigned"
 										},
 										"capacity": 12,
 										"countLabel": {
 											"one": "{count} case",
 											"other": "{count} cases"
-										}
+										},
+										"overdueLabel": {
+											"one": "{count} overdue",
+											"other": "{count} overdue"
+										},
+										"unassignedLabel": "Unassigned"
 									}
 								},
 								{

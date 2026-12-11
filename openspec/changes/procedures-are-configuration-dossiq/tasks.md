@@ -134,6 +134,19 @@ Lane order, waits and file coordination: hydra `openspec/changes/procedures-are-
        `grant_decision_current_status_moved`). No code withdraws a grant today; when one does, it writes
        `withdrawn`, which the core reads as terminal.
     3. **Bezwaar** (`Objection/DecisionService`) is T10's order (R7), after this.
+       11 Dec 2026 (helper-dossiq-1): **path 3 is on the core.** `Objection/DecisionStatusMoves` is the bezwaar
+       kind (no mandate act here, since the decision app decides; the remedy clause is `appealNotice`, which
+       `DecisionValidator` checks; no filinq signature). `publish()` asks the core for `approved`, stored as
+       `awaiting-decidesk`, before anything is raised, so a raised or published decision is refused and raises
+       nothing twice. The decision app's conclusion (`ObjectionDecisionOutcomeListener` ->
+       `ConcludedObjectionDecision`, only for the decision whose `decisionRef` it is): adopted is the core's
+       `signed` then `sent`, stored as `published` with `publishedAt`; rejected or withdrawn is `draft` again
+       without its `decisionRef`. Before this nothing moved a decision out of `awaiting-decidesk`.
+       `bezwaarDecision` 1.1.0 (register 0.20.136) declares `currentStatus`, `approvedBy`, `approvedAt`,
+       `signedAt`, `sentAt` and `decisionRef`, which publish() wrote while undeclared; the older `status` is
+       kept in step (the objection guard reads it). Stored rows need no repair: an absent `currentStatus` reads
+       the older `status`. Left of T10: the C11 to C14 and C24 moves (relation core, decidiq meetings and
+       governance bodies, legal hold), one change per capability.
     4. **Woo** (`DisclosureDecisionService`) is T11 (R8), last.
 - [x] **T09** R6 one term capability and notice templates
   - Open (5 Dec 2026): its own change, `one-term-capability`. Measured on development 20fef421: of the `termijn` rows,

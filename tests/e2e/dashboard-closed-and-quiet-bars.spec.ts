@@ -236,6 +236,7 @@ test.describe('dashboard closed cases and quiet bars', () => {
 	})
 
 	// @e2e openspec/specs/dashboard/spec.md#scenario-dash-001c-completed-this-month-with-average-processing-days
+	// @e2e openspec/specs/dashboard/spec.md#scenario-dash-011a-average-processing-time-calculation
 	test('Completed this month counts the cases closed this month and says their average lead time', async ({ page }) => {
 		expect(after.completedCount - before.completedCount, 'both cases closed today count').toBe(CLOSED_DAYS.length)
 

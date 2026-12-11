@@ -61,6 +61,7 @@ use OCA\Dossiq\Service\Transitions\GuardedMove;
 use OCA\Dossiq\Service\Support\CallerIdentity;
 use OCA\Dossiq\Service\Support\ReadsObjectionCase;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use DateTimeImmutable;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -123,6 +124,7 @@ class DecisionService implements DecisionServiceInterface {
 	 * @param LoggerInterface $logger Logger.
 	 * @param BezwaarDecisionDelegationService $decisionDelegation Decision delegation to decidesk (event dispatch).
 	 * @param DecisionValidator $validator The Awb validity matrix (REQ-PDRD-004).
+	 * @param DecisionStatusMoves $moves The decision on the decision-document core: which status it may move to.
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
@@ -131,6 +133,7 @@ class DecisionService implements DecisionServiceInterface {
 		private readonly LoggerInterface $logger,
 		private readonly BezwaarDecisionDelegationService $decisionDelegation,
 		private readonly DecisionValidator $validator,
+		private readonly DecisionStatusMoves $moves,
 	) {
 	}//end __construct()
 
@@ -175,10 +178,13 @@ class DecisionService implements DecisionServiceInterface {
 			[
 				'bezwaar' => $objectionId,
 				'status' => 'draft',
+				'currentStatus' => 'draft',
 			]
 		);
-		// The publishedAt and notifiedRecipients fields are owned by publish().
-		unset($record['publishedAt'], $record['notifiedRecipients']);
+		// The status fields, the reference and the audit list are owned by publish() and the conclusion.
+		foreach (['publishedAt', 'notifiedRecipients', 'decisionRef', 'approvedBy', 'approvedAt', 'signedAt', 'sentAt'] as $owned) {
+			unset($record[$owned]);
+		}
 
 		try {
 			return $this->saveIntoStore(store: $store, record: $record);
@@ -311,9 +317,23 @@ class DecisionService implements DecisionServiceInterface {
 		// raised on an Awb-invalid payload.
 		$this->validator->assertPublishable(decision: $current);
 
-		$patch = $this->delegationPatch(
-			decision: $current,
-			decisionRef: $this->raiseDecision(store: $store, decision: $current)
+		// T08 path 3: the core says whether it may be raised (only a draft may),
+		// before anything is raised, so a refusal raises nothing.
+		$raised = $this->moves->move(
+			document: $current,
+			to: 'approved',
+			actor: (string)($this->userSession->getUser()?->getUID() ?? ''),
+			now: new DateTimeImmutable()
+		);
+
+		$patch = $this->moves->withLegacyStatus(
+			patch: array_merge(
+				$this->delegationPatch(
+					decision: $current,
+					decisionRef: $this->raiseDecision(store: $store, decision: $current)
+				),
+				$raised
+			)
 		);
 
 		return $this->recordDelegation(store: $store, change: ['current' => $current, 'patch' => $patch]);
@@ -430,7 +450,6 @@ class DecisionService implements DecisionServiceInterface {
 	private function delegationPatch(array $decision, string $decisionRef): array {
 		$patch = [
 			'decisionRef' => $decisionRef,
-			'status' => 'awaiting-decidesk',
 			'notifiedRecipients' => $this->collectRecipients(decision: $decision),
 		];
 

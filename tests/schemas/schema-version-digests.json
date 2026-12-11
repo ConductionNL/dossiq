@@ -592,7 +592,7 @@
         "digest": "961d32bffd59a5bd06c30d04582202704f0faca8a56da757e136b9c4652322b9"
     },
     "lib/Settings/dossiq_register.json::bezwaarDecision": {
-        "version": "1.0.1",
+        "version": "1.1.0",
         "digest": "88a4ccda7c11573f6cf4adf06a2df9e73a65334e148fb419a2d3ed9bc1eb453a"
     },
     "lib/Settings/dossiq_register.json::bezwaaradviescommissie": {

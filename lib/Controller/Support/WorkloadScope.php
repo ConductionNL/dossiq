@@ -82,7 +82,7 @@ final class WorkloadScope {
 	 * coordinator gets that far without one).
 	 *
 	 * @param array<mixed>|null                                      $teamGroupIds The teams' groups, or null when unreadable.
-	 * @param array<int, array{handler: string, openCaseCount: int}> $handlers     The per-handler counts.
+	 * @param array<int, array<string, mixed>>                       $handlers     The per-handler counts.
 	 *
 	 * @return array<int, array<string, mixed>> The handlers of those teams.
 	 *
@@ -155,7 +155,7 @@ final class WorkloadScope {
 
 		foreach (array_keys($members) as $uid) {
 			if (isset($listed[$uid]) === false) {
-				$result[] = ['handler' => $uid, 'openCaseCount' => 0];
+				$result[] = ['handler' => $uid, 'openCaseCount' => 0, 'overdueCount' => 0];
 			}
 		}
 
