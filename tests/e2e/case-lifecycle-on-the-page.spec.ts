@@ -409,7 +409,6 @@ test.describe('Case lifecycle on the case page', () => {
 	const stageStep = stageControl
 
 	// @e2e openspec/specs/status-transition-engine/spec.md#display-available-transitions-on-case-detail
-	// @e2e case-dashboard-view::cdv-03a-quick-status-change-on-the-lifecycle-timeline
 	test('the timeline offers only the moves this user may make', async ({
 		page,
 	}) => {
@@ -463,7 +462,6 @@ test.describe('Case lifecycle on the case page', () => {
 	})
 
 	// @e2e openspec/specs/status-transition-engine/spec.md#a-handler-advances-a-case
-	// @e2e case-dashboard-view::cdv-02a-status-change-updates-timeline
 	test('a handler advances the case by clicking the next stage', async ({
 		page,
 		request,
