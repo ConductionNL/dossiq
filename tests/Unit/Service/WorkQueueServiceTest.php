@@ -827,12 +827,34 @@ class WorkQueueServiceTest extends TestCase {
 
 		self::assertSame(
 			[
-				['handler' => 'jan', 'openCaseCount' => 2],
-				['handler' => 'marie', 'openCaseCount' => 1],
+				['handler' => 'jan', 'openCaseCount' => 2, 'overdueCount' => 0],
+				['handler' => 'marie', 'openCaseCount' => 1, 'overdueCount' => 0],
 			],
 			$workload
 		);
 	}//end testComputeWorkloadCountsOpenCasesPerHandler()
+
+	/**
+	 * DASH-013a/013b: each handler's overdue part, and the open cases nobody holds apart.
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#requirement-dash-013-workload-distribution-v1
+	 *
+	 * @return void
+	 */
+	public function testComputeTeamWorkloadSplitsOverdueAndTalliesTheUnassigned(): void {
+		$target = new ObjectSaveOptions(target: new ObjectFindTarget(schema: 'case'));
+		$this->objects->saveObject(['id' => 'c1', 'assignee' => 'jan', 'endDate' => '', 'deadline' => '2026-07-01'], $target);
+		$this->objects->saveObject(['id' => 'c2', 'assignee' => 'jan', 'endDate' => '', 'deadline' => '2026-07-13'], $target);
+		$this->objects->saveObject(['id' => 'c3', 'assignee' => 'jan', 'endDate' => '', 'deadline' => ''], $target);
+		$this->objects->saveObject(['id' => 'c4', 'assignee' => '', 'endDate' => '', 'deadline' => '2026-07-12T10:00:00+00:00'], $target);
+		$this->objects->saveObject(['id' => 'c5', 'endDate' => ''], $target);
+		$this->objects->saveObject(['id' => 'c6', 'assignee' => '', 'endDate' => '2026-06-01', 'deadline' => '2026-05-01'], $target);
+
+		$workload = $this->service->computeTeamWorkload(new DateTimeImmutable('2026-07-13'));
+
+		self::assertSame([['handler' => 'jan', 'openCaseCount' => 3, 'overdueCount' => 1]], $workload['handlers']);
+		self::assertSame(['openCaseCount' => 2, 'overdueCount' => 1], $workload['unassigned']);
+	}//end testComputeTeamWorkloadSplitsOverdueAndTalliesTheUnassigned()
 
 	// ── Characterisation before the split (method-decomposition) ────────
 
@@ -1209,7 +1231,7 @@ class WorkQueueServiceTest extends TestCase {
 		$world = [
 			'queue' => $this->service->computeQueue('jan', new DateTimeImmutable('2026-07-13 09:00'), $covered),
 			'unknownUser' => $this->service->computeQueue('', new DateTimeImmutable('2026-07-13')),
-			'workload' => $this->service->computeWorkload(),
+			'workload' => $this->service->computeWorkload(new DateTimeImmutable('2026-07-13')),
 			'waitingAll' => $this->service->countByWaitingOn(),
 			'waitingJan' => $this->service->countByWaitingOn('jan'),
 			'searches' => $this->objects->searches,

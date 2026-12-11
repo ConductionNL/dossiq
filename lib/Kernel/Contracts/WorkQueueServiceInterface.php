@@ -62,9 +62,22 @@ interface WorkQueueServiceInterface {
 	/**
 	 * Compute per-handler open-case counts across all cases.
 	 *
-	 * @return array<int, array{handler: string, openCaseCount: int}> Handlers sorted by count descending.
+	 * @param DateTimeImmutable|null $now The moment a deadline is overdue against; today when null.
+	 *
+	 * @return array<int, array{handler: string, openCaseCount: int, overdueCount: int}> Handlers sorted by count descending.
 	 *
 	 * @spec openspec/specs/werkvoorraad-intelligent-queue/spec.md
 	 */
-	public function computeWorkload(): array;
+	public function computeWorkload(?DateTimeImmutable $now = null): array;
+
+	/**
+	 * The per-handler counts with their overdue part, and the open cases nobody holds.
+	 *
+	 * @param DateTimeImmutable|null $now The moment a deadline is overdue against; today when null.
+	 *
+	 * @return array{handlers: array<int, array{handler: string, openCaseCount: int, overdueCount: int}>, unassigned: array{openCaseCount: int, overdueCount: int}}
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#requirement-dash-013-workload-distribution-v1
+	 */
+	public function computeTeamWorkload(?DateTimeImmutable $now = null): array;
 }//end interface

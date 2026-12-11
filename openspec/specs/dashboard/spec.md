@@ -462,7 +462,7 @@ Checked live 11 Dec 2026 (reconciliation after the cov-unit-7 NOTE): the tile is
 
 ### REQ-DASH-013: Workload Distribution [V1]
 
-**Relocated (reconciled 10 Dec 2026 after the cov-unit-7 NOTE):** the Dashboard carries no workload widget. The team's workload is the "Team today" side panel of the team queue view (`queue-team-today`, library `team-workload` over `GET /apps/dossiq/api/work-queue/workload`): open cases per handler against a capacity of 12, and My work's team chips. What that panel does not do yet stays open here: the overdue split per handler (DASH-013b) and an "Unassigned" bar (DASH-013a); the scenarios below remain the contract for those parts.
+**Relocated (reconciled 10 Dec 2026 after the cov-unit-7 NOTE):** the Dashboard carries no workload widget. The team's workload is the "Team today" side panel of the team queue view (`queue-team-today`, library `team-workload` over `GET /apps/dossiq/api/work-queue/workload`): open cases per handler against a capacity of 12, and My work's team chips. Since 11 Dec 2026 the endpoint answers each handler's `overdueCount` (open, deadline before today) and an `unassigned` tally, and the panel draws the overdue part of each bar in red with "· {count} overdue" after the count (DASH-013b) and an "Unassigned" row last (DASH-013a; library `overdueField`/`unassignedPath`, nextcloud-vue#3469). The unassigned tally covers every open case the endpoint reads, not only the reader's team. Not built: highlighting handlers above the average load; a bar turns red from 90% of the capacity instead.
 
 The dashboard SHALL display how cases are distributed across team members to enable workload balancing.
 
