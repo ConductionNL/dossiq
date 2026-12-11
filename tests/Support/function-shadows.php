@@ -118,6 +118,22 @@ namespace OCA\Dossiq\Service\DecisionDocument {
 	}//end tempnam()
 }
 
+namespace OCA\Dossiq\Service\Flow {
+
+	use OCA\Dossiq\Tests\Support\FunctionShadow;
+
+	/**
+	 * Shadow of class_exists().
+	 *
+	 * @param mixed ...$args The call's arguments.
+	 *
+	 * @return bool
+	 */
+	function class_exists(...$args): bool {
+		return FunctionShadow::call('class_exists', $args);
+	}//end class_exists()
+}
+
 namespace OCA\Dossiq\Service\Kcc {
 
 	use OCA\Dossiq\Tests\Support\FunctionShadow;
@@ -213,6 +229,22 @@ namespace OCA\Dossiq\Service\Settings {
 	function function_exists(...$args): bool {
 		return FunctionShadow::call('function_exists', $args);
 	}//end function_exists()
+}
+
+namespace OCA\Dossiq\Service\Task {
+
+	use OCA\Dossiq\Tests\Support\FunctionShadow;
+
+	/**
+	 * Shadow of class_exists().
+	 *
+	 * @param mixed ...$args The call's arguments.
+	 *
+	 * @return bool
+	 */
+	function class_exists(...$args): bool {
+		return FunctionShadow::call('class_exists', $args);
+	}//end class_exists()
 }
 
 namespace OCA\Dossiq\Support {
