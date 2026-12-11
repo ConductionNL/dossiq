@@ -22,6 +22,7 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Tests\Support\FunctionShadow;
 
 /**
  * Covers the translation from procest's audit entry to hermiq's oversight record.
@@ -414,4 +415,47 @@ class AiOversightDelegationServiceTest extends TestCase {
 
 	}//end testDispatchFailureIsSwallowed()
 
+	/**
+	 * Drop the function overrides a test put in place.
+	 *
+	 * @return void
+	 */
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}//end tearDown()
+
+	/**
+	 * Without hermiq's oversight event no decision is delegated.
+	 *
+	 * @return void
+	 */
+	public function testNoHermiqEventDelegatesNothing(): void {
+		$asked = [];
+		FunctionShadow::override('class_exists', static function (...$args) use (&$asked): bool {
+			$asked[] = $args;
+			return false;
+		});
+
+		self::assertFalse($this->service()->delegate($this->entry()));
+		self::assertSame([['\\OCA\\Hermiq\\Event\\AiOversightRecordedEvent']], $asked);
+		self::assertNull($this->dispatched);
+	}//end testNoHermiqEventDelegatesNothing()
+
+	/**
+	 * The event class vanishing between the guard and the dispatch sends nothing.
+	 *
+	 * @return void
+	 */
+	public function testTheDispatchRestatesTheEventGuard(): void {
+		$calls = 0;
+		FunctionShadow::override('class_exists', static function () use (&$calls): bool {
+			$calls++;
+			return $calls === 1;
+		});
+
+		self::assertFalse($this->service()->delegate($this->entry()));
+		self::assertSame(2, $calls);
+		self::assertNull($this->dispatched);
+	}//end testTheDispatchRestatesTheEventGuard()
 }//end class

@@ -28,6 +28,7 @@ use OCA\Dossiq\Service\Ai\AiEndpointGuard;
 use OCA\Dossiq\Service\Ai\AiModelRequest;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
+use OCA\Dossiq\Tests\Support\FunctionShadow;
 
 /**
  * A cloud model gets the stored API key as a bearer token, and a 2xx answer comes back as its body.
@@ -163,4 +164,29 @@ class AiModelRequestCoverageTest extends TestCase {
 		self::assertSame(expected: '', actual: $this->roundTrip(modelType: 'cloud', apiKey: '')['auth']);
 		self::assertSame(expected: '', actual: $this->roundTrip(modelType: 'local', apiKey: 'sk-test')['auth']);
 	}//end testNoKeyNoHeader()
+
+	/**
+	 * Drop the function overrides a test put in place.
+	 *
+	 * @return void
+	 */
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}//end tearDown()
+
+	/**
+	 * A request handle curl cannot open is refused with a RuntimeException.
+	 *
+	 * @return void
+	 */
+	public function testAnUnopenableEndpointThrows(): void {
+		FunctionShadow::override('curl_init', static fn (): bool => false);
+		$request = new AiModelRequest(appConfig: $this->createMock(originalClassName: IAppConfig::class), endpointGuard: $this->createMock(originalClassName: AiEndpointGuard::class));
+
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('Could not open a request to the AI model endpoint.');
+
+		$request->openGenerateRequest(endpoint: 'http://127.0.0.1/', payload: '{}');
+	}//end testAnUnopenableEndpointThrows()
 }//end class

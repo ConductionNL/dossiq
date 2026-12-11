@@ -32,6 +32,7 @@ use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use OCA\Dossiq\Tests\Support\FunctionShadow;
 
 /**
  * @covers \OCA\Dossiq\Service\Governance\GovernanceBodyReader
@@ -229,4 +230,42 @@ class GovernanceBodyReaderTest extends TestCase {
 		self::assertNull(actual: $this->reader(mode: 'throws')->knownToDecidiq(bodyId: 'gb-9'));
 		self::assertNull(actual: $this->reader(mode: 'found', body: ['id' => 'gb-9'])->knownToDecidiq(bodyId: ' '));
 	}//end testKnownToDecidiqKeepsAnOutageApartFromANo()
+
+	/**
+	 * Drop the function overrides a test put in place.
+	 *
+	 * @return void
+	 */
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}//end tearDown()
+
+	/**
+	 * Without decidiq's state event the local row decides and nothing is asked.
+	 *
+	 * @return void
+	 */
+	public function testWithoutTheStateEventClassTheLocalRowDecides(): void {
+		FunctionShadow::override('class_exists', static fn (string $class, bool $autoload = true): bool => ($class === '\\' . GovernanceBodyStateRequestedEvent::class ? false : \class_exists($class, $autoload)));
+
+		$resolved = $this->reader(mode: 'found', body: ['id' => 'gb-9', 'name' => 'Decidiq'])->resolve(row: ['id' => 'committee-1', 'name' => 'BAC', 'governanceBodyId' => 'gb-9']);
+
+		self::assertSame(expected: 'BAC', actual: $resolved['name']);
+		self::assertSame(expected: 'local', actual: $resolved[GovernanceBodyReader::SOURCE_KEY]);
+		self::assertSame(expected: [], actual: $this->asked);
+	}//end testWithoutTheStateEventClassTheLocalRowDecides()
+
+	/**
+	 * A row naming neither itself nor a governance body is not asked about.
+	 *
+	 * @return void
+	 */
+	public function testARowNamingNoBodyIsNotAskedAbout(): void {
+		$resolved = $this->reader(mode: 'found', body: ['id' => 'gb-9', 'name' => 'Decidiq'])->resolve(row: ['name' => 'BAC', 'governanceBodyId' => '  ']);
+
+		self::assertSame(expected: 'BAC', actual: $resolved['name']);
+		self::assertSame(expected: 'local', actual: $resolved[GovernanceBodyReader::SOURCE_KEY]);
+		self::assertSame(expected: [], actual: $this->asked);
+	}//end testARowNamingNoBodyIsNotAskedAbout()
 }//end class

@@ -74,6 +74,17 @@ final class FunctionShadow {
 	}//end override()
 
 	/**
+	 * Whether a test currently overrides this function.
+	 *
+	 * @param string $function The global function name.
+	 *
+	 * @return bool
+	 */
+	public static function has(string $function): bool {
+		return isset(self::$overrides[$function]);
+	}//end has()
+
+	/**
 	 * Drop every override, so the shadows pass straight through again.
 	 *
 	 * @return void
