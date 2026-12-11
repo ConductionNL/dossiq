@@ -7,14 +7,19 @@
  * for a handler with late, near and far work on their name.
  *
  * Deadline signals: the handler's two late cases first, the latest first, then
- * the two due within three days, the nearest first; a case due in five days is
- * not listed. Each row names the case, "#<number> · <case type>" under it and
+ * the one due today and the two due within three days, the nearest first; a
+ * case due in five days is not listed, and with eleven in reach it stops at
+ * ten, the late ones still on top. Each row names the case, "#<number> · <case type>" under it and
  * how late or how near it is in words, a late one in the error colour.
  *
  * Task reminders: the handler's two late tasks first, then the three due today
  * and within three days, by due date; two tasks due in a week are not listed.
  * Each row names the task, "Case <number> · <priority>" under it and "N days
  * overdue", "Due today" or "N days remaining", a late one in the error colour.
+ *
+ * Cases overview: offered in the Dashboard's Customize dialog, it lists all
+ * the handler's open cases, the far one too, nearest deadline first, each with
+ * its "#number"; a row opens the case, View all opens All cases.
  *
  * The handler may read only the cases on their own name (dashboard-reader-scope
  * proves that), so the widgets list exactly what this spec seeded, whatever
@@ -51,6 +56,10 @@ const NC_DASHBOARD_URL = '/index.php/apps/dashboard/'
 const LAYOUT_API = '/ocs/v2.php/apps/dashboard/api/v3/layout?format=json'
 const DEADLINES = 'procest_deadline_alerts_widget'
 const REMINDERS = 'procest_task_reminders_widget'
+const OVERVIEW = 'procest_cases_overview_widget'
+
+/** Deadline signals shows at most this many rows. */
+const LIST_LIMIT = 10
 
 // A fresh account per run: tasks are cancelled, not erased, so a fixed
 // account would carry an earlier run's tasks into this one's list.
@@ -68,6 +77,7 @@ const CASES: SeededCase[] = [
 	{ title: `${RUN_PREFIX} Termijn een dag verlopen`, offset: -1, due: '1 day overdue' },
 	{ title: `${RUN_PREFIX} Termijn over vijf dagen`, offset: 5, due: '' },
 	{ title: `${RUN_PREFIX} Termijn morgen`, offset: 1, due: '1 day remaining' },
+	{ title: `${RUN_PREFIX} Termijn vandaag`, offset: 0, due: 'Due today' },
 	{ title: `${RUN_PREFIX} Termijn drie dagen verlopen`, offset: -3, due: '3 days overdue' },
 ]
 
@@ -85,6 +95,7 @@ const TASKS: SeededTask[] = [
 ]
 
 let api: APIRequestContext
+let caseTypeId = ''
 let token: string
 
 /**
@@ -169,7 +180,7 @@ test.describe('the order of dossiq\'s signal widgets on the Nextcloud Dashboard'
 			description: 'Case type seeded by the signal widget order e2e spec.',
 			isDraft: false,
 		})
-		const caseTypeId = objectId(caseType)
+		caseTypeId = objectId(caseType)
 		const status = await createObject(api, token, 'statusType', {
 			name: `${RUN_PREFIX} Open`,
 			caseType: caseTypeId,
@@ -205,7 +216,7 @@ test.describe('the order of dossiq\'s signal widgets on the Nextcloud Dashboard'
 				'Content-Type': 'application/json',
 				Authorization: `Basic ${Buffer.from(`${HANDLER}:${PASSWORD}`).toString('base64')}`,
 			},
-			data: { layout: [DEADLINES, REMINDERS] },
+			data: { layout: [DEADLINES, REMINDERS, OVERVIEW] },
 		})
 		expect(written.ok(), `write the handler's layout -> ${written.status()} ${await written.text()}`).toBe(true)
 		await handlerApi.dispose()
@@ -225,6 +236,7 @@ test.describe('the order of dossiq\'s signal widgets on the Nextcloud Dashboard'
 	})
 
 	// @e2e openspec/specs/dashboard/spec.md#scenario-dash-v1-001a-cases-approaching-deadline-within-warning-threshold
+	// @e2e openspec/specs/dashboard/spec.md#scenario-dash-015c-overdue-cases-in-the-deadline-signals-widget
 	test('Deadline signals lists the late cases first, the latest on top, then the near ones, nearest first, and not the far one', async () => {
 		const page = handlerPage
 		const deadlines = panel(page, 'Deadline signals')
@@ -284,5 +296,59 @@ test.describe('the order of dossiq\'s signal widgets on the Nextcloud Dashboard'
 			await expect(list.getByText(task.title)).toHaveCount(0)
 		}
 		await expect(reminders.getByTestId('cn-nc-dashboard-list-error')).toHaveCount(0)
+	})
+
+	// @e2e openspec/specs/dashboard/spec.md#scenario-dash-015a-cases-overview-widget
+	test('Cases overview is offered on the Dashboard, lists the reader\'s open cases nearest deadline first, opens one and View all opens All cases', async () => {
+		const page = handlerPage
+		await page.goto(NC_DASHBOARD_URL, PAGE_LOAD)
+
+		// Offered for selection in the Dashboard's own Customize dialog.
+		await page.getByRole('button', { name: /^Customize$/ }).click()
+		const dialog = page.getByRole('dialog')
+		await expect(dialog.getByRole('checkbox', { name: 'Cases overview' })).toBeVisible({ timeout: 30_000 })
+		await page.keyboard.press('Escape')
+		await expect(dialog).toBeHidden()
+
+		const overview = panel(page, 'Cases overview')
+		const list = overview.getByTestId('cn-nc-dashboard-list')
+		await expect(bodyRows(list).first()).toBeVisible({ timeout: 60_000 })
+		// Every open case of the reader, the far one too, nearest deadline first.
+		const expected = [...CASES].sort((a, b) => a.offset - b.offset)
+		await expect.poll(() => rowTitles(list, CASES.map((seeded) => seeded.title)), { timeout: 30_000 }).toEqual(expected.map((seeded) => seeded.title))
+		for (const seeded of expected) {
+			// The case number is the row's trailing cell.
+			await expect(bodyRows(list).filter({ hasText: seeded.title }).getByRole('cell').last()).toHaveText(`#${seeded.identifier}`)
+		}
+
+		const first = expected[0]
+		await bodyRows(list).filter({ hasText: first.title }).click()
+		await expect(page).toHaveURL(new RegExp(`/apps/dossiq/cases/${first.id}`), { timeout: 30_000 })
+		await expect(page.getByText(first.title).first()).toBeVisible({ timeout: 30_000 })
+
+		await page.goto(NC_DASHBOARD_URL, PAGE_LOAD)
+		await expect(bodyRows(list).first()).toBeVisible({ timeout: 60_000 })
+		await overview.getByTestId('cn-nc-dashboard-list-view-all').click()
+		await expect(page).toHaveURL(/\/apps\/dossiq\/cases\/?(\?.*)?$/, { timeout: 30_000 })
+	})
+
+	// @e2e openspec/specs/dashboard/spec.md#scenario-dash-015c-overdue-cases-in-the-deadline-signals-widget
+	test('Deadline signals stops at ten rows, the late ones still on top', async () => {
+		const page = handlerPage
+		// Six more due within three days: eleven in reach, one more than fits.
+		const near = CASES.filter((seeded) => seeded.due !== '').length
+		const extra = LIST_LIMIT + 1 - near
+		for (let i = 0; i < extra; i++) {
+			await seedCase(api, token, { title: `${RUN_PREFIX} Termijn extra ${i + 1}`, caseType: caseTypeId, deadline: day(2), assignee: HANDLER })
+		}
+
+		await page.goto(NC_DASHBOARD_URL, PAGE_LOAD)
+		const list = panel(page, 'Deadline signals').getByTestId('cn-nc-dashboard-list')
+		await expect(bodyRows(list).first()).toBeVisible({ timeout: 60_000 })
+		await expect(bodyRows(list)).toHaveCount(LIST_LIMIT, { timeout: 30_000 })
+		const late = CASES.filter((seeded) => seeded.offset < 0).sort((a, b) => a.offset - b.offset)
+		for (const [index, seeded] of late.entries()) {
+			await expect(bodyRows(list).nth(index)).toContainText(seeded.title)
+		}
 	})
 })
