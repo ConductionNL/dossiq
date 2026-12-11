@@ -50,4 +50,25 @@ final class IntakeLogViewTest extends TestCase {
 
 		self::assertSame(expected: ['results' => [], 'filterOrder' => ['auth'], 'junkRules' => []], actual: $page);
 	}//end testAnUnnarrowedPageAsksOnlyForThePageSize()
+
+	/**
+	 * A sender narrows to its bare lower-case address, and an outcome narrows as given.
+	 *
+	 * @return void
+	 */
+	public function testASenderAndAnOutcomeNarrowTheSearch(): void {
+		$log = $this->createMock(originalClassName: IntakeLogInterface::class);
+		$log->expects($this->once())->method('search')
+			->with(['_limit' => 100, 'sender' => 'jan@example.nl', 'outcome' => 'junk'])
+			->willReturn([['id' => 'm-1']]);
+		$pipeline = $this->createMock(originalClassName: FilterPipelineInterface::class);
+		$pipeline->method('declaredOrder')->willReturn([]);
+		$junkRules = $this->createMock(originalClassName: JunkRulesInterface::class);
+		$junkRules->method('rules')->willReturn([]);
+
+		$page = (new IntakeLogView(log: $log, pipeline: $pipeline, junkRules: $junkRules))
+			->page(sender: 'Jan Jansen <JAN@Example.nl>', outcome: 'junk');
+
+		self::assertSame(expected: [['id' => 'm-1']], actual: $page['results']);
+	}//end testASenderAndAnOutcomeNarrowTheSearch()
 }//end class
