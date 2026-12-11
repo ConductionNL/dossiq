@@ -158,4 +158,15 @@ final class NoticeTemplatesTest extends TestCase {
 
 		self::assertStringContainsString("U schreef {reference} zelf\n", $letter['body']);
 	}//end testAValueIsNeverFilledTwice()
+	/**
+	 * `shippedRows()` answers the shipped template rows, the same rows the static reader gives.
+	 *
+	 * @return void
+	 */
+	public function testShippedRowsAnswerTheShippedTemplates(): void {
+		$rows = (new NoticeTemplates())->shippedRows();
+
+		self::assertNotSame(expected: [], actual: $rows);
+		self::assertSame(expected: NoticeTemplates::shipped(), actual: $rows);
+	}//end testShippedRowsAnswerTheShippedTemplates()
 }//end class

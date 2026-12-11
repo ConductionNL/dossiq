@@ -170,4 +170,12 @@ class LocalMandatesTest extends TestCase {
 		$unreadable = new DelegatedAuthorityGuard($this->noDecidiq(), $this->createMock(LoggerInterface::class), new SourceL10n(), $this->local(null));
 		self::assertSame('register-absent', $unreadable->evaluate(['act' => 'woo-decision'], ['id' => 'c-1'], 'bram')->details['authority']);
 	}//end testTheGuardFallsBackWithoutDecidiq()
+	/**
+	 * A blank actor holds nothing, though the matrix is readable.
+	 *
+	 * @return void
+	 */
+	public function testABlankActorHoldsNothing(): void {
+		self::assertSame(expected: [], actual: $this->local(delegations: $this->matrix())->heldBy('   '));
+	}//end testABlankActorHoldsNothing()
 }//end class

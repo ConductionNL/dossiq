@@ -26,6 +26,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\KccWerkplekSeedDataService;
 use OCA\Dossiq\Service\SettingsService;
+use OCA\Dossiq\Tests\Support\FakeKccSeedObjectService;
 use OCA\Dossiq\Tests\Support\FunctionShadow;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;

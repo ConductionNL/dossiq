@@ -1246,6 +1246,21 @@ class WorkQueueServiceTest extends TestCase {
 
 		$this->assertMatchesGolden('work-queue-world', $world);
 	}//end testGoldenQueueWorld()
+
+	/**
+	 * `adminProfile()` is the profile the urgency settings read, unchanged.
+	 *
+	 * @return void
+	 */
+	public function testAdminProfileIsTheConfiguredProfile(): void {
+		$this->config['queue_critical_days'] = '4';
+		$this->config['queue_warning_days']  = '9';
+
+		$profile = $this->service->adminProfile();
+
+		self::assertSame(expected: 4, actual: $profile->criticalDays);
+		self::assertSame(expected: 9, actual: $profile->warningDays);
+	}//end testAdminProfileIsTheConfiguredProfile()
 }//end class
 
 /**
