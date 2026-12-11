@@ -28,6 +28,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\KccWerkplekSeedDataService;
 use OCA\Dossiq\Service\SettingsService;
+use OCA\Dossiq\Tests\Support\FakeKccSeedObjectService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -187,62 +188,6 @@ class KccWerkplekSeedDataServiceTest extends TestCase {
 		$result = $service->seed();
 
 		self::assertSame(false, $result['success']);
-	}
-}
-
-/**
- * In-memory ObjectService fake supporting only the calls the seed pipeline needs.
- */
-class FakeKccSeedObjectService {
-	/** @var array<string, array<string, array<string, mixed>>> */
-	public array $store = [];
-
-	/**
-	 * @param string $register Register id.
-	 * @param string $schema Schema id.
-	 * @param array<string, mixed> $object Object.
-	 * @return array<string, mixed>
-	 */
-	public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): array {
-		$register = $options->target->register;
-		$schema = $options->target->schema;
-		$id = (string)($object['id'] ?? ('row-' . count($this->store[$schema] ?? [])));
-		$object['id'] = $id;
-		$this->store[$schema][$id] = $object;
-		return $object;
-	}
-
-	/**
-	 * @param string $register Register id.
-	 * @param string $schema Schema id.
-	 * @param array<string, mixed> $filters Filters.
-	 * @return array<int, array<string, mixed>>
-	 */
-	public function findObjects(string $register, string $schema, array $filters = []): array {
-		return array_values($this->store[$schema] ?? []);
-	}
-
-	/**
-	 * Slug-aware search bridge mirroring ObjectService::searchObjectsBySlug().
-	 *
-	 * @param string $registerSlug Register slug.
-	 * @param string $schemaSlug Schema slug.
-	 * @param array<string, mixed> $filters Filters.
-	 * @return array<int, array<string, mixed>>
-	 */
-	public function searchObjectsBySlug(string $registerSlug, string $schemaSlug, array $filters = []): array {
-		return $this->findObjects($registerSlug, $schemaSlug, $filters);
-	}
-
-	/**
-	 * Numeric-ID search bridge mirroring ObjectService::searchObjects().
-	 *
-	 * @param array<string, mixed> $query Query carrying `@self` register/schema.
-	 * @return array<int, array<string, mixed>>
-	 */
-	public function searchObjects(array $query = []): array {
-		$schema = (string)(($query['@self'] ?? [])['schema'] ?? '');
-		return $this->findObjects('', $schema);
 	}
 }
 
