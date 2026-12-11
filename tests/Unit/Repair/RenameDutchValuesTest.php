@@ -310,4 +310,26 @@ final class RenameDutchValuesTest extends TestCase {
 		}
 
 	}//end testDutchTermsSurviveInL10n()
+
+	/**
+	 * A shard table without columns is skipped and counts no rewrite.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Data migration for the Dutch-to-English vocabulary change.
+	 */
+	public function testATableWithoutColumnsIsSkipped(): void {
+		$log = [];
+		$step = new RenameDutchValues($this->fakePort(['oc_openregister_table_9'], [], $log), $this->decisions);
+
+		$output = $this->createMock(IOutput::class);
+		$output->expects(self::once())
+			->method('info')
+			->with($this->decisions->summaryMessage(updated: 0));
+
+		$step->run($output);
+
+		self::assertSame([], $log);
+
+	}//end testATableWithoutColumnsIsSkipped()
 }//end class
