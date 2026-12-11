@@ -13,7 +13,7 @@ name: Case definition packages
 
 on:
   pull_request:
-    branches: [development, beta, main]
+    branches: [main, 'stable*']
     paths:
       - 'lib/Settings/packages/**'
       - 'lib/Service/CaseDefinition/**'
@@ -24,7 +24,7 @@ on:
       - 'tests/integration/packages/**'
       - '.github/workflows/packages.yml'
   push:
-    branches: [development]
+    branches: [main]
   workflow_dispatch:
 
 concurrency:
