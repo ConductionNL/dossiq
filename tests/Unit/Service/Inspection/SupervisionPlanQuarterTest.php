@@ -55,6 +55,11 @@ class SupervisionPlanQuarterTest extends TestCase {
 		self::assertSame(SupervisionPlanProgress::QUARTER, $narrowed['period']);
 		self::assertSame([$inspections[0], $inspections[1]], $narrowed['inspections']);
 		self::assertSame([2, 0], array_column($narrowed['categories'], 'planned'));
+
+		// Month 00 would compute as the first quarter; it is no month, so it is not there.
+		$first = (new SupervisionPlanQuarter())->narrow($categories, $inspections, SupervisionPlanProgress::QUARTER, 1);
+		self::assertSame([$inspections[2]], $first['inspections']);
+		self::assertSame([0, 1], array_column($first['categories'], 'planned'));
 	}//end testAQuarterKeepsOnlyItsDatedInspections()
 
 	/**
