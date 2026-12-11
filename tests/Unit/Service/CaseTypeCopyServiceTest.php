@@ -989,6 +989,25 @@ class CaseTypeCopyServiceTest extends TestCase {
 		$this->assertNull($store[$next['id']]['data']['workflowDefinition']);
 	}//end testAnUnmappableWorkflowPinIsCleared()
 
+	/**
+	 * Only a case type marked as a template with a real true is offered as a starting point.
+	 *
+	 * @return void
+	 */
+	public function testOnlyAMarkedCaseTypeIsATemplate(): void {
+		$service = new CaseTypeCopyService(
+			settingsService: $this->settingsService,
+			store: new CaseTypeStore($this->settingsService),
+			payloads: new DerivedCaseTypePayload(),
+			references: new DerivedCaseTypeReferences(
+				store: new CaseTypeStore($this->settingsService),
+				logger: $this->logger,
+			),
+			logger: $this->logger
+		);
 
-
+		$this->assertTrue($service->isTemplate(['isTemplate' => true]));
+		$this->assertFalse($service->isTemplate(['isTemplate' => 'true']));
+		$this->assertFalse($service->isTemplate([]));
+	}//end testOnlyAMarkedCaseTypeIsATemplate()
 }//end class

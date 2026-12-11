@@ -179,6 +179,33 @@ namespace OCA\Dossiq\Service\DecisionDocument {
 	}//end tempnam()
 }
 
+namespace OCA\Dossiq\Service\Email {
+
+	use OCA\Dossiq\Tests\Support\FunctionShadow;
+
+	/**
+	 * Shadow of class_exists().
+	 *
+	 * @param mixed ...$args The call's arguments.
+	 *
+	 * @return bool
+	 */
+	function class_exists(...$args): bool {
+		return FunctionShadow::call('class_exists', $args);
+	}//end class_exists()
+
+	/**
+	 * Shadow of property_exists().
+	 *
+	 * @param mixed ...$args The call's arguments.
+	 *
+	 * @return bool
+	 */
+	function property_exists(...$args): bool {
+		return FunctionShadow::call('property_exists', $args);
+	}//end property_exists()
+}
+
 namespace OCA\Dossiq\Service\Flow {
 
 	use OCA\Dossiq\Tests\Support\FunctionShadow;

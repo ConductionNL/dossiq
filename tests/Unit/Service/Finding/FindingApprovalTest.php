@@ -117,6 +117,26 @@ class FindingApprovalTest extends TestCase {
 	}
 
 	/**
+	 * An approver without a display name is stored under their user id.
+	 *
+	 * @return void
+	 */
+	public function testAnApproverWithoutANameIsNamedByUserId(): void {
+		$this->reads(caseType: ['findingApproval' => ['genericRole' => 'coordinator']]);
+		$this->roles->method('holdsAny')->willReturn(true);
+		$this->findings->expects($this->once())->method('write')
+			->with(
+				'finding-1',
+				['approvedBy' => 'joris', 'approvedByName' => 'joris', 'approvedAt' => '2026-12-07T08:00:00+00:00']
+			)
+			->willReturn(['id' => 'finding-1', 'approvedByName' => 'joris']);
+
+		$stored = $this->approval()->approve(caseId: 'case-1', findingId: 'finding-1', approver: ['uid' => 'joris', 'name' => '']);
+
+		self::assertSame('joris', $stored['approvedByName']);
+	}
+
+	/**
 	 * Someone without the role is refused and nothing is written.
 	 *
 	 * @return void

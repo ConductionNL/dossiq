@@ -112,6 +112,10 @@ class RetiredAskStepsTest extends TestCase {
 		$role = $this->steps()->userTask(config: ['question' => 'Akkoord geven', 'assignee' => 'Afdelingshoofd']);
 		self::assertSame(['type' => 'role', 'id' => 'Afdelingshoofd'], $role['config']['assignee']);
 		self::assertArrayNotHasKey('dueAt', $role['config']);
+		self::assertArrayNotHasKey('routingFallback', $role['config']);
+
+		$withFallback = $this->steps()->userTask(config: ['question' => 'Akkoord geven', 'assignee' => 'Afdelingshoofd', 'assigneeFallback' => 'behandelaars']);
+		self::assertSame(['type' => 'group', 'id' => 'behandelaars'], $withFallback['config']['routingFallback']);
 	}//end testAFilledCastAreaAndARole()
 
 	/**
@@ -147,6 +151,7 @@ class RetiredAskStepsTest extends TestCase {
 			'templated fallback' => [['question' => 'Q', 'assignee' => '{{ case.assignee }}', 'assigneeFallback' => '{{ x }}'], 'assigneeFallback'],
 			'templated days' => [['question' => 'Q', 'assignee' => 'behandelaars', 'dueInDays' => '{{ termijn }}'], 'whole number'],
 			'no question' => [['assignee' => 'behandelaars'], 'asks nothing'],
+			'no assignee' => [['question' => 'Q'], 'it names no assignee'],
 			'unknown key' => [['question' => 'Q', 'assignee' => 'behandelaars', 'priority' => 'high'], 'priority'],
 		];
 

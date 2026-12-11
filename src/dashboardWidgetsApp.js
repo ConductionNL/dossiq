@@ -62,7 +62,9 @@ registerNcDashboardWidgets([
 			source: { register: 'dossiq', schema: 'case', params: { ...OPEN, deadline: { lte: '@today+3d' }, _extend: ['caseType'], _order: { deadline: 'asc' } } },
 			limit: 10,
 			meta: ['#{identifier}', '{caseType.title}'],
-			due: { field: 'deadline', ...DUE },
+			// DASH-V1-001b: overdue (deadline ascending, so the most overdue first)
+			// reads red, today and the next three days amber; each also in words.
+			due: { field: 'deadline', ...DUE, soonWithin: 3 },
 			href: CASE_HREF,
 			viewAll: CASES,
 			emptyText: 'No deadline alerts',
