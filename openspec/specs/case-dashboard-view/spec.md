@@ -875,7 +875,7 @@ tab the handler opened deliberately.
 - **AND** each section SHALL carry its own heading
 
 #### Scenario: A section whose widget does not resolve stays silent
-@e2e tests/e2e/case-detail-kpis-and-tabs.spec.ts
+@e2e exclude {library behaviour of the `sections` container: nextcloud-vue tests/components/CnSectionsWidget.spec.js 'hides the heading and the space of a section whose widget drew nothing' plants an unregistered widget type beside a resolving one; dossiq ships no unresolvable section to plant on a live case page}
 
 - **GIVEN** a `case-sections` tab holding a section whose widget type the registry cannot resolve
 - **WHEN** the handler opens that tab
@@ -972,6 +972,7 @@ The Add location dialog SHALL open at the wizard width, name its address field o
 list, and draw the BAG and cadastre cards 12px rounded with a 17px title at 700 over rows 8px apart.
 
 #### Scenario: DqCaseLocation
+@e2e exclude {style read from the component in tests/vitest/caseLocationDialogBoardLook.spec.js: wizard width, 200px layer list, cards side by side at 17px/700}
 
 - **WHEN** a handler opens Add location on a case
 - **THEN** the dialog is 720px wide
@@ -983,7 +984,7 @@ The simple case page SHALL offer an "AI oversight" tab that holds the AI Chat Co
 the case as its context, and SHALL say hermiq is not installed when it is absent. The tab SHALL wait under Acties and
 SHALL take its place in the strip while it is open. The launcher hex and the Assistant sidebar tab SHALL stay.
 
-#### Scenario: DqCaseAssistant
+#### Scenario: DqCaseAssistant: AI oversight opens from Acties
 
 - **WHEN** a handler opens AI-toezicht from Acties on a case
 - **THEN** the tab shows the assistant's window, open, with its agents, sessions and input
@@ -994,7 +995,7 @@ The case page's AI oversight tab SHALL list hermiq's advisory decisions on the c
 the user, the question or suggestion, the outcome and the model; SHALL offer the case schema's macros; and SHALL
 show the assistant chat in the side column while it is open.
 
-#### Scenario: DqCaseAssistant
+#### Scenario: DqCaseAssistant: decisions, macros and the chat
 
 - **WHEN** a handler opens AI-toezicht on a case
 - **THEN** "Wat de assistent op deze zaak deed" lists the decisions recorded for this case
@@ -1006,7 +1007,7 @@ show the assistant chat in the side column while it is open.
 The AI-toezicht list SHALL read the case's AI oversight records through hermiq's subject endpoint with the case as
 subject, and SHALL name the outcomes used, adapted, not used and rejected.
 
-#### Scenario: DqCaseAssistant
+#### Scenario: DqCaseAssistant: the list reads through the case
 
 - **WHEN** a handler who may open the case opens AI-toezicht
 - **THEN** the list shows the case's suggestions, a suggestion nobody acted on as "Niet gebruikt"
@@ -1016,7 +1017,7 @@ subject, and SHALL name the outcomes used, adapted, not used and rejected.
 While the AI oversight tab is open, the four generic side cards SHALL stand aside, so the Assistant chat is the side
 column's card. Beside every other tab they SHALL show as before.
 
-#### Scenario: DqCaseAssistant
+#### Scenario: DqCaseAssistant: the side column holds the assistant
 
 - **WHEN** a handler opens AI-toezicht on a case
 - **THEN** the side column holds the Assistent card and not Termijn, Verzoeker, Behandeling or Werkinstructie
@@ -1026,7 +1027,7 @@ column's card. Beside every other tab they SHALL show as before.
 A case type SHALL list the declared macros its cases offer, in order, and the Macro's card SHALL show only those. A case
 type that lists none SHALL offer none.
 
-#### Scenario: Woo request and objection
+#### Scenario: DqCaseAssistant: macros chosen per case type
 
 - **WHEN** a handler opens AI-toezicht on a Woo request
 - **THEN** the card offers "Woo-verzoek afronden" and "Opschorten voor aanvulling"
@@ -1039,7 +1040,7 @@ for supplementary information" (the term suspended under the case type's rules, 
 Aanvullende gegevens), each bound by name to a manual flow the schema declares. Every step that changes the case SHALL
 carry a label written for people.
 
-#### Scenario: DqCaseAssistant
+#### Scenario: DqCaseAssistant: two macros on the case schema
 
 - **WHEN** a handler opens AI-toezicht on a case
 - **THEN** the Macro's card lists "Woo-verzoek afronden" and "Opschorten voor aanvulling"
