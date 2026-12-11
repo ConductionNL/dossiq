@@ -373,7 +373,7 @@ test.describe('Case header — identity, trail and tab order', () => {
 		).toBeVisible({ timeout: 10_000 })
 	})
 
-	// @e2e openspec/specs/case-dashboard-view/spec.md#the-strip-holds-five-tabs-and-meer
+	// @e2e openspec/specs/case-dashboard-view/spec.md#the-five-tabs-fit-a-laptop-screen
 	test('every work tab is reachable at 1024, with the strip above the fold', async ({
 		page,
 	}) => {
@@ -447,7 +447,9 @@ test.describe('Case header — identity, trail and tab order', () => {
 		await more.click()
 		const items = page.getByTestId('cn-tabs-fit-more-item')
 		await expect(items.first()).toBeVisible({ timeout: 10_000 })
-		const folded = (await items.allTextContents()).map((label) => label.trim())
+		// An item's count sits in its own span right after the label, so the
+		// text reads "Tasks0": drop the count before matching the label.
+		const folded = (await items.allTextContents()).map((label) => label.trim().replace(/\s*\d+$/, ''))
 		missing.forEach((tab) => {
 			expect(
 				folded.some((label) => tab.test(label)),

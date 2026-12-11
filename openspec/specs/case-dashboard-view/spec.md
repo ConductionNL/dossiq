@@ -789,8 +789,15 @@ tab the handler opened deliberately.
 
 - **GIVEN** a viewport 1024 pixels wide
 - **WHEN** the handler opens the case page
-- **THEN** the tab strip SHALL sit above the fold
-- **AND** every one of the five tabs and Meer SHALL be visible without a scroll or a gesture
+- **THEN** the tab strip SHALL sit above the fold, on one line
+- **AND** every work tab SHALL be on the strip or under the strip's last tab, More, and none SHALL be clipped or end past the viewport
+- **AND** the strip's own controls (the Meer panels and Actions) SHALL be visible without a scroll or a gesture
+
+> Amended 2026-12-11 (cov-unit-7 NOTE): "every tab visible" described the strip before the board strip kept to one
+> line (nextcloud-vue `board-tabs-fit-the-width`). Measured live on development (NC34, OpenRegister main) at 1024x768:
+> the strip's bar is 688 pixels and its tabs need 675 side by side, beside a 114-pixel Meer button, so one line
+> cannot hold them all. Since nextcloud-vue#3479 the Actions menu beside a full strip draws as its icon, which is the
+> most room the chrome can give back; the rest go under More, the board's own answer (DqCase, design-system#1344).
 
 > Measured 2026-09-09 at 1024 pixels: six tabs need 661 pixels on one line, and the strip's
 > tab row has roughly 280. A full-width strip yields about 570, so one line is not reachable
