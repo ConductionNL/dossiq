@@ -8,7 +8,7 @@ Decision 165 splits dossiq's outbound mail by kind. A case mail a handler writes
 
 That split has two costs. Service mail is not in any sent folder, so a handler cannot see what the citizen was sent. And a case mail through the Mail account carries its unsubscribe link in the body only, which misses one-click unsubscribe in Gmail and Yahoo.
 
-Ruben posts the nextcloud/mail issue asking for a headers option on the send path. The draft is `~/memcap-work/build-all/dossiq/nextcloud-mail-headers-issue.md`. Upstream issue: TODO (number once posted).
+Ruben posts the nextcloud/mail issue asking for a headers option on the send path and submits the patch (RUBEN-DECISIONS answer 2, 10 Dec 2026). The issue text is `upstream/nextcloud-mail-issue.md`; the patch, with unit tests, is `upstream/nextcloud-mail-extra-headers.patch`. It adds `$options['headers']` to the mail provider's `sendMessage()` (allow-list: `List-Unsubscribe`, `List-Unsubscribe-Post`, `List-Id`, `Auto-Submitted`) and `LocalMessage::setExtraHeaders()` for callers that use `OutboxService` directly, as dossiq's `NextcloudMailGateway` does. Upstream issue: TODO (number once posted).
 
 ## What changes
 
