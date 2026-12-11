@@ -223,7 +223,7 @@ card title.
 The organisation page SHALL show the board's six tabs in its strip: Overview, Cases, Contact moments, Contact persons,
 Files and Record history. The main contact card's link SHALL open the Contact persons tab.
 
-#### Scenario: DqOrganisation
+#### Scenario: DqOrganisation six tabs
 
 - **GIVEN** Buurtvereniging Oost with two contact persons
 - **THEN** the strip reads Overzicht, Zaken, Contactmomenten, Contactpersonen, Bestanden, Historie
@@ -396,7 +396,7 @@ An organisation SHALL be able to hold person parties in a contact role (Voorzitt
 Contactpersoon), exactly one of them as its main contact. The organisation page SHALL show the main contact with
 their role and correspondence address, and a link to all contact persons with their count.
 
-#### Scenario: DqOrganisation
+#### Scenario: DqOrganisation main contact
 
 - **GIVEN** Buurtvereniging Oost with Marja Verbeek as Voorzitter (main contact) and one more contact person
 - **THEN** the side card "Hoofdcontact" reads "MV Marja Verbeek, Voorzitter", her own e-mail address

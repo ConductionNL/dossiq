@@ -726,12 +726,18 @@ The Files tab on a case SHALL offer, next to the name, the columns board DqCaseD
 
 ### Requirement: The Viewer loads with an object's page, not with every page
 
-A dossiq page SHALL NOT dispatch the Viewer's load event. The bare files-surfaces page SHALL dispatch it beside the Files app's additional-scripts event, so the Viewer reaches the page once the bundle opens an object's page. A file opened before the Viewer has loaded SHALL open through the library's fallback (in-page preview, a new tab or the Files app).
+A dossiq page SHALL NOT dispatch the Viewer's load event. The bare files-surfaces page SHALL dispatch it beside the Files app's additional-scripts event, and the bundle SHALL fetch that page when a files browser mounts on an object's page (nextcloud-vue's CnFilesBrowser emits `cn:files:surfaces-needed`; the bundle answers with `cn:files:surfaces-loaded` once the scripts ran), not on every object page it opens. A file opened before the Viewer has loaded SHALL open through the library's fallback (in-page preview, a new tab or the Files app).
 
 #### Scenario: A list page carries no viewer scripts
 - **GIVEN** the Cases list
 - **WHEN** it loads
 - **THEN** the page SHALL NOT carry the viewer, text viewer or PDF viewer scripts
+
+#### Scenario: A case page loads the files surfaces when its Files tab opens
+- **GIVEN** a case's page whose files sit in its Files tab
+- **WHEN** the page loads
+- **THEN** the bundle SHALL NOT fetch the files surfaces
+- **AND** when the handler opens the Files tab, it SHALL fetch them once
 
 #### Scenario: A case page gets the Viewer
 - **GIVEN** a case's page with a files tab
