@@ -44,7 +44,7 @@ use RuntimeException;
  *
  * @covers \OCA\Dossiq\Listener\CaseTypeRightsRowsListener
  *
- * @uses \OCA\Dossiq\Service\Access\CaseRightsRowSources
+ * @covers \OCA\Dossiq\Service\Access\CaseRightsRowSources
  * @uses \OCA\Dossiq\Service\CaseTypeStore
  */
 class CaseTypeRightsRowsListenerTest extends TestCase {

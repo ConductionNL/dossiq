@@ -37,6 +37,7 @@ class CaseTypeAiFeaturesTest extends TestCase {
 
 		$this->assertSame(['summarise'], $this->features->onSurface(caseType: $caseType, surface: 'case'));
 		$this->assertSame(['classify'], $this->features->onSurface(caseType: $caseType, surface: 'intake'));
+		$this->assertTrue($this->features->anyDeclared(caseType: $caseType), 'a placed feature is something to ask for');
 	}//end testADeclaredFeatureIsOfferedOnItsSurface()
 
 	/**

@@ -38,7 +38,7 @@ require_once __DIR__ . '/../../Support/function-shadows.php';
 
 /**
  * @covers \OCA\Dossiq\Service\DeadlineMonitoringSeedDataService
- * @uses \OCA\Dossiq\Service\DefinitionSeedRun
+ * @covers \OCA\Dossiq\Service\DefinitionSeedRun
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class DeadlineMonitoringSeedDataServiceTest extends TestCase {
