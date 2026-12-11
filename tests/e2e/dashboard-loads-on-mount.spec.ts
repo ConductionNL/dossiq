@@ -81,14 +81,16 @@ test.describe('the Dashboard reads its figures on mount', () => {
 
 		// Released, the one read fills every tile.
 		const answered = page.waitForResponse((r) => r.url().includes('/api/dashboard/kpis') && r.request().method() === 'GET')
-		await page.unroute(KPIS)
 		for (const route of held.splice(0)) {
 			await route.continue()
 		}
+		await page.unroute(KPIS)
 		expect((await answered).status()).toBe(200)
 		for (const id of KPI_TILES) {
 			await expect(widget(page, id).getByTestId('cn-stat-widget-loading'), `${id} placeholder gone`).toHaveCount(0, { timeout: 30_000 })
-			await expect(widget(page, id).locator('.cn-kpi-card__value-row'), `${id} draws its figure`).toContainText(/\d/)
+			// SLA compliance has no figure without a closed case, and says so.
+			const drawn = id === 'kpi-sla-compliance' ? /\d|No data/ : /\d/
+			await expect(widget(page, id).locator('.cn-kpi-card__value-row'), `${id} draws its figure`).toContainText(drawn)
 		}
 		expect(requests, 'one KPI read per load').toBe(1)
 	})
