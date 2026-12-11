@@ -409,3 +409,16 @@ Rows: `9.3` (dossiq matrix).
 - **GIVEN** a handler who filtered the Cases page to their open permits
 - **WHEN** they save it as "My permits" and later apply it
 - **THEN** the list shows the same filters and only they see the view
+
+### Requirement: The search page finds a document by the text in it (REQ-CRS-09)
+
+The search page SHALL find a case document by a word that appears only in its file's text, read as the reader, and SHALL show the passage around the word with the word marked. The document's Kind SHALL read "Document" over "hit in the content". A document the reader may not read SHALL not appear.
+
+Rows: `9.6` (dossiq matrix). Board DqZoekresultaten. Issue dossiq#6607.
+
+#### Scenario: A word only in a document's text finds it
+@e2e exclude needs OpenRegister text extraction of an uploaded file on the rig (live pass); the source is covered by nextcloud-vue tests/composables/indexSourcesSearchContent.spec.js and the manifest by tests/vitest
+- **GIVEN** a case document whose file reads "de masten langs de Lindelaan worden vervangen door ledarmaturen" and whose title and file name do not hold "Lindelaan"
+- **WHEN** a handler who may read the case opens `/apps/dossiq/search?q=Lindelaan`
+- **THEN** the document is a result, its Kind reads "Document" over "hit in the content"
+- **AND** the Result cell shows "de masten langs de **Lindelaan** worden vervangen" with Lindelaan marked
