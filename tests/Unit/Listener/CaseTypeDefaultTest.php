@@ -32,6 +32,7 @@ use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use OCP\EventDispatcher\Event;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -259,4 +260,153 @@ class CaseTypeDefaultTest extends TestCase {
 		$this->assertArrayNotHasKey(key: 'default_case_type', array: $this->config);
 		$this->assertSame(expected: [], actual: $this->saved);
 	}//end testAnotherSchemaIsLeftAlone()
+
+	/**
+	 * A keeper over a given object service and logger, with the default schema and register.
+	 *
+	 * @param object|null     $objects The object service, or none.
+	 * @param LoggerInterface $logger  The logger.
+	 *
+	 * @return CaseTypeDefaultKeeper
+	 */
+	private function keeperOver(?object $objects, LoggerInterface $logger): CaseTypeDefaultKeeper {
+		$this->config = array_merge(['case_type_schema' => self::SCHEMA, 'register' => 'dossiq'], $this->config);
+		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings->method('getConfigValue')->willReturnCallback(fn (string $key): string => ($this->config[$key] ?? ''));
+		$settings->method('setConfigValue')->willReturnCallback(function (string $key, string $value): void {
+			$this->config[$key] = $value;
+		});
+		$settings->method('getObjectService')->willReturn($objects);
+
+		return new CaseTypeDefaultKeeper(settingsService: $settings, logger: $logger);
+	}//end keeperOver()
+
+	/**
+	 * An object service whose search answers what it is given, or throws it, and whose save throws.
+	 *
+	 * @param mixed $answer The search's answer; a Throwable is thrown instead.
+	 *
+	 * @return object
+	 */
+	private static function objectsAnswering(mixed $answer): object {
+		return new class($answer) {
+			/**
+			 * @param mixed $answer The search's answer.
+			 */
+			public function __construct(private mixed $answer) {
+			}
+
+			/**
+			 * @param array<string, mixed> $query         The query.
+			 * @param bool                 $_rbac         Ignored.
+			 * @param bool                 $_multitenancy Ignored.
+			 *
+			 * @return mixed
+			 */
+			public function searchObjects(array $query = [], bool $_rbac = true, bool $_multitenancy = true): mixed {
+				if ($this->answer instanceof \Throwable) {
+					throw $this->answer;
+				}
+
+				return $this->answer;
+			}
+
+			/**
+			 * @param array<string, mixed> $object        The object.
+			 * @param object               $options       The save options.
+			 * @param bool                 $_rbac         Ignored.
+			 * @param bool                 $_multitenancy Ignored.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function saveObject(array $object, object $options, bool $_rbac = true, bool $_multitenancy = true): array {
+				throw new \RuntimeException('save refused');
+			}
+		};
+	}//end objectsAnswering()
+
+	/**
+	 * An event that carries no saved object, or an object without an id, records nothing.
+	 *
+	 * @return void
+	 */
+	public function testAnEventWithoutAnObjectOrIdRecordsNothing(): void {
+		$this->keeper()->handle(new Event());
+		$this->assertArrayNotHasKey(key: 'default_case_type', array: $this->config);
+
+		$entity = $this->caseType(data: ['isDefault' => true], uuid: '');
+		$this->keeper()->handle(new ObjectCreatedEvent($entity));
+		$this->assertArrayNotHasKey(key: 'default_case_type', array: $this->config);
+		$this->assertSame(expected: [], actual: $this->saved);
+	}//end testAnEventWithoutAnObjectOrIdRecordsNothing()
+
+	/**
+	 * Without a register the new default is recorded but nothing is searched.
+	 *
+	 * @return void
+	 */
+	public function testWithoutARegisterOnlyTheKeyIsRecorded(): void {
+		$this->config = ['register' => ''];
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->never())->method('warning');
+		$entity = $this->caseType(data: ['isDefault' => true], uuid: 'ct-new');
+
+		$this->keeperOver(objects: self::objectsAnswering(new \RuntimeException('must not search')), logger: $logger)
+			->handle(new ObjectCreatedEvent($entity));
+
+		$this->assertSame(expected: 'ct-new', actual: $this->config['default_case_type']);
+	}//end testWithoutARegisterOnlyTheKeyIsRecorded()
+
+	/**
+	 * A failed lookup of the previous default is logged; the new default is still recorded.
+	 *
+	 * @return void
+	 */
+	public function testAFailedLookupIsLogged(): void {
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			'Dossiq: the previous default case type could not be looked up',
+			['exception' => 'search down']
+		);
+		$entity = $this->caseType(data: ['isDefault' => true], uuid: 'ct-new');
+
+		$this->keeperOver(objects: self::objectsAnswering(new \RuntimeException('search down')), logger: $logger)
+			->handle(new ObjectCreatedEvent($entity));
+
+		$this->assertSame(expected: 'ct-new', actual: $this->config['default_case_type']);
+	}//end testAFailedLookupIsLogged()
+
+	/**
+	 * A search that answers no list unmarks nothing and logs nothing.
+	 *
+	 * @return void
+	 */
+	public function testASearchWithoutAListUnmarksNothing(): void {
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->never())->method('warning');
+		$entity = $this->caseType(data: ['isDefault' => true], uuid: 'ct-new');
+
+		$this->keeperOver(objects: self::objectsAnswering(null), logger: $logger)->handle(new ObjectCreatedEvent($entity));
+
+		$this->assertSame(expected: 'ct-new', actual: $this->config['default_case_type']);
+	}//end testASearchWithoutAListUnmarksNothing()
+
+	/**
+	 * A previous default that cannot be saved unmarked keeps its mark, and that is logged with its id.
+	 *
+	 * @return void
+	 */
+	public function testAFailedUnmarkIsLogged(): void {
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			'Dossiq: the previous default case type kept its mark',
+			['caseType' => 'ct-old', 'exception' => 'save refused']
+		);
+		$previous = ['id' => 'ct-old', 'isDefault' => 'true'];
+		$entity = $this->caseType(data: ['isDefault' => true], uuid: 'ct-new');
+
+		$this->keeperOver(objects: self::objectsAnswering([$previous]), logger: $logger)->handle(new ObjectCreatedEvent($entity));
+
+		$this->assertSame(expected: 'ct-new', actual: $this->config['default_case_type']);
+	}//end testAFailedUnmarkIsLogged()
 }//end class
