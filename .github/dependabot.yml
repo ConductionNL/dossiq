@@ -2,7 +2,6 @@ version: 2
 updates:
   - package-ecosystem: "npm"
     directory: "/"
-    target-branch: "development"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 10
@@ -64,7 +63,6 @@ updates:
   # being released here and arriving here.
   - package-ecosystem: "composer"
     directory: "/"
-    target-branch: "development"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 10

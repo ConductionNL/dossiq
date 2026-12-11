@@ -41,7 +41,7 @@ on:
     # none of which run on a pull_request event.
     branches:
       - main
-      - development
+      - 'stable*'
   pull_request:
     # `beta` IS IN THIS LIST, and `master` is out. Both halves matter.
     #
@@ -65,7 +65,7 @@ on:
     # is now one of the two places the browser verdict is produced, and a
     # promotion that triggers no run of its own produces none. The other 20
     # core apps already list `beta` here.
-    branches: [main, beta, development]
+    branches: [main, 'stable*']
   workflow_dispatch:
 
 # Deduplicating a `push` run against the `pull_request` run for the SAME head
@@ -164,7 +164,7 @@ permissions:
 
 jobs:
   quality:
-    if: (github.event_name != 'pull_request' || github.head_ref != 'development')
+    if: (github.event_name != 'pull_request')
     # `e2e-shards` below is declared by ConductionNL/.github#758 (merged
     # 2026-09-11). This call must stay at @main: an input the called workflow
     # does not declare makes the whole call fail, so pinning to a ref that
