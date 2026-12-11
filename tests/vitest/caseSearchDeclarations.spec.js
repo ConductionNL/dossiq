@@ -84,6 +84,7 @@ const SILENT = [
 	'missingFields',
 	'outboundCommunications',
 	'portalDocuments',
+	'portalFacts',
 	'portalWrites',
 	'properties',
 	'publications',
