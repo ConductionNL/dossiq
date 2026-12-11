@@ -552,6 +552,11 @@
 				"_gridMarginNote": "10px: the board spaces this page's cards 20px apart, GridStack's default 12 drew them 24 apart (and 357px wide in a row of three, the board 360).",
 				"_layoutNote": "No `userLayout` and no in-page Edit button on any dossiq page (Ruben, 18 Oct 2026): a page's layout is the administrator's, changed through buildiq under the buildiq button, and the same for every reader. With `userLayout` on, CnDashboardPage routed a buildiq drag into the reader's own arrangement, which only the in-page button saved, so buildiq geometry never reached the manifest delta. Arrangements readers saved before are no longer read.",
 				"allowEdit": false,
+				"autoRefresh": {
+					"intervalSeconds": 300,
+					"button": false
+				},
+				"_autoRefreshNote": "REQ-DASH-032 DASH-032d: the cards are read again every five minutes in place (CnDashboardPage fires cn:page:refresh, no reload, the scroll position stays) and the timer is cleared when the page goes. No header button: the board DqDashboard draws none, Refresh stays the Actions menu item (DASH-032b). When the reads keep failing for ten minutes the page says the data may be outdated and offers Retry.",
 				"appId": "dossiq",
 				"pageId": "Dashboard",
 				"userWidgets": [
