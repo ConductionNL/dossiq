@@ -218,6 +218,6 @@ class PortalReportRevealRecorderTest extends TestCase {
 			occurredAt: '2026-12-03T07:00:00+00:00'
 		);
 
-		$this->assertSame('Melder onthuld aan rbos (geen velden), toegestaan door vtrouw', $reveal->message());
+		$this->assertSame(expected: 'Melder onthuld aan rbos (geen velden), toegestaan door vtrouw', actual: $reveal->message());
 	}//end testARevealOfNoFieldsSaysGeenVelden()
 }//end class

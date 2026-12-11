@@ -160,24 +160,24 @@ class InboundEmailJobSweepGoldenTest extends TestCase {
 	 */
 	public function testAnIntervalUnderAMinuteFallsBackToTheDefault(): void {
 		foreach (['120' => 120, '60' => 60, '59' => 300, '0' => 300, 'often' => 300] as $configured => $interval) {
-			$config = $this->createMock(IAppConfig::class);
-			$config->method('getValueString')->willReturnCallback(
-				static fn (string $app, string $key, string $default = ''): string => ($key === 'email_poll_interval') ? (string)$configured : $default
+			$config = $this->createMock(originalClassName: IAppConfig::class);
+			$config->method('getValueString')->willReturnMap(
+				[['dossiq', 'email_poll_interval', '300', false, (string)$configured]]
 			);
 			$job = new InboundEmailJob(
-				$this->createMock(ITimeFactory::class),
-				$config,
-				$this->createMock(IAppManager::class),
-				new MailIntakeSource(
-					gateway: $this->createMock(MailGatewayInterface::class),
-					account: $this->createMock(IntakeAccount::class),
-					intake: $this->createMock(InboundMailIntake::class)
+				time: $this->createMock(originalClassName: ITimeFactory::class),
+				appConfig: $config,
+				appManager: $this->createMock(originalClassName: IAppManager::class),
+				mail: new MailIntakeSource(
+					gateway: $this->createMock(originalClassName: MailGatewayInterface::class),
+					account: $this->createMock(originalClassName: IntakeAccount::class),
+					intake: $this->createMock(originalClassName: InboundMailIntake::class)
 				),
-				$this->createMock(LoggerInterface::class),
-				$this->createMock(BackgroundServiceAccount::class)
+				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				serviceAccount: $this->createMock(originalClassName: BackgroundServiceAccount::class)
 			);
 
-			$this->assertSame($interval, $job->getInterval(), (string)$configured);
+			$this->assertSame(expected: $interval, actual: $job->getInterval(), message: (string)$configured);
 		}
 	}//end testAnIntervalUnderAMinuteFallsBackToTheDefault()
 }//end class

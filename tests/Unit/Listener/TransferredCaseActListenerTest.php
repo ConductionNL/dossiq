@@ -240,6 +240,6 @@ class TransferredCaseActListenerTest extends TestCase {
 		$listener = $this->listener();
 		$listener->handle(new \OCP\EventDispatcher\Event());
 
-		$this->assertSame([], $this->recorded);
+		$this->assertSame(expected: [], actual: $this->recorded);
 	}//end testAForeignEventIsNoAct()
 }//end class

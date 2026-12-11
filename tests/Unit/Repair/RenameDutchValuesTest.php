@@ -320,16 +320,16 @@ final class RenameDutchValuesTest extends TestCase {
 	 */
 	public function testATableWithoutColumnsIsSkipped(): void {
 		$log = [];
-		$step = new RenameDutchValues($this->fakePort(['oc_openregister_table_9'], [], $log), $this->decisions);
+		$step = new RenameDutchValues(gateway: $this->fakePort(tables: ['oc_openregister_table_9'], columns: [], log: $log), decisions: $this->decisions);
 
-		$output = $this->createMock(IOutput::class);
+		$output = $this->createMock(originalClassName: IOutput::class);
 		$output->expects(self::once())
 			->method('info')
 			->with($this->decisions->summaryMessage(updated: 0));
 
-		$step->run($output);
+		$step->run(output: $output);
 
-		self::assertSame([], $log);
+		self::assertSame(expected: [], actual: $log);
 
 	}//end testATableWithoutColumnsIsSkipped()
 }//end class

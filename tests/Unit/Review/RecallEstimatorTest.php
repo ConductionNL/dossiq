@@ -136,8 +136,8 @@ class RecallEstimatorTest extends TestCase {
 	public function testABoundAtTheFloatEdgeStaysBelowCertainty(): void {
 		$upper = (new RecallEstimator())->upperBound(k: 0, n: 1, confidence: 0.9999999999999999);
 
-		$this->assertLessThan(1.0, $upper);
-		$this->assertGreaterThan(0.99999999999999, $upper);
+		$this->assertLessThan(expected: 1.0, actual: $upper);
+		$this->assertGreaterThan(expected: 0.99999999999999, actual: $upper);
 	}//end testABoundAtTheFloatEdgeStaysBelowCertainty()
 
 	/**
@@ -146,9 +146,9 @@ class RecallEstimatorTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheCdfIsOneAtZeroProbability(): void {
-		$cdf = new \ReflectionMethod(RecallEstimator::class, 'binomialCdf');
+		$cdf = new \ReflectionMethod(objectOrMethod: RecallEstimator::class, method: 'binomialCdf');
 
-		$this->assertSame(1.0, $cdf->invoke(new RecallEstimator(), 0, 10, 0.0));
-		$this->assertSame(0.0, $cdf->invoke(new RecallEstimator(), 0, 10, 1.0));
+		$this->assertSame(expected: 1.0, actual: $cdf->invoke(new RecallEstimator(), 0, 10, 0.0));
+		$this->assertSame(expected: 0.0, actual: $cdf->invoke(new RecallEstimator(), 0, 10, 1.0));
 	}//end testTheCdfIsOneAtZeroProbability()
 }//end class
