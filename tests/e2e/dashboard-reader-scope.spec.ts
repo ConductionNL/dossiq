@@ -153,4 +153,20 @@ test.describe('the Dashboard counts what its reader may read', () => {
 		expect(titles).toEqual([JANS_CASE])
 		await context.close()
 	})
+
+	// @e2e openspec/specs/dashboard/spec.md#scenario-dash-008b-admin-sees-all-cases
+	test('the administrator\'s cards count cases on someone else\'s name too', async ({ page }) => {
+		// Counted as a difference: the instance may hold other runs' cases.
+		await openDashboard(page)
+		const openBefore = Number((await figure(page, 'kpi-open-cases').innerText()).trim())
+		const lateBefore = Number((await figure(page, 'kpi-overdue').innerText()).trim())
+
+		// Two open cases on the handler's name, one of them late; none is the administrator's.
+		await seedCase(api, token, { title: `${RUN_PREFIX} Voor Jan, te laat`, caseType: caseTypeId, deadline: '2001-01-01', assignee: HANDLER })
+		await seedCase(api, token, { title: `${RUN_PREFIX} Voor Jan, op tijd`, caseType: caseTypeId, deadline: '2099-12-31', assignee: HANDLER })
+
+		await openDashboard(page)
+		await expect(figure(page, 'kpi-open-cases')).toHaveText(new RegExp(`^\\s*${openBefore + 2}\\s*$`), { timeout: 30_000 })
+		await expect(figure(page, 'kpi-overdue')).toHaveText(new RegExp(`^\\s*${lateBefore + 1}\\s*$`))
+	})
 })
