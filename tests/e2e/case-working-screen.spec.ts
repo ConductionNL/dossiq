@@ -219,9 +219,8 @@ test.describe('Case working screen', () => {
 		caseTitle = renamed
 	})
 
-	// No @e2e anchor: CDV-10a also wants the refusal named inline ("Titel is
-	// verplicht"), and the shared data widget shows no message for a refused
-	// save yet. What this test holds is the part that lost data: before the
+	// CDV-10a as amended 11 Dec 2026: the refusal and the kept title, no inline
+	// message (the shared data widget shows none for a refused save). Before the
 	// schema's minLength an emptied title was STORED, and the case lost its name.
 	test('an emptied title is refused and the stored title stays', async ({ page }) => {
 		await openCase(page, caseId)
