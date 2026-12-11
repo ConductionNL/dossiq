@@ -34,13 +34,17 @@ use OCA\Dossiq\Service\DemoCaseloadGateway;
 use OCA\Dossiq\Service\DemoCaseloadSeedDataService;
 use OCA\Dossiq\Service\DemoSeedRun;
 use OCA\Dossiq\Service\Task\EngineTaskGateway;
+use OCA\Dossiq\Tests\Support\FunctionShadow;
 use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use ReflectionMethod;
+use RuntimeException;
 use stdClass;
 use Stringable;
+
+require_once __DIR__ . '/../../Support/function-shadows.php';
 
 /**
  * Edge cases of DemoCaseloadSeedDataService.
@@ -151,6 +155,39 @@ class DemoCaseloadSeedDataServiceEdgesTest extends TestCase {
 		}
 
 		return $out;
+	}
+
+	/**
+	 * A dataset that is missing, unreadable or not JSON stops the seed before OpenRegister is asked for anything.
+	 *
+	 * @return void
+	 */
+	public function testAnUnusableDatasetStopsTheSeed(): void {
+		$this->gateway->expects($this->never())->method('objectService');
+		$isSeed = static fn (string $path): bool => str_ends_with($path, 'demo_caseload_seed_data.json');
+		$failures = [];
+		foreach ([
+			['is_file', static fn (string $path): bool => $isSeed($path) === false && \is_file($path)],
+			['file_get_contents', static fn (string $path): string|false => $isSeed($path) === true ? false : \file_get_contents($path)],
+			['file_get_contents', static fn (string $path): string|false => $isSeed($path) === true ? '[1, 2' : \file_get_contents($path)],
+		] as [$function, $impl]) {
+			try {
+				FunctionShadow::with($function, $impl, fn (): array => $this->service->seed(now: new DateTimeImmutable('2026-12-01')));
+				$failures[] = 'seeded';
+			} catch (RuntimeException $e) {
+				$failures[] = preg_replace('/: .*$/', '', $e->getMessage());
+				$this->assertStringEndsWith('demo_caseload_seed_data.json', $e->getMessage());
+			}
+		}
+
+		$this->assertSame(
+			[
+				'The demo caseload dataset is missing',
+				'The demo caseload dataset could not be read',
+				'The demo caseload dataset is not valid JSON',
+			],
+			$failures
+		);
 	}
 
 	/**

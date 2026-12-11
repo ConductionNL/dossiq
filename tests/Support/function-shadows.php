@@ -51,6 +51,39 @@ namespace OCA\Dossiq\Service {
 	function is_readable(...$args): bool {
 		return FunctionShadow::call('is_readable', $args);
 	}//end is_readable()
+
+	/**
+	 * Shadow of file_exists().
+	 *
+	 * @param mixed ...$args The call's arguments.
+	 *
+	 * @return bool
+	 */
+	function file_exists(...$args): bool {
+		return FunctionShadow::call('file_exists', $args);
+	}//end file_exists()
+
+	/**
+	 * Shadow of file_get_contents().
+	 *
+	 * @param mixed ...$args The call's arguments.
+	 *
+	 * @return string|false
+	 */
+	function file_get_contents(...$args): string|false {
+		return FunctionShadow::call('file_get_contents', $args);
+	}//end file_get_contents()
+
+	/**
+	 * Shadow of is_file().
+	 *
+	 * @param mixed ...$args The call's arguments.
+	 *
+	 * @return bool
+	 */
+	function is_file(...$args): bool {
+		return FunctionShadow::call('is_file', $args);
+	}//end is_file()
 }
 
 namespace OCA\Dossiq\Service\CaseDocuments {
