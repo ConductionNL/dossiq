@@ -6,13 +6,16 @@
  *
  * The Files app and its plugins register their file actions and New menu
  * entries on the Files app's additional-scripts load event. Those scripts weigh
- * megabytes and took about a second of the main thread on every dossiq page,
- * the lists included, which show no files. So the page leaves them out, and
- * when the router reaches an object's page (a route with a `:` parameter: the
- * pages that carry the files tab) this fetches `/apps/dossiq/files-surfaces`
- * once, a bare page the server renders with that event dispatched, and adds
- * what it names that this page lacks: the initial state first (scripts read
- * it while they run), then the stylesheets, then the scripts in their order.
+ * megabytes and take about a second of the main thread, so the page leaves them
+ * out. When a files browser mounts (nextcloud-vue's CnFilesBrowser emits
+ * `cn:files:surfaces-needed` on the event bus: a case's Files tab, a contact's
+ * documents) this fetches `/apps/dossiq/files-surfaces` once, a bare page the
+ * server renders with that event dispatched, adds what it names that this page
+ * lacks (the initial state first, scripts read it while they run, then the
+ * stylesheets, then the scripts in their order) and emits
+ * `cn:files:surfaces-loaded`, on which the browser reads its actions again.
+ * They used to load on every object page right after it opened, which kept
+ * every case page busy ~0.4-0.7 s longer although its files sit in one tab.
  * The Viewer comes the same way (its scripts cost every page ~150-300 ms);
  * until it has loaded a file opens through the library's fallback (preview,
  * new tab or the Files app).
@@ -21,7 +24,14 @@
  */
 
 import axios from '@nextcloud/axios'
+import { emit, subscribe } from '@nextcloud/event-bus'
 import { generateUrl } from '@nextcloud/router'
+
+/** Emitted by a files browser that needs the Files app's scripts. */
+export const SURFACES_NEEDED = 'cn:files:surfaces-needed'
+
+/** Emitted once those scripts have run, so the browsers read their actions again. */
+export const SURFACES_LOADED = 'cn:files:surfaces-loaded'
 
 let loading = null
 
@@ -114,28 +124,17 @@ export function isObjectPage(route) {
 }
 
 /**
- * Load the files browser's surfaces when the router first reaches an object's page.
- *
- * Deferred to an idle moment after the navigation, so the page paints first.
+ * Load the files browser's surfaces when a files browser asks for them, then tell the browsers.
  *
  * @spec openspec/specs/document-zaakdossier/spec.md
- * @param {object} router The app's router.
- * @param {function(): Promise<number>} [load] The loader, for tests.
+ * @param {object} [options] Stand-ins, for tests.
+ * @param {function(): Promise<number>} [options.load] The loader.
+ * @param {{subscribe: function(string, function(object): void): void, emit: function(string, object=): void}} [options.bus] The event bus.
  * @return {void}
  */
-export function installFilesSurfaces(router, load = loadFilesSurfaces) {
-	let started = false
-	router.afterEach((to) => {
-		if (started || !isObjectPage(to)) {
-			return
-		}
-		started = true
-		const run = () => load()
-		if (typeof window !== 'undefined' && typeof window.requestIdleCallback === 'function') {
-			window.requestIdleCallback(run, { timeout: 2000 })
-		} else {
-			setTimeout(run, 0)
-		}
+export function installFilesSurfaces({ load = loadFilesSurfaces, bus = { subscribe, emit } } = {}) {
+	bus.subscribe(SURFACES_NEEDED, () => {
+		Promise.resolve(load()).then(() => bus.emit(SURFACES_LOADED))
 	})
 }
 
