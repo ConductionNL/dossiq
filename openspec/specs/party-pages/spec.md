@@ -18,7 +18,7 @@ The contacts list SHALL NOT offer sorting or a header filter on the BSN column.
 The Zaken, Tickets and Laatste contactmomenten cards of a contact or organisation page SHALL draw a hairline above
 their first row.
 
-#### Scenario: DqContact
+#### Scenario: DqContact cards rule above their first row
 
 - **THEN** a line runs under "Zaken" above the first case
 
