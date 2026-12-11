@@ -3796,6 +3796,7 @@
 				"readOnlyWhen": { "field": "isFinalStatus", "op": "eq", "value": true },
 				"subtitleField": "identifier",
 				"_headerFieldsNote": "step-progress (KvK boards DqZaakEenmanszaak, DqZaakJaarrekening: \"HR-2026-0412 · stap 4 van 5 · behandelaar\"). The step chip says where the case stands in its statuses, read from the blueprint the stage strip reads. Only on a case whose case type sets `stepProgress` (register.d/99-case-type-step-progress.json), so every other case type's header is as before.",
+				"_headerResultNote": "case-dashboard-view REQ-CDV-11, scenario CDV-11a: on a case at a final status the result MUST be displayed prominently. `result` references the result record the closing move writes (CaseMoveLedger); the chip reads its `name` (for example Vergunning verleend) beside the status badge. Only while isFinalStatus holds, and a case without a result shows no chip. cov-unit-7 NOTE 11 Dec: the result name appeared nowhere on the page.",
 				"_headerStatusNote": "REQ-CT-19 (case-types), scenario 'A coloured status shows on the case': the case's status badge renders in its status's colour. The status stat tile that carried it left the top row, so the badge is a header chip now: `status` resolves to its statusType, `name` labels it and the authored `colour` (an NL Design System hue) picks the CnStatusBadge variant through nextcloud-vue's header-chip colour map (orange -> warning, the -light tints fold onto their hue). A case whose type sets `stepProgress` shows the step chip instead, as the KvK boards draw it.",
 				"headerFields": [
 					{
@@ -3826,6 +3827,12 @@
 							"missedWhenSkipped": "caseType.stepProgress",
 							"dots": false
 						}
+					},
+					{
+						"key": "result",
+						"format": "badge",
+						"labelField": "name",
+						"visibleWhen": {"field": "isFinalStatus", "op": "eq", "value": true}
 					}
 				],
 				"_columnOptsNote": "REQ-CDV-14 and REQ-CDV-16: the identity tiles stand side by side and the tab strip above the fold at 1024. The library default stacks the body grid to one column below 1000px of GRID width, which a 1280 window with the app navigation already is, so every tile spanned the row and the strip fell below a 768px fold. 12 columns at 600px are 50px a column, enough for a tile; below 600px it stacks as the default does.",
