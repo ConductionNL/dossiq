@@ -24,11 +24,14 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\NotificatieService;
 use OCA\Dossiq\Service\ZgwMappingService;
+use OCA\Dossiq\Tests\Support\FunctionShadow;
 use OCA\Integriq\Event\DeliveryRequestedEvent;
 use OCA\Integriq\Event\SourceRequestedEvent;
 use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
+
+require_once __DIR__ . '/../../Support/function-shadows.php';
 
 /**
  * @covers \OCA\Dossiq\Service\NotificatieService
@@ -299,6 +302,27 @@ class NotificatieServiceEdgesTest extends TestCase {
 			);
 		}
 	}//end testAnUnroutedDeliveryIsLogged()
+
+	/**
+	 * Without Integriq's events nothing is asked of Integriq, and the skipped abonnement is logged.
+	 *
+	 * @return void
+	 */
+	public function testWithoutIntegriqNothingIsDispatchedAndTheSkipIsLogged(): void {
+		$service = $this->service(store: $this->store(subscriptions: [$this->abonnement()]));
+
+		FunctionShadow::with(
+			'class_exists',
+			static fn (string $class): bool => $class !== '\\' . NotificatieService::DELIVERY_EVENT && \class_exists($class),
+			fn () => $this->publishOn(service: $service)
+		);
+
+		self::assertSame(expected: [], actual: $this->dispatched);
+		self::assertSame(
+			expected: [['warning', 'Notification not delivered: Integriq, which makes outbound calls, is not installed', ['notificationChannel' => 'zaken', 'abonnement' => 'AB-1']]],
+			actual: $this->logged
+		);
+	}//end testWithoutIntegriqNothingIsDispatchedAndTheSkipIsLogged()
 
 	/**
 	 * A service whose container resolves the given store.

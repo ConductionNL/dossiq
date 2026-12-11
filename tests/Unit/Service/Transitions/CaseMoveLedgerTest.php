@@ -219,6 +219,33 @@ class CaseMoveLedgerTest extends TestCase {
 	}//end testClosingSettlesThePayload()
 
 	/**
+	 * A status set by hand into a final status closes; out of one it withdraws the ending; otherwise the payload stays.
+	 *
+	 * @return void
+	 */
+	public function testSettlingAHandSetStatusClosesOrWithdrawsTheEnding(): void {
+		$open = ['id' => 'case-1', 'caseType' => 'ct-1', 'endDate' => '  '];
+		$ended = ['id' => 'case-1', 'caseType' => 'ct-1', 'endDate' => '2026-10-01', 'endingAct' => 'act-1', 'archiveNomination' => 'vernietigen', 'archiveActionDate' => '2036-10-01'];
+
+		$this->assertSame($open, $this->ledger()->settleEnding(case: $open, caseId: 'case-1', toStatus: 'st-open', resultTypeId: null));
+		$this->assertSame(
+			['id' => 'case-1', 'caseType' => 'ct-1', 'endDate' => '', 'endingAct' => null, 'archiveNomination' => null, 'archiveActionDate' => null],
+			$this->ledger()->settleEnding(case: $ended, caseId: 'case-1', toStatus: 'st-open', resultTypeId: null)
+		);
+		$this->assertSame(
+			[
+				'id'                => 'case-1',
+				'caseType'          => 'ct-1',
+				'endDate'           => '2026-10-01',
+				'result'            => 'result-1',
+				'archiveNomination' => 'vernietigen',
+				'archivedFor'       => 'rt-1 2026-10-01',
+			],
+			$this->ledger(final: true)->settleEnding(case: ['id' => 'case-1', 'caseType' => 'ct-1', 'endDate' => '2026-10-01'], caseId: 'case-1', toStatus: 'st-closed', resultTypeId: 'rt-1')
+		);
+	}//end testSettlingAHandSetStatusClosesOrWithdrawsTheEnding()
+
+	/**
 	 * One save: the status entered, and with a read version that version as `@self.version`.
 	 *
 	 * @return void

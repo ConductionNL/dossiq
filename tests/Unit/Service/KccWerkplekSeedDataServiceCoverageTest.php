@@ -26,9 +26,12 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\KccWerkplekSeedDataService;
 use OCA\Dossiq\Service\SettingsService;
+use OCA\Dossiq\Tests\Support\FunctionShadow;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+
+require_once __DIR__ . '/../../Support/function-shadows.php';
 
 /**
  * Missing OpenRegister, missing schemas and an unreadable schema.
@@ -147,5 +150,42 @@ class KccWerkplekSeedDataServiceCoverageTest extends TestCase {
 			$warned[0][1]
 		);
 		self::assertSame('belplan', $warned[1][1]['schema']);
+	}
+
+	/**
+	 * The seed over the given file content, or with the file missing when $content is null.
+	 *
+	 * @param string|null              $content The seed file content.
+	 * @param FakeKccSeedObjectService $objects The object service.
+	 *
+	 * @return array<string, mixed> The seed result.
+	 */
+	private function seedFrom(?string $content, FakeKccSeedObjectService $objects): array {
+		$service = $this->service($objects, ['register' => 'dossiq', 'kcc_quick_action_schema' => 'kccQuickAction', 'belplan_schema' => 'belplan']);
+		$isSeed = static fn (string $path): bool => str_ends_with($path, 'kcc_werkplek_seed_data.json');
+		if ($content === null) {
+			return FunctionShadow::with('file_exists', static fn (string $path): bool => $isSeed($path) === false && \file_exists($path), $service->seed(...));
+		}
+
+		return FunctionShadow::with('file_get_contents', static fn (string $path): string|false => $isSeed($path) === true ? $content : \file_get_contents($path), $service->seed(...));
+	}
+
+	/**
+	 * A missing or malformed seed file fails the seed and writes nothing; rows that are not objects are passed over.
+	 *
+	 * @return void
+	 */
+	public function testTheSeedFileIsReadOrTheSeedFails(): void {
+		$objects = new FakeKccSeedObjectService();
+
+		self::assertSame(['success' => false, 'message' => 'Seed file not found'], $this->seedFrom(null, $objects));
+		self::assertSame(['success' => false, 'message' => 'Invalid seed JSON'], $this->seedFrom('{"kccQuickActions": [', $objects));
+		self::assertSame([], $objects->store);
+
+		$result = $this->seedFrom('{"kccQuickActions": ["not a row", {"id": "qa-1", "title": "Bel terug"}], "belplannen": [42]}', $objects);
+
+		self::assertSame(['success' => true, 'quickActions' => 1, 'belplannen' => 0, 'skipped' => 0, 'failed' => 0], $result);
+		self::assertSame(['qa-1'], array_keys($objects->store['kccQuickAction']));
+		self::assertArrayNotHasKey('belplan', $objects->store);
 	}
 }
