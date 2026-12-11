@@ -79,6 +79,11 @@ class BillingWordsCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnwritableCurrencyIsWrittenPlainly(): void {
+		$probe = new \NumberFormatter('nl_NL', \NumberFormatter::CURRENCY);
+		if ($probe->formatCurrency(-1.2, "\u{20ac}\u{20ac}") !== false) {
+			$this->markTestSkipped('This ICU writes the currency code, so the plain fallback is not reached here.');
+		}
+
 		$words = $this->words(language: 'nl', locale: 'nl_NL');
 
 		$this->assertSame(expected: "\u{2212}\u{20ac}\u{20ac} 1.20", actual: $words->money(amount: -1.2, currency: "\u{20ac}\u{20ac}"));
