@@ -28,6 +28,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\CaseDocuments;
 use OCA\Dossiq\Service\CaseDocuments\StartingDocumentStyler;
 use PHPUnit\Framework\TestCase;
 use ZipArchive;
+use OCA\Dossiq\Tests\Support\FunctionShadow;
 
 /**
  * @covers \OCA\Dossiq\Service\CaseDocuments\StartingDocumentStyler
@@ -225,4 +226,33 @@ class StartingDocumentStylerTest extends TestCase {
 
 		self::assertSame(['word/header1.xml' => $header], $parts);
 	}//end testALogoPartTheFileDoesNotHoldIsNotAdded()
+
+	/**
+	 * Drop the function overrides a test put in place.
+	 *
+	 * @return void
+	 */
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}//end tearDown()
+
+	/**
+	 * Without a temp file to restyle in, the shipped file is handed back as it is.
+	 *
+	 * @return void
+	 */
+	public function testNoTempFileLeavesTheFileAsItIs(): void {
+		$shipped = (string)file_get_contents(self::SHIPPED);
+		$asked = [];
+		FunctionShadow::override('tempnam', static function (string $dir, string $prefix) use (&$asked): bool {
+			$asked[] = $prefix;
+			return false;
+		});
+
+		$styled = (new StartingDocumentStyler())->apply(content: $shipped, style: self::declared(), house: ['name' => 'Gemeente Baarn', 'primary' => '1A7ABF', 'logo' => '']);
+
+		self::assertSame($shipped, $styled);
+		self::assertSame(['dossiq-start-'], $asked);
+	}//end testNoTempFileLeavesTheFileAsItIs()
 }//end class

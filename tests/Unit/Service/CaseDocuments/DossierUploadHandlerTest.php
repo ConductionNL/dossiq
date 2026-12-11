@@ -28,6 +28,7 @@ use OCP\IUser;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use OCA\Dossiq\Tests\Support\FunctionShadow;
 
 /**
  * @covers \OCA\Dossiq\Service\CaseDocuments\DossierUploadHandler
@@ -79,6 +80,7 @@ class DossierUploadHandlerTest extends TestCase {
 	 * @return void
 	 */
 	protected function tearDown(): void {
+		FunctionShadow::reset();
 		foreach ($this->tmp as $path) {
 			if (is_file($path) === true) {
 				unlink($path);
@@ -270,4 +272,23 @@ class DossierUploadHandlerTest extends TestCase {
 		self::assertFalse($handler->isExecutable('scan.pdf', $this->tmpFile('%PDF')));
 		self::assertFalse($handler->isExecutable('leeg.txt', $this->tmpFile('')));
 	}//end testExecutableMagicBytesAreDetected()
+
+	/**
+	 * A readable upload that cannot be opened is not judged an executable, whatever it holds.
+	 *
+	 * @return void
+	 */
+	public function testAnUnopenableUploadIsNotJudgedExecutable(): void {
+		$path = $this->tmpFile("MZ\x90\x00");
+		self::assertTrue($this->handler()->isExecutable('brief.pdf', $path), 'the MZ header is caught when the file opens');
+
+		$opened = [];
+		FunctionShadow::override('fopen', static function (string $file, string $mode) use (&$opened): bool {
+			$opened[] = [$file, $mode];
+			return false;
+		});
+
+		self::assertFalse($this->handler()->isExecutable('brief.pdf', $path));
+		self::assertSame([[$path, 'rb']], $opened);
+	}//end testAnUnopenableUploadIsNotJudgedExecutable()
 }//end class
