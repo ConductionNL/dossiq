@@ -306,7 +306,9 @@ document not yet joined to a case. Range handling and clearance gating are uncha
 
 #### Scenario: REQ-ZAK-009b Download blocked when user lacks clearance
 - **GIVEN** a document with `vertrouwelijkheidaanduiding` geheim
-- **WHEN** a user below that clearance requests the download
+- **WHEN** a signed-in user below that clearance requests the case page's download
+  `GET /api/informatieobjecten/{uuid}/download` (the ZGW URL is for ZGW clients with a token;
+  Nextcloud's CORS handling signs a session user out there)
 - **THEN** the response MUST be 403, whichever folder the file is in
 
 ### Requirement: REQ-ZAK-010 Existing linked files MUST be back-filled with ZGW informatieobject metadata

@@ -8246,6 +8246,127 @@
 							}
 						}
 					]
+				},
+				{
+					"name": "GET /api/informatieobjecten/{uuid}/download (missing id)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/informatieobjecten/{{missing_id}}/download",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"informatieobjecten",
+								"{{missing_id}}",
+								"download"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('GET /api/informatieobjecten/{uuid}/download as a signed-in user reaches the case download: an unknown document is 404', function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('the 404 says the document is unknown, not that a ZGW token is missing', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.detail).to.equal('Informatieobject not found');",
+									"    pm.expect(pm.response.text()).to.not.include('Authenticatiegegevens');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/informatieobjecten/{uuid}/download (anonymous refused)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/informatieobjecten/{{missing_id}}/download",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"informatieobjecten",
+								"{{missing_id}}",
+								"download"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('GET /api/informatieobjecten/{uuid}/download refuses an anonymous caller', function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+									"});",
+									"pm.test('the refusal leaks no data', function () {",
+									"    pm.expect(pm.response.text()).to.not.include('\"results\"');",
+									"});"
+								]
+							}
+						}
+					]
 				}
 			]
 		},

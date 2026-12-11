@@ -1346,7 +1346,9 @@ $extra = [
     ['name' => 'documentAccessException#destroy', 'url' => '/api/informatieobjecten/{infoObjectId}/access-exception', 'verb' => 'DELETE'],
     ['name' => 'case_documents#updateMetadata',       'url' => '/api/informatieobjecten/{infoObjectId}',          'verb' => 'PATCH'],
     ['name' => 'case_documents_download#downloadFile',         'url' => '/api/objects/{register}/{schema}/{objectId}/files/{fileId}/download', 'verb' => 'GET'],
-    ['name' => 'case_documents_download#downloadZgwDocumenten','url' => '/api/zgw/documenten/v1/enkelvoudiginformatieobjecten/{uuid}/download', 'verb' => 'GET'],
+    // The case page's download (signed-in user, clearance-gated, Range). It used to sit on the ZGW
+    // URL below drcFile#download, which answered first and refused a user without a ZGW token.
+    ['name' => 'case_documents_download#downloadZgwDocumenten','url' => '/api/informatieobjecten/{uuid}/download', 'verb' => 'GET'],
 
         // ORI Atom feeds REMOVED (ori-removal). Raadsinformatie is decidiq's
         // domain; these three routes moved to /apps/decidiq/feed/ori/*.
